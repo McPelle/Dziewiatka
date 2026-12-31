@@ -5,11 +5,21 @@
 import * as THREE from "three";
 import { atlasWlosow } from "./tekstura";
 import { daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
-import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, type GlowaKart } from "./karty";
+import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, wUchu, type GlowaKart } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
+import { barwaWlosow3D } from "../twarzParametry";
+import { liniaCzola } from "../twarzSkora4k";
 import { dlugoscKrotkiej, jestKrotka } from "./fryzKrotka";
 import { profilAktywny } from "../../jakosc4k/profil";
+import { masaLokowStylu } from "./lokiMasa";
 import { materialWlosow4k } from "./material4k"; // grafika 4K: pojedyncze pasma i światło na włóknie
+/** Odległość każdego punktu karty od jej nasady w jednostkach strefy, w której zaczynają się włosy (do 3 mm, najwyżej 30% długości). Włosy na jednej karcie zaczynały się równo — linia włosów z bliska wyglądała
+ *  jak ucięte klocki; materiał zaczyna każdy włos w innym miejscu tej strefy. 9 — nie karta albo daleko od nasady. */
+function odNasady(w: { nV: number; base: Float32Array; t?: Float32Array }): Float32Array {
+  const o = new Float32Array(w.nV).fill(9), B = w.base, T = w.t; if (!T) return o;
+  for (let s = 0; s + 3 < w.nV;) { let e = s + 2; while (e + 1 < w.nV && T[e] > 0) e += 2; if (T[s] === 0 && e > s + 2) { let L = 0; const d = [0]; for (let i = s + 2; i < e; i += 2) { L += 0.5 * Math.hypot(B[i * 3] + B[i * 3 + 3] - B[i * 3 - 6] - B[i * 3 - 3], B[i * 3 + 1] + B[i * 3 + 4] - B[i * 3 - 5] - B[i * 3 - 2], B[i * 3 + 2] + B[i * 3 + 5] - B[i * 3 - 4] - B[i * 3 - 1]); d.push(L); }
+      const st = Math.max(2e-4, Math.min(0.003, L * (0.08 + 0.22 * Math.min(1, Math.max(0, (L - 0.004) / 0.006))))); /* kilkumilimetrowe włosy prawie całe — z samych końcówek robiły się „ptaszki” */ for (let i = s; i < e; i++) o[i] = Math.min(9, d[(i - s) >> 1] / st); } s = e; } return o;
+}
 
 export const LOD_SCENY = 0.35;
 /** Dopasowanie układu głowy portretowej do kości głowy modelu: x_model = x_portret / S + T (twarzModelu, karty włosów, opaska). */
@@ -71,7 +81,7 @@ export function teksturaRdzenia4k(): THREE.Texture | null {
     for (let y = 0; y < H; y++) { A[y * W + x] = s / (2 * R + 1); s += B[Math.min(H - 1, y + R + 1) * W + x] - B[Math.max(0, y - R) * W + x]; } }
   const c = document.createElement("canvas"); c.width = W; c.height = H; const g2 = c.getContext("2d"); if (!g2) return null;
   const o = g2.createImageData(W, H);
-  for (let i = 0; i < W * H; i++) { const pel = A[i] > 0.3 ? 255 : 0; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = 150; o.data[i * 4 + 3] = pel; }
+  for (let i = 0; i < W * H; i++) { const pel = A[i] > 0.3 ? 255 : 0; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = 165 + 0.29 * d.data[i * 4]; o.data[i * 4 + 3] = pel; } // głąb włosów: o połowę ciemniejsza od pasm, z ich rysunkiem (jednolite 150 dawało czarne kreski w jasnych i rudych włosach)
   g2.putImageData(o, 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
   texRdzenia4k = t; return t;
@@ -96,7 +106,7 @@ export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE
   const MA = wagi ? skora.geometry.morphAttributes.position : undefined;
   const kM = MA ? `${skora.geometry.uuid}|${wagi!.map((x) => x.toFixed(3)).join(",")}` : "";
   if (MA) { const zm = glowy4kM.get(kM); if (zm) return zm; } else { const z = glowy4k.get(skora.geometry); if (z) return z; }
-  const pos: number[] = [], nor: number[] = [], ind: number[] = [];
+  const pos: number[] = [], nor: number[] = [], ind: number[] = [], uch: number[] = [], ob = [9, -9, 9, -9];
   // 2.1.20 (sesja 5): mapa promieni czaszki i korzenie ze SKÓRY głowy — czapka 4K jest niewidoczna, a w pozie spoczynkowej (bez
   // morfa „lysy”, który dociska ją do czaszki) leży ~2 cm nad farbą: korzenie kart wisiały nad skórą („kask”)
   for (const m of [skora, kosz]) {
@@ -106,13 +116,13 @@ export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE
       const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2), yc = (P.getY(a) + P.getY(b) + P.getY(c)) / 3;
       if ((yc - DOPAS_T.y) * DOPAS_S < -0.26) continue; // tylko głowa, szyja i barki
       for (const v of [a, b, c]) { let k = mapa.get(v); if (k === undefined) { k = baza + mapa.size; mapa.set(v, k);
-        let x = P.getX(v), y = P.getY(v), z = P.getZ(v);
+        let x = P.getX(v), y = P.getY(v), z = P.getZ(v); const sx = (x - DOPAS_T.x) * DOPAS_S, sy = (y - DOPAS_T.y) * DOPAS_S, sz = (z - DOPAS_T.z) * DOPAS_S, malz = m === skora && sx > 0.0745 && Math.hypot((sx - 0.077) / 0.021, (sy + 0.011) / 0.042, (sz + 0.08) / 0.031) < 1.15; uch.push(wUchu(sx, sy, sz) ? 1 : 0);
         if (MA && m === skora) for (let j = 0; j < MA.length; j++) { const f = wagi![j]; if (!f) continue; x += MA[j].getX(v) * f; y += MA[j].getY(v) * f; z += MA[j].getZ(v) * f; }
-        pos.push((x - DOPAS_T.x) * DOPAS_S, (y - DOPAS_T.y) * DOPAS_S, (z - DOPAS_T.z) * DOPAS_S); nor.push(N.getX(v), N.getY(v), N.getZ(v)); } ind.push(k); }
+        if (malz) { const ky = (y - DOPAS_T.y) * DOPAS_S, kz = (z - DOPAS_T.z) * DOPAS_S; ob[0] = Math.min(ob[0], ky); ob[1] = Math.max(ob[1], ky); ob[2] = Math.min(ob[2], kz); ob[3] = Math.max(ob[3], kz); } pos.push((x - DOPAS_T.x) * DOPAS_S, (y - DOPAS_T.y) * DOPAS_S, (z - DOPAS_T.z) * DOPAS_S); nor.push(N.getX(v), N.getY(v), N.getZ(v)); } ind.push(k); }
     }
   }
   if (!ind.length || pos.length / 3 > 65535) return null;
-  const g: GlowaKart = { base: Float32Array.from(pos), nBaza: Float32Array.from(nor), idx: Uint16Array.from(ind), nSk: ind.length };
+  const g: GlowaKart = { base: Float32Array.from(pos), nBaza: Float32Array.from(nor), idx: Uint16Array.from(ind), nSk: ind.length, ucho: Uint8Array.from(uch), ...(ob[1] > ob[0] ? { obrysUcha: [(ob[0] + ob[1]) / 2, (ob[2] + ob[3]) / 2, (ob[1] - ob[0]) / 2, (ob[3] - ob[2]) / 2] as [number, number, number, number] } : {}) };
   if (MA) { glowy4kM.set(kM, g); if (glowy4kM.size > 48) glowy4kM.delete(glowy4kM.keys().next().value as string); } else glowy4k.set(skora.geometry, g);
   return g;
 }
@@ -123,6 +133,12 @@ function gietkosc(styl: string | null, t: number, y: number): number {
 const pamiec4k = new Map<string, ReturnType<typeof kartyWlosow>>();
 /** sesja 5 (tura 2): gęstsze, węższe karty krótkich fryzur z dłuższą górą — tylko profil 4K (ultra); inne profile bez zmian. */
 function gesteCzubki4k(p: ParametryTwarzy): boolean { const pr = profilAktywny().profil; return (pr === "ultra" || pr === "wysoki") && kosmykowa(p); }
+/** Szum z shadera twarzy (twarzModelu: h13t, szumT) policzony na procesorze — ten sam wzór, więc ten sam przebieg linii włosów. */
+const uł = (v: number) => v - Math.floor(v), h13 = (x: number, y: number, z: number) => { let a = uł(x * 0.1031), b = uł(y * 0.1031), c = uł(z * 0.1031); const d = a * (c + 31.32) + b * (b + 31.32) + c * (a + 31.32); a += d; b += d; c += d; return uł((a + b) * c); };
+function szumT(x: number, y: number, z: number): number {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), g = (v: number) => v * v * (3 - 2 * v), u = g(x - X), v = g(y - Y), w = g(z - Z), m = (a: number, b: number, k: number) => a + (b - a) * k;
+  return m(m(m(h13(X, Y, Z), h13(X + 1, Y, Z), u), m(h13(X, Y + 1, Z), h13(X + 1, Y + 1, Z), u), v), m(m(h13(X, Y, Z + 1), h13(X + 1, Y, Z + 1), u), m(h13(X, Y + 1, Z + 1), h13(X + 1, Y + 1, Z + 1), u), v), w);
+}
 /** fryzura z osobnych kosmyków (bez dredów, warkoczy i związanych) — w zbliżeniu wąskie kosmyki i loki 3D także na poziomie lekkim, tylko rzadziej */
 const kosmykowa = (p: ParametryTwarzy) => !["dredy", "warkoczyki", "warkocz", "kok", "kokM", "kucyk"].includes(p.fryzura3d ?? "");
 function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<typeof kartyWlosow> | null {
@@ -132,12 +148,14 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
   const ss = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   // korzenie nie na małżowinie 4K (maska portretu zna ucho głowy portretu — niżej i mniejsze): ta sama elipsoida co farba włosów
   const spiete = ["warkocz", "kok", "kokM", "kucyk"].includes(p.fryzura3d ?? ""); // grafika 4K: włosy spięte zaczynają się tuż przy małżowinie (dawniej goły pas nad uchem)
-  const krF = jestKrotka(p.fryzura3d), kr = krF || /^(afro|afroK|dredy|warkoczyki)$/.test(p.fryzura3d ?? ""), ucho = (x: number, y: number, z2: number) => ss(spiete ? 0.98 : kr ? 1.0 : 1.25, spiete ? 1.2 : kr ? 1.22 : 1.75, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y + 0.011) / 0.042, (z2 + 0.08) / 0.031));
+  const krF = jestKrotka(p.fryzura3d), kr = krF || /^(afro|afroK|dredy|warkoczyki)$/.test(p.fryzura3d ?? ""), [uy, uz, ur, ug] = g.obrysUcha ? [g.obrysUcha[0], g.obrysUcha[1], g.obrysUcha[2] + (spiete ? 0.0045 : 0.0125), g.obrysUcha[3] + (spiete ? 0.0045 : 0.009)] : /* krótkie: przy samym uchu tylko farba — nasady przy małżowinie sterczały w bok */ [-0.011, -0.08, spiete ? 0.0365 : 0.042, spiete ? 0.029 : 0.031], /* włosy od ok. 5 mm nad uchem tej osoby — stała strefa zostawiała u małych uszu łysy trójkąt */ ucho = (x: number, y: number, z2: number) => ss(spiete ? 0.98 : 1.0, spiete ? 1.2 : 1.22, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y - uy) / ur, (z2 - uz) / ug));
   // 2.1.20 (E2): długie fryzury na czaszce 4K gęściej (×1,5) — rzadkie cienkie pasma z prześwitami dawały z bliska „makaron” (vs Gra B N10)
   const dlugaF = ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? 1.5 : 1, gestK = p.fryzura3d === "krotkie" ? 2.2 : 1; // 2.1.20: krótkie na 4K gęściej (bez prześwitów skóry)
   // grafika 4K: zbliżenie (lod 1) — 4,5× więcej kosmyków szerokości 2–3 mm zamiast wstążek 8 mm: fryzura z włosów, nie z „liści”
-  const wsk = spiete && lod > 0.55 ? 1 : 0, u4 = gesteCzubki4k(p) ? 1 : 0, bl = kosmykowa(p) && lod > 0.9 ? 1 : 0; // sesja 5 (tura 2): profil 4K — pasma krótkich fryzur węższe (×0,6) i gęstsze (×1,7): bez płaskich „wstążek” na czubku
-  const w = kartyWlosow(g, p.fryzura3d, { pasPrzod: p.fryzura3d === "krotkie" ? ((p as { zFarby?: boolean }).zFarby ? 0.09 : 0.07) : krF && p.fryzura3d !== "kreconeM" ? 0.11 /* dłuższa góra: farba linii włosów też zaczyna się niżej niż karty */ : 0, maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * (dlugaF > 1 && lod < 0.5 ? 0.45 : 1) /* plan ogólny: długie włosy z mniejszej liczby szerszych pasm (17,7 tys. trójkątów na osobę to za dużo) */ * gestK * (bl ? (gestK > 1 ? 2.6 : 4.5) * (u4 ? 1 : 0.6) : u4 ? 1.7 : wsk ? 2.2 : 1), kosmykiWaskie: !!bl, dlugosc: krF ? dlugoscKrotkiej(p) : dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true, szerK: dlugaF > 1 && lod < 0.5 ? 1.45 : bl ? (u4 ? 0.3 : 0.4) : u4 ? 0.6 : wsk ? 0.5 : 1 });
+  const wsk = spiete && lod > 0.55 ? 1 : 0, u4 = gesteCzubki4k(p) ? 1 : 0, bl = kosmykowa(p) && lod > 0.9 ? 1 : 0, sr = krF && lod > 0.5 && !bl ? 1 : 0; /* krótkie fryzury na planie średnim: dwa razy więcej pasm węższych o połowę — szerokie i krótkie karty wyglądały jak liście albo łuski */ // sesja 5 (tura 2): profil 4K — pasma krótkich fryzur węższe (×0,6) i gęstsze (×1,7): bez płaskich „wstążek” na czubku
+  // linia czoła ta sama co w farbie skóry (te same wzory i szum co w twarzModelu, LINIA_W): karty zaczynały się na równym łuku i na czole robiła się prosta krawędź w ząbki
+  const lc = krF ? liniaCzola(p) : null, liniaF = lc ? (x: number, y: number, z2: number, az: number) => ((szumT(x * 95, y * 95, z2 * 95) - 0.5) * 3.6 + (szumT(x * 290, y * 290, z2 * 290) - 0.5) * 2.2 + lc.szczyt * Math.exp(-((az / 14) ** 2)) - lc.rogi * Math.exp(-(((az - 37) / 12) ** 2))) * (Math.PI / 180) * (1 - ss(58, 75, az)) : undefined;
+  const w = kartyWlosow(g, p.fryzura3d, { pasPrzod: p.fryzura3d === "krotkie" ? ((p as { zFarby?: boolean }).zFarby ? 0.09 : 0.07) : krF && p.fryzura3d !== "kreconeM" ? 0.11 /* dłuższa góra: farba linii włosów też zaczyna się niżej niż karty */ : 0, maska: (x, y, z2) => maskaWlosow(x, y, z2, p, !!g.obrysUcha, liniaF) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * (dlugaF > 1 && lod < 0.5 ? 0.45 : 1) /* plan ogólny: długie włosy z mniejszej liczby szerszych pasm (17,7 tys. trójkątów na osobę to za dużo) */ * gestK * (bl ? (gestK > 1 ? 2.6 : 4.5) * (u4 ? 1 : 0.6) : u4 ? 1.7 * (sr ? 2.1 : 1) : wsk ? 2.2 : sr ? 1.6 : 1), kosmykiWaskie: !!bl, waskieUV: !!sr, linia4k: !!wsk, dlugosc: krF ? dlugoscKrotkiej(p) : dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true, szerK: dlugaF > 1 && lod < 0.5 ? 1.45 : bl ? (u4 ? 0.3 : 0.4) : u4 ? (sr ? 0.28 : 0.6) : wsk ? 0.5 : sr ? 0.6 : 1 });
   pamiec4k.set(k, w); if (pamiec4k.size > 48) pamiec4k.delete(pamiec4k.keys().next().value as string);
   return w;
 }
@@ -153,7 +171,7 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
   const geo = geometriaWlosow(p, LOD_SCENY, g4k); if (!geo) return null;
   // grafika 4K: głowa 4K — materiał włókien (material4k: atlas pasm, dwa połyski, siwizna włos po włosie); dawny model — jak dotąd
   const w4 = !!g4k && !!geo.getAttribute("tangent");
-  const mat = w4 ? materialWlosow4k(new THREE.Color().setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2], THREE.SRGBColorSpace), p.siwizna, tex, !!geo.getAttribute("color"))
+  const mat = w4 ? materialWlosow4k(new THREE.Color().setRGB(...barwaWlosow3D(p.wlosy), THREE.SRGBColorSpace), p.siwizna, tex, !!geo.getAttribute("color"), masaLokowStylu(p.fryzura3d))
     : new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.7, metalness: 0,
       vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.1, specularIntensity: 0.15, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) }); // włos: słaby połysk dielektryka (bez szarych „odłamków”)
   mat.name = "WlosyKarty";
@@ -162,14 +180,16 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
   // ciemniejszy jak głąb włosów, cofnięty polygonOffset): masa włosów bez prześwitów tła, miękka alfa tylko na brzegach (Gra B N10)
   const tR = g4k && ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? teksturaRdzenia4k() : null;
   if (tR) {
-    const mr = new THREE.MeshStandardMaterial({ color: kolor.clone().multiplyScalar(0.72), map: tR, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.75, metalness: 0,
-      vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.08, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
-    mr.onBeforeCompile = (sh) => { sh.uniforms.uRuchW = (mat.userData.uRuch as { value: THREE.Vector3 } | undefined) ?? { value: new THREE.Vector3() }; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec3 uRuchW;").replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef USE_COLOR\n{ float gi = color.b > 1.5 ? color.b - 2.0 : color.b; transformed += uRuchW * gi; transformed.y += dot(uRuchW, uRuchW) * gi * 3.0; }\n#endif"); sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", "diffuseColor.rgb *= vColor.r;"); }; mr.customProgramCacheKey = () => "wlosyRdzen-2"; // rdzeń idzie razem z kartami
+    const mr = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...barwaWlosow3D(p.wlosy), THREE.SRGBColorSpace).lerp(new THREE.Color(0.36, 0.35, 0.34), Math.min(1, Math.max(0, p.siwizna))).multiplyScalar(0.88) /* ta sama barwa co pasma */, map: tR, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.75, metalness: 0,
+      vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+    mr.onBeforeCompile = (sh) => { sh.uniforms.uRuchW = (mat.userData.uRuch as { value: THREE.Vector3 } | undefined) ?? { value: new THREE.Vector3() }; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec3 uRuchW;").replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef USE_COLOR\n{ float gi = color.b > 1.5 ? color.b - 2.0 : color.b; transformed += uRuchW * gi; transformed.y += dot(uRuchW, uRuchW) * gi * 3.0; }\n#endif\ntransformed -= normalize(normal) * 0.0016;"); sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", "diffuseColor.rgb *= vColor.r;").replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal *= faceDirection; nonPerturbedNormal = normal;\n#endif").replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse = diffuseColor.rgb * dot(reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(1e-3)), vec3(0.3, 0.6, 0.1)) * vec3(1.04, 1.0, 0.94);") /* bez zieleni odbitej od trawy, jak w pasmach */; }; mr.customProgramCacheKey = () => "wlosyRdzen-4"; // rdzeń idzie razem z kartami, 1,5 mm głębiej i w tym samym świetle: na równi z nimi wychodził z tyłu na wierzch jako czarny prostokąt
     mr.name = "WlosyRdzen"; const r = new THREE.Mesh(geo, mr); r.name = "wlosyRdzen"; r.castShadow = false; r.receiveShadow = false; r.renderOrder = -1; r.userData.czesc = "WlosyKarty"; m.add(r);
   }
   return m;
 }
 
+/** Czy karty włosów osoby w tej gęstości są już policzone (podmiana nic nie kosztuje). */
+export const geometriaGotowa = (p: ParametryTwarzy, lod: number, g4k?: GlowaKart | null): boolean => geometrie.has(kluczKart(p, lod) + (g4k ? "|4k" + (gesteCzubki4k(p) ? "u" : "") : ""));
 /** Geometria kart włosów osoby w danym poziomie szczegółu (wspólna, w pamięci podręcznej). Zbliżenie twarzy (twarzMeczu) bierze
  *  gęstość portretu (lod 1) — rzadkie, szerokie karty planu sceny z bliska wyglądają jak kolce. */
 export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart | null): THREE.BufferGeometry | null {
@@ -195,11 +215,11 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
       // sesja 5 (25.12): styczna prostopadła do normalnej (Gram–Schmidt). Normalna jest promieniowa (×0,75, wyżej), a pasma
       // odstające od czaszki (dredy, loki, kosmyki) mają styczną ~równoległą do niej: cross(normal, tangent) = 0 → normalize → NaN
       // w anizotropowym GGX — piksel NaN/Inf rozlany przez bloom w czarny albo biały prostokąt (zbliżenia, noc) i białe kropki we włosach
-      const N = geo.getAttribute("normal") as THREE.BufferAttribute, T = new Float32Array(w.nV * 4), t = new THREE.Vector3(), n = new THREE.Vector3();
+      const N = geo.getAttribute("normal") as THREE.BufferAttribute, T = new Float32Array(w.nV * 4), t = new THREE.Vector3(), n = new THREE.Vector3(), nas = odNasady(w);
       for (let i = 0; i < w.nV; i++) {
         n.set(N.getX(i), N.getY(i), N.getZ(i)); t.set(w.tan[i * 3], w.tan[i * 3 + 1], w.tan[i * 3 + 2]); t.addScaledVector(n, -t.dot(n));
         if (!(t.lengthSq() > 1e-4)) { t.set(0, 1, 0).addScaledVector(n, -n.y); if (t.lengthSq() < 1e-4) t.set(1, 0, 0).addScaledVector(n, -n.x); }
-        t.normalize(); T[i * 4] = t.x; T[i * 4 + 1] = t.y; T[i * 4 + 2] = t.z; T[i * 4 + 3] = 1;
+        t.normalize(); T[i * 4] = t.x; T[i * 4 + 1] = t.y; T[i * 4 + 2] = t.z; T[i * 4 + 3] = 1 + nas[i]; /* w: odległość od nasady (materialWlosow4k) */
       }
       geo.setAttribute("tangent", new THREE.BufferAttribute(T, 4));
     }
@@ -214,6 +234,7 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
           przod = sm(0.3, 0.75, qz / ql) * (1 - sm(0.6, 0.9, qy / ql)); }
         const nas = 0.38 + 0.47 * przod, gl = glab + (1 - glab) * przod, kon = Math.min(1, Math.max(0, (t - 0.5) / 0.5));
         if (w.nor && w.jas) { c[i * 3] = 1.05; c[i * 3 + 1] = 0.45 + 0.5 * w.jas[i]; c[i * 3 + 2] = 2 + (p.fryzura3d === "dredy" ? 0.9 * Math.pow(t, 1.6) : 0); continue; } // dredy i warkoczyki: pełna bryła (b = 2: bez wycinania alfą)
+        if (w.dlP && w.dlP[i] <= -2) { const pw = -w.dlP[i] - 2; const gr = Math.min(1, w.dist[i] / 0.008); c[i * 3] = (0.40 + 0.72 * pw) * (0.72 + 0.28 * gr); c[i * 3 + 1] = gr; c[i * 3 + 2] = 4 + pw; continue; } // masa loków (lokiMasa.ts): wysokość powłoki 0–1 (głąb ciemna), g — grubość masy: przy jej brzegu wzór włosów rzednie
         if (w.jas && p.fryzura3d?.startsWith("afro")) { c[i * 3] = 0.5 + 0.6 * dz; c[i * 3 + 1] = w.jas[i]; c[i * 3 + 2] = w.dlP && w.dlP[i] < 0 ? 3 : 0; continue; } // afro: głąb ciemna, zewnętrzne sprężynki w świetle
         if (w.jas && w.dlP) { const dk = Math.min(1, Math.max(0, (w.dlP[i] - 0.007) / 0.016)), f = (1 - 0.34 * dk * (1 - Math.min(1, t / 0.5))) * (1 - 0.2 * dk * (1 - dz * dz * (3 - 2 * dz)) * (1 - 0.6 * przod)); c[i * 3] = f; c[i * 3 + 1] = w.jas[i]; c[i * 3 + 2] = Math.min(1, Math.max(0, (w.dlP[i] - 0.03) / 0.12)) * t * t * (/^(zaczes|undercut|przedzialek)$/.test(p.fryzura3d ?? "") ? 0.55 : 1); /* ułożone na żelu — ledwo drgają */ continue; } // krótkie boki w barwie farby pod nimi; w masie włosów na górze ciemniejsze nasady i głąb
         const f = krotkie ? KOLOR_KROTKICH : (nas + (1 - nas) * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6)) * gl * (1 + 0.3 * przod * kon * kon * (3 - 2 * kon)); c[i * 3] = f; c[i * 3 + 1] = g4k ? w.jas?.[i] ?? 0.5 : f; c[i * 3 + 2] = g4k ? gietkosc(p.fryzura3d, t, B[i * 3 + 1]) : f; }

@@ -10,6 +10,7 @@
 //    łydka lśniła inaczej niż udo).
 // Wywołanie: ujednolicSkore(korzeń postaci) — po nałożeniu twarzy (twarzModelu.ustawTwarz) i w zawodnik3d (także bez twarzy).
 import * as THREE from "three";
+import { klonMaterialu } from "./klonMaterialu";
 import { daneTSL, oznaczTSL } from "./renderer/zgodnosc"; // P16
 
 /** Szorstkość skóry (materiał „Skora”, przedramiona, dłonie, łydka nad getrem). */
@@ -24,6 +25,11 @@ vec3 skoraJednolita(vec3 alb, float jas){
 }
 `;
 
+/** Światło rozproszone na skórze. Trawa i niebo barwią cień na zielono i niebiesko, a na zdjęciach piłkarzy w słońcu cień na twarzy jest ciepły, brązowoczerwony (światło wraca spod naskórka):
+ *  barwa otoczenia wyrównana do ciepłej, odbicie trawy ledwo widoczne; ciepłego światła wieczoru nie rusza. Ciemna karnacja: w słabym świetle (cień trybun) jaśniejsza, jak doświetlenie twarzy
+ *  przez realizatora, a w jasnym zostaje głęboki odcień osoby: dawne stałe, ciepłe doświetlenie rozjaśniało ją na każdym planie i dodawało czerwieni (pomarańczowy brąz).
+ *  Wspólne dla twarzy, rąk, nóg i dalszych planów. `maska` — ile piksel ma skóry (włosy i zarost na skórze: 0 — sama barwa bez doświetlenia). */
+export const swiatloKarnacji = (maska = "1.0"): string => `{ float mK = ${maska}, dK = 1.0 - smoothstep(0.035, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); vec3 aK = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(1e-3)); float iK = dot(aK, vec3(0.3, 0.6, 0.1)), sK = dot(reflectedLight.indirectSpecular, vec3(0.3, 0.6, 0.1)); aK = mix(aK, iK * mix(vec3(1.07, 0.99, 0.89), vec3(1.035, 0.985, 0.985), 1.0 - dK), 0.8 * smoothstep(1.16, 1.02, aK.r / max(aK.g, 1e-3))); vec3 bK = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), 0.16 * (1.0 - dK)); /* jasna skóra w cieniu: mniej nasycona, nie ceglasta */ dK *= mK; reflectedLight.indirectDiffuse = bK * aK * (1.0 + dK * mix(1.05, 0.15, smoothstep(0.3, 0.9, iK))); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(sK), 0.7); }`;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** To samo co GLSL_SKORA_JEDNOLITA, na CPU (kolor liniowy). */
 export function skoraJednolitaCPU(alb: THREE.Color, jas: number): THREE.Color {
@@ -66,9 +72,10 @@ export function doklejSkore(m: THREE.Material, st: StanSkory): void {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vSkP; varying vec3 vSkN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSkP = position; vSkN = normal;");
     sh.fragmentShader = GLSL_SKORA_JEDNOLITA.replace("vec3 skoraJednolita", "varying vec3 vSkP; varying vec3 vSkN; uniform float uSkJas; uniform float uSkMokro; uniform float uSkPotC;\n" + GLSL_WNETRZE_DLONI + "\nvec3 skoraJednolita") + sh.fragmentShader
       .replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = wnetrzeDloni(skoraJednolita(diffuseColor.rgb, uSkJas)) * (1.0 - 0.08 * uSkMokro);")
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor *= (1.0 - 0.45 * uSkMokro) * (1.0 - 0.38 * smoothstep(0.25, 0.9, uSkPotC)); // mokra skóra: deszcz, pot po wysiłku");
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor *= (1.0 - 0.45 * uSkMokro) * (1.0 - 0.38 * smoothstep(0.25, 0.9, uSkPotC)); // mokra skóra: deszcz, pot po wysiłku")
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n" + swiatloKarnacji());
   };
-  m.customProgramCacheKey = () => klucz() + "|skj5";
+  m.customProgramCacheKey = () => klucz() + "|skj13";
   if ("roughness" in m) (m as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
   m.needsUpdate = true;
 }
@@ -80,6 +87,8 @@ export const PAS_NOGI: ObszarSkory = { y: [0.49, 0.72] };
 /** 2.2.0: przedramiona i dłonie siatki planów 1–2 (tekstura jaśniejsza niż na nogach) */
 export const PAS_RAK: ObszarSkory = { y: [0.6, 1.6], xMin: 0.3 };
 export const PAS_SZYI: ObszarSkory = { y: [1.5, 1.6] };
+/** twarz na planach 1–2: policzki, nos i czoło */
+const PAS_TWARZY_LOD: ObszarSkory = { y: [1.68, 1.82], xMax: 0.06, nzMin: 0.3 };
 
 
 /** Ujednolica skórę całej postaci: mnożnik karnacji i ożywienie z materiału skóry (siatka „Skora”: twarz, szyja, uda) →
@@ -109,12 +118,15 @@ export function ujednolicSkore(korzen: THREE.Object3D): void {
   const wspolne = new Map<THREE.Material, string>();
   for (const ms of reczne) {
     let m = ms.material as THREE.MeshStandardMaterial; const cz = ms.userData.czesc as string;
-    const kto = wspolne.get(m); if (kto && kto !== cz) { m = m.clone(); m.userData.skoraPostaci = true; ms.material = m; } else wspolne.set(m, cz);
+    const kto = wspolne.get(m); if (kto && kto !== cz) { m = klonMaterialu(m); m.userData.skoraPostaci = true; ms.material = m; } else wspolne.set(m, cz);
     const sCz = m.map ? sredniaTekstury(ms.geometry, m.map) : null;
     m.color.copy(mnoznik); if (sCz) m.color.multiply(new THREE.Color(wzor.r / Math.max(1e-4, sCz.r), wzor.g / Math.max(1e-4, sCz.g), wzor.b / Math.max(1e-4, sCz.b)));
     doklejSkore(m, st);
   }
   const plaski = (sr: THREE.Color) => skoraJednolitaCPU(mnoznik.clone().multiply(sr), st.jas.value);
+  // plan średni i daleki (scalona skóra): ten sam płaski kolor ciała; tekstura modelu ma inne odcienie na twarzy, rękach i udach, a bez tej funkcji skóra z daleka żółkła
+  korzen.traverse((o) => { const ms = o as THREE.Mesh, u = (ms.material as THREE.Material | undefined)?.userData?.skoraLodU as { uSkoraL: { value: THREE.Color }; uSrL: { value: THREE.Vector3 } } | undefined; if (!ms.isMesh || !u || !mapa) return;
+    const jas = (pas: ObszarSkory) => { const c = (sredniaTekstury(ms.geometry, mapa, pas) ?? wzor).clone().multiply((ms.material as THREE.MeshStandardMaterial).color); return c.r * 0.3 + c.g * 0.55 + c.b * 0.15; }; u.uSkoraL.value.copy(plaski(wzor)); u.uSrL.value.set(jas(PAS_TWARZY_LOD), jas(PAS_RAK), jas(PAS_NOGI)); });
   korzen.traverse((o) => {
     const ud = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData; if (!ud) return;
     const noga = ud.kolorSkoryNogi as { value: THREE.Color } | undefined, dekolt = ud.kolorSkoryDekoltu as { value: THREE.Color } | undefined;

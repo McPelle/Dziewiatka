@@ -12,9 +12,16 @@ export const KOLANO_OD = 0.42, KOLANO_DO = 0.56;
 const GLOWA_KRAWEDZ = 0.0085, MAX_KRAWEDZ = 0.012, PRZEBIEGI = 3, X_NOGI = 0.3;
 const GOTOWE = new WeakSet<THREE.BufferGeometry>();
 
+/** Grafika 4K (E6): palce dłoni — krawędzie do 11 mm między pierścieniami dawały w zgięciu kanciasty obrys; jeden podział po krzywej PN tam, gdzie prowadzą kości palców (2 dłonie: 3647 → ok. 6400 punktów, raz na wspólną geometrię). */
+function zageszczPalce(korzen: THREE.Object3D): void {
+  korzen.traverse((o) => { const m = o as THREE.SkinnedMesh, g = m.geometry; if (!m.isSkinnedMesh || (m.material as THREE.Material | undefined)?.name !== "Dlonie" || GOTOWE.has(g) || !g.getIndex()) return; GOTOWE.add(g);
+    const P = g.getAttribute("position"), SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight"), palec = m.skeleton.bones.map((b) => /^(thumb|index|middle|ring|pinky)_0[123]_/.test(b.name)), kl = (x: number, y: number, z: number) => `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`, S = new Set<string>();
+    for (let i = 0; i < P.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (palec[SI.getComponent(i, k)]) w += SW.getComponent(i, k); if (w > 0.3) S.add(kl(P.getX(i), P.getY(i), P.getZ(i))); }
+    zageszczObszar(g, (x, y, z) => S.has(kl(x, y, z)), 0.006, 1); g.computeBoundingBox(); g.computeBoundingSphere(); });
+}
 /** Zagęszcza skórę kolana we wspólnej geometrii modelu (raz). Zwraca liczbę dodanych wierzchołków. */
 export function zageszczSkoreKolana(korzen: THREE.Object3D): number {
-  let sk: THREE.Mesh | undefined;
+  zageszczPalce(korzen); let sk: THREE.Mesh | undefined;
   korzen.traverse((o) => { const m = o as THREE.Mesh; if (!sk && m.isMesh && (m as THREE.SkinnedMesh).isSkinnedMesh && (m.material as THREE.Material | undefined)?.name === "Skora" && !m.geometry.getAttribute("_czesc")) sk = m; });
   const g = sk?.geometry; if (!g || GOTOWE.has(g) || !g.getIndex()) return 0;
   GOTOWE.add(g);
@@ -22,12 +29,23 @@ export function zageszczSkoreKolana(korzen: THREE.Object3D): number {
   zageszczObszar(g, (x, y) => y >= KOLANO_OD && y <= KOLANO_DO && Math.abs(x) < X_NOGI, MAX_KRAWEDZ, PRZEBIEGI);
   // grafika 4K: szyja i czaszka — krawędzie 15–36 mm dawały kanciasty obrys głowy (łysi, krótkie włosy) w zbliżeniu; twarz jest już gęsta
   zageszczObszar(g, (x, y, z) => y > 1.555 && Math.abs(x) < 0.15 && !(z > 0.115 && y < 1.80), GLOWA_KRAWEDZ, PRZEBIEGI);
+  { const st = (p: number, k: number, v: number) => { const u = Math.max(0, Math.min(1, (v - p) / (k - p))); return u * u * (3 - 2 * u); };
+    wygladzNormalne(g, (x, y, z) => st(1.575, 1.61, y) * st(1.81, 1.755, y) * st(0.05, 0.02, z) * st(0.086, 0.07, Math.abs(x)), 10); } // kark i potylica: światło z rzadkiej siatki rysowało pod linią włosów kanciastą literę V
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g.getAttribute("position").count - start;
 }
 
-/** Dzieli krawędzie dłuższe niż `maks`, gdy oba końce leżą w obszarze (położenie spoczynkowe) — po krzywej PN, bez szczelin. */
-function zageszczObszar(g: THREE.BufferGeometry, wObszarze: (x: number, y: number, z: number) => boolean, maks: number, przebiegi: number): void {
+/** Wygładza wektory światła (normalne) w obszarze o wadze `waga` 0..1: średnia z sąsiadów po krawędziach, punkty o tym samym położeniu (szwy UV) razem. Kształtu nie rusza. */
+function wygladzNormalne(g: THREE.BufferGeometry, waga: (x: number, y: number, z: number) => number, przebiegi: number): void {
+  const P = g.getAttribute("position"), N = g.getAttribute("normal"), I = g.getIndex()!, id = new Map<string, number>(), nr = new Int32Array(P.count).fill(-1), W: number[] = [], S: number[] = [];
+  for (let i = 0; i < P.count; i++) { const w = waga(P.getX(i), P.getY(i), P.getZ(i)); if (w <= 0) continue; const k = `${Math.round(P.getX(i) * 1e5)},${Math.round(P.getY(i) * 1e5)},${Math.round(P.getZ(i) * 1e5)}`; let j = id.get(k); if (j === undefined) { j = W.length; id.set(k, j); W.push(w); S.push(0, 0, 0); } nr[i] = j; S[j * 3] += N.getX(i); S[j * 3 + 1] += N.getY(i); S[j * 3 + 2] += N.getZ(i); }
+  const norm = (A: number[]) => { for (let j = 0; j < W.length; j++) { const l = Math.hypot(A[j * 3], A[j * 3 + 1], A[j * 3 + 2]) || 1; A[j * 3] /= l; A[j * 3 + 1] /= l; A[j * 3 + 2] /= l; } }; norm(S);
+  const sas = W.map(() => new Set<number>()); for (let t = 0; t < I.count; t += 3) for (let k = 0; k < 3; k++) { const a = nr[I.getX(t + k)], b = nr[I.getX(t + ((k + 1) % 3))]; if (a >= 0 && b >= 0 && a !== b) { sas[a].add(b); sas[b].add(a); } }
+  let A = S; for (let p = 0; p < przebiegi; p++) { const B = A.slice(); for (let j = 0; j < W.length; j++) { if (!sas[j].size) continue; let x = 0, y = 0, z = 0; for (const s of sas[j]) { x += A[s * 3]; y += A[s * 3 + 1]; z += A[s * 3 + 2]; } const l = Math.hypot(x, y, z) || 1, w = 0.6 * W[j]; B[j * 3] = A[j * 3] * (1 - w) + (x / l) * w; B[j * 3 + 1] = A[j * 3 + 1] * (1 - w) + (y / l) * w; B[j * 3 + 2] = A[j * 3 + 2] * (1 - w) + (z / l) * w; } norm(B); A = B; }
+  for (let i = 0; i < P.count; i++) if (nr[i] >= 0) N.setXYZ(i, A[nr[i] * 3], A[nr[i] * 3 + 1], A[nr[i] * 3 + 2]); N.needsUpdate = true;
+}
+/** Dzieli krawędzie dłuższe niż `maks`, gdy oba końce leżą w obszarze (położenie spoczynkowe) — po krzywej PN, bez szczelin. Używa jej też twarz (usta i małżowiny: ksztaltTwarzy4k). */
+export function zageszczObszar(g: THREE.BufferGeometry, wObszarze: (x: number, y: number, z: number) => boolean, maks: number, przebiegi: number): void {
   for (let p = 0; p < przebiegi; p++) if (!przebieg(g, wObszarze, maks)) break;
 }
 

@@ -10,8 +10,10 @@ import { jestStylemKart, kartyWlosow, siatkaOpaskiGlowy, type KartyWlosow } from
 import { atlasWlosow } from "./wlosy/tekstura";
 import { teksturaNapisuMarki, logaGotowe, PROPORCJA_NAPISU_MARKI } from "./teksturaLogo";
 import { oznaczTSL } from "./renderer/zgodnosc"; // 2.1.14: logo marki butów na opasce na włosy
-import { kluczPortretu, parametryTwarzy, twarzZmierzona, wyrazistaTwarz, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
+import { barwaWlosow3D, kluczPortretu, parametryTwarzy, twarzZmierzona, wyrazistaTwarz, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 import { ksztaltPortretu } from "./twarzMeczu/ksztaltTwarzy4k";
+import { profilAktywny } from "../jakosc4k/profil";
+import { GLSL_BREW } from "./twarzMeczu/ksztaltBrwi";
 import { ODWROCONE_W_PORTRECIE } from "../../data/znakiMorfow";
 import { GLSL_SKORA_JEDNOLITA } from "./skoraJednolita";
 import { TK_KOSZULKA_N } from "./zasoby/tkaninyDane";
@@ -87,12 +89,12 @@ function liniaWlosow(azDeg: number, p: ParametryTwarzy): number {
   return h * Math.PI / 180 + p.linia * przod + p.zakola * 0.26 * Math.exp(-(((azDeg - 40) / 16) ** 2)) + p.zakola * 0.05 * przod;
 }
 /** Maska włosów w wierzchołku (bez szumu) — do objętości fryzury. */
-export function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy): number {
+export function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy, bezUcha = false /* strefę ucha liczy wołający z siatki osoby */, linia?: (x: number, y: number, z: number, az: number) => number /* przesunięcie linii czoła osoby [rad] — wtedy włosy gęstnieją od niej na ok. 1 cm, nie na 6 mm */): number {
   const qx = x - C[0], qy = y - C[1], qz = z - C[2]; const r = Math.hypot(qx, qy, qz);
   const el = Math.asin(qy / r), az = Math.abs(Math.atan2(qx, qz)) * 180 / Math.PI;
-  let m = st(-0.03, 0.03, el - liniaWlosow(az, p));
-  const ex = (Math.abs(x) - 0.0753) / 0.017, ey = (y + 0.0192) / 0.032, ez = (z + 0.0801) / 0.024; m *= st(1.0, 1.4, Math.hypot(ex, ey, ez));
-  if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); m *= st(p.lysina - 0.1, p.lysina + 0.08, d); }
+  const sz = linia ? 0.03 + 0.026 * (1 - st(42, 64, az)) : 0.03; let m = st(-sz, sz, el + (linia && az < 75 ? linia(x, y, z, az) : 0) - liniaWlosow(az, p));
+  const ex = (Math.abs(x) - 0.0753) / 0.017, ey = (y + 0.0192) / 0.032, ez = (z + 0.0801) / 0.024; if (!bezUcha) m *= st(1.0, 1.4, Math.hypot(ex, ey, ez));
+  if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); m *= st(p.lysina - (bezUcha ? 0.16 : 0.1), p.lysina + (bezUcha ? 0.4 : 0.08), d); } // postać 4K: łysina przechodzi we włosy stopniowo (twarzModelu)
   return m * st(-0.11, -0.085, y);
 }
 export function maskaBrody(x: number, y: number, z: number): number {
@@ -158,6 +160,7 @@ uniform vec4 uStarz;  // generator starzenia: siwizna zarostu, siwizna brwi, zma
 uniform vec4 uStarz2; // bruzdy nosowo-wargowe, lwia zmarszczka, zmarszczki wokół ust, szyja
 varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv;
 ${GLSL_SZUM}
+${GLSL_BREW}
 ${GLSL_SWIATLO}
 float linia(float az){
   float a = degrees(az); float h;
@@ -239,9 +242,8 @@ void main(){
   alb *= mix(vec3(1.0), vec3(1.06, 0.95, 0.94), (pol * 0.6 + nos * 0.5) * (1.0 - ciem * 0.6));
   // ——— brwi ———
   // AW1: kształt i miejsce brwi jak na postaci 3D (twarzSkora4k.twBrwi) — wcześniej o 7 mm wyżej i zawsze w wysokim łuku
-  float szL = 0.52 + 0.2 * fract(uBrwiLos * 3.71), u = (0.102 * atan(ax, p.z + 0.072) - 0.0035 - 0.8 * uBrwiPrz) / (0.0402 + 0.0086 * fract(uBrwiLos * 7.13)), hL = (u - szL) / (u < szL ? szL : 1.15 - szL);
-  float yb = 0.0090 + (0.0014 + 0.0030 * clamp(0.45 + 0.9 * uBrwi.y, 0.0, 1.5)) * (1.0 - hL * hL) + uBrwi.z * 0.009 * (u - 0.45) - smoothstep(0.8, 1.1, u) * 0.0018;
-  float grub = (0.0027 + 0.0042 * uBrwi.x) * (1.08 - 0.42 * clamp(u, 0.0, 1.0));
+  float u = (0.102 * atan(ax, p.z + 0.072) - 0.0035 - 0.8 * uBrwiPrz) / (0.0402 + 0.0086 * fract(uBrwiLos * 7.13)); vec2 kB = brewKsztalt(u, uBrwiLos, uBrwi.xyz);
+  float yb = kB.x, grub = kB.y * 1.03;
   float br = smoothstep(grub * 1.15, grub * 0.2, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * smoothstep(-0.03, -0.005, p.z);
   float wlosBrwi = szum(vec3(p.x * 700.0 - p.y * 300.0 * sign(p.x), p.y * 260.0, p.z * 200.0));
   br *= smoothstep(0.2, 0.6, wlosBrwi + uBrwi.w * 0.45);
@@ -472,9 +474,9 @@ void main(){
 }
 `;
 
-const VS_TLO = `varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }`;
+export const VS_TLO = `varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }`;
 // tło studyjne: papier fotograficzny w chłodnym granacie, poświata lampy tła za głową (lekko z boku), winieta w rogach
-const FS_TLO = `varying vec2 vP;
+export const FS_TLO = `varying vec2 vP;
 float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){ vec2 q = vP * 0.5 + 0.5;
   float d = length((q - vec2(0.42, 0.66)) / vec2(0.62, 0.7));
@@ -649,21 +651,21 @@ function ulozKoszulke(k: KoszulkaSiatka, pos: Float32Array, nor: Float32Array) {
 /** Okulary (oprawki + szkła) w skali głowy portretowej — także dla modeli w scenach 3D (twarzModelu.ts). */
 export function zbudujOkulary(styl: number): THREE.Group {
   const g = new THREE.Group();
-  const w = styl === 3 ? 0.052 : 0.048, h = styl === 3 ? 0.03 : styl === 2 ? 0.038 : 0.034, r = styl === 3 ? 0.006 : 0.013, gr = styl === 1 ? 0.0013 : 0.0032;
-  const ksz = (ww: number, hh: number, rr: number) => { const s = new THREE.Shape(); const x = -ww / 2, y = -hh / 2;
-    s.moveTo(x + rr, y); s.lineTo(x + ww - rr, y); s.quadraticCurveTo(x + ww, y, x + ww, y + rr); s.lineTo(x + ww, y + hh - rr); s.quadraticCurveTo(x + ww, y + hh, x + ww - rr, y + hh);
-    s.lineTo(x + rr, y + hh); s.quadraticCurveTo(x, y + hh, x, y + hh - rr); s.lineTo(x, y + rr); s.quadraticCurveTo(x, y, x + rr, y); return s; };
+  // tarcza ok. 50 mm, mostek 18 mm, oprawka 1,2 mm (metal) albo 2,2 mm (tworzywo) — dawniej prostokąt z ramką 3,2 mm wyglądał jak z kreskówki
+  const w = styl === 3 ? 0.052 : styl === 2 ? 0.05 : 0.049, h = styl === 3 ? 0.034 : styl === 2 ? 0.04 : 0.039, wyk = styl === 3 ? 3.4 : styl === 2 ? 2.7 : 2.4, gr = styl === 1 ? 0.0012 : 0.0022;
+  /** obrys szkła: zaokrąglony trapez węższy u dołu, od strony nosa bardziej ścięty (`sx` — strona) */
+  const ksz = (ww: number, hh: number, sx: number, dy = 0) => new THREE.Shape(Array.from({ length: 44 }, (_, q) => { const t = (q / 44) * Math.PI * 2, c = Math.cos(t), u = Math.sin(t), y = Math.sign(u) * Math.pow(Math.abs(u), 2 / wyk) * hh / 2, x = Math.sign(c) * Math.pow(Math.abs(c), 2 / wyk) * ww / 2, k = 0.5 - y / hh; return new THREE.Vector2(x * (1 - (x * sx < 0 ? 0.17 : 0.07) * k), y + dy); }));
   const mat = new THREE.MeshStandardMaterial({ color: 0x111111, metalness: styl === 1 ? 0.9 : 0.1, roughness: styl === 1 ? 0.3 : 0.45 });
   const szk = new THREE.MeshStandardMaterial({ color: 0xbfd0e0, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false });
   for (const sx of [-1, 1]) {
-    const zew = ksz(w + gr * 2, h + gr * 2, r + gr); zew.holes.push(ksz(w, h, r) as unknown as THREE.Path);
-    const ram = new THREE.Mesh(new THREE.ExtrudeGeometry(zew, { depth: styl === 1 ? 0.0012 : 0.003, bevelEnabled: false, curveSegments: 6 }), mat); ram.position.x = sx * 0.031; g.add(ram);
-    const sz = new THREE.Mesh(new THREE.ShapeGeometry(ksz(w, h, r), 6), szk); sz.position.set(sx * 0.031, 0, 0.001); g.add(sz);
+    const zew = ksz(w + gr * 2, h + gr * 2.3, sx, gr * 0.15); zew.holes.push(ksz(w, h, sx) as unknown as THREE.Path);
+    const ram = new THREE.Mesh(new THREE.ExtrudeGeometry(zew, { depth: styl === 1 ? 0.0009 : 0.0024, bevelEnabled: true, bevelThickness: gr * 0.22, bevelSize: gr * 0.2, bevelOffset: -gr * 0.2, bevelSegments: 2, curveSegments: 1 }), mat); ram.position.x = sx * 0.031; g.add(ram);
+    const sz = new THREE.Mesh(new THREE.ShapeGeometry(ksz(w, h, sx), 1), szk); sz.position.set(sx * 0.031, 0, 0.001); g.add(sz);
     // grafika 4K: zawias poza oprawką i zausznik rozchylony do ucha, z zagięciem za małżowiną (prosty zausznik chował się w skroni)
     const odc = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, gx: number, gy: number) => { const d = new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0), b = new THREE.Mesh(new THREE.BoxGeometry(gx, gy, d.length()), mat); b.position.set(sx * (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(sx * d.x, d.y, d.z).normalize()); g.add(b); };
     const xk = 0.031 + w / 2, yk = h * 0.25; odc(xk - gr * 0.2, yk, 0.001, 0.0605, yk, -0.0015, gr * 1.1, gr * 1.6); odc(0.0605, yk, -0.0015, 0.0695, yk - 0.002, -0.094, gr * 0.9, gr * 1.5); odc(0.0695, yk - 0.002, -0.094, 0.069, yk - 0.028, -0.11, gr * 0.9, gr * 1.4);
   }
-  const most = new THREE.Mesh(new THREE.BoxGeometry(0.016, gr * 1.1, gr), mat); most.position.set(0, h * 0.22, 0.001); g.add(most);
+  const xm = 0.031 - w / 2 + 0.0012, ym = h * 0.2, most = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-xm, ym, 0.001), new THREE.Vector3(0, ym + 0.0055, 0.0035), new THREE.Vector3(xm, ym, 0.001)), 10, gr * 0.62, 7), mat); g.add(most); // mostek łukiem nad nosem
   g.userData.mat = mat;
   return g;
 }
@@ -709,7 +711,7 @@ export function ustawMaterialSkory(m: THREE.ShaderMaterial, p: ParametryTwarzy) 
   const u = m.uniforms;
   u.tA.value = texA; u.tB.value = texB;
   (u.uSkora.value as THREE.Color).setRGB(p.skora[0], p.skora[1], p.skora[2]);
-  (u.uWlosy.value as THREE.Color).setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2]);
+  (u.uWlosy.value as THREE.Color).setRGB(...barwaWlosow3D(p.wlosy));
   (u.uOpaska.value as THREE.Color).setRGB(p.kolorOpaski[0], p.kolorOpaski[1], p.kolorOpaski[2]);
   u.uWiek.value = p.wiek; u.uWzSiw.value = p.wzorSiwienia ?? 0; u.uSiwizna.value = p.siwizna; u.uRum.value = p.rumieniec; u.uOpal.value = p.opalenizna; u.uPiegi.value = p.piegi; u.uPlamy.value = p.plamy;
   u.uMakijaz.value = p.plec === "K" ? 0.35 + p.ziarno * 0.5 : 0;
@@ -797,7 +799,7 @@ function kadr(o: OsobaTwarzy, bezStrojuOk = false, widok?: WidokGlowy): Kadr | n
       for (let i = 0; i < f.nV; i++) { const k = f.sk[i] * 3; for (let j = 0; j < 3; j++) fp[i * 3 + j] = P[k + j] + (f.base[i * 3 + j] - B[k + j]) * vol; }
       (f.geo.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true; f.geo.computeVertexNormals();
       f.mesh.visible = true; s.matWlosy.uniforms.tW.value = f.tex;
-      const sw = p.siwizna; (s.matWlosy.uniforms.uKol.value as THREE.Color).setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2]); s.matWlosy.uniforms.uSiw.value = sw; s.matWlosy.uniforms.uZiarno.value = p.ziarno;
+      const sw = p.siwizna; (s.matWlosy.uniforms.uKol.value as THREE.Color).setRGB(...barwaWlosow3D(p.wlosy)); s.matWlosy.uniforms.uSiw.value = sw; s.matWlosy.uniforms.uZiarno.value = p.ziarno;
     }
   }
   // koszulka (portret z tłem): projekt stroju przygotowany wcześniej (przygotujStroj — płótno z nadrukami)
@@ -975,14 +977,18 @@ function ladujFryzury(): Promise<void> { teksturaWlosow(); return Promise.resolv
 
 // ————————————————————————————— strój na portrecie —————————————————————————————
 const projekty = new Map<string, { klucz: string; plotno: HTMLCanvasElement; rekawy: HTMLCanvasElement | null; dodatek: string; kolnierz: string; kolnierzKod?: string; kolorKolnierza: string }>();
-function kluczStrojuPortretu(o: OsobaTwarzy): string { const k = o.stroj; return k ? `${k.baza}|${k.dodatek}|${k.wzor ?? ""}|${k.sponsor ?? ""}|${k.herb ? k.herb.length + k.herb.slice(-24) : ""}|${(k.naszywki?.prawy ?? []).map((n) => n.uri.length + n.uri.slice(-16)).join(",")}|${k.opaska ? k.opaska.kolor + k.opaska.napis : ""}|${k.wyglad ? JSON.stringify(k.wyglad.rekawy ?? {}) : ""}|${k.kolnierz ?? ""}|${k.wyglad?.kolorKolnierza ?? ""}` : "brak"; }
+export function kluczStrojuPortretu(o: OsobaTwarzy): string { const k = o.stroj; return k ? `${k.baza}|${k.dodatek}|${k.wzor ?? ""}|${k.sponsor ?? ""}|${k.herb ? k.herb.length + k.herb.slice(-24) : ""}|${(k.naszywki?.prawy ?? []).map((n) => n.uri.length + n.uri.slice(-16)).join(",")}|${k.opaska ? k.opaska.kolor + k.opaska.napis : ""}|${k.wyglad ? JSON.stringify(k.wyglad.rekawy ?? {}) : ""}|${k.kolnierz ?? ""}|${k.wyglad?.kolorKolnierza ?? ""}` : "brak"; }
+/** Komplet osoby na portrecie (barwy, wzór, herb, sponsor, kołnierz, naszywki) jako projekt stroju; bez danych — zielona treningowa. */
+export function projektStrojuPortretu(o: OsobaTwarzy) {
+  const st = o.stroj ?? { baza: "#1f7a43", dodatek: "#ffffff", wzor: "jednolity" };
+  return projektZOpcji({ baza: st.baza, dodatek: st.dodatek, wzor: st.wzor ?? "jednolity", herb: st.herb ?? null, sponsorzy: st.sponsor ? { piers: st.sponsor } : undefined, kolnierz: "kolnierz" in st ? st.kolnierz : undefined,
+    naszywki: "naszywki" in st ? st.naszywki : undefined, opaski: "opaska" in st && st.opaska ? { kapitan: st.opaska } : undefined, wyglad: "wyglad" in st ? st.wyglad : undefined });
+}
 /** Płótno projektu koszulki dla portretu (asynchronicznie: obrazy herbu i logo sponsora). Domyślnie — zielona treningowa. */
 async function przygotujStroj(o: OsobaTwarzy): Promise<void> {
   if (o.przezroczyste && !o.popiersie) return;
   const k = kluczStrojuPortretu(o); if (projekty.has(k)) return;
-  const st = o.stroj ?? { baza: "#1f7a43", dodatek: "#ffffff", wzor: "jednolity" };
-  const p = projektZOpcji({ baza: st.baza, dodatek: st.dodatek, wzor: st.wzor ?? "jednolity", herb: st.herb ?? null, sponsorzy: st.sponsor ? { piers: st.sponsor } : undefined, kolnierz: "kolnierz" in st ? st.kolnierz : undefined,
-    naszywki: "naszywki" in st ? st.naszywki : undefined, opaski: "opaska" in st && st.opaska ? { kapitan: st.opaska } : undefined, wyglad: "wyglad" in st ? st.wyglad : undefined });
+  const p = projektStrojuPortretu(o);
   const plotno = document.createElement("canvas");
   // rękawy jak w meczu: projekt bez rzutu rękawów + osobna tekstura rękawów (malujRekawy → wlaczRekawy w shaderze koszulki)
   let rekawy: HTMLCanvasElement | null = document.createElement("canvas");
@@ -1008,7 +1014,13 @@ const LIMIT_PROJEKTOW = IOS_PORTRETY ? 16 : 64;
 const PAMIEC_MAX = IOS_PORTRETY ? 200 : 500, IDB_MAX = 4000; // RAM: dataURL JPEG 256² ≈ 20–30 KB (×2 w UTF-16) — na iOS ok. 10 MB zamiast 25 MB
 const pamiec = new Map<string, string>();
 const oczekujace = new Map<string, Promise<string | null>>();
-const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void; proby?: number }[] = [];
+const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void; proby?: number; /** awatar chwilowo się nie udał — dawny portret bez zapisu na dysk */ zapas?: boolean; bezAwatara?: boolean }[] = [];
+// AW1: awatar = postać z boiska. Trzy porażki z rzędu (brak modelu, pamięci GPU) — do końca sesji dawny portret; najsłabsze telefony zawsze dawny.
+let bledyAwatara = 0;
+const awatarMozliwy = (o: OsobaTwarzy) => bledyAwatara < 3 && profilAktywny().profil !== "slaby" && !(o.popiersie && wstrzymane()) /* karta strzelca w trakcie meczu: drugi kontekst z pełną postacią zaciąłby grę */;
+async function awatar(o: OsobaTwarzy): Promise<string | null> { try { const u = await Promise.race([(await import("../obraz3d/portret")).awatarZPostaci(norm(o)), new Promise<null>((ok) => setTimeout(() => ok(null), 45000))]) /* zawieszona praca nie zatrzymuje kolejki */; bledyAwatara = u ? 0 : bledyAwatara + 1; return u; } catch (e) { console.warn("[awatar] z postaci się nie udał — dawny portret", e); bledyAwatara++; return null; } }
+/** Tekstury, fryzura i strój dawnego portretu (zapas) — wczytywane dopiero, gdy są potrzebne. */
+const dawnyGotowy = (o: OsobaTwarzy): Promise<unknown> => laduj().then(ladujFryzury).then(() => przygotujStroj(o).catch(() => undefined)).then(() => przygotujLogoOpaski(o)).catch(() => undefined);
 const PRZERWY_PONOWIEN = [700, 2000, 5000, 12000, 25000]; // ms — potem portret z puli (Twarz.tsx ponowi jeszcze później)
 let bezczynnosc: ReturnType<typeof setTimeout> | null = null;
 /** Bez portretów do zrobienia przez 20 s — oddajemy kontekst WebGL (na iOS miejsce dla meczu 3D i innych scen). */
@@ -1045,10 +1057,17 @@ async function petla() {
   try {
     const czas = { ms: 0 }; // tylko praca w wątku (render + odczyt), bez czekania na GPU
     while (kolejka.length && czas.ms < (wolno ? 1 : 12)) {
+      // AW1: najpierw awatar z tej samej postaci 3D co na boisku (obraz3d/portret.ts); dawny portret z własną głową — tylko zapas
+      if (!kolejka[0].bezAwatara && awatarMozliwy(kolejka[0].o)) {
+        const z = kolejka.shift()!, t0 = teraz(); await chwilaBezczynnosci(600); const w = await awatar(z.o); czas.ms += Math.max(4, (teraz() - t0) * 0.05);
+        if (w) { zapamietaj(z.k, w); void idbZapisz(z.k, w); z.ok(w); continue; }
+        z.zapas = z.bezAwatara = true; await dawnyGotowy(z.o); kolejka.unshift(z);
+      }
+      if (!texA?.image || !texB?.image) await dawnyGotowy(kolejka[0].o);
       if (!silnik && texA?.image && texB?.image) { await chwilaBezczynnosci(1500); const s0 = silnik ?? zbuduj(); if (!s0) break; continue; } // 2.1.8: bez rozgrzej() — kompilacja całej sceny w tle (sekundy GPU) trafiała na wejście w Skład/Klub; shadery kompilują się przy pierwszym portrecie, tylko potrzebne (jak 2.1.7)
       const z = kolejka.shift()!;
       let wynik: string | null = null; try { wynik = await renderujBezBlokady(z.o, (z.proby ?? 0) >= 2, czas); } catch { wynik = null; }
-      if (wynik) { zapamietaj(z.k, wynik); void idbZapisz(z.k, wynik); z.ok(wynik); continue; }
+      if (wynik) { zapamietaj(z.k, wynik); if (!z.zapas) void idbZapisz(z.k, wynik); /* chwilowy zapas nie zostaje na stałe — po ponownym uruchomieniu osoba dostanie awatar z postaci */ z.ok(wynik); continue; }
       // pusty/niepełny render (utracony kontekst, niegotowe zasoby, brak kontekstu) — NIE zapisujemy; ponowienie po przerwie
       const proba = z.proby ?? 0;
       if (brakWebGL || proba >= PRZERWY_PONOWIEN.length) { z.ok(null); continue; }
@@ -1060,7 +1079,7 @@ async function petla() {
     }
   } finally { pracuje = false; zajety = null; zwolnij(); }
   if (!kolejka.length) planujZwolnienie();
-  if (!silnik && kolejka.length) { setTimeout(planuj, Math.max(400, budowaPo - teraz())); return; }
+  if (!silnik && kolejka.length && (kolejka[0].bezAwatara || !awatarMozliwy(kolejka[0].o))) { setTimeout(planuj, Math.max(400, budowaPo - teraz())); return; }
   if (wolno) { if (kolejka.length) setTimeout(planuj, 350); return; }
   planuj();
 }
@@ -1118,11 +1137,11 @@ export function portret3d(osoba: OsobaTwarzy): Promise<string | null> {
   if (!webglDostepny()) return Promise.resolve(null);
   const pr = idbCzytaj(k).then((z) => {
     if (z) { zapamietaj(k, z); return z; }
-    return laduj().then(ladujFryzury).then(() => przygotujStroj(o).catch(() => undefined)).then(() => przygotujLogoOpaski(o)).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
+    return (awatarMozliwy(o) ? Promise.resolve() : dawnyGotowy(o)).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
   }).catch(() => null).finally(() => oczekujace.delete(k));
   oczekujace.set(k, pr);
   return pr;
 }
 
 /** Do testów/arkuszy: render bez kolejki i pamięci. */
-export async function portret3dTeraz(o: OsobaTwarzy): Promise<string | null> { await laduj(); await ladujFryzury(); await przygotujStroj(o); await przygotujLogoOpaski(o); await poKolejce(); return renderuj(norm(o)); }
+export async function portret3dTeraz(o: OsobaTwarzy, dawny = false): Promise<string | null> { if (!dawny && awatarMozliwy({ ...o, popiersie: false })) { const u = await awatar(o); if (u) return u; } await laduj(); await ladujFryzury(); await przygotujStroj(o); await przygotujLogoOpaski(o); await poKolejce(); return renderuj(norm(o)); }

@@ -11,7 +11,7 @@ export function bokiKompletu(ultra: boolean, bramkarz: boolean, zrodlo: (proporc
 export const naTelefonie = <T,>(pelny: T, telefon: T): T => (urzadzenieMobilne() ? telefon : pelny);
 /** Ten sam rysunek w mniejszym płótnie (tylko telefon), najwyżej `bok` px w poziomie. */
 export function mniejszePlotno(c: HTMLCanvasElement, bok: number): HTMLCanvasElement { if (!urzadzenieMobilne() || c.width <= bok) return c; const m = document.createElement("canvas"); m.width = bok; m.height = Math.max(1, Math.round((c.height * bok) / c.width)); const x = m.getContext("2d")!; x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, m.width, m.height); return m; }
-/** UWAGA: obrazu oka z modelu NIE wolno przerysować na płótno 2D — kanał A to maska tęczówki, a płótno kasuje kolor tam, gdzie A = 0 (czarne białka). Mniejszy obraz robi się w pliku modelu. */
+/** UWAGA: obrazu oka z modelu NIE wolno przerysować na płótno 2D — kanał A to maska tęczówki, a płótno kasuje kolor tam, gdzie A = 0 (czarne białka). Mniejszy obraz jest w samym modelu (2048 → 1024 px, 21 → 5,6 MB: scripts/postac4k/oko_mniejsze.py). */
 /** Kształty osób (morfy) w połowie precyzji: przesunięcie 10 cm z dokładnością 0,05 mm, a na karcie dwa razy mniej (telefon). Wołać raz na renderer, przed postaciami. */
 export function morfyPolowki(r: THREE.WebGLRenderer): void {
   if (!urzadzenieMobilne()) return; const gl = r.getContext?.() as (WebGL2RenderingContext & { __polowki?: true }) | undefined; if (!gl || gl.__polowki || typeof gl.texStorage3D !== "function") return;
