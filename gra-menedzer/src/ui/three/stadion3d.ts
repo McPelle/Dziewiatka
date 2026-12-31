@@ -14,6 +14,7 @@ import { BLACHA_TRAPEZ_TEX, BLACHA_TRAPEZ_FAL } from "./zasoby/blachaTrapezDane"
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
+import { pojemnoscObiektu } from "../../data/obiektyDomowe";
 import { BRYLY_STADIONOW } from "../../data/brylyStadionow";
 import { WSPOLNE_STADIONY } from "../../data/ksztaltyStadionow";
 import { ksztaltOgolny, ksztaltRealny, ksztaltZDachami } from "./ksztaltTrybun";
@@ -538,7 +539,7 @@ function* budujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu, wynik: S
   const r = rng(klub.nazwa);
   const grupa = new THREE.Group(); wynik.grupa = grupa;
   const [kol1, kol2] = barwyKlubu(klub.nazwa);
-  const poj = klub.pojemnosc;
+  const poj = pojemnoscObiektu(klub);
   const nisko = klub.poziom >= 7;
   // duże obiekty (≥ 30 tys.) — typ obiektu z danych (pierścienie, narożniki, dach, bieżnia); reszta — ręczne opracowania i OSM
   const ksReal = ksztaltRealny(klub);

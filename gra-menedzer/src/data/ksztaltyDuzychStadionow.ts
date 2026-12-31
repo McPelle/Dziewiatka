@@ -19,7 +19,7 @@ interface OpisDuzego {
   dach: Dach;
   /** krzesełka (powtórzenie = większy udział), górne pierścienie */
   k: string[]; kg?: string[]; wz?: KsztaltStadionu["wzor"];
-  el?: string; dk?: string; luk?: boolean; biez?: boolean;
+  el?: string; dk?: string; luk?: boolean; biez?: boolean; /** barwa bieżni */ bk?: string;
   /** dach rozsuwany nad murawą; część dachu przezroczysta od strony boiska (0..1, domyślnie 0,3 przy pełnym dachu) */
   roz?: boolean; pp?: number;
   /** udziały S, N, W, E (gdy trybuny bardzo nierówne, np. Südtribüne) */
@@ -31,7 +31,8 @@ const BIAL = "#f2f2f2", CZER = "#c8102e", NIEB = "#1d3f94", ZIEL = "#1f7a3a", ZO
 
 const OPISY: OpisDuzego[] = [
   // ——— Polska ———
-  { n: ["Stadion Śląski", "Stadion Śląski w Chorzowie"], p: [2, 2, 2, 2], rog: true, dach: "pelny", pp: 0.6, biez: true, k: [CZER, CZER, BIAL, NIEB], wz: "mozaika", el: "#d8d8d4", dk: "#e8e8ea", o: "Stadion Śląski w Chorzowie: owalna misa z bieżnią lekkoatletyczną, dwa pierścienie trybun, dach nad całą widownią." },
+  // stadiumguide.com (zdjęcie wnętrza): niebieska bieżnia, niebieskie krzesełka, jasny przezroczysty dach nad całą widownią
+  { n: ["Stadion Śląski", "Stadion Śląski w Chorzowie"], p: [2, 2, 2, 2], rog: true, dach: "pelny", pp: 0.85, biez: true, bk: "#3f7fc0", k: [NIEB, "#2456a8", NIEB, "#2f66bc"], wz: "mozaika", el: "#d8d8d4", dk: "#e3e8ea", o: "Stadion Śląski w Chorzowie: owalna misa dookoła niebieskiej bieżni, dwa pierścienie trybun z niebieskimi krzesełkami, jasny przejrzysty dach nad całą widownią." },
   { n: ["Stadion Narodowy", "Stadion Narodowy w Warszawie", "PGE Narodowy"], p: [2, 2, 2, 2], rog: true, dach: "pelny", roz: true, pp: 0.5, k: [CZER, CZER, BIAL, CZER, BIAL], kg: [BIAL, CZER, CZER], wz: "mozaika", el: "#c9c2b8", dk: "#e8e8ea", o: "Stadion Narodowy w Warszawie: dwupoziomowa zamknięta misa z rozsuwanym dachem nad całą widownią." },
   // ——— Hiszpania ———
   { n: ["Estadio Santiago Bernabéu", "Santiago Bernabéu", "Real Madryt"], p: [3, 3, 3, 3], rog: true, dach: "pelny", roz: true, k: [BIAL, BIAL, "#d9d9de"], wz: "mozaika", el: "#c0c4c8", dk: "#d8dadc", o: "Santiago Bernabéu: zamknięta misa z trzema pierścieniami trybun i zamykanym dachem, stalowa elewacja z lamel." },
@@ -113,7 +114,7 @@ function zbuduj(o: OpisDuzego): KsztaltStadionu {
     trybuny[st] = { u: o.u?.[i] ?? (o.biez ? (wzdluz ? 1 : 2.4) : wzdluz ? 1.5 : 1) * (p === 3 ? 2.3 : p === 2 ? 1.6 : 1), p, dach };
   });
   return { trybuny, narozniki: o.rog, krzeselka: o.k, krzeselkaGorne: o.kg, wzor: o.wz ?? "mozaika", elewacja: o.el, dachKolor: o.dk, dachTyp: o.luk ? "luk" : undefined,
-    bieznia: o.biez ? "lekkoatletyczna" : undefined, otoczenie: "metropolia", opis: o.o, reczny: true, typ: true,
+    bieznia: o.biez ? "lekkoatletyczna" : undefined, biezniaKolor: o.bk, otoczenie: "metropolia", opis: o.o, reczny: true, typ: true,
     dachPrzezr: o.dach === "brak" ? undefined : o.pp ?? 0.3, dachRozsuwany: o.roz };
 }
 for (const o of OPISY) { const ks = zbuduj(o); for (const n of o.n) _mapa.set(klucz(n), ks); }

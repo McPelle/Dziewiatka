@@ -2,6 +2,7 @@
 // albo wieś (pola, las, domy przy drodze, kościół, stodoły). Tania geometria: instancje (bloki, domy, drzewa) i scalone
 // siatki z kolorami wierzchołków (pola, drogi, tory, kościół) — ok. 9 wywołań rysowania na całe otoczenie.
 // Deterministyczne dla klubu (rng z nazwy); w trybie lekkim mniejszy zasięg i mniej obiektów.
+import { kluczObiektu } from "../../data/obiektyDomowe";
 import * as THREE from "three";
 import { dom, geoImpostora, kafleGatunku, materialDrzewa, WYS_DRZEWA, type TypDomu } from "./zasobyBlender";
 import type { Klub, StanGry } from "../../engine/types";
@@ -95,7 +96,7 @@ function geoDrzewa(iglaste: boolean): THREE.BufferGeometry {
 /** Otoczenie klubu: PRAWDZIWE z OpenStreetMap (dane z pipeline'u scripts/stadiony → src/data/otoczenieOsm.ts), a gdy klub
  *  danych nie ma — proceduralne, deterministycznie unikalne (ziarno z nazwy klubu + cechy regionu). `osm` = użyto danych OSM. */
 export function zbudujOtoczenieKlubu(klub: Klub, typ: TypOtoczenia, r: () => number, R0: number, mat: THREE.Material, o: OpcjeOtoczenia, orbita: number, strefa: StrefaStadionu): { grupa: THREE.Group; osm: boolean } {
-  const d = otoczenieKlubu(klub.nazwa), reg = cechyRegionu(klub), dna = losDna(haszDna("stadion-tlo:" + klub.nazwa));
+  const d = otoczenieKlubu(kluczObiektu(klub)), reg = cechyRegionu(klub), dna = losDna(haszDna("stadion-tlo:" + klub.nazwa));
   const grupa = d ? zbudujOtoczenieRozwiniete(d, strefa, { klucz: klub.nazwa, miasto: klub.miasto, woj: (klub as any).woj, noc: o.noc, wieczor: o.wieczor, snieg: o.snieg, deszcz: o.deszcz, miesiac: o.miesiac, lekka: o.lekka, wies: typ === "wies" }).grupa : zbudujOtoczenie(typ, r, R0, mat, o, orbita, klub, strefa);
   // góry na południowym horyzoncie (Beskidy, Tatry, Sudety…) — kierunek z danych OSM albo umownie +z
   const pd: [number, number] = d ? [-d.polnoc[0], -d.polnoc[1]] : [0, 1];

@@ -1,3 +1,4 @@
+import { nalozObiektDomowy } from "../data/obiektyDomowe";
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { zastosujPaczkiSwiata } from "./aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
@@ -801,6 +802,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
         const pojMult = Math.max(0.85, Math.min(1.35, klub.pojemnosc / typowa));
         klub.kasa = Math.round((kasaStartu(s, poziom) * los(0.75, 1.25) * rangaMult * pojMult) / 100) * 100;
       }
+      nalozObiektDomowy(klub); // po budżecie startowym: cudzy, większy stadion nie dodaje kasy
       // Rodzaj murawy wg szczebla: Ekstraklasa/I liga — podgrzewana; II–III liga — naturalna; IV liga i niżej — często sztuczna (gra zimą).
       klub.murawa = poziom <= 2 ? "podgrzewana" : poziom <= 4 ? "naturalna" : szansa(0.7) ? "sztuczna" : "naturalna";
       { const ob = OBIEKTY_OSM[klub.nazwa.replace(/\s+(II|III)$/, "")]; // prawdziwy obiekt (OpenStreetMap): nawierzchnia i maszty

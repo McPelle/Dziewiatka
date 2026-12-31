@@ -1,6 +1,7 @@
 // Stadion 3D do oglądania: w zakładce klubu (zwiedzanie: obracanie, przybliżanie, przesuwanie, gotowe ujęcia, spacer,
 // pora dnia — zwiedzanie/; widać trwające budowy) i jako tło menu
 // (wolno krążąca kamera, pora dnia wg zegara w telefonie, lekki ruch obrazu przy przechylaniu telefonu).
+import { pojemnoscObiektu } from "../../data/obiektyDomowe";
 import { EKSPOZYCJA_PODGLADU, powietrzePodgladu } from "./powietrzePodgladu";
 import { useEffect, useRef, useState } from "react";
 import { warunkiWidokuStadionu } from "./warunkiWidoku";
@@ -136,7 +137,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     if (bloom) composer.addPass(bloom);
     composer.addPass(new OutputPass());
     const d0 = duchRef.current; // projekt trybuny: kadr obejmuje boisko i ducha (mały stadion + duża dobudowa)
-    const rozmiar = Math.max(70 + Math.sqrt(klub.pojemnosc) * 0.9, d0 ? Math.max(Math.abs(d0.cz) + Math.max(d0.gl, d0.dl) / 2 + 8, (Math.max(Math.abs(d0.cx) + Math.max(d0.gl, d0.dl) / 2, 60) + 8) / 1.2) * 2.2 : 0); // ujęcie „z lotu ptaka” na wys. 1,25·r przy polu widzenia 40°
+    const rozmiar = Math.max(70 + Math.sqrt(pojemnoscObiektu(klub)) * 0.9, d0 ? Math.max(Math.abs(d0.cz) + Math.max(d0.gl, d0.dl) / 2 + 8, (Math.max(Math.abs(d0.cx) + Math.max(d0.gl, d0.dl) / 2, 60) + 8) / 1.2) * 2.2 : 0); // ujęcie „z lotu ptaka” na wys. 1,25·r przy polu widzenia 40°
     let kat = 0.6, tiltX = 0, tiltY = 0; const wys = tlo ? 0.45 : 0.6;
     // podgląd (nie tło menu): zwiedzanie — gesty, przybliżanie, ujęcia, spacer, pora dnia (zwiedzanie/)
     const zw = tlo ? null : uruchomZwiedzanie({ cam, el, scena, stad, swiatla: swiatlaS, klub, s: stan, lekka, cienie: renderer.shadowMap.enabled, rozmiar,
@@ -202,7 +203,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     })().catch((e) => { for (const f of czesciowe.reverse()) { try { f(); } catch { /* */ } } if (!przerwane) setAwaria("budowa sceny: " + String((e as Error)?.message ?? e).slice(0, 60)); });
     return () => { przerwane = true; if (sprzataj) sprzataj(); else for (const f of czesciowe.reverse()) { try { f(); } catch { /* */ } } };
     }, () => setAwaria("brak WebGL"));
-  }, [klub.id, klub.pojemnosc, s?.budowy?.length, noc, tlo, proba, awaria, start, !!(s ?? swiat)]);
+  }, [klub.id, klub.pojemnosc, klub.pojemnoscObiektu, s?.budowy?.length, noc, tlo, proba, awaria, start, !!(s ?? swiat)]);
   if (awaria) return tlo ? <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}><TloStadion /><Text style={{ position: "absolute", left: 6, bottom: 4, color: "rgba(255,255,255,0.55)", fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ }}>3D: {awaria}</Text></View> : <View style={{ width: "100%", borderRadius: 10, overflow: "hidden" }}><WidokStadionu klub={klub} oswietlenie={klub.oswietlenie ?? klub.poziom <= 3} budowy={s?.budowy} /></View>; // zapas: plan 2D TEGO stadionu (nigdy obraz tła menu)
   if (tlo) return (
     <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}>

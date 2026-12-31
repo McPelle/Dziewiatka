@@ -5,6 +5,7 @@
 // wymaga). Wydajność: plan liczony raz; bryły scalone w kawałki 200×200 m z dwoma poziomami LOD (THREE.LOD — detale tylko
 // blisko kamery), drzewa/auta/latarnie/słupy jako instancje, warstwy terenu płaskie. Tryb `lekka` (telefon): rzadsza siatka
 // gruntu, mniej drzew/aut/domów, bez krawężników i detali dalej niż ~150 m.
+import { kluczObiektu } from "../../../data/obiektyDomowe";
 import * as THREE from "three";
 import type { OtoczenieOsm } from "../otoczenieDane";
 import { otoczenieKlubu } from "../otoczenieDane";
@@ -82,6 +83,6 @@ export function zbudujOtoczenieRozwiniete(d: OtoczenieOsm, strefa: StrefaStadion
 
 /** Wygodny wariant dla klubu: dane OSM z otoczenieDane.ts; null, gdy klub nie ma danych (wtedy zostaje otoczenie proceduralne). */
 export function otoczenieRozwinieteKlubu(klub: { nazwa: string; miasto?: string; woj?: string }, strefa: StrefaStadionuRozw, o: Omit<OpcjeOtoczeniaRozw, "klucz" | "miasto" | "woj">): OtoczenieRozwiniete | null {
-  const d = otoczenieKlubu(klub.nazwa); if (!d) return null;
+  const d = otoczenieKlubu(kluczObiektu(klub)); if (!d) return null;
   return zbudujOtoczenieRozwiniete(d, strefa, { ...o, klucz: klub.nazwa, miasto: klub.miasto ?? "", woj: klub.woj });
 }

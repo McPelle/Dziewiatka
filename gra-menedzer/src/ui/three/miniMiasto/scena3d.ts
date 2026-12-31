@@ -11,6 +11,7 @@
 // wszystkie bryły w JEDNEJ siatce (Bryly + materiał otoczenia — okna, witryny, śnieg, mokro, światła wieczorem), auta
 // instancjami (zbudujAuta), wszystkie napisy w jednym atlasie. Tryb lekki: mniej aut i drobiazgów. Zasoby zwalnia
 // zwolnijScene (Stadion3DWidok / Mecz3D) jak resztę stadionu.
+import { kluczObiektu } from "../../../data/obiektyDomowe";
 import * as THREE from "three";
 import type { Klub, StanGry } from "../../../engine/types";
 import { planMiniMiasta, type PlanMiniMiasta } from "../../../engine/miniMiasto/plan";
@@ -99,7 +100,7 @@ export function dodajMiniMiasto(grupa: THREE.Group, s: StanGry | null, klub: Klu
   const plot = grupa.userData.plotBoiska as { xW: number; xE: number; zN: number; zS: number } | undefined;
   if (plot) { T.linia([[-plot.xW, -plot.zN], [plot.xE, -plot.zN], [plot.xE, plot.zS], [-plot.xW, plot.zS], [-plot.xW, -plot.zN]], 1.2); }
   // ——— przeszkody: otoczenie z OSM albo pierścień zabudowy proceduralnej ———
-  const d = (() => { try { return otoczenieKlubu(klub.nazwa); } catch { return null; } })();
+  const d = (() => { try { return otoczenieKlubu(kluczObiektu(klub)); } catch { return null; } })();
   const parkOsm: [number, number][][] = [];
   if (d) {
     for (const b of d.budynki) T.wielokat(b.p);

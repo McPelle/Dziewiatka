@@ -111,7 +111,7 @@ export function fakty(s: StanGry, m: MeczLive): Fakt[] {
     if (k.trenerNazwisko && k.id !== s.mojKlub && k.trenerOd) out.push({ id: `tr:${k.id}`, waga: 1, tekst: `Na ławce ${krD} trener ${k.trenerImie ?? ""} ${k.trenerNazwisko}, w klubie od ${k.trenerOd} roku.`.replace("  ", " ") });
   }
   const kd = s.kluby[m.dom.klubId];
-  if (kd.pojemnosc) out.push({ id: "stadion", waga: 1, tekst: `${kd.stadion ?? `Stadion ${wMiejscowosci(kd.miasto)}`} — ${odm(kd.pojemnosc, "miejsce", "miejsca", "miejsc")}${kd.murawa === "sztuczna" ? ", sztuczna nawierzchnia" : kd.murawa === "podgrzewana" ? ", podgrzewana murawa" : ""}.` });
+  if (kd.pojemnosc) out.push({ id: "stadion", waga: 1, tekst: `${kd.stadion ?? `Stadion ${wMiejscowosci(kd.miasto)}`} — ${odm(kd.pojemnoscObiektu ?? kd.pojemnosc, "miejsce", "miejsca", "miejsc")}${kd.murawa === "sztuczna" ? ", sztuczna nawierzchnia" : kd.murawa === "podgrzewana" ? ", podgrzewana murawa" : ""}.` });
   // bilans z rywalem (archiwum meczów Twojej kariery)
   const rywal = m.dom.klubId === s.mojKlub ? m.gosc.klubId : m.gosc.klubId === s.mojKlub ? m.dom.klubId : null;
   if (rywal) {

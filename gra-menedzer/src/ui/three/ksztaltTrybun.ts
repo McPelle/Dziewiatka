@@ -6,14 +6,15 @@ import { ksztaltDuzegoStadionu, ksztaltDuzyTypowy } from "../../data/ksztaltyDuz
 import { WSPOLNE_STADIONY, ksztaltStadionu, type KsztaltStadionu, type TrybunaKsztalt } from "../../data/ksztaltyStadionow";
 import { BRYLY_STADIONOW } from "../../data/brylyStadionow";
 import { OBRYSY } from "../../data/obrysyStadionow";
+import { kluczObiektu, pojemnoscObiektu } from "../../data/obiektyDomowe";
 import { obrysMisy, owalObrysu } from "./brylaStadionu";
 import { pelnyBok, type Strona } from "./trybuny3d";
 
 /** Prawdziwy kształt obiektu klubu: duże areny (≥ 30 tys.: kluby z pucharów, areny finałów, stadiony reprezentacji) —
  *  typ obiektu z danych po nazwie stadionu albo klubu (data/ksztaltyDuzychStadionow.ts); reszta — ręczne opracowania i OSM.
  *  Brak — stadion typowy (ksztaltOgolny). Jedno źródło dla sceny 3D (stadion3d.ts) i testerów pojemności. */
-export function ksztaltRealny(klub: Pick<Klub, "nazwa" | "pojemnosc"> & { stadion?: string }): KsztaltStadionu | undefined {
-  return (klub.pojemnosc >= 30000 ? ksztaltDuzegoStadionu(klub.stadion, klub.nazwa) : undefined) ?? ksztaltStadionu(klub.nazwa);
+export function ksztaltRealny(klub: Pick<Klub, "nazwa" | "pojemnosc"> & { stadion?: string; pojemnoscObiektu?: number }): KsztaltStadionu | undefined {
+  return (pojemnoscObiektu(klub) >= 30000 ? ksztaltDuzegoStadionu(klub.stadion, klub.nazwa) : undefined) ?? ksztaltStadionu(klub.nazwa);
 }
 
 /** Typowy stadion (kluby bez prawdziwego kształtu): trybuny wg pojemności — jak dotąd (podzialTrybun). */
@@ -42,7 +43,7 @@ export function ksztaltZDachami(ks: KsztaltStadionu, klub: Klub): KsztaltStadion
   // Mozaika Gdyni wyłączona w 2.1.23 (z kamery TV sektory wychodziły brunatne zamiast żółto-niebieskich); wraca w 2.1.24,
   // gdy z daleka średni kolor sektora zgodzi się z dawnym układem (uśredniać gotowy kolor sektora, nie mieszać barw).
   const mozaikaGdyni = MOZAIKA_GDYNI && gdynia;
-  const obiekt = WSPOLNE_STADIONY[klub.nazwa] ?? klub.nazwa, bryla = BRYLY_STADIONOW[obiekt]; // najemca gra w bryle gospodarza
+  const obiekt = WSPOLNE_STADIONY[klub.nazwa] ?? kluczObiektu(klub), bryla = BRYLY_STADIONOW[obiekt]; // najemca gra w bryle gospodarza
   const profil = { ...ks, trybuny, bryla, obrysMisy: bryla ? obrysMisy(OBRYSY[obiekt]) ?? (bryla.wymiary ? owalObrysu(...bryla.wymiary) : undefined) : undefined, bursztyn: gdansk && !bryla, detaleSiedzen: gdansk || mozaikaGdyni || klub.nazwa === "Górnik Zabrze" };
   if (mozaikaGdyni) profil.wzor = "mozaika";
   return profil;

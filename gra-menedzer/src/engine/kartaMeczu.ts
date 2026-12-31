@@ -110,7 +110,7 @@ export function zapowiedzMeczu(s: StanGry, dom: string, gosc: string, o: { liga?
     h2h: h.lista.slice(0, 8), bilans: h.bilans,
     absencje: [absencjeKlubu(s, dom), absencjeKlubu(s, gosc)],
     sklady: [przewidywanySklad(s, dom), przewidywanySklad(s, gosc)],
-    stadion: { nazwa: obiekt?.stadion ?? `Stadion w ${obiekt?.miasto ?? "?"}`, miasto: obiekt?.miasto ?? "", pojemnosc: obiekt?.pojemnosc ?? 0, murawa: obiekt?.murawa, zastepczy: zast ? `obiekt zastępczy (${zast.nazwa})` : undefined },
+    stadion: { nazwa: obiekt?.stadion ?? `Stadion w ${obiekt?.miasto ?? "?"}`, miasto: obiekt?.miasto ?? "", pojemnosc: obiekt?.pojemnoscObiektu ?? obiekt?.pojemnosc ?? 0, murawa: obiekt?.murawa, zastepczy: zast ? `obiekt zastępczy (${zast.nazwa})` : undefined },
     sedzia: obsadaZapowiedzi(s, dom, gosc, o.kolejka),
     strzelcy: [strzelcyKlubu(s, dom), strzelcyKlubu(s, gosc)],
   };

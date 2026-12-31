@@ -40,7 +40,7 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 2 | Polonia Bytom | Stadion Polonii Bytom | tak | porównany; pominięty budynek klubowy za bramką |
 | 2 | Polonia Warszawa | Stadion Polonii Warszawa | tak | elewacja, kolor dachu |
 | 2 | Puszcza Niepołomice | Stadion Miejski w Niepołomicach | tak | porównany; pominięta kabina na dachu |
-| 2 | Ruch Chorzów | Stadion Ruchu Chorzów | tak | barwy porównane; w 2026/27 gra na Stadionie Śląskim (twojslask.pl, radarmeczy.pl; frekwencja 10 458 z Odrą, 16.10.2026), Cicha zamknięta — zmiana czeka na silnik: karnety, cele sponsorów, derby i kary liczą się od pojemności |
+| 2 | Ruch Chorzów | Stadion Ruchu Chorzów | tak | gra na Stadionie Śląskim (src/data/obiektyDomowe.ts); misa typowa, wnętrze i dach porównane; MODEL: 12 000 miejsc w meczach ligowych, ściany zewnętrzne |
 | 2 | Stal Mielec | Stadion Miejski im. Grzegorza Lato w Mielcu | tak | porównany (bieżnia, dachy, krzesełka) |
 | 2 | Stal Rzeszów | Stadion Miejski w Rzeszowie | nie: niezgodne wymiary | porównany (tor, trybuny, dach); obrys z mapy niezgodny |
 | 2 | Unia Skierniewice | Stadion Miejski w Skierniewicach | tak | kolory krzesełek, elewacja, kolor dachu |

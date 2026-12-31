@@ -90,7 +90,8 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
   const moj = klubId === s.mojKlub;
   const szerEkranu = useUklad().szer; // Z8
   const trenerMoj = moj && !czyKarieraZawodnika(s); // Z7 (2.1.26): w karierze zawodnika klub gracza prowadzi trener AI — jego twarz, wiek i opis jak w każdym klubie
-  const real = klub ? STADIONY[klub.nazwa] : undefined;
+  const otwiera = klub?.pojemnoscObiektu && klub.pojemnoscObiektu !== klub.pojemnosc ? `klub otwiera ${odm(klub.pojemnosc, "miejsce", "miejsca", "miejsc")}` : ""; // obiekt większy niż część otwierana na ligę
+  const real0 = klub ? STADIONY[klub.nazwa] : undefined, real = real0 && klub?.pojemnoscObiektu ? { ...real0, stadion: klub.stadion, adres: klub.adres, pojemnosc: klub.pojemnoscObiektu } : real0; // gra na cudzym obiekcie (data/obiektyDomowe)
   const liga = klub ? s.ligi[klub.poziom - 1] : undefined;
   const miejsce = klub && liga ? tabelaLigi(s, liga).findIndex((w) => w.klubId === klub.id) + 1 : 0;
 
@@ -142,7 +143,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                   <View style={{ flexDirection: "row", borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)", backgroundColor: "rgba(0,0,0,0.24)" }}>
                     {([
                       ["Miejsce", miejsce ? `${miejsce}.` : "—"],
-                      ["Pojemność", liczba(real?.pojemnosc ?? klub.pojemnosc)],
+                      ["Pojemność", liczba(real?.pojemnosc ?? klub.pojemnoscObiektu ?? klub.pojemnosc)],
                       ["Założony", String(klub.zalozony ?? real?.rok ?? "—")],
                       ["Kadra", String(klub.zawodnicy.length)],
                     ] as const).map(([e, v], i) => (
@@ -159,7 +160,8 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                 <Info etyk="Miasto" wart={klub.miasto} />
                 {(() => { let t = ""; try { t = klub.pozaLiga ? "" : opisPrzynaleznosci(klub); } catch { /* brak danych przynależności */ } return t ? <Info etyk="Przynależność" wart={t} /> : null; })()}
                 <Info etyk="Stadion" wart={real?.stadion ?? klub.stadion} />
-                <Info etyk="Pojemność" wart={`${liczba(real?.pojemnosc ?? klub.pojemnosc)} ${odmSlowo(real?.pojemnosc ?? klub.pojemnosc, "miejsce", "miejsca", "miejsc")}`} />
+                <Info etyk="Pojemność" wart={`${liczba(real?.pojemnosc ?? klub.pojemnoscObiektu ?? klub.pojemnosc)} ${odmSlowo(real?.pojemnosc ?? klub.pojemnoscObiektu ?? klub.pojemnosc, "miejsce", "miejsca", "miejsc")}`} />
+                {otwiera ? <Info etyk="Na mecze ligowe" wart={otwiera} /> : null}
                 {klub.murawa ? <Info etyk="Murawa" wart={klub.murawa === "podgrzewana" ? "naturalna (podgrzewana)" : klub.murawa === "sztuczna" ? "sztuczna" : "naturalna"} /> : null}
                 {(real?.adres || klub.adres) ? <Info etyk="Adres" wart={real?.adres ?? klub.adres} /> : null}
                 {(klub.zalozony || real?.rok) ? <Info etyk="Rok założenia" wart={String(klub.zalozony ?? real?.rok)} /> : null}
@@ -259,7 +261,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
 
               <View style={{ marginTop: 18 }}>
                 <Text style={st.naglowek}>🏟 Stadion z lotu ptaka</Text>
-                <Text style={[st.maly, { marginBottom: 6 }]}>{real?.stadion ?? klub.stadion ?? "Stadion"} · {odm(klub.pojemnosc, "miejsce", "miejsca", "miejsc")} · trybuny i obiekty rosną razem z rozbudową</Text>
+                <Text style={[st.maly, { marginBottom: 6 }]}>{real?.stadion ?? klub.stadion ?? "Stadion"} · {odm(klub.pojemnoscObiektu ?? klub.pojemnosc, "miejsce", "miejsca", "miejsc")}{otwiera ? ` · na ligę ${otwiera}` : ""} · trybuny i obiekty rosną razem z rozbudową</Text>
                 {widok3D && projektW == null && Platform.OS === "web" && grafika3D() // okno projektu trybuny ma własny stadion 3D z duchem — jeden kontekst WebGL naraz (iOS)
                   ? <Stadion3DWidok s={moj ? s : null} swiat={s} klub={klub} />
                   : (
@@ -273,7 +275,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                       </View>
                       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, padding: 8, backgroundColor: "rgba(6,10,17,0.82)", borderTopWidth: 1, borderTopColor: K.linia }}>
                         {[
-                          `${liczba(klub.pojemnosc)} miejsc`,
+                          `${liczba(klub.pojemnoscObiektu ?? klub.pojemnosc)} miejsc`, ...(otwiera ? [`Na ligę: ${otwiera}`] : []),
                           maOswietlenie(klub) ? "Oświetlenie" : "Bez oświetlenia",
                           klub.murawa === "sztuczna" ? "Murawa sztuczna" : klub.murawa === "podgrzewana" ? "Murawa podgrzewana" : "Murawa naturalna",
                           ...(moj && budowyKlubu(s).length ? [`Budowy: ${budowyKlubu(s).length}`] : []),

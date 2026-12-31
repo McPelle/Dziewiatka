@@ -264,6 +264,7 @@ export interface Klub {
   stadion: string; // nazwa stadionu
   murawa?: "podgrzewana" | "naturalna" | "sztuczna"; // rodzaj boiska: podgrzewana (Ekstraklasa/I liga), naturalna (środek), sztuczna (niższe ligi — gra zimą)
   pojemnosc: number; // pojemność stadionu
+  pojemnoscObiektu?: number; // 2.4.0: pełna wielkość cudzego obiektu, na którym klub gra (data/obiektyDomowe); finanse i frekwencja liczą się z `pojemnosc`
   adres: string; // adres klubu (edytowalny)
   adresUrzedowy?: { ulica?: string; nr?: string; kod: string; miejscowosc: string; gmina: string; powiat: string; woj: string; obiekt?: string; lat: number; lon: number; osmBoisko?: string; osmMiejsce?: string; teryt?: string }; // #1160: prawdziwy adres nowego klubu (OSM/TERYT; numer tylko z obiektu niemieszkalnego)
   obiekty: Obiekty; // obiekty wokół stadionu (poziomy 0–4)
