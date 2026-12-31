@@ -54,6 +54,10 @@ bukmacherskich. Skutek w grze: brak zakazu, mniej nośników (bez ścianek ligow
 niepełnoletni, konflikty, napisy, opaski).
 
 ## Edycje specjalne (edycje.ts) — projekt koszulki + zgoda
+**Prawdziwy klub gra zawsze w prawdziwym stroju** (2.3.0): bez koszulki derbowej, retro i różowej; na jubileusz tylko herb jubileuszowy, na 11 listopada tylko
+flaga i napis na karku, w meczu charytatywnym tylko logo fundacji zamiast sponsora. Źródła i jedyna potwierdzona koszulka derbowa (Wisła Kraków,
+20.02.2026, przed początkiem gry) — komentarz `prawdziwyStroj`. Tabela niżej to projekty klubów stworzonych w grze (MODEL).
+
 | edycja | kiedy | projekt (rysuje wzorStroju) | zgoda |
 |---|---|---|---|
 | jubileusz (co 25 lat, rok z `Klub.zalozony` albo data/zalozenie) | mecze u siebie w sezonie jubileuszu | kołnierz polo, złoty ściągacz i mankiety, herb w złotym wieńcu z latami, „1926 · 2026” na karku; w UEFA tylko herb jubileuszowy (≤100 cm², art. 14.04) | Ekstraklasa S.A. (NV) / PZPN-PLP art. 6 ust. 3 (V) / ZPN — brak przepisu / UEFA 14.04 |
