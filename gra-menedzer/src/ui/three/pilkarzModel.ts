@@ -1256,6 +1256,9 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   if (kosci.head) { g.updateMatrixWorld(true); const qh = kosci.head.getWorldQuaternion(new THREE.Quaternion()), qg = g.getWorldQuaternion(new THREE.Quaternion()); przodGlowy = new THREE.Vector3(0, 0, 1).applyQuaternion(qg).applyQuaternion(qh.invert()).normalize(); }
   const bind = new Map<THREE.Object3D, THREE.Quaternion>(zapK.map((k) => [k, k.quaternion.clone()]));
   const dlonie = przygotujDlonie(korzen, h0, kosci);
+  // 2.2.0: strój zachowuje swój shader po uproszczeniu do Lamberta (uproscMaterialy — szatnia, rozmowy, ceremonie na słabym telefonie):
+  // bez niego getr zakrywał całe udo (próg wysokości jest w shaderze), a koszulka i spodenki traciły numer i lamówki
+  for (const m of [matKosz, matSpod, matGetry, matRekawaC, matSkarpet]) if (m && !lekka) m.userData.shaderDlaLamberta = m.userData.splotDlaLamberta = true;
   albedoTkanin(matKosz, matSpod, matGetry); // 2.1.24: biel tkaniny ≤ 0,8 liniowo (~90% sRGB) — prawdziwa biała dzianina, bez poświaty w zbliżeniach
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
   if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matRekawaC) nalozTkanine(matRekawaC, "koszulka", { sponsor: undefined }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
