@@ -38,7 +38,7 @@ for (const sc of SCEN) {
   await czekaj(1500);
   if (sc.dom) { await klik(sc.dom, { dokladnie: true }); await klik(sc.gosc, { dokladnie: true }); }
   else { const kl = p.locator('[role="button"], [tabindex="0"]').filter({ hasText: "›" }); await klik(kl.nth(0)); await klik(kl.nth(1)); }
-  await klik("▶ Graj mecz", { dokladnie: true }); await czekaj(8000);
+  (await klik("Graj mecz", { dokladnie: true })) || (await klik("▶ Graj mecz", { dokladnie: true })); await czekaj(8000);
   if (await klik("Zasymuluj przedmecz", { limit: 20000 })) await czekaj(5000);
   await przy("🏟 Oprawa meczu", "oprawa_meczu");
   await przy("SKŁADY", "plansza_skladow");

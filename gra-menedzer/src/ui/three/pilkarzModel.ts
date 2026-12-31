@@ -52,6 +52,7 @@ import { luznyStroj } from "./strojFaldy4k"; // grafika 4K: sylwetka stroju z sy
 import { brzegNogawkiOsoby, gladkiStroj, koszulkaNaUdzie, nogawkaOsoby, rownyDolKoszulki } from "./strojGladki4k"; // grafika 4K: strój bez rzeźby ciała, równy brzeg, długość nogawki osoby
 import { poprawMorfyTwarzy } from "./twarzMeczu/ksztaltTwarzy4k"; // grafika 4K: żuchwa, wargi i nos według miar ludzi
 import { RABEK_KOSZULKI, rabekModelu } from "./rabekKoszulki";
+import { mniejszeObrazyModelu } from "../jakosc4k/pamiecKarty";
 import { plaskaKlatka } from "./klatkaKoszulki";
 import { skoraUda } from "./skoraUda";
 import { gladkiBark } from "./wagiBarku";
@@ -113,7 +114,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       new GLTFLoader().parse(buf.buffer, "", (g) => {
         void (async () => { try { // 2.2.0 (WY2): każdy krok w osobnym zadaniu (kolejność i wynik bez zmian) — dotąd jedno zadanie ~3 s na telefonie w tle Klubu
         const krok = async (f: (s: THREE.Object3D) => void) => { try { f(g.scene); } catch { /* ten element modelu zostaje jak w pliku */ } await nowyTakt(); };
-        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); await nowyTakt();
+        mniejszeObrazyModelu(g.scene); przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); await nowyTakt();
         await krok(poprawMorfyTwarzy); await krok(przebudujButy);
         dopasujKrojStroju(g.scene); await nowyTakt(); // 2.1.11: współczesna długość spodenek (krojStroju)
         await krok(luznyStroj); await krok(gladkiStroj); await krok(plaskaKlatka); await krok(skoraUda);
@@ -343,6 +344,14 @@ function ruchWtorny(r: Rig, dt: number, wSt: number) {
   if (r.falowanie) { r.falowanie.value.x = r.czasW ?? 0; r.falowanie.value.y = 0.0025 + Math.min(1, (r.vOdd ?? 0) / 7) * 0.009; }
 }
 
+/** 2.2.0: słaby telefon (bez fałd i gęstej siatki) — pas spodenek pod koszulką cofnięty ku osi ciała: rzadkie siatki przenikały się i dół
+ *  koszulki wychodził poszarpany, z plamami spodenek. Poniżej rąbka koszulki kształt bez zmian. */
+function spodenkiPodKoszulka(m: THREE.Material) {
+  const poprz = m.onBeforeCompile.bind(m), klucz = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => { poprz(sh, r); sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+{ vec2 osP = vec2(position.x, position.z - 0.035); transformed.xz -= osP / max(0.02, length(osP)) * 0.024 * smoothstep(${(RABEK_KOSZULKI - 0.012).toFixed(4)}, ${(RABEK_KOSZULKI + 0.02).toFixed(4)}, position.y); }`); };
+  m.customProgramCacheKey = () => klucz() + "|podKosz1";
+}
 /** Falowanie koszulki w shaderze (przed kośćmi, wzdłuż normalnej): dół koszulki i rękawy luźniej, tułów mniej. */
 export function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }, spodenki = false) {
   dodatekTSL(m); // P16: w WebGPU bez falowania
@@ -1268,6 +1277,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   else if (c4k && !lekka) { nalozTkanine(matKosz, "koszulka", { sponsor: undefined }); if (matRekawaC) nalozTkanine(matRekawaC, "koszulka", { sponsor: undefined }); if (matSpod) nalozTkanine(matSpod, "spodenki"); } // G5.19: tkaniny 4K (mipmapy, UV 1 = 1 m) — proceduralna faktura cywilna dawała morę na nowym UV
   else if (o.cywil) { const tk = tkaninaDlaRoli(o.rola, !!o.odziez); nalozTkanineCywilna(matKosz, tk); nalozTkanineCywilna(matSpod, tk === "dres" ? "dres" : "welna"); if (matRekawaC) nalozTkanineCywilna(matRekawaC, tk); }
   const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) { dodajFalowanie(matKosz, falowanie); const ruch = { get value() { return Math.max(0, Math.min(1, (falowanie.value.y - 0.0025) / 0.0075)); } }; matKosz.userData.uTkRuch = ruch; if (matSpod) dodajFalowanie(matSpod, falowanie, true); if (matSpod) matSpod.userData.uTkRuch = ruch; } // fałdy stroju rosną z prędkością
+  if (lekka && matSpod && !o.cywil) spodenkiPodKoszulka(matSpod);
   { const uda = (sm: THREE.SkinnedMesh) => ["thigh_l", "thigh_r", "pelvis"].map((n) => sm.skeleton.bones.findIndex((b) => b.name === n)) as [number, number, number]; korzen.traverse((x) => { const sm = x as THREE.SkinnedMesh; if (sm.isSkinnedMesh && (sm.material === matKosz || sm.userData.czesc === "StrojLod" || sm.userData.czesc === "Koszulka") && !Array.isArray(sm.material) && sm.geometry.getAttribute("aUdo")) koszulkaNaUdzie(sm.material as THREE.Material, uda(sm)); }); } // grafika 4K: dół koszulki kładzie się na podniesionym udzie
   // łatka 1.6.2 (bielizna3d): brzeg krótkiego rękawa i nogawki (lamówka, nitka, grubość, odstawanie), termo w dekolcie; skórę
   // (lajkry na udzie, termo/golf przy szyi) nakłada stworzPostac po twarzy — nalozBieliznePostaci(g.userData.bielizna)
