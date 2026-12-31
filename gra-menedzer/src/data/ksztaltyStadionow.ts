@@ -8,6 +8,7 @@
 // W i E = trybuny za bramkami.
 
 import { KSZTALTY_OSM } from "./stadionyOsm";
+import { NAPISY_KRZESEL, type NapisKrzesel } from "./napisyKrzesel";
 export type BokTrybuny = "S" | "N" | "W" | "E";
 
 export interface TrybunaKsztalt {
@@ -43,6 +44,8 @@ export interface KsztaltStadionu {
   krzeselkaGorne?: string[];
   /** rozkład kolorów: jednolity, sektory (naprzemiennie), mozaika (losowo), pasy (rzędami) */
   wzor?: "jednolity" | "sektory" | "mozaika" | "pasy";
+  /** napisy ułożone z krzesełek (data/napisyKrzesel) */
+  napis?: NapisKrzesel[];
   /** kolor elewacji/zewnętrznych ścian trybun */
   elewacja?: string;
   /** kolor pokrycia dachu */
@@ -480,5 +483,5 @@ for (const [k, g] of Object.entries(WSPOLNE_STADIONY)) if (KSZTALTY_STADIONOW[g]
 /** Kształt stadionu klubu (rezerwy „X II" grające na stadionie pierwszego zespołu — bez dopasowania). */
 export function ksztaltStadionu(nazwa: string): KsztaltStadionu | undefined {
   const r = KSZTALTY_STADIONOW[nazwa];
-  return r ? { ...r, reczny: true } : KSZTALTY_OSM[nazwa];
+  return r ? { ...r, reczny: true, ...(NAPISY_KRZESEL[nazwa] ? { napis: NAPISY_KRZESEL[nazwa] } : {}) } : KSZTALTY_OSM[nazwa];
 }
