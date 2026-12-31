@@ -13,7 +13,7 @@ import { BETON_PH_TEX, BLACHA_PH_TEX } from "./zasoby/konstrukcjePHDane"; // ses
 import { BLACHA_TRAPEZ_TEX, BLACHA_TRAPEZ_FAL } from "./zasoby/blachaTrapezDane"; // sesja 7: profil blachy trapezowej spodu dachów (ambientCG, CC0)
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
-import { barwyKlubu } from "../../data/barwy";
+import { barwyKlubu, podobneBarwy } from "../../data/barwy";
 import { ksztaltOgolny, ksztaltRealny, ksztaltZDachami } from "./ksztaltTrybun";
 import { DL, SZ, DL as DL_SC, SZ as SZ_SC, DACH_FALE, Geo, frontBoku, kolor, budujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
@@ -830,8 +830,8 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       }
       // zgody i układy: każda ekipa stoi razem, tylu ludzi, ilu przyjechało (ZG2), w barwach swojego klubu; miejsce w sektorze stałe dla meczu
       if (o.przyjaciele) for (const [l, ile, g] of [[o.przyjaciele.dom, resztaP.dom, false], [o.przyjaciele.gosc, resztaP.gosc, true]] as const) { if (!l.length || (g && o.goscie?.razem)) continue; const m = Array.from({ length: n }, (_, i) => i).filter((i) => (g ? aGosc[i] === 1 : typy[i] === "mlyn" && !aGosc[i])); if (!m.length) continue;
-        l.forEach((b, e) => { if (ile[e] <= 0) return; const h = rng(`${klub.nazwa}:zgoda:${z.klucz}:${g}:${b.join()}:${e}`), wolne = m.filter((i) => !barwyOs.has(i)); if (!wolne.length) return; const a = wolne[Math.floor(h() * wolne.length)], d = (i: number) => (baza[i * 3] - baza[a * 3]) ** 2 + ((baza[i * 3 + 1] - baza[a * 3 + 1]) * 1.6) ** 2 + (baza[i * 3 + 2] - baza[a * 3 + 2]) ** 2; for (const i of wolne.sort((p, q) => d(p) - d(q)).slice(0, Math.min(ile[e], Math.round(m.length * 0.5)))) { barwyOs.set(i, b); ubierz(i, b, g); ile[e]--; } });
-        if (typeof window !== "undefined") (window as unknown as { __wsparcie3d?: unknown }).__wsparcie3d = { zostaloDom: [...resztaP.dom], zostaloGosc: [...resztaP.gosc], gdzie: [...((window as unknown as { __wsparcie3d?: { gdzie?: number[][] } }).__wsparcie3d?.gdzie ?? []), ...[...barwyOs.keys()].slice(0, 400).filter((_, q) => q % 40 === 0).map((i) => [baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2]].map((v) => +v.toFixed(1)))] }; } // diagnostyka zrzutów
+        l.forEach((b, e) => { if (ile[e] <= 0) return; const h = rng(`${klub.nazwa}:zgoda:${z.klucz}:${g}:${b.join()}:${e}`), wolne = m.filter((i) => !barwyOs.has(i)); if (!wolne.length) return; const a = wolne[Math.floor(h() * wolne.length)], d = (i: number) => (baza[i * 3] - baza[a * 3]) ** 2 + ((baza[i * 3 + 1] - baza[a * 3 + 1]) * 1.6) ** 2 + (baza[i * 3 + 2] - baza[a * 3 + 2]) ** 2; for (const i of wolne.sort((p, q) => d(p) - d(q)).slice(0, Math.min(ile[e], Math.round(m.length * 0.5)))) { barwyOs.set(i, b); ubierz(i, b, g); ile[e]--; } (grupa.userData.ekipy ??= []).push({ gosc: g, nr: e, x: baza[a * 3], y: baza[a * 3 + 1], z: baza[a * 3 + 2] }); });
+        if (typeof window !== "undefined") (window as unknown as { __wsparcie3d?: unknown }).__wsparcie3d = { ekipy: grupa.userData.ekipy, zostaloDom: [...resztaP.dom], zostaloGosc: [...resztaP.gosc], gdzie: [...((window as unknown as { __wsparcie3d?: { gdzie?: number[][] } }).__wsparcie3d?.gdzie ?? []), ...[...barwyOs.keys()].slice(0, 400).filter((_, q) => q % 40 === 0).map((i) => [baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2]].map((v) => +v.toFixed(1)))] }; } // diagnostyka zrzutów
       if (im.instanceColor) im.instanceColor.needsUpdate = true; (gK.getAttribute("aKurtka") as THREE.InstancedBufferAttribute).needsUpdate = true;
       if (im.instanceColor) { rozroznijSasiadow({ n, poz: baza, dna: aDna, koszulka: im.instanceColor.array as Float32Array, kurtka: aKurtka, kadra: (i) => o.kadry?.[aGosc[i] ? 1 : 0]?.wzor ?? 0, barwy: (i) => barwyOs.get(i) ?? (aGosc[i] && o.goscie ? o.goscie.kolory : [kibD1, kibD2]), pomin: (i) => typy[i] === "bojowka",
         nowy: (i, los) => (barwyOs.has(i) ? ubiorKibica(dnaTla("kibic", `${klub.nazwa}:${z.klucz}:s${los}`, i), barwyOs.get(i)![0], barwyOs.get(i)![1], { gosc: !!aGosc[i] }) : aGosc[i] && o.goscie ? ubiorKibica(dnaTla("kibic", `${klub.nazwa}:${z.klucz}:s${los}`, i), o.goscie.kolory[0], o.goscie.kolory[1], { gosc: true, kadra: !!o.kadry?.[1] }) : ubiorKibica(dnaTla("kibic", `${klub.nazwa}:${z.klucz}:s${los}`, i), kibD1, kibD2, { kadra: !!o.kadry?.[0], mlyn: typy[i] === "mlyn", typ: typy[i] })) }); im.instanceColor.needsUpdate = true; }
@@ -864,16 +864,17 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       // szalik tylko u zajętego, widocznego kibica (uwaga koordynatora, zrzuty sesji 3: szaliki „nad pustymi miejscami”): indeksy
       // bez powtórzeń i rosnąco — liczba rysowanych = szaliki osób o indeksie < bieżącej liczby kibiców (wychodzenie, schowany górny poziom)
       const ileSz0 = Math.round(n * (mlyn ? 0.6 : 0.12)); // poza młynem szalik ma co ósmy kibic
-      const szalIdx = (() => { const zb = new Set<number>(); for (let p = 0; p < ileSz0; p++) zb.add(Math.floor(r() * n)); for (const i of zb) if (typy[i] === "bojowka" || typy[i] === "vip") zb.delete(i); return Int32Array.from([...zb].sort((a, b) => a - b)); })(); // tyle samo losowań co dawniej (dalsza losowość stadionu bez zmian)
+      const szalIdx = (() => { const zb = new Set<number>(); for (let p = 0; p < ileSz0; p++) zb.add(Math.floor(r() * n)); for (const i of zb) if (typy[i] === "bojowka" || typy[i] === "vip") zb.delete(i); for (const i of barwyOs.keys()) zb.add(i); /* ZG3: w ekipie zgody szalik ma każdy */ return Int32Array.from([...zb].sort((a, b) => a - b)); })(); // tyle samo losowań co dawniej (dalsza losowość stadionu bez zmian)
       const ileSz = szalIdx.length;
       let szal: THREE.InstancedMesh | undefined;
+      const szalEkipy = (b: [string, string] | undefined, g: boolean): [string, string] | undefined => (b && podobneBarwy(b[0], g && o.goscie ? o.goscie.kolory[0] : kibD1) ? [b[1], b[0]] : b); // te same barwy co gospodarze: szalik z odwróconym tłem
       if (ileSz && !o.lekka) {
         // szalik: gruby (17 cm), oświetlony, w pasy barw klubu z frędzlami na końcach
         // szalik w sektorze gości — w barwach gości (kolor instancji = barwa 1, aK2 = pasy i frędzle)
         const gSz = new THREE.BoxGeometry(1.0, 0.17, 0.04, 4, 1, 1), mSz = new THREE.MeshLambertMaterial({ color: 0xffffff }), aK2 = new Float32Array(ileSz * 3);
-        const hSz = Array.from({ length: ileSz }, (_, j) => { const x = Math.sin(j * 0.9 * 91.7) * 4375.85; return x - Math.floor(x); }), kolSz = Array.from({ length: ileSz }, (_, j) => j).sort((a, b) => hSz[a] - hSz[b]), uWid = { value: n };
+        const hSz = Array.from({ length: ileSz }, (_, j) => { const x = Math.sin(j * 0.9 * 91.7) * 4375.85, w = x - Math.floor(x); return barwyOs.has(szalIdx[j]) ? w * 0.45 : w; /* ekipa zgody częściej trzyma szaliki w górze */ }), kolSz = Array.from({ length: ileSz }, (_, j) => j).sort((a, b) => hSz[a] - hSz[b]), uWid = { value: n };
         gSz.setAttribute("aFaza", new THREE.InstancedBufferAttribute(Float32Array.from(kolSz, (j) => j * 0.9), 1)); gSz.setAttribute("aHs", new THREE.InstancedBufferAttribute(Float32Array.from({ length: ileSz * 2 }, (_, i) => (i % 2 ? szalIdx[kolSz[i >> 1]] : hSz[kolSz[i >> 1]])), 2));
-        for (let i = 0; i < ileSz; i++) col.set(barwyOs.get(szalIdx[kolSz[i]])?.[1] ?? (aGosc[szalIdx[kolSz[i]]] && o.goscie ? o.goscie.kolory[1] : kibD2)).toArray(aK2, i * 3), ((t) => { if (t && i % 2) col.set(t).toArray(aK2, i * 3); })(o.kadry?.[aGosc[szalIdx[kolSz[i]]] ? 1 : 0]?.trzecia); // kadra: co drugi szalik z trzecią barwą
+        for (let i = 0; i < ileSz; i++) col.set(szalEkipy(barwyOs.get(szalIdx[kolSz[i]]), !!aGosc[szalIdx[kolSz[i]]])?.[1] ?? (aGosc[szalIdx[kolSz[i]]] && o.goscie ? o.goscie.kolory[1] : kibD2)).toArray(aK2, i * 3), ((t) => { if (t && i % 2) col.set(t).toArray(aK2, i * 3); })(o.kadry?.[aGosc[szalIdx[kolSz[i]]] ? 1 : 0]?.trzecia); // kadra: co drugi szalik z trzecią barwą
         gSz.setAttribute("aK2", new THREE.InstancedBufferAttribute(aK2, 3));
         mSz.onBeforeCompile = (sh) => { // wymachiwanie szalikiem nad głową — w shaderze (bez przeliczania macierzy na CPU)
           sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uSzal = U_KIB.uSzal; sh.uniforms.uWid = uWid;
@@ -890,7 +891,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
         };
         mSz.customProgramCacheKey = () => "szalik2" + (mlyn ? "M" : "");
         szal = new THREE.InstancedMesh(gSz, mSz, ileSz);
-        for (let i = 0; i < ileSz; i++) { const b = szalIdx[kolSz[i]]; szal.setColorAt(i, col.set(barwyOs.get(b)?.[0] ?? (aGosc[b] && o.goscie ? o.goscie.kolory[0] : kibD1)));
+        for (let i = 0; i < ileSz; i++) { const b = szalIdx[kolSz[i]]; szal.setColorAt(i, col.set(szalEkipy(barwyOs.get(b), !!aGosc[b])?.[0] ?? (aGosc[b] && o.goscie ? o.goscie.kolory[0] : kibD1)));
           v.set(baza[b * 3], baza[b * 3 + 1] + 1.05, baza[b * 3 + 2]); q.setFromAxisAngle(OS_Y, Math.atan2(-baza[b * 3], -baza[b * 3 + 2])); sc.set(1, 1, 1); mtx.compose(v, q, sc); szal.setMatrixAt(i, mtx); }
         szal.visible = mlyn;
         szal.frustumCulled = false; { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0, wid = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);

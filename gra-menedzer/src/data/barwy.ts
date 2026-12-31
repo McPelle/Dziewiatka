@@ -2438,3 +2438,5 @@ uzupelnij(BARWY_KLUBOW, BARWY_GEN); Object.assign(BARWY_KLUBOW, KOREKTY_BARW); /
 uzupelnij(BARWY_KLUBOW, BARWY_ZE_ZRODEL); Object.assign(BARWY_KLUBOW, KOREKTY_ZE_ZRODEL); // barwy z opisów w źródłach (scripts/stroje-audyt/barwy_scal.py)
 for (const [rez, pierwsza] of Object.entries(REZERWY_O_INNEJ_NAZWIE)) if (!BARWY_KLUBOW[rez] && BARWY_KLUBOW[pierwsza]) BARWY_KLUBOW[rez] = BARWY_KLUBOW[pierwsza]; // rezerwy o innej nazwie
  // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+/** Czy dwie barwy z daleka wyglądają tak samo (odległość w RGB). */
+export function podobneBarwy(a: string, b: string): boolean { const r = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = r(a), y = r(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 90; }

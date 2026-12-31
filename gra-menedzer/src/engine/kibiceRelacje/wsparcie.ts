@@ -5,7 +5,8 @@
 // Relacje: dane oraz zmienione w grze (s.relacjeDyn). Rezerwy mają relacje pierwszej drużyny. Odległości — MODEL.
 import { AFILIACJE, PRZYJAZNIE } from "../../data/derby";
 import { GRUPY_KIBICOW } from "../../data/grupyKibicow";
-import { bylaRelacja } from "../../data/kibiceSiec";
+import { RELACJE_ZAGRANICZNE, bylaRelacja } from "../../data/kibiceSiec";
+import { EKIPY_ZAGRANICZNE } from "../../data/ekipyZagraniczne";
 import { RELACJE_KIBICOW } from "../../data/relacjeKibicow";
 import { odlegloscDrogowa, wspolrzedneMiasta } from "../../data/miasta";
 import { AFILIACJE_DODATKOWE, ZGODNE_OBOZY } from "../../data/obozy";
@@ -50,12 +51,20 @@ export function relacjeNazw(s: StanGry, k0: Klub): { zgody: string[]; uklady: st
 /** Czy kibice klubu mają zgodę albo układ z obiema drużynami meczu — wtedy na ten mecz nie jadą. */
 export function przyjacielObu(s: StanGry, k: Klub, a: Klub, b: Klub): boolean { return przyjazny(s, k, a) && przyjazny(s, k, b); }
 
-export interface EkipaWsparcia { klub: Klub; typ: "zgoda" | "uklad" | "oboz"; /** ma kosę z rywalem */ wrog: boolean; km: number; /** ilu przyjechało na ten mecz */ osob: number }
+/** Zagraniczni przyjaciele i wrogowie klubu (nazwa na trybunie → relacja); ekipa zagraniczna jako klub spoza świata gry. */
+const _zagr = new Map<string, { klub: Klub; gps: [number, number]; typ: TypRelacji }[]>();
+function zagraniczni(n: string): { klub: Klub; gps: [number, number]; typ: TypRelacji }[] {
+  let l = _zagr.get(n); if (!l) _zagr.set(n, (l = (RELACJE_ZAGRANICZNE[n] ?? []).flatMap((z) => { const e = EKIPY_ZAGRANICZNE[z.klub]; return e ? [{ klub: { id: `zagr:${e.nazwa}`, nazwa: e.nazwa, miasto: e.miasto, poziom: 1, renoma: 0.5 } as Klub, gps: e.gps, typ: z.typ }] : []; }))); return l; }
+const kmDo = (g: [number, number], miasto: string, woj?: string): number => { const w = wspolrzedneMiasta(miasto, woj); if (!w) return 999; const r = Math.PI / 180, h = Math.sin(((w[0] - g[0]) * r) / 2) ** 2 + Math.cos(g[0] * r) * Math.cos(w[0] * r) * Math.sin(((w[1] - g[1]) * r) / 2) ** 2; return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)) * 1.27); };
+
+export interface EkipaWsparcia { /** ZG3: przyjaciele z zagranicy */ zagranica?: boolean; klub: Klub; typ: "zgoda" | "uklad" | "oboz"; /** ma kosę z rywalem */ wrog: boolean; km: number; /** ilu przyjechało na ten mecz */ osob: number }
 /** ZG2: ilu przyjechało (0 — tym razem nikt). WZÓR: 1320 meczów Ekstraklasy z podsumowań kolejek widzewtomy.net — goście mieli wsparcie w ok. 1/3 meczów, delegacja zwykle 4–37 osób (połowa), mediana 12, co dziesiąta ponad 95, wyjątkowo 500–1000.
  *  Dalej i na zwykły mecz mniej, na wspólnego wroga i na derby więcej. MODEL: przeliczniki i to samo dla wsparcia gospodarzy oraz niższych lig (tam mniejsze grupy). Stałe dla meczu, bez losowania silnika. */
 export function delegacja(s: StanGry, e: Omit<EkipaWsparcia, "osob">, klub: Klub, rywal: Klub | undefined, miasto: string, derby: boolean): number {
-  const z = `delegacja|${s.sezon}|${s.kolejka}|${miasto}|${klub.nazwa}|${rywal?.nazwa ?? ""}|${e.klub.nazwa}`, u = (i: number) => (hasz(`${z}|${i}`) % 99991 + 0.5) / 99991, pewna = e.typ === "zgoda" && (e.wrog || (derby && e.km <= 100)); // zgoda na wspólnego wroga jedzie zawsze
-  const p = (e.typ === "zgoda" ? 0.1 : e.typ === "uklad" ? 0.06 : 0.3) + (e.km <= 60 ? 0.2 : e.km <= 150 ? 0.08 : e.km > 300 ? -0.06 : 0) + (e.wrog ? 0.28 : 0) + (derby ? 0.3 : 0); if (!pewna && u(1) >= p) return 0;
+  const z = `delegacja|${s.sezon}|${s.kolejka}|${miasto}|${klub.nazwa}|${rywal?.nazwa ?? ""}|${e.klub.nazwa}`, u = (i: number) => (hasz(`${z}|${i}`) % 99991 + 0.5) / 99991, pewna = !e.zagranica && e.typ === "zgoda" && (e.wrog || (derby && e.km <= 100)); // zgoda na wspólnego wroga jedzie zawsze
+  // zagranica: 12 meczów w 2026 r. u najlepiej opisanej pary (80 km od stadionu), zwykle 1–25 osób, raz 50; dalsze MODEL
+  if (e.zagranica) { if (u(1) >= (e.km <= 150 ? 0.33 : e.km <= 450 ? 0.1 : e.km <= 900 ? 0.04 : 0.015) + (e.wrog || derby ? 0.15 : 0) - (e.typ === "zgoda" ? 0 : 0.02)) return 0; return Math.max(1, Math.min(60, Math.round(Math.exp(1.95 + 0.85 * Math.sqrt(-2 * Math.log(u(2))) * Math.cos(6.28318 * u(3)))))); }
+  const p = (e.typ === "zgoda" ? 0.1 : e.typ === "uklad" ? 0.06 : 0.3) + (e.km <= 60 ? 0.14 : e.km <= 150 ? 0.04 : e.km > 300 ? -0.06 : 0) + (e.wrog ? 0.28 : 0) + (derby ? 0.3 : 0); if (!pewna && u(1) >= p) return 0;
   const mu = 1.74 + (e.wrog ? 0.7 : 0) + (derby ? 0.6 : 0) - Math.max(0, e.km - 120) / 400 + (e.typ === "zgoda" ? 0.1 : -0.2) + (e.klub.poziom <= 2 ? 0.35 : e.klub.poziom <= 4 ? 0 : -0.3) - (klub.poziom >= 5 ? 0.7 : 0), n = Math.sqrt(-2 * Math.log(u(2))) * Math.cos(6.28318 * u(3));
   return Math.max(2, Math.min(klub.poziom <= 4 ? 1000 : 60, Math.round(Math.exp(mu + 1.45 * n)))); }
 let _obozy: Map<string, string[]> | null = null;
@@ -67,7 +76,7 @@ export function ekipyWsparcia(s: StanGry, klub0: Klub, rywal0: Klub | undefined,
   const woj = woj0 ?? [klub0, rywal0].find((k) => k?.miasto === miasto)?.woj; // to samo miasto = te same odległości w każdym miejscu gry
   const out = new Map<string, Omit<EkipaWsparcia, "osob">>(), kand = new Set(partnerzyDanych().get(klub.nazwa) ?? []);
   for (const r of s.relacjeDyn ?? []) if (r.typ !== "kosa") { if (r.a === klub.nazwa) kand.add(r.b); else if (r.b === klub.nazwa) kand.add(r.a); }
-  const sympatycy = derby ? obozKlubu(klub.nazwa) : []; if (!kand.size && !sympatycy.length) return []; const N = poNazwie(s);
+  const sympatycy = derby ? obozKlubu(klub.nazwa) : []; const zza = zagraniczni(klub.nazwa); if (!kand.size && !sympatycy.length && !zza.length) return []; const N = poNazwie(s);
   const wolny = (k: Klub | undefined): k is Klub => !!k && k.id !== klub.id && k.id !== klub0.id && k.id !== rywal?.id && !k.rezerwaDla && !(rywal && przyjazny(s, k, rywal));
   for (const n of kand) { const k = N.get(n); if (!wolny(k)) continue; const typ = relacjaKibicow(s, klub, k); if (typ !== "zgoda" && typ !== "uklad") continue; // zerwana w grze
     const km = odlegloscDrogowa(k.miasto, miasto, k.woj, woj), wrog = !!rywal && relacjaKibicow(s, k, rywal) === "kosa", daleko = derby || wrog; // „wróg przyjaciela”: zgoda jedzie choćby z daleka
@@ -75,6 +84,8 @@ export function ekipyWsparcia(s: StanGry, klub0: Klub, rywal0: Klub | undefined,
     else { const bl = najblizejStadionu(k.nazwa, miasto, woj); if (bl && bl.km <= 60) out.set(k.nazwa, { klub: k, typ, wrog, km: bl.km }); } } // KM1: klub jest daleko, ale jego kibice mieszkają pod stadionem
   // obóz: miejscowe kluby, których kibice sympatyzują z tą drużyną — tylko na derby
   for (const n of sympatycy) if (!out.has(n)) { const k = N.get(n); if (wolny(k) && relacjaKibicow(s, k, klub) !== "kosa") out.set(n, { klub: k, typ: "oboz", wrog: !!rywal && relacjaKibicow(s, k, rywal) === "kosa", km: odlegloscDrogowa(k.miasto, miasto, k.woj, woj) }); }
+  // zagraniczni przyjaciele: ta sama zasada (przyjaciel obu nie przyjeżdża, kosa nie wspiera)
+  for (const z of zza) { if (z.typ === "kosa") continue; const on = rywal ? zagraniczni(rywal.nazwa).find((x) => x.klub.id === z.klub.id)?.typ : undefined; if (on === "zgoda" || on === "uklad" || rywal?.nazwa === z.klub.nazwa) continue; out.set(z.klub.nazwa, { klub: z.klub, typ: z.typ, wrog: on === "kosa", km: kmDo(z.gps, miasto, woj), zagranica: true }); }
   const w = (e: Omit<EkipaWsparcia, "osob">) => (e.wrog ? 2 : 0) + (e.typ === "zgoda" ? 1 : e.typ === "uklad" ? 0.5 : 0); return [...out.values()].sort((a, b) => w(b) - w(a) || a.km - b.km || a.klub.nazwa.localeCompare(b.klub.nazwa)).slice(0, 12).map((e) => ({ ...e, osob: wszystkie ? 0 : delegacja(s, e, klub, rywal, miasto, derby) })).filter((e) => wszystkie || e.osob > 0);
 }
 /** Kto wspiera obie drużyny meczu — jedno wywołanie dla relacji, liczb, flag i 3D. `miejsce`: obiekt neutralny albo zastępczy (nieznane miasto = miasto gospodarza). `goscie`: ilu jest gości (ekipa zgody to najwyżej 60% sektora; 0 = sektor pusty). */

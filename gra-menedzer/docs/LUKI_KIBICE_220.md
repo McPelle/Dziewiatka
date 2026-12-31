@@ -103,4 +103,5 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - Jedno źródło: `src/engine/kibiceRelacje/wsparcie.ts` (`wsparcieMeczu`). Test pilnuje, by inny plik nie czytał relacji wprost z danych.
 - MODEL: pary z listy meczów przyjaźni (`PRZYJAZNIE`), ze zgodnych obozów i z kart ekip, których nie ma w sieci relacji, liczą się jak układ.
 - MODEL: zgoda, która ma kosę z rywalem, przyjeżdża zawsze (najmniej 2 osoby); układ i lokalna sympatia — zależnie od odległości i losu meczu.
-- Mecze w hali i na plaży: bez delegacji (brak źródła). Zagraniczni przyjaciele polskich klubów (dane tylko do opisu) nie przyjeżdżają na mecze.
+- Mecze w hali i na plaży: bez delegacji (brak źródła).
+- Zagraniczni przyjaciele przyjeżdżają (`src/data/ekipyZagraniczne.ts`); częstość znana tylko dla jednej pary, dla dalszych MODEL. Barwy VSS Košice nieznalezione (płótno białe z czarnym napisem), barwy Sopronu z jednego źródła.

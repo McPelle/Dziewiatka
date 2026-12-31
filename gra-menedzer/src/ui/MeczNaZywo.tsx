@@ -46,7 +46,7 @@ import { barwyKlubu } from "../data/barwy";
 import { NowyMecz3D, nowyMecz3DMozliwy } from "./NowyMecz3D"; // nowy mecz 3D do grania (public3d/mecz3d-nowy)
 import { nazwaWyswietlana, tekstZAliasami } from "../data/aliasyNazwKlubow"; // aliasy nazw: tylko ekran i głos (m.komentarz, m.transmisja w zapisie — z kluczem)
 import { kulturaTrybun } from "../engine/flagi";
-import { kontekstReprezentacji } from "../engine/generatorNaszywek/reprezentacje"; import { druzynaKibicow } from "../engine/kibiceRelacje/druzyna"; import { flagiZgodNaMecz, wsparcieMeczu } from "../engine/kibiceRelacje/wsparcie"; import { flagiMiejscowosci, flagiNaWyjazd } from "../engine/mapaKibicow";
+import { kontekstReprezentacji } from "../engine/generatorNaszywek/reprezentacje"; import { druzynaKibicow } from "../engine/kibiceRelacje/druzyna"; import { barwyZagraniczne } from "../data/ekipyZagraniczne"; import { flagiZgodNaMecz, wsparcieMeczu } from "../engine/kibiceRelacje/wsparcie"; import { flagiMiejscowosci, flagiNaWyjazd } from "../engine/mapaKibicow";
 import { PlotFlag2D, PlotFlag2DGosci } from "./FlagaSvg";
 import { doGlosu } from "../engine/przyspiewki";
 import { pogodaWDniuMeczu } from "../engine/pogoda";
@@ -216,7 +216,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       nm.akcjeIdx = nm.akcjeKibicow.filter((x) => x.min === 0).length;
       // zgody, układy i obóz przyjeżdżają wesprzeć (na derby tłumnie, na zwykłe mecze — zgody z okolicy)
       if (u.widzowie > 0) {
-        const ob = /,\s*([^,(]+?)\s*(?:\(|$)/.exec(puchar?.oprawa?.obiekt ?? "")?.[1], { dom: wd, gosc: wg } = wsparcieMeczu(s, kd0, kg0, { derby: !!u.derby, goscie: gosci, ...(ob ? { miejsce: { miasto: ob } } : {}) }) /* finał na neutralnym stadionie: odległości do tego miasta */, op = (l: typeof wd) => l.slice(0, 6).map((x) => `${x.klub.nazwa} (${x.osob} os.)`).join(", "), doT = (l: typeof wd) => l.map((x) => ({ nazwa: x.klub.nazwa, kolory: barwyKlubu(x.klub.nazwa), osob: x.osob })); // ZG2: kto i ilu — ta sama lista w relacji, na trybunie 3D i w komunikatach
+        const ob = /,\s*([^,(]+?)\s*(?:\(|$)/.exec(puchar?.oprawa?.obiekt ?? "")?.[1], { dom: wd, gosc: wg } = wsparcieMeczu(s, kd0, kg0, { derby: !!u.derby, goscie: gosci, ...(ob ? { miejsce: { miasto: ob } } : {}) }) /* finał na neutralnym stadionie: odległości do tego miasta */, op = (l: typeof wd) => l.slice(0, 6).map((x) => `${x.klub.nazwa} (${x.osob} os.)`).join(", "), doT = (l: typeof wd) => l.map((x) => ({ nazwa: x.klub.nazwa, kolory: barwyZagraniczne[x.klub.nazwa] ?? barwyKlubu(x.klub.nazwa), osob: x.osob })); // ZG2: kto i ilu — ta sama lista w relacji, na trybunie 3D i w komunikatach
         nm.wsparcie = { dom: doT(wd), gosc: doT(wg) };
         if (wd.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 W młynie gospodarzy także kibice: ${op(wd)}${wd.length > 6 ? ` i inni (${wd.length})` : ""}.` });
         if (wg.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 W sektorze gości obok kibiców ${dopKlubu(kg0.nazwa)} stoją: ${op(wg)}.` });
