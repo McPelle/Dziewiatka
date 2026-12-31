@@ -19,7 +19,7 @@ const SCEN = [
   { id: "sedzia_pzpn", q: "scena=sedzia&kontekst=ekstra" }, { id: "sedzia_zpn", q: "scena=sedzia&kontekst=zpn" }, { id: "sedzia_uefa", q: "scena=sedzia&kontekst=uefa" },
   { id: "sztab_trener", q: "scena=sztab&poziom=3&osoba=trener" }, { id: "sztab_trener_tyl", q: "scena=sztab&poziom=3&osoba=trener&tyl=1" },
   { id: "sztab_kierownik", q: "scena=sztab&poziom=3&osoba=kierownik" }, { id: "sztab_kierownik_tyl", q: "scena=sztab&poziom=3&osoba=kierownik&tyl=1" },
-  { id: "ceremonia", q: "scena=ceremonia&poziom=3&czekaj=420000" }, { id: "feta", q: "scena=feta&poziom=3&czekaj=90000" }, { id: "szatnia", q: "scena=szatnia&poziom=3&czekaj=60000" }, { id: "konferencja", q: "scena=konferencja&poziom=3" }, { id: "konferencja_ekstra", q: "scena=konferencja" },
+  { id: "ceremonia", q: "scena=ceremonia&poziom=3&czekaj=120000&przewin=46" }, { id: "medale", q: "scena=ceremonia&poziom=3&czekaj=100000&przewin=36" }, { id: "mistrz", q: "scena=mistrz&poziom=3&czekaj=90000&przewin=11" }, { id: "feta", q: "scena=feta&poziom=3&czekaj=150000" }, { id: "szatnia", q: "scena=szatnia&poziom=3&czekaj=60000" }, { id: "konferencja", q: "scena=konferencja&poziom=3" }, { id: "konferencja_ekstra", q: "scena=konferencja" },
 ].filter((s) => !arg("--tylko") || arg("--tylko").split(",").includes(s.id));
 // ——— build ———
 const esbuild = await import(GRA + "/node_modules/esbuild/lib/main.js");

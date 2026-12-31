@@ -161,7 +161,7 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
 
 /** Pojemność miejsc na koszulce: każde miejsce przyjmuje najwyżej tyle elementów (rękawy, śliniak, plecy — jeden; nad herbem
  *  — dwa różne znaki, np. jubileusz i 11.11). */
-export const POJEMNOSC_MIEJSC: Record<Naszywka["miejsce"], number> = { rekawPrawy: 1, rekawPrawyPod: 1, rekawLewy: 1, sliniak: 1, plecyNadNazwiskiem: 1, piersNadHerbem: 2 };
+export const POJEMNOSC_MIEJSC: Record<Naszywka["miejsce"], number> = { rekawPrawy: 1, rekawPrawyPod: 1, rekawLewy: 1, sliniak: 1, piersSrodek: 1, plecyNadNazwiskiem: 1, piersNadHerbem: 2 };
 /** Klucz obrazu naszywki (ten sam znak = duplikat, nawet pod innym id). */
 export function kluczObrazuNaszywki(n: Pick<Naszywka, "emblemat">): string {
   const e = n.emblemat; return e.typ === "zasob" ? `z:${e.klucz}` : e.typ === "liga" ? `l:${e.nazwaLigi}` : e.typ === "sponsor" ? `s:${e.nazwa}` : e.typ === "odznaka" ? `o:${e.wzor}:${e.wariant ?? ""}:${e.rok ?? ""}:${e.liczba ?? ""}:${e.podpis ?? ""}` : `t:${e.tekst}`;

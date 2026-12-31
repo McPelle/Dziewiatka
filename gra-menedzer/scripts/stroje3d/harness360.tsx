@@ -10,7 +10,7 @@ import { createRoot } from "react-dom/client";
 import { Text, View } from "react-native";
 import stan from "../zdjecie-druzyny/podglad/stan.json";
 import { Stroj360 } from "../../src/ui/stroj360/Stroj360";
-import { uriNaszywkiLigi, uriSliniakaBetclic } from "../../src/ui/naszywkiWektorowe";
+import { uriNaszywkiLigi, uriSliniakaBetclic, znakLotto } from "../../src/ui/naszywkiWektorowe";
 import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "../../src/ui/odznakaRekawa";
 import { uriZnakuOficjalnego } from "../../src/ui/odznakiOficjalne";
 import { zrodloZasobuLigi } from "../../src/ui/LogoLigi";
@@ -67,7 +67,7 @@ const prawy = repr ? (meczR === "tow" ? [] : [odz(q.get("odz") ?? "elMs")]) : ue
   : [{ ...uriNaszywkiLigi(liga as "l1"), ...bez, pole: true }];
 const extra: any = betclic ? { herb: q.get("herbKadr") === "1" ? herbKadryUri() : herbSvg, // &herbKadr=1 — herb z koszulki reprezentacji Polski (G60, sesja 7)
   sponsorzy: { producent: q.get("prod") ?? "Zefirek Sport", ...(repr ? {} : { piers: q.get("piers") ?? "Kamionylan Ogrody", rekaw: q.get("rekaw") ?? "Pizzeria Stolarnia" }) },
-  naszywki: { prawy, lewy: repr && meczR !== "tow" ? [respect] : [], nadHerbem: gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : sts ? { sliniak: ofic(liga === "pp" ? "pp" : "superpuchar") } : {}),
+  naszywki: { prawy, lewy: repr && meczR !== "tow" ? [respect] : [], nadHerbem: gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^ekstra/.test(liga) ? { sliniak: znakLotto() } : /^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : sts ? { sliniak: ofic(liga === "pp" ? "pp" : "superpuchar") } : {}),
     piersMaxCm2: repr ? 0 : uefa2 ? 200 : 350, numerPrzod: repr } } : {};
 
 // G41: opaska kapitana z gry (scripts/opaska-kapitana/render3d.mjs: window.__kap = strojMeczu(…).opaski(true).kapitan, obrazy jako data URI)

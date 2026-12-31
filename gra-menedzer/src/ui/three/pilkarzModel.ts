@@ -307,6 +307,7 @@ const _pOdd = new THREE.Vector3();
 const _odD = new THREE.Vector3(), _odM = new THREE.Vector3(), _odB = new THREE.Vector3(), _odQ = new THREE.Quaternion(), _odP = new THREE.Quaternion(), _odO = new THREE.Vector3(), _odI = new THREE.Matrix4();
 /** Dłoń nie wchodzi w biodro ani udo: gdy mija ciało bliżej niż szerokość bioder (stanie, wymach w biegu), ramię odwodzi się o brakujący kąt. */
 function odsunDlonie(r: Rig): void {
+  if (r.g && r.jednorazowa === "sluchaSiedzi") { for (const st of ["l", "r"] as const) { const b = r.kosci["upperarm_" + st]; if (!b?.parent) continue; b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(_odP); _odO.set(1, 0, 0).transformDirection(r.g.matrixWorld).applyQuaternion(_odP.invert()); b.quaternion.premultiply(_odQ.setFromAxisAngle(_odO, -0.09)); } return; } // 2.2.0: słuchający na siedząco trzymał dłoń 3 cm w brzuchu — ręce ciut do przodu
   if (!r.g || r.jednorazowa || (r.g.userData.lodAkt as number | undefined) === 2) return; const kk = r.kosci, m = kk.pelvis; if (!m) return; m.updateWorldMatrix(true, false); _odI.copy(r.g.matrixWorld).invert(); _odM.setFromMatrixPosition(m.matrixWorld).applyMatrix4(_odI);
   const bio = 0.232 * Math.max(0.94, r.syl?.szer ?? 1) + 0.03;
   for (const [st, zn] of [["l", 1], ["r", -1]] as const) { const d = kk["hand_" + st], b = kk["upperarm_" + st]; if (!d || !b?.parent) continue; d.updateWorldMatrix(true, false); _odD.setFromMatrixPosition(d.matrixWorld).applyMatrix4(_odI); _odB.setFromMatrixPosition(b.matrixWorld).applyMatrix4(_odI);

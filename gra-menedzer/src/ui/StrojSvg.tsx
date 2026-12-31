@@ -242,7 +242,7 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
         if (pod) rek(pod, bx + 2.6, by + 3.4, kat, 3.6, "npp");
         if (lewy) rek(lewy, 100 - bx, by, -kat, lewy.prop > 1.8 ? 4.4 : 8.2, "nl");
         let xh = 64.5; naszywki.nadHerbem.slice(0, 2).forEach((n, i) => { const H = n.prop > 2 ? 3.4 : 5, W = H * n.prop; const x = i ? xh - W - 0.6 : 64.5 - W / 2; if (!i) xh = x; el.push(<SvgImage key={`nh${i}`} href={n.uri as never} x={x} y={12.8 - H} width={W} height={H} preserveAspectRatio="xMidYMid meet" />); });
-        if (naszywki.sliniak) { const n = naszywki.sliniak, H = 3.4, W = H * n.prop; el.push(<SvgImage key="sl" href={uriNa(n, b) as never} x={50 - W / 2} y={tyl ? 13.5 : kolnierz === "polo" ? 21.8 : kolnierz === "V" ? 20.6 : 13.5} width={W} height={H} preserveAspectRatio="xMidYMid meet" />); }
+        if (naszywki.sliniak) { const n = naszywki.sliniak, H = 3.4, W = H * n.prop; el.push(<SvgImage key="sl" href={uriNa(n, b) as never} x={50 - W / 2} y={tyl ? 13.5 : kolnierz === "polo" ? 21.8 : kolnierz === "V" ? 20.6 : n.liniaHerbu ? 17 : 13.5} width={W} height={H} preserveAspectRatio="xMidYMid meet" />); }
         return <>{el}</>;
       })() : null}
       {/* nazwisko na plecach — zawsze w całości: ściśnięte do szerokości pleców */}
