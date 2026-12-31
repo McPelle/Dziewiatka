@@ -23,7 +23,7 @@ const obraz = (d: Uint8Array, W: number, H: number, srgb: boolean) => { const o 
 const roznica = (a: ArrayLike<number>, b: ArrayLike<number>) => { let s = 0, m = 0; for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - b[i]); s += d; if (d > m) m = d; } return { sr: s / a.length, max: m }; };
 
 (async () => {
-  const K = await import("../silnik/obraz/kompresjaNaKarcie"), { W, H } = K.PROBA, P = JSON.parse(fs.readFileSync(path.join(path.dirname(process.argv[1]), "probka-astc.json"), "utf8")) as { skrot: string; srgb: string; liniowa: string; srgbNiezalezny: string; liniowaNiezalezny: string };
+  const K = await import("../../../src/ui/jakosc4k/kompresjaNaKarcie"), { W, H } = K.PROBA, P = JSON.parse(fs.readFileSync(path.join(path.dirname(process.argv[1]), "probka-astc.json"), "utf8")) as { skrot: string; srgb: string; liniowa: string; srgbNiezalezny: string; liniowaNiezalezny: string };
   ok(P.skrot === K.skrotKodera(), `próbka pochodzi z obecnego kodera (${P.skrot} = ${K.skrotKodera()})`); const w0 = K.wzorzecProby(), wz = new Uint8Array(w0.length); for (let y = 0; y < H; y++) wz.set(w0.subarray(y * W * 4, (y + 1) * W * 4), (H - 1 - y) * W * 4); // na karcie obraz z płótna leży od dołu
   for (const [nazwa, srgb] of [["srgb", true], ["liniowa", false]] as const) {
     const d = new Uint8Array(Buffer.from(P[nazwa], "base64")), o = obraz(d, W, H, srgb), r = roznica(o, wz), nz = roznica(o, zlib.inflateSync(Buffer.from(P[`${nazwa}Niezalezny`], "base64")));
