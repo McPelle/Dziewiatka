@@ -3,7 +3,7 @@
 // masowych, art. 25). Gdzie: na zewnątrz, za trybuną gości — konie zabezpieczają przemarsz kibiców pod stadion (film KWP Katowice, Tychy – Śląsk Wrocław:
 // slaska.policja.gov.pl/download/62/926229/deskrypcjafilmu.pdf), na murawie nie stoją. Liczba (para) i odstęp: MODEL.
 import * as THREE from "three";
-import { postacSwiata } from "../../../engine/budowaGra";
+import { postacMeczu } from "../../../engine/budowaGra";
 import type { StanGry } from "../../../engine/types";
 import type { WarunkiOsoby } from "../../ubiorOsob";
 import { postacOsoby } from "../osoby3d";
@@ -25,16 +25,16 @@ export function wolneMiejsce(m: { x: number; z: number }, p: { x: number; z: num
   return naj;
 }
 
-export function policjaKonna(o: { s: StanGry; klubId: string; idM: string; ile: number; miejsce: { x: number; z: number }; wOs: WarunkiOsoby; noc?: boolean }): PolicjaKonna {
+export function policjaKonna(o: { s: StanGry; klubId: string; ile: number; miejsce: { x: number; z: number }; wOs: WarunkiOsoby; noc?: boolean }): PolicjaKonna {
   const g = new THREE.Group(); g.name = "policjaKonna"; g.position.set(o.miejsce.x, 0, o.miejsce.z);
   const para: { kon: Kon3D; j: Postac }[] = []; let zbior = 0;
   // renderer sceny (formaty tekstur karty) znany dopiero przy rysowaniu: pusty obiekt przekazuje go w pierwszej klatce
   const znak = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0], 3)), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); znak.name = "rendererKoni"; znak.frustumCulled = false;
   let renderer = false; znak.onBeforeRender = (r) => { if (!renderer) { renderer = true; ustawRendererKoni(r as THREE.WebGLRenderer); znak.visible = false; const w = wolneMiejsce(o.miejsce, pnie(g)); g.position.set(w.x, 0, w.z); } }; g.add(znak);
   const zbuduj = (i: number) => {
-    const os = postacSwiata(o.s, o.klubId, "policjant", 20 + i, { rola: "policja", kontekst: o.idM, nr: 20 + i, osoba: `konny-${o.klubId}-${i}` }), id = os.osoba ?? `konny-${o.klubId}-${i}`;
+    const os = postacMeczu(o.s, o.klubId, "konny", i), id = os.osoba;
     const j = postacOsoby("policjant", id, { ...o.wOs, konny: true }, { dna: os.dna, budowa: os.budowa, seed: 560 + i }, false); j.poza = "siedzi"; j.pozaT = 999;
-    const kon = zbudujKonia(os.dna ?? 7919 * (i + 1), { rozdzielczosc: 512 } /* rząd z odległości ulicy: 5 MB zamiast 21 */); kon.siodlo.add(j.g); // maść i wzrost konia z DNA jeźdźca: ta sama para na każdym meczu
+    const kon = zbudujKonia(os.dna, { rozdzielczosc: 512 } /* rząd z odległości ulicy: 5 MB zamiast 21 */); kon.siodlo.add(j.g); // maść i wzrost konia z DNA jeźdźca: ta sama para na każdym meczu
     kon.g.position.set(i * 0.9, 0, (i - (o.ile - 1) / 2) * 2.4); kon.g.rotation.y = -Math.PI / 2 + (i % 2 ? 0.22 : -0.16); g.add(kon.g); para.push({ kon, j });
   };
   return { g, kroki: Array.from({ length: o.ile }, (_, i) => () => zbuduj(i)),

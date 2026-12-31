@@ -65,3 +65,12 @@ Niżej (od 4. ligi) lista luk jest zbyt długa do pliku; te same kluby wypisuje 
 ## Kibic z bliska (proporcje, herby)
 - Szerokość głowy i barków dorosłych: średnie ANSUR II podane w raporcie NIOSH/CDC (stacks.cdc.gov/view/cdc/224382): mężczyźni 155 i 510 mm, kobiety 146 i 450 mm. Obwodu szyi i wysokości głowy nie znaleziono w dostępnych tabelach; proporcje dzieci to MODEL.
 - Drużyny hali i plaży bez herbu w danych mają na koszulkach kibiców neutralne pole ze skrótem nazwy (jak w tabelach). Prawdziwy herb pojawi się sam po uzupełnieniu danych.
+
+## Do dalszego szukania (stan 31.12.2026)
+### Flagi bez zdjęcia płótna (KM1)
+Kluby, które 30.12 straciły na płocie napisy ze spisów, bo nie ma zdjęcia płótna; wisi u nich flaga z nazwą klubu. Wracają po znalezieniu zdjęcia albo dwóch źródeł.
+Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedlce, Olimpia Grudziądz, Podhale Nowy Targ, Górnik Łęczna, Lechia Zielona Góra, Avia Świdnik, Radunia Stężyca, Stolem Gniewino (z drużynami II i III), Bałtyk Gdynia (z II), Orkan Rumia, Podlasie Biała Podlaska, Victoria 1918 Jaworzno, Puszcza II Niepołomice, Przebój Wolbrom (z II). Pogoń Lębork zostaje bez dawnych napisów na stałe.
+### Przyśpiewki (PK42)
+- Dodane ze śpiewników: KSZO, ŁKS Łomża, Wisła Płock, Stal Stalowa Wola.
+- Śpiewnik jest, ale strona odmawia albo nie działa: Resovia, Stal Rzeszów, Siarka Tarnobrzeg, Warta Poznań. Radomiak: strona działa, tekstów na niej nie ma.
+- Wyszukiwarka nic nie dała: Pogoń Siedlce, Unia Skierniewice, Podhale, Olimpia Grudziądz, Avia, Hutnik Kraków, Elana, Karkonosze, Flota, Znicz, Górnik Łęczna, Wieczysta, Lechia Zielona Góra, Puszcza, Świt Szczecin, Rekord, Pogoń Grodzisk Mazowiecki, Bruk-Bet Termalica.

@@ -6,6 +6,7 @@
 // Podpięcia: swiat.ts (nowa gra), ui/zapis.ts (migracja), dzien.ts (nowe osoby + waga dzień po dniu), okres.ts
 // (ważenie po urlopie), sezon.ts (roczny rozwój), generatorTreningu (nadwaga na treningu), mecz.ts (główki/urazy).
 
+import { osobaMeczu, type GrupaMeczu } from "./ludzieMeczu";
 import type { Klub, Pracownik, SedziaOsoba, StanGry, Zawodnik } from "./types";
 import { budowaOsoby, czynnikiFizyczne, posturaZCiala, wplywBudowy, type BudowaCiala, type RolaBudowy } from "./budowa";
 import { budowaRealna, liczbaBudowRealnych } from "../data/budowaRealna";
@@ -84,6 +85,12 @@ export function osobaTla(rola: "kibic" | "porzadkowy" | "policja", kontekst: str
 export function nrKibicaMlyna(kontekst: string, nr: number): number {
   for (let p = 0; p < 80; p++) { const q = nr + p * 1000003, d = dnaTla("kibic", kontekst, q), w = wiekTla(d, "kibic"), l = ((d >>> 9) % 1000) / 1000; if (w < 16 || (w > 35 && l > (w > 60 ? 0.02 : w > 45 ? 0.07 : 0.22))) continue; if (plecTla(d, "kibic") === "M" && ((d >>> 17) % 100) / 100 < 0.26) continue; return q; }
   return nr;
+}
+
+/** LMC1: osoba przy boisku spoza rejestru ludzi świata — ta sama na każdym meczu na tym stadionie (engine/ludzieMeczu). */
+export function postacMeczu(s: StanGry | undefined, klubId: string, g: GrupaMeczu, nr: number): { dna: number; osoba: string; budowa: BudowaCiala; wiek: number } {
+  const o = osobaMeczu(s, klubId, g, nr), rb: RolaBudowy = g === "policjant" || g === "konny" ? "policja" : g === "ratownik" ? "porzadkowy" : "kibic";
+  return { dna: o.dna, osoba: o.id, budowa: budowaOsoby({ id: o.id, dna: o.dna }, rb, { wiek: o.wiek, plec: o.plec === "K" ? "k" : "m" }), wiek: o.wiek };
 }
 
 /**

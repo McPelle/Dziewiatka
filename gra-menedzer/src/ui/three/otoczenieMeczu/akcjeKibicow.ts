@@ -11,7 +11,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { MeczLive } from "../../../engine/meczNaZywo";
 import type { KontekstOtoczenia } from "../../mecz3d/haki";
 import { dnaTla } from "../../../engine/dna";
-import { osobaTla, postacSwiata } from "../../../engine/budowaGra";
+import { osobaTla, postacMeczu, postacSwiata } from "../../../engine/budowaGra";
 import { dobierzStroje } from "../../strojeDane";
 import { tekstZAliasami } from "../../../data/aliasyNazwKlubow";
 import type { WarunkiOsoby } from "../../ubiorOsob";
@@ -214,11 +214,11 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
     wSrodku ??= { x: DL / 2 + 5.4, z: -SZ / 2 + 8.5, ry: Math.PI / 2 }; naZewn = { x: Math.max(DL / 2 + 12, ...ob.map((b) => b.max.x)) + 7, z: -SZ / 2 + 4, ry: Math.PI / 2 }; ustawPojazd(false); }; // brak miejsca: czeka za bramą, wjeżdża na czas akcji
 
   // —— policja konna: na zewnątrz, obok miejsca armatki wodnej ——
-  const obK = (k.stadion.userData.obrysy as { min: THREE.Vector3; max: THREE.Vector3 }[] | undefined) ?? [], konni = !pusto && widzowie > 0 && d.otoP.konni ? policjaKonna({ s, klubId: m.dom.klubId, idM, ile: d.otoP.konni, wOs, miejsce: { x: Math.max(DL / 2 + 12, ...obK.map((b) => b.max.x)) + 14, z: -SZ / 2 + 4 } }) : null; if (konni) grupa.add(konni.g);
+  const obK = (k.stadion.userData.obrysy as { min: THREE.Vector3; max: THREE.Vector3 }[] | undefined) ?? [], konni = !pusto && widzowie > 0 && d.otoP.konni ? policjaKonna({ s, klubId: m.dom.klubId, ile: d.otoP.konni, wOs, miejsce: { x: Math.max(DL / 2 + 12, ...obK.map((b) => b.max.x)) + 14, z: -SZ / 2 + 4 } }) : null; if (konni) grupa.add(konni.g);
 
   // —— MAS1: maskotka gospodarzy (tylko klub, który ją ma: sklep kibica albo tożsamość klubu) przy linii od strony trybuny, nigdy na polu gry; cieszy się z goli swoich ——
   let maskotka: Maskotka3D | null = null, golM = m.gd;
-  const zbudujMaskotkeKlubu = () => { const nazwa = (s.mojKlub === m.dom.klubId ? maskotkaKlubu(s) : null) ?? d.kd.tozsamosc?.maskotka; if (!nazwa) return; const dna = dnaTla("inna", `maskotka-${m.dom.klubId}`, 0), kl = kit("gospodarzy");
+  const zbudujMaskotkeKlubu = () => { const nazwa = (s.mojKlub === m.dom.klubId ? maskotkaKlubu(s) : null) ?? d.kd.tozsamosc?.maskotka; if (!nazwa) return; const dna = postacMeczu(s, m.dom.klubId, "maskotka", 0).dna, kl = kit("gospodarzy");
     maskotka = zbudujMaskotke(nazwa, [kl.baza, kl.dodatek], { energia: 8 + (dna % 11), humor: 6 + ((dna >>> 5) % 13), ultra: !lekki, ziarno: dna % 97 }); maskotka.g.position.set(-(DL / 2 - 12), 0, SZ / 2 + 2.3); maskotka.g.rotation.y = 0; grupa.add(maskotka.g); };
 
   // —— PK35: napis sprayem na ścianie sektora gości, namalowany przed meczem derbowym albo podwyższonego ryzyka ——
