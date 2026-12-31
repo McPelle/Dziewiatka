@@ -1,6 +1,7 @@
 // Typy generatora kibiców i opraw.
 import type { Oprawa, PokazOprawy, RodzajOprawy, UkladBarw } from "../oprawy";
 import type { KsztaltMotywu, Motyw } from "./tozsamosc";
+import type { WielkaScena } from "./scena";
 
 export type TypOkazji = "derby" | "jubileusz" | "awans" | "pozegnanie_legendy" | "start_sezonu" | "koniec_sezonu" | "zgoda" | "wielki_mecz" | "puchar" | "pamiec" | "mistrzostwo" | "utrzymanie" | "prezentacja";
 export interface Okazja { typ: TypOkazji; opis: string; waga: number; legenda?: { imie: string; nazwisko: string; numer?: number; mecze?: number; sezony?: number; kapitan?: boolean }; lat?: number; rywal?: string; liga?: string }
@@ -32,7 +33,7 @@ export interface OprawaRender {
   pirotechnika?: PirotechnikaOprawy;
   /** Jak oprawa się „dzieje”: rozwinięcie sektorówki od dołu, podniesienie kartonów, falowanie folii. */
   animacja: "rozwin_od_dolu" | "podnies" | "faluj" | "machaj" | "statyczna";
-  /** 2.2.0: styl malowania płachty (0–6) i inne znaki klubu w tej samej scenie */ scena?: { styl: number; tow: { ksztalt: KsztaltMotywu; opis: string }[]; /** kadra: układ płachty z orłem i jego poza (wzoryKadry) */ uklad?: string; poza?: number; /** kadra: układ bieli i czerwieni oraz pismo */ flaga?: { pole: number; odwrotnie: boolean; pismo: number; obrys: boolean } };
+  /** 2.2.0: styl malowania płachty (0–6) i inne znaki klubu w tej samej scenie */ scena?: { styl: number; /** 2.4.0: jeden obraz z wielu postaci */ wielka?: WielkaScena; tow: { ksztalt: KsztaltMotywu; opis: string }[]; /** kadra: układ płachty z orłem i jego poza (wzoryKadry) */ uklad?: string; poza?: number; /** kadra: układ bieli i czerwieni oraz pismo */ flaga?: { pole: number; odwrotnie: boolean; pismo: number; obrys: boolean } };
   czas: number; // ile sekund widoczna
   podpis: string; // unikalny podpis (pamięć: każda oprawa inna)
 }

@@ -20,6 +20,7 @@ Commit `de9f0011`, 31.12.2026. Uruchomienie: `npx tsx scripts/<nazwa>.ts` (kod 0
 | `kibice/barwySektorow` | barwy sektorów | zielony |
 | `kibice3d/klonMaterialu.test` | kopie materiałów postaci | zielony |
 | `kibice/oprawyZapisy` | oprawy w zapisach gry | zielony |
+| `kibice/podobienstwoOpraw` | strażnik podobieństwa: 12 sezonów opraw, żadna nie wraca ani nie jest bardzo podobna | zielony |
 | `kibice/flagi/test` | flagi klubów | zielony |
 
 ## Pamięć grafiki (L4)

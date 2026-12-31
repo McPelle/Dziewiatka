@@ -189,7 +189,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       // oprawy — kilka w meczu (derby, zgody, wielkie mecze), każda inna, nigdy się nie powtarza
       const dn = jestDerby(s, para[0], para[1]), zg = zgodaKibicow(s, kd0, kg0);
       const sg0 = sektorGosci(s, kd0, !!u.derby);
-      const planOp = u.widzowie > 0 ? planOpraw(s, kd0, kg0, { derby: dn, zgoda: zg, puchar: !!puchar, gosci: sg0.zamkniety ? 0 : sg0.miejsca, silaD: kulturaTrybun(s, kd0).pirotechnika, silaG: kulturaTrybun(s, kg0).pirotechnika }) : [];
+      const planOp = u.widzowie > 0 ? planOpraw(s, kd0, kg0, { derby: dn, zgoda: zg, puchar: !!puchar, final: !!puchar && /(^|\s)finał/i.test(puchar.nazwa) && !/finału/i.test(puchar.nazwa), gosci: sg0.zamkniety ? 0 : sg0.miejsca, silaD: kulturaTrybun(s, kd0).pirotechnika, silaG: kulturaTrybun(s, kg0).pirotechnika }) : [];
       nm.oprawyPlan = planOp; nm.incydenty = [];
       if (zg) {
         nm.zgodaMecz = true; nm.bezp.ryzyko *= 0.08; // przyjaciele nie robią sobie zadym

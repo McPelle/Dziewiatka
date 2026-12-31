@@ -69,7 +69,8 @@ const DERBY_REGION = ["Region ma jednego króla — {K}", "{M} czy {MR}? Wszyscy
   "Na derby tylko zwycięstwo", "Historia nie wybacza słabości", "Derby wygrywa serce", "Ta ziemia pamięta nasze zwycięstwa", "{M}! Dziś patrzy cała okolica"];
 /** Mecz podwyższonego ryzyka (kosa) — bez słowa „derby”. */
 const KOSA = ["Mecz o honor", "Dziś nie ma sentymentów — liczy się tylko wynik", "Nasza ziemia, nasze zasady", "Tu się nie przegrywa", "Honor i barwy — reszta się nie liczy",
-  "Na ten mecz czekaliśmy cały sezon", "Nie oddamy ani metra", "{M} nie zapomina", "Dziś gramy o coś więcej niż trzy punkty"];
+  "Na ten mecz czekaliśmy cały sezon", "Nie oddamy ani metra", "{M} nie zapomina", "Dziś gramy o coś więcej niż trzy punkty", "Zimna głowa, gorąca trybuna", "Ten mecz ma podwójne nerwy", "Dziś słuchać będzie całe miasto", "Bez uśmiechu, bez litości dla piłki", "Tu się nie negocjuje", "Zaznaczone w kalendarzu na czerwono", "Na waszą ciszę mamy pieśń", "Kto krzyknie ostatni?", "Stare rachunki liczymy w golach",
+  "Nasze gardła są lepsze", "Dziś trybuna jest murem", "Ani kroku w tył, ani nuty w dół", "Nie lubimy się i dobrze", "Rywal? Najlepszy powód do śpiewu", "Pokażemy na boisku", "Tak blisko, tak daleko od siebie"];
 const DERBY_WYJAZD = ["Dziś {M} gra na wyjeździe, ale śpiewa jak u siebie", "Z {MD} po zwycięstwo", "Daleko od domu, blisko serca", "Wasz stadion, nasz głos"];
 /** Hasła sportowej rywalizacji na derbach: neutralne i pozytywne; od 2.4.0 dochodzą żartobliwe zaczepki (zaczepki.ts) — nigdy wulgarne na oprawie. */
 const DOCINKI = ["Szacunek dla rywala, serce dla barw", "Derby to święto całego regionu", "Niech dziś wygra futbol — i nasze barwy", "{M} śpiewa od pierwszej minuty",
@@ -86,11 +87,17 @@ const LEGENDA = ["Dziękujemy, {LIMIE} {LNAZW}!", "{LIMIE} {LNAZW} — legenda {
   "{NR} — numer, który znaczy więcej", "Odchodzisz z boiska, nie z trybun — {LNAZW}"];
 const LEGENDA_KAPITAN = ["Kapitanie, dziękujemy!", "Opaska zostaje w sercach — dzięki, Kapitanie {LNAZW}"];
 const ZGODA = ["{K} & {R} — zgoda na wieki", "Przyjaźń ponad kilometrami", "Dwa kluby, jedna rodzina", "Bracia z {MRD} — witamy w domu", "Razem od lat — {M} i {MR}",
-  "Szaliki pół na pół, serca na całość", "Zgoda nie zna tabeli", "Przyjaciół poznaje się na wyjazdach", "{M} i {MR} — jedna trybuna", "Witajcie, przyjaciele z {MRD}!"];
+  "Szaliki pół na pół, serca na całość", "Zgoda nie zna tabeli", "Przyjaciół poznaje się na wyjazdach", "{M} i {MR} — jedna trybuna", "Witajcie, przyjaciele z {MRD}!",
+  "Dwa szaliki, jeden węzeł", "Dziś nie ma sektora gości", "Stolik na dwa kluby", "Wasza droga, nasz dom", "Brat bratu poda szalik", "Tu nikt nie jest gościem", "Zgodni w dźwięku i w ciszy", "Dwa bębny, jeden rytm", "Drugi dom ma inne barwy", "Dzielimy chleb i refren", "Kilometry nas nie liczą", "Zgoda buduje trybuny",
+  "Znamy się z tylu dróg", "Wspólny młyn, wspólna noc", "Po meczu i tak razem", "Dwie flagi na jednym płocie", "Przyjaźń zapisana w biletach", "Kto z wami, ten z nami", "Dwa herby, jedna ława", "Punkty dzielimy, przyjaźni nie", "Wynik obojętny, uścisk obowiązkowy", "Z wami każdy mecz jest domowy", "Dwie rzeki, jedno morze", "Splecieni jak szaliki"];
 const WIELKI = ["Dziś piszemy historię", "Na takie mecze czeka się latami", "Nie boimy się nikogo", "Faworyt? U nas nie ma faworytów", "{M} wita gości — ale punktów nie oddaje",
   "Dawid też miał procę", "Mały klub, wielkie serce", "Pokażcie im, jak gra {M}"];
 const PUCHAR = ["Puchar ma swoją magię", "Dziś piszemy historię", "Jeden mecz, jedno marzenie", "Puchar to nasza szansa — {K} nie pęka", "Na takie mecze czeka się latami",
-  "Z pucharem w sercu", "Następna runda jest nasza"];
+  "Z pucharem w sercu", "Następna runda jest nasza", "Tysiąc drużyn, jeden puchar", "Tu nie ma rewanżu", "Miejsce w gablocie czeka", "Od pierwszej rundy bez zadyszki", "Puchar lubi odważnych", "Droga przez pół Polski", "Jeszcze jeden krok po srebro", "Wielcy też się potykają", "Dziewięćdziesiąt minut do bajki", "Los nas połączył, my rozdzielimy",
+  "Niespodzianka? To plan", "Karne też umiemy", "Wieczór na całe życie", "Nie patrzymy w tabelę", "Bez wczoraj i bez jutra", "Kurz z gabloty starty"];
+/** OD51: finał pucharu. */
+const FINAL_PUCHARU = ["Finał! Reszta poczeka", "Ostatni przystanek: puchar", "Po to tu przyjechaliśmy", "Jedna noc, jeden puchar", "Zabieramy go do domu", "Dziś kończy się droga", "Uszy pucharu czekają na dłonie", "Cały klub na jednej trybunie", "Miasto jest puste, wszyscy są tutaj", "Dziadkowie nam zazdroszczą", "Wrócimy z nim nad ranem", "Tego dnia nie zapomni nikt",
+  "Schody po medal", "Nie ma drugiego takiego wieczoru", "Autokary ruszyły o świcie", "Srebro pachnie farbą", "Przyjechali po swoje: {K}", "{M} jest dziś tutaj", "Ostatni mecz, pierwszy raz", "Wpiszcie nas na cokół"];
 const PAMIEC = ["[*] Zawsze z nami na trybunie", "Twój głos wciąż tu słychać", "Odszedłeś z trybuny, nie z naszych serc", "[*] Pamiętamy — {K} pamięta", "Twoje miejsce w młynie czeka"];
 
 const BRAK: ReadonlySet<string> = new Set();
@@ -131,7 +138,7 @@ export function rdzenHasla(h: string, sl: Sloty): string {
 }
 let MIASTA = new Set<string>(), ileKl = -1;
 /** nazwy miast świata gry — w porównaniu haseł nie liczą się tak jak nazwa klubu (rywal derbów jest znany tylko przy losowaniu) */
-export function ustawMiasta(kluby: Record<string, { miasto: string }>) { const n = Object.keys(kluby).length; if (n === ileKl) return; ileKl = n; MIASTA = new Set(Object.values(kluby).flatMap((k) => (k.miasto ?? "").toLowerCase().split(/[^a-ząćęłńóśźż]+/)).filter((x) => x.length > 2)); }
+export function ustawMiasta(kluby: Record<string, { miasto: string }>) { const n = Object.keys(kluby).length; if (n === ileKl) return; ileKl = n; MIASTA = new Set(Object.values(kluby).flatMap((k) => `${k.miasto ?? ""} ${dopMiasta(k.miasto ?? "") ?? ""}`.toLowerCase().split(/[^a-ząćęłńóśźż]+/)).filter((x) => x.length > 2)); }
 /** Losuje hasło dla okazji (z pasem dolnym albo bez). `uzyte` — podpisy haseł już pokazanych przez klub. */
 export function haslo(L: Los, okazja: Okazja, sl: Sloty, o: { wyjazd?: boolean; tenSamOsrodek?: boolean; docinki?: boolean; pas?: boolean; uzyte?: Set<string>; /** człony użyte przez klub w tym sezonie — nie wracają */ czlony?: Set<string>; /** udział opraw bez hasła (sam obraz, herb, barwy) */ bezHasla?: number; /** rdzenie haseł innych klubów (rdzenHasla) — zajęte */ obce?: Set<string>; /** pasy dolne innych klubów (rdzenie) */ obcePasy?: ReadonlySet<string>; /** hasła do własnego obrazu klubu */ doMotywu?: string[] }): WybraneHaslo {
   const czl = o.czlony ?? new Set<string>();
@@ -143,6 +150,7 @@ export function haslo(L: Los, okazja: Okazja, sl: Sloty, o: { wyjazd?: boolean; 
     else if (kosa) pula = o.wyjazd ? [...KOSA, "Daleko od domu, blisko serca", "Wasz stadion, nasz głos"] : KOSA;
     else pula = o.wyjazd ? [...DERBY_WYJAZD, ...DERBY_REGION] : o.tenSamOsrodek ? DERBY_MIASTO : DERBY_REGION;
   } else if (okazja.typ === "pozegnanie_legendy") pula = okazja.legenda?.kapitan ? [...LEGENDA, ...LEGENDA_KAPITAN] : LEGENDA;
+  else if (okazja.typ === "puchar" && /^finał/i.test(okazja.opis)) pula = FINAL_PUCHARU;
   else pula = BANK[okazja.typ] ?? OGOLNE;
   // dorzucamy trochę haseł tożsamości, żeby okazja nie zawsze brzmiała tak samo
   if (!docinka && (okazja.typ === "start_sezonu" || okazja.typ === "koniec_sezonu" || okazja.typ === "wielki_mecz") && L.szansa(0.25)) pula = [...pula, ...OGOLNE];

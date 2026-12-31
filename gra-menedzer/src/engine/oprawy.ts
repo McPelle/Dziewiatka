@@ -32,7 +32,7 @@ export interface PokazOprawy { o: Oprawa; min: number; sektor: "gospodarzy" | "g
  * Plan opraw na mecz — mocne sceny robią kilka-kilkanaście opraw w sezonie; derby i podwyższone ryzyko: 2–4 oprawy
  * na mecz (wyjście drużyn, start 2. połowy, w trakcie), zgody: wspólne oprawy obu sektorów. Każda oprawa inna.
  */
-export function planOpraw(s: StanGry, kd: Klub, kg: Klub, o: { derby: string | null; zgoda: string | null; puchar?: boolean; gosci: number; silaD: number; silaG: number; widzowie?: number; pogoda?: string }): PokazOprawy[] {
+export function planOpraw(s: StanGry, kd: Klub, kg: Klub, o: { derby: string | null; zgoda: string | null; puchar?: boolean; final?: boolean; gosci: number; silaD: number; silaG: number; widzowie?: number; pogoda?: string }): PokazOprawy[] {
   // Oprawy składa generator kibiców (engine/generatorKibicow): okazje z żywego stanu gry (derby/kosa, zgoda, jubileusz,
   // awans, pożegnanie legendy…), siła sceny, liczba kibiców i pogoda; hasła bez wulgaryzmów; pełny opis warstw dla 3D (o.render).
   // paczka P2: mecz reprezentacji (świat meczu z kontekstem kadr) — kibice kadr, nie klubów: Polska „Do boju Polsko”
