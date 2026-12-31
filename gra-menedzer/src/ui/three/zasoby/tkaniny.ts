@@ -185,6 +185,10 @@ float tkBl = 0.0, tkPot = 0.0;
 }`)
       // szorstkość: nadruk sponsora MATOWY (FILMY_ANALIZA_zblizenia: „płaski, matowy, ostre krawędzie”, 2.1.18) — bez połysku folii,
       // lekka zmienność z kanału B mapy ORM (spękania druku widoczne tylko z bliska)
+      // dzianina odbija kierunkowo słabiej niż tkanina i gładki plastik (Irawan i Marschner 2012; Zeltner i in. 2025 — z opisów): bez tego czarna koszulka pod słońcem
+      // z boku miała prawie białe ramię (Fresnel do 1 przy kącie ślizgowym) i morę z cienia. Mokra lśni jak dotąd. Wartości — MODEL
+      .replace("#include <lights_physical_fragment>", `#include <lights_physical_fragment>
+{ float tkP = mix(0.38, 1.0, uTkMokro); material.specularColor *= tkP; material.specularF90 = mix(0.1, 0.9, uTkMokro); }`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 #ifdef USE_ROUGHNESSMAP
 ${f4 ? "roughnessFactor = roughness * tkOrm.g;" : ""}
@@ -219,7 +223,7 @@ ${f4 ? "vec3 tkN0 = normal;" + GLSL_FALDY_4K + "\nif (vTkBrz > 0.5) normal = nor
     // mora: okluzja splotu (ORM.r) też wygaszana z odległością
     sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", (f4 ? THREE.ShaderChunk.aomap_fragment.replace(/texture2D\(\s*aoMap,\s*vAoMapUv\s*\)/, "tkOrm") : THREE.ShaderChunk.aomap_fragment).replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)") + (f4 ? "\n{ float tkC = mix(1.0, smoothstep(-0.05, 0.62, tkBruzda), 0.75); reflectedLight.indirectDiffuse *= tkC; reflectedLight.directDiffuse *= mix(1.0, tkC, 0.55); }" : ""));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk17-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk18-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }
