@@ -13,6 +13,7 @@ import type { Czlowiek, Ludzie } from "../ludzie";
 import type { Przerwy } from "../przerwy";
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../../../../src/ui/three/lodKsztalt";
 import { ciecie, dlonie, klipNaGore, poCieciu, policzPoze, rozmiarPilki } from "./cialo3d";
+import { uscisk } from "./uscisk3d";
 import { kontakty, type Nawierzchnia } from "./kontaktyPodloza";
 import { Figura, otoczenie, zywi, type OsobyPieczone } from "./pieczone";
 import { obsadaHali } from "./obsadaHali";
@@ -31,7 +32,7 @@ const ZIEMIA = new THREE.Vector3(0, -50, 0);
 interface OdLudzi { zdarzenia?: OdTrenerow["zdarzenia"]; ludzie?: Ludzie; przerwy?: Przerwy; t: number; o?: { mala?: { dysc: "futsal" | "plaza" }; ziarno?: string; dane?: unknown; wymiana?: () => number }; g?: { zaw: Zaw[]; posiada: 0 | 1 | null; faza: string }; brud?: { kto: string; czesc: CzescBrudu; strona: 1 | -1; sila: number }[]; nawierzchnia?: () => Nawierzchnia }
 /** Każda piłka u podającego leży inną stroną do kamery; ta w locie obraca się. */ const OBROTY = Array.from({ length: 9 }, (_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.7 + 0.4, i * 2.9, 0))), OBROT_LOTU = new THREE.Quaternion();
 export class Ludzie3D {
-  private p = new Map<string, Postac | null>(); private nr = 0; private kula = new THREE.Sphere(); private frustum = new THREE.Frustum(); private M = new THREE.Matrix4(); private dzieci: Figura[] = []; private widziane = new Set<string>(); private L: Ludzie | null = null; private pilki: THREE.InstancedMesh | null = null; private V = new THREE.Vector3(); private Q = new THREE.Quaternion(); private J = new THREE.Vector3(1, 1, 1);
+  private p = new Map<string, Postac | null>(); private wzrok = new Map<string, THREE.Vector3>(); private nr = 0; private kula = new THREE.Sphere(); private frustum = new THREE.Frustum(); private M = new THREE.Matrix4(); private dzieci: Figura[] = []; private widziane = new Set<string>(); private L: Ludzie | null = null; private pilki: THREE.InstancedMesh | null = null; private V = new THREE.Vector3(); private Q = new THREE.Quaternion(); private J = new THREE.Vector3(1, 1, 1);
   /** pomiar: ile postaci stoi w scenie i ile policzono w tej klatce */ stat = { jest: 0, liczone: 0, msTworzenia: 0 };
   constructor(private s: StanGry, private m: MeczLive, private scena: THREE.Scene, private lekka: boolean, private data: Date = new Date(2026, 8, 20), private wzorPilki: () => THREE.Mesh | null) { if (typeof window !== "undefined") (window as unknown as { __ludzie3d?: unknown }).__ludzie3d = this; }
 
@@ -42,7 +43,7 @@ export class Ludzie3D {
       i++; let p = this.p.get(q.id); const siedzi = q.stan === "siedzi"; if (p === undefined) { if (!nowa || (this.lekka && siedzi && q.fotel > 5) || (siedzi && tloTrwa())) continue; nowa = false; if (!odRazu()) { if (!this.powstaje.has(q.id)) void poKolei(() => this.wKrokach(q), !siedzi); continue; } /* w grze powstaje w krokach i pojawia się, gdy jest gotowa */ const t0 = performance.now(); p = this.stworz(q); this.p.set(q.id, p); this.stat.msTworzenia = Math.max(this.stat.msTworzenia, performance.now() - t0); this.stat.jest++; } if (!p) continue;
       const c = q.c, wstal = siedzi && !!q.poza && od.t < q.do, x = c.p[0], z = c.p[1] - (wstal ? 0.62 : siedzi ? 0.06 : 0); this.kula.center.set(x, 0.9, z); this.kula.radius = 1.3; const d = kam.position.distanceTo(this.kula.center), w = widac && this.frustum.intersectsSphere(this.kula) && (!siedzi || (nisko && d < 45)); p.g.visible = w; if (!w) continue; this.widziane.add(q.id); { const akt = (p.g.userData.lodAkt as 0 | 1 | 2) ?? 0, k = px / Math.max(0.5, d), n = k >= 160 * sl * (akt === 0 ? 0.87 : 1.15) ? 0 : k >= 55 * sl * (akt <= 1 ? 0.87 : 1.15) ? 1 : 2; if (n !== akt) ustawLodSceny(p.g, n as 0 | 1 | 2); }
       p.g.position.set(x, 0, z); p.g.rotation.y = Math.atan2(c.h[0], c.h[1]); const co = d > 45 ? 3 : d > 22 ? 2 : 1; if (co > 1 && (this.nr + i) % co) continue; const v = Math.hypot(c.v[0], c.v[1]), nc = ciecie(p, v, q.nrC), kl = siedzi && !wstal ? "siedzi" : q.poza; if (kl) { if (!gestStudia(p, kl, 0.3)) { p.poza = kl as Postac["poza"]; p.pozaT = 0.3; } } if (p.rig) p.rig.gornaPoza = q.gest && !kl ? klipNaGore(p.rig, q.gest) : undefined;
-      dlonie(p, q.dl, dt * co); animuj(p, v, dt * co); if (nc) poCieciu(p); policzPoze(p, kam, q.id); this.stat.liczone++;
+      dlonie(p, q.dl, dt * co); uscisk(p, q.us?.d); if (p.rig && (q.us || p.g.userData.patrzyNaDlon)) { p.g.userData.patrzyNaDlon = !!q.us; p.rig.patrz = q.us ? (this.wzrok.get(q.id) ?? this.wzrok.set(q.id, new THREE.Vector3()).get(q.id)!).set(...q.us.patrzy) : undefined; } animuj(p, v, dt * co); if (nc) poCieciu(p); policzPoze(p, kam, q.id); this.stat.liczone++;
     }
     for (const [id, p] of this.p) if (p && !L.osoby.has(id)) p.g.visible = false; this.drobne(L, od.t, widac, kam, px); if (postac) this.bidony(od.przerwy, postac); if (postac) this.wymiana(od, postac);
   }
