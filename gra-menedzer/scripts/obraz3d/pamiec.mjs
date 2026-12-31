@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Pamięć obrazów 3D w menu: zdjęcia strojów (StrojObraz3D), okno 360° i awatary — prawdziwe elementy gry i jej tekstury, licznik karty osobno dla każdego kontekstu (pamiecLicznik.js).
-//   node scripts/obraz3d/pamiec.mjs [--profil slaby|sredni|wysoki|ultra] [--scen stroje|zdjecie|awatary|lista|kluby|okno|naglowek|druzyna|miniatury] [--razy 3] [--ile 100] [--telefon iphone|android|komputer] [--zrodla <inny katalog gra-menedzer>] [--najwieksze 1] [--json plik] [--obrazy katalog] [--sterta 1|suma] [--zrzut katalog] [--cpu plik] [--test]
+//   node scripts/obraz3d/pamiec.mjs [--profil slaby|sredni|wysoki|ultra] [--scen stroje|zdjecie|awatary|lista|kluby|okno|naglowek|druzyna|miniatury] [--razy 3] [--ile 100] [--telefon iphone|android|komputer] [--zrodla <inny katalog gra-menedzer>] [--najwieksze 1] [--json plik] [--obrazy katalog] [--sterta 1|suma] [--zrzut katalog] [--cpu plik] [--przeszkadzaj 300] [--test]
 // stroje:  wejście w stroje klubu → wszystkie zdjęcia → okno 360° otwarte → zamknięte; --razy klubów; na końcu 7 s po wyjściu z ekranu
 // zdjecie: jedno zdjęcie — ile waży kontekst zdjęć w chwili rysowania
 // naglowek: pasek kariery z żywą sceną — --razy przejść przez wszystkie sześć zakładek, potem wyjście z kariery
@@ -74,6 +74,7 @@ try {
     await p.evaluate(() => window.pam.zamknij()); await p.waitForTimeout(500);
   }
   if (SCEN === "stroje") { await p.waitForTimeout(6500); await krok("7 s po wyjściu z ekranu"); await p.waitForTimeout(12000); await krok("19 s po wyjściu z ekranu"); }
+  if (SCEN === "awatary" && arg("--przeszkadzaj")) await p.evaluate((ms) => window.pam.przeszkadzaj(ms), +arg("--przeszkadzaj"));
   if (SCEN === "awatary") { const a = await p.evaluate(() => window.pam.awatary(5, 0)); await najw(0); await krok("5 awatarów", { opis: JSON.stringify({ ...a, ...(await p.evaluate(() => window.pam.czasyAwatara())) }) }); await zrzut("przed2"); if (arg("--cpu")) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 500 }); await cdp.send("Profiler.start"); }
     const c = await p.evaluate((n) => window.pam.awatary(n, 5), +arg("--ile", "100")); if (arg("--cpu")) fs.writeFileSync(arg("--cpu"), JSON.stringify((await cdp.send("Profiler.stop")).profile)); /* --cpu plik: profil procesora (otwiera go Chrome DevTools) */ await krok(`${arg("--ile", "100")} kolejnych awatarów`, { opis: JSON.stringify({ ...c, ...(await p.evaluate(() => window.pam.czasyAwatara())) }) }); if (arg("--obrazy")) { fs.mkdirSync(arg("--obrazy"), { recursive: true }); (await p.evaluate(() => window.pam.obrazki)).forEach((u, i) => { if (u) fs.writeFileSync(path.join(arg("--obrazy"), `awatar-${PROFIL}-${i}.jpg`), Buffer.from(u.split(",")[1], "base64")); }); } await najw(0); await p.waitForTimeout(5000); await krok("5 s po ostatnim"); }
   await zrzut("po");

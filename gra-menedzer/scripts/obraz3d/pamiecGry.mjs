@@ -40,6 +40,8 @@ try {
 if (arg("--json")) fs.writeFileSync(arg("--json"), JSON.stringify({ profil: PROFIL, kroki, bledy: bl }, null, 1));
 const T = kroki.filter((k) => /Tabela po 5 s/.test(k.n));
 if (process.argv.includes("--test")) { const zle = [], gr = (o, v, m, j = "MB") => { console.log(`${v <= m ? "✓" : "✗"} ${o}: ${v} ${j} (granica ${m})`); if (!(v <= m)) zle.push(o); };
-  if (T.length < RAZY) zle.push("nie wszystkie rundy"); else { gr("karta na zwykłym ekranie po ostatniej rundzie", T.at(-1).karta, 60); gr("tekstury na zwykłym ekranie po ostatniej rundzie", T.at(-1).konteksty.reduce((a, k) => a + k.tekstur, 0), 80, "szt."); gr("przyrost JS na rundę (od drugiej)", Math.round((T.at(-1).js - T[Math.min(1, T.length - 1)].js) / Math.max(1, RAZY - 2)), 12); gr("szczyt karty", Math.max(...kroki.map((k) => k.szczyt)), 650); }
+  // progi: ok. 20–25% nad pomiarem z 1.01.2027 (iPhone 4K: szczyt 269 MB, JS 400; komputer 4K: 436 i 516) — czerwone znaczy, że coś znowu zostaje w pamięci albo doszła ciężka scena
+  const G = PC ? { szczyt: 540, js: 620 } : { szczyt: 340, js: 480 };
+  if (T.length < RAZY) zle.push("nie wszystkie rundy"); else { gr("szczyt karty", Math.max(...kroki.map((k) => k.szczyt)), G.szczyt); gr("najwyższa pamięć JS", Math.max(...kroki.map((k) => k.js)), G.js); gr("karta na zwykłym ekranie po ostatniej rundzie", T.at(-1).karta, 60); gr("tekstury na zwykłym ekranie po ostatniej rundzie", T.at(-1).konteksty.reduce((a, k) => a + k.tekstur, 0), 80, "szt."); if (RAZY > 2) gr("przyrost JS na rundę (od drugiej)", Math.round((T.at(-1).js - T[1].js) / (RAZY - 2)), 12); }
   if (bl.length) zle.push("błędy strony"); console.log(zle.length ? "PAMIĘĆ GRY BŁĄD: " + zle.join("; ") : "PAMIĘĆ GRY OK"); process.exitCode = zle.length ? 1 : 0; }
 if (bl.length) console.log("BŁĘDY: " + [...new Set(bl)].slice(0, 6).join(" | "));
