@@ -142,8 +142,9 @@ def typ_bud(b, pole_m2):
     return 0
 
 def koduj(d):
-    w = W(); w.by(2)
+    w = W(); w.by(3)  # wersja 3: po kącie przesunięcie środka (x, z) co 0,5 m + 128 — nowe dane mają już dokładny środek
     w.by(round((d.get('kat', 0) % 360) / 360 * 256) % 256)  # kąt osi boiska względem wschodu (do kierunku północy w 3D)
+    w.by(128); w.by(128)
     # ——— budynki: najbliższe stadionowi i duże (bloki/kościoły widać z daleka) ———
     bud = []
     for b in d['b']:

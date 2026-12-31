@@ -49,6 +49,9 @@ async function ujecie(p, uj) {
     if (!z.ujecia.find((u) => u.klucz === uj)) {
       const V = z.ujecia[0].poz.constructor, mm = window.__dzScena3D?.stad?.grupa?.userData?.miniMiasto;
       if (uj === "rog") z.ujecia.push({ klucz: "rog", nazwa: "", opis: "", poz: new V(118, 40, 100), cel: new V(0, 0, 0) });
+      // stały zestaw do porównania ze zdjęciem: z góry, z trybuny głównej, z kamery TV, od ulicy przy trybunie głównej i z rogu za trybuną N
+      const ZESTAW = { gora: [0, 300, 70, 0, 0, 0], bryla: [185, 85, 175, 0, 5, 0], trybuna: [58, 9, 45, -30, 7, -30], tv: [0, 24, 62, 0, 2, -14], ulica: [35, 9, 135, -10, 9, 40], tyl: [-95, 8, -150, -40, 13, -60] };
+      if (ZESTAW[uj]) { const q = ZESTAW[uj]; z.ujecia.push({ klucz: uj, nazwa: "", opis: "", poz: new V(q[0], q[1], q[2]), cel: new V(q[3], q[4], q[5]) }); }
       if (uj === "dachRog") z.ujecia.push({ klucz: uj, nazwa: "", opis: "", poz: new V(-5, 6, -5), cel: new V(75, 24, 52) });
       if (uj === "cienRog") z.ujecia.push({ klucz: uj, nazwa: "", opis: "", poz: new V(0, 95, 20), cel: new V(45, 0, 25) });
       if (uj === "wejscie" && !z.ujecia.some((q) => q.klucz === "wejscie")) { const w = mm?.wejscie ?? { x: -40, z: 70, kx: 0, kz: 1 }; z.ujecia.push({ klucz: "wejscie", nazwa: "", opis: "", poz: new V(w.x + w.kx * 34 + 10, 13, w.z + w.kz * 34), cel: new V(w.x, 1, w.z) }); }

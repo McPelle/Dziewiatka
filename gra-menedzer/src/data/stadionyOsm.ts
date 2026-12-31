@@ -3224,6 +3224,7 @@ export const OBIEKTY_OSM: Record<string, { murawa?: 'naturalna' | 'sztuczna'; os
   "Lech Czaplinek": {"boisko": [101, 68]},
   "Lech Dobre": {"boisko": [99, 64], "bieznia": true},
   "Lech II Poznań": {"murawa": "naturalna", "boisko": [115, 77]},
+  "Lech Poznań": {"murawa": "naturalna", "boisko": [115, 77]},
   "Lech Rypin": {"murawa": "naturalna", "boisko": [105, 68], "bieznia": true},
   "Lech Ręczyn": {"boisko": [33, 20]},
   "Lech Sulechów": {"boisko": [104, 69], "bieznia": true},

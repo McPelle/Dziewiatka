@@ -1,3 +1,10 @@
+bez boiska na mapie: 1762
+niepewne boisko: 105
+niezgodne wymiary: 502
+bez kierunku: 3
+otoczenie w innym układzie: 19
+bez obrysu trybun: 2219
+środek boiska przybliżony (do 12 m): 1828
 bez boiska na mapie	AF Brzoza
 bez boiska na mapie	AKS II Strzegom
 bez boiska na mapie	AKS Strzegom
@@ -2370,6 +2377,25 @@ niezgodne wymiary	Żar Szeroka
 bez kierunku	Omega Stary Zamość
 bez kierunku	Podlasie II Biała Podlaska
 bez kierunku	Świt Szczecin
+otoczenie w innym układzie	AP II Kowale
+otoczenie w innym układzie	AP Kowale
+otoczenie w innym układzie	AP Merchel Kolbudy
+otoczenie w innym układzie	Białe Orły Warszawa
+otoczenie w innym układzie	Czuwaj II Przemyśl
+otoczenie w innym układzie	Czuwaj Przemyśl
+otoczenie w innym układzie	Dragon II Bojano
+otoczenie w innym układzie	Gryf Tczew KP
+otoczenie w innym układzie	KS Łozina
+otoczenie w innym układzie	LZS Kębłowo
+otoczenie w innym układzie	Legion II Pilzno
+otoczenie w innym układzie	Orkan Rumia MKS
+otoczenie w innym układzie	POM/Iskra Piotrowice
+otoczenie w innym układzie	Polonia II Bielany Wrocławskie
+otoczenie w innym układzie	Płudy Warszawa
+otoczenie w innym układzie	Sadownik Waganiec
+otoczenie w innym układzie	Sokół II Serock
+otoczenie w innym układzie	Sokół Serock
+otoczenie w innym układzie	Warta II Poznań
 bez obrysu trybun	1.FC Katowice
 bez obrysu trybun	AKS Mikołów
 bez obrysu trybun	AKS SMS II Łódź
@@ -2380,10 +2406,7 @@ bez obrysu trybun	AM Cracovia
 bez obrysu trybun	AP Błękitni Owińska
 bez obrysu trybun	AP Cassubian Bolszewo
 bez obrysu trybun	AP FFK Warszawa
-bez obrysu trybun	AP II Kowale
 bez obrysu trybun	AP KP Gdynia
-bez obrysu trybun	AP Kowale
-bez obrysu trybun	AP Merchel Kolbudy
 bez obrysu trybun	AP Wisłok Strzyżów
 bez obrysu trybun	APN SMS Tychy
 bez obrysu trybun	AS Nowy Dwór Gdański
@@ -2822,7 +2845,6 @@ bez obrysu trybun	Gryf Kamień Pomorski
 bez obrysu trybun	Gryf Maszewo
 bez obrysu trybun	Gryf Polanów
 bez obrysu trybun	Gryf Policzna
-bez obrysu trybun	Gryf Tczew KP
 bez obrysu trybun	Gryf Wejherowo
 bez obrysu trybun	Gryfia Mirów
 bez obrysu trybun	Gród Grodzisko
@@ -3094,7 +3116,6 @@ bez obrysu trybun	KS Zakopane
 bez obrysu trybun	KS Złoty Potok
 bez obrysu trybun	KS Łomianki
 bez obrysu trybun	KS Łomnica
-bez obrysu trybun	KS Łozina
 bez obrysu trybun	KS Łęgajny
 bez obrysu trybun	KS Łękawica
 bez obrysu trybun	KS Śniadowo
@@ -3305,7 +3326,6 @@ bez obrysu trybun	LZS Kowalewice
 bez obrysu trybun	LZS Kościelnik
 bez obrysu trybun	LZS Kruszyna/Prędocin
 bez obrysu trybun	LZS Krzątka
-bez obrysu trybun	LZS Kębłowo
 bez obrysu trybun	LZS Lasowice Wielkie
 bez obrysu trybun	LZS Ligota Oleska
 bez obrysu trybun	LZS Ligota Turawska
@@ -3363,7 +3383,6 @@ bez obrysu trybun	Lechita Kłecko
 bez obrysu trybun	Legend Squad Radogoszcz
 bez obrysu trybun	Legia Chełmża
 bez obrysu trybun	Legion Głowaczów
-bez obrysu trybun	Legion II Pilzno
 bez obrysu trybun	Legion Krępsko
 bez obrysu trybun	Legion Strączno
 bez obrysu trybun	Lesisko Kraków
@@ -3820,7 +3839,6 @@ bez obrysu trybun	Polonia Ernestynów
 bez obrysu trybun	Polonia Giżyn
 bez obrysu trybun	Polonia Grabowno Wielkie
 bez obrysu trybun	Polonia Głubczyce
-bez obrysu trybun	Polonia II Bielany Wrocławskie
 bez obrysu trybun	Polonia II Trzebnica
 bez obrysu trybun	Polonia II Środa Wielkopolska
 bez obrysu trybun	Polonia III Środa Wielkopolska
@@ -3840,7 +3858,6 @@ bez obrysu trybun	Polonia Środa Wielkopolska
 bez obrysu trybun	Polonia-Unia Widzów
 bez obrysu trybun	Pomarańcze Korsze
 bez obrysu trybun	Pomorzanin Cychry
-bez obrysu trybun	Pomorzanin Toruń
 bez obrysu trybun	Pomorzanin Zamęcin
 bez obrysu trybun	Pomorzanka Skórcz
 bez obrysu trybun	Poprad Rytro
@@ -3990,7 +4007,6 @@ bez obrysu trybun	SKS Łagisza
 bez obrysu trybun	SPRiN Regulice
 bez obrysu trybun	SPZŻ GTS Przejazdowo
 bez obrysu trybun	Sad Chwiram
-bez obrysu trybun	Sadownik Waganiec
 bez obrysu trybun	Salos Rumia
 bez obrysu trybun	Salos Szczecin
 bez obrysu trybun	Sam Jastrzębsko Stare
@@ -4043,7 +4059,6 @@ bez obrysu trybun	Sokół Gębice
 bez obrysu trybun	Sokół II Marcinkowice
 bez obrysu trybun	Sokół II Ostróda
 bez obrysu trybun	Sokół II Pniewy
-bez obrysu trybun	Sokół II Serock
 bez obrysu trybun	Sokół II Zabrzeg
 bez obrysu trybun	Sokół Kalsk
 bez obrysu trybun	Sokół Kaszczor
@@ -4061,7 +4076,6 @@ bez obrysu trybun	Sokół Radomin
 bez obrysu trybun	Sokół Rakoniewice
 bez obrysu trybun	Sokół Regnów
 bez obrysu trybun	Sokół Rybna
-bez obrysu trybun	Sokół Serock
 bez obrysu trybun	Sokół Starczów
 bez obrysu trybun	Sokół Staszkówka
 bez obrysu trybun	Sokół Suliszewo
@@ -4159,7 +4173,6 @@ bez obrysu trybun	Start Namysłów
 bez obrysu trybun	Start Pruszcz
 bez obrysu trybun	Start Rymanów
 bez obrysu trybun	Start Słupia Jędrzejowska
-bez obrysu trybun	Start Toruń
 bez obrysu trybun	Start Warlubie
 bez obrysu trybun	Start Wola Mielecka
 bez obrysu trybun	Start Złaków Borowy

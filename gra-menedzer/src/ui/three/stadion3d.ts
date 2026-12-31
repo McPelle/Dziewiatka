@@ -646,6 +646,8 @@ if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE +
   if (vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < -0.5) { odbicieDach = uOdbicie;${o.lekka ? "" : `
     float tcT = (vRodzaj - ${DACH_FALE}.0) / ${(BLACHA_TRAPEZ_FAL * 0.3).toFixed(2)}, falNaPx = fwidth(tcT) * ${BLACHA_TRAPEZ_FAL}.0; // fala 0,3 m (T-135/T-160 na dachach stadionów)
     diffuseColor.rgb *= 1.0 + (texture2D(uTrap, vec2(tcT, 0.5)).r - 0.5) * (1.0 - smoothstep(0.2, 0.45, falNaPx));`} } // z daleka (fala < ~3 px) średnia — bez mory; tryb lekki (słabe telefony): bez fal
+} else if (vRodzaj > 3.5) { // membrana dachu: gładka tkanina, od spodu prześwituje dzienne światło
+  odbicieDach = vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < 0.0 ? uOdbicie * 1.5 : 0.0;
 } else if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów, domknięcie pod dachem): fugi 1,5 × 1,25 m, odcienie paneli
   float u3 = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
   vec2 pk = vec2(u3 / 1.5, vPosW.y / 1.25), id = floor(pk), fr = fract(pk);
@@ -962,8 +964,8 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
   // ——— tablica wyników (modele z Blendera w detalach stadionu; prosta bryła tylko, gdy modele jeszcze niewczytane) ———
   const tp = tryb?.tablica;
   const detale = dodajDetale(grupa, { nazwa: klub.nazwa, skrot: klub.skrot ?? klub.nazwa.slice(0, 3), poziom: klub.poziom, poj, kol1, kol2, ks, strony, y0: klub.poziom <= 3 ? 1.2 : nisko ? 0.5 : 0.9,
-    noc: o.noc, snieg: o.snieg, deszcz: o.deszcz, lekka: !!o.lekka, tablicaZawieszona: tp && tp.zawieszona ? { x: tp.x, y: tp.y, z: tp.z } : null, dachS: !!ks.trybuny.S?.dach, rodzajTablicy: o.tablica });
-  if (!czesciDetalu("tablica_reczna") && o.tablica !== "brak") {
+    noc: o.noc, snieg: o.snieg, deszcz: o.deszcz, lekka: !!o.lekka, telebimy: tryb?.telebimy, tablicaZawieszona: tp && tp.zawieszona ? { x: tp.x, y: tp.y, z: tp.z } : null, dachS: !!ks.trybuny.S?.dach, rodzajTablicy: o.tablica });
+  if (!czesciDetalu("tablica_reczna") && o.tablica !== "brak" && !tryb?.telebimy) {
   const elektr = klub.poziom <= 4;
   const tab = new THREE.Mesh(new THREE.BoxGeometry(elektr ? 12 : 5, elektr ? 5 : 2.4, 0.4), new THREE.MeshStandardMaterial({ color: elektr ? 0x111111 : 0x1d3d1d, emissive: elektr ? new THREE.Color(0x223344) : new THREE.Color(0), emissiveIntensity: 0.6 }));
   if (tp && tp.zawieszona) tab.position.set(tp.x, tp.y, tp.z);
@@ -1022,10 +1024,12 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
   }
   yield "detale";
   // ——— otoczenie: metropolia / miasto / wieś (#32) ———
+  const obrysB = (ks as { obrysMisy?: [number, number][] }).obrysMisy;
   const typ = typOtoczenia(klub, s, ksReal); let otoczenieGr: THREE.Group | undefined;
   { // prawdziwe otoczenie z OSM (bez zabudowy w prostokącie stadionu) albo proceduralne
     const bz = !!ks.bieznia, mx = Math.max(strony.E ?? 0, strony.W ?? 0), mz = Math.max(strony.S ?? 0, strony.N ?? 0);
     const strefa = { hx: Math.max(DL / 2 + 20, (bz ? 89.6 : frontBoku("W")) + mx + 8), hz: Math.max(SZ / 2 + 22, frontBoku("S", bz) + mz + 8) };
+    if (obrysB) { strefa.hx = Math.max(...obrysB.map((p) => Math.abs(p[0]))) + 3; strefa.hz = Math.max(...obrysB.map((p) => Math.abs(p[1]))) + 3; } // prawdziwa bryła: bez drzew i dróg w budynku
     const ot = zbudujOtoczenieKlubu(klub, typ, r, (tryb?.zasieg ?? 75) + 18, matTryb, { noc: o.noc, wieczor: o.wieczor, snieg: o.snieg, deszcz: o.deszcz, miesiac: miesiacGry(s), lekka: !!o.lekka }, 70 + Math.sqrt(poj) * 0.9, strefa); // orbita kamery menu (Stadion3DMenu/Widok)
     if (ot.osm) teren.visible = false; // podłoże daje otoczenie OSM (warstwy użytków, dróg, wód)
     ot.grupa.userData.otoczenie = true; otoczenieGr = ot.grupa; // klin kamery TV (klinKameryTV) tnie tylko otoczenie
@@ -1071,7 +1075,11 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
   const kibiceWychodza = (ulamek: number) => { const f = Math.max(0, Math.min(0.95, ulamek)); grupyKibicow.forEach((g, i) => { if (limity[i]) limity[i].n = Math.round((g.baza.length / 3) * (1 - f)); }); };
   fala(0); latarki(false);
   try { dodajSponsorowStadionu(grupa, s, klub, { obrysy, lekka: !!o.lekka, nisko, barierka }); const gs = grupa.getObjectByName("sponsorzyStadionu"); if (gs) oznaczWyposazenie(gs, "reklamy"); } catch { /* reklamy to dodatek — nigdy nie psują sceny */ }
-  if (o.miniMiasto) { try { dodajMiniMiasto(grupa, s, klub, { obrysy, lekka: !!o.lekka, noc: o.noc, wieczor: !!o.wieczor, snieg: o.snieg, deszcz: o.deszcz, widzowie: o.widzowie, goscie: o.goscie?.ile, kol1, kol2, skrot: klub.skrot, zasieg: tryb?.zasieg ?? 75 }); } catch { /* mini-miasto to dodatek — nigdy nie psuje sceny */ } }
+  if (o.miniMiasto) { try { dodajMiniMiasto(grupa, s, klub, { obrysy: obrysB ? obrysy.map((q) => { // obiekty wokół stadionu za ścianą budynku, nie za ostatnim rzędem
+    const min = q.min.clone(), max = q.max.clone(), xs = obrysB.map((p) => p[0]), zs = obrysB.map((p) => p[1]);
+    if (q.klucz === "S") max.z = Math.max(...zs); if (q.klucz === "N") min.z = Math.min(...zs); if (q.klucz === "E") max.x = Math.max(...xs); if (q.klucz === "W") min.x = Math.min(...xs);
+    return { ...q, min, max };
+  }) : obrysy, lekka: !!o.lekka, noc: o.noc, wieczor: !!o.wieczor, snieg: o.snieg, deszcz: o.deszcz, widzowie: o.widzowie, goscie: o.goscie?.ile, kol1, kol2, skrot: klub.skrot, zasieg: tryb?.zasieg ?? 75 }); } catch { /* mini-miasto to dodatek — nigdy nie psuje sceny */ } }
   grupa.userData.trybuny = { fala, latarki, kibiceWychodza }; // 2.1.24: reżyser trybun nowej sceny (hak otoczenia) — fala, latarki, wychodzenie
   grupa.userData.obrysy = obrysy; // 2.1.24: obrysy trybun dla haka otoczenia nowej sceny (mecz3d/haki — kontekst daje samą grupę): młyn, race, oprawy
   Object.assign(wynik, { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag, otoczenie: otoczenieGr });

@@ -5,28 +5,28 @@ Bez źródła obiekt pasuje do szczebla i jest MODELEM. Licznik: `npx tsx script
 
 ## Ekstraklasa, I i II liga — do porównania ze zdjęciem lub opisem
 
-Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych gry. Żaden obiekt nie został jeszcze porównany ze zdjęciem.
+Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych gry. „Porównany” — zbudowany według zdjęć i opisów wypisanych przy klubie w `src/data/brylyStadionow.ts`.
 
 | liga | klub | stadion | obrys z mapy | brak |
 |---|---|---|---|---|
 | 1 | Cracovia | Stadion Cracovii | tak | elewacja, kolor dachu |
-| 1 | GKS Katowice | Arena Katowice | tak | elewacja, kolor dachu |
-| 1 | Górnik Zabrze | Stadion im. Ernesta Pohla | tak | kolor dachu |
-| 1 | Jagiellonia Białystok | Stadion Miejski w Białymstoku | tak | elewacja, kolor dachu |
-| 1 | Korona Kielce | Arena Kielce | tak | elewacja, kolor dachu |
-| 1 | Lech Poznań | Stadion Poznań | tak | — |
-| 1 | Legia Warszawa | Stadion Wojska Polskiego w Warszawie | tak | kolor dachu |
-| 1 | Motor Lublin | Motor Lublin Arena | tak | elewacja, kolor dachu |
-| 1 | Piast Gliwice | Stadion Miejski w Gliwicach | tak | elewacja, kolor dachu |
+| 1 | GKS Katowice | Arena Katowice | tak | porównany; układ hali obok uproszczony |
+| 1 | Górnik Zabrze | Stadion im. Ernesta Pohla | tak | opis i wnętrze; MODEL: rytm i barwa okładziny, stan czwartej trybuny niejasny w źródłach |
+| 1 | Jagiellonia Białystok | Stadion Miejski w Białymstoku | tak | wnętrze porównane; MODEL: elewacja, brak obrysu misy |
+| 1 | Korona Kielce | Arena Kielce | tak | porównany; krzesełka szare według starszych zdjęć (zmiana na głównej od 2024) |
+| 1 | Lech Poznań | Stadion Poznań | tak | porównany; niższe trybuny za bramkami i łuki dachu uproszczone |
+| 1 | Legia Warszawa | Stadion Wojska Polskiego w Warszawie | tak | porównany; MODEL: wysokość starej fasady i układ okien |
+| 1 | Motor Lublin | Motor Lublin Arena | tak | porównany |
+| 1 | Piast Gliwice | Stadion Miejski w Gliwicach | tak | wnętrze porównane; MODEL: elewacja, brak obrysu misy |
 | 1 | Pogoń Szczecin | Stadion Miejski w Szczecinie | tak | kolor dachu |
 | 1 | Radomiak Radom | Stadion im. Braci Czachorów | tak | elewacja, kolor dachu |
 | 1 | Raków Częstochowa | Miejski Stadion Piłkarski Raków w Częstochowie | tak | elewacja, kolor dachu |
-| 1 | Śląsk Wrocław | Stadion Miejski we Wrocławiu | tak | kolor dachu |
-| 1 | Widzew Łódź | Stadion Widzewa Łódź | tak | elewacja, kolor dachu |
+| 1 | Śląsk Wrocław | Stadion Miejski we Wrocławiu | tak | porównany |
+| 1 | Widzew Łódź | Stadion Widzewa Łódź | tak | porównany |
 | 1 | Wieczysta Kraków | Stadion Miejski w Krakowie | tak | elewacja, kolor dachu |
-| 1 | Wisła Kraków | Stadion Miejski w Krakowie | tak | elewacja, kolor dachu |
+| 1 | Wisła Kraków | Stadion Miejski w Krakowie | tak | wnętrze porównane; MODEL: elewacja po przebudowie z 2023 r. |
 | 1 | Wisła Płock | Stadion im. Kazimierza Górskiego w Płocku | tak | elewacja, kolor dachu |
-| 1 | Zagłębie Lubin | Stadion w Lubinie | tak | elewacja, kolor dachu |
+| 1 | Zagłębie Lubin | Stadion w Lubinie | tak | wnętrze porównane; MODEL: elewacja |
 | 2 | Arka Gdynia | Stadion Miejski w Gdyni | nie: bez obrysu trybun | elewacja, kolor dachu |
 | 2 | Bruk-Bet Termalica Nieciecza | Stadion Sportowy Bruk-Bet Termalica | tak | kolory krzesełek, elewacja, kolor dachu |
 | 2 | Chrobry Głogów | Stadion Miejski w Głogowie | tak | kolory krzesełek, elewacja, kolor dachu |

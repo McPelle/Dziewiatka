@@ -7,8 +7,8 @@ Wejście: wiersze [rodzaj, szer, dł, [długość, szerokość] | null, obrys | 
 i kierunek boiska z dane/obiekty.json. Dopasowanie tylko PEWNE: boisko o tych samych wymiarach (±3 m) najwyżej 170 m od obiektu klubu i jedyne takie w promieniu 40 m dalej;
 bez wymiarów w obiekty.json — jedyne duże boisko do 60 m, a kierunek z największej bryły trybun.
 Trybuna należy do boiska, gdy jej najbliższy punkt jest do 45 m od linii i żadne inne duże boisko nie jest bliżej.
-Wyjście w metrach, układ boiska: początek w środku, x wzdłuż dłuższej osi, y w poprzek; każda trybuna to wielokąt + dach (tag covered / roof) + poziomy (building:levels)."""
-import gzip, json, math, re, sys, glob, os
+Wyjście w metrach, układ boiska: początek w środku, x wzdłuż dłuższej osi, z w poprzek (układ gry); każda trybuna to wielokąt + dach (tag covered / roof) + poziomy (building:levels)."""
+import base64, gzip, json, math, re, sys, glob, os
 GRA = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 
 def metry(lat0, lon0):
@@ -41,6 +41,7 @@ KIERUNKI = {"Lech Poznań": 75}
 
 def main():
     dane, raport = sys.argv[1], (sys.argv[sys.argv.index("--raport") + 1] if "--raport" in sys.argv else None)
+    srodki = json.load(open(f"{GRA}/scripts/stadiony/dane/srodki_boisk.json", encoding="utf8"))  # dokładne środki (srodki_boisk.py)
     ob = json.load(open(f"{GRA}/scripts/stadiony/dane/obiekty.json", encoding="utf8")); B, T, siatka = [], [], {}
     for f in sorted(glob.glob(dane + "/*.jsonl.gz")):
         for l in gzip.open(f, "rt", encoding="utf8"):
@@ -50,7 +51,9 @@ def main():
     for kl, L in (("b", B), ("t", T)):
         for i, x in enumerate(L): siatka.setdefault((kl, round(x[0] * 100), round(x[1] * 100)), []).append(i)
     blisko = lambda kl, la, lo: sorted({i for a in (-1, 0, 1) for b in (-1, 0, 1) for i in siatka.get((kl, round(la * 100) + a, round(lo * 100) + b), [])})
-    wyn, brak = {}, {k: [] for k in ("bez boiska na mapie", "niepewne boisko", "niezgodne wymiary", "bez kierunku", "bez obrysu trybun")}
+    # układ gry: x wzdłuż boiska, z w poprzek (z > 0 — trybuna główna S) i ten sam zwrot osi co otoczenie z OSM (drugi bajt danych: kąt 0–360)
+    kier = {m[1]: base64.b64decode(m[2][:8])[1] / 256 * 360 for m in re.finditer(r'^\s*"([^"]+)": ?"([A-Za-z0-9+/=]+)"', open(f"{GRA}/src/data/otoczenieOsm.ts", encoding="utf8").read(), re.M)}
+    wyn, brak = {}, {k: [] for k in ("bez boiska na mapie", "niepewne boisko", "niezgodne wymiary", "bez kierunku", "otoczenie w innym układzie", "bez obrysu trybun", "środek boiska przybliżony (do 12 m)")}
     for klub, o in sorted(ob.items()):
         la, lo = o["lat"], o["lon"]; m = metry(la, lo); b = o.get("boisko") or {}; dl, sz, kat = b.get("dl"), b.get("sz"), b.get("kat")
         kand = sorted((math.hypot(*m(B[i])), i) for i in blisko("b", la, lo) if B[i][2][0] >= 80 and math.hypot(*m(B[i])) < 250)
@@ -66,7 +69,8 @@ def main():
         else:
             if kand[0][0] > 60 or (len(kand) > 1 and kand[1][0] < kand[0][0] + 60): brak["niepewne boisko"].append(klub); continue
             i = kand[0][1]
-        sx, sy = m(B[i]); dl, sz = B[i][2]; tr0 = [([m(q) for q in T[j][2]], T[j][3]) for j in blisko("t", la, lo)]; tr0 = [(p, g) for p, g in tr0 if min(math.hypot(x - sx, y - sy) for x, y in p) < 130]
+        q = srodki.get(b.get("osm")); dokl = q and math.hypot(m(q)[0] - m(B[i])[0], m(q)[1] - m(B[i])[1]) < 25
+        sx, sy = m(q if dokl else B[i]); dl, sz = q[2:4] if dokl else B[i][2]; kat = q[4] if dokl else kat; tr0 = [([m(q) for q in T[j][2]], T[j][3]) for j in blisko("t", la, lo)]; tr0 = [(p, g) for p, g in tr0 if min(math.hypot(x - sx, y - sy) for x, y in p) < 130]
         if not (85 <= dl <= 135 and 42 <= sz <= 92): brak["niezgodne wymiary"].append(klub); continue
         if kat is None:  # kierunek z największej bryły: oś, przy której trybuny nie wchodzą w boisko
             if not tr0: brak["bez kierunku"].append(klub); continue
@@ -79,31 +83,34 @@ def main():
                 elif wokol < 1.08: brak["bez kierunku"].append(klub); continue
                 else: opc = [(0, r0[3])]
             kat = math.degrees(opc[0][1]) % 180
-        r_ = math.radians(kat)
+        kg = kier.get(klub, kier.get(re.sub(r"\s+(II|III)(?=\s|$)", "", klub)))
+        if kg is None or abs((kg - kat + 90) % 180 - 90) > 4: brak["otoczenie w innym układzie"].append(klub); continue
+        r_ = math.radians(kat) + (math.pi if 90 < (kg - kat) % 360 < 270 else 0)
         c, s_ = math.cos(-r_), math.sin(-r_); uk = lambda q: ((q[0] - sx) * c - (q[1] - sy) * s_, (q[0] - sx) * s_ + (q[1] - sy) * c); inne = [m(B[j]) for d, j in kand if j != i]; tr = []
         for p0, g in tr0:
             if g.get("location") == "underground": continue
             p = [uk(q) for q in p0]; d = min(od_prostokata(q, dl, sz) for q in p); mx, my = sum(q[0] for q in p0) / len(p0), sum(q[1] for q in p0) / len(p0)
             misa = w_srodku(p, (0, 0))
             if (d > 45 and not misa) or not misa and any(math.hypot(mx - x, my - y) < math.hypot(mx - sx, my - sy) - 5 for x, y in inne): continue
-            e = {"p": [[round(x, 1), round(y, 1)] for x, y in (p[:-1] if p0[0] == p0[-1] else p)]}
+            e = {"p": [[round(x, 1), round(-y, 1)] for x, y in (p[:-1] if p0[0] == p0[-1] else p)]}
             if g.get("covered") in ("yes", "roof") or "roof" in g.get("building", "") or g.get("roof:shape") not in (None, "flat"): e["d"] = 1
             lv = re.match(r"\d+", g.get("building:levels", "")); h = re.match(r"\d+(\.\d+)?", g.get("height", ""))
             if lv and int(lv[0]) > 1: e["n"] = int(lv[0])
             if h: e["h"] = float(h[0])
             if e not in tr: tr.append(e)
         if not tr: brak["bez obrysu trybun"].append(klub)
-        w = {"b": [round(dl), round(sz)], "k": round(kat, 1)}
+        if not dokl: brak["środek boiska przybliżony (do 12 m)"].append(klub)
+        w = {"b": [round(dl), round(sz)], "k": round(math.degrees(r_) % 360, 1)}
         if tr: w["t"] = tr
         wyn[klub] = w
     with open(f"{GRA}/src/data/obrysyStadionow.ts", "w", encoding="utf8") as f:
         f.write("// Prawdziwe obrysy trybun i wymiary boisk klubów — dane OpenStreetMap (ODbL, © autorzy OpenStreetMap). WYGENEROWANE: python3 scripts/stadiony/obrysy.py — nie edytować ręcznie.\n"
-                "// Metry w układzie boiska: początek w środku, x wzdłuż dłuższej osi (kierunek k), y w poprzek. Tylko pewne dopasowania (zasady w skrypcie).\n"
-                "export interface ObrysStadionu { /** boisko: długość, szerokość (m) */ b: [number, number]; /** kierunek dłuższej osi (stopnie od wschodu, 0–180) */ k: number; /** trybuny: wielokąt, d — zadaszona, n — kondygnacje, h — wysokość (m) */ t?: { p: [number, number][]; d?: 1; n?: number; h?: number }[] }\n"
+                "// Metry w układzie boiska: początek w środku, x wzdłuż dłuższej osi (kierunek k), z w poprzek (z > 0 — strona trybuny głównej S): układ gry i otoczenia. Tylko pewne dopasowania (zasady w skrypcie).\n"
+                "export interface ObrysStadionu { /** boisko: długość, szerokość (m) */ b: [number, number]; /** kierunek dłuższej osi (stopnie od wschodu) */ k: number; /** trybuny: wielokąt, d — zadaszona, n — kondygnacje, h — wysokość (m) */ t?: { p: [number, number][]; d?: 1; n?: number; h?: number }[] }\n"
                 "export const OBRYSY: Record<string, ObrysStadionu> = {\n")
         for k, v in wyn.items():
             if "t" in v: f.write(f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False, separators=(',', ':'))},\n")
         f.write("};\n")
     print(f"obiekty {len(ob)}, pewne boisko {len(wyn)}, z obrysem trybun {sum('t' in v for v in wyn.values())}", {k: len(v) for k, v in brak.items()})
-    if raport: open(raport, "w", encoding="utf8").write("\n".join(f"{k}\t{x}" for k, v in brak.items() for x in v))
-main()
+    if raport: open(raport, "w", encoding="utf8").write("\n".join([f"{k}: {len(v)}" for k, v in brak.items()] + [f"{k}\t{x}" for k, v in brak.items() if not k.startswith("środek") for x in v]))
+if __name__ == "__main__": main()

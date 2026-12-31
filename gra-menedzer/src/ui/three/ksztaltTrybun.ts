@@ -4,6 +4,9 @@ import type { Klub } from "../../engine/types";
 import { podzialTrybun } from "../../data/podzialTrybun";
 import { ksztaltDuzegoStadionu, ksztaltDuzyTypowy } from "../../data/ksztaltyDuzychStadionow";
 import { ksztaltStadionu, type KsztaltStadionu, type TrybunaKsztalt } from "../../data/ksztaltyStadionow";
+import { BRYLY_STADIONOW } from "../../data/brylyStadionow";
+import { OBRYSY } from "../../data/obrysyStadionow";
+import { obrysMisy } from "./brylaStadionu";
 import { pelnyBok, type Strona } from "./trybuny3d";
 
 /** Prawdziwy kształt obiektu klubu: duże areny (≥ 30 tys.: kluby z pucharów, areny finałów, stadiony reprezentacji) —
@@ -39,7 +42,7 @@ export function ksztaltZDachami(ks: KsztaltStadionu, klub: Klub): KsztaltStadion
   // Mozaika Gdyni wyłączona w 2.1.23 (z kamery TV sektory wychodziły brunatne zamiast żółto-niebieskich); wraca w 2.1.24,
   // gdy z daleka średni kolor sektora zgodzi się z dawnym układem (uśredniać gotowy kolor sektora, nie mieszać barw).
   const mozaikaGdyni = MOZAIKA_GDYNI && gdynia;
-  const profil = { ...ks, trybuny, bursztyn: gdansk, detaleSiedzen: gdansk || mozaikaGdyni };
+  const profil = { ...ks, trybuny, bryla: BRYLY_STADIONOW[klub.nazwa], obrysMisy: BRYLY_STADIONOW[klub.nazwa] ? obrysMisy(OBRYSY[klub.nazwa]) ?? undefined : undefined, bursztyn: gdansk, detaleSiedzen: gdansk || mozaikaGdyni };
   if (mozaikaGdyni) profil.wzor = "mozaika";
   return profil;
 }

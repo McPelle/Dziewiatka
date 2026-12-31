@@ -1,11 +1,11 @@
-Stan: 2026-12-31 12:41
+Stan: 2026-12-31 12:51
 Klubów w grze: 5499
 Z prawdziwym otoczeniem (OSM): 5492 (własne dane: 5391; rezerwy na obiekcie pierwszej drużyny: 101)
-Z układem obiektu (OSM): 4789 (kształty trybun: 1149, wpisy obiektów: 4789)
+Z układem obiektu (OSM): 4790 (kształty trybun: 1149, wpisy obiektów: 4790)
 Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 286
 Rozmiar danych otoczenia: 12.78 MB (base64)
 
-Sposób lokalizacji: adres: 2874, obiekt: 759, nazwa_osm: 299, boisko_miejscowosci: 246, obiekt2: 227, adres_boisko: 219, miejscowosc_bez_boiska: 217, adres2: 141, rezerwy: 102, miejscowosc2: 62, przyblizony_boisko: 51, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 44, miejscowosc: 25, boisko_pelnowymiarowe: 24, —: 23, abceo+osm: 20, przyblizony_profil: 12, boisko_miejscowosci_wspolne: 11, sprawdzone: 8, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_osm: 7, boisko_obok_profilu: 4, ulica_osm: 4, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 3, wspolny_obiekt: 2, rezerwy_obiekt_klubu: 1
+Sposób lokalizacji: adres: 2874, obiekt: 758, nazwa_osm: 299, boisko_miejscowosci: 246, obiekt2: 227, adres_boisko: 219, miejscowosc_bez_boiska: 217, adres2: 141, rezerwy: 102, miejscowosc2: 62, przyblizony_boisko: 51, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 44, miejscowosc: 25, boisko_pelnowymiarowe: 24, —: 23, abceo+osm: 20, przyblizony_profil: 12, boisko_miejscowosci_wspolne: 11, sprawdzone: 9, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_osm: 7, boisko_obok_profilu: 4, ulica_osm: 4, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 3, wspolny_obiekt: 2, rezerwy_obiekt_klubu: 1
 
 województwo             kluby  otoczenie   układ   brak
 dolnośląskie              604        604     575      0
@@ -19,14 +19,14 @@ podkarpackie              544        543     448      1
 podlaskie                  77         76      64      1
 pomorskie                 278        278     225      0
 warmińsko-mazurskie       161        161     137      0
-wielkopolskie             474        474     417      0
+wielkopolskie             474        474     418      0
 zachodniopomorskie        277        276     266      1
 łódzkie                   323        320     262      3
 śląskie                   558        558     534      0
 świętokrzyskie            114        114      95      0
 
 szczebel                kluby  otoczenie   układ   brak
-1                          18         18      17      0
+1                          18         18      18      0
 2                          18         18      18      0
 3                          18         18      16      0
 4                          72         72      67      0

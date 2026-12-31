@@ -10,6 +10,12 @@ def pole(pts):
     return abs(a) / 2
 def pilkarskie(t): return t.get('leisure') == 'pitch' and ('soccer' in t.get('sport', '') or not t.get('sport'))
 
+def srodek(g, ang):
+    """Środek boiska: połowa rozpiętości wzdłuż i w poprzek osi (średnia wierzchołków liczyła pierwszy narożnik dwa razy — błąd ok. 10 × 7 m)."""
+    ca, sa = math.cos(ang), math.sin(ang); u = [x * ca + y * sa for x, y in g]; v = [-x * sa + y * ca for x, y in g]
+    a, b = (max(u) + min(u)) / 2, (max(v) + min(v)) / 2
+    return a * ca - b * sa, a * sa + b * ca
+
 def analiza_stadionu(lat0, lon0, m, osm_id=None):
     """Układ obiektu (format osm_wyniki: boisko, trybuny, bieżnia, maszty, budynek) — algorytm jak w osm2.py."""
     nodes, ways, _ = m
@@ -26,7 +32,7 @@ def analiza_stadionu(lat0, lon0, m, osm_id=None):
         wyb = [min(duze, key=lambda b: math.hypot(b[2], b[3]) - b[4] / 400)]
     g, t, cx, cy, ar, wid = wyb[0]
     best = max(((g[i], g[(i + 1) % len(g)]) for i in range(len(g))), key=lambda e: math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]))
-    ang = math.atan2(best[1][1] - best[0][1], best[1][0] - best[0][0]); ca, sa = math.cos(ang), math.sin(ang)
+    ang = math.atan2(best[1][1] - best[0][1], best[1][0] - best[0][0]); cx, cy = srodek(g, ang); ca, sa = math.cos(ang), math.sin(ang)
     loc = lambda p: ((p[0] - cx) * ca + (p[1] - cy) * sa, -(p[0] - cx) * sa + (p[1] - cy) * ca)
     us = [loc(p) for p in g]; L = max(u for u, v in us) - min(u for u, v in us); W = max(v for u, v in us) - min(v for u, v in us)
     if W > L: L, W = W, L
@@ -76,7 +82,7 @@ def otoczenie(k, lat0, lon0, osm_id, m):
     if g and len(g) >= 4:
         cx = sum(p[0] for p in g) / len(g); cy = sum(p[1] for p in g) / len(g)
         best = max(((g[i], g[(i + 1) % len(g)]) for i in range(len(g))), key=lambda e: math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]))
-        ang = math.atan2(best[1][1] - best[0][1], best[1][0] - best[0][0]); boisko = True
+        ang = math.atan2(best[1][1] - best[0][1], best[1][0] - best[0][0]); cx, cy = srodek(g, ang); boisko = True
     else: cx = cy = 0; ang = 0; boisko = False; osm_id = None
     ca, sa = math.cos(ang), math.sin(ang)
     def L(p):  # → układ gry: x wzdłuż boiska, z = -v (S = główna po v<0 → z>0)

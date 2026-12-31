@@ -15,6 +15,7 @@ import { nazwaWyswietlana } from "../../data/aliasyNazwKlubow";
 export interface KontekstDetali {
   nazwa: string; skrot: string; poziom: number; poj: number; kol1: string; kol2: string; ks: KsztaltStadionu;
   strony: Partial<Record<BokTrybuny, number>>; y0: number; noc: boolean; snieg: boolean; deszcz: boolean; lekka: boolean;
+  /** telebimy w narożnikach prawdziwej bryły */ telebimy?: { x: number; y: number; z: number; rotY: number; szer: number; wys: number }[];
   tablicaZawieszona?: { x: number; y: number; z: number } | null; dachS: boolean;
   /** rodzaj tablicy z oprawy szczebla meczu (realizmMeczu: telebim / elektroniczna / ręczna / brak); brak pola — z DNA obiektu */ rodzajTablicy?: "telebim" | "elektroniczna" | "reczna" | "brak";
 }
@@ -212,7 +213,13 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   tablica(k.skrot, "GOŚCIE", 0, 0, 0);
   if (maTablice) {
     const ekr = new THREE.MeshBasicMaterial({ map: texT, toneMapped: false });
-    if (k.tablicaZawieszona && led) { // pod dachem trybuny za bramką: tylko ekran
+    if (k.telebimy?.length && led) {
+      const ob = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.8 });
+      for (const q of k.telebimy) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(q.szer, q.wys), ekr); m.position.set(q.x, q.y, q.z); m.rotation.y = q.rotY; m.name = "telebim"; g.add(m);
+        const o = new THREE.Mesh(new THREE.BoxGeometry(q.szer + 0.5, q.wys + 0.5, 0.5), ob); o.position.set(q.x - 0.6 * Math.sin(q.rotY), q.y, q.z - 0.6 * Math.cos(q.rotY)); o.rotation.y = q.rotY; o.name = "telebim:obudowa"; g.add(o);
+      }
+    } else if (k.tablicaZawieszona && led) { // pod dachem trybuny za bramką: tylko ekran
       const m = new THREE.Mesh(new THREE.PlaneGeometry(11, 5), ekr); m.position.set(k.tablicaZawieszona.x + 0.25, k.tablicaZawieszona.y, k.tablicaZawieszona.z); m.rotation.y = Math.PI / 2; g.add(m);
     } else {
       const det: Detal = led ? "tablica_led" : "tablica_reczna";

@@ -38,5 +38,10 @@
   "lat": 50.03965,
   "lon": 21.985155,
   "zrodlo": "Stadion Resovii, Wyspiańskiego 22 (OSM, boisko przy przystanku Wyspiańskiego stadion)"
+ },
+ "Lech Poznań": {
+  "lat": 52.397631,
+  "lon": 16.857967,
+  "zrodlo": "ENEA Stadion, Bułgarska 17 (OSM, boisko w obrysie stadionu)"
  }
 }
