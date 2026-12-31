@@ -7,6 +7,7 @@ import { lzejszaPostac } from "./atrybuty";
 
 /** części, które się skracają, i oczko siatki [m] */
 const CZESCI: Record<string, number> = { Skora: 0.009, Getry: 0.009, Koszulka: 0.01, Spodenki: 0.01, Dlonie: 0.006, Buty: 0.007, Stopy: 0.007, KolnierzSzyi: 0.005, Oczy: 0.004 };
+/** porównania w narzędziach: ten sam kadr z pełnych siatek */ const PROBA = globalThis as { __pelneListy?: boolean };
 interface Para { i: THREE.BufferAttribute; pelna: number; krotka: number }
 const gotowe = new WeakMap<THREE.BufferAttribute, Para | null>();
 
@@ -27,7 +28,7 @@ export function krotszeListy(p: Postac): number {
   const ud = p.g.userData as { krotsze?: number; malyWKadrze?: boolean }; if (ud.krotsze !== undefined) return ud.krotsze; let ile = 0;
   p.g.traverse((o) => { const m = o as THREE.SkinnedMesh, cz = String(m.userData.czesc ?? ""), oczko = CZESCI[cz], g = m.geometry; if (!oczko || !m.isMesh || m.userData.lod !== undefined || Array.isArray(m.material) || !g?.index || g.groups.length > 1 || g.index.count < 2400 || g.drawRange.start !== 0 || g.drawRange.count !== Infinity && g.drawRange.count < g.index.count) return;
     const q = para(g, oczko); if (!q) return; if (g.index !== q.i) g.setIndex(q.i); g.setDrawRange(0, q.pelna); ile++; const br = m.onBeforeRender, bs = m.onBeforeShadow;
-    m.onBeforeRender = function (...a) { if (ud.malyWKadrze) g.setDrawRange(q.pelna, q.krotka); else g.setDrawRange(0, q.pelna); br.apply(this, a); }; m.onBeforeShadow = function (...a) { g.setDrawRange(q.pelna, q.krotka); bs.apply(this, a); }; });
+    m.onBeforeRender = function (...a) { if (ud.malyWKadrze && !PROBA.__pelneListy) g.setDrawRange(q.pelna, q.krotka); else g.setDrawRange(0, q.pelna); br.apply(this, a); }; m.onBeforeShadow = function (...a) { g.setDrawRange(q.pelna, q.krotka); bs.apply(this, a); }; });
   ud.krotsze = ile; lzejszaPostac(p); return ile;
 }
 /** Kroki do wykonania przed meczem: po jednej osobie (pierwsza liczy listy, następne biorą gotowe). */

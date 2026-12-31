@@ -25,9 +25,12 @@ function lzejszy(n: string, a: THREE.BufferAttribute): Atrybut | null {
   if (n === "color" && a.itemSize === 3 && mi >= 0 && ma <= 1.0001) return barwa8(T); if (/^uv\d?$/.test(n) && a.itemSize === 2 && mi >= 0 && ma <= 1) return uv16(T);
   if (/^a[A-Z]/.test(n) && a.itemSize % 2 === 0 && mi >= -1 && ma <= 1) { const q = new Int16Array(T.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(T[i] * 32767); return new THREE.BufferAttribute(q, a.itemSize, true); } return null;
 }
-/** Zamienia atrybuty siatek postaci na lżejsze (raz, przed pierwszym rysowaniem). Atrybuty zmieniane w trakcie gry zostają, jak były. */
+/** Lżejsze atrybuty jednej geometrii. Zmieniane w trakcie gry zostają, jak były. */
+export function lzejszaGeometria<T extends THREE.BufferGeometry | null | undefined>(g: T): T {
+  if (g) for (const [n, a0] of Object.entries(g.attributes)) { const a = a0 as THREE.BufferAttribute; if (n === "position" || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.usage !== THREE.StaticDrawUsage) continue; let q = zamienione.get(a); if (!q) { const w = lzejszy(n, a); if (!w) continue; q = wspolnyAtrybut(n, w); zamienione.set(a, q); } g.setAttribute(n, q as THREE.BufferAttribute); } return g;
+}
+/** Zamienia atrybuty siatek postaci (raz, przed pierwszym rysowaniem). */
 export function lzejszaPostac(p: Postac): void {
   if (p.g.userData.lzejsza) return; p.g.userData.lzejsza = true; const byly = new Set<THREE.BufferGeometry>();
-  p.g.traverse((o) => { const m = o as THREE.Mesh, g = m.geometry; if (!m.isMesh || !g || byly.has(g) || !CZESCI.test(String(m.userData.czesc ?? ""))) return; byly.add(g);
-    for (const [n, a0] of Object.entries(g.attributes)) { const a = a0 as THREE.BufferAttribute; if (n === "position" || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.usage !== THREE.StaticDrawUsage) continue; let q = zamienione.get(a); if (!q) { const w = lzejszy(n, a); if (!w) continue; q = wspolnyAtrybut(n, w); zamienione.set(a, q); } g.setAttribute(n, q as THREE.BufferAttribute); } });
+  p.g.traverse((o) => { const m = o as THREE.Mesh, g = m.geometry; if (!m.isMesh || !g || byly.has(g) || !CZESCI.test(String(m.userData.czesc ?? ""))) return; byly.add(g); lzejszaGeometria(g); });
 }

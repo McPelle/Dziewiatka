@@ -50,7 +50,7 @@ export const nowaKlatka = (r?: THREE.WebGLRenderer) => { nrKlatki++; zakladaj = 
 function poziomTwarzy(p: Postac, kam: THREE.Camera): void {
   const z = p.twarzM?.zywa; if (!z) return; const lod = p.g.userData.lodAkt as number | undefined;
   const r = EKRAN as unknown as THREE.WebGLRenderer; if (lod) { if (z.lod) { z.wymusLod(0); z.sprawdzLod(r, kam); z.wymusLod(null); } } else if (!z.lod) z.sprawdzLod(r, kam);
-  if (!lod) { drobneTwarzy(p, z.lod > 0); p.g.userData.malyWKadrze = z.lod === 0; if (p.g.userData.krotsze === undefined && --zakladaj >= 0) krotszeListy(p); }
+  if (!lod) { drobneTwarzy(p, z.lod > 0 || !!(globalThis as { __pelneListy?: boolean }).__pelneListy); p.g.userData.malyWKadrze = z.lod === 0; if (p.g.userData.krotsze === undefined && --zakladaj >= 0) krotszeListy(p); }
 }
 /** Zęby, język, rogówka, rzęsy, sznurówki i korki pod butem: 18 tys. trójkątów i siedem wywołań na osobę, a przy głowie mniejszej niż ok. 30 pikseli nie widać z nich nic. Warstwa, nie `visible` — tym steruje plan postaci. */
 const DROBNE = /^(Zeby|Jezyk|Rogowka|Rzesy|Sznurowki|Korki)$/, drobne = new WeakMap<Postac, THREE.Object3D[]>();
