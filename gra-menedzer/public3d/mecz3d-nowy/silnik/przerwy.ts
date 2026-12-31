@@ -10,10 +10,11 @@ import { dlKroku, zerujRuch } from "./gra/ruch";
 import { Krwawienie, type Krwawiacy } from "./krwawienie";
 import type { Czlowiek } from "./ludzie";
 import type { AkcjaObrazu, OdgrywaczGra } from "./odgrywaczGra";
+import { RYTM_GOLA } from "./rytmGola";
 
 type V = [number, number, number];
-export interface KadrPrzerwy { poz: V; cel: V; fov: number }
-interface Ujecie { od: number; do: number; kadr: () => KadrPrzerwy; wejscie?: () => void; weszlo?: boolean; /** wygładzanie celu 1/s */ szyb?: number }
+export interface KadrPrzerwy { poz: V; cel: V; fov: number; /** przechył obiektywu [rad] — kamera z ręki */ rol?: number }
+interface Ujecie { od: number; do: number; kadr: () => KadrPrzerwy; wejscie?: () => void; weszlo?: boolean; /** wygładzanie celu 1/s */ szyb?: number; /** kołysanie kamery z ręki (1 — zbliżenie po golu, 0 — statyw) */ reka?: number; /** wejście przenikaniem zamiast cięcia */ miekko?: boolean }
 export interface Pomocnik { c: Cialo; sd: 0 | 1; rola: "lekarz" | "fizjo"; /** dłonie na głowie leżącego (badanie po urazie głowy) */ bada?: boolean; poza?: string; faza: 0 | 1 | 2; cele: P2[]; /** opatruje krwawiącego przy linii (krwawienie.ts) */ krew?: Krwawiacy }
 interface Idacy { z: Zaw; cele: P2[]; v: number; rusza: number; /** trener już podchodzi */ wita?: boolean }
 
@@ -55,7 +56,7 @@ export class Przerwy {
   czeka(id: string) { const Z = this.zmiana; return !!Z && (Z.wchodzi.some((z) => z.id === id) || (!Z.trwa && Z.schodzi.some((z) => z.id === id))); }
   /** Sędzia prowadzony przez scenkę: jego zamiar zamiast tego z SI. */
   zamiar(id: string): IntencjaSedziego | null { const q = this.sedzia.get(id); if (!q) return null; if (this.od.t > q.do) { this.sedzia.delete(id); return null; } return q.i; }
-  pomin() { const g = this.od.g; if (this.cerem) { this.cerem.do = Math.min(this.cerem.do, this.od.t); this.napis = null; return; } if (this.koniecT >= 0) { this.koniecT = Math.min(this.koniecT, this.od.t); this.ujecia = []; return; } if (!this.ujecia.length) return; this.ujecia = []; this.wyg = null; if (this.poPiciu >= 0) this.wracajcie(); /* skrócona przerwa: wszyscy od razu na miejscach */ if (g.faza === "stop" && g.nast && !this.zmiana?.trwa) g.nast.czas = Math.min(g.nast.czas, g.tFazy + 0.3); }
+  pomin() { const g = this.od.g; if (g.faza === "gol" && this.cieszynkaDo > this.od.t) { this.cieszynkaDo = this.od.t; this.ujecia = []; this.wyg = null; this.slizgK = null; this.od.cieszy = null; return; } if (this.cerem) { this.cerem.do = Math.min(this.cerem.do, this.od.t); this.napis = null; return; } if (this.koniecT >= 0) { this.koniecT = Math.min(this.koniecT, this.od.t); this.ujecia = []; return; } if (!this.ujecia.length) return; this.ujecia = []; this.wyg = null; if (this.poPiciu >= 0) this.wracajcie(); /* skrócona przerwa: wszyscy od razu na miejscach */ if (g.faza === "stop" && g.nast && !this.zmiana?.trwa) g.nast.czas = Math.min(g.nast.czas, g.tFazy + 0.3); }
 
   krok(dt: number) {
     const od = this.od, g = od.g, t = od.t; if (this.poMeczuT < 0 && od.nagrywaj && od.o.m.koniec && (od.koniecGotowy || od.o.m.karne)) this.poMeczu(); if (!this.ceremByla && od.nagrywaj && g.wzn?.typ === "srodek" && g.t < 2) { this.ceremByla = true; const q = od.o.m.min === 0 && this.wlaczone ? od.o.ceremonia?.() : null; if (q) this.ceremonia(q.typ, q.mistrz ?? 0); }
@@ -64,6 +65,7 @@ export class Przerwy {
     if (this.pozniej && t > this.pozniej.t) { const q = this.pozniej; this.pozniej = null; q.co(); } if (this.chcePic >= 0 && !this.ujecia.length && !this.zmiana?.trwa) { if (g.faza === "stop" && g.nast && !g.seria && g.nast.typ !== "karny") this.pijcie(); else if (g.faza === "gra" && t - this.chcePic > 25 && !g.strzal && Math.abs(g.b.p[0]) < 25) { g.zd.push({ r: "gwizdek" }); g.przerwa("sedziowski", g.posiada ?? 0, g.b.p[0], kl(g.b.p[2], -HZ + 2, HZ - 2), 1.5); } } if (this.poPiciu >= 0 && t > this.poPiciu) this.wracajcie(); if (this.pilkaPod) { const z = g.po.get(this.pilkaPod); if (z) { g.b.p = this.podPacha(z); g.b.v = [0, 0, 0]; g.b.w = [0, 0, 0]; } }
     for (const [id, q] of this.idacy) { const c = q.z.c, k = q.cele[0]; if (!k) { this.idacy.delete(id); od.zszedl(q.z); continue; } const poza = Math.abs(c.p[1]) > HZ + 0.3 || Math.abs(c.p[0]) > HX + 0.3; if (q.cele.length === 1 && !q.wita && H(c.p[0] - k[0], c.p[1] - k[1]) < 5) { q.wita = true; const T = od.ludzie.trener(q.z.sd), f = od.f; if (T && !this.zajety(T.id)) { T.stan = "scenka"; T.poza = null; T.po = undefined; T.v = 2; T.cele = [[k[0] * f - Math.sign(k[0] * f - c.p[0] * f || 1) * 0.55, HZ + 1.75]]; T.patrz = [c.p[0] * f, c.p[1] * f]; this.uscisk(q.z, T, t, 5); } } /* trener podaje rękę schodzącemu */ if (t < q.rusza) c.celV = 0; else { c.cel = [k[0], k[1]]; c.celV = poza ? 1.9 : q.v; } krokCiala(c, dt); const v = H(c.v[0], c.v[1]); q.z.fk = (q.z.fk + (v * dt) / dlKroku(v, q.z.wzrost)) % 1; if (H(c.p[0] - k[0], c.p[1] - k[1]) < 0.7) q.cele.shift(); }
     for (const u of this.ujecia) if (!u.weszlo && t >= u.od) { u.weszlo = true; u.wejscie?.(); } if (this.ujecia.length) this.ujecia = this.ujecia.filter((u) => t < u.do && !(u.weszlo && g.faza === "gra"));
+    if (this.slizgK) { const q = this.slizgK, a = g.aktorzy.get(q.z.id), u = (t - q.od - 0.45) / 1.3; if (!a || g.faza !== "gol" || u > 3) this.slizgK = null; else if (t >= q.od) { a.v = q.v0 * kl(1 - u, 0, 1); /* na kolanach sunie jeszcze ok. 4 m */ a.x = q.z.c.p[0] + q.z.c.h[0] * 3; a.y = q.z.c.p[1] + q.z.c.h[1] * 3; if (!this.pozy.has(q.z.id)) this.pozy.set(q.z.id, { poza: "radoscSlizgKolana", od: t, do: q.od + 3.9 }); } }
     this.krew.krok(dt); this.krokPomocy(dt); if (this.leczony && t > this.leczony.do + 12) this.leczony = null; if (g.faza === "gra" && g.aktorzy.size) g.aktorzy.clear();
     const Z = this.zmiana; if (!Z) return;
     if (!Z.trwa) { if (g.faza === "stop" || (g.faza === "wznowienie" && !g.wzn?.rozb && !g.seria && !this.ujecia.length) || t - Z.od > 75 /* Przepis 3: zmiana tylko w przerwie w grze; zapas, gdyby piłka nie wyszła przez ponad minutę */) this.zacznijZmiane(); return; }
@@ -78,10 +80,12 @@ export class Przerwy {
     if (!w || g.faza !== "wznowienie" || w.typ !== "rozny" || g.mala || g.czl === w.sd || g.seria || !this.wlaczone || this.ujecia.some((q) => t < q.do)) return; const sx = w.x >= 0 ? 1 : -1, sz = w.z >= 0 ? 1 : -1;
     this.rozny = { od: t, do: t + 30, szyb: 3, kadr: () => ({ poz: [sx * (HX + 0.95), 1.15, sz * (HZ + 2.5)], cel: [sx * (HX - 7), 1.35, sz * (HZ - 22)], fov: 44 }) }; this.ujecia.push(this.rozny);
   }
+  /** Zaraz zacznie się ujęcie, w które obraz ma przeniknąć: chwila jego startu (scena zapamiętuje ostatnią klatkę, zanim ktokolwiek zostanie przestawiony). */
+  get przenika(): number | null { const t = this.od.t; if (!this.wlaczone) return null; const u = this.ujecia.find((q) => q.miekko && !q.weszlo && q.od > t && q.od - t < 0.1); return u ? u.od : null; }
   /** Kamera scenki w układzie boiska silnika albo null — zwykła kamera meczu. */
   kamera(): KadrPrzerwy | null {
     const t = this.od.t, u = this.wlaczone ? this.ujecia.find((q) => q.weszlo && t >= q.od && t < q.do) : undefined; if (!u) { this.wyg = null; return null; } const k = u.kadr(); let w = this.wyg; if (!w || w.u !== u) w = this.wyg = { u, poz: [...k.poz], cel: [...k.cel], t };
-    const a = 1 - Math.exp(-(t - w.t) * (u.szyb ?? 5)); w.t = t; for (let i = 0; i < 3; i++) { w.poz[i] += (k.poz[i] - w.poz[i]) * a; w.cel[i] += (k.cel[i] - w.cel[i]) * a; } return { poz: [...w.poz], cel: [...w.cel], fov: k.fov };
+    const a = 1 - Math.exp(-(t - w.t) * (u.szyb ?? 5)); w.t = t; for (let i = 0; i < 3; i++) { w.poz[i] += (k.poz[i] - w.poz[i]) * a; w.cel[i] += (k.cel[i] - w.cel[i]) * a; } return zReki({ poz: [...w.poz], cel: [...w.cel], fov: k.fov }, t, u.reka ?? 0.35);
   }
 
   // ——— kto schodzi ———
@@ -198,15 +202,36 @@ export class Przerwy {
     this.ujecia.push({ od: t + 1.7, do: t + 4.6, szyb: 3, wejscie: () => { const k = kap.c; if (H(k.p[0] - S.p[0], k.p[1] - S.p[1]) > 2) this.przestawZ(kap, [S.p[0] + ux * 1.7, S.p[1] + uz * 1.7], [S.p[0], S.p[1]], [S.p[0] + ux * 1.35, S.p[1] + uz * 1.35], 1.2); od.ustawGest(kap.id, "trenerZlosc", od.t + 0.3, od.t + 2.4); this.sedzia.set("S", { do: od.t + 2.8, i: { ...(od.intencjeSedziow.get("S") ?? { id: "S", zadanie: "rozmowa z kapitanem" }), ruch: { cel: [S.p[0], S.p[1]], v: 0, patrz: [k.p[0], k.p[1]], chod: "stoi" } } as IntencjaSedziego }); }, kadr: () => { const mx = (S.p[0] + kap.c.p[0]) / 2, mz = (S.p[1] + kap.c.p[1]) / 2; return { poz: [mx - uz * 4.4, 1.5, mz + ux * 4.4], cel: [mx, 1.48, mz], fov: 27 }; } });
   }
 
+  // ——— cieszynka: trzy–cztery ujęcia ———
+  /** ślizg na kolanach: ciało wytraca prędkość od chwili zejścia na kolana */ private slizgK: { z: Zaw; od: number; v0: number } | null = null; /** do kiedy trwa cieszynka po golu (scena: kiedy plansza i powtórki; dotknięcie skraca) */ cieszynkaDo = -1;
+  /** Strzelec biegnie do narożnika, trybuny albo ławki, tam gest albo ślizg, na końcu kółko kolegów. Kamera: nisko przed biegnącym, potem od pasa, czasem trener, potem z ręki przy grupie. Miejsca i kadry: MODEL. */
+  cieszynka(z: Zaw, rodzaj: number, ziarno: number) {
+    const od = this.od, g = od.g, f = od.f, t0 = od.t, R = RYTM_GOLA, tA = t0 + R.trzyma, tK = tA + R.cieszynka; if (!this.wlaczone || !od.nagrywaj) return; this.cieszynkaDo = tK; od.cieszy = null; if (rodzaj === 2 && od.ludzie.trener(z.sd)) { od.cieszy = { kto: z.id, id3d: 2, od: tA, do: tK }; this.doLawki(z, R.trzyma, R.cieszynka - 2); return; }
+    const mala = HX < 30, kier = g.dr[z.sd].kier, s = Math.sign(z.c.p[1]) || (ziarno & 1 ? 1 : -1), m = mala ? 2.4 : 5.5, C: P2 = rodzaj === 5 ? [kier * (HX - (mala ? 1.6 : 2.8)), s * Math.min(13, HZ - 4)] : rodzaj === 0 || rodzaj === 4 ? [kier * (HX - m * 2.4), s * (HZ - m * 1.7)] : [kier * (HX - m), s * (HZ - m)], O: P2 = [kier * (HX * 0.62), s * HZ * 0.1], dl = H(C[0] - O[0], C[1] - O[1]) || 1, u: P2 = [(C[0] - O[0]) / dl, (C[1] - O[1]) / dl], b: P2 = [-u[1] * s * kier, u[0] * s * kier], L = Math.min(dl, mala ? 8.5 : 15), v = 6.5;
+    const slizg = rodzaj === 3, tB = tA + 2.5, czwarte = !mala && !!od.ludzie.trener(z.sd) && ziarno % 3 !== 0, tR = tB + 2.6, tC = czwarte ? tR + 1.6 : tR, P: P2 = [C[0] - u[0] * L, C[1] - u[1] * L], c = z.c, kol = g.na(z.sd).filter((q) => q !== z && !q.br && !q.poza).sort((p, q) => g.odl(p, c.p[0], c.p[1]) - g.odl(q, c.p[0], c.p[1])).slice(0, mala ? 3 : 5), dal = (x: number) => (mala ? x * 0.75 : x);
+    this.ujecia.push({ od: tA, do: tB, szyb: 9, reka: 0.3, miekko: true, wejscie: () => { // cięcie: strzelec w biegu z rozłożonymi rękami, koledzy kilka metrów za nim
+      this.przestawZ(z, P, C, C, v); od.ustawGest(z.id, "radoscSamolot", od.t, slizg ? tB - 0.75 : tB - 0.15); kol.forEach((q, i) => { const w = 4.5 + i * 2.1, k = (i % 2 ? -1 : 1) * (1.5 + (i >> 1) * 1.3); this.przestawZ(q, [P[0] - u[0] * w + b[0] * k, P[1] - u[1] * w + b[1] * k], C, [C[0] - u[0] * (1.5 + (i >> 1) * 0.9) + b[0] * k * 0.8, C[1] - u[1] * (1.5 + (i >> 1) * 0.9) + b[1] * k * 0.8], 6.7); }); if (slizg) this.slizgK = { z, od: tB - 0.7, v0: v }; },
+      kadr: () => { const x = kl((od.t - tA) / (tB - tA), 0, 1), d = dal(9.6) - (dal(9.6) - dal(4.4) - L) * x; return { poz: [P[0] + u[0] * d + b[0] * 1.5, 0.45, P[1] + u[1] * d + b[1] * 1.5], cel: [c.p[0], 0.98, c.p[1]], fov: 33 }; } });
+    this.ujecia.push({ od: tB, do: tR, szyb: 6, reka: 0.7, wejscie: () => { od.cieszy = { kto: z.id, id3d: rodzaj, od: od.t, do: tC }; const a = g.aktorzy.get(z.id); if (a) a.patrz = [C[0] + u[0] * 6 + b[0] * 2, C[1] + u[1] * 6 + b[1] * 2]; },
+      kadr: () => { const d = dal(3.5) + 0.22 * (od.t - tB); return { poz: [c.p[0] + u[0] * d + b[0] * 1.3, slizg ? 0.75 : 1.05, c.p[1] + u[1] * d + b[1] * 1.3], cel: [c.p[0], slizg ? 0.92 : 1.28, c.p[1]], fov: slizg ? 30 : 27 }; } });
+    if (czwarte) { const T = od.ludzie.trener(z.sd)!, sx = z.sd ? 1 : -1; this.ujecia.push({ od: tR, do: tC, szyb: 4, reka: 0.6, wejscie: () => { T.po = "lawkaRadosc"; T.gest = null; T.patrz = [0, HZ - 12]; }, kadr: () => ({ poz: [(T.c.p[0] - sx * 2.1) * f, 1.5, (T.c.p[1] - 4.4) * f], cel: [T.c.p[0] * f, 1.36, (T.c.p[1] + 0.2) * f], fov: 25 }) }); }
+    this.ujecia.push({ od: tC, do: tK, szyb: 5, reka: 1, wejscie: () => { // kółko: dwaj obejmują strzelca, reszta dobiega z rękami w górze; kamera od środka boiska, za nimi trybuna
+      od.cieszy = null; this.slizgK = null; this.pozy.delete(z.id); const x = c.p[0], y = c.p[1]; this.przestawZ(z, [x, y], [x - u[0], y - u[1]]); kol.forEach((q, i) => { const a = Math.atan2(-u[1], -u[0]) + [-0.75, 0.8, 2.1, -2.2, 3.1][i], r = i < 2 ? 0.62 : 1.15 + (i % 2) * 0.25, p: P2 = [x + Math.cos(a) * r, y + Math.sin(a) * r]; this.przestawZ(q, [x + Math.cos(a) * (r + 0.7), y + Math.sin(a) * (r + 0.7)], [x, y], p, 1.6); if (i < 2) this.obejmij(q, z, od.t + 0.25, tK - od.t, i ? 1.3 : 1.42, i ? 1 : -1); else this.pozy.set(q.id, { poza: "radosc", od: od.t + 0.3 + i * 0.12, do: tK }); }); const q0 = kol[0]; if (q0) this.obejmij(z, q0, od.t + 0.3, tK - od.t, 1.25, 1); },
+      kadr: () => { const a = 0.35 + 0.09 * (od.t - tC), d = dal(3.9), k: P2 = [-u[0] * Math.cos(a) + b[0] * Math.sin(a), -u[1] * Math.cos(a) + b[1] * Math.sin(a)]; return { poz: [c.p[0] + k[0] * d, 1.62, c.p[1] + k[1] * d], cel: [c.p[0], 1.36, c.p[1]], fov: 29 }; } });
+  }
+  /** Ręka na plecach drugiej osoby (`strona` — którą ręką), dopóki stoją blisko. */
+  private obejmij(a: Zaw, b: Zaw, od: number, ile: number, h: number, strona: 1 | -1) { this.chwyt(a, od, ile, () => { const p = a.c.p, q = b.c.p, dx = q[0] - p[0], dz = q[1] - p[1], n = H(dx, dz) || 1; if (n > 1.05) return null; const ux = dx / n, uz = dz / n; return { [strona > 0 ? "r" : "l"]: [q[0] + ux * 0.1 - uz * 0.15 * strona, h, q[1] + uz * 0.1 + ux * 0.15 * strona] as V, [strona > 0 ? "l" : "r"]: [q[0] - ux * 0.12 + uz * 0.17 * strona, h - 0.12, q[1] - uz * 0.12 - ux * 0.17 * strona] as V }; }); }
+
   // ——— cieszynka przy ławce ———
   /** Strzelec wpada w ramiona trenera i rezerwowych, koledzy dobiegają (cieszynka „ławka” z profilu zawodnika). */
   doLawki(z: Zaw, za: number, ile: number) {
     const od = this.od, g = od.g, f = od.f, t = od.t, L = od.ludzie, T = L.trener(z.sd); if (!T || !this.wlaczone) return; const sx = z.sd ? 1 : -1, X = sx * 8.7, B = (x: number, y: number): P2 => [x * f, y * f];
-    this.ujecia.push({ od: t + za, do: t + za + ile + 2, szyb: 2.5, wejscie: () => {
+    const pol = t + za + (ile > 4 ? 4 : ile + 2); this.ujecia.push({ od: t + za, do: pol, szyb: 2.5, reka: 0.5, miekko: true, wejscie: () => {
       this.przestawZ(z, B(X - sx * 1.2, HZ - 7), B(X, HZ + 1), B(X, HZ - 0.15), 6.6); L.ustaw(T, [X, HZ + 1.7], [X - sx * 1.2, HZ - 7]); T.v = 3.6; T.cele = [[X, HZ + 0.42]]; this.objecie(T, z, t + za + 0.75, ile - 0.8);
       L.rezerwowi(z.sd).slice(0, 6).forEach((q, i) => { const a = (0.12 + 0.76 * (i / 5)) * Math.PI; L.ustaw(q, [q.c.p[0], HZ + 2.05], [X, HZ - 4]); q.v = 4.2; q.cele = [[X + Math.cos(a) * 1.25, HZ + 0.35 + Math.sin(a) * 0.95]]; q.patrz = [X, HZ + 0.1]; q.po = i % 3 === 1 ? "lawkaRadosc" : "radosc"; });
       g.na(z.sd).filter((q) => q !== z && !q.br).sort((p, q) => g.odl(p, z.c.p[0], z.c.p[1]) - g.odl(q, z.c.p[0], z.c.p[1])).slice(0, 4).forEach((q, i) => { this.przestawZ(q, B(X - sx * (3.5 + i * 1.7), HZ - 9.5 - (i % 2) * 2), B(X, HZ), B(X + (i - 1.5) * 0.95, HZ - 1.25 - (i % 2) * 0.35), 6.8); this.pozy.set(q.id, { poza: "radosc", od: this.od.t + 1.7 + i * 0.2, do: this.od.t + ile }); }); },
       kadr: () => ({ poz: [(X - sx * 5.6) * f, 1.6, (HZ - 5.4) * f], cel: [(X + (z.c.p[0] * f - X) * 0.35) * f, 1.3, (HZ + 0.1) * f], fov: 34 }) });
+    if (ile > 4) this.ujecia.push({ od: pol, do: t + za + ile + 2, szyb: 4, reka: 1, kadr: () => { const a = 0.08 * (od.t - pol); return { poz: [(X + sx * (2.6 + a)) * f, 1.58, (HZ - 3 - a) * f], cel: [X * f, 1.4, (HZ + 0.25) * f], fov: 28 }; } }); // z bliska, z ręki
   }
 
   // ——— po meczu ———
@@ -238,4 +263,6 @@ export class Przerwy {
 }
 
 /** Kadr scenki w układzie obrazu (scena). */
+/** Kamera z ręki: wolne kołysanie i drobne drżenie (przechył do ok. ±1,3°, celowanie do ±0,8°), bez szarpnięć. */
+function zReki(k: KadrPrzerwy, t: number, sila: number): KadrPrzerwy { if (sila <= 0) return k; const s = (a: number, b: number, c: number) => Math.sin(t * a + c) * 0.6 + Math.sin(t * b + c * 2.3) * 0.4, d = H(k.cel[0] - k.poz[0], k.cel[2] - k.poz[2]), n = d || 1, bx = -(k.cel[2] - k.poz[2]) / n, bz = (k.cel[0] - k.poz[0]) / n, x = s(1.3, 3.1, 0.4) * 0.013 * d * sila, y = s(1.7, 3.7, 1.9) * 0.01 * d * sila; k.cel = [k.cel[0] + bx * x, k.cel[1] + y, k.cel[2] + bz * x]; k.poz = [k.poz[0] + bx * s(0.7, 1.9, 2.6) * 0.03 * sila, k.poz[1] + s(0.9, 2.2, 0.9) * 0.022 * sila, k.poz[2] + bz * s(0.7, 1.9, 2.6) * 0.03 * sila]; k.rol = s(0.8, 2.1, 3.3) * 0.023 * sila; return k; }
 export function kadrPrzerwy(od: { przerwy?: Przerwy }, f: number): KadrPrzerwy | null { const k = od.przerwy?.kamera(); if (!k) return null; for (const q of [k.poz, k.cel]) { q[0] *= f; q[2] *= f; } return k; }

@@ -21,6 +21,22 @@ interface Bryla { geo: THREE.BufferGeometry; mat: THREE.Material | THREE.Materia
 export interface Upieczona { lod: [Bryla[], Bryla[]]; wys: number }
 
 const W = new THREE.Matrix4(), S = new THREE.Matrix4(), V = new THREE.Vector3(), N = new THREE.Vector3();
+
+// Lżejszy zapis (na karcie leżało 82 MB samych liczb zmiennoprzecinkowych): miejsce w pozie po 2 bajty na oś (zakres ±4 m, dokładność 0,12 mm), normalna i barwa po bajcie, reszta w połówkach.
+// Wspólne dla wszystkich osób z tą samą siatką: poza spoczynkowa (shadery liczą z niej tylko strefy: twarz, szyja, pasy), trójkąty, uv i kierunek tkaniny.
+type Atrybut = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+const ZASIEG = 4, wspolne = new Map<string, Atrybut>(), kl16 = (x: number) => Math.max(-32767, Math.min(32767, Math.round(x)));
+const poz16 = (p: Float32Array) => { const n = p.length / 3, q = new Int16Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) q[i * 4 + k] = kl16((p[i * 3 + k] / ZASIEG) * 32767); return new THREE.BufferAttribute(q, 4, true); };
+const nor8 = (p: ArrayLike<number>) => { const n = p.length / 3, q = new Int8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) q[i * 4 + k] = Math.max(-127, Math.min(127, Math.round(p[i * 3 + k] * 127))); return new THREE.BufferAttribute(q, 4, true); };
+const barwa8 = (p: ArrayLike<number>): Atrybut => { const n = p.length / 3, q = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) q[i * 4 + k] = Math.max(0, Math.min(255, Math.round(p[i * 3 + k] * 255))); q[i * 4 + 3] = 255; } return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(q, 4), 3, 0, true); };
+const spoczynek = (k: string, a: Atrybut): Atrybut => { let q = wspolne.get(k); if (!q) wspolne.set(k, (q = a.clone() as Atrybut)); return q; };
+/** Ta sama treść = ten sam bufor na karcie. */
+function wspolnyAtrybut(k: string, a: Atrybut): Atrybut { const T = (a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as THREE.InterleavedBufferAttribute).data.array : (a as THREE.BufferAttribute).array, L = T.byteLength % 4 === 0 && T.byteOffset % 4 === 0 ? new Uint32Array(T.buffer, T.byteOffset, T.byteLength / 4) : new Uint8Array(T.buffer, T.byteOffset, T.byteLength); let x = 2166136261, y = 5381; for (let i = 0; i < L.length; i++) { x = Math.imul(x ^ L[i], 16777619); y = (Math.imul(y, 33) + L[i]) | 0; } const kl = `${k}|${a.itemSize}|${T.length}|${x}|${y}`, q = wspolne.get(kl); if (q) return q; wspolne.set(kl, a); return a; }
+function lzejszy(k: string, a: THREE.BufferAttribute): Atrybut {
+  const T = a.array; if (!(T instanceof Float32Array)) return a; let mi = 1e9, ma = -1e9; for (let i = 0; i < T.length; i++) { const x = T[i]; if (x < mi) mi = x; if (x > ma) ma = x; } if (!(mi > -1e4 && ma < 1e4)) return a;
+  if (k === "color" && a.itemSize === 3 && mi >= 0 && ma <= 1.0001) return barwa8(T); if (/^uv/.test(k) && a.itemSize === 2 && mi >= 0 && ma <= 1) { const q = new Uint16Array(T.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(T[i] * 65535); return new THREE.BufferAttribute(q, 2, true); }
+  if (a.itemSize % 2) return a; const q = new Uint16Array(T.length); for (let i = 0; i < q.length; i++) q[i] = THREE.DataUtils.toHalfFloat(T[i]); return new THREE.Float16BufferAttribute(q as unknown as number[], a.itemSize); // połówki: 1 mm przy 2 m
+}
 /** Siatka w chwili pozy: wierzchołki po kształtach i kościach, w układzie postaci (stopy w zerze). `wprost` — poza w `position`; inaczej w `aPoz`/`aNor`,
  *  a `position` zostaje spoczynkowa, bo shadery skóry, włosów i wzoru stroju liczą z niej strefy (twarz, szyja, pasy). */
 function zdejmij(m: THREE.Mesh, wprost: boolean, /** środek czaszki: włosy odsuwają się od niej o 5%, bo uproszczona głowa jest kanciasta i by je zasłaniała */ wlosy: THREE.Vector3 | null = null): THREE.BufferGeometry {
@@ -33,20 +49,21 @@ function zdejmij(m: THREE.Mesh, wprost: boolean, /** środek czaszki: włosy ods
     if (sk && bm && I && WG) { for (let q = 0; q < 16; q++) e[q] = 0; for (let k = 0; k < 4; k++) { const w = WG.D[WG.o + i * WG.s + k] / WG.dz; if (!w) continue; const o = I.D[I.o + i * I.s + k] * 16; for (let q = 0; q < 16; q++) e[q] += w * bm[o + q]; } S.multiply(sk.bindMatrix).premultiply(W); } else S.copy(W);
     V.applyMatrix4(S); N.transformDirection(S); if (wlosy) V.sub(wlosy).multiplyScalar(1.05).add(wlosy); p[i * 3] = V.x; p[i * 3 + 1] = V.y; p[i * 3 + 2] = V.z; nr[i * 3] = N.x; nr[i * 3 + 1] = N.y; nr[i * 3 + 2] = N.z;
   }
-  const h = new THREE.BufferGeometry(); h.setAttribute(wprost ? "position" : "aPoz", new THREE.BufferAttribute(p, 3)); h.setAttribute(wprost ? "normal" : "aNor", new THREE.BufferAttribute(nr, 3)); if (!wprost) { h.setAttribute("position", P.clone() as THREE.BufferAttribute); if (NR) h.setAttribute("normal", NR.clone() as THREE.BufferAttribute); } { const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.BufferAttribute(p, 3)); q.computeBoundingSphere(); h.boundingSphere = q.boundingSphere; } if (g.index) h.setIndex(g.index.clone());
-  for (const k of Object.keys(g.attributes)) if (!/^(position|normal|tangent|skinIndex|skinWeight)$/.test(k)) h.setAttribute(k, g.getAttribute(k).clone() as THREE.BufferAttribute);
+  const h = new THREE.BufferGeometry(), kl = `${String(m.userData.czesc ?? m.name)}|${n}|${g.index?.count ?? 0}`; if (wprost) { h.setAttribute("position", new THREE.BufferAttribute(p, 3)); h.setAttribute("normal", nor8(nr)); } else { h.setAttribute("aPoz", poz16(p)); h.setAttribute("aNor", nor8(nr)); h.setAttribute("position", spoczynek(kl + "|p", P)); if (NR) h.setAttribute("normal", spoczynek(kl + "|n", NR)); }
+  { const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.BufferAttribute(p, 3)); q.computeBoundingSphere(); h.boundingSphere = q.boundingSphere; } if (g.index) h.setIndex(wspolnyAtrybut("indeks", g.index.clone()) as THREE.BufferAttribute);
+  for (const k of Object.keys(g.attributes)) if (!/^(position|normal|tangent|skinIndex|skinWeight|_czesc)$/.test(k)) h.setAttribute(k, wspolnyAtrybut(k, lzejszy(k, g.getAttribute(k).clone() as THREE.BufferAttribute)) as THREE.BufferAttribute);
   for (const q of g.groups) h.addGroup(q.start, q.count, q.materialIndex); h.setDrawRange(g.drawRange.start, g.drawRange.count); return h;
 }
 /** Ten sam materiał (skóra, strój, włosy), a miejsce wierzchołka z upieczonej pozy. */
 function material(o: THREE.Material): THREE.Material {
-  const k = o.clone(), przed = o.onBeforeCompile, klucz = o.customProgramCacheKey; k.userData = o.userData; if (o.defines) k.defines = { ...o.defines }; /* clone() zostawia tylko STANDARD — bez tego skóra 4K się nie kompiluje */ k.onBeforeCompile = (sh, r) => { przed.call(o, sh, r); sh.vertexShader = "attribute vec3 aPoz; attribute vec3 aNor;\n" + sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = aPoz;").replace("#include <beginnormal_vertex>", "vec3 objectNormal = aNor;"); }; k.customProgramCacheKey = () => klucz.call(o) + "|pieczone"; return k;
+  const k = o.clone(), przed = o.onBeforeCompile, klucz = o.customProgramCacheKey; k.userData = o.userData; if (o.defines) k.defines = { ...o.defines }; /* clone() zostawia tylko STANDARD — bez tego skóra 4K się nie kompiluje */ k.onBeforeCompile = (sh, r) => { przed.call(o, sh, r); sh.vertexShader = "attribute vec3 aPoz; attribute vec3 aNor;\n" + sh.vertexShader.replace("#include <begin_vertex>", `vec3 transformed = aPoz * ${ZASIEG.toFixed(1)};`).replace("#include <beginnormal_vertex>", "vec3 objectNormal = aNor;"); }; k.customProgramCacheKey = () => klucz.call(o) + "|pieczone"; return k;
 }
 let wspolny: THREE.MeshStandardMaterial | null = null;
 /** Dodatki bez tekstury (aparat, stołek, czapka) razem w jednej siatce z kolorem w wierzchołkach. */
 function zlacz(l: { geo: THREE.BufferGeometry; kol: THREE.Color }[]): Bryla | null {
   if (!l.length) return null; const p: number[] = [], n: number[] = [], c: number[] = [], ix: number[] = []; let o = 0;
   for (const { geo, kol } of l) { const P = geo.getAttribute("position"), NR = geo.getAttribute("normal"), C = geo.getAttribute("color"), I = geo.index; for (let i = 0; i < P.count; i++) { p.push(P.getX(i), P.getY(i), P.getZ(i)); n.push(NR.getX(i), NR.getY(i), NR.getZ(i)); c.push(kol.r * (C ? C.getX(i) : 1), kol.g * (C ? C.getY(i) : 1), kol.b * (C ? C.getZ(i) : 1)); } if (I) for (let i = 0; i < I.count; i++) ix.push(o + I.getX(i)); else for (let i = 0; i < P.count; i++) ix.push(o + i); o += P.count; geo.dispose(); }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(n, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); return { geo: g, mat: (wspolny ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 })) };
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("normal", nor8(n)); g.setAttribute("color", barwa8(c) as unknown as THREE.BufferAttribute); g.setIndex(ix); return { geo: g, mat: (wspolny ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 })) };
 }
 /** Zapisuje postać w tej pozie, w której teraz stoi (szkielet już policzony). */
 export function upiecz(p: Postac, plany: readonly [0 | 1 | 2, 0 | 1 | 2] = [1, 2]): Upieczona {
@@ -144,7 +161,7 @@ export class OsobyPieczone implements SylwetkiOsob {
     for (const s of this.st) { if (!s.f) continue; KU.center.set(s.x, s.y + 0.9, s.z); const w = s.widoczna && !(s.r === "lawka" && s.id && zywi.rysuje?.(s.id)) && (!kamera || FR.intersectsSphere(KU)); s.f.g.visible = w; if (w) s.f.klatka(s.x, s.y, s.z, s.ry, this.t, kam, skala, s.siedzi); }
   }
   /** pomiar i próby */ stan() { return { osoby: this.n, figury: this.st.filter((s) => s.f).length, widoczne: this.st.filter((s) => s.f?.g.visible).length, sztuk: this.sztuk, ms: Math.round(this.msPieczenia), msModelu: Math.round(this.msModelu), czeka: this.kolejka.length, podajacy: this.podajacy.length, bledy: this.bledy }; }
-  zwolnij() { this.obiekt.removeFromParent(); }
+  zwolnij() { this.obiekt.removeFromParent(); wspolne.clear(); }
 }
 /** Otoczenie bieżącego meczu (ludzie3d.ts bierze stąd podających). */
 export const otoczenie = (): OsobyPieczone | null => (typeof window !== "undefined" ? ((window as unknown as { __pieczone?: OsobyPieczone }).__pieczone ?? null) : null);
