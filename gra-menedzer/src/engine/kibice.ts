@@ -13,7 +13,7 @@ import { druzynaKibicow } from "./kibiceRelacje/druzyna";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { wyjazdKibicow } from "./generatorKibicow";
 import { Los } from "./generatorKibicow/los";
-import { faktyRywala, zaczepkaNaRywala } from "./generatorKibicow/zaczepki";
+import { faktyRywala, pokazaneZaczepki, zaczepkaNaRywala, zapamietajZaczepke } from "./generatorKibicow/zaczepki";
 import { wMiejscowosci } from "./generatorKarier/miejsca";
 
 export interface AkcjaKibicow { min: number; tekst: string; sektor: "gospodarzy" | "gosci"; transparent?: string; /** PK35: napis namalowany na ścianie sektora gości (widać go cały mecz) */ graffiti?: string; kara?: number; doping?: number; szkody?: number; opoznienie?: number; zatrzymani?: number; wizual?: import("./akcjeKatalog").Wizual }
@@ -92,10 +92,10 @@ export function akcjeKibicow(s: StanGry, kd: Klub, kg: Klub, derby: boolean, ryz
   const ctx: Ctx = { D, G, miastoD: kd.miasto, miastoG: kg.miasto, teren: T, flagaD: kd0.flagi.find((f) => f.typ === "dzielnica" || f.typ === "fanklub")?.tekst ?? D, flagaG: kg0.flagi.find((f) => f.typ === "dzielnica" || f.typ === "fanklub")?.tekst ?? G, mlyn: kd0.mlyn, gdzie: gdzieStadion(kd) };
   // PW1: na derbach i przy kosie młyn (a potem klatka gości) wywiesza zaczepkę ułożoną pod dzisiejszego rywala; wulgarna — wykropkowana i karana.
   // Własne ziarno meczu: losowania pozostałych akcji i silnika bez zmian.
-  const LZ = new Los(`zaczepki|${s.sezon}|${s.kolejka}|${kd.id}|${kg.id}`), uz = new Set<string>(), fD = faktyRywala(s, kd, kg, derby, sk.miejsca > 0 ? gosciWidzow / sk.miejsca : undefined), fG = faktyRywala(s, kg, kd, derby);
-  ctx.docD = zaczepkaNaRywala(LZ.pod("katalogD"), fD, { bezWulgarnych: true }).tekst; ctx.docG = zaczepkaNaRywala(LZ.pod("katalogG"), fG, { goscie: true, bezWulgarnych: true }).tekst; uz.add(ctx.docD); uz.add(ctx.docG);
+  const LZ = new Los(`zaczepki|${s.sezon}|${s.kolejka}|${kd.id}|${kg.id}`), uz = new Set<string>(), fD = faktyRywala(s, kd, kg, derby, sk.miejsca > 0 ? gosciWidzow / sk.miejsca : undefined), fG = faktyRywala(s, kg, kd, derby, undefined, kd), nrM = `${s.sezon}|${s.kolejka}|${kd.id}|${kg.id}`, swoj = kd.id === s.mojKlub || kg.id === s.mojKlub, bylyD = pokazaneZaczepki(s, kd.nazwa, nrM), bylyG = pokazaneZaczepki(s, kg.nazwa, nrM);
+  ctx.docD = zaczepkaNaRywala(LZ.pod("katalogD"), fD, { bezWulgarnych: true, uzyte: bylyD }).tekst; ctx.docG = zaczepkaNaRywala(LZ.pod("katalogG"), fG, { goscie: true, bezWulgarnych: true, uzyte: bylyG }).tekst; uz.add(ctx.docD); uz.add(ctx.docG);
   if (ryzyko && !amatorskie && !zgodaKibicow(s, kd, kg)) {
-    const zacz = (sektor: "gospodarzy" | "gosci", L: Los, min: number) => { const z = zaczepkaNaRywala(L, sektor === "gosci" ? fG : fD, { goscie: sektor === "gosci", uzyte: uz }); uz.add(z.tekst);
+    const zacz = (sektor: "gospodarzy" | "gosci", L: Los, min: number) => { const z = zaczepkaNaRywala(L, sektor === "gosci" ? fG : fD, { goscie: sektor === "gosci", uzyte: new Set([...uz, ...(sektor === "gosci" ? bylyG : bylyD)]) }); uz.add(z.tekst); if (swoj) zapamietajZaczepke(s, sektor === "gosci" ? kg.nazwa : kd.nazwa, nrM, z.tekst);
       out.push({ min, sektor, tekst: `😏 ${sektor === "gosci" ? "Klatka gości odpowiada transparentem" : `${kd0.mlyn}: nad głowami rozwija się transparent do rywala`}: „${z.tekst}”.${z.wulgarna ? " Delegat notuje treść — klubowi grozi kara." : ""}`, transparent: z.tekst.toUpperCase(), doping: 1, kara: z.wulgarna ? 2 : 0 }); };
     if (kd0.pirotechnika >= 0.3) { const m1 = LZ.int(6, 32); zacz("gospodarzy", LZ.pod("dom"), m1); if (goscie && !bezKlatki && !malaGrupa && kg0.pirotechnika >= 0.3) zacz("gosci", LZ.pod("gosc"), m1 + LZ.int(5, 24)); }
   }
@@ -106,6 +106,7 @@ export function akcjeKibicow(s: StanGry, kd: Klub, kg: Klub, derby: boolean, ryz
     // klasy A–C i małe boiska: co najwyżej drobne incydenty — bez starć z policją, zniszczeń i „zamieszek w mieście” (skala do frekwencji)
     if (amatorskie && ((wzor.szkody ?? 0) > 0 || (wzor.kara ?? 0) >= 3 || (wzor.zatrzymani?.[0] ?? 0) >= 3 || ((wzor.miejsce === "miasto" || wzor.miejsce === "dworzec" || wzor.miejsce === "okolice") && (wzor.kara ?? 0) >= 2))) continue;
     out.push({ min, sektor, tekst: wzor.tekst(ctx), transparent: wzor.wizual === "graffiti" ? undefined : wzor.transparent?.(ctx) /* napis na murze to nie płótno na trybunie */, ...(wzor.id === "graffiti_sektor_gosci" ? { graffiti: wzor.transparent?.(ctx) } : {}), kara: wzor.kara, szkody: wzor.szkody, opoznienie: wzor.opoznienie, doping: wzor.doping,
+      ...(swoj && /^transparent_docinek/.test(wzor.id) ? (zapamietajZaczepke(s, sektor === "gosci" ? kg.nazwa : kd.nazwa, nrM, sektor === "gosci" ? ctx.docG! : ctx.docD!), {}) : {}),
       zatrzymani: wzor.zatrzymani ? losInt(wzor.zatrzymani[0], wzor.zatrzymani[1]) : undefined, wizual: wzor.wizual });
   }
   if (!out.some((a) => a.min > 0) && (kd.poziom <= 5 || derby) && szansa(0.35)) out.push({ min: losInt(15, 70), sektor: "gospodarzy", tekst: `🥁 Gniazdo dopingu nie odpuszcza: bęben, gardła i „${D}, ${D}, ${D}!” przez cały mecz.`, doping: 1 });

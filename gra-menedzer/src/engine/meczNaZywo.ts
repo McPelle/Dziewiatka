@@ -201,6 +201,7 @@ export interface MeczLive {
   wsparcie?: { dom: { nazwa: string; kolory: [string, string] }[]; gosc: { nazwa: string; kolory: [string, string] }[] }; // zgody/układy/obóz na trybunach
   kultura?: { dom: import("./flagi").KulturaTrybun; gosc: import("./flagi").KulturaTrybun };
   transparentTeraz?: { tekst: string; sektor: "gospodarzy" | "gosci"; min: number };
+  /** kolejne chwile, w których młyn albo goście znów rozwijają swój transparent */ transparentPowroty?: { tekst: string; sektor: "gospodarzy" | "gosci"; min: number }[];
   /** PK43: co prowadzący doping właśnie intonuje z podestu (scena: megafon i ręce) */ prowadzacyTeraz?: { tekst: string; min: number; chwila: string };
   /** PK35: napis gospodarzy na ścianie sektora gości — widoczny przez cały mecz */ graffitiSektora?: string;
   wizualTeraz?: { typ: "dach" | "dron" | "kukla" | "balony" | "pirotechnika" | "graffiti" | "papier"; sektor: "gospodarzy" | "gosci"; min: number };
@@ -577,11 +578,13 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   { const t = krokZadymy(m); if (t) { m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: t }); if (m.zadyma && (m.zadyma.faza === "starcie" || m.zadyma.faza === "opor")) m.wazne = { typ: "var", tekst: "Zadyma na trybunach!" }; } }
   if (m.zadymaPrzerwa) { m.min--; m.sekwencja = [{ x: 50, y: 50 }]; return false; } // gra przerwana — zegar stoi, piłkarze w środku boiska
   if (m.przerwaRac) { m.przerwaRac--; m.sekwencja = [{ x: 50, y: 50 }]; m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: m.przerwaRac ? "🧯 Gra przerwana — stewardzi gaszą race na murawie, dym snuje się nad polem karnym. Piłkarze czekają w środku boiska." : "🟢 Murawa uprzątnięta, dym opadł — sędzia wznawia grę." }); return false; } // otoczenieMeczu: przerwa po racach na murawie
+  // ten sam transparent rozwijany jeszcze w dwóch chwilach meczu, między nimi zwinięty
+  if (m.transparentPowroty?.length) { const p = m.transparentPowroty.find((x) => x.min <= m.min); if (p) { m.transparentPowroty = m.transparentPowroty.filter((x) => x !== p); if (m.min <= 90) m.transparentTeraz = { tekst: p.tekst, sektor: p.sektor, min: m.min }; } }
   // zaplanowane akcje kibiców (transparenty, przyśpiewki, flaga, przepychanki przy klatce)
   while (m.akcjeKibicow && (m.akcjeIdx ?? 0) < m.akcjeKibicow.length && m.akcjeKibicow[m.akcjeIdx ?? 0].min <= m.min) {
     const a = m.akcjeKibicow[m.akcjeIdx ?? 0]; m.akcjeIdx = (m.akcjeIdx ?? 0) + 1;
     if (a.min > 0) m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: a.tekst });
-    if (a.transparent) m.transparentTeraz = { tekst: a.transparent, sektor: a.sektor, min: m.min };
+    if (a.transparent) { m.transparentTeraz = { tekst: a.transparent, sektor: a.sektor, min: m.min }; if (/^😏/.test(a.tekst)) (m.transparentPowroty ??= []).push({ tekst: a.transparent, sektor: a.sektor, min: m.min + 11 + (a.transparent.length % 7) }, { tekst: a.transparent, sektor: a.sektor, min: m.min + 27 + (a.transparent.length % 9) }); }
     if (a.doping) m.momentum += (a.sektor === "gospodarzy" ? 1 : -1) * a.doping * 0.08;
     if (a.kara) (m.incydenty ??= []).push({ typ: a.szkody ? "bojka" : a.kara >= 2 ? "race" : "transparent", min: m.min, sektor: a.sektor, opis: a.tekst.replace(/^\S+\s/, ""), opanowany: (a.kara ?? 0) < 3 });
     if (a.wizual) m.wizualTeraz = { typ: a.wizual, sektor: a.sektor, min: m.min };

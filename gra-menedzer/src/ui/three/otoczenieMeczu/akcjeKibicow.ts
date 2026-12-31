@@ -22,7 +22,7 @@ import { zwolnijScene } from "../sprzatanie";
 import { flagaKibicow } from "./flagiKibicow";
 import { racaNaMurawie } from "./sceneria3d";
 import { teksturaKola } from "../zasoby/race";
-import { blyskiSektora, dymSektora, raca as srodekRaca, raceWsrodKibicow, stroboskop, swiecaDymna, wDlonZacisnieta, type SrodekWDloni } from "../srodkiPirotechniczne3d";
+import { blyskiSektora, dymSektora, pozaTrzymania, raca as srodekRaca, raceWsrodKibicow, stroboskop, swiecaDymna, wDlonZacisnieta, type SrodekWDloni } from "../srodkiPirotechniczne3d";
 import { kombinezonGrupy, zamaskowany } from "../zamaskowani3d";
 import { lodPostaci, type DaneMeczu, type LudzieOtoczenia } from "../otoczenieNowejSceny/ludzie";
 
@@ -161,18 +161,33 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
     return mur; };
 
   // —— transparent wieszany na trybunie sektora ——
-  let transparent: THREE.Mesh | undefined, transT = 0;
-  const zdejmijTransparent = () => { if (!transparent) return; transparent.removeFromParent(); transparent.geometry.dispose(); const tm = transparent.material as THREE.MeshBasicMaterial; tm.map?.dispose(); tm.dispose(); transparent = undefined; };
+  let transparent: THREE.Mesh | undefined, transT = 0, klTr = 0;
+  const zdejmijTransparent = () => { if (!transparent) return; if (trzymaja.length) pozaTrzymania(k.stadion, trzymaja, false); trzymaja = []; transparent.removeFromParent(); transparent.geometry.dispose(); const tm = transparent.material as THREE.MeshBasicMaterial; tm.map?.dispose(); tm.dispose(); transparent = undefined; };
+  if (!fontyFlagGotowe()) void wczytajFontyFlag();
+  /** 2.4.0: płótno z materiału — fałdy między trzymającymi je osobami, zwisające rogi, lekki ruch na wietrze; rozwijane od środka i zwijane */
+  let plotnoW = 30, plotnoH = 3.6, plotnoP: Float32Array | undefined, trzymaja: { x: number; y: number; z: number }[] = [];
+  const falujPlotno = (cz: number) => { if (!transparent || !plotnoP) return; const P = transparent.geometry.getAttribute("position") as THREE.BufferAttribute, roz = Math.min(1, (25 - transT) / 1.8, transT / 1.6), zw = Math.max(0.03, roz * roz * (3 - 2 * roz)), krok = plotnoH > 2 ? 1.5 : 1.05;
+    for (let i = 0; i < P.count; i++) { const x = plotnoP[i * 2], y = plotnoP[i * 2 + 1], u = y / plotnoH + 0.5 /* 0 dół, 1 góra */, mie = Math.abs(Math.sin((x / krok) * Math.PI)) /* 0 przy dłoni, 1 w połowie między dłońmi */, brzeg = Math.max(0, Math.abs(x) / (plotnoW / 2) - 0.93) / 0.07;
+      const fala = Math.sin(x * 1.7 + cz * 1.9) * 0.035 + Math.sin(x * 4.1 - cz * 2.6 + y * 1.5) * 0.02, fald = Math.sin((x / krok) * Math.PI * 1.7 + Math.sin(x * 0.9) * 1.6) * (plotnoH > 2 ? 0.035 : 0.014) * (0.35 + 0.65 * (1 - u));
+      P.setXYZ(i, x * zw, y - (mie * 0.09 * u + brzeg * brzeg * 0.12 * u) * plotnoH * 0.55 - mie * 0.03 * plotnoH * (1 - u), fald + fala * (0.5 + 0.5 * (1 - u)) + mie * 0.06 * plotnoH * (0.3 + 0.7 * (1 - u)) + (1 - zw) * Math.sin(x * 9) * 0.12); }
+    P.needsUpdate = true; transparent.geometry.computeVertexNormals(); };
+  /** napis malowany ręcznie: litery każda trochę inaczej ustawiona, trzy kroje, kolory klubu; tło i układ z ziarna tekstu */
+  const malujTransparent = (g: CanvasRenderingContext2D, tekst: string, sektor: Sektor, W: number, H: number) => { const tt = tekstZAliasami(tekst), zi = [...tt].reduce((q, c) => (q * 33 + c.charCodeAt(0)) >>> 0, 17), los = (i: number) => { const x = Math.sin(i * 57.31 + (zi % 9973)) * 43758.5453; return x - Math.floor(x); }, kol = kit(sektor), jas = (h: string) => { const c = new THREE.Color(h); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11; };
+    const ciemny = jas(kol.baza) < jas(kol.dodatek) ? kol.baza : kol.dodatek, jasny = jas(kol.baza) < jas(kol.dodatek) ? kol.dodatek : kol.baza, odwr = los(1) < 0.3 && jas(ciemny) < 0.25, tlo = odwr ? ciemny : "#f1ede1", farba = odwr ? (jas(jasny) > 0.35 ? jasny : "#f6f3ea") : jas(ciemny) < 0.35 ? ciemny : "#16171a";
+    g.fillStyle = tlo; g.fillRect(0, 0, W, H); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(60,50,35,${0.015 + los(i + 90) * 0.03})`; g.beginPath(); g.ellipse(los(i + 40) * W, los(i + 60) * H, 20 + los(i) * 90, 8 + los(i + 7) * 30, los(i + 3) * 3, 0, 7); g.fill(); } // zabrudzenia i zacieki
+    const gotowe = fontyFlagGotowe(), kroje = gotowe ? ["'FlagaPedzel', cursive", "'FlagaPedzel', cursive", "900 Arial Narrow"] : ["900 Arial"], kr = Math.floor(los(2) * kroje.length), kroj = (n: number) => (kroje[kr].startsWith("900") ? `900 ${n}px ${kroje[kr].slice(4)}, Arial, sans-serif` : `${n}px ${kroje[kr]}`); let px = Math.round(H * 0.66); g.font = kroj(px); while (g.measureText(tt).width > W * 0.93 && px > 26) { px -= 2; g.font = kroj(px); }
+    g.textAlign = "left"; g.textBaseline = "middle"; g.lineJoin = "round"; let x = (W - g.measureText(tt).width) / 2, i = 0; for (const c of tt) { const w = g.measureText(c).width; g.save(); g.translate(x + w / 2, H * 0.52 + (los(i + 200) - 0.5) * px * 0.1); g.rotate((los(i + 300) - 0.5) * 0.075); const s = 0.95 + los(i + 400) * 0.1; g.scale(s, s); if (!odwr && kol.dodatek !== farba && jas(kol.dodatek) < 0.7) { g.strokeStyle = kol.dodatek; g.lineWidth = px * 0.1; g.strokeText(c, -w / 2, 0); } g.fillStyle = farba; g.globalAlpha = 0.93; g.fillText(c, -w / 2, 0); g.restore(); if (los(i + 500) < 0.12 && c !== " ") { g.fillStyle = farba; g.fillRect(x + w * 0.4, H * 0.52 + px * 0.3, 2.5, 6 + los(i + 600) * H * 0.14); } x += w; i++; } };
   if (!fontyFlagGotowe()) void wczytajFontyFlag();
   const pokazTransparent = (tekst: string, sektor: Sektor) => {
-    zdejmijTransparent(); const c = document.createElement("canvas"); c.width = 1024; c.height = 128; const g = c.getContext("2d")!;
-    g.fillStyle = "#f4f1e8"; g.fillRect(0, 0, 1024, 128); g.fillStyle = kit(sektor).baza; g.fillRect(0, 0, 1024, 14); g.fillRect(0, 114, 1024, 14);
-    { const tt = tekstZAliasami(tekst); const kroj = (n: number) => (fontyFlagGotowe() ? `${n}px 'FlagaPedzel', cursive` : `bold ${n}px Arial`); let px = 78; g.font = kroj(px); while (g.measureText(tt).width > 990 && px > 28) { px -= 2; g.font = kroj(px); } /* malowany pędzlem, jak na płótnie z młyna */ g.fillStyle = "#111"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tt, 512, 66, 990); }
+    zdejmijTransparent(); const gosc = sektor === "gosci", mg = gosc ? murGosci() : null; plotnoW = gosc ? 13 : 30; plotnoH = gosc ? 1.7 : 3.2; const c = document.createElement("canvas"); c.width = gosc ? 1408 : 1536; c.height = 172; malujTransparent(c.getContext("2d")!, tekst, sektor, c.width, c.height);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    transparent = new THREE.Mesh(new THREE.PlaneGeometry(sektor === "gosci" ? 13 : 30, sektor === "gosci" ? 1.6 : 3.6), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, ...(k.noc ? { color: 0xb8b8b8 } : {}) })); transparent.name = "transparentKibicow"; czytelnaZObuStron(transparent.material as THREE.Material);
-    const ob = sektor === "gosci" ? undefined : obrysMlyna(); // gospodarze: w młynie (pierwsze rzędy), przodem do boiska
-    const mg = sektor === "gosci" ? murGosci() : null; if (mg) { transparent.position.set(mg.x + 0.15, 2.45, -SZ / 2 + 7.6); transparent.rotation.y = -Math.PI / 2; } /* przed pierwszymi rzędami sektora gości */ else if (sektor === "gosci") transparent.position.set(DL / 2 - 7, 3.0, -SZ / 2 - 5.45); else if (ob) ulozNaTrybunie(transparent, ob, 30, 3.6, DL, SZ, 0.0); else { transparent.position.set(-6, 4.2, -SZ / 2 - 9); transparent.rotation.x = -0.4; }
-    grupa.add(transparent); transT = 25;
+    const geo = new THREE.PlaneGeometry(plotnoW, plotnoH, gosc ? 90 : 150, 8), P = geo.getAttribute("position"); plotnoP = new Float32Array(P.count * 2); for (let i = 0; i < P.count; i++) { plotnoP[i * 2] = P.getX(i); plotnoP[i * 2 + 1] = P.getY(i); }
+    transparent = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: k.noc ? 0.2 : 0.42 })); transparent.name = "transparentKibicow"; transparent.frustumCulled = false; czytelnaZObuStron(transparent.material as THREE.Material);
+    const ob = gosc ? undefined : obrysMlyna(); // gospodarze: w młynie (pierwsze rzędy), przodem do boiska
+    if (mg) { transparent.position.set(mg.x + 0.1, 2.72, -SZ / 2 + 7.6); transparent.rotation.y = -Math.PI / 2; } /* goście: przed pierwszym rzędem swojego sektora, górny brzeg w dłoniach */ else if (gosc) transparent.position.set(DL / 2 - 7, 3.0, -SZ / 2 - 5.45); else if (ob) ulozNaTrybunie(transparent, ob, plotnoW, plotnoH, DL, SZ, 0.0); else { transparent.position.set(-6, 4.2, -SZ / 2 - 9); transparent.rotation.x = -0.4; }
+    grupa.add(transparent); transT = 25; falujPlotno(czas); transparent.updateMatrixWorld(true);
+    // osoby tuż za górnym brzegiem trzymają płótno w wyciągniętych rękach
+    { const odw = transparent.matrixWorld.clone().invert(), q = new THREE.Vector3(), M4 = new THREE.Matrix4(), l: { x: number; y: number; z: number }[] = []; k.stadion.traverse((o) => { const im = o as THREE.InstancedMesh; if (!im.isInstancedMesh || !im.name.startsWith("kibice:")) return; for (let i = 0; i < im.instanceMatrix.count; i++) { im.getMatrixAt(i, M4); q.setFromMatrixPosition(M4); const s = { x: q.x, y: q.y, z: q.z }; q.applyMatrix4(odw); if (Math.abs(q.x) < plotnoW / 2 && q.z < 0.3 && q.z > -1.9 && Math.abs(q.y - (gosc ? -0.5 : plotnoH / 2)) < 0.9) l.push(s); } }); trzymaja = l; if (l.length) pozaTrzymania(k.stadion, l, true); }
   };
 
   // —— armatka wodna: mecze podwyższonego ryzyka (derby, kosa kibiców) — stoi w gotowości od początku; użyta przy poważnej zadymie ——
@@ -216,7 +231,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
     klatka({ dt, m: mL, kam, kamera, ludzie, raceT, raceZa, race, srodki }) {
       czas += dt; zapalRace = 0;
       const tr = mL.transparentTeraz; if (tr && tr.tekst + tr.min !== ostTrans) { ostTrans = tr.tekst + tr.min; if (!pusto) pokazTransparent(tr.tekst, tr.sektor); }
-      if (transparent) { transT -= dt; if (transT <= 0) zdejmijTransparent(); }
+      if (transparent) { transT -= dt; if (transT <= 0) zdejmijTransparent(); else if (++klTr % 2 === 0 || transT > 22.5 || transT < 2) falujPlotno(czas); }
       const wz = mL.wizualTeraz; if (wz && wz.typ + wz.min !== ostWiz) { ostWiz = wz.typ + wz.min; if (!pusto) try { pokazWizual(wz.typ, wz.sektor, mL); } catch { /* — */ } }
       for (const e of efekty) { e.t += dt;
         if (e.typ === "dron") e.obj.position.set(Math.sin(e.t * 0.4) * 18, 9 + Math.sin(e.t * 2) * 0.3, Math.cos(e.t * 0.3) * 10);
