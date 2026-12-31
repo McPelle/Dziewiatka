@@ -126,10 +126,10 @@ export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: stri
   g.clearRect(0, 0, W, H);
   const rnd = los(hasz(r.podpis));
   // 2.2.0: płachta malowana jako jedna scena (malowanaScena) — sektorówki i transparenty; kartony, folie, flagi i oprawy reprezentacji po staremu
-  if (!flaga && !kraj && !r.szalikiPas?.length && (maTlo || !r.warstwy.some((q) => q.typ === "kartony")) && !r.warstwy.some((q) => q.typ === "folie" || (q.typ === "flagi" && !r.podpis.startsWith("kadra|orzel")) /* flagi 3D stoją obok malowanego orła */ || q.typ === "szaliki")) {
+  if (!flaga && !kraj && !r.szalikiPas?.length && (maTlo || !r.warstwy.some((q) => q.typ === "kartony")) && !r.warstwy.some((q) => q.typ === "folie" || (q.typ === "flagi" && !r.podpis.startsWith("kadra|orzel") && !r.scena?.wielka) /* flagi 3D stoją obok malowanego orła */ || q.typ === "szaliki")) {
     const T = <K extends WarstwaOprawy["typ"]>(t: K) => r.warstwy.find((q): q is Extract<WarstwaOprawy, { typ: K }> => q.typ === t), mo = T("motyw"), hb = T("herb"), li = T("liczba"), tl = T("tlo");
     const ka = T("kartony"), Hs = ka ? Math.round(H * 0.62) : H; // dwupoziomowa: malowana płachta u góry, kartony pod nią
-    malujScene(g, W, Hs, gest, { haslo: T("napis")?.tekst ?? "", pas: T("kartony") ? undefined : r.pasDolny?.tekst, kolory: tl?.kolory ?? [mo?.kolor ?? "#1f4fa0", "#ffffff"], motyw: mo ? { ksztalt: mo.ksztalt, opis: mo.opis } : null, liczba: li?.tekst, herb: herbIm, chceHerb: !!hb || (!mo && !li), mala: w < 24 || w / h > 6.5, ziarno: hasz(r.podpis), styl: r.scena?.styl, tow: r.scena?.tow, wielka: r.scena?.wielka, uklad: r.scena?.uklad });
+    malujScene(g, W, Hs, gest, { haslo: T("napis")?.tekst ?? "", pas: T("kartony") ? undefined : r.pasDolny?.tekst, kolory: tl?.kolory ?? [mo?.kolor ?? "#1f4fa0", "#ffffff"], motyw: mo ? { ksztalt: mo.ksztalt, opis: mo.opis } : null, liczba: li?.tekst, herb: herbIm, chceHerb: !!hb || (!mo && !li), mala: w < 24 || w / h > 6.5, ziarno: hasz(r.podpis), styl: r.scena?.styl, tow: r.scena?.tow, wielka: r.scena?.wielka, klub: r.scena?.klub, uklad: r.scena?.uklad });
     tkanina(g, W, Hs, hasz(r.podpis)); if (ka) warstwa(g, W, H, ka, rnd, maTlo, () => undefined, null); tex.needsUpdate = true; return;
   }
   if (r.scena?.flaga && !r.szalikiPas?.length) { malujFlageKadry(g, W, H, gest, r.warstwy.flatMap((q) => (q.typ === "napis" ? [q.tekst] : [])).join(" "), r.scena.flaga); tkanina(g, W, H, hasz(r.podpis)); tex.needsUpdate = true; return; } // biało-czerwone płachty kadry
