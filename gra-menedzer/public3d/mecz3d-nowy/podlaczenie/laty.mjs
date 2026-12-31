@@ -412,6 +412,9 @@ export const LATY = {
     { opis: "tablica zmian: dwie duże liczby, czerwona schodzi, zielona wchodzi", szukaj: "const [a, b] = tekst.split(/[\\/↔-]/).map((s) => s.trim());", zamien: "const zmN = /^(\\S+)\\s*↑\\s*(\\S*)\\s*↓/.exec(tekst), [a, b] = zmN ? [zmN[2] || \"–\", zmN[1]] : tekst.split(/[\\/↔-]/).map((s) => s.trim());" },
     { opis: "tablica zmian: krój cyfr", szukaj: 'x.font = "bold 72px monospace";', zamien: 'x.font = zmN ? "bold 104px Arial, sans-serif" : "bold 72px monospace";' },
   ],
+  "src/ui/three/koszulkaWRece.ts": [ // zbliżenie podania koszulki: fałdy z rzadkiej siatki (punkt co 2–3 cm) były kanciaste
+    { opis: "koszulka w dłoni i na ramieniu z gęstej siatki", szukaj: "const siatkaKoszulki = (m: THREE.Mesh): THREE.BufferGeometry => (m.userData.geoBaza as THREE.BufferGeometry | undefined) ?? m.geometry;", zamien: "const siatkaKoszulki = (m: THREE.Mesh): THREE.BufferGeometry => (m.userData.geoHD as THREE.BufferGeometry | undefined) ?? (m.userData.geoBaza as THREE.BufferGeometry | undefined) ?? m.geometry;" },
+  ],
   "src/ui/three/podKoszulka3d.ts": [
     { opis: "zdjęcie koszulki: policzone wcześniej, w dniu wymiany tylko pokazane (p.g.userData.zdejmowanie)", szukaj: '  zaslonCzesci(p.rig, ["Koszulka", "LacznikRekawa", "KolnierzSzyi"], KLUCZ); for (const m of L) ko.parent.add(m); ustawLod(p.g, (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0); return true;', zamien: '  const pokaz = (): void => { if (!p.rig || !ko.parent) return; zaslonCzesci(p.rig, ["Koszulka", "LacznikRekawa", "KolnierzSzyi"], KLUCZ); for (const m of L) ko.parent.add(m); ustawLod(p.g, (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0); }, naPotem = p.g.userData.zdejmowanie as { siatki?: THREE.Object3D[]; pokaz?: () => void } | undefined; if (naPotem) { naPotem.siatki = L; naPotem.pokaz = pokaz; } else pokaz(); return true;' },
   ],
