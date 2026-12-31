@@ -166,6 +166,11 @@ export const ZRODLA = {
     url: "https://www.pkobp.pl/media/aktualnosci/promocja-i-csr/pko-bank-polski-z-nowymi-kartami-ekstraklasy-wyjatkowy-wizerunek-karty-na-100-lecie-rozgrywek",
     fragment: "„PKO Bank Polski, partner tytularny rozgrywek PKO Bank Polski Ekstraklasy” … „w PKO Bank Polski Ekstraklasie w sezonie 2026/2027”; LOTTO — partner tytularny tylko do 2018/19 (od 2019/20 PKO), potem partner główny",
   },
+  lottoEkstra2627: {
+    tytul: "Koszulki klubów Ekstraklasy 2026/27 — zdjęcia (Flashscore.pl); PKO Bank Polski i LOTTO z Ekstraklasą (komunikat ligi)",
+    url: "https://www.flashscore.pl/wiadomosci/wszystkie-koszulki-klubow-ekstraklasy-sezon-2026-27/b1Vw1eZO/",
+    fragment: "zdjęcia: GKS Katowice, Śląsk, Cracovia — znak LOTTO na środku piersi, między producentem a herbem, w jednym kolorze nadruku; komunikat (ekstraklasa.org): PKO sponsor tytularny, LOTTO partner główny, „logos will also be displayed on the football kit shirts of the players of the league”",
+  },
   wikiEkstra: {
     tytul: "2025–26 Ekstraklasa (Wikipedia) — sponsor tytularny PKO BP, naszywka ligi na prawym rękawie (zdjęcia meczowe)",
     url: "https://en.wikipedia.org/wiki/2025%E2%80%9326_Ekstraklasa",

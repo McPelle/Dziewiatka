@@ -22,7 +22,7 @@ import { kontrast as kontrastWcag, planRekawow, REKAW, type ElementRekawa, type 
 export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "gradient" | "tonalny";
 export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; prop: number; promien: number; /** id naszywki z generatora (klucz pamięci tekstur stroju) */ id?: string;
   /** naszywka BEZ TŁA: kolor dominujący znaku (obwódka haftu, gdy zlewa się z tkaniną) */ kolor?: string; /** warianty koloru znaku (np. Betclic czerwony/biały/czarny) — wybór wg podłoża */ warianty?: { kolor: string; uri: string }[];
-  /** znak z własnym polem (cała naszywka = kształt znaku): bez obwódki haftu, z cieniem grubości materiału */ pole?: boolean }
+  /** znak z własnym polem (cała naszywka = kształt znaku): bez obwódki haftu, z cieniem grubości materiału */ pole?: boolean; /** PK101: w linii herbu i producenta (partner główny Ekstraklasy) — ukladPiersi */ liniaHerbu?: boolean }
 /** Układ naszywek meczu (ui/naszywkiObraz.ts ← generatorNaszywek/generatorBrandinguLig): prawy rękaw góra→dół, lewy rękaw,
  *  śliniak (przód pod kołnierzykiem), plecy nad nazwiskiem (1. Liga), małe oznaczenia nad herbem (jubileusz, 11.11). */
 export interface NaszywkiProjektu { prawy: NaszywkaProjektu[]; lewy: NaszywkaProjektu[]; sliniak?: NaszywkaProjektu; plecy?: NaszywkaProjektu; nadHerbem: NaszywkaProjektu[];

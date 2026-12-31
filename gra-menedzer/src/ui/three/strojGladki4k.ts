@@ -328,9 +328,12 @@ function spodenkiNaUdzie(g: THREE.BufferGeometry): THREE.BufferGeometry {
 export function spodenkiSiedzacego(korzen: THREE.Object3D | undefined): void {
   korzen?.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry?.userData.promUda) return; for (const k of ["geoBaza", "geoHD"]) { const g = m.userData[k] as THREE.BufferGeometry | undefined; if (g) m.userData[k] = spodenkiNaUdzie(g); } m.geometry = spodenkiNaUdzie(m.geometry); });
 }
-/** Wysokość brzegu nogawki osoby (m): zakrycie uda 2/3 na boisku, w hali i na plaży 1/2–2/3; różni się krojem kompletu i osobą (podwinięty pas, wzrost, przyzwyczajenie). */
+/** PK127: pomiar na zdjęciach (finał LM 2020, Bayern — Thiago, Alaba, Coutinho; nbcsports.com): dół spodenek na 0,63–0,67 m przy wzroście 1,80 m; boisko obniżone z średnio 0,70 do 0,688 m (najniżej 0,67 — krój siatki).
+ *  Wysokość brzegu nogawki osoby (m): zakrycie uda 2/3 na boisku, w hali i na plaży 1/2–2/3; różni się krojem kompletu i osobą (podwinięty pas, wzrost, przyzwyczajenie).
+ *  X86: futsal i plaża mają ten sam krój koszulki co 11 — Beach Soccer Laws of the Game 2024/25, Przepis 4: „a shirt with sleeves”, spodenki „may not be rolled up”, obuwie zakazane; zdjęcia: UEFA U19 Futsal EURO 2025
+ *  (Słowenia–Hiszpania, uefa.com) i mecz o 3. miejsce MŚ plażowych 2025 (Senegal–Portugalia, inside.fifa.com): luźna koszulka z krótkim rękawem, spodenki nad kolano. Różni je tylko wyżej kończąca się nogawka (MODEL ze zdjęć). */
 export function brzegNogawkiOsoby(h: number, dyscyplina: "boisko" | "hala" | "plaza", kroj = 0): number {
-  const u = (((h ^ (h >>> 13)) * 2654435761) >>> 0) / 4294967296, v = (((kroj ^ (kroj >>> 11)) * 2246822519) >>> 0) / 4294967296, o = (u + (((h >>> 7) * 40503) % 1000) / 1000) / 2, B = dyscyplina === "boisko" ? { s: 0.7, o: 0.028, k: 0.012, a: 0.672, b: 0.735 } : { s: 0.742, o: 0.026, k: 0.012, a: 0.714, b: 0.782 };
+  const u = (((h ^ (h >>> 13)) * 2654435761) >>> 0) / 4294967296, v = (((kroj ^ (kroj >>> 11)) * 2246822519) >>> 0) / 4294967296, o = (u + (((h >>> 7) * 40503) % 1000) / 1000) / 2, B = dyscyplina === "boisko" ? { s: 0.688, o: 0.02, k: 0.01, a: 0.67, b: 0.718 } : { s: 0.742, o: 0.026, k: 0.012, a: 0.714, b: 0.782 };
   return Math.min(B.b, Math.max(B.a, B.s + (o - 0.5) * 2 * B.o + (v - 0.5) * 2 * B.k));
 }
 
