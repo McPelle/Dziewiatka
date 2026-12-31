@@ -5,24 +5,13 @@
 // „Wygląd 3D, koszt 2D” (wytyczna hybrydy: rzeczy statyczne = prerender): render raz na wspólnym rendererze offscreen
 // (renderer.ts, jeden kontekst na całą grę, zwalniany po 2,5 s), wynik WebP/PNG w RAM + IndexedDB. Ekrany pokazują zwykły obraz.
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ladujZasobyOtoczenia, medal, trofeum } from "../three/zasobyBlender";
 import { zwolnijScene } from "../three/sprzatanie";
-import { poZwolnieniu, ustawRozmiar, zRendererem } from "./renderer";
+import { otoczenieObrazow, poZwolnieniu, ustawRozmiar, zRendererem } from "./renderer";
 import { kopiaKlatki, plotnoDoBloba, pokrycie, PROG_PUSTEGO } from "./pamiec";
 import type { OpcjePrzedmiotu } from "./typyPrzedmiotu";
 
 const klatka = () => new Promise<void>((ok) => (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame(() => ok()) : setTimeout(ok, 16)));
-
-// mapa otoczenia (połysk metalu i emalii) — związana z kontekstem: raz na kontekst, sprzątana przy jego zwolnieniu
-let env: { r: THREE.WebGLRenderer; t: THREE.Texture } | null = null;
-poZwolnieniu(() => { try { env?.t.dispose(); } catch { /* */ } env = null; });
-function otoczenie(r: THREE.WebGLRenderer): THREE.Texture {
-  if (env?.r === r) return env.t;
-  try { env?.t.dispose(); } catch { /* */ }
-  const pm = new THREE.PMREMGenerator(r); const t = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
-  env = { r, t }; return t;
-}
 
 // Materiały i siatka odznaki herbu — STAŁE na czas życia kontekstu (2.1.8). Wcześniej każdy herb dostawał nowe materiały,
 // sprzątane po renderze, a z nimi three.js zwalniał skompilowany program: każdy z ~20 herbów na ekranie kompilował shader od
@@ -128,7 +117,7 @@ export async function renderujPrzedmiot(o: OpcjePrzedmiotu): Promise<{ blob: Blo
     try {
       const obj = herb ?? obiektTrofeum(o as Extract<OpcjePrzedmiotu, { rodzaj: "trofeum" | "medal" }>);
       if (!obj) return null;
-      scena.environment = otoczenie(r); scena.environmentIntensity = o.rodzaj === "herb" ? 0.8 : 1.0;
+      scena.environment = otoczenieObrazow(r); scena.environmentIntensity = o.rodzaj === "herb" ? 0.8 : 1.0;
       const kl = new THREE.DirectionalLight(0xfff2dc, 2.4); kl.position.set(-1.2, 2.2, 2.4); scena.add(kl);
       const wyp = new THREE.DirectionalLight(0xdfe8ff, 0.8); wyp.position.set(2, 0.6, 1.5); scena.add(wyp);
       const kontra = new THREE.DirectionalLight(0xffffff, 1.4); kontra.position.set(0.5, 1.5, -2.5); scena.add(kontra);

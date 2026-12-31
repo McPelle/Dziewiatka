@@ -3,7 +3,6 @@
 // rozjeżdżała się z awatarem (inna siła rysów, inna cera, inne włosy). Dawny portret (three/twarz3d.ts) zostaje jako zapas, gdy modelu postaci nie ma.
 // Kawałek leniwy (import() z twarz3d.portret3d); wspólny renderer obrazów 3D (renderer.ts) — bez dodatkowego kontekstu WebGL.
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ladujModelPilkarza } from "../three/pilkarzModel";
 import { stworzPostac, ustawPozeZdjecia } from "../three/zawodnik3d";
 import { DOPAS_S, DOPAS_T } from "../three/wlosy/wlosyModelu";
@@ -11,7 +10,7 @@ import { dnaTwarzy, parametryTwarzy, type OsobaTwarzy } from "../three/twarzPara
 import { FS_TLO, VS_TLO, kluczStrojuPortretu, projektStrojuPortretu, ustawKamerePortretu, type WidokGlowy } from "../three/twarz3d";
 import { malujProjekt, malujRekawy, wlaczRekawy } from "../three/wzorStroju";
 import { zwolnijScene } from "../three/sprzatanie";
-import { nowyTakt, poZwolnieniu, przygotujRender, ustawRozmiar, zRendererem } from "./renderer";
+import { nowyTakt, otoczenieObrazow, poZwolnieniu, przygotujRender, ustawRozmiar, zRendererem } from "./renderer";
 import { poGpu } from "./gpu";
 
 const IOS = typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent ?? "") || (/Macintosh/.test(navigator.userAgent ?? "") && (navigator.maxTouchPoints ?? 0) > 1));
@@ -20,12 +19,6 @@ const PONIZEJ = new Set(["Spodenki", "Getry", "Buty", "Lajkry", "Skarpety", "Dlo
 /** Zdjęcie drużyny i skaner twarzy: sama głowa z szyją (bez stroju). */
 const STROJ = /^(Koszulka|Kolnierz|Obszycie|Stojka)/;
 
-let env: { r: THREE.WebGLRenderer; t: THREE.Texture } | null = null;
-poZwolnieniu(() => { try { env?.t.dispose(); } catch { /* */ } env = null; });
-function otoczenie(r: THREE.WebGLRenderer): THREE.Texture {
-  if (env?.r === r) return env.t; try { env?.t.dispose(); } catch { /* */ }
-  const pm = new THREE.PMREMGenerator(r), t = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); env = { r, t }; return t;
-}
 // płótna kompletów: lista zawodników jednego klubu maluje strój raz
 interface Komplet { p: HTMLCanvasElement; r: HTMLCanvasElement | null; tp?: THREE.Texture; tr?: THREE.Texture }
 const stroje = new Map<string, Promise<Komplet>>(), STROJE_MAX = IOS ? 3 : 8, tekstura = (c: HTMLCanvasElement): THREE.Texture => { const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; x.userData.wspolna = true; return x; };
@@ -79,7 +72,7 @@ export async function awatarZPostaci(o: OsobaTwarzy, widok: WidokGlowy = {}): Pr
       const p = parametryTwarzy(o), kam = new THREE.PerspectiveCamera(17, 1, 0.1, 8); ustawKamerePortretu(kam, widok.obrot ?? p.odchylenie * (sama ? 1 : 0.5) /* oficjalne portrety są prawie na wprost */, sama, widok.pochylenie ?? 0); if (!sama) kam.position.sub(new THREE.Vector3(0, -0.062, -0.04)).multiplyScalar(1.05).add(new THREE.Vector3(0, -0.053, -0.04)); /* fryzura postaci jest wyższa niż dawnej głowy portretu — zapas nad czubkiem */ const kier = new THREE.Vector3(0, 0, -1).applyQuaternion(kam.quaternion), poz = kam.position.clone();
       if (!sama && widok.pochylenie == null) { const L = 1.26, sr = poz.clone().addScaledVector(kier, L); kier.applyAxisAngle(new THREE.Vector3(kier.z, 0, -kier.x).normalize(), -zDolu(p.ziarno)); poz.copy(sr).addScaledVector(kier, -L * DALEJ); kam.fov = (2 * Math.atan(Math.tan((8.5 * Math.PI) / 180) / DALEJ) * 180) / Math.PI; kam.updateProjectionMatrix(); } // ten sam kadr, inny obiektyw
       const naSwiat = (v: THREE.Vector3) => v.clone().applyMatrix4(M), pozS = naSwiat(poz); kam.position.copy(pozS); kam.up.set(0, 1, 0).transformDirection(M).lerp(new THREE.Vector3(0, 1, 0), 0.5).normalize(); kam.lookAt(naSwiat(poz.clone().addScaledVector(kier, 1.2))); kam.updateMatrixWorld();
-      r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; scena.environment = otoczenie(r); scena.environmentIntensity = 0.34;
+      r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; scena.environment = otoczenieObrazow(r); scena.environmentIntensity = 0.34;
       const srod = naSwiat(new THREE.Vector3(0, -0.03, -0.05)), sw = (x: number, y: number, z: number, k: number, i: number) => { const l = new THREE.DirectionalLight(k, i); l.position.copy(srod).add(new THREE.Vector3(x, y, z).transformDirection(M).multiplyScalar(2.4)); l.target.position.copy(srod); scena.add(l, l.target); return l; };
       const kl = sw(-0.62, 0.66, 1.42, 0xfff6ec, 2.25); sw(0.3, -0.12, 1.6, 0xfff3ec, 0.95) /* wypełnienie z przodu, jak dwie lampy w studiu: policzki tak jasne jak czoło (POMIAR na portretach; z samym światłem z góry były o 12 L* za ciemne) */; kl.castShadow = true; kl.shadow.mapSize.set(1024, 1024); Object.assign(kl.shadow.camera, { left: -0.34, right: 0.34, top: 0.34, bottom: -0.34, near: 0.5, far: 4.5 }); kl.shadow.bias = -0.0006; kl.shadow.normalBias = 0.006; kl.shadow.radius = 5; // klucz z lewej i z góry, cień brody na szyi
       sw(0.05, -1.05, 1.15, 0xfff1e4, 0.62) /* odbicie od jasnej koszulki i dolna lampa: POMIAR — pod brodą na portretach 27 L* ciemniej niż na policzku, u nas było 41 (czarna plama na szyi) */; sw(1.4, 0.0, 0.7, 0xe6ecfa, 0.5); sw(0.5, 0.75, -1.5, 0xe4ecff, 1.5); sw(-0.55, 0.6, -1.5, 0xffeedd, 0.8); /* kontry prawie zza głowy: rozjaśniają obrys, nie bok nosa */ scena.add(new THREE.HemisphereLight(0xe6ebf2, 0x554e48, 0.85));

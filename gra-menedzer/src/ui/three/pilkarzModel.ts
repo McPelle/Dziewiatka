@@ -15,6 +15,7 @@ import { getrZeSkory, skarpetaPodGetrem } from "./getrZeSkory";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
+import { zeraWPostaci } from "../jakosc4k/morfyBezBuforow";
 import { dopasujKrojStroju, KROJ_SPODENEK } from "./krojStroju";
 import { CYWIL_GLB } from "./zasoby/cywil";
 import { nalozTkanineCywilna, tkaninaDlaRoli } from "./zasoby/tkaninyCywilne";
@@ -122,9 +123,9 @@ export function ladujModelPilkarza(): Promise<boolean> {
         dopasujKrojStroju(g.scene); await nowyTakt(); // 2.1.11: współczesna długość spodenek (krojStroju)
         await krok(luznyStroj); await krok(gladkiStroj); await krok(plaskaKlatka); await krok(skoraUda);
         przygotujKoszulke(g.scene); await nowyTakt();
-        await krok(gladkiBark); await krok(rownyDolKoszulki); await krok(rabekModelu);
+        await krok(gladkiBark); await krok(rownyDolKoszulki); await krok(rabekModelu); await krok(zeraWPostaci); (g as { parser?: unknown }).parser = undefined; // 2.3.0: puste kształty na wspólnych zerach (46 MB) i plik modelu (7 MB) nie leżą w pamięci
         gltf = g; ok(true);
-        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
+        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); zeraWPostaci(c.scene); (c as { parser?: unknown }).parser = undefined; gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
         } catch { ok(false); } })();
       }, () => ok(false));
     } catch { ok(false); }
@@ -931,13 +932,18 @@ function mankietCywila(korzen: THREE.Object3D, kolor: string, skora: THREE.MeshS
 const CYWIL_4K = true;
 /** G5.19: indeks trójkątów scalonego LOD wg osoby — zawodnik bez spodni (11), osoba w ubraniu cywilnym bez spodenek (5), getrów (6),
  *  skarpet (7), lajkr (3) i skóry nóg pod spodniami. Pamięć podręczna na geometrię źródłową i wariant. */
+/** Kopia siatki z własnym tylko tym, co się po niej podmieni (tu: położenia). Kości, UV i kształty zostają te same — clone() powielał je w pamięci i na karcie dla każdej długości nogawki. */
+function naTychSamychDanych(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const w = new THREE.BufferGeometry(); w.name = g.name; for (const k of Object.keys(g.attributes)) w.setAttribute(k, g.attributes[k]); w.setIndex(g.index); for (const q of g.groups) w.addGroup(q.start, q.count, q.materialIndex);
+  for (const k of Object.keys(g.morphAttributes) as "position"[]) w.morphAttributes[k] = g.morphAttributes[k]; w.morphTargetsRelative = g.morphTargetsRelative; w.setDrawRange(g.drawRange.start, g.drawRange.count); w.userData = { ...g.userData }; w.boundingBox = g.boundingBox; w.boundingSphere = g.boundingSphere; return w;
+}
 const LYDKI = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** Dalsze plany zawodnika: łydka pod getrem cieńsza o ćwierć promienia — uproszczona skóra nie przebija przez uproszczony getr (wspólna siatka, liczona raz). */
 function lydkiPodGetrem(g: THREE.BufferGeometry): THREE.BufferGeometry {
   let w = LYDKI.get(g); if (w) return w; const P = g.getAttribute("position"), nr = g.getAttribute("_czesc"), K = 12, sx = new Float32Array(K), sz = new Float32Array(K), n = new Float32Array(K), D = new Float32Array(P.count * 3); if (!nr) return g; const k = (y: number) => Math.max(0, Math.min(K - 1, Math.round((y / 0.48) * (K - 1)))), lyd = (i: number) => Math.round(nr.getX(i)) === 0 && P.getY(i) < 0.46;
   for (let i = 0; i < P.count; i++) if (lyd(i)) { const q = k(P.getY(i)); sx[q] += Math.abs(P.getX(i)); sz[q] += P.getZ(i); n[q]++; }
   for (let i = 0; i < P.count; i++) { let x = P.getX(i), z = P.getZ(i); const y = P.getY(i); if (lyd(i)) { const q = k(y), t = 0.25 * Math.min(1, Math.max(0, (0.458 - y) / 0.02)), cx = (sx[q] / n[q]) * (x < 0 ? -1 : 1), cz = sz[q] / n[q]; x += (cx - x) * t; z += (cz - z) * t; } D[i * 3] = x; D[i * 3 + 1] = y; D[i * 3 + 2] = z; }
-  w = g.clone(); w.setAttribute("position", new THREE.BufferAttribute(D, 3)); w.userData = g.userData; w.boundingSphere = g.boundingSphere; LYDKI.set(g, w); return w;
+  w = naTychSamychDanych(g); w.setAttribute("position", new THREE.BufferAttribute(D, 3)); w.userData = g.userData; w.boundingSphere = g.boundingSphere; LYDKI.set(g, w); return w;
 }
 const SR_PRZEDR = new WeakMap<THREE.Object3D, { k: THREE.Color | null }>();
 /** Średni kolor tekstury skóry na przedramieniu — do przeliczenia barwy długiego rękawa na dalszych planach. */
@@ -977,7 +983,7 @@ const LUZ_RAMIE: [number, number][] = [[0.1, 0.002], [0.112, 0.0035], [0.119, 0.
 const zTablicy = (t: [number, number][], x: number) => { if (x <= t[0][0]) return t[0][1]; for (let k = 1; k < t.length; k++) if (x <= t[k][0]) return t[k - 1][1] + (t[k][1] - t[k - 1][1]) * ((x - t[k - 1][0]) / (t[k][0] - t[k - 1][0])); return t[t.length - 1][1]; };
 function rekawNaPrzedramieniu(g: THREE.BufferGeometry): THREE.BufferGeometry {
   let w = REKAW_GEO.get(g); if (w) return w;
-  w = g.clone(); const P = w.getAttribute("position"), N = w.getAttribute("normal"), Pn = new Float32Array(P.count * 3), B = [0.236, 1.511, 0.024], L = [0.413, 1.306, 0.021], D = [0.556, 1.17, 0.223]; // staw barkowy, łokieć, nadgarstek w pozie A
+  w = naTychSamychDanych(g); const P = w.getAttribute("position"), N = w.getAttribute("normal"), Pn = new Float32Array(P.count * 3), B = [0.236, 1.511, 0.024], L = [0.413, 1.306, 0.021], D = [0.556, 1.17, 0.223]; // staw barkowy, łokieć, nadgarstek w pozie A
   const os = (a: number[], b: number[]) => { const v = b.map((x, k) => x - a[k]), d = Math.hypot(...v); return { a, u: v.map((x) => x / d), d }; }, r = os(B, L), q = os(L, D), rzut = (o: typeof r, x: number, y: number, z: number) => (x - o.a[0]) * o.u[0] + (y - o.a[1]) * o.u[1] + (z - o.a[2]) * o.u[2];
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), s = rzut(r, Math.abs(x), y, z), gr = s < r.d ? zTablicy(LUZ_RAMIE, s) : zTablicy(LUZ_PRZEDRAMIE, Math.max(0, rzut(q, Math.abs(x), y, z))); Pn[i * 3] = x + N.getX(i) * gr; Pn[i * 3 + 1] = y + N.getY(i) * gr; Pn[i * 3 + 2] = z + N.getZ(i) * gr; }
   w.setAttribute("position", new THREE.BufferAttribute(Pn, 3)); w.userData = { ...g.userData, wspolny: true, skoraPodRekawem: P }; REKAW_GEO.set(g, w); return w;
@@ -1033,7 +1039,7 @@ function dekoltLod(g: THREE.BufferGeometry): THREE.BufferGeometry {
   if (!nr || n.reduce((a, b) => a + b, 0) < 8) { DEKOLT_LOD.set(g, g); return g; } for (let k = 0; k < K; k++) if (n[k]) { r[k] /= n[k]; y[k] /= n[k]; } for (let q = 0; q < K; q++) for (let k = 0; k < K; k++) if (!r[k]) { const a = (k + 1) % K, b = (k + K - 1) % K; if (r[a] || r[b]) { r[k] = r[a] || r[b]; y[k] = y[a] || y[b]; } }
   for (let p = 0; p < 2; p++) for (const T of [r, y]) { const c = T.slice(); for (let k = 0; k < K; k++) T[k] = (c[(k + K - 1) % K] + 2 * c[k] + c[(k + 1) % K]) / 4; } const odc = (T: Float32Array, a: number) => { const q = ((a / (2 * Math.PI)) * K + K * 4) % K, i = Math.floor(q), f = q - i; return T[i] * (1 - f) + T[(i + 1) % K] * f; };
   const D = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { let x = P.getX(i), yy = P.getY(i), z = P.getZ(i); if (Math.round(nr.getX(i)) === 4 && yy > 1.42 && Math.abs(x) < 0.2) { const a = kat(i), q = Math.hypot(x, z - ZC), r0 = odc(r, a), y0 = odc(y, a), od = Math.hypot(Math.max(0, q - r0), Math.max(0, y0 - yy) * 0.6), t = Math.max(0, 1 - od / 0.06), v = t * t * (3 - 2 * t), dr = Math.min(0, rDekoltu(a) - r0) * v, dy = Math.max(0, yDekoltu(a) - y0) * v; if (v > 0) { const f = Math.max(0.02, q + dr) / Math.max(0.02, q); x *= f; z = ZC + (z - ZC) * f; yy += dy; } } D[i * 3] = x; D[i * 3 + 1] = yy; D[i * 3 + 2] = z; }
-  w = g.clone(); w.setAttribute("position", new THREE.BufferAttribute(D, 3)); w.userData = g.userData; w.boundingSphere = g.boundingSphere; DEKOLT_LOD.set(g, w); return w;
+  w = naTychSamychDanych(g); w.setAttribute("position", new THREE.BufferAttribute(D, 3)); w.userData = g.userData; w.boundingSphere = g.boundingSphere; DEKOLT_LOD.set(g, w); return w;
 }
 const CECHA_LOD_N = new WeakMap<THREE.BufferGeometry, Float32Array>();
 /** `numer` — dodatkowo −1 na spodenkach (część 5): tam shader maluje numer na nogawce (2.3.0). */

@@ -1,8 +1,26 @@
-import * as THREE from "three"; import { morfyBezBuforow } from "../../src/ui/jakosc4k/morfyBezBuforow";
+// Kształty osób (morfy) w pamięci: npx tsx scripts/jakosc4k/morfy.test.ts — bez drugiego kompletu buforów na karcie, puste kształty na wspólnych zerach, kopia przy zapisie, zdjęcie z jednym złożonym
+// kształtem i zwrot wszystkiego, co renderer wysłał, bez ruszania innych scen.
+import * as THREE from "three"; import { morfyBezBuforow, pustyMorf, wspolneZera } from "../../src/ui/jakosc4k/morfyBezBuforow"; import { ZasobyKarty } from "../../src/ui/jakosc4k/zasobyKarty"; import { sumaKsztaltow, zamrozKsztalty } from "../../src/ui/obraz3d/zamrozKsztalty";
+const bl: string[] = [], ok = (w: boolean, o: string) => { if (!w) bl.push(o); };
 const wys: any[] = [], gl: any = { texStorage3D() {}, bufferData: (...a: any[]) => wys.push(["d", a[1]]), bufferSubData: (...a: any[]) => wys.push(["s", a[2]]) };
 morfyBezBuforow({ getContext: () => gl } as any);
-const g = new THREE.BoxGeometry(); const m = new Float32Array(72); g.morphAttributes.position = [new THREE.BufferAttribute(m, 3)];
-g.addEventListener("dispose", () => {}); gl.bufferData(1, m, 2); gl.bufferData(1, g.attributes.position.array, 2); gl.bufferSubData(1, 0, m); gl.bufferSubData(1, 0, g.attributes.position.array);
+const g = new THREE.BoxGeometry(); const m = new Float32Array(72); m[5] = 0.01; g.morphAttributes.position = [new THREE.BufferAttribute(m, 3), new THREE.BufferAttribute(new Float32Array(72), 3)];
+g.addEventListener("dispose", () => {}); const M = g.morphAttributes.position as THREE.BufferAttribute[]; gl.bufferData(1, m, 2); gl.bufferData(1, M[1].array, 2); gl.bufferData(1, g.attributes.position.array, 2); gl.bufferSubData(1, 0, m); gl.bufferSubData(1, 0, g.attributes.position.array);
 const h = new THREE.BoxGeometry(); h.morphAttributes.position = [h.attributes.position as any]; h.addEventListener("dispose", () => {}); gl.bufferData(1, h.attributes.position.array, 2);
-const ok = wys.length === 4 && wys[0][1] === 4 && wys[1][1] === g.attributes.position.array && wys[2][0] === "s" && wys[2][1] === g.attributes.position.array && wys[3][1] === h.attributes.position.array;
-console.log(ok ? "morfy OK" : "morfy BŁĄD " + wys.length); process.exit(ok ? 0 : 1);
+ok(wys.length === 5 && wys[0][1] === 4 && wys[1][1] === 4 && wys[2][1] === g.attributes.position.array && wys[3][0] === "s" && wys[3][1] === g.attributes.position.array && wys[4][1] === h.attributes.position.array, `bufory kształtów na karcie (${wys.length})`);
+// puste kształty: jedna pamięć dla wszystkich siatek, każdy typ liczb osobno; kształt z danymi zostaje swój
+const k = new THREE.BoxGeometry(); k.morphAttributes.position = [new THREE.BufferAttribute(new Float32Array(72), 3), new THREE.BufferAttribute(new Int16Array(72), 3, true)]; const oddane = wspolneZera(k), K = k.morphAttributes.position as THREE.BufferAttribute[];
+ok(oddane === 72 * 6 && K[0].array === M[1].array && pustyMorf(K[1]) && K[1].array instanceof Int16Array && !pustyMorf(M[0]) && M[0].array === m, "puste kształty na wspólnych zerach");
+K[0].setX(3, 0.5); ok(K[0].getX(3) === 0.5 && !pustyMorf(K[0]) && M[1].getX(3) === 0 && K[0].array.length === 72, "zapis do pustego kształtu robi własną kopię"); K[1].setXYZ(1, 1, 0, 0); ok(K[1].getX(1) === 1 && K[1].array instanceof Int16Array, "zapis do kształtu Int16");
+ok(!pustyMorf(M[1].clone()), "kopia atrybutu ma własną tablicę");
+// zdjęcie: suma kształtów z wagami = to, co policzyłby shader; siatka źródłowa bez zmian
+const sm = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()), D = [0, 1, 2].map((q) => { const t = new Float32Array(72); for (let i = 0; i < 72; i++) t[i] = Math.sin(i * 1.7 + q) * 0.02; return new THREE.BufferAttribute(t, 3); }), wagi = [0.3, 0, -0.7]; sm.geometry.morphAttributes.position = D; sm.geometry.morphTargetsRelative = true; sm.morphTargetInfluences = [...wagi]; sm.morphTargetDictionary = { a: 0, b: 1, c: 2 };
+const s = sumaKsztaltow(D, wagi, null)!; let r = 0; for (let i = 0; i < 24; i++) r = Math.max(r, Math.abs(s[i * 3 + 1] - (D[0].getY(i) * 0.3 - D[2].getY(i) * 0.7))); ok(r < 1e-8, `suma kształtów (${r})`);
+let hak = 0; sm.onBeforeRender = () => { hak++; sm.morphTargetInfluences![1] = 0.5; }; const ukryta = new THREE.Mesh(new THREE.BoxGeometry()); ukryta.visible = false; const korzen = new THREE.Group(), scena = new THREE.Scene(); korzen.add(sm, ukryta); scena.add(korzen); const zr = sm.geometry;
+zamrozKsztalty({} as any, scena, new THREE.PerspectiveCamera(), korzen); const P1 = sm.geometry.morphAttributes.position as THREE.BufferAttribute[];
+ok(hak === 1 && P1.length === 1 && sm.morphTargetInfluences!.length === 1 && Math.abs(P1[0].getY(4) - (D[0].getY(4) * 0.3 + D[1].getY(4) * 0.5 - D[2].getY(4) * 0.7)) < 1e-7 && sm.geometry !== zr && sm.geometry.attributes.position === zr.attributes.position && zr.morphAttributes.position!.length === 3 && !ukryta.parent, "zdjęcie: haki raz, jeden złożony kształt, ukryte części poza sceną");
+// spis zasobów: renderer oddaje swoje, a wspólna siatka zostaje na karcie drugiej sceny
+const zas = new ZasobyKarty(), wsp = new THREE.BufferGeometry(), t1 = new THREE.Texture(), t2 = new THREE.Texture(), zwol: string[] = []; const nas = (n: string) => { const f = (e: any) => { zwol.push(n); e.target.removeEventListener("dispose", f); }; return f; };
+wsp.addEventListener("dispose", nas("inna scena")); zas.licz(() => { wsp.addEventListener("dispose", nas("siatka")); t1.addEventListener("dispose", nas("t1")); t2.addEventListener("dispose", nas("t2")); }); zas.oddaj((o) => o === t2);
+ok(zwol.join() === "siatka,t1" && zas.ile === 1, `oddane zasoby: ${zwol.join()}`); t2.dispose(); ok(zas.ile === 0 && zwol.join() === "siatka,t1,t2", "dispose() właściciela schodzi ze spisu"); wsp.dispose(); ok(zwol.at(-1) === "inna scena", "druga scena ma swój nasłuch"); zas.koniec();
+console.log(bl.length ? "morfy BŁĄD: " + bl.join("; ") : "morfy OK"); process.exit(bl.length ? 1 : 0);

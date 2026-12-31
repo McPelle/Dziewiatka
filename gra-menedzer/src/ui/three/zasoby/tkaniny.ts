@@ -50,7 +50,8 @@ const _tex = new Map<string, THREE.Texture>();
  *  KTX2 (ASTC/BC7/ETC w GPU, ui/jakosc4k/ktx2.ts) albo WebP, wczytane leniwie przy pierwszej kompilacji materiału (renderer z onBeforeCompile)
  *  w miejsce wbudowanych; brak pliku (aplikacja bez serwera) → zostaje 512 px. Getry bez zmian (256 px). */
 const PLIK_TIERU: Partial<Record<string, string>> = { "koszulka:n": "koszulka-n", "koszulka:orm": "koszulka-orm", "spodenki:n": "spodenki-n", "spodenki:orm": "spodenki-orm" };
-const _uzycia = new Map<string, Set<THREE.MeshStandardMaterial>>();
+// 2.3.0: słabo — spis trzymał materiał stroju każdej postaci, a przez niego całą osobę z siatkami (po 100 awatarach dziesiątki MB)
+const _uzycia = new Map<string, Set<WeakRef<THREE.MeshStandardMaterial>>>();
 let _ulepszone = false;
 function ulepszTier(r: THREE.WebGLRenderer): void {
   const prof = profilAktywny().profil;
@@ -60,7 +61,7 @@ function ulepszTier(r: THREE.WebGLRenderer): void {
     const stara = _tex.get(klucz); if (!stara || !pl) continue;
     void ladujTeksture({ ktx2: `3d/tekstury/tkaniny/${pl}-1024.ktx2`, zapas: `3d/tekstury/tkaniny/${pl}-1024.webp` }, r, { srgb: false, scena: "stroj", nazwa: pl }).then((t) => {
       t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.copy(stara.repeat); t.needsUpdate = true; _tex.set(klucz, t);
-      for (const m of _uzycia.get(klucz) ?? []) { if (m.normalMap === stara) m.normalMap = t; if (m.roughnessMap === stara) m.roughnessMap = t; if (m.aoMap === stara) m.aoMap = t; }
+      for (const w of _uzycia.get(klucz) ?? []) { const m = w.deref(); if (!m) continue; if (m.normalMap === stara) m.normalMap = t; if (m.roughnessMap === stara) m.roughnessMap = t; if (m.aoMap === stara) m.aoMap = t; }
     }).catch(() => { /* zostaje 512 px */ });
   }
 }
@@ -70,7 +71,7 @@ function tekstura(klucz: string, url: string, powt: number, m?: THREE.MeshStanda
     t = new THREE.TextureLoader().load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(powt, powt); t.anisotropy = 8;
     t.colorSpace = THREE.NoColorSpace; _tex.set(klucz, t);
   }
-  if (m && PLIK_TIERU[klucz]) { let z = _uzycia.get(klucz); if (!z) _uzycia.set(klucz, (z = new Set())); z.add(m); m.addEventListener("dispose", () => z!.delete(m)); }
+  if (m && PLIK_TIERU[klucz]) { let z = _uzycia.get(klucz); if (!z) _uzycia.set(klucz, (z = new Set())); if (typeof WeakRef !== "undefined") { for (const w of z) if (!w.deref()) z.delete(w); const w = new WeakRef(m); z.add(w); m.addEventListener("dispose", () => z!.delete(w)); } }
   return t;
 }
 

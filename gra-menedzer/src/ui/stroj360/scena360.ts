@@ -25,13 +25,14 @@ import { nalozTkanine } from "../three/zasoby/tkaniny";
 import { zwolnijScene } from "../three/sprzatanie";
 import { pokrycie, PROG_PUSTEGO } from "../obraz3d/pamiec";
 import { miejsceNaScene3D, zwolnijObrazy3D } from "../obraz3d/renderer";
+import { ZasobyKarty, zasobySceny, zostajeNaKarcie } from "../jakosc4k/zasobyKarty"; import { morfyBezBuforow } from "../jakosc4k/morfyBezBuforow"; import { morfyPolowki } from "../jakosc4k/pamiecKarty";
 import type { Cel360, Cywil360Opcje, Getry360, Pogoda360, Rekaw360, Tryb360 } from "./typy";
 import type { Zawodnik } from "../../engine/types";
 import { podepnijDiagnostyke } from "../three/renderer/utworzRenderer";
 import { webglJakikolwiek } from "../sondaWebgl";
 
 // ————————————————————————————— wspólny renderer —————————————————————————————
-interface Wspolny { r: THREE.WebGLRenderer; env: THREE.Texture }
+interface Wspolny { r: THREE.WebGLRenderer; env: THREE.Texture; zasoby: ZasobyKarty }
 let wspolny: Wspolny | null = null, brakWebgl = false, zwolnienie: ReturnType<typeof setTimeout> | null = null;
 const stos: Widok360[] = []; // właściciele kontekstu (ostatni = aktywny)
 
@@ -49,14 +50,15 @@ function renderer(): Wspolny | null {
   try {
     const tR = performance.now();
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "default" });
-    podepnijDiagnostyke(r, "stroj-360");
+    podepnijDiagnostyke(r, "stroj-360"); morfyBezBuforow(r); morfyPolowki(r); // 2.3.0 (pamięć telefonu): kształty osoby tylko raz i w połowie precyzji (0,05 mm) — ok. 110 MB mniej
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.setClearColor(0x000000, 0);
     Object.assign(r.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "inherit", outline: "none" });
-    r.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); const w = wspolny; wspolny = null; try { w?.r.dispose(); } catch { /* nic */ } for (const v of stos) v.utrataKontekstu(); });
-    const pm = new THREE.PMREMGenerator(r); const env = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
-    wspolny = { r, env }; staty.msRenderera = Math.round(performance.now() - tR);
+    r.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); const w = wspolny; wspolny = null; w?.zasoby.koniec(); try { w?.r.dispose(); } catch { /* nic */ } for (const v of stos) v.utrataKontekstu(); });
+    const zasoby = new ZasobyKarty().podlacz(r); // 2.3.0: spis wszystkiego, co okno wysłało na kartę — po zamknięciu i po zmianie kompletu oddaje całość (zostawało 60–110 MB)
+    const pm = new THREE.PMREMGenerator(r); const cel = pm.fromScene(new RoomEnvironment(), 0.04), env = cel.texture; pm.dispose(); zostajeNaKarcie(cel, env); zasoby.oddaj();
+    wspolny = { r, env, zasoby }; staty.msRenderera = Math.round(performance.now() - tR);
     return wspolny;
   } catch { brakWebgl = true; return null; }
 }
@@ -66,8 +68,8 @@ function planujZwolnienie() {
   zwolnienie = setTimeout(() => {
     zwolnienie = null; if (stos.length || !wspolny) return;
     const w = wspolny; wspolny = null;
-    try { w.env.dispose(); w.r.renderLists.dispose(); w.r.dispose(); w.r.forceContextLoss(); w.r.domElement.remove(); } catch { /* nic */ }
-  }, 15000);
+    try { w.zasoby.koniec(); w.env.dispose(); w.r.renderLists.dispose(); w.r.dispose(); w.r.forceContextLoss(); w.r.domElement.remove(); } catch { /* nic */ }
+  }, 5000); // 2.3.0: 15 → 5 s; ponowne otwarcie okna i tak wysyła postać od nowa
 }
 
 // ————————————————————————————— statystyki (pomiary, testy) —————————————————————————————
@@ -514,6 +516,7 @@ export class Widok360 {
     if (tr && tr.tryb !== this.trybCel) tr.ustaw(this.trybCel); // przełącznik kliknięty w czasie sprawdzania klatki
     this.tryb = this.trybCel; this.pokazPlotno(true);
     staty.gotowy = true; staty.tryb = this.tryb; staty.msPodmiany = Math.round(performance.now() - t0); staty.podmiany = (staty.podmiany ?? 0) + 1; staty.zPamieci = zPamieci;
+    if (stara && wspolny && stos.length === 1) { const u = zasobySceny(wspolny.r, this.scena); for (const t of this.tekstury) u.add(t); wspolny.zasoby.oddaj((x) => u.has(x)); } // po zmianie kompletu: z karty schodzi wszystko, czego nowa postać nie używa
     this.onGotowy?.(true); this.budz(); this.planujRozgrzanie();
     return true;
   }
@@ -729,6 +732,6 @@ export class Widok360 {
     this.postac = null;
     staty.aktywny = stos.length;
     if (bylAktywny && stos.length) stos[stos.length - 1].przejmij(); // okno zamknięte — podgląd pod spodem wraca do 3D
-    if (!stos.length) { planujZwolnienie(); staty.gotowy = false; }
+    if (!stos.length) { try { wspolny?.zasoby.oddaj(); wspolny?.r.setSize(2, 2, false); } catch { /* kontekst utracony */ } planujZwolnienie(); staty.gotowy = false; }
   }
 }
