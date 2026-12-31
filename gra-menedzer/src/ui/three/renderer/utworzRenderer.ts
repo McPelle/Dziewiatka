@@ -17,6 +17,7 @@
 import * as THREE from "three";
 import "../sprzatanie"; // bezpieczne compileAsync (stabilnosc/kompilacja.ts) dla rendererów WebGL z fabryki
 import { zwolnijWidok } from "../sprzatanie";
+import { morfyBezBuforow } from "../../jakosc4k/morfyBezBuforow";
 import {
   ustawienieRenderera, webgpuZablokowanePoAwarii, zapiszAwarieWebGPU, zapiszOstatniWybor, maNavigatorGpu, licznikFpsWlaczony, type TrybRenderera,
 } from "./ustawienia";
@@ -112,10 +113,11 @@ function oddajKadr(c: HTMLCanvasElement) {
 if (typeof window !== "undefined") (window as unknown as { __dzRenderer?: unknown }).__dzRenderer = diag;
 
 function nowyWebGL(o: OpcjeRenderera, canvas?: HTMLCanvasElement): THREE.WebGLRenderer {
-  return new THREE.WebGLRenderer({
+  const r = new THREE.WebGLRenderer({
     canvas, antialias: o.antialias, alpha: o.alpha, powerPreference: o.powerPreference ?? "default", preserveDrawingBuffer: o.preserveDrawingBuffer,
     premultipliedAlpha: o.premultipliedAlpha, failIfMajorPerformanceCaveat: o.failIfMajorPerformanceCaveat,
   });
+  morfyBezBuforow(r); return r; // kształty osób tylko jako tekstura (three.js wysyłał je drugi raz jako nieczytane bufory)
 }
 
 /** Przenosi stan renderera (rozmiar, piksele, ton, kolory, cienie) na nowy — przy przejściu WebGPU → WebGL. */

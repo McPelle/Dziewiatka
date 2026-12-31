@@ -11,14 +11,7 @@ export function bokiKompletu(ultra: boolean, bramkarz: boolean, zrodlo: (proporc
 export const naTelefonie = <T,>(pelny: T, telefon: T): T => (urzadzenieMobilne() ? telefon : pelny);
 /** Ten sam rysunek w mniejszym płótnie (tylko telefon), najwyżej `bok` px w poziomie. */
 export function mniejszePlotno(c: HTMLCanvasElement, bok: number): HTMLCanvasElement { if (!urzadzenieMobilne() || c.width <= bok) return c; const m = document.createElement("canvas"); m.width = bok; m.height = Math.max(1, Math.round((c.height * bok) / c.width)); const x = m.getContext("2d")!; x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, m.width, m.height); return m; }
-/** Obrazy wbudowane w model postaci większe, niż widać: oko miało 2048 × 2048 px (21 MB), a w największym zbliżeniu ma na ekranie ok. 60 px. */
-const MAKS_W_MODELU: Record<string, number> = { oko: 512 };
-export function mniejszeObrazyModelu(scena: THREE.Object3D): void {
-  if (typeof document === "undefined") return; const byly = new Set<THREE.Texture>();
-  scena.traverse((o) => { const m = (o as THREE.Mesh).material; if (!m) return; for (const x of Array.isArray(m) ? m : [m]) { const t = (x as THREE.MeshStandardMaterial).map, bok = t ? MAKS_W_MODELU[t.name] : undefined, im = t?.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!t || !bok || byly.has(t) || !im || im.width <= bok) continue; byly.add(t);
-    let w = im.width, h = im.height, z: CanvasImageSource = im; while (w > bok) { w = Math.max(bok, w >> 1); h = Math.max(1, h >> 1); const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d")!; g.imageSmoothingQuality = "high"; g.drawImage(z, 0, 0, w, h); z = c; } t.image = z; t.needsUpdate = true; } });
-}
-
+/** UWAGA: obrazu oka z modelu NIE wolno przerysować na płótno 2D — kanał A to maska tęczówki, a płótno kasuje kolor tam, gdzie A = 0 (czarne białka). Mniejszy obraz robi się w pliku modelu. */
 /** Kształty osób (morfy) w połowie precyzji: przesunięcie 10 cm z dokładnością 0,05 mm, a na karcie dwa razy mniej (telefon). Wołać raz na renderer, przed postaciami. */
 export function morfyPolowki(r: THREE.WebGLRenderer): void {
   if (!urzadzenieMobilne()) return; const gl = r.getContext?.() as (WebGL2RenderingContext & { __polowki?: true }) | undefined; if (!gl || gl.__polowki || typeof gl.texStorage3D !== "function") return;
