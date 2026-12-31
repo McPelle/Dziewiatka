@@ -25,7 +25,7 @@ export const KROKI = {
   "src/ui/three/sprzet3d.ts": F("nalozSprzetOsoby"),
   "src/ui/three/osoby3d.ts": F({ f: "postacZUbioru", rejestr: true }, { f: "postacOsoby", rejestr: true }),
   "src/ui/three/rynsztunek3d.ts": F("rynsztunek"),
-  "src/ui/three/odziez3d.ts": F("zalozOdziez", "geometriaOdziezy", "zbuduj"),
+  "src/ui/three/odziez3d.ts": F("zalozOdziez", { f: "geometriaOdziezy", rejestr: true }, "zbuduj"),
   "src/ui/three/odziez4k.ts": F({ f: "ubierz4k", wewn: ["dodaj", "szal"] }, "geometriaKolnierza", "geometriaSzalika", "pierscien", "doczep", "zejscie", { f: "zPamieci", wewn: ["f"], cb: [2] }, "ksztaltGory", "ksztaltSpodni", "obwiednia", "normalne", "brzegi", "promien", "szyja", "poly", "wagiUd", "podUbraniem", "kafel", "materialOdziezy"),
   "src/ui/three/opaski3d.ts": F("zageszczonyGetr", "naKsztaltOsoby", "kotwicePierscienia"),
   "src/ui/ubior3d.ts": F("warstwyPoUtworzeniu", "getryKompletu", "zalozOpaski", "nalozWierzch"),

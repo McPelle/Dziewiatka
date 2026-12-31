@@ -1,6 +1,7 @@
 // Budowa osób z generatora gry w krokach z oddechem dla ekranu (wersje dopisuje podlaczenie/kroki.mjs); bez nich — zwykła budowa.
 import { postacOsoby, postacZUbioru } from "../../../../src/ui/three/osoby3d";
 import { stworzPostac, type Postac } from "../../../../src/ui/three/zawodnik3d";
+import { geometriaOdziezy } from "../../../../src/ui/three/odziez3d";
 import { ubierzSztab } from "../../../../src/ui/ubiorSztabu3d";
 import { KROKOWE } from "./szybkieWczytanie";
 
@@ -9,3 +10,4 @@ export const stworzPostacKroki: (...a: Parameters<typeof stworzPostac>) => Promi
 export const postacZUbioruKroki: (...a: Parameters<typeof postacZUbioru>) => Promise<Postac> = w("postacZUbioru", postacZUbioru);
 export const postacOsobyKroki: (...a: Parameters<typeof postacOsoby>) => Promise<Postac> = w("postacOsoby", postacOsoby);
 export const ubierzSztabKroki: (...a: Parameters<typeof ubierzSztab>) => Promise<ReturnType<typeof ubierzSztab>> = w("ubierzSztab", ubierzSztab);
+export const geometriaOdziezyKroki: (...a: Parameters<typeof geometriaOdziezy>) => Promise<ReturnType<typeof geometriaOdziezy>> = w("geometriaOdziezy", geometriaOdziezy);
