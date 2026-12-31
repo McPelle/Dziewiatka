@@ -40,6 +40,15 @@ export class KolejkaBezczynnosci {
   }
 }
 
+/** 2.3.0 (pamięć telefonu): obraz dla ekranu, który gracz już zamknął, nie powstaje. Zlecający podaje `czeka` (czy jeszcze patrzy); praca z kolejki sprawdza tu, czy ktokolwiek został.
+ *  Bez tego po wyjściu z karty klubu do tabeli gra robiła dalej zdjęcia jego strojów i trzymała na karcie 150 MB. Zlecenie bez `czeka` (na zapas) jest zawsze potrzebne. */
+export class Czekajacy {
+  private m = new Map<string, Set<(() => boolean) | undefined>>();
+  dodaj(k: string, czeka?: () => boolean): void { let s = this.m.get(k); if (!s) this.m.set(k, (s = new Set())); s.add(czeka); }
+  potrzebny(k: string): boolean { const s = this.m.get(k); if (!s) return true; for (const f of s) { try { if (!f || f()) return true; } catch { return true; } } return false; }
+  koniec(k: string): void { this.m.delete(k); }
+}
+
 /** Gęstość pikseli urządzenia (rozdzielczość obrazu wg DPR) — ograniczona, żeby obraz nie zjadał pamięci (iPhone DPR 3). */
 export function dprObrazu(maks = 3): number {
   const d = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
