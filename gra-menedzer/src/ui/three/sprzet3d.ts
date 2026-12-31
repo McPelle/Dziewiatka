@@ -230,14 +230,14 @@ function opaskaNaWlosy(rig: Rig, rodzaj: "frotka" | "opaska", kolor: string, lek
   const sG = glowa.getWorldScale(new THREE.Vector3()).y || 1; m.scale.multiplyScalar(sK / sG);
 }
 
-export interface OsobaSprzetu3d { /** 2.1.10: kolor włosów, łysy, tekstura projektu (opaska na ramię w teksturze), koszulka/dodatek, akcesoria z generatora */ wlosy?: string; lysy?: boolean; projekt?: unknown; koszulka?: string; dodatek?: string; akcesoria?: import("./akcesoria3d").Akcesoria3D | null; dna?: number; osoba?: string; seed?: number; rola?: string; getry: string; skarpety?: string; dlugiRekaw?: boolean; rekawiczki?: string; lekka?: boolean; cywil?: boolean; sedzia?: boolean; wiek?: number; /** 2.1.14: kolor bandaża = warstwa termo (Ubior.bandaz.kolor); brak — kolor główny koszulki (kolorBielizny.termo) */ bandazKolor?: string; termo?: string }
+export interface OsobaSprzetu3d { /** 2.2.0: dziecko (eskorta, podający) — bez sprzętu z DNA */ dziecko?: boolean; /** 2.1.10: kolor włosów, łysy, tekstura projektu (opaska na ramię w teksturze), koszulka/dodatek, akcesoria z generatora */ wlosy?: string; lysy?: boolean; projekt?: unknown; koszulka?: string; dodatek?: string; akcesoria?: import("./akcesoria3d").Akcesoria3D | null; dna?: number; osoba?: string; seed?: number; rola?: string; getry: string; skarpety?: string; dlugiRekaw?: boolean; rekawiczki?: string; lekka?: boolean; cywil?: boolean; sedzia?: boolean; wiek?: number; /** 2.1.14: kolor bandaża = warstwa termo (Ubior.bandaz.kolor); brak — kolor główny koszulki (kolorBielizny.termo) */ bandazKolor?: string; termo?: string }
 /** Sprzęt z kreatora i nawyku na modelu (raz przy tworzeniu postaci). Kolejność niezależna od warstwyPoUtworzeniu (te same dane silnika). */
 export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpuszczona: boolean; tejpy: string | null; opaska: string | null; fryzura?: string | null; plaster?: string | null; tatuaz?: string | null } | null {
   if (!rig || o.cywil || o.sedzia || o.dna == null || (o.rola && o.rola !== "zawodnik" && o.rola !== "bramkarz" && o.rola !== "junior")) return null;
-  const id = o.osoba ?? `seed:${o.seed ?? 0}`, w = wyborSprzetu(o.dna), lekka = !!o.lekka;
-  const wp = koszulkaWpuszczona({ id, dna: o.dna }); ustawKoszulke(rig, wp);
+  const id = o.osoba ?? `seed:${o.seed ?? 0}`, dz = !!o.dziecko, w = dz ? ({} as ReturnType<typeof wyborSprzetu>) : wyborSprzetu(o.dna), lekka = !!o.lekka; // 2.2.0: dziecko z eskorty i podający — sam strój, bez bandaży, tejpów, tatuaży i opasek z DNA zawodnika
+  const wp = !dz && koszulkaWpuszczona({ id, dna: o.dna }); ustawKoszulke(rig, wp);
   // 2.1.14: bandaż na rękach — jedno źródło (akcesoria.bandazOsoby + zakresBandaza, te same co Ubior.bandaz i karta)
-  const bd = bandazOsoby({ id, dna: o.dna, bramkarz: o.rola === "bramkarz" }), zb = zakresBandaza(bd, { dlugiRekaw: o.dlugiRekaw, rekawiczki: !!o.rekawiczki });
+  const bd = dz ? null : bandazOsoby({ id, dna: o.dna, bramkarz: o.rola === "bramkarz" }), zb = zakresBandaza(bd, { dlugiRekaw: o.dlugiRekaw, rekawiczki: !!o.rekawiczki });
   if (bd && zb) bandazNaRekach(rig, bd.strona === "obie" ? [1, -1] : bd.strona === "lewa" ? [1] : [-1], zb, o.bandazKolor ?? o.termo ?? o.koszulka ?? "#f1efe8", lekka);
   const bdS = new Set<number>(bd && zb?.reka ? (bd.strona === "obie" ? [1, -1] : bd.strona === "lewa" ? [1] : [-1]) : []);
   const tj = w.tejpy === "kostki" || (w.tejpy === "nadgarstki" && !o.dlugiRekaw) || (w.tejpy === "palce" && !o.rekawiczki) ? w.tejpy : null;
@@ -248,12 +248,12 @@ export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpu
   const ak = o.akcesoria?.opaska; // opaska na nadgarstek z generatora akcesoriów (kolor + pasek) — pierścień zamiast farby na skórze
   // 2.1.14: frotka z logo marki butów (umowa osobista) — pierścień i rysunek opasek na ochraniaczach
   if (ak && !o.dlugiRekaw) pierscienNadgarstka(rig, ak.reka === "obie" ? [1, -1] : ak.reka === "lewa" ? [1] : [-1], ak.kolor, ak.rodzaj, ak.marka ?? null, lekka, "opaskaNadgarstka2110", bdS.size ? ZAPAS_FROTKI_NA_BANDAZU : 0);
-  const c = cechyWygladu(o.dna);
+  const c = dz ? ({} as ReturnType<typeof cechyWygladu>) : cechyWygladu(o.dna);
   const dl = wygladOsoby(o.dna)?.v?.dlugosc; // krótkie włosy: gumka, kok i warkoczyki się nie trzymają (opis w kreatorze)
   const fm = c.fryzuraMecz && !o.lysy && !(c.fryzuraMecz !== "opaska" && dl != null && dl < 1.2) ? c.fryzuraMecz : null;
   // 2.1.13: opaska na włosy z jednego źródła (kreator → nawyk) — ta sama co na portrecie (rodzaj, kolor, siatka)
   // 2.1.14: logo marki butów z osobistej umowy (osoba sceny — ten sam id co buty w meczu; bez id — rejestr DNA jak portret)
-  const ow = opaskaWlosowOsoby(o.dna, o.osoba && !o.osoba.startsWith("seed:") ? { id: o.osoba, dna: o.dna, wiek: o.wiek, bramkarz: o.rola === "bramkarz" } : undefined), op = fm === "opaska" ? null : ow?.rodzaj ?? null;
+  const ow = dz ? null : opaskaWlosowOsoby(o.dna, o.osoba && !o.osoba.startsWith("seed:") ? { id: o.osoba, dna: o.dna, wiek: o.wiek, bramkarz: o.rola === "bramkarz" } : undefined), op = fm === "opaska" ? null : ow?.rodzaj ?? null;
   if (op && !opaskaDopasowana(rig, ow!.kolor, op, lekka, ow!.marka)) opaskaNaWlosy(rig, op, ow!.kolor, lekka);
   if (fm) fryzuraMeczowa(rig, fm, o.wlosy ?? "#2b1d12", lekka, ow?.kolor, ow?.marka ?? null);
   if (c.plasterNos) plasterNaNosie(rig, c.plasterNos, lekka);
