@@ -575,7 +575,7 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
     celujKosc(przed, dl, _vc, kp ? w : w * 0.92);
     if (bi && dl) { const pal = dl.children.find((x) => /middle_01/.test(x.name)), kd = bi.dlon.applyQuaternion(_qGr), celuj = () => celujKosc(dl, pal, _vc.copy(kd), 1); celuj(); plaskoNaBiodrze(przed, dl, kd, celuj, law?.palce.applyQuaternion(_qGr)); }
   }
-  if (!(c.rp && Math.abs(c.rp.x) > 0.5) && !r.trzyma && !lawka) odsunDlonie(r); // poza „ręce na biodrach” zostaje przy ciele
+  if (!biodra && !(c.rp && Math.abs(c.rp.x) > 0.5) && !r.trzyma && !lawka) odsunDlonie(r); // poza „ręce na biodrach” zostaje przy ciele
   c.r = c.l = c.rp = c.lp = undefined; // gest trwa jedną klatkę — scena ustawia go ponownie
   ograniczKorekty(r, dt);
 }
