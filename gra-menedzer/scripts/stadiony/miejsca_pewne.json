@@ -1,0 +1,42 @@
+{
+ "Cracovia": {
+  "lat": 50.0579154,
+  "lon": 19.9215223,
+  "zrodlo": "Stadion Cracovii im. J. Piłsudskiego, Kałuży 1 (OSM relacja 3178493)"
+ },
+ "Motor Lublin": {
+  "lat": 51.232519,
+  "lon": 22.557307,
+  "zrodlo": "Arena Lublin, Stadionowa 1 (OSM, boisko w obrysie stadionu)"
+ },
+ "Śląsk Wrocław": {
+  "lat": 51.1411861,
+  "lon": 16.9438067,
+  "zrodlo": "Tarczyński Arena, al. Śląska 1 (OSM droga 122274942)"
+ },
+ "Śląsk II Wrocław": {
+  "lat": 51.0961689,
+  "lon": 16.9967881,
+  "zrodlo": "Stadion Oporowska (OSM droga 102587588)"
+ },
+ "Legia II Warszawa": {
+  "lat": 52.0731507,
+  "lon": 20.726052,
+  "zrodlo": "Legia Training Center, Książenice (OSM droga 418981431)"
+ },
+ "Chrobry Głogów": {
+  "lat": 51.656031,
+  "lon": 16.096834,
+  "zrodlo": "Stadion Miejski w Głogowie (OSM, boisko w obrysie stadionu)"
+ },
+ "Rekord Bielsko-Biała": {
+  "lat": 49.791342,
+  "lon": 19.053768,
+  "zrodlo": "Centrum Sportu Rekord, Startowa 13 (OSM, boisko 100 m od adresu)"
+ },
+ "Resovia": {
+  "lat": 50.03965,
+  "lon": 21.985155,
+  "zrodlo": "Stadion Resovii, Wyspiańskiego 22 (OSM, boisko przy przystanku Wyspiańskiego stadion)"
+ }
+}

@@ -81,7 +81,7 @@ def przetworz_klub(k, obiekty, status, ile_w_miescie, zrodlo, odswiez, kluby_po_
     # rezerwy: obiekt pierwszej drużyny (chyba że źródło podaje inny)
     baza = lokalizacja.baza_rezerw(n)
     matka = kluby_po_nazwie.get(baza) if (baza and kluby_po_nazwie) else None
-    if matka and not popraw and 'lat' not in ob and not inny_obiekt_rezerw(k, matka):
+    if matka and n not in wczytaj(os.path.join(TU, 'miejsca_pewne.json'), {}) and not popraw and 'lat' not in ob and not inny_obiekt_rezerw(k, matka):
         mo = obiekty.get(baza)
         mraw = os.path.join(RAW, klucz(baza) + '.json')
         if mo and 'lat' in mo and (os.path.exists(mraw) or baza in _maja):
@@ -97,7 +97,8 @@ def przetworz_klub(k, obiekty, status, ile_w_miescie, zrodlo, odswiez, kluby_po_
                 return 'ok'
     stary = dict(ob)
     if 'lat' not in ob or popraw:
-        z = lokalizacja.lokalizuj(k, ile_w_miescie)
+        pewne = wczytaj(os.path.join(TU, 'miejsca_pewne.json'), {}).get(n)  # miejsce sprawdzone ręcznie (źródło przy wpisie) ma pierwszeństwo przed wyszukiwaniem
+        z = {'lat': pewne['lat'], 'lon': pewne['lon'], 'zapytanie': pewne['zrodlo'], 'typ': 'sprawdzone', 'pewnosc': 'pewna'} if pewne else lokalizacja.lokalizuj(k, ile_w_miescie)
         if z == 'blad_sieci': return 'blad' if not popraw else 'ok'
         if popraw:  # poprawa układu: tylko gdy nowa lokalizacja wskazuje narysowane boisko
             if not z or 'osm' not in z: return 'ok'
