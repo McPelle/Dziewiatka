@@ -3,6 +3,7 @@
 // nakrycie głowy wg roli i pogody (czapka zimowa i szalik jak u sztabu — dodajCzapkeISzalik; kask i czapka policji, kask
 // budowlany, kominiarka) i rekwizyty roli (aparat, telefon, megafon, raca, piłka, radio). Mecz, konferencja, losowanie, ceremonie,
 // budowa stadionu i menu wołają TO SAMO — LOD (sylwetka z daleka) jest wspólny dla wszystkich postaci w scenie.
+import { szalikKibica } from "./szalikKibica3d";
 import { ubranieOsoby } from "../ubranieOsob"; // plan 9.6: kurtki, bluzy, kamizelki, mundury, marynarki, spodnie
 import * as THREE from "three";
 import { luzneCzesci } from "./luzneUbranie";
@@ -129,15 +130,16 @@ function maskaKamizelkiLod(p: Postac, szafa: NonNullable<ReturnType<typeof ubran
 /** Postać osoby z gotowego ubioru (komplet, skala, nakrycie głowy, szalik, rekwizyty w dłoniach). */
 export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = true): Postac {
   if (u.rola === "eskorta") return postacDziecka(u, o);
-  const foto = u.rola === "fotoreporter" && !!u.napis /* 2.2.0: plastron FOTO jako kamizelka na ubraniu, jak u służb */, szafa = foto ? undefined : ubranieOsoby(u), sluzby = !szafa && (u.rola === "steward" || u.rola === "ochrona" || u.rola === "porzadkowy" || foto) && !!u.napis, podKam = u.dlugiRekaw || foto ? u.dodatek : "#20252e";
+  const foto = u.rola === "fotoreporter" && !!u.napis /* 2.2.0: plastron FOTO jako kamizelka na ubraniu, jak u służb */, szafa0 = foto ? undefined : ubranieOsoby(u), szal3d = !!u.szalik && (u.rola === "gniazdowy" || u.rola === "kibic") /* SW1: szalik kibica to dzianina z grubością i frędzlami (szalikKibica3d), nie rysunek na koszulce */, szafa = szal3d && szafa0 ? { ...szafa0, szalik: undefined } : szafa0, sluzby = !szafa && (u.rola === "steward" || u.rola === "ochrona" || u.rola === "porzadkowy" || foto) && !!u.napis, podKam = u.dlugiRekaw || foto ? u.dodatek : "#20252e";
   const latem = u.rola === "podajacy" && !u.kurtka && !u.dlugiRekaw; // 2.2.0: podający piłki w cieple — koszulka, spodenki i getry (jak w opisie roli), nie długie spodnie
   const maly = u.rola === "podajacy" && u.skala < 0.95 ? opisDziecka(o.osoba ?? `podajacy-${o.seed ?? 1}`, u.skala, o.dna, 22) : null; // 2.2.0: podający piłki to dzieci i młodzież, nie pomniejszeni dorośli
   const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), ...(maly ? { budowa: o.budowa ?? maly.budowa, twarzOs: o.twarzOs ?? maly.twarzOs } : {}), ubranie: latem ? undefined : szafa, ...(latem ? { dziecko: true, cywil: false, spodenki: u.spodnie, getry: u.skarpety } : {}), ...(sluzby ? { koszulka: podKam, dodatek: podKam, wzor: "jednolity" } : {}), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
   if (u.skala !== 1) p.g.scale.multiplyScalar(u.skala);
   if (maly) powiekszGlowe(p, (0.86 + (maly.lat - 7.5) * 0.0125) / u.skala); // głowa rośnie wolniej niż ciało
   p.g.userData.ubiorOsoby = u;
-  if (u.czapka === "zimowa" || u.czapka === "z daszkiem")
-    dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: false, /* szalik z szafy (odziez4k) */ kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
+  if (u.czapka === "zimowa" || u.czapka === "z daszkiem" || szal3d)
+    dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: szal3d, /* pozostali: szalik z szafy (odziez4k) */ kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
+  if (szal3d) { const b = u.barwyKlubu ?? [u.kolorCzapki, u.dodatek]; szalikKibica(p, b[0], b[1], u.rola === "gniazdowy" ? 0 : (o.dna ?? o.seed ?? 1) % 97); }
   if (u.czapka === "czapkaPolicyjna" && p.rig) czapkaDaszek4k(p.rig, u.kolorCzapki); // służbowa czapka z daszkiem w kolorze munduru (dawniej walec)
   const prew = u.rola === "policjant" && u.czapka === "kask"; if (prew) rynsztunek(p, u.kolorCzapki, u.akcesoria.includes("tarcza"), !!o.lekka, !szafa); // oddział prewencji
   const n = prew ? null : nakrycie(u); if (n) naGlowie(p, n); if (u.czapka === "kominiarka" || prew) { const w: THREE.Object3D[] = []; p.g.traverse((o) => { if (o.userData.czesc === "WlosyKarty") w.push(o); }); for (const o of w) o.removeFromParent(); } // włosy pod dzianiną

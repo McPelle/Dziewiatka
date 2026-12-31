@@ -115,3 +115,12 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - Kordon stoi wzdłuż płotu sektora gości; liczba policjantów jak dotąd (plan otoczenia). MODEL: odstępy i miejsce.
 - Zdania o napięciu (parking i sektor) są opisem gry, bez kar i bez nazw grup. MODEL: jeden wpis z parkingu i jeden z trybuny na derby i mecz z kosą.
 - Szerokość pasa buforowego i wysokość ogrodzenia sektora w niższych ligach: nieznalezione.
+
+## SW1 — potężni kibice w młynie i w sektorze gości
+- MODEL, bez źródła liczb: ilu ich jest (najwyżej 70 w młynie, 5% gości i najwyżej 45, w hali i na plaży co piąty z grupy dopingującej, najwyżej 10), 60% ciężkich i 40% suchych, wiek 26–47, połowa w czarnej czapce z daszkiem, bez koszulki 34% u siebie i 52% na wyjeździe, tylko gdy jest ciepło.
+- Szczebel ligi działa przez wielkość młyna i sektora: im mniejsza ekipa, tym mniej takich osób. Osobnych danych o niższych ligach brak.
+- Zdejmowanie koszulek po golu: nie ma. Tłum ma stały ubiór na cały mecz, a nagła zmiana wyglądałaby jak przeskok.
+- Oparcie łokciami o płot i koszulka za paskiem albo na siatce: nie ma. Są ręce skrzyżowane, opuszczone i uniesione.
+- Złamany nos i „kalafiorowe” ucho: nie ma, twarze należą do modelu grafiki.
+- Tatuaże to własny ornament (rozety, pióra, wachlarze). Bez herbów, liter i liczb.
+- Kamizelka FOTO: źródło mówi, że wydaje ją klub i trzeba ją mieć na sobie przez cały mecz (lechpoznan.pl „Wytyczne dla fotoreporterów”, stalmielec.com „Regulamin medialny”). Kolor i numer to MODEL.
