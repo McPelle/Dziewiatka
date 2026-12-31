@@ -242,7 +242,7 @@ void main(){
   alb *= mix(vec3(1.0), vec3(1.06, 0.95, 0.94), (pol * 0.6 + nos * 0.5) * (1.0 - ciem * 0.6));
   // ——— brwi ———
   // AW1: kształt i miejsce brwi jak na postaci 3D (twarzSkora4k.twBrwi) — wcześniej o 7 mm wyżej i zawsze w wysokim łuku
-  float u = (0.102 * atan(ax, p.z + 0.072) - 0.0035 - 0.8 * uBrwiPrz) / (0.0402 + 0.0086 * fract(uBrwiLos * 7.13)); vec2 kB = brewKsztalt(u, uBrwiLos, uBrwi.xyz);
+  float u = (0.102 * atan(ax, p.z + 0.072) - 0.0050 - 0.8 * uBrwiPrz) / (0.0402 + 0.0086 * fract(uBrwiLos * 7.13)); vec2 kB = brewKsztalt(u, uBrwiLos, uBrwi.xyz);
   float yb = kB.x, grub = kB.y * 1.03;
   float br = smoothstep(grub * 1.15, grub * 0.2, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * smoothstep(-0.03, -0.005, p.z);
   float wlosBrwi = szum(vec3(p.x * 700.0 - p.y * 300.0 * sign(p.x), p.y * 260.0, p.z * 200.0));

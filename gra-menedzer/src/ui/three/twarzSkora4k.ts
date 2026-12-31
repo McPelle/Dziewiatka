@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { anizotropia4k, zarejestrujTeksture } from "../jakosc4k/tekstury3d";
 import { ladujTeksture } from "../jakosc4k/ktx2";
+import { naTelefonie } from "../jakosc4k/pamiecKarty";
 import { profilAktywny } from "../jakosc4k/profil";
 import { GLSL_BREW } from "./twarzMeczu/ksztaltBrwi";
 import type { ParametryTwarzy } from "./twarzParametry";
@@ -17,24 +18,32 @@ const PLIKI: Record<Nazwa, string> = { tTwM: "twarz-m", tTwS: "twarz-s", tTwC: "
 const pusta = (() => { let t: THREE.DataTexture | null = null; return () => { if (!t) { t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); t.needsUpdate = true; } return t; }; })();
 const T = Object.fromEntries(Object.keys(PLIKI).map((k) => [k, { value: null as THREE.Texture | null }])) as Record<Nazwa, { value: THREE.Texture | null }>;
 /** 0 — mapy jeszcze nie wczytane (dawna skóra), 1 — gotowe */ const uTwG = { value: 0 };
-let start = false, ulepszone = false;
+let start = false, ulepszone = false, /** czeka na mapy z paczki */ karta: THREE.WebGLRenderer | null = null;
 
-/** Wczytanie map: najpierw wersja z paczki (1024 px), na wysokim poziomie zaraz potem 2048 px z pliku (KTX2). */
+/** Wczytanie map: najpierw wersja z paczki (1024 px), zaraz potem ostre mapy z plików KTX2 (`ulepsz`). */
 function wczytaj(): void {
   if (start) return; start = true;
   void import("./zasoby/twarzSkora4kDane").then(async (m) => {
     const d = m.TWARZ_4K as Record<string, string>;
     await Promise.all((Object.keys(PLIKI) as Nazwa[]).map(async (k) => { const t = await new THREE.TextureLoader().loadAsync(d[PLIKI[k]]); ustaw(k, t, true); }));
-    uTwG.value = 1;
+    uTwG.value = 1; if (karta) { const r = karta; karta = null; ulepsz(r); }
   }).catch((e) => { console.warn("[twarz4k] mapy skóry nie wczytały się — dawna skóra", e); start = false; });
 }
 function ustaw(k: Nazwa, t: THREE.Texture, zPaczki: boolean): void {
   t.colorSpace = THREE.NoColorSpace; if (zPaczki) t.flipY = false; t.wrapS = k === "tTwW" ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = Math.min(8, anizotropia4k()); t.userData.wspolna = true; t.needsUpdate = true;
   zarejestrujTeksture(t, { nazwa: PLIKI[k], scena: "wspolne" }); const s = T[k].value; T[k].value = t; if (s && s !== pusta()) s.dispose();
 }
+/** Diagnostyka (arkusz twarzy `--mapy 1`): wymiary map skóry używanych teraz przez wszystkie twarze. */
+export const mapyTwarzy = (): string[] => (Object.keys(PLIKI) as Nazwa[]).map((k) => { const t = T[k].value, i = t?.image as { width?: number; height?: number } | undefined; return `${PLIKI[k]} ${i?.width ?? 0}×${i?.height ?? 0}${(t as THREE.CompressedTexture | null)?.isCompressedTexture ? " (skompresowana)" : ""}`; });
+/** Ostre mapy z plików (2.3.0, T1/E2): barwniki 2048 px, wypukłość skóry (pory, bruzdki, usta) 4096 px — ok. 0,1 mm na piksel z przodu twarzy, tyle ile widać w zbliżeniu na cały ekran 4K.
+ *  Na karcie są skompresowane (ASTC / BC7 / ETC2, 1 bajt na piksel): komplet zajmuje ok. 24 MB, a dotychczasowy 1024 px bez kompresji 21 MB, więc telefon dostaje je prawie za darmo. Bez kompresji (starsza karta)
+ *  telefon zostaje przy mapach z paczki. Wczytywane po jednej — kilka transkodowań naraz zatrzymywało obraz. */
+const OSTRE: Nazwa[] = ["tTwN", "tTwM", "tTwC", "tTwS", "tTwZ", "tTwW"], KOMPRESJE = ["WEBGL_compressed_texture_astc", "EXT_texture_compression_bptc", "WEBGL_compressed_texture_etc"];
 function ulepsz(renderer: THREE.WebGLRenderer): void {
-  const p = profilAktywny().profil; if (ulepszone || !uTwG.value || (p !== "wysoki" && p !== "ultra") || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return; ulepszone = true;
-  for (const k of Object.keys(PLIKI) as Nazwa[]) void ladujTeksture({ ktx2: `3d/tekstury/twarz/${PLIKI[k]}.ktx2`, zapas: `3d/tekstury/twarz/${PLIKI[k]}.webp` }, renderer, { srgb: false, scena: "wspolne", nazwa: PLIKI[k] + "-2k" }).then((t) => ustaw(k, t, !(t as THREE.CompressedTexture).isCompressedTexture)).catch(() => { /* zostaje wersja z paczki */ });
+  const p = profilAktywny().profil; if (ulepszone || !uTwG.value || p === "slaby" || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return;
+  const zKompresja = KOMPRESJE.some((e) => { try { return renderer.extensions.has(e); } catch { return false; } }), n4k = zKompresja && renderer.capabilities.maxTextureSize >= 4096; if (!zKompresja && p !== "wysoki" && p !== "ultra") return; ulepszone = true;
+  void (async () => { await new Promise((ok) => setTimeout(ok, naTelefonie(0, 4000))); // telefon: najpierw scena
+    for (const k of OSTRE) { const plik = k === "tTwN" && n4k ? "twarz-n-4k" : PLIKI[k]; try { const t = await ladujTeksture({ ktx2: `3d/tekstury/twarz/${plik}.ktx2`, zapas: `3d/tekstury/twarz/${PLIKI[k]}.webp` }, renderer, { srgb: false, scena: "wspolne", nazwa: plik }), c = !!(t as THREE.CompressedTexture).isCompressedTexture; if (!c && naTelefonie(false, true)) { t.dispose(); return; /* plik KTX2 się nie wczytał: zwykły obraz 2048 px zająłby pięć razy więcej pamięci */ } ustaw(k, t, !c); } catch { /* zostaje wersja z paczki */ } } })();
 }
 
 /** Barwa odniesienia tekstury skóry modelu (liniowo): czoło i nasada nosa — mapy są względem niej. */
@@ -50,7 +59,7 @@ export function uniformySkory4k(p: ParametryTwarzy, karnacja: THREE.Color): Reco
   wczytaj(); for (const k of Object.keys(T) as Nazwa[]) T[k].value ??= pusta();
   const lum = karnacja.r * 0.2126 + karnacja.g * 0.7152 + karnacja.b * 0.0722, ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const wiek = Math.min(1, Math.max(0, ((p.wiek ?? 26) - 25) / 40)), typ = p.brwiGrub > 0.72 ? 1 : p.brwiGrub < 0.26 ? 2 : hasz(p, 3) < 0.28 ? 3 : 0;
-  return { ...T, uTwG, uTwO: { value: new THREE.Vector4(Math.min(1, wiek * 0.85 + p.zmarszczki * 0.2), 1 - ss(0.05, 0.24, lum), typ, hasz(p, 7)) }, uTwP: { value: new THREE.Vector4(hasz(p, 1), hasz(p, 2), 0.85 + 0.3 * hasz(p, 4), (0.8 + 0.4 * hasz(p, 5)) * (p.dziecko && p.dziecko < 13 ? 0.45 : p.plec === "K" ? 0.72 : 1)) }, uTwK: { value: p.plec === "K" || p.dziecko ? 1 : Math.max(0.8 * (1 - ss(12, 16, p.wiek ?? 26)), 0.8 * jasnyZarost(p)) } }; // blondyni: bez cienia po goleniu z mapy skór (oliwkowy dół twarzy)
+  return { ...T, uTwG, uTwO: { value: new THREE.Vector4(Math.min(1, wiek * 0.85 + p.zmarszczki * 0.2), 1 - ss(0.05, 0.24, lum), typ, hasz(p, 7)) }, uTwP: { value: new THREE.Vector4(hasz(p, 1), hasz(p, 2), 0.85 + 0.3 * hasz(p, 4), (0.8 + 0.4 * hasz(p, 5)) * (p.dziecko && p.dziecko < 13 ? 0.45 : p.plec === "K" ? 0.72 : 1) * (0.72 + 0.28 * ss(20, 38, p.wiek ?? 26)) /* młoda skóra gładsza */) }, uTwK: { value: p.plec === "K" || p.dziecko ? 1 : Math.max(0.8 * (1 - ss(12, 16, p.wiek ?? 26)), 0.8 * jasnyZarost(p)) } }; // blondyni: bez cienia po goleniu z mapy skór (oliwkowy dół twarzy)
 }
 
 export const GLSL_SKORA_4K = /* glsl */ `
@@ -82,7 +91,7 @@ vec3 twSkora(vec3 baza, vec3 p, float ax) {
   o.y *= uTwP.z; o.y = o.y > 0.3 ? 0.3 + (o.y - 0.3) * (mix(0.6, 0.42, uTwO.y) + 0.12 * uTwK) : o.y; // czerwień warg bez „szminki”
   vec3 kolW = vec3(1.0); { // czerwień warg: maska po brzegach czerwieni siatki (łuk Kupidyna u góry, łagodny łuk u dołu), barwa względem skóry osoby. POMIAR na zdjęciach i w pracach: jasna skóra — wargi o 11–14 L* ciemniejsze, a* +10, b* −4; było a* +3 i w słońcu meczu wargi zlewały się ze skórą w beżowy wałek
     float ga = -0.0663 + 0.0011 * exp(-pow((ax - 0.0057) / 0.0033, 2.0)) - 0.0006 * exp(-pow(ax / 0.0022, 2.0)) - 0.0066 * pow(clamp((ax - 0.0055) / 0.0197, 0.0, 1.0), 0.95) /* od szczytów łuku Kupidyna prosto ku kącikom (portrety); wysoki aż do boków robił z ust kopułę, „smutną podkówkę” */, da = -0.0828 + 0.0010 * smoothstep(0.0, 0.007, ax) + 0.0088 * pow(smoothstep(0.006, 0.0262, ax), 1.6);
-    float szB = (szumT(p * 520.0) - 0.5) * 0.0011, wU = smoothstep(ga + 0.0011, ga - 0.0011, p.y + szB) * smoothstep(da - 0.0022, da + 0.0030, p.y + szB) * (1.0 - 0.42 * smoothstep(0.45, 1.0, (-0.0729 - p.y) / max(-0.0729 - da, 0.001))) /* dolna warga jaśnieje ku dołowi i miękko przechodzi w skórę — z ostrym brzegiem wyglądała na wydętą */ * (1.0 - 0.85 * smoothstep(0.0165, 0.0236, ax)) * smoothstep(0.0252, 0.0232, ax) /* czerwień blednie ku kącikowi i na nim się kończy */ * smoothstep(0.0, 0.02, p.z), sw = (0.80 + 1.35 * (uTwP.z - 0.85)) * (1.0 - 0.22 * uTwO.x) * mix(0.84, 0.74, uTwK) /* siła osoby 0,8–1,2; z wiekiem wargi bledną; na gładkiej, jasnej twarzy (kobiety, dzieci, blondyni) ta sama siła wyglądała jak szminka */, dolW = smoothstep(-0.0722, -0.0748, p.y);
+    float szB = (szumT(p * 520.0) - 0.5) * 0.0011, wU = smoothstep(ga + 0.0011, ga - 0.0011, p.y + szB) * smoothstep(da - 0.0022, da + 0.0030, p.y + szB) * (1.0 - 0.42 * smoothstep(0.45, 1.0, (-0.0729 - p.y) / max(-0.0729 - da, 0.001))) /* dolna warga jaśnieje ku dołowi i miękko przechodzi w skórę — z ostrym brzegiem wyglądała na wydętą */ * (1.0 - mix(0.85, 0.6, step(0.95, uTwK)) * smoothstep(mix(0.0165, 0.0185, step(0.95, uTwK)), 0.0236, ax)) /* u kobiet czerwień sięga bliżej kącika — z męskim zanikaniem usta wychodziły wąskie i grube */ * smoothstep(0.0252, 0.0232, ax) /* czerwień blednie ku kącikowi i na nim się kończy */ * smoothstep(0.0, 0.02, p.z), sw = (0.80 + 1.35 * (uTwP.z - 0.85)) * (1.0 - 0.22 * uTwO.x) * mix(0.84, 0.74, uTwK) /* siła osoby 0,8–1,2; z wiekiem wargi bledną; na gładkiej, jasnej twarzy (kobiety, dzieci, blondyni) ta sama siła wyglądała jak szminka */, dolW = smoothstep(-0.0722, -0.0748, p.y);
     kolW = mix(vec3(1.0), pow(mix(mix(vec3(0.60, 0.35, 0.45), vec3(0.76, 0.45, 0.60), dolW) /* POMIAR na 26 oficjalnych portretach (jasna skóra), w gotowym obrazie: górna o 20 L* ciemniejsza od policzka, dolna o 10, obie o 12 a* bardziej różowe i o 4–7 b* mniej żółte; z wcześniejszą barwą wychodziła połowa tego i usta wyglądały jak silikon */, mix(vec3(0.82, 0.70, 0.76), vec3(1.0, 0.82, 0.92), dolW), smoothstep(0.2, 0.8, uTwO.y)), vec3(sw)), wU); // ciemna karnacja: górna warga ciemniejsza, dolna różowawa i jasna
     o = mix(o, vec3(0.25 * o.x, 0.3 * (o.y - 0.36), 0.4 * o.z), wU); gTwGl = max(gTwGl, 0.55 * wU); /* suche wargi: bez białego odblasku, który robił z nich silikon */
     gTwSt = smoothstep(0.0, 0.02, p.z) * max(0.8 * exp(-pow((p.y + 0.0729 + 0.0003 * smoothstep(0.018, 0.0238, ax)) / 0.0018, 2.0)) * smoothstep(0.0262, 0.0215, ax), 0.85 * exp(-pow((ax - 0.0251) / 0.0026, 2.0) - pow((p.y + 0.0731) / 0.0018, 2.0))); } // styk warg i kąciki: miękki cień zamiast ostrej, jasnej krawędzi dolnej wargi
@@ -94,10 +103,10 @@ vec3 twSkora(vec3 baza, vec3 p, float ax) {
 ${GLSL_BREW}
 /** brwi z włosków: x pokrycie, y jasność włoska, z cień nasad; długość po łuku głowy (nie w rzucie z przodu — na skroni rzut rozciągał ogon brwi w kreskę) */
 vec3 twBrwi(vec3 p, float ax) {
-  float los = uTwO.w, u = (0.102 * atan(ax, p.z + 0.072) - 0.0035 - 0.8 * uBrwiT.w) / (0.0402 + 0.0086 * fract(los * 7.13)); // długość 47 ± 5 mm, odstęp 18–34 mm — osoba
+  float los = uTwO.w, u = (0.102 * atan(ax, p.z + 0.072) - 0.0050 - 0.8 * uBrwiT.w) / (0.0402 + 0.0086 * fract(los * 7.13)); // długość 47 ± 5 mm, odstęp 21–37 mm — osoba (28 portretów: w połowie krycia 35 ± 6)
   vec2 kB = brewKsztalt(u, los, uBrwiT.xyz); // męska brew: płaska i nisko nad okiem; łuk, szczyt, początek, ogon i zwężenie — osoba
   float vB = (p.y - kB.x) / (kB.y * 1.7); vec2 q = vec2((u + 0.06) / 1.12, (uTwO.z + 0.5 - 0.5 * clamp(vB, -0.98, 0.98)) / 6.0), dx = dFdx(q), dy = dFdy(q);
-  if (u < -0.06 || u > 1.06 || abs(vB) > 1.0 || p.z < -0.03) return vec3(0.0); return textureGrad(tTwW, q, dx, dy).rgb * smoothstep(1.0, 0.86, abs(vB)); }
+  if (u < -0.06 || u > 1.06 || abs(vB) > 1.0 || p.z < -0.03) return vec3(0.0); return textureGrad(tTwW, q, dx, dy).rgb * smoothstep(1.0, 0.86, abs(vB)) * vec3(1.0, 1.0, smoothstep(-0.03, 0.16, u) /* przy nosie same włoski, bez podkładu */); }
 /** kafel zarostu: broda 0 — kilka dni, 1 — długi włos; dwie warstwy o różnej skali, bez widocznego powtórzenia */
 vec3 twZarost(vec3 p, float broda) {
   vec2 q = vec2(atan(p.x, p.z + 0.072) * 0.1, -p.y) / 0.0162 + uTwP.xy * 7.0; vec2 dx = dFdx(q), dy = dFdy(q); vec2 sk = vec2(0.5, 1.0 / 3.0), pm = vec2(0.5 * broda, 2.0 / 3.0), br = vec2(0.004, 0.002);
@@ -123,7 +132,7 @@ void twStruzki(vec3 p, float ile) { float luk = atan(p.x, p.z + 0.075) * 0.085, 
   float l = min(x * x / (zw * zw), (x * x + (p.y - y1) * (p.y - y1) * 0.7) / 0.0000017); if (l < 1.0) { float kr = smoothstep(1.0, 0.7, l) * 0.85; if (kr >= gKrW) { float gl = (p.y - y1) / 0.0013; gKrW = kr; gKrD = vec3(x / zw * 1.2 * sign(max(0.0, p.z + 0.075) + 1e-4), abs(gl) < 1.0 ? gl * 1.1 : 0.0, 0.0); gKrC = 0.05 * kr; } } }
 /** normalna skóry: pory, usta, fałdy powiek + zmarszczki starszej skóry i miny; układ styczny z pochodnych (jak getTangentFrame w three) */
 vec3 twNormalna(vec3 N, vec3 vp) {
-  vec2 n = (gTwN.xy * 2.0 - 1.0) * (1.55 * uTwP.w) + (gTwZ.xy * 2.0 - 1.0) * gTwF * 1.7; vec3 q0 = dFdx(vp), q1 = dFdy(vp), a = cross(q1, N), b = cross(N, q0), tx = a * gTwX.x + b * gTwY.x, ty = a * gTwX.y + b * gTwY.y;
+  vec2 n = (gTwN.xy * 2.0 - 1.0) * (mix(1.55, 1.15, step(1500.0, float(textureSize(tTwN, 0).x))) /* ostra mapa ma nachylenia 1,8 raza większe niż rozmyta 1024 px (0,073 wobec 0,040): z tą samą siłą policzek dwudziestolatka był jak skórzana torba */ * uTwP.w) + (gTwZ.xy * 2.0 - 1.0) * gTwF * 1.7; vec3 q0 = dFdx(vp), q1 = dFdy(vp), a = cross(q1, N), b = cross(N, q0), tx = a * gTwX.x + b * gTwY.x, ty = a * gTwX.y + b * gTwY.y;
   float d = max(dot(tx, tx), dot(ty, ty)), sk = d <= 0.0 ? 0.0 : inversesqrt(d); return normalize(N + (tx * n.x + ty * n.y) * sk * gTwW * (1.0 - gTwWl * 0.8)); }
 #endif
 `;
@@ -139,8 +148,8 @@ export const GLSL_SWIATLO_SKORY = /* glsl */ `
 #endif
 `;
 
-/** Haczyk siatki głowy: na wysokim poziomie mapy 2048 px (renderer znany dopiero w klatce). */
-export function klatkaSkory4k(renderer: THREE.WebGLRenderer): void { if (!ulepszone && uTwG.value) ulepsz(renderer); }
+/** Haczyk materiału głowy (kompilacja shadera): renderer znany jest dopiero tutaj. Gdy mapy z paczki jeszcze się wczytują, ostre ruszą zaraz po nich (`wczytaj`) — dotąd przy jednej, dwóch osobach w scenie nie wczytywały się wcale. */
+export function klatkaSkory4k(renderer: THREE.WebGLRenderer): void { if (ulepszone) return; if (uTwG.value) ulepsz(renderer); else karta = renderer; }
 /** Nowy kontekst grafiki: tekstury skompresowane trzeba wczytać ponownie. */
 export function odnowSkore4k(): void { ulepszone = false; }
 export const maSkore4k = (oczy3d: boolean, m: THREE.Material): boolean => oczy3d && !(m as THREE.MeshLambertMaterial).isMeshLambertMaterial;

@@ -7,13 +7,15 @@
 #   twarz-n                     : R, G normalna (pory, usta, fałdy przy oczach), B okluzja z geometrii (oczodoły, nos, uszy, pod brodą)
 #   twarz-z                     : R, G normalna zmarszczek (skóra starsza), B grubość por / tłusta strefa (połysk)
 # Układ: azymut i elewacja od środka czaszki C (współrzędne głowy portretowej p = (P − T)·S), zagęszczony z przodu — te same wzory w shaderze.
-# Użycie: python skora_twarzy.py <model.glb.ts> <katalog skory/> <katalog wyjściowy> [ao.npy]
+# Użycie: python skora_twarzy.py <model.glb.ts> <katalog skory/> <katalog wyjściowy> [ao.npy] [--bok 4096]
+# --bok 4096: mapa wypukłości twarz-n w 4096 × 2048 px (0,1 mm na piksel z przodu twarzy): ostre pory i siatka drobnych bruzdek naskórka. Barwniki i zmarszczki nie zyskują powyżej 2048 px (źródłowe skóry mają ok. 0,3 mm na piksel).
 import sys, os, glob, re, base64, json, struct
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates
 
-MODEL, SK, WY = sys.argv[1:4]; os.makedirs(WY, exist_ok=True); W, H = 2048, 1024
+MODEL, SK, WY = sys.argv[1:4]; os.makedirs(WY, exist_ok=True); BOK = int(sys.argv[sys.argv.index("--bok") + 1]) if "--bok" in sys.argv else 2048; W, H = BOK, BOK // 2; KP = BOK / 2048  # KP: ile pikseli przypada na piksel mapy 2048 px
+if "--bok" in sys.argv: del sys.argv[sys.argv.index("--bok"):sys.argv.index("--bok") + 2]
 T0, S0, C = np.array([0, 1.7736, 0.1379]), 0.9, np.array([0.0, -0.005, -0.072])  # DOPAS_T, DOPAS_S (wlosyModelu.ts); środek układu
 SKALA = {"M": 0.9, "K": 0.9, "D": 0.8}  # zakres ± zapisany w 0..1
 
@@ -78,7 +80,7 @@ G = {"m": grupa(["young_caucasian_male", "young_caucasian_male2", "young_asian_m
 # ——— maska skalpu: włosy maluje shader, więc pod nimi czysta skóra (barwa czoła, drobna faktura) ———
 azm, elm = np.degrees(uklad((Pm - T0) * S0)[3]), np.degrees(uklad((Pm - T0) * S0)[4]); a_ = np.abs(azm)
 linia = np.interp(a_, [0, 25, 45, 58, 66, 72, 110, 150, 180], [27, 26, 21, 10, -10, -28, -26, -42, -48]); ucho = np.exp(-(((a_ - 92) / 16) ** 2 + ((elm + 4) / 20) ** 2) ** 2)
-skalp = np.clip((elm - linia + 5) / 9, 0, 1) * (1 - ucho); skalp = gaussian_filter(skalp, 5)
+skalp = np.clip((elm - linia + 5) / 9, 0, 1) * (1 - ucho); skalp = gaussian_filter(skalp, 5 * KP)
 wyn = {}
 rng = np.random.default_rng(5)
 for k, g in G.items():
@@ -92,7 +94,7 @@ for k, o in wyn.items(): zapisz("twarz-" + k, np.stack([0.5 + o[..., 0] / (2 * S
 
 # ——— normalne: skala metryczna układu docelowego ———
 def poch(a): return np.gradient(a, axis=1), np.gradient(a, axis=0)
-Px = np.stack([poch(gaussian_filter(Pm[..., c], 2))[0] for c in range(3)], -1); Py = np.stack([poch(gaussian_filter(Pm[..., c], 2))[1] for c in range(3)], -1); mx = np.maximum(3e-5, np.linalg.norm(Px, axis=-1)); my = np.maximum(3e-5, np.linalg.norm(Py, axis=-1))  # metry na piksel
+Px = np.stack([poch(gaussian_filter(Pm[..., c], 2 * KP))[0] for c in range(3)], -1); Py = np.stack([poch(gaussian_filter(Pm[..., c], 2 * KP))[1] for c in range(3)], -1); mx = np.maximum(3e-5, np.linalg.norm(Px, axis=-1)); my = np.maximum(3e-5, np.linalg.norm(Py, axis=-1))  # metry na piksel
 Tt, Bt = Px / mx[..., None], Py / my[..., None]
 def z_wysokosci(h):  # wysokość [m] → pochylenie wzdłuż osi mapy
     hx, hy = poch(h); return np.stack([np.clip(-hx / mx, -1.2, 1.2), np.clip(-hy / my, -1.2, 1.2)], -1)
@@ -119,11 +121,22 @@ gest = 1500.0; d1_, l1_ = komorki(pk * gest, 1); d2_, l2_ = komorki(pk * gest * 
 nos = np.exp(-(ax / 0.022) ** 2 - ((py + 0.035) / 0.03) ** 2) * przod; pol = np.exp(-((ax - 0.04) / 0.022) ** 2 - ((py + 0.04) / 0.028) ** 2) * przod; czo = np.clip((py - 0.02) / 0.02, 0, 1) * przod
 usta = np.clip(1.25 - np.hypot(ax / 0.030, (py + 0.0725) / 0.0125), 0, 0.35) / 0.35 * przod
 glad = (1 - usta) * (1 - skalp * 0.7); pory = np.clip(1 - d1_ / 0.42, 0, 1) ** 1.5 * (l1_ > 0.35) * 0.000028 * (0.45 + 0.8 * nos + 0.6 * pol + 0.35 * czo) + np.clip(1 - d2_ / 0.36, 0, 1) ** 1.6 * (l2_ > 0.55) * 0.00005 * (0.2 + 1.2 * nos + 0.7 * pol)
-bruz = gaussian_filter(rng.normal(0, 1, (H, W)), [1.1, 1.6]) * 0.000012 / 0.25
-wargi = np.sin(pk[..., 0] * 3300 + 5.5 * gaussian_filter(rng.normal(0, 1, (H, W)), [26, 5]) / 0.03 * 0.33) * 0.000045 * usta * np.clip(1 - np.abs(py + 0.0722) / 0.012, 0, 1)
+bruz = gaussian_filter(rng.normal(0, 1, (H, W)), [1.1 * KP, 1.6 * KP]) * KP * 0.000012 / 0.25
+if BOK > 2048:  # tyle widać dopiero przy 0,1 mm na piksel: najdrobniejsze pory i wielokątna siatka bruzdek naskórka (oczko ok. 0,45 mm)
+    def krawedzie(q, ziarno):  # różnica odległości do dwóch najbliższych punktów: 0 na granicy oczek
+        g = np.floor(q).astype(np.int64); f = (q - g).astype(np.float32); b1 = np.full(q.shape[:2], 9.0, np.float32); b2 = b1.copy()
+        def h(ii, s): z = (ii[..., 0] * 73856093 ^ ii[..., 1] * 19349663 ^ ii[..., 2] * 83492791 ^ (s * 2654435761)) & 0xFFFFFFFF; z = ((z ^ (z >> 13)) * 1274126177) & 0xFFFFFFFF; return (((z ^ (z >> 16)) & 0xFFFF) / 65535.0).astype(np.float32)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    ii = g + np.array([dx, dy, dz]); d = np.sqrt(sum((h(ii, ziarno + k) + v_ - f[..., k]) ** 2 for k, v_ in enumerate((dx, dy, dz)))); b2 = np.where(d < b1, b1, np.minimum(b2, d)); b1 = np.minimum(b1, d)
+        return b2 - b1
+    siat = krawedzie(pk * 2000.0 + gaussian_filter(rng.normal(0, 1, (H, W)), 9)[..., None] * 4, 51); d3_, l3_ = komorki(pk * 2500.0 + 3.1, 71)
+    bruz -= np.exp(-(siat / 0.10) ** 2) * 0.0000062 * (1 - 0.45 * nos); pory += np.clip(1 - d3_ / 0.40, 0, 1) ** 1.4 * (l3_ > 0.40) * 0.0000095 * (0.7 + 0.5 * nos + 0.4 * pol)
+wargi = np.sin(pk[..., 0] * 3300 + 5.5 * gaussian_filter(rng.normal(0, 1, (H, W)), [26 * KP, 5 * KP]) * KP / 0.03 * 0.33) * 0.000045 * usta * np.clip(1 - np.abs(py + 0.0722) / 0.012, 0, 1)
 hp = (-pory + bruz) * glad + wargi; n1 = z_wysokosci(hp)
 # zmarszczki skóry starszej: szczegół ze skóry „s” jako wysokość (ciemna bruzda = głębiej)
-hz = gaussian_filter(np.clip(-wyn["s"][..., 2], -0.5, 0.35), 0.8) * 0.00055 * (1 - skalp); n2 = z_wysokosci(hz)
+hz = gaussian_filter(np.clip(-wyn["s"][..., 2], -0.5, 0.35), 0.8 * KP) * 0.00055 * (1 - skalp); n2 = z_wysokosci(hz)
 AO = np.ones((H, W))
 if len(sys.argv) > 4:
     ao = probkuj(np.load(sys.argv[4]).astype(np.float64), uvm, 1); dr, sz = ao[..., 0], ao[..., 1]; otw = np.percentile(sz[(a_ < 30) & (elm > 5) & (elm < 25)], 60)  # czoło = pełne niebo
