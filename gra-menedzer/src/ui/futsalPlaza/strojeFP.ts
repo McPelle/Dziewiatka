@@ -6,6 +6,7 @@
 // bramkarza — koszulka bramkarska z WŁASNYM numerem, regulamin może wymagać tego samego koloru co podstawowy bramkarz: pkt 6);
 // Beach Soccer Laws 2024/25, Law 4 (te same zasady kolorów). Komplety klubów bez danych — z barw klubu (kity: MODEL, jak w 11 × 11).
 import { KOMPLETY_2026, strojeRywala, type StrojRywala } from "../../engine/generatorReprezentacji";
+import { uzupelnijDo3, type KompletZ } from "../../engine/reprezentacjeZagraniczne/komplety3";
 import type { KompletGry } from "../../engine/klubyEuropejskieRealne";
 import type { Klub } from "../../engine/types";
 import { zmieniajacyStrojFP } from "../../engine/futsalPlaza/komplety";
@@ -22,6 +23,8 @@ export function kompletyKadryFP(nazwa: string): { pole: Kit[]; bramkarz: Kit[] }
   if (kraj === "Polska") { const k = KOMPLETY_2026.map((x) => ({ br: !!x.bramkarz, kit: { nazwa: x.nazwa, baza: x.baza, dodatek: x.dodatek, wzor: wz(x.wzor), spodenki: x.spodenki, getry: x.getry } as Kit })); return { pole: k.filter((x) => !x.br).map((x) => x.kit), bramkarz: k.filter((x) => x.br).map((x) => x.kit) }; }
   const sr = strojeRywala(kraj, "A"), kit = (r: StrojRywala, n: string): Kit => ({ nazwa: n, baza: r.baza, dodatek: r.dodatek ?? r.spodenki, wzor: wz(r.wzor), spodenki: r.spodenki, getry: r.getry ?? r.baza });
   const pole = [kit(sr.dom, "Domowy"), ...(sr.wyj ? [kit(sr.wyj, "Wyjazdowy")] : []), ...(sr.trzeci ? [kit(sr.trzeci, "Trzeci")] : [])];
+  // 2.3.0: zawsze 3 komplety z pola — kadra bez danych (albo mecz otwarty, zanim się wczytały) dostaje rezerwowy tą samą regułą co kadry 11 × 11
+  if (pole.length < 3) for (const r of uzupelnijDo3<KompletZ>(kraj, pole.map((k, i) => ({ koszulka: k.baza, spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza, kolor2: k.dodatek, rodzaj: (["domowy", "wyjazdowy"] as const)[i] })), [])) if (r.generowany) pole.push({ nazwa: "Rezerwowy", baza: r.koszulka, dodatek: r.kolor2 ?? r.spodenki, wzor: "jednolity", spodenki: r.spodenki, getry: r.getry, bezZrodla: true });
   const br = sr.bramkarze?.length ? sr.bramkarze.map((b, i) => kit(b, `Bramkarski ${i + 1}`)) : bramkarzeZ(kraj, pole.map((p) => ({ ...p, zrodlo: "realny" }) as unknown as KompletGry), "A").map((b) => ({ nazwa: b.nazwa, baza: b.baza, dodatek: b.dodatek, wzor: wz(b.wzor), spodenki: b.spodenki, getry: b.getry }) as Kit);
   return { pole, bramkarz: br };
 }
