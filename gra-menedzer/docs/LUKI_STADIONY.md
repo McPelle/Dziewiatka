@@ -27,28 +27,28 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 1 | Wisła Kraków | Stadion Miejski w Krakowie | tak | wnętrze porównane; MODEL: elewacja po przebudowie z 2023 r. |
 | 1 | Wisła Płock | Stadion im. Kazimierza Górskiego w Płocku | tak | porównany |
 | 1 | Zagłębie Lubin | Stadion w Lubinie | tak | wnętrze porównane; MODEL: elewacja |
-| 2 | Arka Gdynia | Stadion Miejski w Gdyni | nie: bez obrysu trybun | elewacja, kolor dachu |
+| 2 | Arka Gdynia | Stadion Miejski w Gdyni | nie: bez obrysu trybun | dach, maszty i krzesełka porównane; MODEL: wymiary budynku, ściany |
 | 2 | Bruk-Bet Termalica Nieciecza | Stadion Sportowy Bruk-Bet Termalica | tak | kolory krzesełek, elewacja, kolor dachu |
 | 2 | Chrobry Głogów | Stadion Miejski w Głogowie | tak | kolory krzesełek, elewacja, kolor dachu |
-| 2 | Lechia Gdańsk | Polsat Plus Arena Gdańsk | nie: bez obrysu trybun | — |
-| 2 | ŁKS Łódź | Stadion Miejski w Łodzi | tak | elewacja, kolor dachu |
-| 2 | Miedź Legnica | Stadion Miejski w Legnicy | nie: bez obrysu trybun | elewacja, kolor dachu |
-| 2 | Odra Opole | Stadion Opolski | tak | elewacja, kolor dachu |
-| 2 | Podbeskidzie Bielsko-Biała | Stadion Miejski w Bielsku-Białej | tak | kolor dachu |
+| 2 | Lechia Gdańsk | Polsat Plus Arena Gdańsk | nie: bez obrysu trybun | porównany (wymiary z opisu budowy); plac i schody dookoła uproszczone |
+| 2 | ŁKS Łódź | Stadion Miejski w Łodzi | tak | porównany; galeria i schody pod dachem uproszczone |
+| 2 | Miedź Legnica | Stadion Miejski w Legnicy | nie: bez obrysu trybun | układ, dachy i maszty porównane; MODEL: krzesełka, ściany |
+| 2 | Odra Opole | Stadion Opolski | tak | porównany; panele na dachu pominięte |
+| 2 | Podbeskidzie Bielsko-Biała | Stadion Miejski w Bielsku-Białej | tak | wnętrze porównane; MODEL: elewacja, barwy za bramkami |
 | 2 | Pogoń Grodzisk Mazowiecki | Stadion Znicza Pruszków | tak | elewacja, kolor dachu |
 | 2 | Pogoń Siedlce | Stadion ROSRRiT w Siedlcach | nie: bez obrysu trybun | kolory krzesełek, elewacja, kolor dachu |
 | 2 | Polonia Bytom | Stadion Polonii Bytom | tak | elewacja, kolor dachu |
 | 2 | Polonia Warszawa | Stadion Polonii Warszawa | tak | elewacja, kolor dachu |
 | 2 | Puszcza Niepołomice | Stadion Miejski w Niepołomicach | tak | elewacja, kolor dachu |
-| 2 | Ruch Chorzów | Stadion Ruchu Chorzów | tak | elewacja, kolor dachu |
-| 2 | Stal Mielec | Stadion Miejski im. Grzegorza Lato w Mielcu | tak | elewacja, kolor dachu |
+| 2 | Ruch Chorzów | Stadion Ruchu Chorzów | tak | barwy porównane; w 2026/27 gra na Stadionie Śląskim (dwa opisy z wyszukiwania) — decyzja o zmianie obiektu |
+| 2 | Stal Mielec | Stadion Miejski im. Grzegorza Lato w Mielcu | tak | porównany (bieżnia, dachy, krzesełka) |
 | 2 | Stal Rzeszów | Stadion Miejski w Rzeszowie | nie: niezgodne wymiary | elewacja, kolor dachu |
 | 2 | Unia Skierniewice | Stadion Miejski w Skierniewicach | tak | kolory krzesełek, elewacja, kolor dachu |
 | 2 | Warta Poznań | Stadion przy Drodze Dębińskiej | nie: niezgodne wymiary | elewacja, kolor dachu |
 | 3 | Avia Świdnik | Stadion Miejski im. Czesława Krygiera w Świdniku | tak | kolory krzesełek, elewacja, kolor dachu |
 | 3 | Chojniczanka Chojnice | Stadion Miejski Chojniczanka 1930 | tak | elewacja, kolor dachu |
-| 3 | GKS Tychy | Stadion Miejski Tychy | tak | elewacja |
-| 3 | Górnik Łęczna | Stadion Górnika Łęczna | tak | elewacja, kolor dachu |
+| 3 | GKS Tychy | Stadion Miejski Tychy | tak | wnętrze porównane; MODEL: elewacja |
+| 3 | Górnik Łęczna | Stadion Górnika Łęczna | tak | porównany; hala za bramką z otoczenia mapy |
 | 3 | Hutnik Kraków | Stadion Miejski Hutnik Kraków | tak | elewacja, kolor dachu |
 | 3 | Lechia Zielona Góra | Stadion MOSiR w Zielonej Górze | tak | kolory krzesełek, elewacja, kolor dachu |
 | 3 | Legia II Warszawa | Legia Training Center w Urszulin (powiat grodziski) | nie: niepewne boisko | elewacja, kolor dachu |
@@ -56,12 +56,12 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 3 | Podhale Nowy Targ | Stadion Miejski im. Józefa Piłsudskiego | tak | elewacja, kolor dachu |
 | 3 | Rekord Bielsko-Biała | Centrum Sportu Rekord w Bielsku-Białej | nie: bez obrysu trybun | kolory krzesełek, elewacja, kolor dachu |
 | 3 | Resovia | Stadion Resovii | nie: bez obrysu trybun | gra na Stadionie Miejskim ze Stalą; Resovia II: miejsce meczów niepotwierdzone |
-| 3 | Sandecja Nowy Sącz | Stadion im. Ojca Władysława Augustynka | tak | elewacja, kolor dachu |
+| 3 | Sandecja Nowy Sącz | Stadion Miejski w Nowym Sączu | tak | porównany |
 | 3 | Sokół Kleczew | Stadion Miejski w Kleczewie | nie: niezgodne wymiary | kolory krzesełek, elewacja, kolor dachu |
 | 3 | Stal Stalowa Wola | Podkarpackie Centrum Piłki Nożnej | tak | elewacja, kolor dachu |
 | 3 | Śląsk II Wrocław | Stadion Miejski we Wrocławiu | tak | elewacja, kolor dachu |
 | 3 | Świt Szczecin | MOSRiR w Szczecinie, obiekt Skolwin ul. Stołczyńska 100 | nie: bez kierunku | elewacja, kolor dachu |
-| 3 | Zawisza Bydgoszcz | Stadion im. Zdzisława Krzyszkowiaka | tak | elewacja, kolor dachu |
+| 3 | Zawisza Bydgoszcz | Stadion im. Zdzisława Krzyszkowiaka | tak | trybuny i bieżnia porównane; budynek z falistym dachem naprzeciw głównej pominięty |
 | 3 | Znicz Pruszków | Stadion Piłkarski MZOS „Znicz” | tak | elewacja, kolor dachu |
 
 ## III liga — bez obrysu trybun
@@ -80,4 +80,4 @@ Mapa nie ma narysowanych trybun przy większości boisk; pełna lista z powodem:
 - Areny Ekstraklasy plażowej: 10, wszystkie MODEL.
 - Hale i areny kadr oraz obiekty turniejów hali i plaży: gra nie ma ich spisu — najpierw trzeba go założyć.
 - Verta Suwałki: boisko niepotwierdzone — otoczenie przybliżone w mieście klubu (MODEL).
-- Nie pobierać automatem: stadiumdb.com, stadiony.net, krakow.pl, gol24.pl, wartowiedziec.pl (odmowa albo zakaz w robots). Przed pierwszym pobraniem z nowej strony sprawdzić robots, także wpisy dla robotów AI.
+- Nie pobierać automatem: stadiumdb.com, stadiony.net, krakow.pl, gol24.pl, wartowiedziec.pl, gazetawroclawska.pl, krknews.pl, rakow.com, ksruch.com, miedziowefakty.pl, api.openverse.org (odmowa albo zakaz w robots). Przed pierwszym pobraniem z nowej strony sprawdzić robots, także wpisy dla robotów AI.

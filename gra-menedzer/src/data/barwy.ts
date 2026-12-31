@@ -113,7 +113,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Pogoń Szczecin": ["#182844", "#7a1e30"], // granatowo-bordowe (audyt 4.12.2026; było granat-biel) — jak komplet domowy w stroje.ts
   "Świt Szczecin": ["#b0132b", "#ffffff"],
   "Jagiellonia Białystok": ["#d21f27", "#f6c700"],
-  "Raków Częstochowa": ["#b0132b", "#ffffff"],
+  "Raków Częstochowa": ["#d01c1f", "#1f4fb5"], // czerwono-niebieskie: pl.wikipedia (infobox klubu, 31.12.2026), zgodne z kompletem domowym (stroje.ts) i flagami kibiców (flagiKibicow.ts); było czerwono-białe
   "Skra Częstochowa": ["#b0132b", "#ffffff"],
   "Motor Lublin": ["#1f3a93", "#f5d300"],
   "Korona Kielce": ["#7a1420", "#f0b323"],

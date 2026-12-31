@@ -106,12 +106,12 @@ export function zbudujLampy(lampy: Lampa[], slupy: Slup[], przewody: Przewod[], 
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.computeBoundingSphere();
     const ls = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x2a2c2e, transparent: true, opacity: 0.85 })); ls.name = "przewody"; wyn.push(ls);
   }
-  if (ciemno > 0.2 && lampy.length && typeof document !== "undefined") { // plamy światła na jezdni
+  if (lampy.length && typeof document !== "undefined") { // plamy światła na jezdni (w dzień ukryte; zwiedzanie/pora.ts zapala je razem z porą)
     const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);
     const mt = new THREE.MeshBasicMaterial({ map: swiatlo(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(1, 0.8, 0.55).multiplyScalar(0.55 * ciemno), polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 });
     const im = new THREE.InstancedMesh(g, mt, lampy.length);
     lampy.forEach((a, i) => { const r = a.typ === "park" ? 7 : 15, d = a.typ === "pastoral" ? 1.75 : a.typ === "park" ? 0 : 1.15; im.setMatrixAt(i, m.compose(v.set(a.x + Math.sin(a.rot) * d, 0.02, a.z + Math.cos(a.rot) * d), q.identity(), new THREE.Vector3(r, 1, r))); });
-    im.renderOrder = -1; im.name = "plamy-swiatla"; wyn.push(im);
+    im.renderOrder = -1; im.name = "plamy-swiatla"; im.visible = ciemno > 0.2; wyn.push(im);
   }
   return wyn;
 }

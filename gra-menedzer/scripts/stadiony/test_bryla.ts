@@ -10,6 +10,7 @@ import { ksztaltRealny, ksztaltZDachami } from "../../src/ui/three/ksztaltTrybun
 import { obrysMisy, uObrysu } from "../../src/ui/three/brylaStadionu";
 import { zbudujTrybuny } from "../../src/ui/three/trybuny3d";
 
+(globalThis as any).document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: () => () => undefined, set: () => true }) }) }; // bieżnia rysuje teksturę — liczymy tylko geometrię
 let bledy = 0; const ok = (w: boolean, o: string) => { if (!w) { bledy++; console.log("BŁĄD", o); } };
 ok(uObrysu({ map: (t, u, y) => [t, y, 40 + u], luk: false, r0: 0, t0: -5, t1: 5 }, [[-60, -60], [60, -60], [60, 80], [-60, 80]], 0, 1) === 40, "odległość obrysu od frontu");
 ok(stronaSektoraGosci("Raków Częstochowa") === "W" && stronaSektoraGosci("Lech Poznań") === "E", "strona sektora gości");

@@ -30,6 +30,31 @@ const zUjecia = (u: Ujecie): Sfera => {
   return { cel: u.cel.clone(), az: Math.atan2(v.z, v.x), el: Math.asin(THREE.MathUtils.clamp(v.y / d, -1, 1)), d };
 };
 
+/** Ujęcie, z którego coś widać: kamera nie w ścianie, w tunelu ani tuż za przegrodą. Zasłonięte miejsce zmienia na najbliższe wolne
+ *  (w bok, wyżej, bliżej celu); Oczy zawsze co najmniej 1,2 m nad stopniem. Gdy wszystko wolne — bez zmian. */
+export function wolneUjecie(K: Pick<SiatkaKolizji, "promien" | "podloga">, u: Ujecie): Ujecie {
+  const kier = new THREE.Vector3(), bok = new THREE.Vector3(), kr = new THREE.Vector3();
+  const ocena = (poz: THREE.Vector3) => { // wolna droga przed kamerą (pięć promieni w kadrze), największy udział zasłoniętych bliżej niż 9 m
+    kier.copy(u.cel).sub(poz); const L = kier.length(); if (L < 1) return 1; kier.divideScalar(L); bok.set(-kier.z, 0, kier.x).normalize();
+    const zas = Math.min(9, L * 0.6); let ile = 0;
+    for (const [a, b] of [[0, 0], [-0.22, 0], [0.22, 0], [0, 0.14], [0, -0.1]]) { kr.copy(kier).addScaledVector(bok, a); kr.y += b; kr.normalize(); if (K.promien(poz, kr, zas) < zas) ile += a === 0 && b === 0 ? 2 : 1; }
+    return ile / 6;
+  };
+  // miejsce na trybunie: oczy co najmniej 1,2 m nad stopniem pod kamerą (obrys trybuny jest prostopadłościanem, a trybuna — skosem)
+  const pod0 = K.podloga(u.poz.x, u.poz.z, u.poz.y + (u.poz.y > 3 ? 2.5 : 0.5)); // punkt pod stopniem trybuny też wychodzi nad stopień (nisko nie — daszek ławki)
+  if (pod0 > u.poz.y - 1.2) u = { poz: u.poz.clone().setY(pod0 + 1.2), cel: u.cel };
+  const o0 = ocena(u.poz); if (o0 < 0.3) return u;
+  const doCelu = new THREE.Vector3(u.cel.x - u.poz.x, 0, u.cel.z - u.poz.z), Lp = doCelu.length(); if (Lp < 1) return u; doCelu.divideScalar(Lp);
+  const wBok = new THREE.Vector3(-doCelu.z, 0, doCelu.x); let naj = u.poz, on = o0, kn = Infinity;
+  for (const w of [0, 1.5, 3, 5, 8]) for (const b of [0, 3, -3, 6, -6, 10, -10]) for (const t of [0, 2.5, -2.5, 6, 11]) {
+    const koszt = Math.abs(b) + Math.abs(t) * 0.8 + w * 1.5; if (on < 0.3 && koszt >= kn) continue;
+    const p = u.poz.clone().addScaledVector(wBok, b).addScaledVector(doCelu, t); p.y += w;
+    const pod = K.podloga(p.x, p.z, p.y + 0.5); if (pod > u.poz.y + 3.5) continue; if (pod > p.y - 1.2) p.y = pod + 1.2; // nie na dach
+    const o = ocena(p); if (o < on - 1e-6 && (on >= 0.3) || (o < 0.3 && koszt < kn)) { naj = p; on = o; kn = koszt; }
+  }
+  return { poz: naj, cel: u.cel };
+}
+
 export class KameraZwiedzania {
   tryb: TrybKamery = "orbita";
   kolizje: SiatkaKolizji | null = null;
@@ -39,6 +64,7 @@ export class KameraZwiedzania {
   private cur: Sfera; private cel: Sfera;
   private vAz = 0; private vEl = 0; private vPan = new THREE.Vector3(); private vZoom = 0;
   private przelot: { a: Sfera; b: Sfera; t: number; czas: number; luk: number } | null = null;
+  private doSprawdzenia: Ujecie | null = null; // przelot zaczęty, zanim powstała siatka kolizji — miejsce sprawdzane, gdy będzie gotowa
   private ruszal = false; private kolizjaAktywna = true; private pop = new THREE.Vector3(); private mamPop = false; private tmp3 = new THREE.Vector3();
   private wskazniki = new Map<number, { x: number; y: number; typ: string; przycisk: number }>();
   private pan = false; private ostStuk = { t: 0, x: 0, y: 0 }; private przesuniecie = 0; private tDol = 0;
@@ -69,10 +95,11 @@ export class KameraZwiedzania {
   przybliz(f: number) {
     this.oznaczRuch();
     if (this.tryb === "spacer") { this.idzO(f < 1 ? 3 : -3); return; }
-    this.przelot = null; this.cel.d = THREE.MathUtils.clamp(this.cel.d * f, this.o.dystMin, this.o.dystMax);
+    this.przelot = null; this.doSprawdzenia = null; this.cel.d = THREE.MathUtils.clamp(this.cel.d * f, this.o.dystMin, this.o.dystMax);
   }
   reset() { this.tryb = "orbita"; this.przelec(this.o.start, 1.4); this.onZmiana?.(); }
   przelec(u: Ujecie, czas = 1.8) {
+    this.doSprawdzenia = this.kolizje ? null : u; if (this.kolizje) u = wolneUjecie(this.kolizje, u);
     const b = zUjecia(u);
     if (this.tryb === "spacer") { this.tryb = "orbita"; this.cur = zUjecia({ poz: this.cam.position.clone(), cel: this.cam.position.clone().add(this.kierunekPatrzenia().multiplyScalar(6)) }); this.onZmiana?.(); }
     const skok = this.cur.cel.distanceTo(b.cel) + Math.abs(this.cur.d - b.d);
@@ -81,7 +108,7 @@ export class KameraZwiedzania {
   }
   spacer(wl: boolean) {
     if (wl === (this.tryb === "spacer")) return;
-    this.przelot = null; this.ruszal = true; this.mamPop = false; this.oznaczRuch();
+    this.przelot = null; this.doSprawdzenia = null; this.ruszal = true; this.mamPop = false; this.oznaczRuch();
     if (wl) {
       const s = this.o.startSpaceru; this.stopy.copy(s.stopy); this.vy = 0;
       this.yaw = this.gYaw = Math.atan2(s.patrz.z - s.stopy.z, s.patrz.x - s.stopy.x); this.pitch = this.gPitch = -0.08;
@@ -138,7 +165,7 @@ export class KameraZwiedzania {
     try { this.el.setPointerCapture(e.pointerId); } catch { /* */ }
     this.wskazniki.set(e.pointerId, { x: e.clientX, y: e.clientY, typ: e.pointerType, przycisk: e.button });
     this.pan = e.button === 2 || e.button === 1 || e.shiftKey || this.wskazniki.size >= 2;
-    this.przelot = null; this.ruszal = true; this.kolizjaAktywna = true;
+    this.przelot = null; this.ruszal = true; this.kolizjaAktywna = true; this.doSprawdzenia = null;
     this.vAz = this.vEl = this.vZoom = 0; this.vPan.set(0, 0, 0);
     if (this.wskazniki.size === 1) { this.przesuniecie = 0; this.tDol = e.timeStamp; } // czas zdarzenia, nie obsługi — stuknięcia działają i przy wolnej klatce
     this.oznaczRuch();
@@ -179,7 +206,7 @@ export class KameraZwiedzania {
     this.oznaczRuch();
   }
   private kolko(e: WheelEvent) {
-    e.preventDefault(); this.ruszal = true; this.przelot = null; this.kolizjaAktywna = true; this.oznaczRuch();
+    e.preventDefault(); this.ruszal = true; this.przelot = null; this.doSprawdzenia = null; this.kolizjaAktywna = true; this.oznaczRuch();
     const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY;
     const f = Math.exp(THREE.MathUtils.clamp(d, -200, 200) * (e.ctrlKey ? 0.01 : 0.0016)); // ctrlKey: szczypanie na gładziku
     if (this.tryb === "spacer") { this.idzO(-d * 0.01); return; }
@@ -271,6 +298,7 @@ export class KameraZwiedzania {
   // ——— klatka ———
   aktualizuj(dt: number) {
     if (this.tryb === "spacer") { this.krokSpaceru(dt); this.ustawNear(); return; }
+    if (this.doSprawdzenia && this.kolizje) { const u = this.doSprawdzenia, w = wolneUjecie(this.kolizje, u); this.doSprawdzenia = null; if (w !== u) this.przelec(w, 0.8); }
     const c = this.cel, g = this.o.granice;
     if (this.przelot) {
       const P = this.przelot; P.t = Math.min(1, P.t + dt / P.czas); const e = wygladz(P.t);
@@ -306,7 +334,11 @@ export class KameraZwiedzania {
         const t = K.promien(s.cel, kier, s.d);
         const kand = this.tmp3.copy(s.cel).addScaledVector(kier, Number.isFinite(t) ? Math.max(0.5, t - 0.4) : s.d);
         const seg2 = kand.clone().sub(pop), L2 = seg2.length();
-        if (L2 < 1e-4 || K.promien(pop, seg2.divideScalar(L2), L2 + 0.2) >= L2 + 0.2) pos.copy(kand); else pos.copy(pop);
+        if (L2 < 1e-4 || K.promien(pop, seg2.divideScalar(L2), L2 + 0.2) >= L2 + 0.2) pos.copy(kand); else {
+          pos.copy(pop);
+          // przybliżanie z zewnątrz zatrzymane na dachu albo ścianie: przelot łukiem nad przeszkodą do środka (dawniej kamera stała przed blachą)
+          if (!this.przelot && pop.distanceTo(s.cel) > c.d + Math.max(4, c.d * 0.35)) { const cel = { poz: kand.clone(), cel: c.cel.clone() }; this.cur = zUjecia({ poz: pop.clone(), cel: s.cel.clone() }); this.przelec(cel, 1.1); if (this.przelot) (this.przelot as { luk: number }).luk = 0.6; }
+        }
       }
     }
     const pod = Math.max(0, this.kolizje ? this.kolizje.podloga(pos.x, pos.z, pos.y + 0.25) : 0);

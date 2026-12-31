@@ -107,7 +107,7 @@ function luk(px: number, pz: number, r0: number, f0: number, f1: number, krok = 
   return { ts, map: (t, u, y) => [px + (r0 + u) * Math.sin(t), y, pz + (r0 + u) * Math.cos(t)], luk: true, r0, t0: f0, t1: f1 };
 }
 
-interface Seg { a: P2; b: P2; kol: (k: number) => THREE.Color; dach?: boolean; stopien?: boolean; /** okładzina z paneli (shader: fugi, odcienie) */ okl?: boolean; /** zacienienie kontaktowe na końcach a, b (1 = brak) */ ao?: [number, number] }
+interface Seg { a: P2; b: P2; kol: (k: number) => THREE.Color; dach?: boolean; stopien?: boolean; /** okładzina z paneli (shader: fugi, odcienie) */ okl?: boolean; /** szkło: po zmroku świeci od środka */ szyba?: boolean; /** zacienienie kontaktowe na końcach a, b (1 = brak) */ ao?: [number, number] }
 const seg = (a: P2, b: P2, kol: THREE.Color | ((k: number) => THREE.Color), dach = false): Seg => ({ a, b, kol: typeof kol === "function" ? kol : () => kol, dach });
 
 /** zac(u) — zacienienie miejsca przekroju (pod dachem, pod nawisem górnego poziomu): mnożnik jasności 0…1 */
@@ -116,7 +116,7 @@ function ciagnij(g: Geo, s: Sciezka, segs: Seg[], yOff?: (t: number) => number, 
     const t0 = s.ts[k], t1 = s.ts[k + 1];
     for (const z of segs) {
       const o0 = z.dach && yOff ? yOff(t0) : 0, o1 = z.dach && yOff ? yOff(t1) : 0;
-      g.rodzaj = z.dach ? 1 : z.stopien ? 2 : z.okl ? 3 : 0;
+      g.rodzaj = z.dach ? 1 : z.stopien ? 2 : z.okl ? 3 : z.szyba ? 6 : 0;
       const A0 = s.map(t0, z.a[0], z.a[1] + o0), A1 = s.map(t1, z.a[0], z.a[1] + o1), B1 = s.map(t1, z.b[0], z.b[1] + o1), B0 = s.map(t0, z.b[0], z.b[1] + o0);
       if ((z.ao || zac) && !z.dach) {
         const fa = (z.ao?.[0] ?? 1) * (zac ? zac(z.a[0]) : 1), fb = (z.ao?.[1] ?? 1) * (zac ? zac(z.b[0]) : 1);
@@ -222,7 +222,7 @@ function przekroj(n1: number, n2: number, y0: number, kmWe: (nr: number, p: 0 | 
   const uL = n1 * GL, yL = y;
   if (n2 > 0) {
     const yG = yL + 4.2, uG = uL - 3;
-    gorne.push(seg([uL, yL], [uL, yG], c.szklo)); zarys.push([uL, yG]); loze.push({ u: uL, y0: yL, y1: yG });
+    gorne.push({ ...seg([uL, yL], [uL, yG], c.szklo), szyba: true }); zarys.push([uL, yG]); loze.push({ u: uL, y0: yL, y1: yG });
     gorne.push(seg([uL, yG], [uG, yG], c.betonC)); zarys.push([uG, yG]);
     gorne.push(okl(seg([uG, yG], [uG, yG + 1.1], c.listwa))); zarys.push([uG, yG + 1.1]);
     y = yG + 1.1;
@@ -234,7 +234,7 @@ function przekroj(n1: number, n2: number, y0: number, kmWe: (nr: number, p: 0 | 
     let uU = uG + n2 * GL;
     if (n3 > 0) { // trzeci poziom: pas lóż (szkło) nad drugim, cofnięty o 3 m
       const y3 = y + 4.6, u3 = uU - 3;
-      gorne.push(seg([uU, y], [uU, y3], c.szklo)); zarys.push([uU, y3]); loze.push({ u: uU, y0: y, y1: y3 });
+      gorne.push({ ...seg([uU, y], [uU, y3], c.szklo), szyba: true }); zarys.push([uU, y3]); loze.push({ u: uU, y0: y, y1: y3 });
       gorne.push(seg([uU, y3], [u3, y3], c.betonC)); zarys.push([u3, y3]);
       gorne.push(okl(seg([u3, y3], [u3, y3 + 1.1], c.listwa))); zarys.push([u3, y3 + 1.1]);
       y = y3 + 1.1;
@@ -823,7 +823,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     }
     let s: Sciezka;
     if (lukowa) { const srodek = st === "E" ? Math.PI / 2 : Math.PI * 1.5; s = luk(st === "E" ? BIEZ_A : -BIEZ_A, 0, front, srodek - L / 2, srodek + L / 2); }
-    else s = prosta(st, front, L);
+    else s = prosta(st, front, L, ks.dachTyp === "fale" ? L / (Math.max(1, Math.round(L / 8.5)) * 5) : 6); // dach z łupin: pięć odcinków na łupinę
     lista.push({ st, t, n1, n2, prz, s, L, front, yDach: prz.gora + 4.5 });
     strony[st] = prz.uTyl;
   }
@@ -838,7 +838,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     const f0 = sx > 0 ? (sz > 0 ? 0 : Math.PI / 2) : (sz < 0 ? Math.PI : Math.PI * 1.5);
     const otw = !!obrys && !!br?.otwartyTyl?.boki.some((x) => x === a.st || x === b.st); // narożnik przy trybunie z promenadą: promenada idzie dookoła
     const prz = przekroj(r.n1, r.n2, o.y0, kmRogu(a.t), c, false, r.n3, true, otw);
-    if (br) prz.barwa = barwyBryly(br, null, r.n1, r.n2 + r.n3, 0, 0);
+    if (br) prz.barwa = barwyBryly(br, null, r.n1, r.n2 + r.n3, 0, 0, sx > 0 ? "E" : "W");
     rogi.push({ sx, sz, prz, s: luk(sx * (L_SN / 2), sz * (L_WE / 2), R_ROGU, f0, f0 + Math.PI / 2), dach: !!(a.t.dach && b.t.dach) });
   }
   // wspólna wysokość dachu w zamkniętej misie (ciągły pierścień)
@@ -860,13 +860,19 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     if (!br || !obrys) return;
     const uF = prz.uTyl > 20 ? 2 : 0.2, zapas = br.zapas ?? 4, maks = br.maks ?? Infinity;
     if (br.membrana) dachMembrany(g, matPrzezr ? gP : null, s, n, uF, prz.uTyl + 0.6, yMisa, prz.gora, br.membrana, o.snieg, o.lekka);
-    if (br.dachPlaski) dachPlaski(g, matPrzezr ? gP : null, s, obrys, uF, prz.uTyl, zapas, maks, br.powloka?.profil?.at(-1)?.[1] ?? 0, yMisa, !!st && !!br.dachPlaski.maszty?.boki.includes(st), br.dachPlaski, o.snieg, o.lekka);
+    if (br.dachPlaski) dachPlaski(g, matPrzezr ? gP : null, s, obrys, uF, prz.uTyl, zapas, maks, br.powloka?.profil?.at(-1)?.[1] ?? 0, yMisa, !!st && !!br.dachPlaski.maszty?.boki.includes(st), st && br.dachPlaski.maszty?.nBoki?.[st] ? { ...br.dachPlaski, maszty: { ...br.dachPlaski.maszty, n: br.dachPlaski.maszty.nBoki[st]! } } : br.dachPlaski, o.snieg, o.lekka);
+    if (!st && br.masztyRogi) { // wysoki maszt za narożnikiem, pochylony ku boisku, na szczycie rama z lampami
+      const t = (s.t0 + s.t1) / 2, u = prz.uTyl + 7, h = br.masztyRogi.h, K = kolor(br.masztyRogi.kol), A = s.map(t, u, 0.2), B = s.map(t, u - 5.5, h); belka(g, A, B, 1.1, K);
+      const m1 = 1 / Math.max(6, s.r0 + u); for (let i = 0; i < 4; i++) for (let j = -1; j <= 1; j++) { const c = s.map(t + j * 1.7 * m1, u - 6.2, h - 1 - i * 1.5); g.box(c[0], c[1], c[2], 1.1, 1, 1.1, kolor("#eef1f3")); }
+    }
     const bud = !!br.budynek && br.budynek.bok === st;
     if (br.powloka && !bud) powloka(g, s, obrys, prz.uTyl, zapas, maks, yMisa + (br.dachPlaski?.wznos ?? 0) + 0.3, br.powloka, o.lekka);
     if (prz.tylDolny) { const ost = prz.rzedy[prz.rzedy.length - 1]; podstawaOtwarta(g, s, obrys, prz.tylDolny[0], prz.uTyl - 0.8, ost.y - 1.5, prz.tylDolny[1], br.otwartyTyl!.podest, br.nasyp?.tarasy ?? 0, o.snieg, o.lekka); }
     else if (br.budynek && bud) budynekTrybuny(g, s, obrys, prz.uTyl, br.budynek, (x) => (br.budynek!.bok === "N" ? -x : x), o.lekka);
   };
   const tylOtoku = otok ? Math.max(...lista.map(b => b.prz.uTyl), ...rogi.map(r => r.prz.uTyl)) : 0;
+  /** szereg walcowych łupin w poprzek trybuny (ok. 8,5 m każda) */
+  const yOffFale = (b: Bok) => ks.dachTyp === "fale" && !b.s.luk ? (t: number) => { const n = Math.max(1, Math.round(b.L / 8.5)), f = ((t + b.L / 2) / b.L) * n, q = f - Math.floor(f + 1e-6); return 2 * Math.sqrt(Math.max(0, 1 - (2 * q - 1) ** 2)) - 0.4; } : undefined;
   const yOffLuk = (b: Bok) => ks.dachTyp === "luk" && !b.s.luk ? (t: number) => 5.5 * Math.cos((Math.PI * t) / (b.L * 1.15)) - 1.5 : undefined;
   let gora = 0;
   const ukryjDachBoku = new Map<Strona, (cam: THREE.Camera) => boolean>(); // 1.16: listwa reflektorów chowa się razem z dachem swojej trybuny
@@ -885,7 +891,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     if (b.t.dach) {
       const uF = b.t.stara ? 0 : b.prz.uTyl > 20 ? 2 : 0.2, uB = (otok ? tylOtoku : b.prz.uTyl) + 0.6; // krawędź dachu nie wystaje nad pas bezpieczeństwa
       yDachF = b.yDach;
-      const yOff = yOffLuk(b);
+      const yOff = yOffFale(b) ?? yOffLuk(b);
       const ds = dachSegi(uF, uB, yDachF, c, b.t.stara ? 0 : prDach, o.lekka);
       if (!mem) { ciagnij(gG, b.s, otok && !prDach ? sklepienie(ds.kryte, uF, uB, yDachF, o) : ds.kryte, yOff); if (ds.przezr.length) ciagnij(gP, b.s, ds.przezr, yOff); }
       if (!mem && !o.lekka && !b.t.stara && uB - uF > 6) ciagnij(gG, b.s, platwie(uF, uB, yDachF, c.stal), yOff);
@@ -982,7 +988,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   // oprawy świetlne w tunelach vomitoriów (świecą: materiał bez oświetlenia)
   if (!gSwiatla.pusta) { const m = new THREE.Mesh(gSwiatla.zbuduj(), new THREE.MeshBasicMaterial({ vertexColors: true, name: "swiatlaTuneli" })); m.name = "trybuny:swiatlaTuneli"; grupa.add(m); }
   // ——— bieżnia ———
-  if (bieznia) grupa.add(biezniaMesh(bieznia, o.snieg));
+  if (bieznia) grupa.add(biezniaMesh(bieznia, o.snieg, ks.biezniaKolor));
   // ——— zasięg, maszty, tablica, światła dachowe ———
   let zasieg = Math.max(70, zasiegObrysu);
   if (otok) zasieg = Math.hypot(L_SN / 2, L_WE / 2) + R_ROGU + tylOtoku + 8;
@@ -1033,7 +1039,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
 }
 
 /** Bieżnia: tartan (czerwony, z liniami torów) albo żużel. */
-function biezniaMesh(rodzaj: "lekkoatletyczna" | "zuzlowa", snieg: boolean): THREE.Mesh {
+function biezniaMesh(rodzaj: "lekkoatletyczna" | "zuzlowa", snieg: boolean, barwa = "#b2452f"): THREE.Mesh {
   const owal = (R: number, odw = false) => {
     const p = new THREE.Path();
     p.moveTo(-BIEZ_A, -R); p.lineTo(BIEZ_A, -R); p.absarc(BIEZ_A, 0, R, -Math.PI / 2, Math.PI / 2, false);
@@ -1053,7 +1059,7 @@ function biezniaMesh(rodzaj: "lekkoatletyczna" | "zuzlowa", snieg: boolean): THR
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   const cv = document.createElement("canvas"); cv.width = 256; cv.height = 4; const x = cv.getContext("2d")!;
   const tartan = rodzaj === "lekkoatletyczna";
-  x.fillStyle = snieg ? "#e6e2e0" : tartan ? "#b2452f" : "#6b5a4a"; x.fillRect(0, 0, 256, 4);
+  x.fillStyle = snieg ? "#e6e2e0" : tartan ? barwa : "#6b5a4a"; x.fillRect(0, 0, 256, 4);
   if (tartan && !snieg) { x.fillStyle = "rgba(255,255,255,0.85)"; for (let i = 0; i <= 8; i++) x.fillRect(Math.min(253, Math.round((i / 8) * 248)), 0, 2, 4); }
   if (!tartan) { x.fillStyle = "#f2f2f2"; x.fillRect(250, 0, 6, 4); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.ClampToEdgeWrapping;

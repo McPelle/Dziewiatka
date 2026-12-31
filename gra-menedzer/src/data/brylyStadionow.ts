@@ -9,13 +9,19 @@ export interface BrylaStadionu {
   /** kolor ścian tylnych trybun (bez tego — elewacja z kształtu) */
   sciany?: string;
   /** dach z membrany rozpiętej na wspornikach: grzbiet nad każdym dźwigarem, dolina między nimi; pas przy boisku z poliwęglanu */
-  membrana?: { kol: string; dzwigar: string; /** dźwigary na bok (w każdym narożniku jeden) */ n: Record<BokTrybuny, number>; /** część głębokości z poliwęglanu 0…1 */ poliweglan: number };
+  membrana?: { kol: string; dzwigar: string; /** ukośne nogi w kształcie litery V przed elewacją, od placu do krawędzi dachu */ nogi?: string; /** dźwigary na bok (w każdym narożniku jeden) */ n: Record<BokTrybuny, number>; /** część głębokości z poliwęglanu 0…1 */ poliweglan: number };
   /** dach płaski do obrysu na wspornikach: pas z poliwęglanu przy boisku, blacha za nim; `wznos` — o ile tył wyżej od przodu (m) */
-  dachPlaski?: { kol: string; dzwigar: string; poliweglan: number; wznos: number; krok: number; /** zaplecze lub hala pod tym samym obrysem: od ilu m za trybuną, o ile niżej, barwa dachu */ zaplecze?: { od: number; nizej: number; kol: string }; /** wsporniki wystają nad dach (trójnogi z odciągami) */ nadDachem?: boolean; /** lampy na krótkich masztach nad krawędzią */ maszty?: { boki: BokTrybuny[]; n: number; h: number } };
+  dachPlaski?: { kol: string; dzwigar: string; poliweglan: number; wznos: number; krok: number; /** zaplecze lub hala pod tym samym obrysem: od ilu m za trybuną, o ile niżej, barwa dachu */ zaplecze?: { od: number; nizej: number; kol: string }; /** wsporniki wystają nad dach (trójnogi z odciągami) */ nadDachem?: boolean; /** lampy na krótkich masztach nad krawędzią */ maszty?: { boki: BokTrybuny[]; n: number; /** inna liczba na danym boku */ nBoki?: Partial<Record<BokTrybuny, number>>; h: number } };
   /** powłoka elewacji wzdłuż obrysu od wysokości `od` do dachu; `profil` — [część wysokości, wychylenie na zewnątrz w m] */
-  powloka?: { typ: "lamele" | "siatka" | "panele" | "szklo" | "stelaz"; kol: string; od: number; profil?: [number, number][]; /** poziome pierścienie i pionowe podziały */ pierscienie?: number; podzial?: number };
+  powloka?: { typ: "lamele" | "siatka" | "panele" | "szklo" | "stelaz" | "luski"; kol: string; od: number; /** dolna krawędź w łuk: w narożnikach na wysokości `od`, w środku boku o tyle metrów wyżej */ luk?: number; /** typ „luski”: poziome płytki losowo w tych barwach */ kolory?: string[]; profil?: [number, number][]; /** poziome pierścienie i pionowe podziały */ pierscienie?: number; podzial?: number; /** barwa podświetlenia po zmroku (tylko ze zdjęcia) */ podswietlenie?: string };
   /** odległość elewacji od tyłu trybuny (m), gdy mapa nie ma obrysu całej misy */
   zapas?: number;
+  /** wymiary budynku w metrach [wzdłuż boiska, w poprzek], gdy mapa nie ma obrysu — owal; trzecia liczba: 2 — elipsa, więcej — bardziej prostokątny */
+  wymiary?: [number, number, number?];
+  /** cztery wysokie maszty w narożnikach za dachem, pochylone ku boisku */
+  masztyRogi?: { h: number; kol: string };
+  /** krzesełka przechodzące barwami wzdłuż długich trybun: od bramki W do bramki E */
+  gradientWzdluz?: string[];
   /** najdalej tyle metrów za ostatnim rzędem stoi elewacja — gdy obrys na mapie obejmuje też taras albo place */
   maks?: number;
   /** boki z otwartym tyłem: pod górnym poziomem promenada na wysokości `podest` m, słupy i ukośne belki z betonu */
@@ -62,7 +68,7 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
       "stadiumguide.com — Municipal Stadium Wrocław (zdjęcie): biały napis „ŚLĄSK” na górnej i „WROCŁAW” na dolnej części trybuny naprzeciw głównej",
       "OpenStreetMap: obrys",
     ],
-    powloka: { typ: "siatka", kol: "#b4b9ba", od: 4.5, profil: [[0, -8], [0.3, -7], [0.62, -4], [1, 0]], pierscienie: 3, podzial: 7 },
+    powloka: { typ: "siatka", kol: "#b4b9ba", od: 4.5, profil: [[0, -8], [0.3, -7], [0.62, -4], [1, 0]], pierscienie: 3, podzial: 7, podswietlenie: "#00a862" }, // po zmroku zielona, najjaśniejszy dolny pas (zdjęcie wieczorne: stadiumguide.com)
     dachPlaski: { kol: "#9aa0a2", dzwigar: "#6d7376", poliweglan: 0.62, wznos: 2, krok: 9 },
     gradientDol: [[0, "#27a651"], [1, "#157a42"]], gradientGora: [[0, "#0f6a3f"], [1, "#0c5535"]],
     napis: { bok: "N", tekst: "WROCŁAW", gora: "ŚLĄSK", kol: "#e6e9e6", tlo: "#1c9048" },
@@ -216,5 +222,87 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
     sciany: "#9da2a6",
     powloka: { typ: "panele", kol: "#a9aeb2", od: 0.1, podzial: 7 },
     dachPlaski: { kol: "#a3a9ad", dzwigar: "#60676c", poliweglan: 0.15, wznos: 1, krok: 8 },
+  },
+  // ——— I i II liga ———
+  "Lechia Gdańsk": {
+    zrodla: [
+      "inzynierbudownictwa.pl — opis budowy: wymiary 236 × 203 × 45 m, elewacja z 17 tys. płytek poliwęglanu w odcieniach brązu przypominających bursztyn, 82 zakrzywione stalowe dźwigary, ściany u góry coraz bardziej przejrzyste",
+      "stadiumguide.com — Stadion Energa Gdańsk (zdjęcia): wydęta złota powłoka z poziomych płytek z kilkoma szarymi, trawiaste zbocze pod nią, gęste ciemnobrązowe żebra dachu, krzesełka w odcieniach zieleni",
+      "footballtripper.com — zdjęcie z lotu ptaka: bursztyn na ścianie, ku górze coraz więcej srebrnych płytek, dach srebrzysty",
+    ],
+    wymiary: [236, 203, 2.5],
+    sciany: "#6b5a3c",
+    powloka: { typ: "luski", kol: "#b2b7b8", od: 7, profil: [[0, -7], [0.2, -2], [0.45, 0], [0.7, -2.5], [0.88, -8], [1, -15]], kolory: ["#c08f28", "#b58325", "#c99c3e", "#a67420", "#94631f", "#c08f28", "#b58325", "#cfa851", "#a19e93"] },
+    dachPlaski: { kol: "#b7bdc0", dzwigar: "#4a3524", poliweglan: 0.4, wznos: 3, krok: 8.4 },
+    nasyp: { tarasy: 1 },
+    telebimy: { rogi: [[-1, 1], [1, -1]], szer: 11, wys: 6 },
+  },
+  "Arka Gdynia": {
+    zrodla: [
+      "stadiumguide.com — Stadion Miejski w Gdyni (zdjęcia z daleka i wnętrza): biały falisty dach z membrany nad całą misą, cztery wysokie maszty w narożnikach pochylone ku boisku, jeden poziom z zabudowanymi narożnikami, krzesełka żółte i błękitne wymieszane",
+      // MODEL: wymiary budynku (brak obrysu na mapie) i ściany pod dachem
+    ],
+    wymiary: [160, 124],
+    sciany: "#c9ccca",
+    membrana: { kol: "#eef0ee", dzwigar: "#d7dbdc", n: { S: 9, N: 9, W: 6, E: 6 }, poliweglan: 0.12 },
+    masztyRogi: { h: 52, kol: "#dfe2e3" },
+  },
+  "Odra Opole": {
+    zrodla: [
+      "moresports.network — Itaka Arena (opis i zdjęcia z lotu ptaka, z ulicy i wnętrza): biała membrana na elewacji wycięta w łuk na każdym boku i schodząca do ziemi w narożnikach, pod łukiem ciemne szkło i słupy, jasny dach z przejrzystym pasem i panelami słonecznymi, lampy na krawędzi, krzesełka czerwone dołem i niebieskie górą z czerwonym napisem „OPOLE”",
+      "tensinet.com — Opole Stadium: biała tkanina szklana rozpięta od górnej krawędzi do łukowej konstrukcji",
+      "OpenStreetMap: obrys",
+    ],
+    sciany: "#d9d8d3",
+    powloka: { typ: "siatka", kol: "#efece6", od: 0.4, luk: 9, podzial: 5, podswietlenie: "#b9c0cc" },
+    dachPlaski: { kol: "#e6e3dd", dzwigar: "#e3e4e2", poliweglan: 0.22, wznos: 0.4, krok: 7.5, maszty: { boki: ["S", "N"], n: 14, h: 2.4 } },
+    gradientDol: [[0, "#cf2c33"], [0.12, "#cc2a33"], [0.32, "#2c4f8c"], [1, "#27477f"]],
+    napis: { bok: "N", tekst: "OPOLE", kol: "#d02a33" },
+  },
+  "ŁKS Łódź": {
+    zrodla: [
+      "mirbud.pl — Stadion Miejski ŁKS (wykonawca; zdjęcia z ulicy i z lotu ptaka, 2022): biały dach z membrany w stożkach nad całą misą, przed nim dookoła białe nogi w kształcie litery V, pod dachem otwarty szary beton trybun z galerią i szerokimi schodami, krzesełka białe z czerwonym wzorem",
+      "OpenStreetMap: obrys",
+    ],
+    sciany: "#85868a",
+    membrana: { kol: "#eceef0", dzwigar: "#d9dcde", nogi: "#e9ebec", n: { S: 11, N: 11, W: 7, E: 7 }, poliweglan: 0.1 },
+    maks: 14,
+  },
+  "Podbeskidzie Bielsko-Biała": {
+    zrodla: [
+      "stadiumguide.com — Stadion Miejski w Bielsku-Białej (zdjęcia wnętrza): dwa poziomy na długiej trybunie, nad nimi jasny dach na gęstych stalowych kratownicach, sześć masztów z lampami nad dachem, krzesełka od czerwieni przez pomarańcz, żółć i zieleń do błękitu, na dole biały napis „BIELSKO=BIAŁA”",
+      "OpenStreetMap: obrys", // MODEL: elewacja i barwy trybun za bramkami
+    ],
+    sciany: "#a9aaa6",
+    powloka: { typ: "panele", kol: "#b7b9b6", od: 0.1, podzial: 8 },
+    dachPlaski: { kol: "#cfd2d1", dzwigar: "#a59f8d", poliweglan: 0.2, wznos: -1, krok: 6, maszty: { boki: ["N"], n: 6, h: 8 } },
+    gradientWzdluz: ["#b3271f", "#d4532a", "#dd9d2c", "#3c8453", "#2f5fa4"],
+    napis: { bok: "N", tekst: "BIELSKO=BIAŁA", kol: "#eceae4" },
+  },
+  "GKS Tychy": {
+    zrodla: [
+      "stadiumguide.com — Stadion Miejski Tychy (zdjęcie wnętrza): czarny dach na ciemnych kratownicach, zabudowane narożniki z tunelem, dolny poziom pomarańczowoczerwony, górny ciemnozielony, pas szkła za górnym poziomem",
+      "OpenStreetMap: obrys", // MODEL: elewacja
+    ],
+    sciany: "#8c8e90",
+    powloka: { typ: "panele", kol: "#9a9ea1", od: 0.1, podzial: 8 },
+    dachPlaski: { kol: "#3a3d41", dzwigar: "#2a2c2f", poliweglan: 0.05, wznos: 1.5, krok: 7.5 },
+  },
+  "Sandecja Nowy Sącz": {
+    zrodla: [
+      "radiokrakow.pl — otwarcie stadionu w Nowym Sączu, 30.08.2025 (zdjęcie z lotu ptaka): zamknięta misa pod czarnym dachem o ściętych narożnikach, na dachu maszty z lampami ze wszystkich stron, czarne pionowe pasy elewacji, przy trybunie głównej grafitowy budynek klubowy, krzesełka białe i szare z czarnym napisem „SANDECJA”",
+      "OpenStreetMap: obrys",
+    ],
+    sciany: "#26282b",
+    budynek: { bok: "S", h: 10, kol: "#6b7075", szklo: "#30353a" },
+    powloka: { typ: "stelaz", kol: "#1f2124", od: 0.1, podzial: 4 },
+    dachPlaski: { kol: "#3b3e43", dzwigar: "#24262a", poliweglan: 0, wznos: 1, krok: 7, maszty: { boki: ["S", "N", "W", "E"], n: 6, nBoki: { W: 2, E: 3 }, h: 6.5 } },
+    napis: { bok: "N", tekst: "SANDECJA", kol: "#24272b" },
+  },
+  "Zawisza Bydgoszcz": {
+    zrodla: ["footballtripper.com — Stadion Zdzislawa Krzyszkowiaka (zdjęcia czterech trybun): krzesełka u dołu czarne, wyżej błękitne, na górze żółte, białe betonowe mury, błękitna bieżnia"],
+    sciany: "#d3d5d4",
+    gradientDol: [[0, "#23262b"], [0.45, "#262a30"], [0.62, "#2f80c6"], [0.85, "#3c8fd2"], [1, "#e2b835"]],
+    gradientGora: [[0, "#23262b"], [0.4, "#2f80c6"], [0.8, "#3c8fd2"], [1, "#e2b835"]],
   },
 };

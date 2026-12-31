@@ -26,7 +26,7 @@ export function trybunaTla(st: StadionNaZdjeciu, kolory: [string, string]): Tryb
   const dach = !!tr?.dach || st.zadaszenie >= 1;
   const kr = real?.krzeselka?.length ? real.krzeselka : tr?.k?.length ? tr.k : [kolory[0], kolory[0], kolory[1] === "#ffffff" ? kolory[0] : kolory[1]];
   return {
-    poziomy, dach, dachTyp: real?.dachTyp ?? "plaski", dachKolor: real?.dachKolor ?? "#c9ccd2", elewacja: real?.elewacja ?? (st.poziom >= 6 ? "#8d8f93" : "#3b4049"),
+    poziomy, dach, dachTyp: real?.dachTyp === "luk" ? "luk" : "plaski", dachKolor: real?.dachKolor ?? "#c9ccd2", elewacja: real?.elewacja ?? (st.poziom >= 6 ? "#8d8f93" : "#3b4049"),
     krzeselka: tr?.k?.length ? tr.k : kr, gorne: real?.krzeselkaGorne?.length ? real.krzeselkaGorne : tr?.k?.length ? tr.k : kr,
     wzor: real?.wzor ?? (st.pojemnosc < 3000 ? "jednolity" : "sektory"), stara: !!tr?.stara || (!real && st.poziom >= 7),
     dlugosc: Math.max(0.35, Math.min(1, tr?.d ?? (miejsca < 1200 ? 0.35 + miejsca / 2000 : 1))),

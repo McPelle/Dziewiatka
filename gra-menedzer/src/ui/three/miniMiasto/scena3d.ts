@@ -342,7 +342,7 @@ export function dodajMiniMiasto(grupa: THREE.Group, s: StanGry | null, klub: Klu
   // ——— złożenie: 1 siatka brył, auta (instancje), 1 siatka napisów ———
   const g = new THREE.Group(); g.name = "mini-miasto";
   const u = noweUniformy(); u.uSnieg.value = sn ? 0.85 : 0; u.uMokro.value = k.deszcz ? 0.8 : 0; u.uCiemno.value = k.noc ? 1 : k.wieczor ? 0.45 : 0; u.uOkna.value = k.noc ? 0.75 : k.wieczor ? 0.4 : 0.05;
-  let tr = 0, wyw = 0;
+  g.userData.uOtoczenia = u; let tr = 0, wyw = 0;
   if (!B.pusta) { const m = new THREE.Mesh(B.geometria(), materialBryl(u)); m.castShadow = !k.lekka; m.receiveShadow = true; m.name = "mini-miasto:bryly"; g.add(m); tr += B.trojkaty; wyw++; }
   if (!BP.pusta) { const m = new THREE.Mesh(BP.geometria(), materialBryl(u, true)); m.name = "mini-miasto:siatki"; g.add(m); tr += BP.trojkaty; wyw++; }
   for (const im of zbudujAuta(auta, u)) { im.castShadow = !k.lekka; g.add(im); wyw++; tr += ((im as THREE.InstancedMesh).geometry.index ? (im as THREE.InstancedMesh).geometry.index!.count : (im as THREE.InstancedMesh).geometry.attributes.position.count) / 3 * (im as THREE.InstancedMesh).count; }

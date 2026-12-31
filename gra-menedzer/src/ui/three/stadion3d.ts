@@ -14,6 +14,8 @@ import { BLACHA_TRAPEZ_TEX, BLACHA_TRAPEZ_FAL } from "./zasoby/blachaTrapezDane"
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
+import { BRYLY_STADIONOW } from "../../data/brylyStadionow";
+import { WSPOLNE_STADIONY } from "../../data/ksztaltyStadionow";
 import { ksztaltOgolny, ksztaltRealny, ksztaltZDachami } from "./ksztaltTrybun";
 import { DL, SZ, DL as DL_SC, SZ as SZ_SC, DACH_FALE, Geo, frontBoku, kolor, budujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
@@ -52,6 +54,8 @@ export { DL, SZ, ustawWymiaryBoiska } from "./trybuny3d";
 function wspolnaSiatka(g: THREE.BufferGeometry): THREE.BufferGeometry { const w = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) w.setAttribute(k, a); w.setIndex(g.index); w.boundingBox = g.boundingBox; w.boundingSphere = g.boundingSphere; return w; }
 /** światło odbite od murawy na spodzie dachu wg pory; zwiedzanie zmienia je razem z porą (zwiedzanie/pora.ts) */
 export const ODBICIE_DACHU = { dzien: 0.32, wieczor: 0.14, noc: 0.03 } as const;
+/** udział świecących szyb budynku pod trybuną (rodzaj 6) i siła podświetlenia powłoki elewacji (rodzaj 5) wg pory */
+export const OKNA_STADIONU = { dzien: 0, wieczor: 0.55, noc: 0.7 } as const, PODSWIETLENIE = { dzien: 0, wieczor: 0.32, noc: 0.5 } as const;
 export function oznaczWyposazenie<T extends THREE.Object3D>(o: T, rodzaj: string): T { o.userData.wyposazenie = rodzaj; return o; }
 
 /** Warstwa podłoża pod inną płaszczyzną (odstęp kilku cm): polygonOffset odsuwa ją w buforze głębi — bez migotania z daleka. */
@@ -635,14 +639,15 @@ function* budujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu, wynik: S
     const tm = new THREE.TextureLoader().load(BLACHA_PH_TEX); tm.wrapS = tm.wrapT = THREE.RepeatWrapping; tm.anisotropy = 4;
     const tt = new THREE.TextureLoader().load(BLACHA_TRAPEZ_TEX); tt.wrapS = tt.wrapT = THREE.RepeatWrapping; tt.anisotropy = 4; // 256 × 4 px (1 KB pamięci GPU z mipmapami)
     matTryb.userData.tekstury = [tk, tb, tm, tt]; // tekstury z shadera (onBeforeCompile) — zwolnijScene zwalnia je razem z materiałem
+    const por = o.noc ? "noc" : o.wieczor ? "wieczor" : "dzien", uPora = matTryb.userData.uPora = { uOdbicie: { value: ODBICIE_DACHU[por] }, uOkna: { value: OKNA_STADIONU[por] }, uPodSila: { value: PODSWIETLENIE[por] }, uPodKol: { value: new THREE.Color(BRYLY_STADIONOW[WSPOLNE_STADIONY[klub.nazwa] ?? klub.nazwa]?.powloka?.podswietlenie ?? "#000000") } }; // zwiedzanie/pora.ts zmienia razem z porą
     matTryb.onBeforeCompile = (sh) => {
-      sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uKrz = { value: tk }; sh.uniforms.uOdbicie = matTryb.userData.uOdbicie = { value: ODBICIE_DACHU[o.noc ? "noc" : o.wieczor ? "wieczor" : "dzien"] }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm }; sh.uniforms.uTrap = { value: tt };
+      sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uKrz = { value: tk }; Object.assign(sh.uniforms, uPora); sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm }; sh.uniforms.uTrap = { value: tt };
       // sesja 7: atrybut „rodzaj” z Geo (trybuny3d): 2 — stopień trybuny (beton z góry), 1 — dach (blacha); brak atrybutu → 0
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; attribute float rodzaj; varying float vRodzaj;")
         .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal); vRodzaj = rodzaj;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform float uOdbicie; uniform float uNocWys; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla; uniform sampler2D uTrap;")
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform float uOdbicie; uniform float uOkna; uniform float uPodSila; uniform vec3 uPodKol; uniform float uNocWys; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla; uniform sampler2D uTrap;")
         .replace("#include <color_fragment>", `#include <color_fragment>
-float ny = abs(vNorW.y); float odbicieDach = 0.0;
+float ny = abs(vNorW.y); float odbicieDach = 0.0; vec3 swiatloEl = vec3(0.0);
 if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE + droga): blacha z góry, od spodu fale trapezu (ambientCG), światło odbite
   if (ny > 0.9) diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
   if (vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < -0.5) { odbicieDach = uOdbicie;${o.lekka ? "" : `
@@ -650,6 +655,10 @@ if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE +
     diffuseColor.rgb *= 1.0 + (texture2D(uTrap, vec2(tcT, 0.5)).r - 0.5) * (1.0 - smoothstep(0.2, 0.45, falNaPx));`} } // z daleka (fala < ~3 px) średnia — bez mory; tryb lekki (słabe telefony): bez fal
 } else if (vRodzaj > 3.5) { // membrana dachu: gładka tkanina, od spodu prześwituje dzienne światło
   odbicieDach = uOdbicie * 1.5 * step(vRodzaj, 4.5) * smoothstep(0.12, 0.4, -vNorW.y * (gl_FrontFacing ? 1.0 : -1.0)); // tylko spód dachu; powłoka elewacji (rodzaj 5) nie świeci
+  if (vRodzaj > 5.5 && uOkna > 0.0) { // szyby: po zmroku część przęseł jasna od środka (białe i ciepłe światło), reszta ciemna
+    vec2 ko = floor(vec2((abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z) / 2.5, vPosW.y / 3.0)); float lo = fract(sin(dot(ko, vec2(12.9898, 78.233))) * 43758.5453);
+    swiatloEl = step(lo, uOkna) * mix(vec3(1.0, 0.72, 0.42), vec3(0.95, 0.93, 0.86), fract(lo * 7.0)) * (0.35 + 0.4 * fract(lo * 13.0));
+  } else if (vRodzaj > 4.5) swiatloEl = uPodKol * uPodSila * (0.35 + 0.65 * smoothstep(26.0, 6.0, vPosW.y)); // powłoka podświetlona od środka, najmocniej u dołu
 } else if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów, domknięcie pod dachem): fugi 1,5 × 1,25 m, odcienie paneli
   float u3 = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
   vec2 pk = vec2(u3 / 1.5, vPosW.y / 1.25), id = floor(pk), fr = fract(pk);
@@ -672,9 +681,9 @@ if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE +
   diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
 }
 // sesja 7: nocą jupitery świecą na boisko — trybuny ciemnieją z wysokością (wzorzec N4: jasne dolne rzędy, ciemna góra misy)
-if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach;");
+if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach + swiatloEl;");
     };
-    matTryb.customProgramCacheKey = () => (o.lekka ? "trybuna-krzesla-l" : "trybuna-krzesla"); matTryb.userData.shaderDlaLamberta = true; }
+    matTryb.customProgramCacheKey = () => (o.lekka ? "trybuna-krzesla2-l" : "trybuna-krzesla2"); matTryb.userData.shaderDlaLamberta = true; }
   const zrodla: MiejscaKibicow[] = [];
   let tryb: Trybuny3D | undefined;
   if (poj < 150) {
@@ -1165,6 +1174,7 @@ export function uproscMaterialy(obj: THREE.Object3D, opcje: { twarze?: boolean }
       // 2.2.0: strój — shader tkaniny korzysta ze splotu (mapa normalnych i jej układ styczny); bez mapy getr się nie kompilował i znikał
       if (m.userData.splotDlaLamberta && m.normalMap) { const l = n as THREE.MeshLambertMaterial; l.normalMap = m.normalMap; l.normalScale.copy(m.normalScale); }
       if (m.userData.shaderDlaLamberta || (opcje.twarze && m.userData.twarz && !m.userData.foto)) { const { STANDARD: _s, PHYSICAL: _p, ...def } = ((m as { defines?: Record<string, unknown> }).defines ?? {}); /* bez własnych defines (SKORA_4K, LINIA_W) shader skóry się nie kompilował — szatnia na słabym telefonie bez głów */ if (Object.keys(def).length) n.defines = { ...(n.defines ?? {}), ...def }; n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = () => m.customProgramCacheKey() + "-lambert"; }
+      if (m.userData.uPora) n.userData.uPora = m.userData.uPora; // zmiana pory dnia działa i w lekkich materiałach
       cache.set(m, n);
     }
     mesh.material = n;

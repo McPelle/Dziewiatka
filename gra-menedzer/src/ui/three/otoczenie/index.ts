@@ -76,7 +76,7 @@ export function zbudujOtoczenieRozwiniete(d: OtoczenieOsm, strefa: StrefaStadion
   for (const ob of zbudujAuta(plan.auta, u)) grupa.add(ob);
   for (const ob of zbudujLampy(plan.lampy, plan.slupy, plan.przewody, w.ciemno, u, lek)) grupa.add(ob);
   const statystyki = { ...plan.stat, trojkaty_bryl: trojkaty, kawalki: kaw.size, szyldy: szyldy.length, ms: typeof performance !== "undefined" ? Math.round(performance.now() - t0) : 0 };
-  grupa.userData.statystyki = statystyki;
+  grupa.userData.statystyki = statystyki; grupa.userData.uOtoczenia = u;
   return { grupa, plan, warunki: w, uniformy: u, statystyki };
 }
 

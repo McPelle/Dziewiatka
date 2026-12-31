@@ -9,7 +9,7 @@ import { KameraZwiedzania, type TrybKamery } from "./kamera";
 import { zbudujSiatkeKolizji } from "./kolizje";
 import { startSpaceru, ujeciaStadionu, type UjecieNazwane } from "./ujecia";
 import { detaleZblizenia } from "./detaleZblizenia";
-import { zmienPore, type Pora } from "./pora";
+import { ustawObiektyPory, zmienPore, type Pora } from "./pora";
 import { wariantKoszenia } from "../zasoby/murawa";
 
 export type { Pora } from "./pora";
@@ -46,7 +46,7 @@ export function uruchomZwiedzanie(a: {
   let ujecie: string | null = null;
   kam.onZmiana = () => { if (kam.tryb === "spacer") ujecie = null; };
   const det = detaleZblizenia(stad.grupa, { nazwa: klub.nazwa, poziom: klub.poziom, zuzycie: zuz, snieg: a.snieg, sztuczna: klub.murawa === "sztuczna", lekka: a.lekka });
-  let sw = a.swiatla, pora = a.pora; det.pora(pora);
+  let sw = a.swiatla, pora = a.pora; det.pora(pora); if (pora !== "dzien") ustawObiektyPory(stad, pora);
   let przerwano = false, ileKol = 0;
   // siatka kolizji po pierwszych klatkach (w kawałkach) — do tego czasu: tylko ograniczenie wysokości nad murawą
   const tKol = setTimeout(() => { zbudujSiatkeKolizji(stad.grupa, gran, () => przerwano).then((k) => { if (k && !przerwano) { kam.kolizje = k; ileKol = k.ileTrojkatow; } }).catch(() => {}); }, 600);
@@ -55,10 +55,7 @@ export function uruchomZwiedzanie(a: {
     ujecia, murawa,
     przelec: (k) => {
       const u = ujecia.find((x) => x.klucz === k); if (!u) return;
-      // miejsce na trybunie: oczy ok. 1,2 m nad krzesełkiem pod kamerą (obrys trybuny jest prostopadłościanem, a trybuna — skosem)
-      const pod = kam.kolizje?.podloga(u.poz.x, u.poz.z, u.poz.y + 0.5) ?? -Infinity;
-      const poz = pod > u.poz.y - 1.2 ? u.poz.clone().setY(pod + 1.2) : u.poz;
-      kam.przelec({ poz, cel: u.cel }); ujecie = k;
+      kam.przelec(u); ujecie = k; // wysokość oczu nad stopniem i wolny widok: kamera.wolneUjecie
     },
     przybliz: (f) => { kam.przybliz(f); ujecie = null; },
     reset: () => { kam.reset(); ujecie = null; },

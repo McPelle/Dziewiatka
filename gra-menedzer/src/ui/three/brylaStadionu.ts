@@ -12,6 +12,8 @@ type P2 = [number, number];
 export interface SciezkaBryly { map: (t: number, u: number, y: number) => V3; luk: boolean; r0: number; t0: number; t1: number }
 const kolor = (k: string) => new THREE.Color(k);
 
+/** Owal o zaokrąglonych rogach z wymiarów budynku (gdy mapa nie ma obrysu). */
+export const owalObrysu = (dl: number, szer: number, n = 3.4): P2[] => Array.from({ length: 72 }, (_, k) => { const a = (k / 72) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), w = 2 / n; return [(Math.sign(c) * Math.pow(Math.abs(c), w) * dl) / 2, (Math.sign(s) * Math.pow(Math.abs(s), w) * szer) / 2]; });
 /** Obrys budynku stadionu: wielokąt obejmujący środek boiska (misa) — brak, gdy mapa ma tylko osobne trybuny. */
 export function obrysMisy(o: ObrysStadionu | undefined): P2[] | null {
   for (const w of o?.t ?? []) {
@@ -87,6 +89,7 @@ export function dachMembrany(g: Geo, gP: Geo | null, s: SciezkaBryly, n: number,
     g.rodzaj = 0;
     // odciąg doliny do korony
     const td = s.t0 + dl * i; belka(g, pkt(td, 1, 1), s.map(td, uB - 0.2, korona), 0.3, metal);
+    if (m.nogi) { const st = s.map(tS, uB + WYSUN * 0.55, 0.3), N = kolor(m.nogi); for (const z of [-1, 1]) belka(g, st, pkt(tS + z * dl * 0.42, 0.7, 1), 0.55, N); } // V: jedna stopa, dwa ramiona do krawędzi dachu
   }
 }
 
@@ -131,11 +134,20 @@ export function dachPlaski(g: Geo, gP: Geo | null, s: SciezkaBryly, obrys: P2[],
 export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas: number, maks: number, yG: number, w: NonNullable<BrylaStadionu["powloka"]>, lekka: boolean) {
   const K = kolor(w.kol), ciemny = K.clone().multiplyScalar(0.7), beton = kolor("#9b9c98"), SZKLO = kolor("#2f4250"), ts = podzial(s, 5, 0.08), ob = (t: number) => Math.min(uT + maks, uObrysu(s, obrys, t, uT + zapas)), uZ = ts.map(ob);
   const pr = w.profil ?? [[0, 0], [1, 0]], wych = (f: number) => { let i = 0; while (i < pr.length - 2 && f > pr[i + 1][0]) i++; const [a, x] = pr[i], [b, y] = pr[i + 1]; return x + ((y - x) * (f - a)) / (b - a); };
-  const H = yG - w.od, p = (i: number, f: number, o = 0) => s.map(ts[i], uZ[i] + wych(f) + o, w.od + H * f), n = w.typ === "lamele" ? Math.round(H / (lekka ? 1.8 : 0.9)) : Math.max(pr.length - 1, w.profil ? 10 : 1);
+  const oX = Math.max(1, ...obrys.map((q) => Math.abs(q[0]))), oZ = Math.max(1, ...obrys.map((q) => Math.abs(q[1])));
+  const dolK = (t: number) => { if (!w.luk) return w.od; const q = s.map(t, ob(t), 0), m = Math.min(1, Math.abs(q[0]) / oX, Math.abs(q[2]) / oZ); return w.od + w.luk * (1 - m * m); }; // dolna krawędź: prosta albo łuk od narożnika do narożnika
+  const uD = ts.map(dolK), H = yG - w.od, p = (i: number, f: number, o = 0) => s.map(ts[i], uZ[i] + wych(f) + o, uD[i] + (yG - uD[i]) * f), pal = w.typ === "luski" ? (w.kolory ?? [w.kol]).map(kolor) : [];
+  const n = w.typ === "luski" ? Math.round(H / (lekka ? 3.2 : 1.7)) : w.typ === "lamele" ? Math.round(H / (lekka ? 1.8 : 0.9)) : Math.max(pr.length - 1, w.profil ? 10 : 1);
   for (let i = 0; i < ts.length - 1; i++) {
     g.rodzaj = 2; g.quad(s.map(ts[i], uT, 0.04), s.map(ts[i + 1], uT, 0.04), s.map(ts[i + 1], uZ[i + 1] + 3, 0.04), s.map(ts[i], uZ[i] + 3, 0.04), beton);
     if (w.typ !== "stelaz") for (let k = 0; k < n; k++) {
-      const f0 = k / n, f1 = (k + (w.typ === "lamele" ? 0.6 : 1)) / n; g.rodzaj = w.typ === "siatka" ? 5 : w.typ === "panele" ? 3 : 0;
+      const f0 = k / n, f1 = (k + (w.typ === "lamele" ? 0.6 : 1)) / n;
+      if (w.typ === "luski") { // płytki 2,5 × 1,7 m: barwa z palety, czasem dwie obok siebie takie same
+        g.rodzaj = 5; const cz = lekka ? 1 : 2; for (let q = 0; q < cz; q++) { const x = Math.sin((i * cz + q) * 91.7 + k * 47.3 + (s.luk ? 5 : 0) + s.map(ts[i], 0, 0)[0] * 0.13) * 43758.5453, lo = x - Math.floor(x), A = p(i, f0), B = p(i + 1, f0), C = p(i + 1, f1), E = p(i, f1), mx = (a: V3, b: V3, v: number): V3 => [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v, a[2] + (b[2] - a[2]) * v];
+          g.quad(mx(A, B, q / cz), mx(A, B, (q + 1) / cz), mx(E, C, (q + 1) / cz), mx(E, C, q / cz), (k / n) ** 3 * 1.1 > (lo * 7) % 1 ? K : pal[Math.floor(lo * pal.length)]); }
+        continue;
+      }
+      g.rodzaj = w.typ === "siatka" ? 5 : w.typ === "panele" ? 3 : 0;
       g.quad(p(i, f0), p(i + 1, f0), p(i + 1, f1), p(i, f1), K);
     }
     g.rodzaj = 0;
@@ -143,18 +155,19 @@ export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas:
   }
   const dl = Math.abs(s.t1 - s.t0) * (s.luk ? Math.max(12, s.r0 + uT) : 1), m = Math.max(1, Math.round(dl / (w.podzial ?? 8)));
   for (let q = 0; q < m; q++) {
-    const t = s.t0 + ((s.t1 - s.t0) * (q + 0.5)) / m, z = ob(t), P = (f: number, o: number) => s.map(t, z + wych(f) + o, w.od + H * f);
+    const t = s.t0 + ((s.t1 - s.t0) * (q + 0.5)) / m, z = ob(t), dk = dolK(t), P = (f: number, o: number) => s.map(t, z + wych(f) + o, dk + (yG - dk) * f);
     const hb = ((s.t1 - s.t0) / m) * 0.5, sc = (k: number, f: number, y: number, o: number) => s.map(t + k * hb, z + wych(f) + o, y); // przęsło elewacji: k −1…1
-    if (w.od > 2) { // cofnięty przeszklony parter z drzwiami
-      g.quad(sc(-1, 0, 0, -3), sc(1, 0, 0, -3), sc(1, 0, w.od, -3), sc(-1, 0, w.od, -3), q % 3 === 1 ? kolor("#d9b45a").multiplyScalar(0.55) : SZKLO);
-      if (!lekka) { belka(g, sc(0, 0, 0, -2.95), sc(0, 0, w.od, -2.95), 0.14, ciemny); belka(g, sc(-1, 0, 2.6, -2.95), sc(1, 0, 2.6, -2.95), 0.16, ciemny); }
+    const rP = g.rodzaj, szyby = (...q: Parameters<typeof g.quad>) => { g.rodzaj = q[4] === SZKLO ? 6 : rP; g.quad(...q); g.rodzaj = rP; }; // szyby świecą po zmroku
+    if (dk > 2) { // cofnięty przeszklony parter z drzwiami
+      szyby(sc(-1, 0, 0, -3), sc(1, 0, 0, -3), sc(1, 0, dk, -3), sc(-1, 0, dk, -3), q % 3 === 1 && !w.luk ? kolor("#d9b45a").multiplyScalar(0.55) : SZKLO);
+      if (!lekka) { belka(g, sc(0, 0, 0, -2.95), sc(0, 0, dk, -2.95), 0.14, ciemny); belka(g, sc(-1, 0, 2.6, -2.95), sc(1, 0, 2.6, -2.95), 0.16, ciemny); }
     } else if (w.typ === "panele" && q % 4 === 2) { // wejście: portal z daszkiem
-      g.quad(sc(-0.6, 0, 0, 0.12), sc(0.6, 0, 0, 0.12), sc(0.6, 0, 3.4, 0.12), sc(-0.6, 0, 3.4, 0.12), SZKLO); g.quad(sc(-0.75, 0, 3.6, 0), sc(0.75, 0, 3.6, 0), sc(0.75, 0, 3.6, 2.4), sc(-0.75, 0, 3.6, 2.4), ciemny); belka(g, sc(-0.75, 0, 3.5, 2.4), sc(0.75, 0, 3.5, 2.4), 0.25, ciemny);
+      szyby(sc(-0.6, 0, 0, 0.12), sc(0.6, 0, 0, 0.12), sc(0.6, 0, 3.4, 0.12), sc(-0.6, 0, 3.4, 0.12), SZKLO); g.quad(sc(-0.75, 0, 3.6, 0), sc(0.75, 0, 3.6, 0), sc(0.75, 0, 3.6, 2.4), sc(-0.75, 0, 3.6, 2.4), ciemny); belka(g, sc(-0.75, 0, 3.5, 2.4), sc(0.75, 0, 3.5, 2.4), 0.25, ciemny);
     }
     if (w.typ === "panele") for (let y = Math.max(w.od, 3.2) + 1.2, n = 0; y + 1.7 < yG - 1; y += 3.6, n++) if ((q + n) % 5) { // pasy okien na piętrach
-      const f = (y - w.od) / H; g.quad(sc(-0.86, f, y, 0.06), sc(0.86, f, y, 0.06), sc(0.86, f, y + 1.7, 0.06), sc(-0.86, f, y + 1.7, 0.06), SZKLO); if (!lekka) for (const k of [-0.43, 0, 0.43]) belka(g, sc(k, f, y, 0.09), sc(k, f, y + 1.7, 0.09), 0.1, K);
+      const f = (y - w.od) / H; szyby(sc(-0.86, f, y, 0.06), sc(0.86, f, y, 0.06), sc(0.86, f, y + 1.7, 0.06), sc(-0.86, f, y + 1.7, 0.06), SZKLO); if (!lekka) for (const k of [-0.43, 0, 0.43]) belka(g, sc(k, f, y, 0.09), sc(k, f, y + 1.7, 0.09), 0.1, K);
     }
-    if (w.od > 0.5) belka(g, s.map(t, z - 0.6, 0), s.map(t, z - 0.6, w.od), 0.6, beton);
+    if (dk > 0.5) belka(g, s.map(t, z - 0.6, 0), s.map(t, z - 0.6, dk), 0.6, beton);
     if (w.podzial && !(lekka && w.typ === "lamele")) for (let k = 0, c = w.profil ? 8 : 1; k < c; k++) belka(g, P(k / c, w.typ === "lamele" ? -0.25 : 0.06), P((k + 1) / c, w.typ === "lamele" ? -0.25 : 0.06), w.typ === "stelaz" ? 0.35 : 0.16, w.typ === "siatka" || w.typ === "stelaz" ? K : ciemny);
   }
 }
@@ -203,13 +216,13 @@ export function budynekTrybuny(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number,
     g.rodzaj = 2; g.quad(P(a, uT, b.h), P(c, uT, b.h), P(c, u1, b.h), P(a, u0, b.h), dach);
     for (let y = 0; y < b.h; y += 3) { // kondygnacja 3 m: pas ściany i pas okien (dolne — za fasadą — bez okien)
       const y1 = Math.min(b.h, y + 1.1), y2 = Math.min(b.h, y + 3), kO = b.okna || (sr && y < (f?.h ?? 0)) ? K : S;
-      g.rodzaj = 3; g.quad(P(a, u0, y), P(c, u1, y), P(c, u1, y1), P(a, u0, y1), K); g.rodzaj = kO === K ? 3 : 0;
+      g.rodzaj = 3; g.quad(P(a, u0, y), P(c, u1, y), P(c, u1, y1), P(a, u0, y1), K); g.rodzaj = kO === K ? 3 : 6;
       g.quad(P(a, u0 - 0.12, y1), P(c, u1 - 0.12, y1), P(c, u1 - 0.12, y2), P(a, u0 - 0.12, y2), kO);
       g.rodzaj = 0;
       if (b.okna) { // jasny pas co drugie piętro, w każdym przęśle jedno wysokie okno
         const o = kolor(b.okna), q = (k: number, yy: number, w: number) => P(a + (c - a) * k, u0 + (u1 - u0) * k + w, yy);
         if (y > 0 && y % 6 === 3) g.quad(q(0, y + 0.2, 0.06), q(1, y + 0.2, 0.06), q(1, y + 0.8, 0.06), q(0, y + 0.8, 0.06), o);
-        if (y >= 3 && y2 - y1 > 1.5) { g.quad(q(0.27, y1 - 0.15, 0.04), q(0.73, y1 - 0.15, 0.04), q(0.73, y2 - 0.1, 0.04), q(0.27, y2 - 0.1, 0.04), o); g.quad(q(0.31, y1, 0.08), q(0.69, y1, 0.08), q(0.69, y2 - 0.25, 0.08), q(0.31, y2 - 0.25, 0.08), S); }
+        if (y >= 3 && y2 - y1 > 1.5) { g.quad(q(0.27, y1 - 0.15, 0.04), q(0.73, y1 - 0.15, 0.04), q(0.73, y2 - 0.1, 0.04), q(0.27, y2 - 0.1, 0.04), o); g.rodzaj = 6; g.quad(q(0.31, y1, 0.08), q(0.69, y1, 0.08), q(0.69, y2 - 0.25, 0.08), q(0.31, y2 - 0.25, 0.08), S); g.rodzaj = 0; }
       }
       if (kO === S && !lekka) for (let k = 0; k < 4; k++) { const t = a + ((c - a) * k) / 4, uu = u0 + ((u1 - u0) * k) / 4; belka(g, P(t, uu - 0.05, y1), P(t, uu - 0.05, y2), 0.12, K); }
     }
@@ -218,7 +231,7 @@ export function budynekTrybuny(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number,
   g.rodzaj = 0;
   if (!f) return;
   const F = kolor(f.kol), cok = F.clone().multiplyScalar(0.72), gzyms = F.clone().multiplyScalar(1.05), szyba = kolor("#2b3338"), xs = (x: number, uu: number, y: number) => s.map(xT(x), uu, y);
-  const uF = uObrysu(s, obrys, xT((f.x0 + f.x1) / 2 + 20), uT + 1), pl = (x0: number, x1: number, y0: number, y1: number, uu: number, k: THREE.Color) => g.quad(xs(x0, uu, y0), xs(x1, uu, y0), xs(x1, uu, y1), xs(x0, uu, y1), k);
+  const uF = uObrysu(s, obrys, xT((f.x0 + f.x1) / 2 + 20), uT + 1), pl = (x0: number, x1: number, y0: number, y1: number, uu: number, k: THREE.Color) => { g.rodzaj = k === szyba ? 6 : 0; g.quad(xs(x0, uu, y0), xs(x1, uu, y0), xs(x1, uu, y1), xs(x0, uu, y1), k); g.rodzaj = 0; };
   /** ściana x0–x1 z oknami: trójki wąskich okien na dwóch kondygnacjach, ościeża cofnięte o 25 cm */
   const sciana = (x0: number, x1: number, h: number, uu: number) => {
     pl(x0, x1, 0, 1, uu + 0.08, cok); g.quad(xs(x0, uu, h), xs(x1, uu, h), xs(x1, uu - 2, h), xs(x0, uu - 2, h), F);
@@ -256,12 +269,12 @@ const LITERY: Record<string, string> = {
   "Ł": "01000010000101001100110000100001111", "Ś": "00010001000111110000011100000111110", "Ą": "01110100011000111111100011000100010", "Ę": "11111100001111010000100001111100010",
   0: "01110100011001110101110011000101110", 1: "00100011000010000100001000010001110", 6: "00110010001000011110100011000101110", 9: "01110100011000101111000010001001100",
   R: "11110100011000111110101001001010001", "Ó": "00010011101000110001100011000101110",
-  L: "10000100001000010000100001000011111",
+  L: "10000100001000010000100001000011111", N: "10001110011100110101100111001110001", D: "11110100011000110001100011000111110", J: "00111000100001000010000101001001100", "=": "00000000001111100000111110000000000",
 };
 /** Kolor krzesełka: napis na dolnym poziomie, mieszany gradient na górnym — brak: paleta stadionu. lewo = t rosnące (patrząc z boiska). */
-export function barwyBryly(b: BrylaStadionu, bok: BokTrybuny | null, n1: number, n2: number, sektor: number, sektory: number): ((p: 0 | 1, nr: number, t: number) => THREE.Color | undefined) | undefined {
-  const np = b.napis && b.napis.bok === bok ? b.napis : undefined, mapa = (q?: [number, string][]) => q?.map(([f, k]) => [f, kolor(k)] as const), grG = mapa(b.gradientGora), grD = mapa(b.gradientDol);
-  if (!np && !grG && !grD) return undefined;
+export function barwyBryly(b: BrylaStadionu, bok: BokTrybuny | null, n1: number, n2: number, sektor: number, sektory: number, zaBramka?: "W" | "E"): ((p: 0 | 1, nr: number, t: number) => THREE.Color | undefined) | undefined {
+  const np = b.napis && b.napis.bok === bok ? b.napis : undefined, mapa = (q?: [number, string][]) => q?.map(([f, k]) => [f, kolor(k)] as const), grG = mapa(b.gradientGora), grD = mapa(b.gradientDol), wz = b.gradientWzdluz?.map(kolor), dlB = sektor * sektory;
+  if (!np && !grG && !grD && !wz) return undefined;
   const K = np && kolor(np.kol), T = np?.tlo && [np.tlo].flat().map(kolor), w = Math.max(7, Math.round(n1 * 0.62)), od = Math.round((n1 - w) / 2);
   const los = (a: number, c: number) => { const x = Math.sin(a * 127.1 + c * 311.7) * 43758.5453; return x - Math.floor(x); };
   const wg = Math.max(7, Math.round(n2 * 0.7)), od2 = Math.round((n2 - wg) / 2);
@@ -271,7 +284,11 @@ export function barwyBryly(b: BrylaStadionu, bok: BokTrybuny | null, n1: number,
       const sek = tekst.length > sektory ? (sektor * sektory) / tekst.length : sektor, ile = Math.max(sektory, tekst.length), w1 = p ? wg : w, od1 = p ? od2 : od;
       const x = -t / sek + tekst.length / 2 + ((ile - tekst.length) % 2) / 2, i = Math.floor(x), tl = T ? T[((i % 2) + 2) % 2] ?? T[0] : undefined, lit = LITERY[tekst[i] ?? ""]; if (!lit) return tl;
       const kx = Math.floor((x - i - 0.5) / 0.12 + 2.5), ky = 6 - Math.floor(((nr - od1) / w1) * 7);
-      return kx >= 0 && kx < 5 && ky >= 0 && ky < 7 && lit[ky * 5 + kx] === "1" ? K : tl;
+      if (kx >= 0 && kx < 5 && ky >= 0 && ky < 7 && lit[ky * 5 + kx] === "1") return K; if (tl) return tl;
+    }
+    if (wz) { // barwy wzdłuż trybuny: x rośnie od bramki W do E (N: t maleje, S: t rośnie), sąsiednie barwy wymieszane
+      const kon = bok === "W" || bok === "E" ? bok : zaBramka, f = kon === "W" ? 0 : kon === "E" ? 1 : Math.min(1, Math.max(0, 0.5 + ((bok === "N" ? -t : t) / Math.max(1, dlB)))), x = f * (wz.length - 1), i = Math.min(wz.length - 2, Math.floor(x));
+      return los(Math.round(t * 200), nr + p * 60) < x - i ? wz[i + 1] : wz[i];
     }
     const gr = p ? grG : grD; if (!gr) return undefined;
     const f = nr / Math.max(1, (p ? n2 : n1) - 1); let i = 0; while (i < gr.length - 2 && f > gr[i + 1][0]) i++;

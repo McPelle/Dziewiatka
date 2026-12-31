@@ -30,13 +30,15 @@ export interface KsztaltStadionu {
   /** zabudowane narożniki (zamknięta „misa") */
   narozniki?: boolean;
   /** kształt dachu: płaski (domyślnie) albo łukowy/falisty */
-  dachTyp?: "plaski" | "luk";
+  dachTyp?: "plaski" | "luk" | /** szereg walcowych łupin */ "fale";
   /** część dachu od strony boiska z przezroczystego poliwęglanu/ETFE/membrany (0..1 głębokości dachu) — murawa widoczna z lotu ptaka */
   dachPrzezr?: number;
   /** dach rozsuwany nad murawą: domyślnie otwarty, zamknięty przy deszczu, śniegu albo mrozie */
   dachRozsuwany?: boolean;
   /** bieżnia wokół boiska: lekkoatletyczna (czerwony tartan) albo żużlowa */
   bieznia?: "lekkoatletyczna" | "zuzlowa";
+  /** barwa nawierzchni bieżni lekkoatletycznej (domyślnie czerwony tartan) */
+  biezniaKolor?: string;
   /** paleta krzesełek (powtórzenie koloru = większy udział); brak → barwy klubu */
   krzeselka?: string[];
   /** paleta górnego poziomu (jeśli inna niż dolnego) */
@@ -136,9 +138,9 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
   "Lechia Gdańsk": misa(2, ["#1f6b3a", "#2d8a4a", "#5aa05a", "#1f6b3a", "#8ab45a"], "mozaika",
     "Polsat Plus Arena Gdańsk: dwupoziomowa misa pod pełnym dachem, bursztynowa elewacja z poliwęglanu; krzesełka w odcieniach zieleni (po proteście kibiców zamiast żółtych).",
     { elewacja: "#d98a1c", dachKolor: "#d9a54a" }),
-  "Arka Gdynia": czteryOsobne(["#f2c230", "#1d5aa8"], "sektory",
-    "Stadion Miejski w Gdyni (2011): cztery zadaszone jednopoziomowe trybuny, otwarte narożniki; żółto-niebieskie krzesełka."),
-  "ŁKS Łódź": misa(1, ["#ffffff", "#ffffff", "#ffffff", "#c8102e"], "mozaika",
+  "Arka Gdynia": misa(1, ["#f0c41c", "#f0c41c", "#f0c41c", "#2f7cc8", "#2f7cc8"], "mozaika",
+    "Stadion Miejski w Gdyni (2011): jednopoziomowa misa z zabudowanymi narożnikami pod białym falistym dachem, cztery pochylone maszty; krzesełka żółte i błękitne wymieszane."),
+  "ŁKS Łódź": misa(1, ["#eceded", "#eceded", "#dfe1e2", "#eceded", "#dfe1e2", "#eceded", "#b51f2e"], "mozaika",
     "Stadion im. Władysława Króla: jednopoziomowa zadaszona misa; krzesełka biało-czerwone, z przewagą bieli."),
   "Polonia Warszawa": {
     trybuny: { S: { u: 0.45, dach: true, stara: true, d: 0.8 }, N: { u: 0.35, stara: true, d: 0.9 }, E: { u: 0.2, stara: true, d: 0.7 } },
@@ -147,30 +149,30 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
   },
   "Ruch Chorzów": {
     trybuny: { S: { u: 0.4, dach: true }, N: { u: 0.25, stara: true }, W: { u: 0.18, stara: true, d: 0.8 }, E: { u: 0.17, stara: true, d: 0.8 } },
-    krzeselka: ["#1d3f94", "#ffffff", "#1d3f94"], wzor: "sektory",
-    opis: "Stadion przy Cichej: zadaszona trybuna główna, pozostałe trzy odkryte, stare (?); niebiesko-białe krzesełka.",
+    krzeselka: ["#2b62b5", "#2b62b5", "#3573c2"], wzor: "mozaika", // zdjęcia: stadiumguide.com, footballtripper.com
+    opis: "Stadion przy Cichej: zadaszona trybuna główna z niebieską blachą, pozostałe odkryte i stare; krzesełka niebieskie.",
   },
-  "Miedź Legnica": {
-    trybuny: { S: { u: 0.35, dach: true }, N: { u: 0.3, dach: true }, W: { u: 0.17 }, E: { u: 0.18 } },
-    krzeselka: ["#1f7a3a", "#1d3f94", "#c8102e"], wzor: "sektory",
-    opis: "Stadion im. Orła Białego: cztery trybuny, zadaszone wzdłuż boiska, odkryte za bramkami (?).",
+  "Miedź Legnica": { // zdjęcie z lotu ptaka: osir.legnica.eu (OSiR, zarządca); krzesełka — MODEL
+    trybuny: { S: { u: 0.35, dach: true }, N: { u: 0.3, dach: true }, W: { u: 0.17, dach: true }, E: { u: 0.18, dach: true } },
+    krzeselka: ["#1f7a3a", "#1d3f94", "#c8102e"], wzor: "sektory", dachTyp: "fale", dachKolor: "#c9ced2",
+    opis: "Stadion im. Orła Białego: cztery osobne trybuny, każda pod srebrnym dachem z rzędu łupin, w narożnikach wysokie maszty.",
   },
   "Puszcza Niepołomice": glownaIOdkryta(["#1f7a3a", "#ffffff"], "Stadion Puszczy (ok. 2 tys.): zadaszona trybuna główna i mała naprzeciw (?)."),
   "Polonia Bytom": glownaIOdkryta(["#1d3f94", "#c8102e"], "Stadion Polonii Bytom: kameralna zadaszona trybuna główna (?)."),
   // Pogoń (1. Liga) gra u Znicza w Pruszkowie — WSPOLNE_STADIONY niżej; stadion przy Mokronoskich zostaje rezerwom
   "Pogoń II Grodzisk Mazowiecki": glownaIOdkryta(undefined, "Stadion Pogoni w Grodzisku Maz.: mała zadaszona trybuna (?).", { otoczenie: "miasto" }, 0.4),
   "Pogoń III Grodzisk Mazowiecki": glownaIOdkryta(undefined, "Stadion Pogoni w Grodzisku Maz.: mała zadaszona trybuna (?).", { otoczenie: "miasto" }, 0.4),
-  "Odra Opole": misa(1, ["#1d3f94", "#1d3f94", "#c8102e"], "mozaika",
-    "Stadion Opolski (2024): jednopoziomowy, zadaszony, zamknięte narożniki (?); krzesełka niebiesko-czerwone (?)."),
+  "Odra Opole": misa(1, ["#2c4f8c", "#2c4f8c", "#cf2c33"], "mozaika",
+    "Itaka Arena (2025): jednopoziomowa misa pod jasnym dachem, elewacja z białej membrany wyciętej w łuki; krzesełka czerwone i niebieskie z napisem „OPOLE”."),
   "Stal Rzeszów": {
     trybuny: { S: { u: 0.6, dach: true }, N: { u: 0.4 } }, bieznia: "lekkoatletyczna",
     krzeselka: ["#1d3f94", "#ffffff"], wzor: "sektory",
     opis: "Stadion Miejski w Rzeszowie (Hetmańska): bieżnia lekkoatletyczna, zadaszona trybuna główna, odkryta naprzeciw (?).",
   },
-  "Stal Mielec": {
-    trybuny: { S: { u: 0.35, dach: true }, N: { u: 0.35, dach: true }, W: { u: 0.15, dach: true }, E: { u: 0.15, dach: true } },
-    krzeselka: ["#1d3f94", "#ffffff"], wzor: "sektory",
-    opis: "Stadion Miejski w Mielcu: piłkarski (bez bieżni od przebudowy), cztery zadaszone trybuny (?).",
+  "Stal Mielec": { // zdjęcia: stalmielec.com (strona klubu, Stadion) — dwie trybuny pod ciemnym dachem, niebieska bieżnia, maszty kratowe w narożnikach
+    trybuny: { S: { u: 0.52, dach: true, d: 0.95 }, N: { u: 0.48, dach: true, d: 0.95 } }, bieznia: "lekkoatletyczna", biezniaKolor: "#4f86ad",
+    krzeselka: ["#e9ecee", "#e9ecee", "#1f4fa3", "#e9ecee"], wzor: "mozaika", dachKolor: "#d6dade",
+    opis: "Stadion Miejski w Mielcu: niebieska bieżnia dookoła boiska, dwie długie trybuny pod jasnym dachem z rzędem lamp, krzesełka białe i niebieskie wymieszane.",
   },
   "Bruk-Bet Termalica Nieciecza": {
     trybuny: { S: { u: 0.4, dach: true }, N: { u: 0.3, dach: true }, W: { u: 0.15, d: 0.8 }, E: { u: 0.15, d: 0.8 } },
@@ -182,19 +184,19 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     wzor: "sektory", opis: "Stadion Miejski w Skierniewicach: bieżnia lekkoatletyczna, zadaszona trybuna główna (?).",
   },
   "Warta Poznań": glownaIOdkryta(["#1f7a3a", "#ffffff"], "Stadion przy Drodze Dębińskiej („Ogródek\"): kameralny, zadaszona trybuna główna (?).", { otoczenie: "metropolia" }),
-  "Podbeskidzie Bielsko-Biała": czteryOsobne(["#c8102e", "#ffffff", "#1d3f94"], "sektory",
-    "Stadion Miejski w Bielsku-Białej (2016): cztery osobne trybuny pod falistymi, łukowymi dachami, otwarte narożniki.",
-    { dachTyp: "luk", elewacja: "#e8e8e8" }),
+  "Podbeskidzie Bielsko-Biała": misa(1, ["#b3271f", "#d4532a", "#dd9d2c", "#3c8453", "#2f5fa4"], "mozaika",
+    "Stadion Miejski w Bielsku-Białej (2016): zamknięta misa, dwa poziomy na długiej trybunie, dach na stalowych kratownicach; krzesełka od czerwieni po błękit z napisem „BIELSKO=BIAŁA”.",
+    { trybuny: { S: { u: 0.3, p: 2, dach: true }, N: { u: 0.3, p: 2, dach: true }, W: { u: 0.2, dach: true }, E: { u: 0.2, dach: true } }, elewacja: "#a9aaa6" }),
 
   // ——— Betclic 2. Liga ———
-  "Zawisza Bydgoszcz": {
-    trybuny: { S: { u: 0.34, p: 2, dach: true }, N: { u: 0.3 }, W: { u: 0.18 }, E: { u: 0.18 } }, bieznia: "lekkoatletyczna",
-    krzeselka: ["#1d3f94", "#1d3f94", "#222222", "#ffffff"], wzor: "mozaika",
-    opis: "Stadion im. Zdzisława Krzyszkowiaka: owalna misa wokół 9-torowej bieżni lekkoatletycznej, zadaszona dwupoziomowa trybuna główna, reszta odkryta; krzesełka niebiesko-czarne (?).",
+  "Zawisza Bydgoszcz": { // zdjęcia: footballtripper.com (barwy krzesełek wg wysokości — brylyStadionow.ts)
+    trybuny: { S: { u: 0.34, p: 2, dach: true }, N: { u: 0.3 }, W: { u: 0.18 }, E: { u: 0.18 } }, bieznia: "lekkoatletyczna", biezniaKolor: "#4aa3da",
+    krzeselka: ["#23262b", "#2f7fc4", "#e0b63a"], wzor: "mozaika", dachTyp: "luk", dachKolor: "#50555b", elewacja: "#d3d5d4",
+    opis: "Stadion im. Zdzisława Krzyszkowiaka: owal dookoła błękitnej bieżni, trybuna główna pod wielkim ciemnym dachem na kratownicy, reszta odkryta; krzesełka u dołu czarne, wyżej błękitne, na górze żółte.",
   },
-  "GKS Tychy": czteryOsobne(["#1f7a3a", "#c8102e", "#222222", "#1f7a3a"], "mozaika",
-    "Stadion Miejski w Tychach (2015): cztery osobne zadaszone trybuny (dach z poduszek), otwarte narożniki; krzesełka wielobarwne (?).",
-    { dachKolor: "#eef2f4" }),
+  "GKS Tychy": misa(2, ["#d2452c", "#c93f2a"], "mozaika",
+    "Stadion Miejski w Tychach (2015): zamknięta misa pod czarnym dachem, dolny poziom pomarańczowoczerwony, górny ciemnozielony.",
+    { krzeselkaGorne: ["#1f6b40", "#1f6b40", "#24312b"], elewacja: "#8c8e90" }),
   "Olimpia Grudziądz": {
     trybuny: { S: { u: 0.6, dach: true, d: 0.9 }, N: { u: 0.4, d: 0.8 } }, bieznia: "lekkoatletyczna",
     wzor: "sektory", opis: "Stadion Miejski w Grudziądzu: bieżnia lekkoatletyczna, zadaszona trybuna główna (?).",
@@ -205,11 +207,8 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     krzeselka: ["#1f7a3a", "#ffffff", "#c8102e"], wzor: "sektory",
     opis: "Stadion Oporowska: dawny stadion Śląska, zadaszona trybuna główna i niskie trybuny za bramkami; strona naprzeciw po rozbiórce pusta.",
   },
-  "Sandecja Nowy Sącz": {
-    trybuny: { S: { u: 0.5, dach: true }, N: { u: 0.3 }, W: { u: 0.2, d: 0.8 } },
-    krzeselka: ["#1f7a3a", "#222222", "#ffffff"], wzor: "sektory",
-    opis: "Stadion im. ojca Władysława Augustynka (w przebudowie): nowa zadaszona trybuna główna, odkryte pozostałe (?).",
-  },
+  "Sandecja Nowy Sącz": misa(1, ["#e4e7e8", "#e4e7e8", "#c3c9cc", "#5a6066"], "mozaika",
+    "Stadion Miejski w Nowym Sączu (2025): zamknięta misa pod czarnym dachem o ściętych narożnikach, krzesełka białe i szare z czarnym napisem „SANDECJA”.", { elewacja: "#26282b" }),
   "Podhale Nowy Targ": glownaIOdkryta(["#1f7a3a", "#c8102e"], "Stadion Podhala: mała zadaszona trybuna główna (?).", {}, 0.4),
   "Chojniczanka Chojnice": glownaIOdkryta(["#c8102e", "#ffffff"], "Stadion Miejski Chojniczanka 1930: zadaszona trybuna główna, odkryta naprzeciw (?)."),
   "Rekord Bielsko-Biała": glownaIOdkryta(undefined, "Centrum Sportu Rekord: mała zadaszona trybuna (?).", {}, 0.4),
@@ -226,10 +225,10 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
   "Świt Szczecin": glownaIOdkryta(["#1f7a3a", "#f2c230"], "Obiekt MOSRiR Skolwin: mała trybuna (?).", { otoczenie: "miasto" }, 0.4),
   // Resovia (2. Liga) gra na Stadionie Miejskim ze Stalą — WSPOLNE_STADIONY niżej
   "Sokół Kleczew": glownaIOdkryta(undefined, "Stadion Miejski w Kleczewie: mała zadaszona trybuna (?).", { otoczenie: "wies" }, 0.4),
-  "Górnik Łęczna": {
-    trybuny: { S: { u: 0.4, dach: true }, N: { u: 0.3 }, W: { u: 0.15 }, E: { u: 0.15 } },
-    krzeselka: ["#1f7a3a", "#222222"], wzor: "sektory",
-    opis: "Stadion Górnika Łęczna: zadaszona trybuna główna, pozostałe odkryte (?); zielono-czarne krzesełka.",
+  "Górnik Łęczna": { // zdjęcia i plan: footballtripper.com; dachy długich trybun także na mapie (OpenStreetMap)
+    trybuny: { S: { u: 0.38, dach: true }, N: { u: 0.4, dach: true }, E: { u: 0.22 } },
+    krzeselka: ["#1f8a4c", "#1f8a4c", "#e6bd2a"], wzor: "sektory", dachTyp: "fale", dachKolor: "#e2ddd0",
+    opis: "Stadion Górnika Łęczna: dwie długie trybuny pod jasnymi dachami z rzędu łupin, za jedną bramką odkryta, za drugą hala sportowa; krzesełka zielone i żółte.",
   },
   "Znicz Pruszków": glownaIOdkryta(["#c8102e", "#ffffff"], "Stadion Znicza: zadaszona trybuna główna i mniejsza naprzeciw (?)."),
   "Legia II Warszawa": glownaIOdkryta(["#00703c", "#ffffff", "#c8102e"], "Legia Training Center: mała zadaszona trybuna przy boisku treningowym.", { otoczenie: "wies" }, 0.3),
