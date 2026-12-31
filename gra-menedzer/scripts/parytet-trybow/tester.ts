@@ -9390,6 +9390,14 @@ async function sekcja2118Fundament4K() {
   const prof = czytaj("src/ui/jakosc4k/profil.ts");
   ok(!/from "\.\.\/\.\.\/engine|tryb|kariera/i.test(prof.split("\n").filter((l) => l.startsWith("import")).join("\n")) && !/from "three"/.test(prof), "profil zależy tylko od urządzenia (bez trybu gry, bez three.js) — identyczny w menedżerze i zawodniku, symulowanym i granym");
   ok(/<UstawieniaProfilu /.test(czytaj("src/ui/Wiecej.tsx")) && /UstawieniaGrafiki/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")), "wybór jakości (Auto / profile) w tej samej karcie Grafika w obu karierach (1:1)");
+  { // 2.2.0: komplet meczowy — komputer 4096 px, telefon w budżecie karty (pole 3072, bramkarz 2048), słabsze profile bez zmian
+    const { bokiKompletu } = await import("../../src/ui/jakosc4k/pamiecKarty"), zr = (p = 1) => (p === 1 ? 4096 : 4096), nav = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+    const na = (ua: string) => Object.defineProperty(globalThis, "navigator", { value: { userAgent: ua, platform: "", maxTouchPoints: 0 }, configurable: true });
+    na("Mozilla/5.0 (X11; Linux x86_64)"); const pc = [bokiKompletu(true, false, zr), bokiKompletu(true, true, zr), bokiKompletu(false, false, zr)];
+    na("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"); const tel = [bokiKompletu(true, false, zr), bokiKompletu(true, true, zr), bokiKompletu(false, false, zr)];
+    if (nav) Object.defineProperty(globalThis, "navigator", nav); else delete (globalThis as { navigator?: unknown }).navigator;
+    ok(JSON.stringify(pc) === "[[2048,2048],[2048,2048],[256,256]]" && JSON.stringify(tel) === "[[1536,1024],[1024,512],[256,256]]", `komplet meczowy: komputer 4096 px, telefon w budżecie pamięci (${JSON.stringify([pc, tel])})`);
+  }
   const uzycia: [string, RegExp][] = [["src/ui/three/Mecz3D.tsx", /dprSceny\(parametryAktywne\(\)/], ["src/ui/three/Stadion3DWidok.tsx", /dprSceny\(parametryAktywne\(\)/], ["src/ui/three/stadion3d.ts", /zrodlo4k\(664 \/ 1024\)/],
     ["src/ui/three/stroj3d.ts", /zrodlo4k\(\) \/ 2/], ["src/ui/three/herb3d.ts", /obrazHerbu3D\(cel, profilAktywny\(\)\.profil === "ultra" \? zrodlo4k\(\) : rozmiar4k\(512\)/], ["src/ui/three/sponsorzyStadionu3d.ts", /skala4k\(Math\.max\(w, h\)\)/],
     ["src/ui/three/zasoby/murawa.ts", /anizotropia4k\(\)/], ["src/ui/zdjecie/scena3d.ts", /rozmiar4k\(we\.szer[\s\S]*zrodlo4k\(wy \/ sz\)/]];
@@ -9398,7 +9406,7 @@ async function sekcja2118Fundament4K() {
   const m3 = czytaj("src/ui/three/Mecz3D.tsx"), st3 = czytaj("src/ui/three/stadion3d.ts");
   ok(/samples: probkiMsaa\(parametryAktywne\(\)/.test(m3) && /cien4k\(Math\.min\(o\.cienMaks/.test(czytaj("src/ui/three/tv/oswietlenieTV.ts")) && /mapaCieni\(parametryAktywne\(\), lekka \? 1024 : 2048/.test(st3), "cienie i MSAA z profilu: mecz (kaskada cieni TV, próbki MSAA łańcucha efektów) i stadion");
   ok(/tlumProfilu\(parametryAktywne\(\), !!o\.lekka\)/.test(st3) && /LOD_3D = o\.kibice3d\?\.zasieg \?\? \(tl4k\.pelneDo/.test(st3) && /BUDZET_3D = o\.kibice3d\?\.budzet \?\? \(tl4k\.budzet3d/.test(st3), "LOD tłumu z profilu (liczba sylwetek, promień i budżet kibiców 3D) — ten sam stadion w meczu i podglądzie");
-  ok(/Rp = u4k \? zrodlo4k\(\) \/ 2 : 256/.test(m3) && /pt\.tex\.dispose\(\)/.test(m3) && /zrodlo4k\(0\.5\)/.test(czytaj("src/ui/three/pilkaTekstura.ts")), "atlas strojów meczu (4K 2×2048 = 4096, rezerwacja w budżecie, zwolnienie po meczu) i tekstura piłki (4096×2048) ze źródła 4K");
+  ok(/\[Rp, Rr\] = bokiKompletu\(u4k, br, zrodlo4k\)/.test(m3) && /pt\.tex\.dispose\(\)/.test(m3) && /zrodlo4k\(0\.5\)/.test(czytaj("src/ui/three/pilkaTekstura.ts")), "atlas strojów meczu (4K 2×2048 = 4096, rezerwacja w budżecie, zwolnienie po meczu) i tekstura piłki (4096×2048) ze źródła 4K");
   ok(/0\.5 \* length\(fwidth\(pl\)\)/.test(czytaj("src/ui/three/zasoby/murawa.ts")), "murawa: dalekie linie ciągłe (wygładzanie ze śladu piksela, nie przerywane pod płaskim kątem)");
   ok(/basis_transcoder\.wasm/.test(czytaj("scripts/build-strona.mjs")) && /loadAsync\(z\.zapas\)/.test(czytaj("src/ui/jakosc4k/ktx2.ts")), "KTX2/Basis: transkoder w zasobach PWA (3d/basis, leniwie), zawsze z zapasowym obrazem");
 }
@@ -9468,9 +9476,9 @@ async function sekcja2118Zrodlo4K() {
   const T = czytaj("src/ui/jakosc4k/tekstury3d.ts"), P = await import("../../src/ui/jakosc4k/profil"), I = await import("../../src/ui/jakosc4k/inwentarz");
   ok(/export function zrodlo4k\(proporcja = 1\)/.test(T) && P.PARAMETRY.ultra.etykieta === "4K" && P.rozmiarTekstury(P.PARAMETRY.ultra, 4096) === 4096 && P.rozmiarTekstury(P.PARAMETRY.slaby, 4096) === 1024, "źródło 4096; profil nazywa się „4K”; słaby = zmniejszenie do 1024");
   const sciezki: [string, RegExp, string][] = [
-    ["src/ui/three/Mecz3D.tsx", /Rp = u4k \? zrodlo4k\(\) \/ 2 : 256, Rr = u4k \? zrodlo4k\(0\.5\) \/ 2/, "mecz: atlas stroju 4096 i rękawy 4096×2048"],
+    ["src/ui/jakosc4k/pamiecKarty.ts", /!urzadzenieMobilne\(\) \? \[zrodlo\(\) \/ 2, zrodlo\(0\.5\) \/ 2\]/, "mecz: atlas stroju 4096 i rękawy 4096×2048"],
     ["src/ui/three/stroj3d.ts", /o\.teksturaR \?\? zrodlo4k\(\) \/ 2[\s\S]*o\.rekawyR \?\? zrodlo4k\(0\.5\) \/ 2/, "360°, kreator, portret, karta: ten sam atlas 4096"],
-    ["src/ui/three/wyglad3d2110.ts", /const W4 = zrodlo4k\(OPH \/ OPW\)/, "opaska 4096×512"], ["src/ui/three/pilkaTekstura.ts", /zrodlo4k\(0\.5\)/, "piłka 4096×2048"],
+    ["src/ui/three/wyglad3d2110.ts", /const W4 = Math\.min\(naTelefonie\(4096, 2048\), zrodlo4k\(OPH \/ OPW\)\)/, "opaska 4096×512"], ["src/ui/three/pilkaTekstura.ts", /zrodlo4k\(0\.5\)/, "piłka 4096×2048"],
     ["src/ui/three/stadion3d.ts", /zrodlo4k\(664 \/ 1024\) \/ 1024/, "murawa 4096"], ["src/ui/three/sponsorzyStadionu3d.ts", /ZRODLO_4K \/ Math\.max\(w, h\)/, "banery 4096"],
     ["src/ui/three/herb3d.ts", /zrodlo4k\(\) : rozmiar4k\(512\)/, "herb 4096"], ["src/ui/zdjecie/scena3d.ts", /zrodlo4k\(wy \/ sz\)/, "zdjęcie drużyny 4096"]];
   for (const [f, re, t] of sciezki) ok(re.test(czytaj(f)), `źródło 4K — ${t} (identycznie w 4 karierach: jedna ścieżka kodu)`);

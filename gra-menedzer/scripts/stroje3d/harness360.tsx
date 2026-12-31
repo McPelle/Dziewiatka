@@ -10,7 +10,7 @@ import { createRoot } from "react-dom/client";
 import { Text, View } from "react-native";
 import stan from "../zdjecie-druzyny/podglad/stan.json";
 import { Stroj360 } from "../../src/ui/stroj360/Stroj360";
-import { uriNaszywkiLigi, uriSliniakaBetclic } from "../../src/ui/naszywkiWektorowe";
+import { uriNaszywkiLigi, uriSliniakaBetclic, znakLotto } from "../../src/ui/naszywkiWektorowe";
 import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "../../src/ui/odznakaRekawa";
 import { uriZnakuOficjalnego } from "../../src/ui/odznakiOficjalne";
 import { zrodloZasobuLigi } from "../../src/ui/LogoLigi";
@@ -61,13 +61,13 @@ const repr = liga === "repr", uefa = liga === "lm" || liga === "le", meczR = q.g
 const ofic = (wzor: string) => ({ ...uriZnakuOficjalnego({ typ: "odznaka", wzor } as any)!, ...bez, pole: true });
 const zasob = (k: string) => { const z = zrodloZasobuLigi(k as any); return { uri: String(z.src), prop: z.prop, ...bez }; };
 const sts = liga === "pp" || liga === "sp", uefa2 = uefa || liga === "lk";
-const prawy = repr ? (meczR === "tow" ? [] : [odz(q.get("odz") ?? "elMs")]) : uefa2 ? [odz(liga), ofic("uefaFundacja")] : sts ? [ofic(liga === "pp" ? "pp" : "superpuchar")] : liga === "l4" ? [zasob("l4Kp")]
+const prawy = repr ? (meczR === "tow" ? [] : [odz(q.get("odz") ?? "elMs")]) : uefa2 ? [q.get("debiut") === "1" ? { ...uriZnakuOficjalnego({ typ: "odznaka", wzor: "lm", debiut: true } as any)!, ...bez, pole: true } : odz(liga), ofic("uefaFundacja")] : sts ? [ofic(liga === "pp" ? "pp" : "superpuchar")] : liga === "l4" ? [zasob("l4Kp")]
   : liga === "ekstra" ? [{ uri: EK_BIALY, prop: 1.795, ...bez, warianty: [{ kolor: "#ffffff", uri: EK_BIALY }, { kolor: "#0e1d45", uri: EK_GRANAT }] }]
   : liga === "ekstra100" ? [{ uri: EK100_BIALY, prop: 1.675, ...bez, warianty: [{ kolor: "#ffffff", uri: EK100_BIALY }, { kolor: "#0e1d45", uri: EK100_GRANAT }] }] // 1.6.6: 100. sezon (2026/27)
   : [{ ...uriNaszywkiLigi(liga as "l1"), ...bez, pole: true }];
 const extra: any = betclic ? { herb: q.get("herbKadr") === "1" ? herbKadryUri() : herbSvg, // &herbKadr=1 — herb z koszulki reprezentacji Polski (G60, sesja 7)
   sponsorzy: { producent: q.get("prod") ?? "Zefirek Sport", ...(repr ? {} : { piers: q.get("piers") ?? "Kamionylan Ogrody", rekaw: q.get("rekaw") ?? "Pizzeria Stolarnia" }) },
-  naszywki: { prawy, lewy: repr && meczR !== "tow" ? [respect] : [], nadHerbem: gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : sts ? { sliniak: ofic(liga === "pp" ? "pp" : "superpuchar") } : {}),
+  naszywki: { prawy, lewy: repr && meczR !== "tow" ? [respect] : [], nadHerbem: q.get("final") ? [{ ...uriOdznakiTekstowej(q.get("final")!, "transparent", "#c9a227"), ...bez, pole: true, id: "uefa:final" }] : gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^ekstra/.test(liga) ? { sliniak: znakLotto() } : /^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : sts ? { sliniak: ofic(liga === "pp" ? "pp" : "superpuchar") } : {}),
     piersMaxCm2: repr ? 0 : uefa2 ? 200 : 350, numerPrzod: repr } } : {};
 
 // G41: opaska kapitana z gry (scripts/opaska-kapitana/render3d.mjs: window.__kap = strojMeczu(…).opaski(true).kapitan, obrazy jako data URI)

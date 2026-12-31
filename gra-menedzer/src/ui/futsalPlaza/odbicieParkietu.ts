@@ -34,6 +34,7 @@ const SHADER = {
 
 /** Płaszczyzna odbicia nad parkietem (y = 0,002 m, pod liniami). `rozdz` — bok tekstury odbicia (px). */
 /** Mapa zużycia lakieru w skali płaszczyzny (dl × sz): plamy przy bramkach i w środku boiska L × S (cx, cz — środek boiska w płaszczyźnie). MODEL. */
+import { naTelefonie } from "../jakosc4k/pamiecKarty";
 export function mapaZuzycia(dl: number, sz: number, L: number, S: number, cx: number, cz: number, zuzycie: number, ziarno: number): THREE.Texture | null {
   if (typeof document === "undefined" || zuzycie <= 0) return null; const c = document.createElement("canvas"); c.width = 512; c.height = Math.max(64, Math.round(512 * sz / dl)); const x = c.getContext("2d")!;
   let z = ziarno | 1; const r = () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z >>> 0) % 100000) / 100000; };
@@ -46,7 +47,7 @@ export function mapaZuzycia(dl: number, sz: number, L: number, S: number, cx: nu
 }
 export function odbicieParkietu(dl: number, sz: number, rozdz = 1024, sila = 0.5, zuzycie: THREE.Texture | null = null): THREE.Mesh {
   const r = new Reflector(new THREE.PlaneGeometry(dl, sz, 24, 24), { // gęsta siatka — poprawna interpolacja rzutu przy kamerze nad płaszczyzną
-    textureWidth: rozdz, textureHeight: Math.round(rozdz * sz / dl), clipBias: 0.003, color: 0xd8c8b0, shader: SHADER });
+    textureWidth: rozdz, textureHeight: Math.round(rozdz * sz / dl), clipBias: 0.003, multisample: naTelefonie(4, 0), color: 0xd8c8b0, shader: SHADER });
   const m = r.material as THREE.ShaderMaterial; m.transparent = true; m.depthWrite = false; m.uniforms.sila.value = sila; if (zuzycie) { m.uniforms.tZuzycie.value = zuzycie; m.uniforms.maZuzycie.value = 1; }
   r.rotation.x = -Math.PI / 2; r.position.y = 0.002; r.renderOrder = 1; r.name = "odbicieParkietu"; return r;
 }

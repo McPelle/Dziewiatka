@@ -9,6 +9,7 @@
 // neonu korków, różnorodność, determinizm), C. plan otoczenia meczu 100% szczebli (służby, policja, ratownicy, media, podający),
 // D. tłum: każdy klub wszystkich lig (barwy, różnorodność, kurtki i czapki wg pogody), E. portrety, F. model 3D każdej roli
 // (części ciała i ubioru, stopy na ziemi, skala, nakrycie głowy, napis, przestrzeń barw).
+import { planSprzetuRealizacji } from "../../src/ui/three/sprzetRealizacji3d";
 import "../testy-gry/srodowisko";
 import "../studio-grafiki/generatory/stadiony/atrapaDom";
 import * as THREE from "three";
@@ -332,6 +333,11 @@ async function wzorLawki() {
 }
 const BUTY_ELEG = (b: string) => ["#16181c", "#2a1d14", "#3a2a1e"].includes(b);
 function koniec() {
+  // 2.2.0: każda kamera TV przy boisku patrzy na murawę (obiektyw ku lokalnemu −z), nie w trybuny
+  { for (const n of [2, 4, 8, 12, 16, 24]) for (const k of planSprzetuRealizacji(n, 105, 68).kamery) {
+      const wx = -Math.sin(k.rotY), wz = -Math.cos(k.rotY), d = Math.hypot(k.x, k.z);
+      ok((wx * -k.x + wz * -k.z) / d > 0.8, `kamera ${k.rodzaj} (${n} kamer) nie patrzy na boisko: x=${k.x} z=${k.z} rotY=${k.rotY.toFixed(2)}`);
+    } }
   if (bledy.length) { console.log(`\nOSOBY: ${bledy.length} błędów na ${testy} sprawdzeń:`); for (const b of bledy.slice(0, 60)) console.log(`  ✗ ${b}`); process.exit(1); }
   console.log(`\nOSOBY${SZYBKO ? " (skrót)" : ""}: OK — ${testy} sprawdzeń, każda osoba w komplecie`); process.exit(0);
 }

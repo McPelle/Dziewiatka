@@ -14,7 +14,7 @@ import { stworzPostac, naGlowie, wDloni, type Postac } from "./zawodnik3d";
 import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { opcjePostaciOsoby, ubiorOsoby, SKALA_DZIECKA, type RolaOsobyTla, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
 import { czapkaZimowa3d, nalozWierzch, znakiOdziezyKlubu } from "../ubior3d";
-import { czapkaDaszek4k } from "./odziez4k";
+import { czapkaDaszek4k, materialLodOdziezy } from "./odziez4k";
 import type { BudowaCiala } from "../../engine/budowa";
 import { lodDziecka } from "./dzieckoLod";
 
@@ -114,6 +114,17 @@ r.trzyma = { ob: ap, r: new THREE.Vector3(-0.074, -0.012, 0.020), l: new THREE.V
 
 export interface OpcjeOsoby3D { dna?: number; budowa?: BudowaCiala; osoba?: string; seed?: number; model?: boolean; lekka?: boolean; twarz?: boolean; siwy?: boolean; lysy?: boolean; twarzOs?: Parameters<typeof stworzPostac>[0]["twarzOs"] }
 
+/** X66: kamizelka z szafy na planach 1–2 — osoby spoza drużyn nie miały na scalonej siatce cechy aWzorL, więc maska z taśmami odblaskowymi nie działała i ze średniej odległości kamizelka była gładka. */
+function maskaKamizelkiLod(p: Postac, szafa: NonNullable<ReturnType<typeof ubranieOsoby>>, lekka: boolean): void {
+  p.rig?.korzen.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "StrojLod" || m.geometry.getAttribute("aWzorL")) return;
+    const g = m.geometry, N = g.getAttribute("_czesc"), K = g.getAttribute("color") as THREE.BufferAttribute | undefined; if (!N || !K) return; const w = new Float32Array(N.count);
+    for (let i = 0; i < N.count; i++) if (Math.round(N.getX(i)) === 4) { w[i] = 2; K.setXYZ(i, 1, 1, 1); }
+    g.setAttribute("aWzorL", new THREE.BufferAttribute(w, 1)); K.needsUpdate = true; m.userData.wlasnyWzor = true; const mt = m.material as THREE.Material; materialLodOdziezy(mt, szafa, lekka);
+    // pas i biodra spodni 1,5 cm do środka pod kamizelką: przy rękach na biodrach czarna tkanina wychodziła przez jej dół
+    const pop = mt.onBeforeCompile, kl = mt.customProgramCacheKey(); mt.onBeforeCompile = (h, r) => { pop.call(mt, h, r); h.vertexShader = h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed -= normalize(vec3(normal.x, 0.0, normal.z) + 1e-4) * 0.015 * smoothstep(0.90, 0.96, position.y) * step(aWzorL, 1.7) * step(abs(position.x), 0.21) * step(position.y, 1.25);"); };
+    mt.customProgramCacheKey = () => kl + "|pasPod"; mt.needsUpdate = true; });
+}
+
 /** Postać osoby z gotowego ubioru (komplet, skala, nakrycie głowy, szalik, rekwizyty w dłoniach). */
 export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = true): Postac {
   if (u.rola === "eskorta") return postacDziecka(u, o);
@@ -135,9 +146,10 @@ export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = t
   const bryly = sluzby && zalozOdziez(p.rig, "znacznik", koloryOdziezy(u.koszulka, "#dfe3e6"), !!o.lekka); if (bryly) { if (u.dlugiRekaw) zalozOdziez(p.rig, "bluza", koloryOdziezy(u.dodatek, u.dodatek), !!o.lekka) /* także pod kurtkę: grubszy krój „kurtka” przebijał kamizelkę w pasie */; if (!foto) zalozOdziez(p.rig, "spodnie", koloryOdziezy(u.spodnie, odcienSpodni(u.spodnie)), !!o.lekka); /* fotoreporter: zwykłe dżinsy i spodnie robocze (luzneCzesci), nie dres z lampasem */ }
   if (bryly) p.rig?.korzen.traverse((o) => { const cz = o.name === "odziez-bluza" ? 0 : o.name === "odziez-spodnie" ? 1 : o.name === "odziez-znacznik" ? 2 : -1; if (cz < 0) return; const m = o as THREE.Mesh, z = m.material as THREE.Material; if (Array.isArray(z)) return;
     // kamizelka leży na ciele: dół przylega (3 cm do środka), a to, co pod nią (bluza, pas spodni), ma samą głębię cofniętą — nie przebija jej w pasie
-    m.material = mat(`podKam${cz}|${z.uuid}`, () => { const k = z.clone(), pop = z.onBeforeCompile, kl = z.customProgramCacheKey(); k.onBeforeCompile = (h, r) => { pop.call(z, h, r); if (cz === 2) h.vertexShader = h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed -= normalize(vec3(normal.x, 0.0, normal.z) + 1e-4) * 0.03 * smoothstep(1.3, 1.08, position.y);");
-      h.vertexShader = h.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n{ vec4 dalej = projectionMatrix * ( mvPosition - vec4( 0.0, 0.0, ${cz === 2 ? "-0.03" : cz === 0 ? "0.06" : "0.06 * smoothstep( 0.93, 0.99, position.y )"}, 0.0 ) ); gl_Position.z = dalej.z / dalej.w * gl_Position.w; }`); }; k.customProgramCacheKey = () => kl + "podKamizelka" + cz; return k; }); });
-  if (bryly || prew) { lzejszaOdziez(p); p.g.userData.progBliski = prew ? 420 : 300; p.g.userData.scalonaZDaleka = true; if (bryly && p.rig) kolorWierzchuLod(p.rig.korzen, { tulow: u.koszulka, rekaw: podKam, dlugi: u.dlugiRekaw }); } // pełny model (90 tys. trójkątów) dopiero w dużym zbliżeniu
+    m.material = mat(`podKam${cz}${foto ? "f" : ""}|${z.uuid}`, () => { const k = z.clone(), pop = z.onBeforeCompile, kl = z.customProgramCacheKey(); k.onBeforeCompile = (h, r) => { pop.call(z, h, r); if (cz === 2 && !foto /* siedzący fotoreporter: dół kamizelki dociśnięty do ciała przepuszczał koszulkę */) h.vertexShader = h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed -= normalize(vec3(normal.x, 0.0, normal.z) + 1e-4) * 0.03 * smoothstep(1.3, 1.08, position.y);");
+      h.vertexShader = h.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n{ vec4 dalej = projectionMatrix * ( mvPosition - vec4( 0.0, 0.0, ${cz === 2 ? (foto ? "-0.045" : "-0.03") : cz === 0 ? "0.06" : "0.06 * smoothstep( 0.78, 0.88, position.y )"}, 0.0 ) ); gl_Position.z = dalej.z / dalej.w * gl_Position.w; }`); }; k.customProgramCacheKey = () => kl + "podKamizelka" + cz + (foto ? "f" : ""); return k; }); });
+  if (bryly || prew) { lzejszaOdziez(p); p.g.userData.progBliski = prew ? 420 : 300; p.g.userData.scalonaZDaleka = true; if (bryly && p.rig) kolorWierzchuLod(p.rig.korzen, { tulow: u.koszulka, rekaw: podKam, dlugi: u.dlugiRekaw, pasSpodni: true }); } // pełny model (90 tys. trójkątów) dopiero w dużym zbliżeniu
+  if (szafa?.gora === "kamizelka" && p.rig) { maskaKamizelkiLod(p, szafa, !!o.lekka); kolorWierzchuLod(p.rig.korzen, { tulow: szafa.c1, rekaw: szafa.c2 ?? podKam, dlugi: !szafa.krotki, pasSpodni: true, maska: true }); } // plan średni i daleki: ciemne rękawy pod kamizelką i taśmy odblaskowe jak z bliska
   if (u.warstwy.includes("kamizelka") && !bryly && !szafa) dolKamizelki(p, u.koszulka); // kamizelka z szafy odziez4k ma własny dół
   if (u.marka) znakiOdziezyKlubu(p.rig, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): komplet treningowy klubu z logo producenta
   if (rekwizyty) { let reka: 0 | 1 = 0; for (const a of u.akcesoria) { const r = rekwizyt(a, u); if (!r) continue; r.name = `rekwizyt-${a}`; if (a === "aparat" && aparatWRekach(p, r)) { reka = reka ? 0 : 1; continue; } wDloni(p, reka, r, a === "pilka" ? 0.05 : 0.06); reka = reka ? 0 : 1; } }

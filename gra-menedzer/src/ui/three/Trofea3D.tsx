@@ -15,8 +15,10 @@ import { lekkaGrafika } from "./Stadion3DWidok";
 import { swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
 import { kompletSceny } from "../ubior3d";
 import { ladujModele } from "./pilkarzModel";
+import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import { ladujZasobyOtoczenia } from "./zasobyBlender";
-import { trzymajPuchar } from "./pucharWDloniach";
+import { cieszSie, konfettiPaski, medalNaSzyi, miejscaFety, rozstawBramkarzy, trzymajPuchar, WSTEGA_MEDALU, WYS_STOPNI } from "./pucharWDloniach";
+import { strojeSceny } from "./strojSceny";
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
 import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { reakcjaTrybun, startDzwieku } from "./dzwiek";
@@ -71,19 +73,19 @@ function obiektTrofeum(t: WpisTrofeum): THREE.Object3D {
 }
 const krotko = (t: WpisTrofeum) => `${t.kod === "pp-zdobywca" ? "Puchar Polski" : t.kod === "ekstraklasa-1" ? "Mistrz Polski" : t.kod === "superpuchar" ? "Superpuchar" : t.kod === "liga1-awans" || t.kod === "zpn-awans" || t.kod === "hist-awans" ? "Awans" : t.forma === "medale" && t.medal ? (t.medal === "srebrny" ? "Wicemistrz" : t.medal === "brazowy" ? "3. miejsce" : "Medal") : t.kod.startsWith("pp-") ? "Puchar ZPN" : "Mistrz"} ${t.sezon}/${String((t.sezon + 1) % 100).padStart(2, "0")}`;
 
-function startSceny(el: HTMLElement, nazwa: string, klucz: string, buduj: (scena: THREE.Scene, cam: THREE.PerspectiveCamera) => (t: number, dt: number) => void, bloom: number, naBrak: () => void): () => void {
+function startSceny(el: HTMLElement, nazwa: string, klucz: string, buduj: (scena: THREE.Scene, cam: THREE.PerspectiveCamera) => (t: number, dt: number) => void, bloom: number, naBrak: () => void, obraz: { prog: number; ekspozycja: number } = { prog: 0.92, ekspozycja: 1 }): () => void {
   const lekka = lekkaGrafika(), zBloomem = !lekka && bloom > 0;
   // P9: renderer z fabryki (WebGPU/WebGL) + prerender kadru + bateria; bloom (EffectComposer) = scena tylko WebGL
   return startujScene(el, { nazwa, kadr: klucz, antialias: !lekka, tylkoWebGL: zBloomem || lekka }, (sz) => {
     const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H()); renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H()); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = obraz.ekspozycja;
     renderer.shadowMap.enabled = !lekka;
     const scena = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(42, W() / H(), 0.1, 900);
     const krok = buduj(scena, cam);
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
-    const composer = zBloomem ? new EffectComposer(renderer) : null;
-    if (composer) { composer.addPass(new RenderPass(scena, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), bloom, 0.4, 0.92)); /* P9 r2: próg 0,92 — świecą reflektory i fajerwerki, nie białe stroje */ composer.addPass(new OutputPass()); }
+    const composer = zBloomem ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(W() * renderer.getPixelRatio(), H() * renderer.getPixelRatio(), { type: THREE.HalfFloatType, samples: 4 })) : null; // 2.2.0: wygładzanie krawędzi także pod poświatą (bez niego czarne kropki na getrach, sznurówkach i nogawkach)
+    if (composer) { composer.addPass(new RenderPass(scena, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), bloom, 0.4, obraz.prog)); /* P9 r2: próg 0,92 — świecą reflektory i fajerwerki, nie białe stroje */ composer.addPass(new OutputPass()); }
     let raf = 0, t = 0, ost = performance.now(), stop = false;
     const petla = () => {
       raf = requestAnimationFrame(petla); const n = performance.now();
@@ -165,27 +167,28 @@ export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytu
         const stad = zbudujStadion(s, klub, { noc, snieg: false, deszcz: false, widzowie: klub.pojemnosc, lekka: lekkaGrafika() });
         scena.add(stad.grupa);
         const kit = kity(klub).pole[0];
+        const stroj = strojeSceny(s, klub, /polski/i.test(tytul) ? "STS Puchar Polski — Finał" : undefined);
         const gracze: Postac[] = [], zbudowani: string[] = [];
-        const kadra = (s.taktyka.sklad.length ? s.taktyka.sklad : klub.zawodnicy).slice(0, 11);
+        const kadra = s.taktyka.sklad.length ? s.taktyka.sklad.slice(0, 11) : [...klub.zawodnicy.filter((id) => s.zawodnicy[id]?.poz === "BR").slice(0, 1), ...klub.zawodnicy.filter((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR").slice(0, 10)]; // bez zapisanego składu: jeden bramkarz i dziesięciu z pola
         kadra.forEach((id, i) => {
           const z = s.zawodnicy[id]; if (!z) return;
-          const ks = kompletSceny(z, kit, { poziom: klub.poziom });
-          const p = stworzPostac({ ...wyglad3D(z), ...ks.opcje, twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: i * 37 + 11, model: true });
-          ks.warstwy(p.rig);
-          const kat = (i / kadra.length) * Math.PI * 2; p.g.position.set(Math.cos(kat) * 3.2, 0, Math.sin(kat) * 2.4 + 2); scena.add(p.g); gracze.push(p); zbudowani.push(id);
+          const sc = stroj(z), kit = sc.kit, ks = kompletSceny(z, kit, { poziom: klub.poziom, producent: producentKlubu(s, klub) });
+          const p = stworzPostac({ ...wyglad3D(z, { poziom: klub.poziom }), ...ks.opcje, ...sc.opcje, twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: i * 37 + 11, model: true });
+          ks.warstwy(p.rig); sc.poBudowie(p);
+          scena.add(p.g); gracze.push(p); zbudowani.push(id); // miejsce w grupie — niżej, gdy wiadomo, kto jest kapitanem
         });
         const iKap = (() => { try { return zbudowani.indexOf(opaskaNaBoisku(s, klub.id, zbudowani) ?? ""); } catch { return 0; } })(), kapitan = gracze[Math.max(0, iKap)]; // 2.2.0: puchar i opaska u kapitana, nie u pierwszego ze składu (bramkarza)
         if (kapitan?.rig) try { opaskaKapitana3D(kapitan.rig, opaskaKlubowa(kit, { id: klub.id, nazwa: klub.nazwa }, opaskaSceny(s, klub.id, /polski/i.test(tytul) ? "STS Puchar Polski — Finał" as never : undefined)), lekkaGrafika(), kolorRekawaProjektu({ wzor: kit.wzor ?? "jednolity", baza: kit.baza, dodatek: kit.dodatek ?? kit.baza })); } catch { /* model bez rig */ } // 2.1.15: opaska kapitana 3D
         const lg = s.ligi?.find?.((l: any) => l.kluby?.includes?.(klub.id))?.nazwa ?? "";
         const rodz = /polski/i.test(tytul) ? rodzajTrofeum(lg, "glowny") : /^puchar/i.test(tytul) ? rodzajTrofeum(lg, "region", wojKlubu(klub)) : rodzajTrofeum(lg, /awans/i.test(tytul) ? "awans" : "mistrz", wojKlubu(klub));
         const cup = (model ? zBlendera(model, 1.6) : null) ?? zBlendera(rodz, 1.6) ?? puchar(0xd4af37, 2.2);
-        if (kapitan) { kapitan.g.position.set(0, 0, 2); cup.position.set(0, 1.25, 0.1); kapitan.tulow.add(cup); }
-        // konfetti w barwach klubu
-        const n = lekkaGrafika() ? 600 : 2200, pos = new Float32Array(n * 3), kol = new Float32Array(n * 3);
-        const c1 = new THREE.Color(kit.baza), c2 = new THREE.Color(kit.dodatek), c3 = new THREE.Color(0xffd700);
-        for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 30; pos[i * 3 + 1] = Math.random() * 20; pos[i * 3 + 2] = (Math.random() - 0.5) * 20 + 2; const c = [c1, c2, c3][i % 3]; kol.set([c.r, c.g, c.b], i * 3); }
-        const gm = new THREE.BufferGeometry(); gm.setAttribute("position", new THREE.BufferAttribute(pos, 3)); gm.setAttribute("color", new THREE.BufferAttribute(kol, 3));
-        const konfetti = new THREE.Points(gm, new THREE.PointsMaterial({ size: 0.25, vertexColors: true })); scena.add(konfetti);
+        // 2.2.0: zwarta grupa na dwóch stopniach za kapitanem (jak na prawdziwej dekoracji), medale na szyi
+        const Z0 = 2.4, koledzy = rozstawBramkarzy(gracze.filter((p) => p !== kapitan), (p) => s.zawodnicy[zbudowani[gracze.indexOf(p)]]?.poz === "BR"), miejsca = miejscaFety(koledzy.length), matS = new THREE.MeshStandardMaterial({ color: 0x8d939b, roughness: 0.8 }), matP = new THREE.MeshStandardMaterial({ color: kit.baza, roughness: 0.75 });
+        for (const [sz2, y, gl, zs] of [[4.6, WYS_STOPNI[0], 2.3, -0.35], [4.2, WYS_STOPNI[1], 1.2, -0.95]] as const) { const st = new THREE.Mesh(new THREE.BoxGeometry(sz2, y, gl), matS); st.position.set(0, y / 2, Z0 + zs); st.receiveShadow = true; const pas = new THREE.Mesh(new THREE.BoxGeometry(sz2 + 0.01, 0.05, 0.01), matP); pas.position.set(0, y - 0.05, Z0 + zs + gl / 2 + 0.004); scena.add(st, pas); }
+        koledzy.forEach((p, i) => { const q = miejsca[i]; p.g.position.set(q.x, q.y, Z0 + q.z); p.g.rotation.y = q.obrot; });
+        if (kapitan) { kapitan.g.position.set(0, WYS_STOPNI[0], Z0 + 0.35); if (!kapitan.rig) { cup.position.set(0, 1.25, 0.1); kapitan.tulow.add(cup); } }
+        let bezMedali = [...gracze]; /* plik medali doczytuje się po budynkach — zawieszane, gdy już jest */ const medale = () => { bezMedali = bezMedali.filter((p) => { const md = medal("zloty", WSTEGA_MEDALU); if (md) medalNaSzyi(p, md, WSTEGA_MEDALU); return !md; }); };
+        const konfetti = konfettiPaski(scena, [kit.baza, kit.dodatek, 0xe0b030], lekkaGrafika() ? 700 : 2600, { x: 11, y: 6.5, z: 9, srodek: [0, Z0 + 1] });
         // fajerwerki: rozbłyski nad trybunami
         const fajerwerki: { p: THREE.Points; t: number }[] = [];
         const wystrzel = () => {
@@ -196,12 +199,12 @@ export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytu
           const pt = new THREE.Points(g2, new THREE.PointsMaterial({ color: [0xff4040, 0xffd700, 0x40c0ff, 0xffffff][Math.floor(Math.random() * 4)], size: 0.6, transparent: true }));
           scena.add(pt); fajerwerki.push({ p: pt, t: 0 });
         };
-        cam.position.set(0, 4, 13); cam.lookAt(0, 1.5, 0);
+        cam.position.set(0, 2.2, 10.5); cam.lookAt(0, 1.45, Z0);
         let doStrzalu = 0;
         return (t, dt) => {
-          gracze.forEach((p, i) => { if (p === kapitan && trzymajPuchar(p, cup, scena, dt)) { /* puchar w dłoniach */ } else if (p === kapitan) { p.poza = "radosc"; p.pozaT = 0.2; animuj(p, 0, dt); p.ramiona[0].rotation.x = p.ramiona[1].rotation.x = -3.0; } else { p.poza = "radosc"; p.pozaT = 0.2; animuj(p, 0, dt); p.g.position.y = Math.abs(Math.sin(t * 6 + i)) * 0.35; } minka(p, 1, t + i); });
-          const a = gm.getAttribute("position") as THREE.BufferAttribute;
-          for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (1.5 + (i % 5) * 0.3); if (y < 0) y = 20; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * 2 + i) * dt * 0.6); } a.needsUpdate = true;
+          if (kapitan && !trzymajPuchar(kapitan, cup, scena, dt, t)) { kapitan.poza = "radosc"; kapitan.pozaT = 0.2; animuj(kapitan, 0, dt); kapitan.ramiona[0].rotation.x = kapitan.ramiona[1].rotation.x = -3.0; minka(kapitan, 1, t); }
+          koledzy.forEach((p, i) => { if (cieszSie(p, i, t, dt, miejsca[i].y)) return; p.poza = "radosc"; p.pozaT = 0.2; animuj(p, 0, dt); p.g.position.y = miejsca[i].y + Math.abs(Math.sin(t * 6 + i)) * 0.35; minka(p, 1, t + i); });
+          if (bezMedali.length && t > 0.9) medale(); konfetti.krok(t, dt);
           doStrzalu -= dt; if (doStrzalu <= 0) { wystrzel(); doStrzalu = 0.6 + Math.random() * 0.8; }
           for (const f of [...fajerwerki]) {
             f.t += dt; const pa = f.p.geometry.getAttribute("position") as THREE.BufferAttribute; const v = (f.p.geometry as any).v as THREE.Vector3[];
@@ -210,9 +213,9 @@ export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytu
             if (f.t > 2.2) { scena.remove(f.p); fajerwerki.splice(fajerwerki.indexOf(f), 1); }
           }
           stad.aktualizuj(t, 1);
-          cam.position.set(Math.sin(t * 0.2) * 13, 4 + Math.sin(t * 0.3), Math.cos(t * 0.2) * 13); cam.lookAt(0, 1.6, 1.5);
+          { const k = Math.sin(t * 0.2) * 0.55, d = 8; cam.position.set(Math.sin(k) * d, 2.1 + Math.sin(t * 0.3) * 0.4, Z0 + Math.cos(k) * d); cam.lookAt(0, 1.45, Z0); } // kamera chodzi przed grupą — nigdy za plecami
         };
-      }, 0.45, () => setBrak3D(true)); // P9 r2: słabsza poświata — przy 0,9 biel strojów zlewała się w plamy (Android, pełna grafika)
+      }, 0.22, () => setBrak3D(true), { prog: 1.6, ekspozycja: 0.78 }); // 2.2.0: poświata tylko z reflektorów i fajerwerków (próg ponad biel stroju w świetle), ciemniejsza ekspozycja — białe getry i linie zachowują szczegół
     }
   }, [klub.id, gotowe]);
   if (brak3D) return <KadrSceny klucz={klKadru} proporcja={9 / 12} statyczny />;

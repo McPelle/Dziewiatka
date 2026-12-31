@@ -7,6 +7,7 @@
 //   parkiet    mokre ślady potu po upadkach (schną albo znikają pod mopem), smugi gumy
 import * as THREE from "three";
 import type { Rig } from "../pilkarzModel";
+import { naTelefonie } from "../../jakosc4k/pamiecKarty";
 import { sluchajZdarzen3D } from "../zdarzenia3d";
 import { zbudujCzastki, type Czastki } from "./czastki";
 import { PUSTA_MAPA_NACISKU, uZywa } from "./glslNacisk";
@@ -34,7 +35,7 @@ const e = (o: THREE.Object3D) => o.matrixWorld.elements, kl = (x: number, a: num
 
 export function zywaNawierzchnia(o: OpcjeNawierzchni): ZywaNawierzchnia {
   const pias = o.rodzaj === "piasek", park = o.rodzaj === "parkiet", szt = o.rodzaj === "sztuczna", tr = o.rodzaj === "trawa", C = TRWALE[o.rodzaj], mokro = kl(o.mokro, 0, 1), miekko = tr ? mokro : 0;
-  const tau = tr ? C.tau * (1 + 1.4 * mokro) : C.tau, rm = pias ? "piasek" : park ? "parkiet" : "trawa", mapa = new MapaSladow(rm, o.zasieg[0], o.zasieg[1], o.lekka ? (pias || park ? 1536 : 2048) : pias || park ? 2048 : 3072, { tau, dziennikB: o.lekka ? 2_500_000 : 5_000_000 });
+  const tau = tr ? C.tau * (1 + 1.4 * mokro) : C.tau, rm = pias ? "piasek" : park ? "parkiet" : "trawa", mapa = new MapaSladow(rm, o.zasieg[0], o.zasieg[1], o.lekka ? (pias || park ? 1536 : 2048) : pias || park ? 2048 : naTelefonie(3072, 2048), { tau, dziennikB: o.lekka ? 2_500_000 : 5_000_000 });
   const tekst = () => { const t = new THREE.DataTexture(mapa.d, mapa.W, mapa.H, THREE.RGBAFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t; };
   const tex = tekst(), zrodlo = tekst(); tex.name = "mapaNacisku"; tex.needsUpdate = true; // `zrodlo` dzieli dane i nigdy nie idzie na kartę w całości — z niego kopiowane są zmienione prostokąty
   uZywa.uNac.value = tex; uZywa.uNacZ.value.set(o.zasieg[0], o.zasieg[1]); uZywa.uNacP.value.set(0, 1 / tau, 1, ZEGAR[rm].jedn);

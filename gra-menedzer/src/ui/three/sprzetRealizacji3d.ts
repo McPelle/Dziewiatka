@@ -14,6 +14,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 export interface PlanSprzetu { kamery: { x: number; z: number; y: number; rotY: number; rodzaj: "niska" | "srodkowa" | "rusztowanie" }[]; skrzynie: { x: number; z: number; rotY: number }[] }
 
 /** Plan sprzętu dla liczby kamer realizacji (boisko DL × SZ, bandy za bramką `zaBramka` m za linią bramkową). */
+/** 2.2.0: obiektyw patrzy lokalnie ku −z, więc rotY = kąt do środka boiska (dotąd odwrotnie: kamery filmowały trybuny, a operatorzy stali tyłem do gry). */
 export function planSprzetuRealizacji(kamery: number, DL: number, SZ: number, zaBramka = 4.5): PlanSprzetu {
   const plan: PlanSprzetu = { kamery: [], skrzynie: [] };
   if (kamery <= 1) return plan; // telefon kibica / brak realizacji — nic na stałe przy boisku
@@ -24,14 +25,14 @@ export function planSprzetuRealizacji(kamery: number, DL: number, SZ: number, za
     const strony = kamery >= 12 ? [1, -1] : [1];
     for (const sx of [-1, 1]) for (const sz of strony) {
       const z = sz * (z5 + 3.2);
-      plan.kamery.push({ x: sx * xKam, z, y: 0, rotY: sx > 0 ? -Math.PI / 2 - sz * 0.35 : Math.PI / 2 + sz * 0.35, rodzaj: "niska" });
+      plan.kamery.push({ x: sx * xKam, z, y: 0, rotY: sx > 0 ? Math.PI / 2 - sz * 0.35 : -Math.PI / 2 + sz * 0.35, rodzaj: "niska" });
       plan.skrzynie.push({ x: sx * (xKam + 0.6), z: z + sz * 1.6, rotY: 0.2 * sz });
     }
     // kamera przy linii środkowej na poziomie boiska, strona kamery głównej, ≥ 3 m od pola (E.2.2) — obok stanowiska techn. sędziego
-    if (kamery >= 12) { plan.kamery.push({ x: 2.6, z: SZ / 2 + 3.2, y: 0, rotY: Math.PI, rodzaj: "srodkowa" }); plan.skrzynie.push({ x: 3.6, z: SZ / 2 + 3.9, rotY: 0 }); }
+    if (kamery >= 12) { plan.kamery.push({ x: 2.6, z: SZ / 2 + 3.2, y: 0, rotY: 0, rodzaj: "srodkowa" }); plan.skrzynie.push({ x: 3.6, z: SZ / 2 + 3.9, rotY: 0 }); }
   } else {
     // stream klubu: kamery na rusztowaniu przy trybunie (realizmMeczu: „kamery na rusztowaniu przy trybunie”), na linii środkowej (E.2.1)
-    plan.kamery.push({ x: 0, z: SZ / 2 + zaBramka + 2.4, y: 4, rotY: Math.PI, rodzaj: "rusztowanie" });
+    plan.kamery.push({ x: 0, z: SZ / 2 + zaBramka + 2.4, y: 4, rotY: 0, rodzaj: "rusztowanie" });
   }
   return plan;
 }

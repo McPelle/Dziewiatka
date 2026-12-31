@@ -50,17 +50,17 @@ function znakWarstw(z: ZnakWarstw, x: number, y: number, w: number, h: number): 
 const tabLiczby = (W: number, n: number, tlo: string, kolor: string, obw: string) =>
   `<rect x="${W / 2 - 17}" y="1.5" width="34" height="21" rx="10.5" fill="${tlo}" stroke="${obw}" stroke-width="2.5"/>` + napis(W / 2, 17.6, String(n), n > 9 ? 14 : 15, kolor);
 
-/** Liga Mistrzów: biała odznaka z czarną krawędzią i starballem; z liczbą triumfów (obrońca / wielokrotny zwycięzca). */
+/** Liga Mistrzów: OKRĄGŁA odznaka — piłka z czarnymi gwiazdami na bieli w czarnym brzegu; u wielokrotnego zwycięzcy liczba na środku piłki (biała, czarny kontur). 2.2.0 (5.20): dotąd był to
+ *  zaokrąglony kwadrat z małym granatowym znakiem — wygląd ze zdjęć odznak 2026/27 (uefa.com, „Champions League debut patch to be introduced for 2026/27 season”). */
 function odzLM(liczba?: number, debiut = false): Obraz {
   return zPamieci(`lm:${liczba ?? ""}${debiut ? ":debiut" : ""}`, () => {
-    // P3 (pkt 52): debiut w LM od 2026/27 — niebieski element „DEBUT” wkomponowany w odznakę Starball (uefa.com; noszona tylko
-    // w pierwszym występie zawodnika w LM, potem zdejmowana) — tu: niebieska belka u dołu odznaki (oryginalne wykonanie gry)
-    const W = 100, top = liczba ? 12 : 0, dol = debiut ? 20 : 0, H = 100 + top + dol;
-    const s = 74 / STARBALL.w, sb = `<path fill="${STARBALL.kolor}" transform="translate(${(W - STARBALL.w * s) / 2} ${top + 13}) scale(${s.toFixed(4)})" d="${STARBALL.d}"/>`;
-    const deb = debiut ? `<path d="M1.75 ${top + 90} H98.25 V${top + 100 + dol - 14} Q98.25 ${top + 100 + dol - 1.75} 84.25 ${top + 100 + dol - 1.75} H15.75 Q1.75 ${top + 100 + dol - 1.75} 1.75 ${top + 100 + dol - 14} Z" fill="#1554d1" stroke="#111111" stroke-width="3.5"/>`
-      + `<rect x="8" y="${top + 93}" width="84" height="1.6" fill="#7fb2ff"/>` + napis(W / 2, top + 112, "DEBUT", 17, "#ffffff", true, 2.2) : "";
-    const tresc = `<rect x="1.75" y="${top + 1.75}" width="96.5" height="${96.5 + dol}" rx="16" fill="#ffffff" stroke="#111111" stroke-width="3.5"/>` + sb + deb + (liczba ? tabLiczby(W, liczba, STARBALL.kolor, "#ffffff", "#111111") : "");
-    return { uri: uri(svg(W, H, tresc)), prop: W / H };
+    // P3 (pkt 52): debiut w LM od 2026/27 — niebieski element „DEBUT” zachodzący na dół piłki (tylko w pierwszym występie zawodnika w LM, potem zdejmowany)
+    const W = 100, s = 90 / STARBALL.w, o = (W - STARBALL.w * s) / 2;
+    const kolo = `<circle cx="50" cy="50" r="48.4" fill="#ffffff" stroke="#0c0c0c" stroke-width="3.2"/><path fill="#0c0c0c" transform="translate(${o.toFixed(2)} ${o.toFixed(2)}) scale(${s.toFixed(4)})" d="${STARBALL.d}"/>`;
+    const nr = liczba ? `<text x="50" y="${liczba > 9 ? 62 : 64}" text-anchor="middle" ${FONT} font-size="${liczba > 9 ? 34 : 40}" fill="#ffffff" stroke="#0c0c0c" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round">${liczba}</text>` : "";
+    const deb = debiut ? `<path d="M27 70 H73 Q79 70 78.6 76 L78 84 Q77.4 88 73 90 Q50 99 27 90 Q22.6 88 22 84 L21.4 76 Q21 70 27 70 Z" fill="#123f8f"/><path d="M29 73.2 H71 Q75.4 73.2 75.1 77 L74.7 83 Q74.3 86 71 87.4 Q50 95.4 29 87.4 Q25.7 86 25.3 83 L24.9 77 Q24.6 73.2 29 73.2 Z" fill="#1f9be8" stroke="#8fd3ff" stroke-width="0.9"/>`
+      + `<text x="50" y="87" text-anchor="middle" ${FONT} font-style="italic" font-size="14.5" textLength="38" lengthAdjust="spacingAndGlyphs" fill="#ffffff" stroke="#123f8f" stroke-width="1.6" paint-order="stroke">DEBUT</text>` : "";
+    return { uri: uri(svg(W, W, kolo + nr + deb)), prop: 1 };
   });
 }
 /** Liga Europy (logo 2024: czarne trofeum i pomarańczowy sześciokąt) — jak LK: znak na białej odznace z czarną krawędzią. */
