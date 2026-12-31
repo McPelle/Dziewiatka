@@ -1489,6 +1489,7 @@ function lokomocjaGen(r: Rig, v: number, dt: number) {
     krokBocznyL: ruch * Math.max(0, r.wBok ?? 0) * (1 - wAuto) + wo * ((r.wObr ?? 0) > 0 ? 1 : 0), krokBocznyP: ruch * Math.max(0, -(r.wBok ?? 0)) * (1 - wAuto) + wo * ((r.wObr ?? 0) < 0 ? 1 : 0),
     biegTylem: ruch * wTyl * (1 - wAuto),
   };
+  if (g?.userData.sedziaMeczu) for (const n of ["krokBocznyL", "krokBocznyP"]) { const w = ws[n] * 0.6; ws[n] -= w; ws.stoi += w; } // 2.2.0: krok boczny to klip obrońcy (biodra 14 cm niżej) — sędzia idzie bokiem prawie wyprostowany (MODEL)
   for (const [n, w] of Object.entries(ws)) { const a = A[n]; if (!a) continue; if (a.getEffectiveWeight() !== w && !trwaFade(a)) a.setEffectiveWeight(w); }
   if (A.stoi) A.stoi.timeScale = r.tempo; if (A.bramkarzGotowy) A.bramkarzGotowy.timeScale = r.tempo;
 }
