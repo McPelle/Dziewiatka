@@ -24,7 +24,7 @@ import { PAS_NOGI, PAS_RAK, SZORSTKOSC_SKORY, sredniaTekstury, sredniaTeksturySk
 import { wzorZPolem } from "./numerPlecow";
 import { szczegolyStrojuLod } from "./strojDaleki3d";
 import { celBioder, plaskoNaBiodrze } from "./receNaBiodrach";
-import { receOdStroju } from "./receOdStroju"; // 2.2.0 (KB5): ręce poza strojem w każdej pozie
+import { celLawki, rozstawKolan, type ReceLawki } from "./receNaLawce"; import { receOdStroju } from "./receOdStroju"; // 2.2.0 (KB5): ręce poza strojem w każdej pozie
 import { RZUT } from "./wzorStroju";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
 import type { SponsorzyStroju } from "../sponsorzyStroju";
@@ -174,7 +174,7 @@ export interface Rig {
   /** Stałe ułożenie rąk w staniu (zdjęcie drużyny, sceny): ręce splecione za plecami / na biodrach — co klatkę, bez ponawiania przez scenę. */
   /** plan 9.6: rekwizyt trzymany oburącz (np. aparat) — punkty chwytu w układzie przedmiotu; dłonie dochodzą do nich co klatkę, gdy scena nie ustawia gestu */
   trzyma?: { ob: THREE.Object3D; r?: THREE.Vector3; l?: THREE.Vector3; /** ku czemu uchodzą łokcie (układ postaci) */ lokR: THREE.Vector3; lokL: THREE.Vector3 };
-  rece?: "zaPlecami" | "biodra" | "luzno"; /** 2.2.0: w tej klatce dłonie leżą na biodrach — palce płasko (receNaBiodrach) */ naBiodrach?: boolean;
+  rece?: "zaPlecami" | "biodra" | "luzno"; /** 2.2.0: w tej klatce dłonie leżą na biodrach — palce płasko (receNaBiodrach) */ naBiodrach?: boolean; /** 2.2.0: siedzący rezerwowy — gdzie trzyma dłonie (receNaLawce) */ receLawki?: ReceLawki; /** o ile wyżej leżą dłonie siedzącego (m): grubość spodni dresowych */ receLawkiWyzej?: number;
   /** IK stóp: stopa na murawie trzymana w miejscu (bez ślizgania) w staniu i wolnym ruchu; ustawiane przez scenę meczu */
   /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material; /** skarpeta antypoślizgowa (getr cięty) */ skarpety?: THREE.Material; skarpetyWKolorGetra?: boolean; /** numer i nazwisko w tkaninie (nadrukKoszulki) */ nr?: { nadruk: NadrukKoszulki; nr: number; nazwisko?: string; kolor: string; kroj?: KrojNapisu; obwodka?: string | null; /** jednolite pole na wzorach (kolor) */ pole?: string | null } };
   stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
@@ -307,7 +307,8 @@ const _pOdd = new THREE.Vector3();
 const _odD = new THREE.Vector3(), _odM = new THREE.Vector3(), _odB = new THREE.Vector3(), _odQ = new THREE.Quaternion(), _odP = new THREE.Quaternion(), _odO = new THREE.Vector3(), _odI = new THREE.Matrix4();
 /** Dłoń nie wchodzi w biodro ani udo: gdy mija ciało bliżej niż szerokość bioder (stanie, wymach w biegu), ramię odwodzi się o brakujący kąt. */
 function odsunDlonie(r: Rig): void {
-  if (!r.g || r.jednorazowa || (r.g.userData.lodAkt as number | undefined) === 2) return; const kk = r.kosci, m = kk.pelvis; if (!m) return; m.updateWorldMatrix(true, false); _odI.copy(r.g.matrixWorld).invert(); _odM.setFromMatrixPosition(m.matrixWorld).applyMatrix4(_odI);
+  if (r.g && r.jednorazowa === "sluchaSiedzi") { for (const st of ["l", "r"] as const) { const b = r.kosci["upperarm_" + st]; if (!b?.parent) continue; b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(_odP); _odO.set(1, 0, 0).transformDirection(r.g.matrixWorld).applyQuaternion(_odP.invert()); b.quaternion.premultiply(_odQ.setFromAxisAngle(_odO, -0.09)); } return; } // 2.2.0: słuchający na siedząco trzymał dłoń 3 cm w brzuchu — ręce ciut do przodu
+  if (!r.g || (r.jednorazowa && r.jednorazowa !== "hamowanie" && r.jednorazowa !== "przyspieszenie") || (r.g.userData.lodAkt as number | undefined) === 2) return; const kk = r.kosci, m = kk.pelvis; if (!m) return; m.updateWorldMatrix(true, false); _odI.copy(r.g.matrixWorld).invert(); _odM.setFromMatrixPosition(m.matrixWorld).applyMatrix4(_odI);
   const bio = 0.232 * Math.max(0.94, r.syl?.szer ?? 1) + 0.03;
   for (const [st, zn] of [["l", 1], ["r", -1]] as const) { const d = kk["hand_" + st], b = kk["upperarm_" + st]; if (!d || !b?.parent) continue; d.updateWorldMatrix(true, false); _odD.setFromMatrixPosition(d.matrixWorld).applyMatrix4(_odI); _odB.setFromMatrixPosition(b.matrixWorld).applyMatrix4(_odI);
     const dz = Math.abs(_odD.z - _odM.z), dy = _odD.y - _odM.y; if (dy > 0.14 || dz > 0.21 || _odB.y - _odD.y < 0.25) continue; const t = Math.min(1, Math.max(0, (0.21 - dz) / 0.09)), brak = bio * t * (3 - 2 * t) * t - zn * (_odD.x - _odM.x); if (brak <= 0) continue;
@@ -342,6 +343,14 @@ function ruchWtorny(r: Rig, dt: number, wSt: number) {
   if (r.falowanie) { r.falowanie.value.x = r.czasW ?? 0; r.falowanie.value.y = 0.0025 + Math.min(1, (r.vOdd ?? 0) / 7) * 0.009; }
 }
 
+/** 2.2.0: słaby telefon (bez fałd i gęstej siatki) — pas spodenek pod koszulką cofnięty ku osi ciała: rzadkie siatki przenikały się i dół
+ *  koszulki wychodził poszarpany, z plamami spodenek. Poniżej rąbka koszulki kształt bez zmian. */
+function spodenkiPodKoszulka(m: THREE.Material) {
+  const poprz = m.onBeforeCompile.bind(m), klucz = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => { poprz(sh, r); sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+{ vec2 osP = vec2(position.x, position.z - 0.035); transformed.xz -= osP / max(0.02, length(osP)) * 0.024 * smoothstep(${(RABEK_KOSZULKI - 0.012).toFixed(4)}, ${(RABEK_KOSZULKI + 0.02).toFixed(4)}, position.y); }`); };
+  m.customProgramCacheKey = () => klucz() + "|podKosz1";
+}
 /** Falowanie koszulki w shaderze (przed kośćmi, wzdłuż normalnej): dół koszulki i rękawy luźniej, tułów mniej. */
 export function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }, spodenki = false) {
   dodatekTSL(m); // P16: w WebGPU bez falowania
@@ -545,27 +554,28 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
       else if (st.maniera === 3) { c0.r = new THREE.Vector3(-0.17, -1, -0.05); c0.rp = new THREE.Vector3(-0.08, -1, 0.16); c0.l = new THREE.Vector3(0.17, -1, -0.05); c0.lp = new THREE.Vector3(0.08, -1, 0.16); c0.wr = c0.wl = 0.85; } // przy udach
     }
   }
-  r.pochylenie = 0; r.naBiodrach = biodra;
+  const wLaw = r.receLawki && (!r.jednorazowa || r.jednorazowa === "siedzi") ? r.akcje.siedzi?.getEffectiveWeight() ?? 0 : 0, lawka = wLaw > 0.05 && !r.cele?.r && !r.cele?.l ? r.receLawki : undefined; if (lawka) { const c0 = (r.cele ??= {}); c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = wLaw; }
+  r.pochylenie = 0; r.naBiodrach = biodra || !!lawka;
   ruchWtorny(r, dt, r.jednorazowa ? 0 : r.akcje.stoi?.getEffectiveWeight() ?? 0);
   for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa (korekty sceny, np. skręt głowy)
   stopyIK(r);
   patrzGlowa(r, dt);
   if (r.trzyma && r.g && !r.cele?.r && !r.cele?.l) trzymajPrzedmiot(r); // plan 9.6: rekwizyt oburącz (aparat fotoreportera)
   const c = r.cele; if (!c || !r.g || (!c.r && !c.l)) { odsunDlonie(r); ograniczKorekty(r, dt); return; }
-  r.korzen.updateMatrixWorld(true); r.g.getWorldQuaternion(_qGr);
+  r.g.updateWorldMatrix(true, false); r.korzen.updateMatrixWorld(true); if (lawka) rozstawKolan(r, lawka, wLaw); r.g.getWorldQuaternion(_qGr); // 2.2.0: najpierw postać, potem kości — inaczej cel dłoni liczył się z obrotu poprzedniej klatki
   for (const st of ["r", "l"] as const) {
     const kier = c[st]; if (!kier) continue;
     const w = (st === "r" ? c.wr : c.wl) ?? 1;
-    const bi = biodra ? celBioder(r, st) : null; if (bi) { kier.copy(bi.ramie); c[st === "r" ? "rp" : "lp"] = bi.przed; } // 2.2.0: dłonie na biodrach tej osoby, nie w brzuchu
+    const law = lawka ? celLawki(r, st, lawka) : null, bi = law ?? (biodra ? celBioder(r, st) : null); if (bi) { kier.copy(bi.ramie); c[st === "r" ? "rp" : "lp"] = bi.przed; } // 2.2.0: dłonie na biodrach tej osoby, nie w brzuchu
     _vc.copy(kier).normalize().applyQuaternion(_qGr);
     const ram = r.kosci["upperarm_" + st], przed = r.kosci["lowerarm_" + st], dl = r.kosci["hand_" + st];
     celujKosc(ram, przed, _vc, w);
     const kp = st === "r" ? c.rp : c.lp; // przedramię: osobny kierunek (zgięty łokieć) albo ręka prosta
     if (kp) _vc.copy(kp).normalize().applyQuaternion(_qGr);
     celujKosc(przed, dl, _vc, kp ? w : w * 0.92);
-    if (bi && dl) { const pal = dl.children.find((x) => /middle_01/.test(x.name)), kd = bi.dlon.applyQuaternion(_qGr), celuj = () => celujKosc(dl, pal, _vc.copy(kd), 1); celuj(); plaskoNaBiodrze(przed, dl, kd, celuj); }
+    if (bi && dl) { const pal = dl.children.find((x) => /middle_01/.test(x.name)), kd = bi.dlon.applyQuaternion(_qGr), celuj = () => celujKosc(dl, pal, _vc.copy(kd), 1); celuj(); plaskoNaBiodrze(przed, dl, kd, celuj, law?.palce.applyQuaternion(_qGr)); }
   }
-  if (!(c.rp && Math.abs(c.rp.x) > 0.5) && !r.trzyma) odsunDlonie(r); // poza „ręce na biodrach” zostaje przy ciele
+  if (!(c.rp && Math.abs(c.rp.x) > 0.5) && !r.trzyma && !lawka) odsunDlonie(r); // poza „ręce na biodrach” zostaje przy ciele
   c.r = c.l = c.rp = c.lp = undefined; // gest trwa jedną klatkę — scena ustawia go ponownie
   ograniczKorekty(r, dt);
 }
@@ -1255,6 +1265,9 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   if (kosci.head) { g.updateMatrixWorld(true); const qh = kosci.head.getWorldQuaternion(new THREE.Quaternion()), qg = g.getWorldQuaternion(new THREE.Quaternion()); przodGlowy = new THREE.Vector3(0, 0, 1).applyQuaternion(qg).applyQuaternion(qh.invert()).normalize(); }
   const bind = new Map<THREE.Object3D, THREE.Quaternion>(zapK.map((k) => [k, k.quaternion.clone()]));
   const dlonie = przygotujDlonie(korzen, h0, kosci);
+  // 2.2.0: strój zachowuje swój shader po uproszczeniu do Lamberta (uproscMaterialy — szatnia, rozmowy, ceremonie na słabym telefonie):
+  // bez niego getr zakrywał całe udo (próg wysokości jest w shaderze), a koszulka i spodenki traciły numer i lamówki
+  for (const m of [matKosz, matSpod, matGetry, matRekawaC, matSkarpet]) if (m && !lekka) m.userData.shaderDlaLamberta = m.userData.splotDlaLamberta = true;
   albedoTkanin(matKosz, matSpod, matGetry); // 2.1.24: biel tkaniny ≤ 0,8 liniowo (~90% sRGB) — prawdziwa biała dzianina, bez poświaty w zbliżeniach
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
   if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matRekawaC) nalozTkanine(matRekawaC, "koszulka", { sponsor: undefined }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
@@ -1263,6 +1276,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   else if (c4k && !lekka) { nalozTkanine(matKosz, "koszulka", { sponsor: undefined }); if (matRekawaC) nalozTkanine(matRekawaC, "koszulka", { sponsor: undefined }); if (matSpod) nalozTkanine(matSpod, "spodenki"); } // G5.19: tkaniny 4K (mipmapy, UV 1 = 1 m) — proceduralna faktura cywilna dawała morę na nowym UV
   else if (o.cywil) { const tk = tkaninaDlaRoli(o.rola, !!o.odziez); nalozTkanineCywilna(matKosz, tk); nalozTkanineCywilna(matSpod, tk === "dres" ? "dres" : "welna"); if (matRekawaC) nalozTkanineCywilna(matRekawaC, tk); }
   const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) { dodajFalowanie(matKosz, falowanie); const ruch = { get value() { return Math.max(0, Math.min(1, (falowanie.value.y - 0.0025) / 0.0075)); } }; matKosz.userData.uTkRuch = ruch; if (matSpod) dodajFalowanie(matSpod, falowanie, true); if (matSpod) matSpod.userData.uTkRuch = ruch; } // fałdy stroju rosną z prędkością
+  if (lekka && matSpod && !o.cywil) spodenkiPodKoszulka(matSpod);
   { const uda = (sm: THREE.SkinnedMesh) => ["thigh_l", "thigh_r", "pelvis"].map((n) => sm.skeleton.bones.findIndex((b) => b.name === n)) as [number, number, number]; korzen.traverse((x) => { const sm = x as THREE.SkinnedMesh; if (sm.isSkinnedMesh && (sm.material === matKosz || sm.userData.czesc === "StrojLod" || sm.userData.czesc === "Koszulka") && !Array.isArray(sm.material) && sm.geometry.getAttribute("aUdo")) koszulkaNaUdzie(sm.material as THREE.Material, uda(sm)); }); } // grafika 4K: dół koszulki kładzie się na podniesionym udzie
   // łatka 1.6.2 (bielizna3d): brzeg krótkiego rękawa i nogawki (lamówka, nitka, grubość, odstawanie), termo w dekolcie; skórę
   // (lajkry na udzie, termo/golf przy szyi) nakłada stworzPostac po twarzy — nalozBieliznePostaci(g.userData.bielizna)
@@ -1474,6 +1488,7 @@ function lokomocjaGen(r: Rig, v: number, dt: number) {
     krokBocznyL: ruch * Math.max(0, r.wBok ?? 0) * (1 - wAuto) + wo * ((r.wObr ?? 0) > 0 ? 1 : 0), krokBocznyP: ruch * Math.max(0, -(r.wBok ?? 0)) * (1 - wAuto) + wo * ((r.wObr ?? 0) < 0 ? 1 : 0),
     biegTylem: ruch * wTyl * (1 - wAuto),
   };
+  if (g?.userData.sedziaMeczu) for (const n of ["krokBocznyL", "krokBocznyP"]) { const w = ws[n] * 0.6; ws[n] -= w; ws.stoi += w; } // 2.2.0: krok boczny to klip obrońcy (biodra 14 cm niżej) — sędzia idzie bokiem prawie wyprostowany (MODEL)
   for (const [n, w] of Object.entries(ws)) { const a = A[n]; if (!a) continue; if (a.getEffectiveWeight() !== w && !trwaFade(a)) a.setEffectiveWeight(w); }
   if (A.stoi) A.stoi.timeScale = r.tempo; if (A.bramkarzGotowy) A.bramkarzGotowy.timeScale = r.tempo;
 }

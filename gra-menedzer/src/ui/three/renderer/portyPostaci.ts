@@ -8,6 +8,7 @@
 // Uproszczenia względem GLSL (opis w $S/LUKI_P16.txt): kołnierz — krój okrągły i serek (bez guzików, sznurowania, pasków
 // w ściągaczu, taśmy na karku); bez fałd i szwów tkaniny, falowania koszulki, bielizny pod strojem, wzorów butów i kropek skarpet.
 import { WILGOC_SKORY } from "../skoraJednolita";
+import { BOK_PLYTKI } from "../opaski3d";
 import * as THREE from "three";
 import {
   MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, MeshLambertNodeMaterial, MeshBasicNodeMaterial, MeshPhongNodeMaterial,
@@ -761,7 +762,7 @@ function getry(dane: unknown, m: THREE.Material): THREE.Material {
     n.positionNode = FnL(() => {
       const yG: W = positionGeometry.y, nz: W = normalGeometry.z;
       const A: W = smoothstep(Gk.uNag.x, Gk.uNag.x.add(PRZEJSCIE_T), yG).mul(sub(1.0, smoothstep(Gk.uNag.y.sub(PRZEJSCIE_T), Gk.uNag.y, yG)));
-      const F: W = smoothstep(0.08, 0.72, nz).mul(add(0.7, smoothstep(0.5, 0.95, nz).mul(0.3)));
+      const F: W = smoothstep(BOK_PLYTKI[0], BOK_PLYTKI[1], nz).mul(add(0.7, smoothstep(0.5, 0.95, nz).mul(0.3)));
       const sc = (P: W): W => select(P.z.lessThan(0.5), float(0), smoothstep(P.x.sub(0.002), P.x.add(0.001), yG).mul(sub(1.0, smoothstep(P.y.sub(0.001), P.y.add(0.002), yG))).mul(-0.0012));
       const d: W = uNagG.mul(A).mul(F).add(sc(Gk.uOpN)).add(sc(Gk.uOpK));
       return positionLocal.add(normalLocal.mul(d));

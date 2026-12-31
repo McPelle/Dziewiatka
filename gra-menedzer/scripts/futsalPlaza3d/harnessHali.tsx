@@ -15,6 +15,7 @@ import { MeczGrany3D } from "../../src/ui/mecz3d/MeczGrany3D";
 import "../../src/ui/mecz3d/ubiorPostaci"; // haki ubioru i emocji jak w aplikacji (ui/leniwe/trojwymiar)
 import "../../src/ui/mecz3d/emocjePostaci";
 import "../../src/ui/three/otoczenieNowejSceny"; // jak w grze (leniwe/trojwymiar): hak otoczenia — kibice z bliska
+import { ustawStroj } from "../../src/engine/futsalPlaza/stroje";
 import { scenaMeczuFP } from "../../src/ui/futsalPlaza/scenaMeczuFP";
 import { HERBY_FUTSAL } from "../../src/data/herbyFutsal";
 import { herbKadry, naszywkiProjektu } from "../../src/ui/naszywkiObraz"; import { kodKadry, wczytajHerbyFederacji } from "../../src/ui/reprezentacje/herbFederacji";
@@ -48,6 +49,7 @@ async function start() {
   if (kadry) (ob as any).kadry = kadry.map((n) => ubiorKadry(n)); if (kadry) (ob as any).plotna = plotnaMeczuFP(kadry, d as any, q.get("mecz") ?? "1", Object.values(s.kluby));
   const sc = scenaMeczuFP(s, L, 0, m, { ...(ob as any), ...(herbSrodka ? { herbSrodka } : {}) }, nz as [string, string], { faza: (q.get("faza") as any) ?? undefined, kadra: q.get("kadra") === "1" });
   const p0 = sc.hala.projekt; sc.hala.projekt = (sd) => ({ ...(p0?.(sd) ?? {}), herb: hu(nz[sd]), naszywki: naszywkiProjektu(naszywkiFP(s, L, nz[sd])) });
+  if (q.get("stroj")) for (const id of [...sc.hala.zrodlo.sklady.flat(), ...(sc.hala.zrodlo.lawka ?? []).flat()]) ustawStroj(s, id, d, q.get("stroj")!, q.get("kolorStroju") ?? "czerwony"); // #stroj=halowki|halowkiTurf|boso|opaski&kolorStroju=… — wybór z zakładki „Hala i plaża” (H49)
   if (q.get("lotny")) { const mi = sc.hala.zrodlo.minuta; sc.hala.zrodlo.minuta = (min) => ({ ...mi(min), lotny: [true, true] }); } // 2.2.0 #lotny=1: lotny bramkarz obu drużyn od pierwszej minuty (zrzuty stroju)
   (window as any).__mecz = { s, L, m, ob };
   // 2.1.27 (zrzuty nagrań MŚ, --nagrania): zdarzenia szyny 3D do okna i techniki goli z minut silnika (przewrotka / wolej wg relacji)

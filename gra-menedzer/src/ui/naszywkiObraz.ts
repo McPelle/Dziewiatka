@@ -16,7 +16,7 @@ import { uriZasobu } from "./uriZasobu";
 import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "./odznakaRekawa";
 import { jasnyKolor, kontrastLogo, PLAKIETKA_ZAPAS } from "./kontrastLogo";
 import { nadrukiDruzyny, rejestrujNadruki, sliniakMeczu, type NadrukiDruzyny, type SliniakMeczu } from "../engine/kompletMeczowy";
-import { kolorEmblematu, uriNaszywkiLigi, uriSliniakaBetclic } from "./naszywkiWektorowe";
+import { kolorEmblematu, uriNaszywkiLigi, uriSliniakaBetclic, znakLotto } from "./naszywkiWektorowe";
 import { logoPzpnZnak, uriZnakuOficjalnego, znakOficjalnySponsora, KOLOR_PZPN } from "./odznakiOficjalne";
 import { kluczZnakuZpn } from "./logoKlucz";
 import { obrazNaszywkiReprezentacji } from "../engine/naszywkiReprezentacji";
@@ -39,6 +39,7 @@ import "./naszywkiReprezentacjiOficjalne"; // prawdziwe pliki logo rozgrywek rep
 /** Znak prawdziwego sponsora tytularnego (śliniak Betclic 1./2./3. Ligi) — wektor z polem znaku, bez zmian w logotypie. */
 const jestBetclic = (e: Emblemat) => e.typ === "sponsor" && /^betclic$/i.test(e.nazwa.trim());
 
+const jestLotto = (e: Emblemat) => e.typ === "sponsor" && e.nazwa === "LOTTO"; // PK101: partner główny Ekstraklasy
 /** Naszywka tekstowa (RESPECT, 11.11, „100 LAT”, odznaki reprezentacji, plakietka ligi) — oryginalne odznaki z generatora odznakaRekawa. */
 export function uriNaszywkiTekstowej(tekst: string, tlo: string, kolor: string): { uri: string; prop: number } {
   return uriOdznakiTekstowej(tekst, tlo, kolor);
@@ -56,6 +57,7 @@ export function obrazEmblematu(e: Emblemat): { uri: string; prop: number; /** zn
   const nr = obrazNaszywkiReprezentacji(e); if (nr) return { uri: nr.uri, prop: nr.prop, pole: true }; // reprezentacje: wszystkie rozgrywki świata, edycje, kampanie (wektor, bez tła)
   if (e.typ === "tekst") return uriNaszywkiTekstowej(e.tekst, e.tlo, e.kolor);
   if (jestBetclic(e)) return { ...uriSliniakaBetclic(), pole: true }; // czerwony prostokąt z białym znakiem (oryginał, bez zmian)
+  if (jestLotto(e)) { const l = znakLotto(); return { uri: l.uri, prop: l.prop }; }
   if (e.typ === "sponsor") { const o = znakOficjalnySponsora(e.nazwa); if (o) return { ...o, pole: true }; return { uri: uriLogo(e.nazwa, { uklad: "poziomy" }), prop: 2.6 }; }
   if (e.typ === "odznaka") { const o = uriZnakuOficjalnego(e); if (o) return { ...o, pole: true }; return uriOdznakiRozgrywek(e); }
   if (e.typ === "zasob" && (e.klucz === "ekstraklasaRekaw" || e.klucz === "ekstraklasaRekaw100")) return naszywkaEkstraklasy(e.klucz === "ekstraklasaRekaw100"); // biały znak; wariant granatowy — naszywkaProjektu
@@ -114,6 +116,7 @@ export function naszywkaProjektu(n: Naszywka): NaszywkaProjektu | null {
   // Sesja 7 (gracz 25.12): naszywka Ekstraklasy — JEDEN plik u wszystkich 18 klubów (biały znak, bez zamiany na wariant granatowy wg
   // rękawu); kontrast na jasnej tkaninie daje obwódka haftu w kształcie znaku (kolor #ffffff → obwodkaHaftu), tak samo na opasce.
   if (n.emblemat.typ === "zasob" && (n.emblemat.klucz === "ekstraklasaRekaw" || n.emblemat.klucz === "ekstraklasaRekaw100")) return { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: "#ffffff" };
+  if (jestLotto(n.emblemat)) return { id: n.id, ...znakLotto() };
   return o.pole ? { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, pole: true } : { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: kolorZnaku(n.emblemat), ...wariantyFutsalEkstra(n.emblemat, o.uri) };
 }
 
@@ -146,7 +149,7 @@ export function naszywkiProjektu(nm: NaszywkiMeczu): NaszywkiProjektu {
     // prawy rękaw: DOKŁADNIE jedna naszywka rozgrywek (pierwsza wygrywa); pod nią tylko inny znak (kampania UEFA), nigdy duplikat
     if (n.miejsce === "rekawPrawy") { if (!glowna) { glowna = p; w.prawy.unshift(p); } }
     else if (n.miejsce === "rekawPrawyPod") { if (!w.prawy.some((x) => x.uri === p.uri) && w.prawy.length < 2) w.prawy.push(p); }
-    else if (n.miejsce === "rekawLewy") w.lewy.push(p); else if (n.miejsce === "sliniak") w.sliniak = p;
+    else if (n.miejsce === "rekawLewy") w.lewy.push(p); else if (n.miejsce === "sliniak" || n.miejsce === "piersSrodek") w.sliniak = p; // piersSrodek: p.liniaHerbu — ukladPiersi kładzie go między producentem a herbem
     else if (n.miejsce === "plecyNadNazwiskiem") w.plecy = p; else w.nadHerbem.push(p);
   }
   return w;

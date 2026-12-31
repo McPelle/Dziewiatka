@@ -145,10 +145,12 @@ export function planRekawow(w: WejscieRekawow): PlanRekawow {
   // prawy rękaw: dokładnie jedna naszywka rozgrywek; pod nią najwyżej jeden INNY znak
   const [glowna, pod] = w.prawy;
   const rozmiar = (hMax: number, prop: number, maxSzer: number) => { const h = Math.min(hMax, maxSzer / Math.max(0.2, prop)); return { h, hw: m2th(h * prop) / 2 }; };
+  // 2.2.0 (5.20): dwie naszywki UEFA na prawym rękawie bez opaski sięgają nad mankiet — odznaka ~6 cm, fundacja ~2,7 cm (na zdjęciach odznak 2026/27 wypełniają rękaw); wcześniej odznaka miała 3,7 cm
+  const zP = !dlugi && pod && !prawy.some((e) => e.typ === "zaloba") ? { z0: 0.014, z1: 0.112, gl: 0.62, pd: 0.3 } : { z0, z1, gl: 0.56, pd: 0.36 };
   if (glowna) {
-    const { h, hw } = rozmiar(pod ? (z1 - z0) * 0.56 : Math.min(0.066, z1 - z0), glowna.prop, REKAW.MAX_SZER);
-    prawy.push({ typ: "naszywka", t0: z0, t1: z0 + h, th0: thc - hw, th1: thc + hw, klucz: glowna.klucz, prop: glowna.prop, tlo: glowna.tlo, obwodka: glowna.obwodka });
-    if (pod && pod.klucz !== glowna.klucz) { const r2 = rozmiar((z1 - z0) * 0.36, pod.prop, 0.07); prawy.push({ typ: "naszywkaPod", t0: z1 - r2.h, t1: z1, th0: thc - r2.hw, th1: thc + r2.hw, klucz: pod.klucz, prop: pod.prop, tlo: pod.tlo, obwodka: pod.obwodka }); }
+    const { h, hw } = rozmiar(pod ? (zP.z1 - zP.z0) * zP.gl : Math.min(0.066, z1 - z0), glowna.prop, REKAW.MAX_SZER);
+    prawy.push({ typ: "naszywka", t0: pod ? zP.z0 : z0, t1: (pod ? zP.z0 : z0) + h, th0: thc - hw, th1: thc + hw, klucz: glowna.klucz, prop: glowna.prop, tlo: glowna.tlo, obwodka: glowna.obwodka });
+    if (pod && pod.klucz !== glowna.klucz) { const r2 = rozmiar((zP.z1 - zP.z0) * zP.pd, pod.prop, zP.z1 > z1 ? 0.08 : 0.07); prawy.push({ typ: "naszywkaPod", t0: zP.z1 - r2.h, t1: zP.z1, th0: thc - r2.hw, th1: thc + r2.hw, klucz: pod.klucz, prop: pod.prop, tlo: pod.tlo, obwodka: pod.obwodka }); }
   }
   // lewy rękaw: naszywka (PP/kampania) nad sponsorem albo sam sponsor
   const [nl] = w.lewy;

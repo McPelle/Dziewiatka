@@ -5,6 +5,7 @@
 // oczka w prawdziwej czapce. 128 kolumn na obwód (~4,5 mm na oczko na głowie 58 cm), 48 rzędów korpusu.
 // Rozdzielczość ze źródła 4K (zrodlo4k: 4096 × 1024 na profilu 4K; wysoki 2048 × 512, słaby 1024 × 256 — bez map, Lambert).
 import * as THREE from "three";
+import { naTelefonie } from "../../jakosc4k/pamiecKarty";
 
 export const KOLUMNY_DZIANINY = 128, RZEDY_KORPUSU = 48, RZEDY_OTOKU = 6;
 /** Udział otoku w osi v mapy (reszta — korpus). */
@@ -50,7 +51,7 @@ export function poleDzianiny(W: number, H: number): Float32Array {
 
 /** Mapy dzianiny (współdzielone przez wszystkie czapki): normalne (tangent space) i okluzja (kanał R). `W` — szerokość (obwód). */
 export function mapyDzianiny(W: number): { normalne: THREE.DataTexture; okluzja: THREE.DataTexture } {
-  W = Math.max(256, Math.min(4096, Math.round(W))); const z = pamiec.get(W); if (z) return z;
+  W = Math.max(256, Math.min(naTelefonie(4096, 2048), Math.round(W))); const z = pamiec.get(W); if (z) return z;
   const H = Math.max(64, Math.round(W / 4)), h = poleDzianiny(W, H), nor = new Uint8Array(new ArrayBuffer(W * H * 4)), ao = new Uint8Array(new ArrayBuffer(W * H * 4));
   // nachylenie w jednostkach kolumny (niezależne od rozdzielczości): ten sam relief na 4K i 2K
   const sx = W / KOLUMNY_DZIANINY, sy = (H * (1 - V_OTOKU)) / RZEDY_KORPUSU, sila = 0.55;

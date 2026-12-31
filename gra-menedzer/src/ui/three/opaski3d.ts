@@ -35,10 +35,13 @@ const PROMIEN_ZAOKR = 0.0007, PROMIEN_ZAOKR_T = 0.0006;
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Przejście krawędzi płytki (m): dół i góra. */
 export const PRZEJSCIE_PLYTKI = 0.022; // 2.2.0: 15 → 22 mm (krótszy brzeg wyglądał z boku łydki jak schodek na getrze)
+/** Boczne brzegi płytki (składowa z normalnej goleni). 2.2.0: płytka obejmuje przód goleni i ma czytelny, łagodny brzeg po bokach — dawne 0,08–0,72 rozmywało go na pół łydki i ochraniacza nie było widać. WZÓR:
+ *  oficjalna galeria klubu (lechpoznan.pl, XII 2026): getr leży gładko, przód goleni szerszy i płaski, brzeg ledwie zaznaczony. MODEL: liczby. */
+export const BOK_PLYTKI = [0.3, 0.62] as const;
 /** Wypchnięcie getra przez płytkę (m) na wysokości y przy składowej z normalnej (przód goleni = 1). */
 export function wypukloscPlytki(y: number, nz: number, p: PlytkaOchr): number {
   if (p.g <= 0 || p.od > 5) return 0;
-  return p.g * ss(p.od, p.od + PRZEJSCIE_PLYTKI, y) * (1 - ss(p.do - PRZEJSCIE_PLYTKI, p.do, y)) * ss(0.08, 0.72, nz) * (0.7 + 0.3 * ss(0.5, 0.95, nz));
+  return p.g * ss(p.od, p.od + PRZEJSCIE_PLYTKI, y) * (1 - ss(p.do - PRZEJSCIE_PLYTKI, p.do, y)) * ss(BOK_PLYTKI[0], BOK_PLYTKI[1], nz) * (0.7 + 0.3 * ss(0.5, 0.95, nz));
 }
 /** GLSL (vertex i fragment): wypukłość płytki i jej analityczne nachylenie (pochodne funkcji, nie ekranu — gładko i bez ząbków).
  *  uNag.xy — od/do płytki, uNagG — wypchnięcie. Vertex: `nagWypukl(position.y, nz)`; fragment: `nagNachylenie(y, nz, nx)`. */
@@ -46,7 +49,7 @@ export const GLSL_WYPUKLOSC = `
 float nagSs(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 float nagSd(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return 6.0 * t * (1.0 - t) / (b - a); }
 float nagA(float y) { return nagSs(uNag.x, uNag.x + ${PRZEJSCIE_PLYTKI}, y) * (1.0 - nagSs(uNag.y - ${PRZEJSCIE_PLYTKI}, uNag.y, y)); }
-float nagF(float nz) { return nagSs(0.08, 0.72, nz) * (0.7 + 0.3 * nagSs(0.5, 0.95, nz)); }
+float nagF(float nz) { return nagSs(${BOK_PLYTKI[0]}, ${BOK_PLYTKI[1]}, nz) * (0.7 + 0.3 * nagSs(0.5, 0.95, nz)); }
 float nagWypukl(float y, float nz) { return uNagG * nagA(y) * nagF(nz); }
 // nachylenie wypukłości: x — dD/dy (w górę łydki), y — dD/ds (po obwodzie, ku +x z przodu); liczone PER PIKSEL z wysokości
 // i normalnej modelu (nie z wierzchołków: na rzadkiej siatce dawało to piłokształtne cienie, nie z pochodnych ekranu: ząbki)
@@ -54,8 +57,8 @@ vec2 nagNachylenie(float y, float nz, float nx) {
   if (uNagG <= 0.0 || uNag.x > 5.0) return vec2(0.0);
   float s1 = nagSs(uNag.x, uNag.x + ${PRZEJSCIE_PLYTKI}, y), s2 = nagSs(uNag.y - ${PRZEJSCIE_PLYTKI}, uNag.y, y);
   float dA = nagSd(uNag.x, uNag.x + ${PRZEJSCIE_PLYTKI}, y) * (1.0 - s2) - s1 * nagSd(uNag.y - ${PRZEJSCIE_PLYTKI}, uNag.y, y);
-  float f1 = nagSs(0.08, 0.72, nz), f2 = 0.7 + 0.3 * nagSs(0.5, 0.95, nz);
-  float dF = nagSd(0.08, 0.72, nz) * f2 + f1 * 0.3 * nagSd(0.5, 0.95, nz);
+  float f1 = nagSs(${BOK_PLYTKI[0]}, ${BOK_PLYTKI[1]}, nz), f2 = 0.7 + 0.3 * nagSs(0.5, 0.95, nz);
+  float dF = nagSd(${BOK_PLYTKI[0]}, ${BOK_PLYTKI[1]}, nz) * f2 + f1 * 0.3 * nagSd(0.5, 0.95, nz);
   float R = mix(0.036, 0.05, clamp((y - 0.2) / 0.25, 0.0, 1.0)); // promień łydki (łuk po obwodzie)
   return vec2(uNagG * dA * f1 * f2, uNagG * s1 * (1.0 - s2) * dF * (-nx) / R);
 }`;
@@ -332,6 +335,7 @@ float opMaska(vec4 P, float y, float a) { if (P.z < 0.5) return 0.0; float e = o
 float opHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 // nadruk producenta: logo powtarzane równo na łuku poza patką rzepu (nieparzysta liczba — jedno zawsze na środku przodu)
 float opLogo(float a, float v, float r, float hB, float tabC, float tabL, float skL) {
+  float skala = fwidth(v) * hB, daleko = 1.0 - smoothstep(0.0012, 0.0028, skala); vec2 gA = vec2(dFdx(a), dFdy(a)) * r, gV = vec2(dFdx(v), dFdy(v)) * hB; if (abs(gA.x) > r) gA.x = 0.0; if (abs(gA.y) > r) gA.y = 0.0; // 2.2.0: pochodne przed rozgałęzieniem (powtarzany nadruk miał skoki mipmap), z daleka napis zanika zamiast rozpadać się na kropki
   float lh = hB * skL, lw = lh * ${PROPORCJA_NAPISU_MARKI.toFixed(1)};
   float L = 6.2831853 * r - tabL - 0.02; // łuk bez patki i odsłoniętego rzepu
   float n = max(1.0, 2.0 * floor((L / (lw * 1.25) - 1.0) * 0.5) + 1.0), sp = L / n;
@@ -339,7 +343,7 @@ float opLogo(float a, float v, float r, float hB, float tabC, float tabL, float 
   if (s < 0.0 || s > L) return 0.0;
   float k = floor(s / sp), du = (s - (k + 0.5) * sp) / lw + 0.5, dv = (v - 0.5) * hB / lh + 0.5;
   if (du <= 0.0 || du >= 1.0 || dv <= 0.0 || dv >= 1.0) return 0.0;
-  return texture2D(uOpLogo, vec2(du, dv)).a;
+  return textureGrad(uOpLogo, vec2(du, dv), vec2(gA.x / lw, gV.x / lh), vec2(gA.y / lw, gV.y / lh)).a * daleko;
 }
 vec3 opKolor(vec4 P, vec3 K, float zw, float y, float a, vec3 base, float logo, float r) {
   if (P.z < 0.5) return base;

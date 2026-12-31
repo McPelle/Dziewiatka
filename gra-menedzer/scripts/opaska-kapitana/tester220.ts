@@ -27,6 +27,11 @@ let bl = 0; const ok = (w: boolean, t: string) => { console.log(`${w ? "✓" : "
     const a = pt(0.22, 0.5), c = pt(0.28, 0.5), e = pt(0.25, 0.25), f = pt(0.25, 0.75), od = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
     const szer = (od(a, c) / (Math.abs(a[3] - c[3]) * 2048)) * sx, wys = od(e, f) / (Math.abs(e[4] - f[4]) * 256);
     ok(Math.abs(szer / wys - 1) < 0.08, `„C” i znak na ramieniu w proporcjach oryginału: szerokość/wysokość ${(szer / wys).toFixed(2)} (sx ${sx})`); }
+  { // herb wodny czytelny na KAŻDEJ barwie klubu gry; długi rękaw (doszyta siatka bez atrybutu taśmy) nie bierze barwy opaski
+    const { tonHerbu, KONTRAST_HERBU } = await import("../../src/ui/three/opaskaZnaki"), { kontrastKolorow } = await import("../../src/ui/naszywkiWektorowe"), { BARWY_KLUBOW } = await import("../../src/data/barwy");
+    const kol = new Set(Object.values(s.kluby).flatMap((x) => kity(x).pole.flatMap((p) => [p.baza, p.dodatek])).concat(Object.values(BARWY_KLUBOW).flat()).map((x) => x.toLowerCase()));
+    const zle = [...kol].filter((x) => /^#[0-9a-f]{6}$/.test(x) && Math.min(kontrastKolorow(x, tonHerbu(x, false)), kontrastKolorow(x, tonHerbu(x, true))) < KONTRAST_HERBU); ok(kol.size > 50 && !zle.length, `herb wodny ≥ ${KONTRAST_HERBU} : 1 na ${kol.size} barwach klubów ${zle.slice(0, 5).join(" ")}`);
+    const { readFileSync } = await import("node:fs"); ok(/bzMal = [^;]*vBzOpM\.y < 0\.5/.test(readFileSync(new URL("../../src/ui/three/bielizna3d.ts", import.meta.url), "utf8")), "nadruk opaski tylko na siatce z położeniem taśmy (długi rękaw bramkarza w swojej barwie)"); }
   { // spodenki i getry z danych kompletu w obu scenach meczu (Podhale wyjazd: niebieskie, nie białe); liga halowa ma własne logo, nie Ekstraklasy 11 × 11
     const { readFileSync } = await import("node:fs"); const cz = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
     const ph = kity({ nazwa: "Podhale Nowy Targ" } as never).pole; ok((ph[0].spodenki ?? ph[0].dodatek) === "#ffffff" && ph[1].spodenki === "#0d45a5", `Podhale: spodenki domowe ${ph[0].spodenki ?? ph[0].dodatek}, wyjazdowe ${ph[1].spodenki}`);

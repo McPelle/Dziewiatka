@@ -113,7 +113,7 @@ klubów (Ekstraklasa → klasa C, puchary, sparingi, hala, plaża) i reprezentac
 - **Herb klubu bez pliku** (kreator): `herbGenSvg.uriHerbuGenerowanego` — ten sam projekt co w menu, na koszulce i opasce.
 - **Kamera TV**: osobne siatki na planie średnim i dalekim (`opaskaPlanow`). Na silniku WebGPU bez przesunięcia głębi (hak GLSL tam nie działa) — nie sprawdzone.
 - **Futsal Ekstraklasa**: Regulamin strojów meczowych (uchwała 07/2024 z 13.11.2024), pkt 17.2a — logotyp ligi na prawym rękawie, nie mniejszy niż 84 × 48 mm; pkt 5 — numer na plecach 25–30 cm, na spodenkach 10–12 cm; pkt 6 — nazwisko obowiązkowe, litery 5,5–7,5 cm. Znak: wersja podstawowa z księgi znaku (futsalekstraklasa.pl/page/oficjalne-logo), bez sponsora tytularnego (zasada: tylko własne marki gry). Luka: wzór naszywki rękawa dostarczany klubom nie jest publiczny; w grze logo ma proporcje 2,5 : 1, więc przy szerokości 8 cm jest niższe niż 48 mm (MODEL).
-- **Plaża**: oficjalnego logo Ekstraklasy piłki plażowej nie znaleziono (beachsoccer.pl nie publikuje pliku) — znak PZPN.
+- **Plaża**: oryginalne znaki istnieją w „Księdze znaków PZPN” (pzpn.pl/federacja/ksiega-znakow-pzpn: „Beach Soccer- Ekstraklasa.pdf”, „Beach Soccer- 1 liga.pdf”; dla I i II ligi futsalu „Futsal.pdf”), ale pzpn.pl odmawia pobrania z sesji (403) — LUKA: do czasu wgrania plików znak PZPN.
 - **Ligi bez własnego logo i podokręgu**: `docs/LUKI_ZNAKOW_LIG.md`.
 
 ## Stroje względem barw (2.2.0, `scripts/stroje-audyt/audyt.ts`: 5499 klubów)

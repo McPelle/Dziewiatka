@@ -15,3 +15,5 @@ export function dostosujTeksture<T extends THREE.Texture>(t: T, _renderer?: unkn
   if (o.mipmapy !== false) { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; }
   t.anisotropy = _lekka ? 4 : 16; if (o.nazwa) t.name = o.nazwa; return t;
 }
+/** Rozmiar na telefonie zamiast pełnego (budżet pamięci karty) — wspólna reguła gry. */
+export { naTelefonie } from "../jakosc4k/pamiecKarty";

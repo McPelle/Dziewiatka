@@ -9,7 +9,7 @@ import { odbicieParkietu } from "./odbicieParkietu";
 import type { PlotnoFP } from "./flagiKadryFP";
 import type { BarwyKadryKibicow } from "../three/zasoby/ubiorKibicow";
 import { zbudujHale } from "./hala3d";
-import { zbudujArene } from "./arena3d";
+import { zbudujArene } from "./arena3d"; import { naTelefonie } from "./tekstury4kFP";
 import { terenPiasku, type Teren } from "./terenPiasku";
 import { projektHali, projektAreny, strumien, type ProjektHali, type ProjektAreny } from "./generatorObiektow";
 import { mapaZuzycia } from "./odbicieParkietu";
@@ -161,7 +161,7 @@ export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; 
   let arenaRzedy = 0; const hala = ph ? zbudujHale(o, lekka, ph) : null; if (hala) g.add(hala.grupa); // budynek hali: trybuny, ściany, dach, oprawy (hala3d.ts)
   const zOff = hala ? (hala.wymiary.Zs - hala.wymiary.Zn) / 2 : 0;
   const morskie = !pa || pa.otoczenie.tlo === "morze" || pa.otoczenie.tlo === "promenada"; const mL = hala ? 2 * hala.wymiary.X : L + (morskie ? 40 : 24), mS = hala ? hala.wymiary.Zn + hala.wymiary.Zs : S + (morskie ? 40 : 24); // hala — parkiet na całej arenie; plaża — pas plaży aż do brzegu morza
-  const pod = new THREE.Mesh(new THREE.PlaneGeometry(mL, mS), materialNawierzchni(o.dysc, mL, mS, lekka, { podloga: ph?.podloga, piasek: pa?.piasek, ziarno: strumien(proj.ziarno, "tekstura").z(), boisko: { L, S, cx: 0, cz: -zOff } })); pod.position.z = zOff; pod.name = fut ? "podlogaHali" : "pasPlazy"; /* żywa nawierzchnia (three/zywaNawierzchnia/podlogi) */ // parkiet / piasek do 4096 px (D1)
+  const pod = new THREE.Mesh(new THREE.PlaneGeometry(mL, mS), materialNawierzchni(o.dysc, mL, mS, lekka || (!fut && naTelefonie(false, true)), { podloga: ph?.podloga, piasek: pa?.piasek, ziarno: strumien(proj.ziarno, "tekstura").z(), boisko: { L, S, cx: 0, cz: -zOff } })); pod.position.z = zOff; pod.name = fut ? "podlogaHali" : "pasPlazy"; /* żywa nawierzchnia (three/zywaNawierzchnia/podlogi) */ // parkiet / piasek do 4096 px (D1)
   if (!fut) { // piasek nie jest płaski: dołki po stopach, kopki, koleiny (terenPiasku); boisko gęsta siatka, dalej rzadsza
     const plat = (w: number, h: number, seg: number, z0 = 0, dol = 0) => { const gp = new THREE.PlaneGeometry(w, h, Math.round(w / seg), Math.round(h / seg)); const ps = gp.attributes.position; const kol = new Float32Array(ps.count * 3);
       for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), z = -ps.getY(i) + z0; const hh = wysPiasku(x, z, L, S); ps.setZ(i, dol && Math.abs(x) < (L + 12) / 2 - 1 && Math.abs(z) < (S + 12) / 2 - 1 ? hh - dol : hh); // pas plaży pod boiskiem niżej — nie przebija w dołkach

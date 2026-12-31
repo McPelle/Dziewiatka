@@ -78,6 +78,15 @@ export function wariantOpaski(wybrany?: unknown): WariantOpaski { const jest = (
 export const NAZWY_WARIANTOW: Record<WariantOpaski, string> = { A: "Klasyczna", B: "Dzianina z lamówką", C: "Żakard satynowy" };
 /** G59: siła herbu w tle (ton w ton) — w 3D światło, splot i wypukłości zjadały różnicę (Lech prawie nieczytelny); 4K mocniej. */
 export const SILA_HERBU = { zwykly: 0.21, mocny: 0.23, rysunek: 0.26 } as const; // sylwetka ton w ton + rysunek herbu w niej (było 0,17 / 0,2 / 0,11–0,14)
+/** Najmniejszy kontrast sylwetki herbu do pasa pod nią (MODEL, dobrany na oko z arkusza). */ export const KONTRAST_HERBU = 1.6;
+/** 2.2.0: barwa sylwetki herbu wodnego. Stała siła dawała bladą sylwetkę na barwach pośrednich (czerwień 1,29 : 1, błękit 1,24 : 1 — Constract, Cracovia):
+ *  ton jest wzmacniany tylko tyle, ile brakuje do KONTRAST_HERBU, w stronę (jaśniej / ciemniej), która daje go mniejszą zmianą barwy. */
+export function tonHerbu(kol: string, mocny: boolean): string {
+  const o0 = mocny ? SILA_HERBU.mocny : SILA_HERBU.zwykly, t0 = tonWTon(kol, o0); if (kontrastKolorow(kol, t0) >= KONTRAST_HERBU) return t0;
+  const c = [1, 3, 5].map((i) => parseInt(kol.slice(i, i + 2), 16)); if (kol.length !== 7 || c.some(Number.isNaN)) return t0;
+  for (let o = o0; o <= 0.46; o += 0.02) for (const cel of [0, 255]) { const k = `#${c.map((v) => Math.round(v + (cel - v) * o).toString(16).padStart(2, "0")).join("")}`; if (kontrastKolorow(kol, k) >= KONTRAST_HERBU) return k; }
+  return tonWTon(kol, 0.46);
+}
 /** Pasy tła wzdłuż opaski: [y0, y1, kolor] w jednostkach płótna (y od brzegu tekstury). Herb wodny barwi się osobno w każdym pasie. */
 export function pasyTla(u: { H: number }, t: TloOpaski, w: WariantOpaski = "A"): [number, number, string][] {
   const H = u.H, k2 = t.kolor2; if (!k2) return [[0, H, t.kolor]];
@@ -96,7 +105,7 @@ export function tloOpaski(g: CanvasRenderingContext2D, u: UkladOpaski, t: TloOpa
 /** Kolory tła pod pierwszym planem (barwy pasów i ich odcienie ton w ton znaku wodnego) — do kontrastu „C” i obwódki znaku. */
 export function koloryTla(t: TloOpaski, wodny: boolean, mocny = false): string[] {
   const b = [t.kolor, ...(t.kolor2 ? [t.kolor2] : [])];
-  return wodny ? [...b, ...b.map((k) => tonWTon(k, mocny ? SILA_HERBU.mocny : SILA_HERBU.zwykly))] : b;
+  return wodny ? [...b, ...b.map((k) => tonHerbu(k, mocny))] : b;
 }
 
 /** Szerokość (jednostki pionowe) pierwszego planu: „C” + odstęp + znak — do wyśrodkowania. */
@@ -115,7 +124,7 @@ export function herbWodny(g: CanvasRenderingContext2D, u: UkladOpaski, im: Obraz
   const W = Math.ceil(w), Hh = Math.ceil(hh);
   if (typeof document === "undefined" || W < 1 || Hh < 1) return;
   const barwiona = (kol: string) => { const c = document.createElement("canvas"); c.width = W; c.height = Hh; const q = c.getContext("2d"); if (!q) return null;
-    q.drawImage(im, 0, 0, W, Hh); q.globalCompositeOperation = "source-in"; q.fillStyle = tonWTon(kol, mocny ? SILA_HERBU.mocny : SILA_HERBU.zwykly); q.fillRect(0, 0, W, Hh);
+    q.drawImage(im, 0, 0, W, Hh); q.globalCompositeOperation = "source-in"; q.fillStyle = tonHerbu(kol, mocny); q.fillRect(0, 0, W, Hh);
     q.globalCompositeOperation = "source-atop"; q.globalAlpha = SILA_HERBU.rysunek; q.drawImage(im, 0, 0, W, Hh); return c; }; // rysunek herbu w sylwetce — nadal ton w ton (G59: wyraźniejszy)
   // G59: herb barwiony osobno w KAŻDYM pasie tła (pasyTla — także cienkie pasy akcentu wariantów B/C), późniejszy pas przykrywa
   const pasy = pasyTla(u, t, wariant), barw = new Map<string, HTMLCanvasElement | null>(); for (const [, , k] of pasy) if (!barw.has(k)) barw.set(k, barwiona(k));

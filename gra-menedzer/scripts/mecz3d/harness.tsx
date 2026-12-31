@@ -18,6 +18,9 @@ import * as THREE from "three";
 import { zrodloProbneFP } from "./zrodloProbneFP";
 import type { ProfilSceny } from "../../src/ui/mecz3d/dyscyplinaSceny";
 import { dobierzStroje } from "../../src/ui/strojeDane";
+import { SCIEZKI } from "../../src/data/sciezki";
+import { stworzWlasnyKlub } from "../../src/engine/wlasnyKlub";
+import { rozpocznijKariere } from "../../src/engine/sezon";
 import { sektorGosci } from "../../src/engine/kibice";
 import { zKompletemSedziow } from "../../src/ui/three/strojSedziego3d";
 
@@ -38,7 +41,13 @@ function profilTestowy(d: "futsal" | "plaza"): ProfilSceny {
 const q = new URLSearchParams(location.hash.slice(1)); if (q.get("kombinezony")) (globalThis as any).__kombinezony = true; // #kombinezony=1 — cała grupa pirotechników w białych kombinezonach
 let a = 42; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 async function start() {
-let s: any = nowaGra("Zrzuty 3D"); if (q.get("sezon")) s.sezon = +q.get("sezon")!; /* ST2: widownia po latach */
+// #kreator=slaskie-c-zabrze&barwy=7a1fa2-ffd400 — klub z kreatora w najniższej lidze ścieżki (dom), droga jak w grze: stworzWlasnyKlub → rozpocznijKariere; &poziom=N — ten sam klub po awansie
+const sciezkaK = q.get("kreator") ? SCIEZKI.find((x) => x.id === q.get("kreator")) : undefined; let klubK: string | null = null;
+let s: any = nowaGra("Zrzuty 3D", sciezkaK);
+if (sciezkaK) { const od = [...s.ligi].reverse().find((l: any) => l.kluby.length), k0 = s.kluby[od.kluby[0]], bk = (q.get("barwy") ?? "7a1fa2-ffd400").split("-").map((x) => `#${x}`) as [string, string];
+  klubK = stworzWlasnyKlub(s, { nazwa: q.get("nazwa") ?? `KS Kreator ${k0.miasto}`, skrot: "KRE", miasto: k0.miasto, rokZalozenia: 2026, barwy: bk, stadion: "", pojemnosc: 400, wlasciciel: "stowarzyszenie", budzet: "sredni", zastepujeId: k0.id, dolacz: true, akademia: 1 } as any); rozpocznijKariere(s, klubK);
+  if (q.get("poziom")) { const l = s.ligi[+q.get("poziom")! - 1]; od.kluby = od.kluby.filter((x: string) => x !== klubK); l.kluby.push(klubK); s.kluby[klubK].poziom = l.poziom; } }
+if (q.get("sezon")) s.sezon = +q.get("sezon")!; /* ST2: widownia po latach */
 const hala = q.get("hala") as "futsal" | "plaza" | null;
 if (hala) { const z = zrodloProbneFP(hala); (window as any).__mecz = { s };
   createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
@@ -52,10 +61,10 @@ const liga = s.ligi[Math.max(0, +(q.get("poziom") ?? "1") - 1)]; // #poziom=4 �
 const lech = Object.values(s.kluby).find((k: any) => k.nazwa === "Lech Poznań") as any;
 // mecz dwóch drużyn AI (składy z autoSkładu silnika); „mój klub” z innej ligi — jak w laboratorium
 const gospN = q.get("gosp") ? (Object.values(s.kluby).find((k: any) => k.nazwa === q.get("gosp")) as any)?.id : undefined; /* ?gosp=<nazwa> — inny gospodarz (napisy z krzesełek, stadiony) */ const gosp = gospN ?? (liga === s.ligi[0] ? lech?.id : undefined) ?? liga.kluby[0];
-s.mojKlub = paraK?.[0] ?? s.ligi[1].kluby[0];
+s.mojKlub = paraK?.[0] ?? klubK ?? s.ligi[1].kluby[0];
 // mecz wzorcowy (scena wzorcowa 26.12): Lech Poznań – Cracovia; #rywal=<nazwa> — inny gość; inna liga — pierwszy mecz gospodarza
 const rywal = Object.values(s.kluby).find((k: any) => k.nazwa === (q.get("rywal") ?? "Cracovia")) as any;
-const para = paraK ?? ((gosp === lech?.id || gospN) && rywal && rywal.id !== gosp ? [gosp, rywal.id] : null) ?? liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
+const para = paraK ?? (klubK ? [klubK, s.ligi.find((l: any) => l.kluby.includes(klubK)).kluby.find((x: string) => x !== klubK)] as [string, string] : null) ?? ((gosp === lech?.id || gospN) && rywal && rywal.id !== gosp ? [gosp, rywal.id] : null) ?? liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
 const m = rozpocznijMeczNaZywo(s, para[0], para[1]);
 if (q.get("graffiti")) m.graffitiSektora = q.get("graffiti")!; // PK35: napis na ścianie sektora gości
 if (q.get("maskotka")) s.kluby[m.dom.klubId].tozsamosc = { ...(s.kluby[m.dom.klubId].tozsamosc ?? {}), maskotka: q.get("maskotka") };

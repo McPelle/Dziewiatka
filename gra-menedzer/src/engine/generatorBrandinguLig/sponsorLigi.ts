@@ -55,7 +55,10 @@ export function naszywkiSponsoraLigi(r: Rozgrywki, o: { niepelnoletni?: boolean 
   if (r.rodzaj !== "liga" && r.rodzaj !== "baraz") return { naszywki: [], uwagi };
   const sp = r.nazwaLigi ? sponsorTytularnyLigi(r.nazwaLigi) : null;
   if (r.poziom >= 5) { uwagi.push(sp?.sponsor ? `Sponsor tytularny „${sp.sponsor}” — w regulaminach ZPN brak obowiązku noszenia na stroju (nie naszywamy).` : "Rozgrywki bez sponsora tytularnego — miejsce zostaje puste."); return { naszywki: [], uwagi }; }
-  if (r.poziom === 1) { if (sp?.sponsor) uwagi.push(`${sp.nazwaHandlowa}: marka sponsora tytularnego w naszywce ligi na prawym rękawie (Regulamin Strojów Ekstraklasy S.A. niepubliczny).`); return { naszywki: [], uwagi }; }
+  if (r.poziom === 1) { if (sp?.sponsor) uwagi.push(`${sp.nazwaHandlowa}: marka sponsora tytularnego w naszywce ligi na prawym rękawie.`);
+    // PK101: partner główny Ekstraklasy (LOTTO, 2026/27) na środku piersi, w linii herbu i producenta — wszystkie komplety, tylko mecze ligi; w sezonach z wymyślonym sponsorem ligi znika razem z danymi 2026/27
+    if (!sp?.prawdziwy) return { naszywki: [], uwagi };
+    return { naszywki: [{ id: "partnerLigi:LOTTO", nazwa: "Partner główny ligi — LOTTO", emblemat: { typ: "sponsor", nazwa: "LOTTO" }, miejsce: "piersSrodek", maxCm2: 40, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: [zrodlo("lottoEkstra2627")] }], uwagi }; }
   if (!sp?.sponsor) { uwagi.push("Liga PZPN bez sponsora tytularnego w tym sezonie — śliniak pusty."); return { naszywki: [], uwagi }; }
   // śliniak: SAM znak sponsora tytularnego (prawdziwy Betclic — wektor bez czerwonego pola, kolor dobierany do koszulki w UI:
   // naszywkiWektorowe), wymyślony sponsor epoki — logo z logoSponsora; awans/spadek/zmiana sponsora → inny znak od nowego sezonu

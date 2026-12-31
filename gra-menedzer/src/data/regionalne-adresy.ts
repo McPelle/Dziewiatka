@@ -110,7 +110,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Czarni Lubanowo": { stadion: "Boisko KS Czarni", adres: "Lubanowo, 74-111" },
   "Czarni Marianowo": { stadion: "Boisko LKS Czarni", adres: "Jeziorna 16/1, 73-121 Marianowo" },
   "Czarni Piece": { stadion: "Boisko sportowe w Piecach", adres: "Wschodnia 10, Piece" },
-  "Czarni Połaniec": { adres: "Sportowa 1, 28-230 Połaniec" },
+  "Czarni Połaniec": { stadion: "Stadion MKS Czarni Połaniec", adres: "Sportowa 1, 28-230 Połaniec" }, // stadion: https://sporteden.com/en-US/football/venue/3853/stadion-mks-czarni-polaniec/fixtures ; https://footballgroundmap.com/ground/stadion-mks-czarni-polaniec/czarni-polaniec
   "Czarni Przemysław": { stadion: "Boisko Czarni", adres: "Przemysław 52, 82-103" }, // stadion: https://regiowyniki.pl/mecz/305503/Pilka_Nozna/Pomorskie/Klasa_A/
   "Czarni Smęgorzów": { stadion: "Stadion Czarni Smęgorzów", adres: "Smęgorzów 13" },
   "Czarni Szczecin": { stadion: "Stadion na", adres: "ul. Hoża 6 Szczecin" },
@@ -871,7 +871,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Wisłoka Dębica": { stadion: "Park Arena", adres: "ul. Parkowa 1, 39-200 Dębica" }, /* sesja 7, 24.12: stadion — https://www.wislokadebica.pl/wisloka-debica/stadion/ (strona klubu) */
   "Witniczanka Witnica": { stadion: "Boisko LUKS Witniczanka", adres: "Moryńska 15 (nowszy; starszy: Chojeńska 8/2), 74-503 Witnica (gm. Moryń, poczta Moryń)" }, // stadion: https://regiowyniki.pl/mecz/303170/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Witów Mszana Górna": { stadion: "Stadion Sportowy w Mszanie Górnej", adres: "Mszana Górna 491" },
-  "Wiślanie Skawina": { adres: "Skawińska 32, 32-050 Skawina" },
+  "Wiślanie Skawina": { stadion: "Stadion Milenium", adres: "Skawińska 32, 32-050 Skawina" },
   "Wiślanie Wola Przemykowska": { stadion: "Boisko piłkarskie LKS Wiślanie Wola Przemykowska", adres: "Wola Przemykowska 115" },
   "Wiślanin Bobrowniki": { stadion: "Boisko sportowe Bobrowniki", adres: "Nieszawska 1, Bobrowniki" },
   "Wojownik Wabcz": { stadion: "Stadion K.S. Wojownik Wabcz", adres: "79, Wabcz" },

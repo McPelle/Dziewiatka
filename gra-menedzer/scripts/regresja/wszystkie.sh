@@ -24,6 +24,8 @@ latka204/tester.ts
 mecz3d/laboratorium.ts --mecze 40
 mecz3d/obrotPilki.ts
 mecz3d/kontrole.ts
+jakosc4k/morfy.test.ts
+jakosc4k/astc.test.ts
 latka166/test_unikalnosc_swiata.ts
 kariera-zawodnika/test_rozwoj_juniorow.ts
 latka201/tester.ts
@@ -136,6 +138,7 @@ talenty/tester.ts
 taktyka/tester.ts
 taktyka-p31/tester.ts
 twarze-mecz/tester.ts
+kibice-kolory/tester.ts
 epoka/test-epoka.ts
 rozgrywki/baraze.ts
 mecz3d/nicNieGinie.ts

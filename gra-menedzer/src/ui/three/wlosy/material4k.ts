@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { anizotropia4k, zarejestrujTeksture } from "../../jakosc4k/tekstury3d";
 import { ladujTeksture } from "../../jakosc4k/ktx2";
 import { profilAktywny } from "../../jakosc4k/profil";
+import { naTelefonie } from "../../jakosc4k/pamiecKarty";
 
 const uAtlas = { value: null as THREE.Texture | null }, uGotowy = { value: 0 }; let start = false, ulepszony = false;
 function wczytaj(zapas: THREE.Texture | null): void {
@@ -14,7 +15,7 @@ function wczytaj(zapas: THREE.Texture | null): void {
 }
 function ustaw(t: THREE.Texture): void { t.colorSpace = THREE.NoColorSpace; t.anisotropy = Math.max(4, anizotropia4k()); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.userData.wspolna = true; t.needsUpdate = true; zarejestrujTeksture(t, { nazwa: "wlosy-atlas", scena: "wspolne" }); const s = uAtlas.value; uAtlas.value = t; if (s?.userData.wspolna) s.dispose(); }
 function ulepsz(r: THREE.WebGLRenderer): void {
-  const p = profilAktywny().profil; if (ulepszony || !uGotowy.value || (p !== "wysoki" && p !== "ultra") || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return; ulepszony = true;
+  const p = profilAktywny().profil; if (ulepszony || naTelefonie(false, true) || !uGotowy.value || (p !== "wysoki" && p !== "ultra") || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return; ulepszony = true;
   void ladujTeksture({ zapas: "3d/tekstury/twarz/wlosy-atlas-2048.webp" }, r, { srgb: false, scena: "wspolne", nazwa: "wlosy-atlas-2k" }).then(ustaw).catch(() => { /* zostaje 1024 px */ });
 }
 

@@ -58,7 +58,7 @@ export function moznaZarejestrowac(s: StanGry, z: Zawodnik, klubId: string): boo
   return !z.klubId || oknoKlubu(s, klubId);
 }
 
-/** Ekwiwalent za wyszkolenie należny przy zmianie klubu (zawodnik do 23 lat; klasy A–C — bez ekwiwalentu). */
+/** Ekwiwalent za wyszkolenie należny przy zmianie klubu (zawodnik do 23 lat; klasy A–C płacą tylko klubowi z okręgówki lub wyżej). */
 export function ekwiwalentDla(s: StanGry, z: Zawodnik, klubId: string): number {
   const k = s.kluby[klubId]; if (!k || z.wiek > 23) return 0;
   return ekwiwalentKlubu(s, z, k);
@@ -107,7 +107,7 @@ export const ZASADY_KONTRAKTOW = [
   "Amator gra na deklaracji gry: bez pensji i premii, tylko zwrot kosztów. Zmiana klubu w trakcie deklaracji — za zgodą klubu.",
   `Kontrakt (zawodnik kontraktowy albo zawodowiec) możesz podpisać od ${WIEK_KONTRAKTU} lat. Najdłużej na ${MAKS_LAT} lat, a przed 18. urodzinami — na ${MAKS_LAT_MALOLETNI} lata. Przed 18. rokiem życia podpisują też rodzice.`,
   "Transfer i wypożyczenie dochodzą do skutku tylko w oknie transferowym szczebla nowego klubu. Zawodnik bez klubu może podpisać umowę w każdej chwili.",
-  "Klub, który bierze zawodnika do 23 lat, płaci poprzedniemu klubowi ekwiwalent za wyszkolenie (w klasach A–C nie płaci).",
+  "Klub, który bierze zawodnika do 23 lat, płaci poprzedniemu klubowi ekwiwalent za wyszkolenie. Klub z klas A–C płaci tylko wtedy, gdy bierze zawodnika z okręgówki lub wyżej.",
   "Przy transferze za granicę klub szkolący dostaje rekompensatę za wyszkolenie, a kluby, które szkoliły zawodnika od 12. roku życia, dzielą 5% kwoty (wkład solidarnościowy).",
   "Niepełnoletni może wyjechać do klubu zagranicznego tylko w wyjątkowych sytuacjach (np. od 16 lat w Unii Europejskiej, z zapewnioną nauką).",
   "Odstępne wpisane w kontrakt: klub, który je zapłaci, może rozmawiać z zawodnikiem bez zgody obecnego klubu.",

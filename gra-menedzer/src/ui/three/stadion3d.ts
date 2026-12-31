@@ -1153,6 +1153,8 @@ export function uproscMaterialy(obj: THREE.Object3D, opcje: { twarze?: boolean }
       n = new THREE.MeshLambertMaterial({ color: m.color, vertexColors: m.vertexColors, map: m.map, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, emissiveMap: m.emissiveMap, depthWrite: m.depthWrite });
       // trybuny: rzędy krzesełek / beton / blacha nakładane w shaderze działają i w Lambercie — bez tego na telefonie trybuna była gładkim szarym klockiem
       // P16: sceny rozmów (opcje.twarze) — twarz z DNA zostaje w Lambercie (oczy, brwi, mruganie, wnętrze ust; mimika z morfów) — uproszczona mimika trybu lekkiego
+      // 2.2.0: strój — shader tkaniny korzysta ze splotu (mapa normalnych i jej układ styczny); bez mapy getr się nie kompilował i znikał
+      if (m.userData.splotDlaLamberta && m.normalMap) { const l = n as THREE.MeshLambertMaterial; l.normalMap = m.normalMap; l.normalScale.copy(m.normalScale); }
       if (m.userData.shaderDlaLamberta || (opcje.twarze && m.userData.twarz && !m.userData.foto)) { const { STANDARD: _s, PHYSICAL: _p, ...def } = ((m as { defines?: Record<string, unknown> }).defines ?? {}); /* bez własnych defines (SKORA_4K, LINIA_W) shader skóry się nie kompilował — szatnia na słabym telefonie bez głów */ if (Object.keys(def).length) n.defines = { ...(n.defines ?? {}), ...def }; n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = () => m.customProgramCacheKey() + "-lambert"; }
       cache.set(m, n);
     }

@@ -1,15 +1,27 @@
 {
 "ANG": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/ANG.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/ANG",
+"strona": "https://inside.fifa.com/about-fifa/associations/ANG",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "ARU": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/ARU.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/ARU",
+"strona": "https://inside.fifa.com/about-fifa/associations/ARU",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "ASA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/ASA.png",
+"zrodlo": "oceaniafootball.com (lista związków członkowskich konfederacji OFC)",
+"url": "https://www.oceaniafootball.com/cms/wp-content/uploads/2016/12/tmp21CF.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://www.oceaniafootball.com/member-associations/",
+"nonfree": true
 },
 "BAN": {
 "plik": "assets/herby/reprezentacje/BAN.png",
@@ -20,20 +32,36 @@
 "nonfree": false
 },
 "BDI": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/BDI.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BDI",
+"strona": "https://inside.fifa.com/about-fifa/associations/BDI",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "BEN": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/BEN.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BEN",
+"strona": "https://inside.fifa.com/about-fifa/associations/BEN",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "BFA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/BFA.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BFA",
+"strona": "https://inside.fifa.com/about-fifa/associations/BFA",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "BHU": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/BHU.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BHU",
+"strona": "https://inside.fifa.com/about-fifa/associations/BHU",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "BOL": {
 "plik": "assets/herby/reprezentacje/BOL.png",
@@ -44,36 +72,68 @@
 "nonfree": true
 },
 "BOT": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/BOT.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BOT",
+"strona": "https://inside.fifa.com/about-fifa/associations/BOT",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "BRB": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/BRB.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BRB",
+"strona": "https://inside.fifa.com/about-fifa/associations/BRB",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "BRU": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/BRU.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BRU",
+"strona": "https://inside.fifa.com/about-fifa/associations/BRU",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "CGO": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/CGO.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/CGO",
+"strona": "https://inside.fifa.com/about-fifa/associations/CGO",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "CHA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/CHA.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/CHA",
+"strona": "https://inside.fifa.com/about-fifa/associations/CHA",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "COD": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/COD.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/COD",
+"strona": "https://inside.fifa.com/about-fifa/associations/COD",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "COK": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/COK.png",
+"zrodlo": "oceaniafootball.com (lista związków członkowskich konfederacji OFC)",
+"url": "https://www.oceaniafootball.com/cms/wp-content/uploads/2016/12/tmp21D2.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://www.oceaniafootball.com/member-associations/",
+"nonfree": true
 },
 "COM": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/COM.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/COM",
+"strona": "https://inside.fifa.com/about-fifa/associations/COM",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "CPV": {
 "plik": "assets/herby/reprezentacje/CPV.png",
@@ -84,48 +144,92 @@
 "nonfree": true
 },
 "CTA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/CTA.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/CTA",
+"strona": "https://inside.fifa.com/about-fifa/associations/CTA",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "DJI": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/DJI.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/DJI",
+"strona": "https://inside.fifa.com/about-fifa/associations/DJI",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "DMA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/DMA.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/DMA",
+"strona": "https://inside.fifa.com/about-fifa/associations/DMA",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "EQG": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/EQG.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/EQG",
+"strona": "https://inside.fifa.com/about-fifa/associations/EQG",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "ERI": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/ERI.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/ERI",
+"strona": "https://inside.fifa.com/about-fifa/associations/ERI",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "FIJ": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/FIJ.png",
+"zrodlo": "oceaniafootball.com (lista związków członkowskich konfederacji OFC)",
+"url": "https://www.oceaniafootball.com/cms/wp-content/uploads/2016/12/tmp21D6.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://www.oceaniafootball.com/member-associations/",
+"nonfree": true
 },
 "GAB": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/GAB.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/GAB",
+"strona": "https://inside.fifa.com/about-fifa/associations/GAB",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "GAM": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/GAM.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/GAM",
+"strona": "https://inside.fifa.com/about-fifa/associations/GAM",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "GNB": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/GNB.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/GNB",
+"strona": "https://inside.fifa.com/about-fifa/associations/GNB",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "GRN": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/GRN.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/GRN",
+"strona": "https://inside.fifa.com/about-fifa/associations/GRN",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "GUM": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/GUM.png",
+"zrodlo": "eaff.com (związki członkowskie EAFF)",
+"url": "https://image.eaff.com/assets/img/10fa/Guam.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://eaff.com/",
+"nonfree": true
 },
 "GUY": {
 "plik": "assets/herby/reprezentacje/GUY.png",
@@ -144,84 +248,164 @@
 "nonfree": false
 },
 "KEN": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/KEN.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/KEN",
+"strona": "https://inside.fifa.com/about-fifa/associations/KEN",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "KGZ": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/KGZ.png",
+"zrodlo": "the-cafa.com (związki członkowskie CAFA)",
+"url": "https://the-cafa.com/wp-content/uploads/2024/12/kyrgyzfootball.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://the-cafa.com/member-associations/",
+"nonfree": true
 },
 "LAO": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/LAO.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/LAO",
+"strona": "https://inside.fifa.com/about-fifa/associations/LAO",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "LBY": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/LBY.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/LBY",
+"strona": "https://inside.fifa.com/about-fifa/associations/LBY",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "LCA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/LCA.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/LCA",
+"strona": "https://inside.fifa.com/about-fifa/associations/LCA",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "LES": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/LES.png",
+"zrodlo": "lefa.co.ls (strona federacji)",
+"url": "https://lefa.co.ls/wp-content/uploads/2019/07/lefa-logo-01-2.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://lefa.co.ls/",
+"nonfree": true
 },
 "MAC": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/MAC.png",
+"zrodlo": "eaff.com (związki członkowskie EAFF)",
+"url": "https://image.eaff.com/assets/img/10fa/Macau.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://eaff.com/",
+"nonfree": true
 },
 "MAD": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/MAD.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MAD",
+"strona": "https://inside.fifa.com/about-fifa/associations/MAD",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "MDV": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/MDV.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MDV",
+"strona": "https://inside.fifa.com/about-fifa/associations/MDV",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "MLI": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/MLI.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MLI",
+"strona": "https://inside.fifa.com/about-fifa/associations/MLI",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "MNG": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/MNG.png",
+"zrodlo": "eaff.com (związki członkowskie EAFF)",
+"url": "https://image.eaff.com/assets/img/10fa/Mongolian.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://eaff.com/",
+"nonfree": true
 },
 "MOZ": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/MOZ.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MOZ",
+"strona": "https://inside.fifa.com/about-fifa/associations/MOZ",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "MRI": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/MRI.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MRI",
+"strona": "https://inside.fifa.com/about-fifa/associations/MRI",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "MWI": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/MWI.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MWI",
+"strona": "https://inside.fifa.com/about-fifa/associations/MWI",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "NCL": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/NCL.png",
+"zrodlo": "oceaniafootball.com (lista związków członkowskich konfederacji OFC)",
+"url": "https://www.oceaniafootball.com/cms/wp-content/uploads/2016/12/tmp21D3.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://www.oceaniafootball.com/member-associations/",
+"nonfree": true
 },
 "NEP": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/NEP.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/NEP",
+"strona": "https://inside.fifa.com/about-fifa/associations/NEP",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "NIG": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/NIG.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/NIG",
+"strona": "https://inside.fifa.com/about-fifa/associations/NIG",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "OMA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/OMA.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/OMA",
+"strona": "https://inside.fifa.com/about-fifa/associations/OMA",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "PAK": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/PAK.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/PAK",
+"strona": "https://inside.fifa.com/about-fifa/associations/PAK",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "PNG": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/PNG.png",
+"zrodlo": "oceaniafootball.com (lista związków członkowskich konfederacji OFC)",
+"url": "https://www.oceaniafootball.com/cms/wp-content/uploads/2016/12/tmp21DA.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://www.oceaniafootball.com/member-associations/",
+"nonfree": true
 },
 "QAT": {
 "plik": "assets/herby/reprezentacje/QAT.png",
@@ -232,16 +416,28 @@
 "nonfree": true
 },
 "RWA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/RWA.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/RWA",
+"strona": "https://inside.fifa.com/about-fifa/associations/RWA",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "SAM": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/SAM.png",
+"zrodlo": "oceaniafootball.com (lista związków członkowskich konfederacji OFC)",
+"url": "https://www.oceaniafootball.com/cms/wp-content/uploads/2026/07/Samoa-FF.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://www.oceaniafootball.com/member-associations/",
+"nonfree": true
 },
 "SDN": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/SDN.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SDN",
+"strona": "https://inside.fifa.com/about-fifa/associations/SDN",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "SEN": {
 "plik": "assets/herby/reprezentacje/SEN.png",
@@ -252,83 +448,163 @@
 "nonfree": true
 },
 "SEY": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/SEY.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SEY",
+"strona": "https://inside.fifa.com/about-fifa/associations/SEY",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "SIN": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/SIN.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SIN",
+"strona": "https://inside.fifa.com/about-fifa/associations/SIN",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "SLE": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/SLE.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SLE",
+"strona": "https://inside.fifa.com/about-fifa/associations/SLE",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "SOL": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/SOL.png",
+"zrodlo": "oceaniafootball.com (lista związków członkowskich konfederacji OFC)",
+"url": "https://www.oceaniafootball.com/cms/wp-content/uploads/2026/07/SIFF.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://www.oceaniafootball.com/member-associations/",
+"nonfree": true
 },
 "SRI": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/SRI.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SRI",
+"strona": "https://inside.fifa.com/about-fifa/associations/SRI",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "SSD": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/SSD.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SSD",
+"strona": "https://inside.fifa.com/about-fifa/associations/SSD",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "STP": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/STP.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/STP",
+"strona": "https://inside.fifa.com/about-fifa/associations/STP",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "SWZ": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/SWZ.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SWZ",
+"strona": "https://inside.fifa.com/about-fifa/associations/SWZ",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "TAH": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/TAH.png",
+"zrodlo": "oceaniafootball.com (lista związków członkowskich konfederacji OFC)",
+"url": "https://www.oceaniafootball.com/cms/wp-content/uploads/2026/07/FTF.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://www.oceaniafootball.com/member-associations/",
+"nonfree": true
 },
 "TAN": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/TAN.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/TAN",
+"strona": "https://inside.fifa.com/about-fifa/associations/TAN",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "TGA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/TGA.png",
+"zrodlo": "oceaniafootball.com (lista związków członkowskich konfederacji OFC)",
+"url": "https://www.oceaniafootball.com/cms/wp-content/uploads/2024/06/TFA-New-Logo-v3.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://www.oceaniafootball.com/member-associations/",
+"nonfree": true
 },
 "TJK": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/TJK.png",
+"zrodlo": "the-cafa.com (związki członkowskie CAFA)",
+"url": "https://the-cafa.com/wp-content/uploads/2024/12/tff.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://the-cafa.com/member-associations/",
+"nonfree": true
 },
 "TKM": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/TKM.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/TKM",
+"strona": "https://inside.fifa.com/about-fifa/associations/TKM",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "TLS": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/TLS.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/TLS",
+"strona": "https://inside.fifa.com/about-fifa/associations/TLS",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "TOG": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/TOG.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/TOG",
+"strona": "https://inside.fifa.com/about-fifa/associations/TOG",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "VAN": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/VAN.png",
+"zrodlo": "oceaniafootball.com (lista związków członkowskich konfederacji OFC)",
+"url": "https://www.oceaniafootball.com/cms/wp-content/uploads/2016/12/tmp21DD.png",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"strona": "https://www.oceaniafootball.com/member-associations/",
+"nonfree": true
 },
 "VGB": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/VGB.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/VGB",
+"strona": "https://inside.fifa.com/about-fifa/associations/VGB",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "VIE": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/VIE.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/VIE",
+"strona": "https://inside.fifa.com/about-fifa/associations/VIE",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "VIN": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/VIN.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/VIN",
+"strona": "https://inside.fifa.com/about-fifa/associations/VIN",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "VIR": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/VIR.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/VIR",
+"strona": "https://inside.fifa.com/about-fifa/associations/VIR",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 }
 }

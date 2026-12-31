@@ -57,5 +57,7 @@ export function przydzielPare(r: RodzajPary, id: string, sezon: number, gen: (w:
   zapiszCechy(r, id, naj.b.marka.id, naj.c); druzyna?.add(naj.b.odciskWizualny);
   return { w: naj.w, b: naj.b };
 }
+/** Wpisuje znaną parę (z zapisu gry) do rejestru bez wybierania. */
+export function wpiszPare(r: RodzajPary, id: string, sezon: number, b: SprzetButow): void { zajmijSygnature(r, id, `${sezon}|${b.sygnatura}`); zajmijSygnature(WYGLAD[r], id, `${sezon}|${b.odciskWizualny}`); zapiszCechy(r, id, b.marka.id, cechyPary(b, r === "hala")); }
 /** Czy para osoby jest dalej tylko jej (wygląd wolny albo własny). */
 export const paraWolna = (r: RodzajPary, id: string, sezon: number, b: SprzetButow): boolean => wolnaSygnatura(r, id, `${sezon}|${b.sygnatura}`) && wolnaSygnatura(WYGLAD[r], id, `${sezon}|${b.odciskWizualny}`);

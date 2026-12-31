@@ -23,11 +23,11 @@ export function celBioder(r: Rig, st: "l" | "r"): CelBioder | null {
     dlon: new THREE.Vector3(zn * (0.06 + Math.min(0.14, Math.max(0, polBioder(r) - 0.205) * 5)), -0.42, 0.9).normalize() };
 }
 const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _u = new THREE.Vector3(), _v = new THREE.Vector3();
-const obrocSwiat = (b: THREE.Object3D, os: THREE.Vector3, kat: number) => { if (!b.parent) return; b.parent.getWorldQuaternion(_q1); b.getWorldQuaternion(_q2); b.quaternion.copy(_q1.invert().multiply(_q3.setFromAxisAngle(os, kat)).multiply(_q2)); b.updateMatrixWorld(true); };
+export const obrocSwiat = (b: THREE.Object3D, os: THREE.Vector3, kat: number) => { if (!b.parent) return; b.parent.getWorldQuaternion(_q1); b.getWorldQuaternion(_q2); b.quaternion.copy(_q1.invert().multiply(_q3.setFromAxisAngle(os, kat)).multiply(_q2)); b.updateMatrixWorld(true); };
 /** Obrót dłoni wokół osi palców: palec wskazujący u góry, wnętrze do biodra. Połowę skrętu bierze przedramię (jak w ręce), żeby nadgarstek się nie skręcał. */
-export function plaskoNaBiodrze(przed: THREE.Object3D | undefined, dl: THREE.Object3D | undefined, dlon: THREE.Vector3, celuj: () => void): void {
+export function plaskoNaBiodrze(przed: THREE.Object3D | undefined, dl: THREE.Object3D | undefined, dlon: THREE.Vector3, celuj: () => void, gora?: THREE.Vector3): void {
   if (!przed || !dl) return; const pal = (n: string) => dl.children.find((x) => x.name.includes(n + "_01")), w = pal("index"), m = pal("pinky"); if (!w || !m) return;
-  const kat = () => { _u.setFromMatrixPosition(w.matrixWorld).sub(_v.setFromMatrixPosition(m.matrixWorld)); _u.addScaledVector(dlon, -_u.dot(dlon)).normalize(); _v.set(0, 1, 0).addScaledVector(dlon, -dlon.y).normalize(); return Math.atan2(new THREE.Vector3().crossVectors(_u, _v).dot(dlon), _u.dot(_v)); };
+  const kat = () => { _u.setFromMatrixPosition(w.matrixWorld).sub(_v.setFromMatrixPosition(m.matrixWorld)); _u.addScaledVector(dlon, -_u.dot(dlon)).normalize(); if (gora) _v.copy(gora); else _v.set(0, 1, 0); _v.addScaledVector(dlon, -dlon.dot(_v)).normalize(); return Math.atan2(new THREE.Vector3().crossVectors(_u, _v).dot(dlon), _u.dot(_v)); };
   const os = new THREE.Vector3().setFromMatrixPosition(dl.matrixWorld).sub(new THREE.Vector3().setFromMatrixPosition(przed.matrixWorld)).normalize();
   obrocSwiat(przed, os, kat() * 0.5 * Math.sign(os.dot(dlon) || 1)); celuj(); obrocSwiat(dl, dlon, kat());
 }

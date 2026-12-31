@@ -53,7 +53,7 @@ vec3 butyKibica(float ind, float vD, float d2) { float t = fract(ind * 57.3 + vD
   return pow(d2 > 0.6 ? vec3(0.78 + 0.16 * k, 0.78 + 0.15 * k, 0.76 + 0.14 * k) : d2 > 0.42 ? vec3(0.2 + 0.25 * k, 0.12 + 0.16 * k, 0.07 + 0.1 * k) : d2 > 0.3 ? vec3(0.12 + 0.5 * k, 0.16 + 0.2 * t, 0.25 + 0.4 * (1.0 - k)) : vec3(0.05 + 0.08 * k, 0.05 + 0.08 * k, 0.06 + 0.08 * k), vec3(2.2)); }
 `;
 /** Kurtka w barwie klubu — przyciemniona jak kolor tkaniny w cieniu (kurtka, nie koszulka meczowa). */
-const ciemniej = (hex: string, f: number) => "#" + new THREE.Color(hex).multiplyScalar(f).getHexString();
+export const ciemniej = (hex: string, f: number) => "#" + new THREE.Color(hex).multiplyScalar(f).getHexString();
 
 /** Rodzaj kibica na trybunie (życzenie gracza 29.12): młyn stoi cały mecz, bojówka obok niego bez barw, wzdłuż boiska zwykli, dalej rodziny, w środku
  *  trybuny głównej goście honorowi. */

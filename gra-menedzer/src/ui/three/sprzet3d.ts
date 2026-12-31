@@ -19,7 +19,7 @@ import { wariantGetrow, WYSOKOSC_GETRA } from "../../engine/kompletMeczowy/getry
 import { bieliznaWSkorze } from "./bielizna3d";
 import { cechyWygladu } from "../../engine/wygladDodatki";
 import { bandazOsoby, opaskaWlosowOsoby, zakresBandaza } from "../../engine/generatorKorkow/akcesoria";
-import { ZAPAS_FROTKI_NA_BANDAZU, bandazNaRekach, fryzuraMeczowa, getryNadKolanem, opaskaDopasowana, pasGetraNaSkorze, opaskaNaRamieGeo, pierscienNadgarstka, plasterNaNosie, tatuazNaklejka, tejpPalcow } from "./wyglad3d2110";
+import { ZAPAS_FROTKI_NA_BANDAZU, bandazNaRekach, fryzuraMeczowa, getryNadKolanem, opaskaDopasowana, pasGetraNaSkorze, opaskaNaRamieGeo, pierscienNadgarstka, plasterNaNosie, tatuazNaklejka, tejpPalcow, getrZeSkory4k, goraGetra4k } from "./wyglad3d2110";
 import { teksturaNaklejki } from "./tatuaze3d"; // 2.1.10
 
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -266,6 +266,9 @@ export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpu
   const pasG = boso ? null : pasGetraNaSkorze(rig, g.wariant, g.gora); // G135 cz. 3: jedno źródło z ubiorem (4K „do kolana” — bez malowania)
   if (pasG) rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = pasG.od; U.uGetDo.value = pasG.do; U.uGetUkryj.value = pasG.ukryj ? 1 : 0; } });
   if (!boso && g.wariant === "nadKolano") getryNadKolanem(rig, o.getry, g.gora, lekka);
+  // 2.2.0: górny brzeg getra 4K także w scenach bez pełnego ubioru (dres w szatni, rozmowy) — bez progu siatka getra szła aż na udo razem
+  // z odsłoniętą tam skórą i obie warstwy przebijały się kropkami na zgiętym kolanie
+  if (!boso && getrZeSkory4k(rig)) { const prog = Math.min(goraGetra4k(g.wariant, g.gora), (rig as { styl?: { getry?: number } }).styl?.getry ?? 9); rig.korzen.traverse((x) => { const m = x as THREE.Mesh; const u = m.isMesh && m.userData.czesc === "Getry" ? (m.material as THREE.Material).userData?.uProg as { value: number } | undefined : undefined; if (u) u.value = prog; }); }
   // tatuaż w miejscu z kreatora (ramię / łydka / szyja) — naklejka na siatce; łydka tylko przy zrolowanym getrze (odsłonięta skóra)
   if (c.tatuazMiejsce) tatuazNaklejka(rig, c.tatuazMiejsce, teksturaNaklejki(c.tatuazMotyw, o.dna, c.tatuazWielkosc, c.tatuazMiejsce !== "szyja"), c.tatuazWielkosc, lekka, g.wariant === "zrolowane" ? g.gora : null);
   return { wpuszczona: wp, tejpy: tj, opaska: op, fryzura: fm, plaster: c.plasterNos, tatuaz: c.tatuazMiejsce } as ReturnType<typeof nalozSprzetOsoby>;

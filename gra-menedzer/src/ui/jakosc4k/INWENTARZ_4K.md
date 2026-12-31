@@ -8,8 +8,8 @@ Wymóg gracza (22.12.2026): **wszystko w 4K, od A do Z, 1:1** — każdy element
 
 | Grupa | Element | Plik | Źródło dziś (profil 4K) | Cel | Status | Łatka |
 |---|---|---|---|---|---|---|
-| Stroje | Koszulka, spodenki, numery i nazwiska na plecach, herb, sponsorzy — atlas meczu | `src/ui/three/Mecz3D.tsx` | 4096×4096 | 4096 | ✅ 4K | 2.1.18 |
-| Stroje | Rękawy (naszywki ligi/UEFA, sponsor rękawa, żałoba) — atlas meczu | `src/ui/three/Mecz3D.tsx` | 4096×2048 | 4096 | ✅ 4K | 2.1.18 |
+| Stroje | Koszulka, spodenki, numery i nazwiska na plecach, herb, sponsorzy — atlas meczu | `src/ui/jakosc4k/pamiecKarty.ts` | 4096×4096 (telefon 3072) | 4096 | ✅ 4K | 2.1.18 |
+| Stroje | Rękawy (naszywki ligi/UEFA, sponsor rękawa, żałoba) — atlas meczu | `src/ui/jakosc4k/pamiecKarty.ts` | 4096×2048 (telefon 2048) | 4096 | ✅ 4K | 2.1.18 |
 | Stroje | Strój na postaci: 360°, kreator, portret, karta | `src/ui/three/stroj3d.ts` | 4096×4096 (rękawy 4096×2048) | 4096 | ✅ 4K | 2.1.18 |
 | Stroje | Opaska kapitana / klubowa / żałobna (bryła 3D) | `src/ui/three/wyglad3d2110.ts` | 4096×512 + wypukłości 4096×512 | 4096 | ✅ 4K | 2.1.18 |
 | Stroje | Zdjęcie drużyny (tło i komplety) | `src/ui/zdjecie/scena3d.ts` | 4096 | 4096 | ✅ 4K | 2.1.18 |
