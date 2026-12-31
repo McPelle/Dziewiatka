@@ -2,12 +2,10 @@
 // node narzedzia/klatki-przedmeczu.mjs [--co=11|futsal|plaza|"hash rozgrywek"] [--dpr=3] [--krok=0.3] — ile rysuje jedna klatka w ujęciach wstępu, w wyjściu drużyn i na początku gry (wywołania, trójkąty,
 // w tym w instancjach) oraz ile shaderów powstaje dopiero w trakcie obrazu (każdy to przystanek na telefonie). Obraz ograniczony nożyczkami do 4 × 4 pikseli: poziomy szczegółu są jak na pełnym
 // ekranie telefonu, a próba na udawanej karcie trwa minuty zamiast godzin.
-import { otworz, UA } from "./przegladarka.mjs"; const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, CO = arg("co", "11"), PR = `profil=${arg("profil", "iphone17promax")}`, t0 = Date.now(), T = (...x) => console.log(((Date.now() - t0) / 1000).toFixed(0).padStart(4) + " s ", ...x);
+import { bezObrazu, otworz, UA } from "./przegladarka.mjs"; const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, CO = arg("co", "11"), PR = `profil=${arg("profil", "iphone17promax")}`, t0 = Date.now(), T = (...x) => console.log(((Date.now() - t0) / 1000).toFixed(0).padStart(4) + " s ", ...x);
 const HASH = { 11: `tylko=scena&ziarno=5&${PR}&widzowie=30000&para=Legia Warszawa|Jagiellonia Białystok&wyjscie=1`, futsal: `tylko=hala&dysc=futsal&${PR}`, plaza: `tylko=hala&dysc=plaza&${PR}` }[CO] ?? `tylko=rozgrywki&${PR}&${CO}`;
-const s = await otworz({ hash: HASH, ua: UA.iphone, okno: { width: 956, height: 440 }, dpr: Number(arg("dpr", "3")), start: async (p) => { await p.addInitScript((KROK) => {
-  const P = WebGL2RenderingContext.prototype, stare = {}; for (const n of ["disable", "scissor", "enable", "shaderSource", "attachShader", "linkProgram", "drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) stare[n] = P[n];
-  P.disable = function (c) { if (c !== 0x0c11) stare.disable.call(this, c); }; P.scissor = function () { stare.scissor.call(this, 0, 0, 4, 4); };
-  const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { const g = gc.call(this, t, ...a); if (g && /webgl2/.test(t) && !g.__noz) { g.__noz = true; stare.enable.call(g, 0x0c11); stare.scissor.call(g, 0, 0, 4, 4); } return g; };
+const s = await otworz({ hash: HASH, ua: UA.iphone, okno: { width: 956, height: 440 }, dpr: Number(arg("dpr", "3")), przed: bezObrazu, start: async (p) => { await p.addInitScript((KROK) => {
+  const P = WebGL2RenderingContext.prototype, stare = {}; for (const n of ["shaderSource", "attachShader", "linkProgram", "drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) stare[n] = P[n];
   const Q = (window.__przed = { kl: {}, shad: {}, faza: "ładowanie" }), z = { w: 0, t: 0, i: 0 }, zr = new WeakMap(), pr = new WeakMap(); let byl = false;
   const tr = (m, n) => (m === 4 ? n / 3 : m === 5 || m === 6 ? Math.max(0, n - 2) : 0);
   P.drawElements = function (m, n, ...a) { z.w++; z.t += tr(m, n); stare.drawElements.call(this, m, n, ...a); }; P.drawArrays = function (m, f, n) { z.w++; z.t += tr(m, n); stare.drawArrays.call(this, m, f, n); };

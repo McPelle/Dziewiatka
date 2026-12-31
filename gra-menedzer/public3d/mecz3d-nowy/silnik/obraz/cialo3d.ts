@@ -49,6 +49,12 @@ export const nowaKlatka = (r?: THREE.WebGLRenderer) => { nrKlatki++; if (r) { EK
 function poziomTwarzy(p: Postac, kam: THREE.Camera): void {
   const z = p.twarzM?.zywa; if (!z) return; const lod = p.g.userData.lodAkt as number | undefined;
   const r = EKRAN as unknown as THREE.WebGLRenderer; if (lod) { if (z.lod) { z.wymusLod(0); z.sprawdzLod(r, kam); z.wymusLod(null); } } else if (!z.lod) z.sprawdzLod(r, kam);
+  if (!lod) drobneTwarzy(p, z.lod > 0);
+}
+/** Zęby, język, rogówka i rzęsy: 8 tys. trójkątów i cztery wywołania na osobę, a przy głowie mniejszej niż ok. 30 pikseli nie widać z nich nic. Warstwa, nie `visible` — tym steruje plan postaci. */
+const DROBNE = /^(Zeby|Jezyk|Rogowka|Rzesy)$/, drobne = new WeakMap<Postac, THREE.Object3D[]>();
+function drobneTwarzy(p: Postac, widac: boolean): void {
+  if ((p.g.userData.drobneTwarzy ?? true) === widac) return; p.g.userData.drobneTwarzy = widac; let l = drobne.get(p); if (!l) { l = []; p.g.traverse((x) => { if (DROBNE.test(String(x.userData.czesc))) l!.push(x); }); drobne.set(p, l); } for (const x of l) if (widac) x.layers.enable(0); else x.layers.disable(0);
 }
 let ostKlatka = 0, sredniaKlatka = 33; const parzystosc = new WeakMap<Rig, number>(); let ileRigow = 0;
 /** Przy pełnych 60 klatkach postać z planu dalekiego (poniżej ok. 55 pikseli) liczy pozę co drugą klatkę: połowa w jednej, połowa w następnej; na ekranie przesuwa się w każdej. */
