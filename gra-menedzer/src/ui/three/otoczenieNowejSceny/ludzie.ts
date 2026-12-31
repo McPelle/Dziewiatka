@@ -35,6 +35,7 @@ import { podobni, ulozParami } from "./ulozParami";
 import { haszOsoby, klatkaRig } from "../pilkarzModel";
 import { wypalKsztaltLod } from "../lodKsztalt";
 import { postacOsoby, postacZUbioru } from "../osoby3d";
+import { rzadSektora } from "../otoczenieMeczu/plotnaMlyna";
 import { uniformyTlumu, uproscMaterialy } from "../stadion3d";
 import { pogodaUbioruMeczu } from "../pogodaSwiatlo/plan";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "../realizm3d/lawkaMeczu3d";
@@ -70,7 +71,7 @@ const LOD_SYLWETKI = [25, 35, 45, 45];
 interface Osoba { i: number; p?: Postac; siedzi?: boolean; /** 2.1.26 G39 (3): wariant siedzenia z DNA osoby (dłonie na udach, przedramiona na kolanach, ręce skrzyżowane) */ pozaS?: PozaLawki; /** rezerwowy w bluzie / kurtce / znaczniku (nalozWierzch — tylko siatki planu bliskiego) */ wierzch?: boolean; /** gdzie siedzący trzyma dłonie */ rece?: ReceLawki; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean;
   /** rozgrzewka (jak Mecz3D): siedzący rezerwowy ma stojącego „bliźniaka”, który truchta przy linii — siedzący wtedy znika */ rozgrzewa?: boolean; blizniak?: Osoba; nr?: number;
   /** bębniarz: pałki biją w takt dopingu */ bebni?: boolean;
-  /** PK43: prowadzący doping gospodarzy na podeście */ prowadzi?: boolean;
+  /** PK43: prowadzący doping gospodarzy na podeście */ prowadzi?: boolean; /** prowadzący doping gości przy ich sektorze */ prowadziGosci?: boolean;
   /** fotoreporter na stołku: po pozie ręce do aparatu na monopodzie */ foto?: boolean;
   /** wysokość stóp (podest gniazdowego) — animuj() modelu zeruje g.position.y, więc po każdej pozie wraca */ y0?: number;
   /** 2.1.26: imienna akredytacja na smyczy (UEFA, kadry — plan oprawy stadionu; jak Mecz3D) — karta z silnika po zbudowaniu postaci */ karta?: (roz: { napis: string; kolor: string; klucz?: string }) => Akredytacja }
@@ -289,7 +290,10 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     dodaj({ x: -DL / 2 - 5.2, y: 0.8, z: 4.6, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", id2, w2) }, () => postacOsoby("gniazdowy", id2, w2, { dna: g2.dna, budowa: g2.budowa, seed: 403, lekka: lekki, lod: 2 } as never), { prowadzi: true }); }
   if (!lekki && !pusto && d.sektorGosci && !m.zgodaMecz && m.kultura?.gosc.gniazdowy) { // gniazdowy gości przy klatce (jak Mecz3D), przodem do swoich
     const gG = postacSwiata(s, m.gosc.klubId, "gniazdowy", 0, { rola: "kibic", kontekst: m.gosc.klubId, nr: 0, osoba: `gniazdowy-${m.gosc.klubId}` }), idG = gG.osoba ?? `gniazdowy-${m.gosc.klubId}`, wG = { ...wOs, barwy: [kit("gosc").baza, kit("gosc").dodatek] as [string, string] };
-    dodaj({ x: DL / 2 - 7, z: -SZ / 2 - 4.4, ry: Math.PI, ...kolUbioru("gniazdowy", idG, wG) }, () => postacOsoby("gniazdowy", idG, wG, { dna: gG.dna, budowa: gG.budowa, seed: 402, lekka: lekki, lod: 2 } as never));
+    // stoi tam, gdzie naprawdę siedzą goście: na podeście przed środkiem ich płotu (dawniej zawsze przy trybunie bocznej)
+    const rz = rzadSektora(stadion, true, DL, SZ), sr = rz ? (rz.od + rz.do) / 2 : 0, od = rz ? rz.zn * (rz.linia - 1.9) : 0, gdzie = rz ? { x: rz.osX ? od : sr, y: 0.8, z: rz.osX ? sr : od, ry: rz.osX ? (rz.zn * Math.PI) / 2 : rz.zn > 0 ? 0 : Math.PI } : { x: DL / 2 - 7, z: -SZ / 2 - 4.4, ry: Math.PI };
+    if (rz) { const pod = podestGniazdowego(); pod.position.set(gdzie.x, 0, gdzie.z); pod.rotation.y = gdzie.ry + Math.PI / 2; root.add(pod); }
+    dodaj({ ...gdzie, ...kolUbioru("gniazdowy", idG, wG) }, () => postacOsoby("gniazdowy", idG, wG, { dna: gG.dna, budowa: gG.budowa, seed: 402, lekka: lekki, lod: 2 } as never), { prowadziGosci: true });
   }
   const sylw = sylwetkiOsob(wpisy); root.add(sylw.obiekt); // z bliska — postać (po zbudowaniu); sylwetka z daleka i do tego czasu
   sylw.odswiez();
@@ -304,7 +308,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   if (!lekki && (otoP.podajacy.stojaki || otoP.rozgrzewka.trener)) pelne.add(rekwizytyPrzyBoisku(otoP, DL, SZ, pogoda === "snieg" ? "#ff7a1a" : "#f2f2f2"));
 
   // —— animacja postaci: poza ustawiana po kolei kilku postaciom na klatkę (zgromadzony czas); mikser rusza przy rysowaniu ——
-  let ostProw = "", prowT = 0;
+  let ostProw = "", prowT = 0, ostProwG = "", prowTG = 0;
   let obrocKam: ((i: number, kat: number) => void) | undefined;
   /** operator: 0 — obie dłonie na drążkach, 1 — prawa na drążku, lewa przy obiektywie (ostrość), 2 — lewa na drążku, prawa przy słuchawkach interkomu */
   const rekiOperatora = (p: Postac, nr: number) => { const P0: [number, number, number] = [-0.12, -0.92, 0.32], P1: [number, number, number] = [0.12, 0.3, 1];
@@ -377,7 +381,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       for (const o of postacie) if (o.bebni && o.p!.g.visible) { const uT = uniformyTlumu(), fT = 6.28318 * uT.uTakt.value * uT.uCzas.value /* ten sam takt co skoki i klaskanie młyna */, a = Math.max(0, Math.sin(fT)), b = Math.max(0, -Math.sin(fT)); gestZgiety(o.p!, 0, [-0.35, -0.75, 0.45], [0.35, 0.1 + a * 0.7, 0.9]); gestZgiety(o.p!, 1, [0.35, -0.75, 0.45], [-0.35, 0.1 + b * 0.7, 0.9]); }
       for (const o of fotoreporterzy) if (o.p!.g.visible) rekiFotoreportera(o.p!); // gest trwa jedną klatkę
       { // PK43: prowadzący doping — megafon przy ustach, wolna ręka w takt bębna; gdy intonuje: obie ręce w górę po golu, wskazanie sektora gości przy zaczepce, uspokojenie i zryw po stracie
-        const pt = m.prowadzacyTeraz, kl = pt ? pt.tekst + pt.min : ""; if (kl !== ostProw) { ostProw = kl; prowT = kl ? 7 : 0; } prowT = Math.max(0, prowT - dt); let t = 0; for (const o of postacie) if (o.prowadzi && o.p!.g.visible) { const p = o.p!, uT = uniformyTlumu(), w = Math.sin(6.28318 * uT.uTakt.value * uT.uCzas.value), ch = prowT > 0 ? pt!.chwila : ""; t = Math.max(0, w);
+        const pt = m.prowadzacyTeraz, kl = pt ? pt.tekst + pt.min : ""; if (kl !== ostProw) { ostProw = kl; prowT = kl ? 7 : 0; } prowT = Math.max(0, prowT - dt); const ptG = m.prowadzacyGosciTeraz, klG = ptG ? ptG.tekst + ptG.min : ""; if (klG !== ostProwG) { ostProwG = klG; prowTG = klG ? 7 : 0; } prowTG = Math.max(0, prowTG - dt); let t = 0; for (const o of postacie) if ((o.prowadzi || o.prowadziGosci) && o.p!.g.visible) { const p = o.p!, uT = uniformyTlumu(), w = Math.sin(6.28318 * uT.uTakt.value * uT.uCzas.value), ch = o.prowadziGosci ? (prowTG > 0 ? ptG!.chwila : "") : prowT > 0 ? pt!.chwila : ""; t = Math.max(0, w);
           const megafon = () => gestZgiety(p, 0, [-0.45, -0.25, 0.85], [0.55, 0.75, 0.15]);
           if (ch === "gol" || ch === "wysokie") { gestZgiety(p, 0, [-0.35, 0.85, 0.25], [-0.05 - t * 0.1, 1, 0.1]); gestZgiety(p, 1, [0.35, 0.85, 0.25], [0.05 + t * 0.1, 1, 0.1]); }
           else if (ch === "zaczepka" || ch === "czerwonaRywala") { megafon(); gestZgiety(p, 1, [0.85, 0.3 + t * 0.12, -0.35], [0.8, 0.35 + t * 0.12, -0.5]); } // za siebie, ku trybunie gości

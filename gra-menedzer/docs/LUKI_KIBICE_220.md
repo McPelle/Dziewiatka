@@ -105,3 +105,7 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - MODEL: zgoda, która ma kosę z rywalem, przyjeżdża zawsze (najmniej 2 osoby); układ i lokalna sympatia — zależnie od odległości i losu meczu.
 - Mecze w hali i na plaży: bez delegacji (brak źródła).
 - Zagraniczni przyjaciele przyjeżdżają (`src/data/ekipyZagraniczne.ts`); częstość znana tylko dla jednej pary, dla dalszych MODEL. Barwy VSS Košice nieznalezione (płótno białe z czarnym napisem), barwy Sopronu z jednego źródła.
+
+## PK43 — prowadzący doping
+- MODEL: jak często intonuje, jak często gość odpowiada (ok. 60%) i jak często tekst jest wykropkowany (ok. 25% na derbach i przy kosie). W internecie nie znaleziono opisu pracy prowadzącego ani zasad układania przyśpiewek na poczekaniu.
+- Miejsce prowadzącego gości: na podeście przed środkiem ich płotu. MODEL — nie każdy stadion na to pozwala.

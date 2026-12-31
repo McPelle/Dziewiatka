@@ -12,6 +12,7 @@ import { dateKolejki } from "../kalendarz"; // nie „dzien”: zamykał pętlę
 import { pogodaZeStanu } from "./relacja";
 import { Los } from "./los";
 import { powodOdrzucenia } from "./tekst";
+import { rymowanki, type WynikRymu } from "./rymowanki";
 import { wulgarnePrzyspiewki } from "./ustawieniaPrzyspiewek";
 
 export interface Zaczepka { tekst: string; wulgarna: boolean }
@@ -96,10 +97,12 @@ const OKRZYKI: Record<ChwilaDopingu, string[]> = {
   wysokie: ["Jeszcze raz! Jeszcze raz! {R} prosi o jeszcze!", "Liczymy głośno: raz, dwa, trzy – i zaczynamy od nowa!", "{R}, {R}, sędzia już patrzy na zegarek!"],
   zaczepka: ["Hej, sektor gości – pobudka!", "Śpiewajcie głośniej, bo zasypiamy!", "Gdzie jest wasz napastnik? Szukamy od początku!", "{R}, {R}, nic was nie słychać!", "Kto tu dziś gra? {K}! A kto patrzy? {R}!"],
 };
-/** Okrzyk, który prowadzący intonuje z podestu; zaczepka — czasem z faktów o rywalu. */
-export function okrzykProwadzacego(L: Los, chwila: ChwilaDopingu, n: { K: string; R: string }, f?: FaktyRywala): string {
-  const zF = chwila === "zaczepka" && f && L.szansa(0.5) ? zaczepkiZFaktow({ ...f, km: undefined }) : [], pula = (zF.length ? zF : OKRZYKI[chwila]).map((t) => t.replace(/\{K\}/g, n.K).replace(/\{R\}/g, n.R)).filter(czysta);
-  return pula.length ? L.jeden(pula) : "Wszyscy razem – głośniej!";
+/** Okrzyk, który prowadzący intonuje z podestu: rymowanka ułożona pod chwilę i wynik, fakt o rywalu albo krótki okrzyk. `goracy` (derby, kosa) — z włączonymi wulgarnymi przyśpiewkami czasem wykropkowana. `uzyte` — teksty, które już padły. */
+export function okrzykProwadzacego(L: Los, chwila: ChwilaDopingu | "golGosci" | "odpowiedz", n: { K: string; R: string }, f?: FaktyRywala, o: { wynik?: WynikRymu; goracy?: boolean; uzyte?: ReadonlySet<string> } = {}): string {
+  const w = o.wynik ?? { my: 1, oni: 1 }, wul = L.szansa(0.3), rym = L.szansa(0.65), qF = L.szansa(0.5), nowe = (l: string[]) => l.filter((t) => !o.uzyte?.has(t));
+  if (o.goracy && wul && wulgarnePrzyspiewki()) { const l = nowe(rymowanki(chwila, n, w, true)); if (l.length) return L.jeden(l); }
+  const zF = chwila === "zaczepka" && f && qF ? zaczepkiZFaktow({ ...f, km: undefined }) : [], bank = (zF.length ? zF : chwila === "golGosci" || chwila === "odpowiedz" ? [] : OKRZYKI[chwila]).map((t) => t.replace(/\{K\}/g, n.K).replace(/\{R\}/g, n.R)).filter(czysta), ry = rymowanki(chwila, n, w).filter(czysta);
+  for (const l of rym ? [ry, bank] : [bank, ry]) { const x = nowe(l); if (x.length) return L.jeden(x); } return ry[0] ?? bank[0] ?? "Wszyscy razem – głośniej!";
 }
 /** Wszystkie teksty banku (test treści). */
 export const BANK_ZACZEPEK = { gospodarze: [...OGOLNE, ...DERBY], goscie: GOSCI, lagodne: [...OGOLNE, ...GOSCI, ...DERBY], get wulgarne() { return wulgarneSkladane(); }, okrzyki: Object.values(OKRZYKI).flat() };
