@@ -3999,6 +3999,8 @@ async function sekcja2117NagrodyHaliPlazy() {
   const n2 = FP.nagrodySezonuFP(L, u(12, 2, 7.1, 1), 1, "2026/27", 0.4).map((x) => x.nazwa);
   ok(n2.length === 1 && /^Najlepszy zawodnik drużyny D9$/.test(n2[0]), `dobry sezon bez korony: ${n2.join(", ")}`);
   ok(FP.nagrodySezonuFP(L, u(12, 1, 6.4, 0), 1, "2026/27", 0.4).length === 0, "przeciętny sezon — bez nagród");
+  { const P = { ...L, dysc: "plaza" as const }, nb = "Najlepszy bramkarz", ma = (l: typeof L, oc: number, br: boolean) => FP.nagrodySezonuFP(l, u(12, 0, oc, 1), 1, "2026", 0.4, br).some((x) => x.nazwa === nb);
+    ok(ma(P, 7.7, true) && !ma(P, 7.7, false) && !ma(P, 7.5, true) && !ma(L, 7.7, true), "plaża: najlepszy bramkarz tylko dla bramkarza z oceną od 7,6; w futsalu tej nagrody nie ma (brak źródła)"); }
   const h = FP.historiaFP({ historia: [], turnieje: [], kadry: [], futsal: { udzial: undefined }, plaza: { udzial: undefined }, nagrody: [{ d: 1, nazwa: "Król strzelców", dysc: "futsal", sezon: "2026/27", liga: "Futsal Ekstraklasa", wart: "6 goli" }] } as any);
   ok(h.nagrody.length === 1 && h.futsal.nagrody === 1 && h.plaza.nagrody === 0, "nagrody w gablocie Historii, liczone osobno dla futsalu i plaży");
   const D = czytaj("src/engine/futsalPlaza/dzien.ts"), P = czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx");

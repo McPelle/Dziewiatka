@@ -136,6 +136,7 @@ talenty/tester.ts
 taktyka/tester.ts
 taktyka-p31/tester.ts
 twarze-mecz/tester.ts
+kibice-kolory/tester.ts
 epoka/test-epoka.ts
 rozgrywki/baraze.ts
 mecz3d/nicNieGinie.ts

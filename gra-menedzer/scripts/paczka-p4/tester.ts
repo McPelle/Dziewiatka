@@ -80,7 +80,7 @@ ok(/metrykaSedziego/.test(czytaj("src/engine/generatorSedziow/uefa.ts")) && !/wi
 // ——— pkt 28: dane klubów ———
 console.log("\n28. Dane klubów (rok, pojemność, stadion, adres)");
 const ra = czytaj("src/data/regionalne-adresy.ts");
-const wdWpisy = [...ra.matchAll(/^  "([^"]+)": \{[^}]*\}, \/\/ https:\/\/www\.wikidata\.org\/wiki\/Q\d+$/gm)];
+const wdWpisy = [...ra.matchAll(/^  "([^"]+)": \{[^}]*\}, \/\/ https:\/\/www\.wikidata\.org\/wiki\/Q\d+(?!\d)/gm)];
 ok(wdWpisy.length >= 1, `uzupełnienia z Wikidanych w regionalne-adresy.ts: ${PRZED.regionalne} → ${wdWpisy.length} (źródło tylko w komentarzu)`);
 
 // ——— dokumentacja ———
