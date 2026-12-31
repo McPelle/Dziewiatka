@@ -13,6 +13,7 @@
 import type { OprawaGen, OprawaRender, WarstwaOprawy } from "../generatorKibicow/typy";
 import { haszProjektu } from "./straznik";
 import { hasz } from "../generatorKibicow/los";
+import { opisSceny } from "../generatorKibicow/scena";
 import { POZY_ORLA, projektyKadry, UKLADY_ORLA, type ProjektKadry } from "./wzoryKadry";
 
 export const HASLO_DO_BOJU = "Do boju Polsko";
@@ -68,6 +69,9 @@ function pokazKadry(p: ProjektKadry, sezon: number, rywal: string, dom: boolean,
     kartony: { rodzaj: "kartoniada", motyw: "🇵🇱 biało-czerwona kartoniada", anim: "podnies", szer: 70, wys: 12, el: ["kartoniada", "szaliki"], opis: `Na hymn cała trybuna podnosi biało-czerwone kartony: przez sektor biegnie wielki napis „${N}”.`, w: [{ typ: "kartony", kolumny: 150, wiersze: 26, wzor: "napis", kolory: p.odwrotnie ? [CZERWIEN, BIEL] : [BIEL, CZERWIEN], tekst: p.haslo, pole: p.pole }], sc: undefined },
     flagi: { rodzaj: "flagi_na_kijach", motyw: "🇵🇱 las biało-czerwonych flag", anim: "machaj", szer: 50, wys: 9, el: ["flagi", "transparent", "szaliki"], opis: `Setki biało-czerwonych flag na kijach w ruchu przez całą zwrotkę, nad płotem transparent „${N}”.`, w: [flagi, napis], sc: { styl: p.las, tow: [], flaga } },
     szaliki: { rodzaj: "szaliki", motyw: "🧣 biało-czerwone szaliki", anim: "statyczna", szer: 50, wys: 9, el: ["szaliki", "transparent"], opis: `Cały sektor rozciąga nad głowami biało-czerwone szaliki, nad płotem transparent „${N}”.`, w: [{ typ: "szaliki", kolory: [BIEL, CZERWIEN], uklad: "rozpiete" }, napis], sc: { styl: p.las, tow: [], flaga } } }[r] as { rodzaj: OprawaGen["rodzaj"]; motyw: string; anim: OprawaRender["animacja"]; szer: number; wys: number; el: string[]; opis: string; w: WarstwaOprawy[]; sc?: OprawaRender["scena"] };
+  if (p.sc) { // wielka scena w barwach narodowych (rysunek jak u klubów: malowanaScena, malowaneStyle)
+    const orl: WarstwaOprawy = { typ: "motyw", ksztalt: "zwierze", emoji: "🦅", opis: p.poza && p.poza !== 5 && p.poza !== 6 /* same szpony i samo skrzydło są nieczytelne obok postaci */ ? `orzeł, poza ${p.poza}` : "biały orzeł w koronie", x: 0.5, y: 0.4, rozmiar: 0.7, kolor: BIEL };
+    D.w = [flagi, tlo, orl, napis]; D.wys = 28; D.sc = { styl: 0, tow: [], wielka: p.sc, klub: "POLSKA" }; D.motyw = r === "orzel" ? "🦅 wielka scena z białym orłem" : "🇵🇱 wielka biało-czerwona scena"; D.opis = `Przez cały sektor rozwija się biało-czerwona sektorówka: ${opisSceny(p.sc)}, z hasłem „${N}”, dookoła las biało-czerwonych flag.`; }
   const render: OprawaRender = { wersja: 1, miejsce: dom ? "mlyn" : "klatka", szer: dom ? D.szer : 20, wys: dom ? D.wys : 3.4, animacja: D.anim, czas: 180, podpis, warstwy: D.w, ...(D.sc ? { scena: D.sc } : {}) };
   const hp = haszProjektu({ rodzaj: D.rodzaj, motyw: `kadra-${r}`, haslo: p.haslo, uklad: "polowy", kolory: [BIEL, CZERWIEN], render, pirotechnika: false, wedrujaca: podpis });
   return { id: podpis, klub: "Polska", rodzaj: D.rodzaj, motyw: D.motyw, haslo: p.haslo, uklad: "polowy", okazja: "mecz reprezentacji", kolory: [BIEL, CZERWIEN], herb: false, sezon, pirotechnika: false, obrazliwa: false, opis: D.opis, render, okazje: ["wielki_mecz"], motywy: [], hasz: hp, skala: "wielka", elementy: D.el };

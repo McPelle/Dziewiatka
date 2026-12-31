@@ -179,10 +179,11 @@ import { naciskWspolnikow, oczekiwaniaZarzadu, ofertaKupcaAI, premiaRegeneracji,
 import { rozliczBezpieczenstwo, rozliczWyjazd, zuzyjSankcje, rozrobySwiata, karaZaOprawe, zarejestrujAkcje, karaZaSektorGosci, organDyscyplinarny, planZabezpieczenia } from "./bezpieczenstwo";
 import { meczRelacji, opisMeczuRelacji, planSluzb, opisSluzb, pokazWedrujaca, wedrujacaTydzien, zapewnijTrybuny } from "./trybunyKibicow"; // łatka 1.10: kibice cz. 2 (oba tryby)
 import { profilKibicowMeczu, wiadomosciPrzedMeczem, poMeczuKibicow, gwizdyZaTransfer } from "./kibiceRelacje"; // łatka 1.9: zgody, układy, kosy pierwszych drużyn (oba tryby)
-import { akcjeKibicow, dojazdKibicow, karaZaAkcje, sektorGosci, szkodyZaAkcje, tydzienZgod, wsparcieKibicow, zgodaKibicow } from "./kibice";
+import { akcjeKibicow, dojazdKibicow, karaZaAkcje, sektorGosci, szkodyZaAkcje, tydzienZgod, zgodaKibicow } from "./kibice"; import { opisWsparcia, wsparcieMeczu } from "./kibiceRelacje/wsparcie";
+import { przerwaPokazu } from "./generatorKibicow/pokazPiro";
 import { planOpraw } from "./oprawy";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
-import { kulturaTrybun, noweFlagiTydzien } from "./flagi";
+import { kulturaTrybun, noweFlagiTydzien, odslonieteFlagi } from "./flagi";
 import type { GraczXI, Historia, Klub, Konferencja, Wynik, Liga, Nastawienie, Sponsor, SponsorTyp, StanGry, WlasnoscKlubu, WpisTrenera, Zawodnik } from "./types";
 import { zpnSciezki, zpnGracza } from "./zpn";
 import { koniecSezonuRynku, prowizjaAgentaDla, transferRynkuAI, wiescRynku, wypozyczenieRynkuAI } from "./generatorRynku";
@@ -1375,7 +1376,7 @@ export function zagrajKolejke(s: StanGry) {
   { // łatka 1.10: wędrująca oprawa „Do boju Polsko” (własny projekt) — przechodzi przez zgody i układy pierwszych drużyn (oba tryby)
     const t = wedrujacaTydzien(s); if (t?.wazny) wiadomosc(s, t.tekst);
   }
-  { const ml = s.ligi[s.kluby[s.mojKlub].poziom - 1]; for (const id of ml?.kluby ?? []) { const t = noweFlagiTydzien(s, s.kluby[id]); if (t && id === s.mojKlub) wiadomosc(s, t); } } // flagi dorabiane z czasem
+  { const ml = s.ligi[s.kluby[s.mojKlub].poziom - 1]; for (const id of ml?.kluby ?? []) { const t = noweFlagiTydzien(s, s.kluby[id]); if (t && id === s.mojKlub) wiadomosc(s, t); } const o = odslonieteFlagi(s, s.kluby[s.mojKlub]); if (o) wiadomosc(s, o); } // flagi dorabiane z czasem
   uzgodnij(s, "inne", "karty-oprawy");
   if (europaNaKolejke(s)) rundaEuropy(s);
   uzgodnij(s, "nagrody", "europa");
@@ -1637,17 +1638,16 @@ function meczKolejki(s: StanGry, liga: Liga, r: number, dom: string, gosc: strin
         const zg = zgodaKibicow(s, kd, kg);
         for (const p of planOpraw(s, kd, kg, { derby: derbyNazwa ?? null, zgoda: zg, gosci, silaD: kulturaTrybun(s, kd).pirotechnika, silaG: kulturaTrybun(s, kg).pirotechnika })) {
           const kl = p.sektor === "gospodarzy" ? kd : kg;
-          const kara = p.o.pirotechnika ? karaZaOprawe(s, kd, kg, kl, p.min) : 0; // łatka 1.10: pirotechnika = kara (zdarzenie w rejestrze, recydywa)
-          wiadomosc(s, `🎆 ${p.min >= 46 ? "Po przerwie — " : ""}Oprawa kibiców ${dopKlubu(kl.nazwa)}: ${p.o.opis}${p.o.pirotechnika ? " Odpalający zamaskowani — nikogo nie zidentyfikowano." : ""}${kara ? ` Kara (${organDyscyplinarny(kd.poziom)}) dla ${dopKlubu(kl.nazwa)}: ${zl(kara)}.` : ""}`);
+          const kara = p.o.pirotechnika ? karaZaOprawe(s, kd, kg, kl, p.min, przerwaPokazu(p.o)) : 0; // łatka 1.10: pirotechnika = kara (zdarzenie w rejestrze, recydywa)
+          wiadomosc(s, `🎆 ${p.min >= 46 ? "Po przerwie — " : ""}Oprawa kibiców ${dopKlubu(kl.nazwa)}: ${p.o.opis}${p.o.pirotechnika ? " Odpalający zamaskowani — nikogo nie zidentyfikowano." : ""}${przerwaPokazu(p.o) ? ` Dym zasłonił boisko — przerwa w grze: ${przerwaPokazu(p.o)} min.` : ""}${kara ? ` Kara (${organDyscyplinarny(kd.poziom)}) dla ${dopKlubu(kl.nazwa)}: ${zl(kara)}.` : ""}`);
         }
       }
       if (!incLive && gosci > 0 && (derbyNazwa || w.gosc === s.mojKlub)) { const t = dojazdKibicow(s, kg, kd, gosci, !!derbyNazwa); if (t) wiadomosc(s, t); }
       if (!incLive && widzowie > 0) { // zgody i obóz na trybunach
-        const wd = wsparcieKibicow(s, kd, kd.miasto, !!derbyNazwa, kg), wg = gosci > 0 ? wsparcieKibicow(s, kg, kd.miasto, !!derbyNazwa, kd).filter((k) => !mr.wsparcie.includes(k.nazwa)) : []; // łatka 1.10: wsparcie zgód gości opisuje opisMeczuRelacji
-        if (wd.length || wg.length) wiadomosc(s, `🤝 Wsparcie na trybunach: ${wd.length ? `${zKlubem(kd.nazwa)} — ${wd.slice(0, 5).map((k) => k.nazwa).join(", ")}` : ""}${wd.length && wg.length ? "; " : ""}${wg.length ? `w klatce ${zKlubem(kg.nazwa)} — ${wg.slice(0, 5).map((k) => k.nazwa).join(", ")}` : ""}.`);
+        const op = opisWsparcia(kd, kg, { dom: wsparcieMeczu(s, kd, kg, { derby: !!derbyNazwa, goscie: gosci }).dom, gosc: [] }); if (op) wiadomosc(s, op); // gości opisuje opisMeczuRelacji (ta sama lista)
       }
       // kibice z charakterem (gdy mecz nie był oglądany na żywo — wtedy akcje były w relacji)
-      if (!incLive && widzowie > 0) for (const a of akcjeKibicow(s, kd, kg, !!derbyNazwa, !!derbyNazwa, gosci)) {
+      if (!incLive && widzowie > 0) for (const a of akcjeKibicow(s, kd, kg, !!derbyNazwa, !!derbyNazwa || profK.kategoria === 3, gosci)) {
         const winny = a.sektor === "gospodarzy" ? kd : kg; // każdy odpowiada za swoich kibiców
         const kara = karaZaAkcje(kd, a), szk = szkodyZaAkcje(kd, a);
         if (kara + szk) { winny.kasa = Math.max(0, winny.kasa - kara - szk); zarejestrujAkcje(s, kd, kg, winny, a.sektor === "gospodarzy" ? "gospodarzy" : "gosci", a.min, kara, szk); }

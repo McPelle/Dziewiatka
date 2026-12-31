@@ -44,6 +44,7 @@ export interface WarunkiOsoby {
   grupa?: GrupaRozgrywek;
   /** barwy klubu, z którym osoba jest związana (kibic, podający, rzecznik) */ barwy?: [string, string];
   /** kolor kamizelki z planu otoczenia (stewardzi naprzemiennie dwa odcienie) */ kamizelka?: string;
+  /** policjant w sekcji konnej — kask bez tarczy */ konny?: boolean;
   /** policja: oddział z tarczami (derby, podwyższone ryzyko) — kask zamiast czapki */ tarcze?: boolean;
   /** fotoreporter amator (telefon, bez kamizelki MEDIA) */ amator?: boolean;
   /** 2.1.26 [stroje] (G10): producent strojów klubu, w którego odzieży osoba chodzi (podający — komplet treningowy, eskorta — akademia) */ marka?: string;
@@ -148,8 +149,8 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
     case "policjant": {
       const m = MUNDUR_POLICJI;
       u.koszulka = m.kolor; u.dodatek = m.kolor; u.spodnie = m.spodnie; u.buty = m.buty; u.skarpety = "#0d0d0d"; u.napis = m.napis; u.napisKolor = m.napisKolor;
-      u.dlugiRekaw = temp <= 18 || !!w.tarcze || !!opad; u.czapka = w.tarcze ? "kask" : "czapkaPolicyjna"; u.kolorCzapki = w.tarcze ? m.kask : m.czapka; u.szalik = false;
-      if (w.tarcze) u.akcesoria.push("tarcza"); u.akcesoria.push("radio"); break;
+      u.dlugiRekaw = temp <= 18 || !!w.tarcze || !!opad; u.czapka = w.tarcze || w.konny ? "kask" : "czapkaPolicyjna"; u.kolorCzapki = w.tarcze || w.konny ? m.kask : m.czapka; u.szalik = false;
+      if (w.tarcze && !w.konny) u.akcesoria.push("tarcza"); u.akcesoria.push("radio"); break;
     }
     case "ratownik": u.koszulka = "#c62828"; u.dodatek = u.dlugiRekaw ? "#b71c1c" : "#c62828"; u.wzor = u.dlugiRekaw ? "rekaw" : "jednolity"; u.spodnie = "#b71c1c"; u.buty = "#16181c"; u.skarpety = "#1b1b1b";
       u.napis = "RATOWNIK"; u.napisKolor = "#f4f4f4"; u.kolorCzapki = "#b71c1c"; u.szalik = false; u.akcesoria.push("torba", "radio"); break;

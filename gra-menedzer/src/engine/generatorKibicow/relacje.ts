@@ -1,18 +1,19 @@
 // Zgody, układy i kosy na konkretnym meczu — z danych (relacjeKibicow.ts, derby.ts) i z relacji zmienionych w grze
 // (s.relacjeDyn). Wpływ: napięcie (ryzyko, eskorta, głośność), wspólny doping (zgody), liczba wyjazdowiczów.
 // Incydenty NIGDY nie są przypisywane realnym grupom — generator mówi zawsze o „kibicach klubu”.
-import { RELACJE_KIBICOW } from "../../data/relacjeKibicow";
 import { RELACJE_BYLE, RELACJE_ZAGRANICZNE, bylaRelacja, pierwszaDruzynaKibicow, type RelacjaSieci } from "../../data/kibiceSiec";
 import { jestDerby, jestPrzyjazn } from "../derby";
 import type { Klub, StanGry } from "../types";
 import type { RelacjaMeczu } from "./typy";
 import { druzynaKibicow } from "../kibiceRelacje/druzyna";
+import { relacjaKlubow } from "../kibiceRelacje/siec";
+import { relacjaKibicow, relacjeNazw } from "../kibiceRelacje/wsparcie";
 
 export function relacjaMeczu(s: StanGry, kd: Klub, kg: Klub): RelacjaMeczu {
-  const dyn = (s.relacjeDyn ?? []).filter((r) => (r.a === kd.nazwa && r.b === kg.nazwa) || (r.a === kg.nazwa && r.b === kd.nazwa)).slice(-1)[0];
+  const dyn = relacjaKlubow(s, kd.id, kg.id)?.dynamiczna; // rezerwy = kibice pierwszej drużyny
   const przyjazn = jestPrzyjazn(s, kd.id, kg.id);
   if (przyjazn) {
-    const uklad = /układ/i.test(przyjazn) || RELACJE_KIBICOW.some((r) => r.typ === "uklad" && ((r.a === kd.nazwa && r.b === kg.nazwa) || (r.a === kg.nazwa && r.b === kd.nazwa)));
+    const uklad = /układ/i.test(przyjazn) || relacjaKibicow(s, kd, kg) === "uklad";
     return { typ: uklad ? "uklad" : "zgoda", nazwa: przyjazn, napiecie: uklad ? 0.08 : 0.03, wspolnyDoping: !uklad, dynamiczna: !!dyn };
   }
   const derby = jestDerby(s, kd.id, kg.id);
@@ -33,10 +34,7 @@ const ZNAK: Record<string, string> = { zgoda: "zgoda", uklad: "układ", kosa: "k
  *  (przywrócone sprzed łatki 1.9 — kibiceRelacje/druzyna.ts). */
 export function relacjeKlubuOpis(s: StanGry, k0: Klub): { zgody: string[]; uklady: string[]; kosy: string[]; byle: string[]; zagraniczne: string[] } {
   const k = druzynaKibicow(s, k0);
-  const n = k.nazwa, p = pierwszaDruzynaKibicow(n);
-  const zgody = new Set<string>(), uklady = new Set<string>(), kosy = new Set<string>();
-  for (const r of RELACJE_KIBICOW) if (r.a === n || r.b === n) (r.typ === "kosa" ? kosy : r.typ === "uklad" ? uklady : zgody).add(r.a === n ? r.b : r.a);
-  for (const r of s.relacjeDyn ?? []) if (r.a === n || r.b === n) { const i = r.a === n ? r.b : r.a; zgody.delete(i); uklady.delete(i); kosy.delete(i); (r.typ === "kosa" ? kosy : r.typ === "uklad" ? uklady : zgody).add(i); }
+  const p = pierwszaDruzynaKibicow(k.nazwa), R = relacjeNazw(s, k), zgody = new Set(R.zgody), uklady = new Set(R.uklady), kosy = new Set(R.kosy);
   const byle = RELACJE_BYLE.filter((r) => (r.a === p || r.b === p) && !zgody.has(r.a === p ? r.b : r.a) && !uklady.has(r.a === p ? r.b : r.a) && !kosy.has(r.a === p ? r.b : r.a))
     .map((r) => `${r.a === p ? r.b : r.a} (${r.niepotwierdzona ? "dawniej " + ZNAK[r.typ] + ", dziś pod znakiem zapytania" : r.typ === "kosa" ? "dawna kosa" : (r.typ === "uklad" ? "były " : "była ") + ZNAK[r.typ]}${r.do ? `, koniec ${r.do}` : ""})`);
   const zagraniczne = (RELACJE_ZAGRANICZNE[p] ?? []).map((z) => `${z.klub}${z.kraj ? ` (${z.kraj})` : ""} — ${ZNAK[z.typ]}`);
@@ -44,15 +42,5 @@ export function relacjeKlubuOpis(s: StanGry, k0: Klub): { zgody: string[]; uklad
 }
 
 /** Kluby w zgodzie/układzie z danym klubem (dane + relacje z gry). */
-export function zgodyKlubu(s: StanGry, k: Klub): string[] {
-  const out = new Set<string>();
-  for (const r of RELACJE_KIBICOW) if (r.typ !== "kosa" && (r.a === k.nazwa || r.b === k.nazwa)) out.add(r.a === k.nazwa ? r.b : r.a);
-  for (const r of s.relacjeDyn ?? []) if (r.a === k.nazwa || r.b === k.nazwa) { const inny = r.a === k.nazwa ? r.b : r.a; if (r.typ === "kosa") out.delete(inny); else out.add(inny); }
-  return [...out];
-}
-export function kosyKlubu(s: StanGry, k: Klub): string[] {
-  const out = new Set<string>();
-  for (const r of RELACJE_KIBICOW) if (r.typ === "kosa" && (r.a === k.nazwa || r.b === k.nazwa)) out.add(r.a === k.nazwa ? r.b : r.a);
-  for (const r of s.relacjeDyn ?? []) if (r.typ === "kosa" && (r.a === k.nazwa || r.b === k.nazwa)) out.add(r.a === k.nazwa ? r.b : r.a);
-  return [...out];
-}
+export function zgodyKlubu(s: StanGry, k: Klub): string[] { const r = relacjeNazw(s, k); return [...r.zgody, ...r.uklady]; }
+export function kosyKlubu(s: StanGry, k: Klub): string[] { return relacjeNazw(s, k).kosy; }

@@ -15,7 +15,11 @@ import { utworzRenderer, type OpcjeRenderera, type UchwytRenderera } from "./utw
 import { odczytajKadr, zapiszKadrSceny } from "../../leniwe/kadrTla";
 import { kompilujWTle } from "../../stabilnosc/kompilacja";
 import { startSceny3D } from "../../obraz3d/wstrzymanie";
+import { miejsceNaScene3D } from "../../obraz3d/renderer";
 import { poGpu } from "../../obraz3d/gpu";
+
+/** 2.2.1: sceny, przed którymi iPhone oddaje pamięć miniatur (renderer.ts → miejsceNaScene3D). */
+const CIEZKIE_SCENY = /^(stadion|menu-stad|obiektFP|osrodek|baza-treningowa|szatnia|konferencja|rozmowa|prezentacja|ceremonia|losowanie)/;
 
 export interface OpcjeScenyZywej extends Omit<OpcjeRenderera, "naZmianePlotna"> {
   /** klucz kadru (kluczKadruSceny) — prerender sceny; brak = bez prerenderu */
@@ -84,6 +88,7 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
   const styl = (c: HTMLCanvasElement, widac: boolean) => Object.assign(c.style, { width: "100%", height: "100%", display: "block", ...(o.styl ?? {}), ...(o.kadr ? { opacity: widac ? "1" : "0", transition: "opacity 0.4s ease-out" } : {}) });
   let pokazana = false;
   const wystartowala = startSceny3D(); // obrazy 3D w tle czekają na pierwsze klatki tej sceny
+  if (CIEZKIE_SCENY.test(o.nazwa)) miejsceNaScene3D(o.nazwa);
   const u = await utworzRenderer({
     ...o,
     naZmianePlotna: (nowe, stare) => { styl(nowe, pokazana); try { o.naZmianePlotna?.(nowe, stare); } catch { /* */ } },

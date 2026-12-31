@@ -17,7 +17,7 @@ export interface ImpulsTrybun {
 }
 
 /** Fragment stanu meczu czytany przez reżysera (testy podają własne obiekty). */
-export type MeczTrybun = Pick<MeczLive, "min" | "polowa" | "gd" | "gg" | "koniec" | "kartki" | "komentarz" | "dom" | "gosc"> & Partial<Pick<MeczLive, "puchar" | "karne" | "derby">>;
+export type MeczTrybun = Pick<MeczLive, "min" | "polowa" | "gd" | "gg" | "koniec" | "kartki" | "komentarz" | "dom" | "gosc"> & Partial<Pick<MeczLive, "prowadzacyTeraz" | "prowadzacyGosciTeraz" | "puchar" | "karne" | "derby">>;
 
 export interface KontekstKroku {
   /** gra toczy się (nie tunel, nie powtórka, nie przerwa) */ gra: boolean;
@@ -43,6 +43,7 @@ export function nowyRezyserTrybun(plan: PlanOtoczenia, ziarno: number): RezyserT
   const S = plan.trybuny.sila;
   let falaPrzerwa = 0, nKart = -1, nKom = -1, koniecByl = false, czas = 0, karnyMin = "";
   // stany zanikające (sekundy)
+  let ostP: string | null = null, ostPG: string | null = null;
   let gwT = 0, gwS = 0, ochT = 0, emDT = 0, emDS = 0, emGT = 0, emGS = 0, dopT = 0, dopGT = 0, falaT = 0, latT = 0, wychodza = 0, poKoncuT = 0;
   const FALA = 14;
   const out: ImpulsTrybun = { emD: 0, emG: 0, och: 0, gwizdy: 0, doping: 0, dopingG: 0, fala: 0, latarki: false, wychodza: 0 };
@@ -65,6 +66,9 @@ export function nowyRezyserTrybun(plan: PlanOtoczenia, ziarno: number): RezyserT
       else { radoscD(czerw ? 0.85 : 0.45, czerw ? 3.5 : 2); if (czerw) { dopT = Math.max(dopT, 10); kolejka.push({ typ: "oklaski", sila: 0.7 * S, dom: true }); } gwT = Math.max(gwT, czerw ? 2 : 0); zapisz(`${czerw ? "czerwona" : "żółta"} dla gości — trybuna gospodarzy się cieszy`, m); }
     }
     // ——— komentarz: karne, VAR, gol nieuznany, decyzje ———
+    { // PK43: sektor podchwytuje to, co zaintonował prowadzący
+      const p = m.prowadzacyTeraz ? `${m.prowadzacyTeraz.min}${m.prowadzacyTeraz.tekst}` : "", g = m.prowadzacyGosciTeraz ? `${m.prowadzacyGosciTeraz.min}${m.prowadzacyGosciTeraz.tekst}` : "";
+      if (p !== ostP) { if (p && ostP !== null) dopT = Math.max(dopT, 9); ostP = p; } if (g !== ostPG) { if (g && ostPG !== null) dopGT = Math.max(dopGT, 9); ostPG = g; } }
     if (nKom < 0) nKom = m.komentarz.length;
     if (m.komentarz.length > nKom) {
       const nowe = m.komentarz.slice(0, m.komentarz.length - nKom); nKom = m.komentarz.length;
