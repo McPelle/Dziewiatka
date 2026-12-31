@@ -140,7 +140,8 @@ export const LATY = {
   ],
   // ——— hala i plaża: wszystkie rozgrywki (puchary, finały, turnieje, kadry, młodzież), dogrywka i karne ———
   "src/ui/mecz3d/rdzen/rezyser.ts": [ // karny w hali (6 m, 10 m) i na plaży (9 m): kamera za punktem, z którego naprawdę się strzela
-    { opis: "kamera transmisji: zawodnik 9–11% wysokości kadru, ok. 40 m szerokości, trochę wyżej", szukaj: "const H = 40 - 12 * b, D = HZ + 95 - 63 * b, FOV_H0 = 15.5 + 18.5 * b,", zamien: "const H = 44 - 16 * b, D = HZ + 95 - 63 * b, FOV_H0 = 14.7 + 19.3 * b," },
+    { opis: "kamera transmisji: zawodnik 9–11% wysokości kadru, ok. 40 m szerokości, trochę wyżej", szukaj: "const H = 40 - 12 * b, D = HZ + 95 - 63 * b, FOV_H0 = 15.5 + 18.5 * b,", zamien: "const H = 44 - 16 * b, D = HZ + 95 - 63 * b, FOV_H0 = 15.9 + 16.4 * b," },
+    { opis: "kamera transmisji: opóźnienie za piłką 0,3–0,6 s", szukaj: "[x[0] + (FF / OM_F) * v[0],", zamien: "[x[0] + (0.95 / OM_F) * v[0]," },
     { opis: "kamera transmisji: przy polu karnym bramka w ok. 70% szerokości kadru, przed przyciskami", szukaj: "const fP = 0.5 - 0.4 * b,", zamien: "const fP = 0.5 - 0.1 * b," },
     { opis: "kamera transmisji: hala i plaża, bramka przed przyciskami", szukaj: "-Math.max(0, HX - polSzer * 0.6), Math.max(0, HX - polSzer * 0.6));", zamien: "-Math.max(0, HX - polSzer * 0.45), Math.max(0, HX - polSzer * 0.45));" },
     { opis: "karny: odległość punktu: import", szukaj: 'import { BOISKO, G, zmianaBoiska } from "./stale";', zamien: 'import { BOISKO, G, LINIE, zmianaBoiska } from "./stale";' },

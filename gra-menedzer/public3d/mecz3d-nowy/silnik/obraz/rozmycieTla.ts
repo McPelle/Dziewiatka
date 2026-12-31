@@ -25,7 +25,7 @@ export class RozmyteTlo {
   }
   /** Gdzie przeciąć: za bohaterem, w największej luce między ludźmi. */
   private podzial(d: number, ludzie: Iterable<THREE.Object3D>): number {
-    const e = this.kam.matrixWorld.elements, L: number[] = []; for (const o of ludzie) { if (!o.visible) continue; this.v.setFromMatrixPosition(o.matrixWorld); L.push(-((this.v.x - e[12]) * e[8] + (this.v.z - e[14]) * e[10]) / Math.max(0.2, Math.hypot(e[8], e[10]))); } let naj = 1e9, w = d + 2.5; for (let s = d + 1.3; s < d + 8; s += 0.25) { let q = (s - d) * 0.05; for (const x of L) { const b = Math.abs(x - s); if (b < 0.9) q += (0.9 - b) * 2; } if (q < naj) { naj = q; w = s; } } return w;
+    const e = this.kam.matrixWorld.elements, L: number[] = []; for (const o of ludzie) { if (!o.visible) continue; this.v.setFromMatrixPosition(o.matrixWorld); L.push(-((this.v.x - e[12]) * e[8] + (this.v.z - e[14]) * e[10]) / Math.max(0.2, Math.hypot(e[8], e[10]))); } let naj = 1e9, w = d + 2.5; const koszt = (s: number) => { let q = (s - d) * 0.05; for (const x of L) { const b = Math.abs(x - s); if (b < 0.9) q += (0.9 - b) * 2; } return q; }; for (let s = d + 1.3; s < d + 8; s += 0.25) { const q = koszt(s); if (q < naj) { naj = q; w = s; } } const o = this.stan.podzial; if (o > d + 1.2 && o < d + 8.5 && koszt(o) < naj + 0.35) return o; /* dotychczasowa luka jest prawie tak samo dobra: ostrość nie przeskakuje */ return w;
   }
   /** Przed rysowaniem kadru: rysuje i rozmywa dal, a w scenie zostawia tylko to, co bliżej. `d` — odległość bohatera od kamery. */
   przed(d: number, ludzie: Iterable<THREE.Object3D>): void {
