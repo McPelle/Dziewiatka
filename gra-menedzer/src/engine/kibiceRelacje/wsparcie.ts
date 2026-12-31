@@ -3,13 +3,12 @@
 // ZASADA 2: kto ma kosę z drużyną, nigdy jej nie wspiera; przyjaciel jednej drużyny, który ma kosę z drugą, przyjeżdża do swojego przyjaciela.
 // ZG3: to JEDYNE źródło — każdy mecz (liga, puchary, baraże, sparingi, Europa, kadra, obie kariery), każdy tekst, liczba, flaga i trybuna 3D pyta tutaj. Pilnuje tego scripts/kibice/wsparcieZgod.ts (także przegląd kodu).
 // Relacje: dane oraz zmienione w grze (s.relacjeDyn). Rezerwy mają relacje pierwszej drużyny. Odległości — MODEL.
-import { AFILIACJE, PRZYJAZNIE } from "../../data/derby";
-import { GRUPY_KIBICOW } from "../../data/grupyKibicow";
+import { AFILIACJE } from "../../data/derby";
 import { RELACJE_ZAGRANICZNE, bylaRelacja } from "../../data/kibiceSiec";
 import { EKIPY_ZAGRANICZNE } from "../../data/ekipyZagraniczne";
 import { RELACJE_KIBICOW } from "../../data/relacjeKibicow";
 import { odlegloscDrogowa, wspolrzedneMiasta } from "../../data/miasta";
-import { AFILIACJE_DODATKOWE, ZGODNE_OBOZY } from "../../data/obozy";
+import { AFILIACJE_DODATKOWE } from "../../data/obozy";
 import { jestDerby, jestPrzyjazn } from "../derby";
 import { najblizejStadionu, patronKlubu } from "../mapaKibicow";
 import { hasz } from "../generatorKibicow/los";
@@ -19,14 +18,10 @@ import { druzynaKibicow, klubyPoNazwie } from "./druzyna";
 import { paryDanych, relacjaDanych, relacjaKlubow, toRezerwy } from "./siec";
 import type { TypRelacji } from "./typy";
 
-/** Pary przyjaciół spoza sieci relacji: zgodne obozy, lista meczów przyjaźni i zgody z kart ekip (dokładna nazwa klubu). Relacja zakończona (dane „była”) i para z kosą się nie liczą. Liczą się jak układ. */
+/** Przyjaciele spoza sieci relacji, potwierdzeni kartami ekip (scripts/kibice/dane/so.json, odczyt 2026-12-03). Liczą się jak układ. Pary bez źródła (lista „meczów przyjaźni”, obozy) nie wspierają: docs/PARY_BEZ_ZRODLA.md. */
+export const PARY_Z_KART: readonly (readonly [string, string])[] = [["Polonia Bydgoszcz", "GKM Grudziądz"], ["Czarni Słupsk", "Bytovia Bytów"]];
 let _dod: Set<string> | null = null;
-function paryDodatkowe(): Set<string> {
-  if (_dod) return _dod; const o = new Set<string>(), znane = new Set<string>(Object.keys(GRUPY_KIBICOW)); for (const r of RELACJE_KIBICOW) { znane.add(r.a); znane.add(r.b); }
-  const dod = (a: string, b: string) => { if (a !== b && !toRezerwy(a) && !toRezerwy(b) && !relacjaDanych(a, b) && !bylaRelacja(a, b)) { o.add(`${a}\n${b}`); o.add(`${b}\n${a}`); } };
-  for (const [a, b] of ZGODNE_OBOZY) dod(a, b); for (const p of PRZYJAZNIE) dod(p.a, p.b);
-  for (const [a, g] of Object.entries(GRUPY_KIBICOW)) for (const z of g.zgody ?? []) { const b = z.replace(/\s*\((układ|zgoda)\)$/, ""); if (znane.has(b)) dod(a, b); }
-  return (_dod = o); }
+const paryDodatkowe = (): Set<string> => (_dod ??= new Set(PARY_Z_KART.filter(([a, b]) => !relacjaDanych(a, b) && !bylaRelacja(a, b)).flatMap(([a, b]) => [`${a}\n${b}`, `${b}\n${a}`])));
 let _ix: { n: number; m: Map<string, string[]> } | null = null;
 /** nazwa klubu → kluby, z którymi ma w danych zgodę, układ albo wspólny obóz */
 function partnerzyDanych(): Map<string, string[]> {
@@ -37,7 +32,7 @@ function partnerzyDanych(): Map<string, string[]> {
 }
 const poNazwie = klubyPoNazwie;
 
-/** Relacja kibiców dwóch klubów (dane i zmiany w grze); para z listy dodatkowej (obóz, mecze przyjaźni) bez innej relacji liczy się jak układ. */
+/** Relacja kibiców dwóch klubów (dane i zmiany w grze); para potwierdzona tylko kartami ekip liczy się jak układ. */
 export function relacjaKibicow(s: StanGry, a: Klub, b: Klub): TypRelacji | null { return relacjaKlubow(s, a.id, b.id)?.typ ?? (paryDodatkowe().has(`${druzynaKibicow(s, a).nazwa}\n${druzynaKibicow(s, b).nazwa}`) ? "uklad" : null); }
 /** Czy kibice klubu są przyjaciółmi drużyny: zgoda, układ, sympatia do klubu z większego miasta albo ta sama sympatia. Kosa wyklucza zawsze. */
 export function przyjazny(s: StanGry, k: Klub, x: Klub): boolean {
