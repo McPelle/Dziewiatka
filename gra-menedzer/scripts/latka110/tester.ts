@@ -198,8 +198,8 @@ function sekcjaZgody(s: StanGry) {
   let wsparcie = 0, bledneW = 0, sojusze = 0, mnoz = 0;
   for (const kd of kl) for (const kg of kl) {
     if (kd.id === kg.id || kd.poziom > 3 || kg.poziom > 3) continue;
-    const m = meczRelacji(s, kd, kg, profilKibicowMeczu(s, kd.id, kg.id));
-    if (m.sojusz?.length) sojusze++;
+    const m = meczRelacji(s, kd, kg);
+    for (const n of m.wsparcie) { const k = kl.find((x) => x.nazwa === n), r = k && relacjaKlubow(s, kd.id, k.id); if (r && r.typ !== "kosa") sojusze++; } // ZG1 (decyzja gracza 31.12.2026): przyjaciel obu drużyn nie przyjeżdża, także trzeci klub sojuszu
     if (!m.wsparcie.length) { if (m.mnoznikGosci !== 1) mnoz++; continue; }
     wsparcie++;
     for (const n of m.wsparcie) { const k = kl.find((x) => x.nazwa === n); const r = k && relacjaKlubow(s, kg.id, k.id); if (!r || r.typ === "kosa") bledneW++; }
@@ -208,7 +208,7 @@ function sekcjaZgody(s: StanGry) {
   ok(wsparcie > 0, `zgoda (albo układ) gości wspiera ich na wyjeździe — ${wsparcie} par klubów`);
   ok(bledneW === 0, "wspierają tylko kluby w zgodzie / układzie z gośćmi");
   ok(mnoz === 0, "wsparcie zwiększa liczbę kibiców gości, bez wsparcia — bez zmian");
-  ok(sojusze > 0, `układy trójstronne (sojusze) na trybunach — ${sojusze} par`);
+  ok(sojusze === 0, `kto ma zgodę albo układ z obiema drużynami, nie przyjeżdża — złamań ${sojusze}`);
 }
 
 // ——— 5. UEFA ———
