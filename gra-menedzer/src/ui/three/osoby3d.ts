@@ -129,7 +129,8 @@ function maskaKamizelkiLod(p: Postac, szafa: NonNullable<ReturnType<typeof ubran
 export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = true): Postac {
   if (u.rola === "eskorta") return postacDziecka(u, o);
   const foto = u.rola === "fotoreporter" && !!u.napis /* 2.2.0: plastron FOTO jako kamizelka na ubraniu, jak u służb */, szafa = foto ? undefined : ubranieOsoby(u), sluzby = !szafa && (u.rola === "steward" || u.rola === "ochrona" || u.rola === "porzadkowy" || foto) && !!u.napis, podKam = u.dlugiRekaw || foto ? u.dodatek : "#20252e";
-  const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), ubranie: szafa, ...(sluzby ? { koszulka: podKam, dodatek: podKam, wzor: "jednolity" } : {}), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
+  const latem = u.rola === "podajacy" && !u.kurtka && !u.dlugiRekaw; // 2.2.0: podający piłki w cieple — koszulka, spodenki i getry (jak w opisie roli), nie długie spodnie
+  const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), ubranie: latem ? undefined : szafa, ...(latem ? { dziecko: true, cywil: false, spodenki: u.spodnie, getry: u.skarpety } : {}), ...(sluzby ? { koszulka: podKam, dodatek: podKam, wzor: "jednolity" } : {}), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
   if (u.skala !== 1) p.g.scale.multiplyScalar(u.skala);
   p.g.userData.ubiorOsoby = u;
   if (u.czapka === "zimowa" || u.czapka === "z daszkiem")
@@ -164,7 +165,10 @@ export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = t
 function postacDziecka(u: UbiorOsoby, o: OpcjeOsoby3D): Postac {
   const id = o.osoba ?? `eskorta-${o.seed ?? 1}`;
   const op = { ...o, bezTwarzy: false } as OpcjeOsoby3D & { bezTwarzy?: boolean };
-  const p = stworzPostac({ ...op, ...opcjePostaciOsoby(u), nr: 0, seed: o.seed ?? 1, model: o.model ?? true,
+  // 2.2.0: gdy jest ciepło — pełny komplet drużyny jak u zawodników: koszulka, spodenki i getry (dotąd długie spodnie, przebijały z tyłu koszulkę). WZÓR: eskorta przed meczem Austria – Grecja 2013
+  // (Wikimedia Commons, „Player escort”). W chłodzie dres i kurtka bez zmian.
+  const komplet = !u.kurtka && !u.dlugiRekaw ? { dziecko: true, cywil: false, ubranie: undefined, spodenki: u.spodnie, getry: u.skarpety } : {};
+  const p = stworzPostac({ ...op, ...opcjePostaciOsoby(u), ...komplet, nr: 0, seed: o.seed ?? 1, model: o.model ?? true,
     twarzOs: { seed: `eskorta:${id}`, dna: o.dna, rola: "junior", wiek: 14, dziecko: true, cechy: { stylWlosow: 0, zarost: 0 } } } as Parameters<typeof stworzPostac>[0]);
   const s = SKALA_DZIECKA.cialo; p.g.scale.multiplyScalar(s); // proporcje dziecka zawsze z SKALA_DZIECKA (u.skala nadpisane przez scenę — bez znaczenia)
   p.g.userData.ubiorOsoby = u; p.g.userData.dziecko = true;

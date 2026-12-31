@@ -45,9 +45,9 @@ interface Czesc { /** kolor tkaniny na siatce skóry (rgb, 1) i położenie spoc
 const nowa = (): Czesc => ({ tk: [], sp: [], wl: [], pos: [], nor: [], uv: [], si: [], sw: [], kol: [], wz: [], idx: [] });
 const _v = new THREE.Vector3(), _n = new THREE.Vector3();
 /** Dopisuje siatkę LOD 4K do części: pozycje z wpieczonymi morfami (budowa osoby), trójkąty wg filtra, kolor wierzchołka (nadpis). */
-function dopisz(c: Czesc, sm: THREE.SkinnedMesh, filtr: (y: number[], n: number[]) => boolean, kolor?: (n: number, k: THREE.Color) => boolean) {
+function dopisz(c: Czesc, sm: THREE.SkinnedMesh, filtr: (y: number[], n: number[]) => boolean, kolor?: (n: number, k: THREE.Color) => boolean, bezBryly = true) {
   const g = sm.geometry, P = g.getAttribute("position"), N = g.getAttribute("normal"), U = g.getAttribute("uv"), SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight");
-  const K = g.getAttribute("color"), WZ = g.getAttribute("aWzorL"), NR = g.getAttribute("_czesc"), TK = g.getAttribute("aTkan"), SP = g.getAttribute("aSpo"), I = g.getIndex()!;
+  const K = g.getAttribute("color"), WZ = g.getAttribute("aWzorL"), NR = g.getAttribute("_czesc"), TK = g.getAttribute("aTkan"), SP = g.getAttribute("aSpo"), I = (!bezBryly ? undefined : (sm.userData.indeksPelny as THREE.BufferAttribute | undefined)) ?? g.getIndex()!; /* 2.2.0: kurtka z bryły (odziez3d) wycina z tej siatki tułów i ręce — tu są potrzebne, pomalowane na kolor kurtki; bez nich zimą dziecko nie miało z daleka tułowia */
   const mp = g.morphAttributes.position ?? [], wpl = sm.morphTargetInfluences ?? [], rel = g.morphTargetsRelative, aktywne: number[] = [];
   for (let j = 0; j < mp.length; j++) if (Math.abs(wpl[j] ?? 0) > 1e-4) aktywne.push(j);
   const mapa = new Map<number, number>(), k = new THREE.Color();
@@ -112,6 +112,8 @@ export function lodDziecka(p: Postac, o: OpcjeLodDziecka): void {
     if (cz === "CzapkaZimowa") delete m.userData.wszystkieLod; // poza planem z twarzą czapka w siatce ciała
     m.traverse((x) => { if (x !== m && (x as THREE.Mesh).isMesh && !x.userData.czesc) x.userData.lodyDziecka = m.userData.lodyDziecka; }); // rdzeń kart włosów itp.
   }
+  // 2.2.0: kurtka zimowa jako bryła zostaje także na planie średnim z twarzą (karczek w drugiej barwie, spodnie pod nią nie przebijają); mniejsze plany — kolor kurtki na siatce ciała
+  const bryla = czesci.filter((m) => m.userData.czesc === "Odziez"); for (const m of bryla) m.userData.lodyDziecka = [true, "T", false];
   const czapka = czesci.find((m) => m.userData.czesc === "CzapkaZimowa");
   for (const m of Object.values(lod4k)) m.userData.lodyDziecka = [false, false, false];
   const g = p.g; g.userData.lodTwarz = true;
@@ -132,13 +134,13 @@ export function lodDziecka(p: Postac, o: OpcjeLodDziecka): void {
     };
     const wlosy: (() => void)[] = []; r.korzen.userData.poMapieTwarzy = () => { for (const f of wlosy.splice(0)) f(); };
     for (const [l, wariant] of [[1, "T"], [1, "C"], [2, ""]] as const) {
-      const sk = nowa(), st = nowa(), SL = lod4k[`SkoraLod${l}`], TL = lod4k[`StrojLod${l}`], zGlowa = wariant !== "T", zCzapka = zGlowa && !!o.czapka && !!czapka && glowaIx >= 0;
+      const sk = nowa(), st = nowa(), SL = lod4k[`SkoraLod${l}`], TL = lod4k[`StrojLod${l}`], zGlowa = wariant !== "T", bb = zGlowa || !bryla.length, zCzapka = zGlowa && !!o.czapka && !!czapka && glowaIx >= 0;
       // plan średni z twarzą — bez głowy (jest z planu bliskiego): zostaje trójkąt, który choć jednym wierzchołkiem schodzi pod granicę, i strój
       const bezGlowy = (y: number[], n: number[]) => zGlowa || n.every((q) => q === 4) || y.some((q) => q <= GLOWA_DZIECKA.cialo);
       // kurtka: przedramię (część 1 siatki skóry) w grupie stroju — kolor kurtki bez tekstury skóry (inaczej rękaw ciemniał)
       const rekaw = (n: number[]) => !!kKurtki && n.every((q) => q === 1);
-      dopisz(sk, SL, (y, n) => bezGlowy(y, n) && !rekaw(n), zKurtkaSk); if (kKurtki) dopisz(st, SL, (_y, n) => rekaw(n), (_n, k) => { k.copy(kKurtki); return true; });
-      dopisz(st, TL, (y, n) => bezGlowy(y, n) && !(zCzapka && n.every((q) => q === 9)), zKurtka); // włosy malowane pod czapką — bez nich
+      dopisz(sk, SL, (y, n) => bezGlowy(y, n) && !rekaw(n), zKurtkaSk, bb); if (kKurtki) dopisz(st, SL, (_y, n) => rekaw(n), (_n, k) => { k.copy(kKurtki); return true; }, bb);
+      dopisz(st, TL, (y, n) => bezGlowy(y, n) && !(zCzapka && n.every((q) => q === 9)), zKurtka, bb); // włosy malowane pod czapką — bez nich
       if (zCzapka) dopiszCzapke(st, czapka!, TL, glowaIx, new THREE.Color(o.czapka!));
       const m = new THREE.SkinnedMesh(scal(sk, st, wzor), [SL.material as THREE.Material, TL.material as THREE.Material]);
       m.name = `dzieckoLod${l}${wariant}`; m.bind(SL.skeleton, SL.bindMatrix); m.bindMode = SL.bindMode;
