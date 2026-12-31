@@ -11,6 +11,8 @@ node public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs --sprawdz   # na kopii źró
 node public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs             # zapisuje do src/
 ```
 
+Po każdej zmianie w `src/` najpierw `node public3d/mecz3d-nowy/narzedzia/test-latek.mjs` (5 sekund): wypisuje wszystkie łatki, które nie trafiają w obecne pliki, i te, które są już zbędne.
+
 Co robi: silnik trafia do `src/ui/mecz2/silnik`, ekrany meczu, które nowy mecz zmienia, dostają własne kopie w `src/ui/mecz2/ekrany`
 (stary ekran i stara scena zostają, jak były), a łatki wspólne wchodzą w swoje pliki. `src/ui/mecz2/przelacznik.tsx` ma
 `nowyMeczWlaczony()`, `wlaczNowyMecz(tak)` i `pobierzNowyMecz()` dla przełącznika w ustawieniach. Jedyna zmiana w starym ekranie:
@@ -61,7 +63,11 @@ Wszystko jest w `silnik/obraz/cialo3d.ts` (jedna funkcja `ruchZSilnika`) i w ła
 - **Scena meczu nie włączała** wzroku na piłkę (`rig.patrz`), blokady stóp (`rig.stopyIK`) i zmęczenia (`rig.zmeczenie`), choć
   model postaci to umie.
 - **Poza liczyła się w środku rysowania klatki**, więc ciało było o klatkę spóźnione, a włosy i dodatki nie (migały przy szybkim
-  ruchu głowy). Teraz liczy się przed rysowaniem (`policzPoze`).
+  ruchu głowy). Teraz liczy się przed rysowaniem (`policzPoze`), a haczyk szkieletu w `pilkarzModel.ts` pyta `rig.policzona`, czy ma
+  co robić. Pozostałe haczyki siatek (mruganie, wzrok i mina, gałki oczu, opaska, kołnierz) działają w każdej klatce.
+- **Poziom twarzy i gęstość włosów** ustala haczyk siatki głowy, a na planie średnim i dalekim tej siatki nie ma w kadrze. Po jednym
+  zbliżeniu gęste włosy (20–40 tys. punktów na osobę) zostawały w kamerze TV do końca meczu. Teraz poziom idzie za planem postaci
+  (`cialo3d.poziomTwarzy`), a w meczu gęste włosy powstają w krokach poza klatką i zwalniają pamięć karty, gdy kamera odjedzie.
 - **Klip `upadekFaul` kończy się ze stopami metr nad ziemią**, a poza „leży” nigdy sama się nie kończyła: faulowany zostawał na
   murawie do następnej akcji. Teraz po uderzeniu o murawę wchodzi `wstawanieBrzuch`.
 - **Powtórki gola** trzymały tylko położenie i obrót: bez kopnięcia, parady i upadku, a w zwolnieniu powtarzały te same klatki.
