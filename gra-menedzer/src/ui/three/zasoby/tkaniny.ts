@@ -9,7 +9,7 @@ import { dodatekTSL } from "../renderer/zgodnosc"; // P16
 import { profilAktywny } from "../../jakosc4k/profil";
 import { WILGOC_SKORY } from "../skoraJednolita"; // 2.1.20: deszcz moczy też skórę (wspólny stan pogody)
 import { ladujTeksture } from "../../jakosc4k/ktx2"; // 2.1.18: tkaniny wysoki/4K z pliku (KTX2 lub WebP)
-import { GLSL_FALDY_4K, mapaFald, OKNO_FALD } from "../strojFaldy4k"; // grafika 4K: fałdy z symulacji tkaniny (koszulka, spodenki)
+import { GLSL_FALDY_4K, mapaFald, OKNO_FALD, OSIE_TKANINY_DEKL, OSIE_TKANINY_VERT } from "../strojFaldy4k"; // grafika 4K: fałdy z symulacji tkaniny (koszulka, spodenki)
 import { GLSL_BRZEG_4K, GLSL_SPLOT_4K, GLSL_SPLOT_NORMALNA_4K } from "../strojGladki4k"; // grafika 4K: splot w układzie modelu i podwinięty brzeg
 import { TK_BRUD, TK_FALDY_N, TK_GETRY_N, TK_GETRY_ORM, TK_KOSZULKA_N, TK_KOSZULKA_ORM, TK_SPODENKI_N, TK_SPODENKI_ORM } from "./tkaninyDane";
 /** Plamy w miejscu kontaktu (wspólne dla tkanin i ciała): rodzaj 0 trawa, 1 błoto, 2 piasek, 3 krew. Wymaga `ax` (udział boku); `bl` — ile błota, `kr` — ile świeżej krwi (połysk).
@@ -121,10 +121,10 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
     sh.uniforms.uTkFaldy = { value: faldy }; sh.uniforms.uTkNapis = napis; sh.uniforms.uTkNapisOn = napisOn; sh.uniforms.uTkSila = sila;
     sh.uniforms.uTkBrudTex = { value: brudTex }; sh.uniforms.uTkBrud = stan.brud; sh.uniforms.uTkBloto = stan.bloto; sh.uniforms.uTkMokro = stan.mokro; sh.uniforms.uTkPot = stan.pot; sh.uniforms.uTkPiasek = stan.piasek; sh.uniforms.uTkPlamy = stan.plamy; sh.uniforms.uTkPlamyR = stan.plamyR;
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm; varying vec2 vTkUv;" + (f4 ? "\nattribute float aBrzeg; varying float vTkBrz;" : ""))
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkPoz = position; vTkNrm = normal; vTkUv = uv;" + (f4 ? " vTkBrz = aBrzeg;" : ""));
+      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm; varying vec2 vTkUv;" + (f4 ? "\nattribute float aBrzeg; varying float vTkBrz; " + OSIE_TKANINY_DEKL : ""))
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkPoz = position; vTkNrm = normal; vTkUv = uv;" + (f4 ? " vTkBrz = aBrzeg;" + OSIE_TKANINY_VERT : ""));
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm; varying vec2 vTkUv; varying float vTkBrz; float tkBruzda = 0.5;\nuniform sampler2D uTkFaldy4; uniform vec4 uTkOkno; uniform vec4 uTkPlamy[8]; uniform vec4 uTkPlamyR[8]; uniform float uTkRuch; uniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;\nuniform sampler2D uTkBrudTex; uniform float uTkBrud; uniform float uTkBloto; uniform float uTkMokro; uniform float uTkPot; uniform float uTkPiasek;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm; varying vec2 vTkUv; varying float vTkBrz; " + (f4 ? OSIE_TKANINY_DEKL : "") + " float tkBruzda = 0.5;\nuniform sampler2D uTkFaldy4; uniform vec4 uTkOkno; uniform vec4 uTkPlamy[8]; uniform vec4 uTkPlamyR[8]; uniform float uTkRuch; uniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;\nuniform sampler2D uTkBrudTex; uniform float uTkBrud; uniform float uTkBloto; uniform float uTkMokro; uniform float uTkPot; uniform float uTkPiasek;")
       // kolor: szwy (lekkie zagłębienie — ciemniejsza linia) i nadruk sponsora — PO wzorze stroju (pasy/rękawy)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 // 2.1.20 (E2, mora): dzianina (oczko ~2 mm) wygaszana z odległością — gdy na piksel przypada ≥ ~1 teksel mapy (256 px na kafel),
@@ -219,7 +219,7 @@ ${f4 ? "vec3 tkN0 = normal;" + GLSL_FALDY_4K + "\nif (vTkBrz > 0.5) normal = nor
     // mora: okluzja splotu (ORM.r) też wygaszana z odległością
     sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", (f4 ? THREE.ShaderChunk.aomap_fragment.replace(/texture2D\(\s*aoMap,\s*vAoMapUv\s*\)/, "tkOrm") : THREE.ShaderChunk.aomap_fragment).replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)") + (f4 ? "\n{ float tkC = mix(1.0, smoothstep(-0.05, 0.62, tkBruzda), 0.75); reflectedLight.indirectDiffuse *= tkC; reflectedLight.directDiffuse *= mix(1.0, tkC, 0.55); }" : ""));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk16-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk17-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }

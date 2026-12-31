@@ -19,6 +19,7 @@ import { wybraneStopyFP } from "../../engine/futsalPlaza/stroje";
 import { nalozWierzch, opcjeModeluUbioru, opaskiStop3d, piasekNaPostaci, strojUbioru, warstwyPoUtworzeniu, warunkiUbioru } from "../ubior3d";
 import { ladujModele, ustawLod } from "../three/pilkarzModel";
 import { receRezerwowego } from "../three/receNaLawce";
+import { wykonczSztab } from "./wykonczenieSztabuFP";
 import { krojNaKoszulce } from "../../engine/wygladDodatki";
 import { spodenkiSiedzacego } from "../three/strojGladki4k";
 import { lodPostaci } from "../three/lodPostaci";
@@ -34,27 +35,37 @@ export function znacznikFP(st: NonNullable<ReturnType<typeof strojeMeczuFP>>, sd
 }
 /** 2.2.0: własny zestaw każdej osoby sztabu, od stóp do głów. WZÓR: strój sztabu hali i plaży nie jest opisany w przepisach gry; organizatorzy regulują go
  *  osobno (UEFA Futsal Champions League 2026/27, art. 40 „Other team equipment” — documents.uefa.com; MŚ plażowe FIFA 2025: próbki odzieży ławki — podręcznik
- *  drużyn), treści z listą ubrań nie udało się przeczytać — NIEPOTWIERDZONE. MODEL: hala — trener w polo albo bluzie i ciemnych spodniach, asystent w dresie klubu,
+ *  drużyn), treści z listą ubrań nie udało się przeczytać — NIEPOTWIERDZONE. 2.3.0 — WZÓR: J. Braz i J. Velasco przed finałem Futsal EURO 2026 (uefa.com, zapowiedź finału) w bluzach drużyny,
+ *  J. Velasco w rozpinanej z herbem i marką; sztab Brazylii po finale MŚ plażowych 2025 (inside.fifa.com) w białych polo z kołnierzykiem, herbem i marką, czarnych spodenkach, boso, ze smyczą i kartą.
+ *  MODEL: hala — trener w polo albo rozpinanej bluzie i ciemnych spodniach, asystent w dresie klubu,
  *  fizjoterapeuta z napisem i torbą; plaża — polo i krótkie spodenki, boso, trener w czapce z daszkiem. Kolory jak dotąd inne niż obie drużyny i sędziowie. */
-function zestawSztabuFP(d: DaneLawkiFP, sd: 0 | 1, kl: Klub, rola: "trener" | "asystent" | "fizjoterapeuta", id: string, temp: number): { gora: "polo" | "bluzaSztabu" | "dres" | "kamizelkaMedyczna"; kolor: string; dodatek: string; spodnie: string; buty: string; czapka: boolean } {
-  const K = d.stroje, kpl = sd ? K.gosc : K.dom, zaw = [K.dom.pole.baza, K.gosc.pole.baza, K.dom.br.baza, K.gosc.br.baza], g = ubiorSztabuKlubu(d.s, kl, "sprzetowy", id, { temp, mecz: { stroj: kpl.pole, zawodnicy: zaw, sedziowie: [K.sedzia.baza] } }), h = h32(`${id}|zestaw`);
-  const wolny = (k: string[]) => k.filter((x) => x !== g.kolor).find((x) => Math.min(...[...zaw, K.sedzia.baza].map((y) => roznicaKolorow(x, y))) >= 120) ?? g.kolor; // drugi kolor sztabu: też wyraźnie inny od wszystkich na boisku
-  const drugi = wolny(["#1b2233", "#f2f2f2", "#2a2d33", "#5c1f2e", "#1f4d3a", "#6b4f2a"]), B = ["#1d2638", "#e9ebee", "#16181c", "#7a7f88"];
-  if (rola === "trener") return { gora: d.plaza || h % 2 ? "polo" : "bluzaSztabu", kolor: drugi, dodatek: g.dodatek, spodnie: ["#1c1f26", "#2b2f38", "#23293a"][h % 3], buty: "#16181c", czapka: d.plaza };
-  if (rola === "asystent") return { gora: d.plaza ? "polo" : "dres", kolor: g.kolor, dodatek: g.dodatek, spodnie: odcienSpodni(g.kolor), buty: B[h % 2], czapka: false };
-  return { gora: d.plaza ? "polo" : "kamizelkaMedyczna", kolor: wolny(["#c62828", "#f2f2f2", "#1565c0", "#ff7043"]), dodatek: "#ffffff", spodnie: d.plaza ? "#2a2d33" : "#1b2233", buty: B[3], czapka: false };
+/** 2.3.0: kolory jednej ławki. Kandydaci z barw klubu (pełne, przygaszone i ciemne), potem stonowane; każdy musi się odcinać od obu drużyn, bramkarzy i sędziów, a od reszty sztabu na obu ławkach wyraźnie różnić. */
+export function kolorSztabuFP(barwy: [string, string], boisko: string[], uzyte: string[], ziarno: number): string {
+  const mies = (a: string, b: string, t: number) => { const h = (k: string, i: number) => parseInt(k.slice(1 + i * 2, 3 + i * 2), 16); return "#" + [0, 1, 2].map((i) => Math.round(h(a, i) * (1 - t) + h(b, i) * t).toString(16).padStart(2, "0")).join(""); }, [b, d] = barwy;
+  const klub = [b, d, mies(b, "#10131a", 0.55), mies(d, "#10131a", 0.55), mies(b, "#10131a", 0.75), mies(d, "#10131a", 0.75), mies(b, "#7d828a", 0.6)] /* bez pasteli — czerwony klub nie chodzi na różowo */, stonowane = ["#3b424d", "#1b2233", "#8a919b", "#5c1f2e", "#1f4d3a", "#6b4f2a", "#c9ccd1", "#f2f2f2", "#17191d"], obrot = <T,>(L: T[], n: number) => [...L.slice(n % L.length), ...L.slice(0, n % L.length)], L = [...obrot(klub, ziarno), ...obrot(stonowane, ziarno >>> 4)];
+  const min = (k: string, z: string[]) => Math.min(999, ...z.map((x) => roznicaKolorow(k, x))); return L.find((k) => min(k, boisko) >= 120 && min(k, uzyte) >= 90) ?? L.reduce((q, k) => (Math.min(min(k, boisko), min(k, uzyte) * 1.3) > Math.min(min(q, boisko), min(q, uzyte) * 1.3) ? k : q));
+}
+const SPODNIE_FP = { trener: ["#1c1f26", "#8b7f6a", "#3d434d", "#23293a", "#5a5f68", "#4a3f35"], fizjoterapeuta: ["#4b515b", "#1b2233", "#2f3a34", "#2a2d33"] } as const; // chinos i dresy: grafit, beż, granat, oliwka
+function zestawSztabuFP(d: DaneLawkiFP, sd: 0 | 1, kl: Klub, rola: "trener" | "asystent" | "fizjoterapeuta", id: string, temp: number, uzyte: string[]): { gora: "polo" | "bluzaSztabu" | "dres" | "kamizelkaMedyczna"; kolor: string; dodatek: string; spodnie: string; buty: string; czapka: boolean } {
+  const K = d.stroje, kpl = sd ? K.gosc : K.dom, zaw = [K.dom.pole.baza, K.gosc.pole.baza, K.dom.br.baza, K.gosc.br.baza, K.sedzia.baza, ...[K.dom.pole, K.gosc.pole].filter((k) => k.wzor && k.wzor !== "jednolity").map((k) => k.dodatek)], h = h32(`${id}|zestaw`); void kl; void temp;
+  const barwy: [string, string] = [kpl.pole.baza, kpl.pole.dodatek], kolor = kolorSztabuFP(barwy, zaw, uzyte, h), dodatek = roznicaKolorow(kolor, barwy[1]) > 110 ? barwy[1] : roznicaKolorow(kolor, barwy[0]) > 110 ? barwy[0] : "#ffffff"; uzyte.push(kolor);
+  const B = ["#1d2638", "#e9ebee", "#16181c", "#7a7f88", barwy[0], barwy[1]], buty = B[(h >>> 6) % B.length], sp = (L: readonly string[]) => [...L.slice((h >>> 3) % L.length), ...L].find((k) => roznicaKolorow(k, kolor) > 70) ?? L[0];
+  if (rola === "trener") return { gora: d.plaza || h % 2 ? "polo" : "dres", kolor, dodatek, spodnie: sp(SPODNIE_FP.trener), buty, czapka: d.plaza };
+  if (rola === "asystent") return { gora: d.plaza ? "polo" : "dres", kolor, dodatek, spodnie: odcienSpodni(kolor), buty, czapka: d.plaza && h % 3 === 0 };
+  return { gora: d.plaza ? "polo" : "kamizelkaMedyczna", kolor, dodatek, spodnie: sp(SPODNIE_FP.fizjoterapeuta), buty, czapka: false };
 }
 /** 2.2.0: sztab przy ławce (trener stoi, asystent i fizjoterapeuta siedzą za rezerwowymi) — ten sam generator co 11 × 11 (ubiorSztabuKlubu), w hali
  *  wg TEMP_HALI, na plaży polo, krótkie spodenki i boso (przepisy nie mówią o stroju sztabu poza kolorem: Law 4 pkt 3 „occupants of the
  *  technical area” — MODEL). Kolor inny niż obie drużyny, bramkarze i sędziowie. */
-function sztabFP(d: DaneLawkiFP, sd: 0 | 1, marka: string | undefined, x: { trener: number; siedzi: number[]; koniec: number; z: number }, lekka: boolean): THREE.Object3D[] {
+function sztabFP(d: DaneLawkiFP, sd: 0 | 1, marka: string | undefined, x: { trener: number; siedzi: number[]; koniec: number; z: number }, lekka: boolean, uzyte: string[] = []): THREE.Object3D[] {
   const out: THREE.Object3D[] = [], K = d.stroje, kpl = sd ? K.gosc : K.dom, kl = Object.values(d.s.kluby).find((k) => k.nazwa === d.nazwy[sd]) ?? ({ id: `fp-${d.nazwy[sd]}`, nazwa: d.nazwy[sd], poziom: d.poziom } as Klub), temp = d.temp ?? (d.plaza ? 26 : TEMP_HALI + 2);
   (["trener", "asystent", "fizjoterapeuta"] as const).forEach((rola, i) => { if (lekka && i) return; const stoi = !i || x.siedzi[i - 1] === undefined; /* brak wolnego fotela — stoi przy końcu ławki */ const id = `${rola}-fp-${d.nazwy[sd]}`;
-    try { const ub = ubiorSztabuKlubu(d.s, kl, rola, id, { temp, mecz: { stroj: kpl.pole, zawodnicy: [K.dom.pole.baza, K.gosc.pole.baza, K.dom.br.baza, K.gosc.br.baza], sedziowie: [K.sedzia.baza] } }); const Z = zestawSztabuFP(d, sd, kl, rola, id, temp), krotkie = d.plaza; ub.gora = Z.gora; ub.kolor = Z.kolor; ub.dodatek = Z.dodatek; ub.spodnie = Z.spodnie; ub.herb = true; delete ub.krawat; ub.czapka = Z.czapka ? "z daszkiem" : "brak"; ub.szalik = false; ub.rekawiczki = false; const seed = h32(id);
+    try { const ub = ubiorSztabuKlubu(d.s, kl, rola, id, { temp, mecz: { stroj: kpl.pole, zawodnicy: [K.dom.pole.baza, K.gosc.pole.baza, K.dom.br.baza, K.gosc.br.baza], sedziowie: [K.sedzia.baza] } }); const Z = zestawSztabuFP(d, sd, kl, rola, id, temp, uzyte), krotkie = d.plaza; ub.gora = Z.gora; ub.kolor = Z.kolor; ub.dodatek = Z.dodatek; ub.spodnie = Z.spodnie; ub.herb = true; delete ub.krawat; ub.czapka = Z.czapka ? "z daszkiem" : "brak"; ub.szalik = false; ub.rekawiczki = false; const seed = h32(id);
       const o = opcjePostaciSztabu(ub, { ...(marka ? { marka } : {}), nazwa: d.nazwy[sd] });
-      const p = stworzPostac({ ...o, buty: Z.buty, dna: seed, rola: i ? "sztab" : "trener", osoba: id, nr: 0, seed: seed % 9973, budowa: budowaOsoby({ id, dna: seed }, i ? "sztab" : "trener", { wiek: 32 + (seed % 26) }), model: true, lekka, ...(d.plaza ? { boso: true, spodenki: Z.spodnie, dlugiRekaw: false } : { cywil: true }) } as Parameters<typeof stworzPostac>[0]);
+      const p = stworzPostac({ ...o, buty: Z.buty, dna: seed, rola: i ? "sztab" : "trener", osoba: id, nr: 0, seed: seed % 9973, budowa: budowaOsoby({ id, dna: seed }, i ? "sztab" : "trener", { wiek: 32 + (seed % 26) }), model: true, lekka, ...(d.plaza ? { boso: true, spodenki: Z.spodnie, dlugiRekaw: false, koszulkaPolo: true } : { cywil: true }) } as Parameters<typeof stworzPostac>[0]);
       ubierzSztab(p, ub, { ...(marka ? { marka } : {}), lekka, krotkie, spodnie: Z.spodnie }); dodajAkcesoriaSztabu(p, ub); if (Z.czapka && !lekka) dodajCzapkeISzalik(p, ub);
-      p.g.name = `sztab-fp-${rola}`; p.g.position.set(!i ? x.trener : stoi ? x.koniec + (i - 1.5) * 0.7 * (sd ? -1 : 1) : x.siedzi[i - 1], 0, !i ? x.z - 1.15 : stoi ? x.z - 0.45 : x.z); p.g.rotation.y = Math.PI; ustawPozeZdjecia(p, (stoi ? "stoi" : "siedzi") as PozaZdjecia, 0.4); wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); ustawLod(p.g, 1); out.push(p.g);
+      if (!lekka) wykonczSztab(p, ub.gora === "polo", { kolor: Z.kolor, dodatek: Z.dodatek, ...(marka ? { marka } : {}), ...(d.herby?.[sd] ? { herb: d.herby[sd] } : {}), karta: d.poziom <= 1 });
+      p.g.name = `sztab-fp-${rola}`; p.g.userData.stoi = stoi; if (!stoi && p.rig) p.rig.receLawki = ub.akcesoria.length ? "splecione" : receRezerwowego(i, sd + (seed % 3), lekka); /* 2.3.0: dłonie na udach jak u rezerwowych, nie w powietrzu */ p.g.position.set(!i ? x.trener : stoi ? x.koniec + (i - 1.5) * 0.7 * (sd ? -1 : 1) : x.siedzi[i - 1], 0, !i ? x.z - 1.15 : stoi ? x.z - 0.45 : x.z); p.g.rotation.y = Math.PI; ustawPozeZdjecia(p, (stoi ? "stoi" : "siedzi") as PozaZdjecia, 0.4); wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); ustawLod(p.g, 1); out.push(p.g);
     } catch (e) { console.warn("[sztab FP]", id, e); } });
   return out;
 }
@@ -62,7 +73,7 @@ function sztabFP(d: DaneLawkiFP, sd: 0 | 1, marka: string | undefined, x: { tren
  *  wstaje i biega, a gdy wchodzi na boisko — znika. */
 const ROZGRZEWKA_FP = { odMin: 8, ilu: 2, v: 2.2 } as const;
 interface Rozgrzewajacy { p: Postac; id: string; x0: number; x1: number; z: number; siedzi: THREE.Vector3; faza: number }
-export interface DaneLawkiFP { s: StanGry; lawka: [string[], string[]]; stroje: NonNullable<ReturnType<typeof strojeMeczuFP>>; miejsca: { dom: { x0: number; x1: number; z: number }; gosc: { x0: number; x1: number; z: number } }; plaza: boolean; temp?: number; poziom: number; nazwy: [string, string] }
+export interface DaneLawkiFP { s: StanGry; lawka: [string[], string[]]; stroje: NonNullable<ReturnType<typeof strojeMeczuFP>>; miejsca: { dom: { x0: number; x1: number; z: number }; gosc: { x0: number; x1: number; z: number } }; plaza: boolean; temp?: number; poziom: number; nazwy: [string, string]; /** 2.3.0: producent strojów z umów drużyn (umowyDruzynyFP) */ marki?: [string | undefined, string | undefined]; /** 2.3.0: herby na ubraniu sztabu (Mecz3DFP.herbDruzyny) */ herby?: [string | undefined, string | undefined] }
 /** Zawodnik, który gra, nie siedzi jednocześnie na ławce. */
 export function odswiezLawkeFP(g: THREE.Object3D | undefined, naBoisku: ReadonlySet<string>): void { if (g) g.userData.graja = naBoisku; (g?.userData.siedza as Map<string, THREE.Object3D> | undefined)?.forEach((o, id) => { o.visible = !naBoisku.has(id); }); }
 /** Rezerwowi (do 7 na drużynę, słaby telefon 4) dosiadają się, gdy model postaci jest wczytany. */
@@ -70,10 +81,10 @@ export function rezerwowiNaLawceFP(d: DaneLawkiFP, lekka: boolean): THREE.Group 
   const g = new THREE.Group(); g.name = "rezerwowi-fp"; const ROZ = 0.575;
   const siedza = new Map<string, THREE.Object3D>(); g.userData.siedza = siedza; // id → postać (wejście na boisko chowa ją na ławce)
   const rozg: (Rozgrzewajacy & { sd: 0 | 1 })[] = []; g.userData.rozgrzewka = rozg;
-  void ladujModele().then(() => { for (const sd of [0, 1] as const) {
-    const kpl = sd ? d.stroje.gosc : d.stroje.dom, m = sd ? d.miejsca.gosc : d.miejsca.dom, kl = Object.values(d.s.kluby).find((k) => k.nazwa === d.nazwy[sd]); let marka: string | undefined; try { marka = kl ? producentKlubu(d.s, kl) : undefined; } catch { marka = undefined; }
+  void ladujModele().then(() => { const uzyte: string[] = []; for (const sd of [0, 1] as const) {
+    const kpl = sd ? d.stroje.gosc : d.stroje.dom, m = sd ? d.miejsca.gosc : d.miejsca.dom, kl = Object.values(d.s.kluby).find((k) => k.nazwa === d.nazwy[sd]); let marka: string | undefined; try { marka = kl ? producentKlubu(d.s, kl) : undefined; } catch { marka = undefined; } marka ??= d.marki?.[sd];
     const ile = Math.min(d.lawka[sd].length, lekka ? 4 : 7, Math.floor((m.x1 - m.x0) / ROZ)), x0 = (m.x0 + m.x1) / 2 - ((ile - 1) * ROZ) / 2;
-    { const kr = sd ? x0 + ile * ROZ : x0 - ROZ, w = (n: number) => kr + (sd ? n : -n) * ROZ, wolne = [w(0), w(1)].filter((x) => x > m.x0 && x < m.x1); for (const o of sztabFP(d, sd, marka, { trener: sd ? m.x0 + 0.5 : m.x1 - 0.5, siedzi: wolne, koniec: w(2), z: m.z }, lekka)) g.add(o); }
+    { const kr = sd ? x0 + ile * ROZ : x0 - ROZ, w = (n: number) => kr + (sd ? n : -n) * ROZ, wolne = [w(0), w(1)].filter((x) => x > m.x0 && x < m.x1); for (const o of sztabFP(d, sd, marka, { trener: sd ? m.x0 + 0.5 : m.x1 - 0.5, siedzi: wolne, koniec: w(2), z: m.z }, lekka, uzyte)) g.add(o); }
     d.lawka[sd].slice(0, ile).forEach((id, i) => { try {
       const z = d.s.zawodnicy[id] ?? osobaBezKadry(id, false), br = z?.poz === "BR", kit = br ? kpl.br : kpl.pole, st = strojUbioru(kit, marka);
       const ub = ubiorZawodnika({ id, dna: z?.dna, wiek: z?.wiek, wzrost: z?.wzrost, kraj: z?.kraj }, { ...warunkiUbioru({ temp: d.temp ?? (d.plaza ? 24 : TEMP_HALI) }, "PZPN", d.nazwy.join("-")), hala: !d.plaza }, st, br ? "rezerwowyBramkarz" : "rezerwowy");
@@ -93,6 +104,7 @@ const KAM = new THREE.Vector3();
 /** Trucht rozgrzewających się (hak otoczenia sceny — co klatkę, tylko hala i plaża). */
 zarejestrujHakOtoczenia((k) => { if (!k.hala) return null; let g: THREE.Object3D | undefined, n = 0, lod = 0;
   return { klatka: (t, dt, o) => { if (!g) { if (n++ % 30) return; g = k.scena.getObjectByName("rezerwowi-fp"); if (!g) return; }
+    if (g.userData.naPiasku !== g.children.length) { g.userData.naPiasku = g.children.length; let teren: ((x: number, z: number) => number) | undefined; for (let q: THREE.Object3D | null = g; q && !teren; q = q.parent) teren = q.userData.terenPiasku; if (teren) for (const x of g.children) if (x.userData.stoi) x.position.y = teren(x.position.x, x.position.z); } // 2.3.0: stojący sztab na piasku, nie nad nim
     if (k.profil !== "lekki" && o.kamera && lod++ % 10 === 0) { g.updateWorldMatrix(true, false); for (const x of g.children) if (x.visible && x.userData.lodAkt !== undefined) x.userData.progBliski = 320, lodPostaci({ g: x } as Postac, o.kamera.getWorldPosition(KAM), o.kamera); } // 2.2.0: z bliska pełna postać (dotąd zawsze plan średni — poszarpane nogawki i getry), z daleka lżejsza; próg 320 px — najwyżej kilka osób naraz
     if ((o.m.min ?? 0) < ROZGRZEWKA_FP.odMin && !g.userData.rozgrzewkaOdRazu) return; const gra = g.userData.graja as ReadonlySet<string> | undefined;
     for (const q of (g.userData.rozgrzewka ?? []) as Rozgrzewajacy[]) { if (gra?.has(q.id)) continue; if (q.p.poza !== "bieg") { q.p.poza = "stoi"; q.p.pozaT = 0; } const L = Math.abs(q.x1 - q.x0), s = (t * ROZGRZEWKA_FP.v + q.faza * 2) % (2 * L), tam = s < L, x = q.x0 + Math.sign(q.x1 - q.x0) * (tam ? s : 2 * L - s);

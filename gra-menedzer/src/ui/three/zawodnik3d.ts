@@ -5,7 +5,7 @@ import { krojKolnierza3d } from "./krojKolnierza3d";
 import { dlugiRekaw3d } from "./rekawDlugi3d";
 import { kolorLamowki, nalozBieliznePostaci, nalozRekawice3d } from "./bielizna3d";
 import { akcesoria3D, nalozAkcesoriaPostaci, type Akcesoria3D } from "./akcesoria3d";
-import { nalozSprzetOsoby } from "./sprzet3d";
+import { bandazOsoby3d, nalozSprzetOsoby } from "./sprzet3d";
 import { akcesoriaZawodnika } from "../../engine/generatorKorkow/akcesoria";
 import { animujModel, dodajFalowanie, klatkaRig, stworzModel, ustawLod, type Rig } from "./pilkarzModel";
 import { ochraniaczeKolan, czapkaBramkarza } from "../ubior3d";
@@ -52,6 +52,7 @@ export function stworzPostac(o: { /** 2.2.0: dziecko (eskorta, podający) — be
       if (md.rig && (o.ochraniaczeKolan || o.czapkaBramkarza)) { try { if (o.ochraniaczeKolan) ochraniaczeKolan(md.rig, o.ochraniaczeKolan); if (o.czapkaBramkarza) czapkaBramkarza(md.rig, o.czapkaBramkarza); } catch { /* model bez szkieletu */ } } // 2.1.23: Przepis 4 hali / plaży (opcjonalne)
       if (o.dlugiRekaw && !o.cywil && !o.lekka) try { dlugiRekaw3d(md.g, `#${kolorLamowki(o.koszulka, o.dodatek).getHexString()}`, !!(o.rekawiczki || o.rekawiceBr), false); } catch { /* model bez rąk 4K */ } // 2.2.0: długi rękaw bez szwu, z mankietem
       try { nalozRekawice3d(md.g); } catch { /* model bez dłoni 4K */ } // 2.2.0: rękawica jako bryła z mankietem
+      if (o.dlugiRekaw && !o.lekka) try { bandazOsoby3d(md.rig, { ...o, getry: o.getry, rola: o.rola ?? (o.sedzia ? "sedzia" : undefined) }); } catch { /* model bez dłoni 4K */ } // 2.3.0: bandaż pod mankietem
       if (!o.lekka && !o.cywil) try { const ds = (o.projekt?.tex.image as { dataset?: { kolnierzKod?: string } } | undefined)?.dataset, fl = md.rig?.falowanie; krojKolnierza3d(md.g, ds?.kolnierzKod || (o as { kolnierz?: string }).kolnierz, fl ? (m) => dodajFalowanie(m, fl) : undefined); } catch { /* sam ściągacz */ } // 2.2.0: krój kołnierza kompletu
       ustawLod(md.g, o.lod ?? 0); // 2.1.20: poziom szczegółu po złożeniu (twarz, karty włosów, bielizna, sprzęt należą do poziomu 0)
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig, twarzM };
@@ -243,16 +244,16 @@ export function grajPoze(p: Postac, poza: Postac["poza"], dt: number, faza = 0) 
   p.g.userData.klip = r.jednorazowa; const a = r.akcje[r.jednorazowa]; if (a) a.time = (faza % 1) * a.getClip().duration;
 }
 /** Poza do zdjęcia (zdjęcie drużyny, plakat, okładka) — także do pojedynczego renderu bez pętli animacji. */
-export type PozaZdjecia = "stoi" | "rekeZaPlecami" | "rekeNaBiodrach" | "rekeSkrzyz" | "siedzi" | "siedziRekeSkrzyz" | "trzymaSzal";
+export type PozaZdjecia = "stoi" | "rekeZaPlecami" | "rekeNaBiodrach" | "rekeWKieszeniach" | "rekeSkrzyz" | "siedzi" | "siedziRekeSkrzyz" | "trzymaSzal";
 /** Ustawia pozę NATYCHMIAST (wagi klipów bez przenikania + przeliczenie szkieletu): postać nie stoi w pozie T/A nawet wtedy,
  *  gdy scena renderuje jedną klatkę zaraz po stworzPostac. `faza` (0–1) — przesunięcie klipu, żeby sąsiedzi nie byli identyczni.
  *  Siedzenie: siedzisko na wysokości WYS_SIEDZISKA × skala postaci (p.g.scale.y), jak w Rozmowa3D/Konferencja3D.
  *  Kolejne klatki (onBeforeRender → klatkaRig) animują dalej spokojne oddychanie i mikroruchy tej pozy. */
 export function ustawPozeZdjecia(p: Postac, poza: PozaZdjecia, faza = 0) {
   const r = p.rig, y0 = p.g.position.y; // animuj() zeruje wysokość — postać na podeście/ławce zostaje na swoim miejscu
-  const klip = poza === "rekeZaPlecami" || poza === "rekeNaBiodrach" ? "stoi" : poza;
+  const klip = poza === "rekeZaPlecami" || poza === "rekeNaBiodrach" || poza === "rekeWKieszeniach" ? "stoi" : poza;
   if (!r) { if (klip === "stoi") { p.poza = "stoi"; p.pozaT = 0; animuj(p, 0, 0); } else grajPoze(p, klip, 0, faza); p.g.position.y = y0; return; }
-  r.rece = poza === "rekeZaPlecami" ? "zaPlecami" : poza === "rekeNaBiodrach" ? "biodra" : undefined;
+  r.rece = poza === "rekeZaPlecami" ? "zaPlecami" : poza === "rekeNaBiodrach" ? "biodra" : poza === "rekeWKieszeniach" ? "kieszenie" : undefined;
   if (klip === "stoi") idzModel(p, 0, 0.016); else grajPoze(p, klip, 0.016, faza);
   // bez przenikania: docelowy klip z wagą 1, pozostałe wyłączone — pierwsza klatka już w pozie
   const cel = r.akcje[klip];

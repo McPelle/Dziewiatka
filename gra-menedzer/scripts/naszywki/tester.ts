@@ -273,6 +273,9 @@ function smaczki() {
   const ju = edycjaMeczu(s, rozgrywkiMeczu(s, "Liga Mistrzów — Faza ligowa", id), id); ok(ju?.rodzaj === "jubileusz" && !ju.projekt.kolnierz && !!ju.projekt.herbJubileuszowy, "UEFA: tylko herb jubileuszowy (art. 14.04), bez koszulki okolicznościowej");
   const lis = naszywkaMeczu(s, null, id, { data: new Date(s.sezon, 10, 11) }); ok(lis.naszywki.some((n) => n.id === "11listopada"), "11 listopada");
   k.zalozony = s.sezon - 37;
+  // 2.3.0: prawdziwy klub gra derby w prawdziwym stroju; koszulkę derbową ma tylko klub stworzony w grze
+  ok(k.prawdziwy && !edycjaMeczu(s, rozgrywkiMeczu(s, null, id), id, { derby: "Derby miasta" })?.projekt.wzor, "prawdziwy klub: derby w zmienionym wzorze");
+  k.wlasny = true;
   const der = edycjaMeczu(s, rozgrywkiMeczu(s, null, id), id, { derby: "Derby miasta" }); linia(`  derby: ${der?.opis} — ${der?.zgoda.kto}`); ok(der?.rodzaj === "derby", "strój derbowy");
   k.zalozony = s.sezon - 100;
   przenies(s, id, 2);
@@ -292,6 +295,9 @@ function edycje() {
   const s = swiat(); const id = s.mojKlub; const k = s.kluby[id];
   k.zalozony = s.sezon - 100; (s.trofeaKlubow ??= {})[id] = [{ sezon: s.sezon - 25, kod: "ekstraklasa-1", nazwa: "", rozgrywki: "", klub: k.nazwa }];
   const barwyT: [string, string] = ["#1d4fa0", "#ffffff"];
+  // 2.3.0: prawdziwe kluby — żadna edycja nie zmienia wzoru, kołnierza, mankietów ani numerów; dalej projekty klubu stworzonego w grze
+  { let ile = 0; const pr = s.ligi.flatMap((l) => l.kluby).filter((x) => s.kluby[x]?.prawdziwy); for (const x of pr) for (const { edycja: e } of katalogEdycji(s, rozgrywkiMeczu(s, null, x), x, { barwy: barwyT, wzor: "pasy", derby: "Derby miasta" })) { ile++; const q = e.projekt; ok(!q.wzor && !q.kolnierz && !q.kolorKolnierza && !q.mankiety && !q.kolorNapisow && e.rodzaj !== "derby", `${s.kluby[x].nazwa}: ${e.rodzaj} zmienia prawdziwy strój`); } linia(`  prawdziwe kluby: ${pr.length}, edycje bez zmiany stroju: ${ile}`); ok(pr.length > 20 && ile > 20, "za mało prawdziwych klubów w teście"); }
+  for (const l of s.ligi) for (const x of l.kluby) if (s.kluby[x]) s.kluby[x].wlasny = true;
   for (const p of [1, 2, 4, 6]) {
     przenies(s, id, p); const r = rozgrywkiMeczu(s, null, id);
     const kat = katalogEdycji(s, r, id, { barwy: barwyT, wzor: "pasy", derby: "Derby miasta" });

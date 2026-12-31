@@ -65,24 +65,31 @@ export function zgodaNaEdycje(r: Rozgrywki, charytatywna = false): EdycjaStroju[
   return { wymagana: false, kto: "—", tryb: "ligi ZPN: brak przepisu o strojach okolicznościowych — decyzja klubu; kolory odróżniające od rywala", zrodlo: zrodlo("ix140"), pewnosc: "V" };
 }
 
+/** Prawdziwy klub gra w prawdziwym stroju. Edycja bez potwierdzonego źródła nie zmienia mu wzoru, kołnierza, mankietów ani numerów.
+ *  Sprawdzone 31.12.2026: koszulka derbowa w polskich ligach — znaleziona tylko jedna, Wisła Kraków na mecz z Wieczystą 20.02.2026
+ *  (Kappa, bordowa ze złotymi zdobieniami, „w nich tylko jeden raz”: wislakrakow.com 19.02.2026, gazetakrakowska.pl, footyheadlines.com
+ *  2026/02) — mecz sprzed początku gry (sezon 2026/27), więc nie wraca. Derby Śląska, Trójmiasta, Łodzi, Poznania i Warszawy: brak
+ *  źródła, więc strój domowy. Edycje klubów stworzonych w grze (gracz, kluby fikcyjne) — MODEL. */
+const prawdziwyStroj = (k: Pick<Klub, "prawdziwy" | "wlasny">): boolean => k.prawdziwy && !k.wlasny;
+
 /** Wszystkie edycje możliwe w danym meczu (priorytet malejąco). Pusta lista = zwykły komplet. */
 export function edycjeMeczu(s: S, r: Rozgrywki, klubId: string, o: { derby?: string | null; data?: Date; u_siebie?: boolean; barwy?: [string, string]; wzor?: string } = {}): EdycjaStroju[] {
   const k = s.kluby[klubId]; if (!k) return [];
   if (r.rodzaj === "reprezentacja" || r.rodzaj === "sparing") return [];
   const [b, d] = barwy(k, o.barwy); const out: EdycjaStroju[] = [];
-  const uSiebie = o.u_siebie !== false;
+  const uSiebie = o.u_siebie !== false, bezZmian = prawdziwyStroj(k);
   const kolorow = (...extra: string[]) => { const l: string[] = [b, d]; for (const c of extra) if (!l.some((x) => blisko(x, c))) l.push(c); return l.length; };
   const nowa = (rodzaj: RodzajEdycji, nazwa: string, opis: string, projekt: ProjektEdycji, extra: string[], uwagi: string[] = []): EdycjaStroju =>
     ({ rodzaj, nazwa, opis, projekt, zgoda: zgodaNaEdycje(r, rodzaj === "charytatywna"), kolorow: kolorow(...extra), uwagi });
   const uefa = r.rodzaj === "uefa";
   // ——— jubileusz (co 25 lat od założenia): mecze u siebie w sezonie jubileuszu; UEFA — tylko herb jubileuszowy (14.04) ———
   const zal = rokZalozeniaKlubu(k); const jub = jubileusz({ zalozony: zal }, s.sezon);
-  if (jub && uSiebie) out.push(nowa("jubileusz", `Koszulka na ${jub}-lecie`, `barwy z ${zal} r., kołnierzyk polo, złote obszycia, herb jubileuszowy „${zal}–${s.sezon}” w wieńcu`,
-    uefa ? { herbJubileuszowy: { od: zal!, do: s.sezon, kolor: ZLOTY } } : { kolnierz: "polo", kolorKolnierza: ZLOTY, mankiety: [ZLOTY], napisKark: `${zal} · ${s.sezon}`, herbJubileuszowy: { od: zal!, do: s.sezon, kolor: ZLOTY } },
-    uefa ? [] : [ZLOTY], [`herb jubileuszowy ≤100 cm²; w lidze — koszulka okolicznościowa „w związku z rocznicą powstania klubu”`]));
+  if (jub && uSiebie) out.push(nowa("jubileusz", `Koszulka na ${jub}-lecie`, bezZmian ? `zwykły strój z herbem jubileuszowym „${zal}–${s.sezon}” w wieńcu` : `barwy z ${zal} r., kołnierzyk polo, złote obszycia, herb jubileuszowy „${zal}–${s.sezon}” w wieńcu`,
+    uefa || bezZmian ? { herbJubileuszowy: { od: zal!, do: s.sezon, kolor: ZLOTY } } : { kolnierz: "polo", kolorKolnierza: ZLOTY, mankiety: [ZLOTY], napisKark: `${zal} · ${s.sezon}`, herbJubileuszowy: { od: zal!, do: s.sezon, kolor: ZLOTY } },
+    uefa || bezZmian ? [] : [ZLOTY], [`herb jubileuszowy ≤100 cm²; w lidze — koszulka okolicznościowa „w związku z rocznicą powstania klubu”`]));
   if (uefa) return out; // w UEFA tylko zgłoszone stroje (+ ewentualnie herb jubileuszowy / logo charytatywne)
   // ——— derby u siebie: wzór z historii klubu, hasło na karku ———
-  if (o.derby && uSiebie) {
+  if (o.derby && uSiebie && !bezZmian) {
     const wzory = (["szarfa", "polowki", "pasy", "poziome"] as const).filter((w) => w !== o.wzor);
     const w = wzory[h32(`derby:${k.id}:${s.sezon}`) % wzory.length];
     out.push(nowa("derby", "Koszulka derbowa", `${o.derby}: wzór ${w === "szarfa" ? "z szarfą" : w === "polowki" ? "z połówek" : w === "pasy" ? "w pasy" : "w obręcze"} nawiązujący do pierwszych strojów klubu, hasło „${k.miasto.toUpperCase()} JEST NASZE” na karku`,
@@ -91,21 +98,21 @@ export function edycjeMeczu(s: S, r: Rozgrywki, klubId: string, o: { derby?: str
   // ——— 11 listopada (7–15.11): biało-czerwone mankiety i flaga; jeśli barwy klubu + biel + czerwień > 3 kolory — tylko flaga ———
   const dt = o.data;
   if (dt && dt.getMonth() === 10 && dt.getDate() >= 7 && dt.getDate() <= 15) {
-    const pelna = kolorow(BIALY, CZERWONY) <= 3 || r.poziom >= 5;
-    out.push(nowa("niepodlegla", "Edycja niepodległościowa", pelna ? "biało-czerwone mankiety, flaga na karku, napis „NIEPODLEGŁA” — kolejka wokół 11 listopada" : "flaga na karku i napis „NIEPODLEGŁA” (biel i czerwień przekroczyłyby 3 kolory stroju)",
+    const pelna = !bezZmian && (kolorow(BIALY, CZERWONY) <= 3 || r.poziom >= 5);
+    out.push(nowa("niepodlegla", "Edycja niepodległościowa", pelna ? "biało-czerwone mankiety, flaga na karku, napis „NIEPODLEGŁA” — kolejka wokół 11 listopada" : bezZmian ? "zwykły strój, flaga na karku i napis „NIEPODLEGŁA”" : "flaga na karku i napis „NIEPODLEGŁA” (biel i czerwień przekroczyłyby 3 kolory stroju)",
       pelna ? { mankiety: [BIALY, CZERWONY], flagaKark: true, napisKark: "NIEPODLEGŁA" } : { flagaKark: true, napisKark: "NIEPODLEGŁA" }, pelna ? [BIALY, CZERWONY] : []));
   }
   // ——— retro: okrągła rocznica (25/50 lat) mistrzostwa Polski klubu — kołnierz polo, jednolity wzór ———
   const tyt = (s.trofeaKlubow?.[klubId] ?? []).filter((t) => t.kod === "ekstraklasa-1").map((t) => t.sezon);
   const rocz = tyt.find((t) => s.sezon - t > 0 && (s.sezon - t) % 25 === 0);
-  if (rocz && uSiebie) out.push(nowa("retro", `Retro ${rocz}`, `kopia koszulki mistrzowskiej z sezonu ${rocz}/${String(rocz + 1).slice(2)} (${s.sezon - rocz}. rocznica tytułu): jednolita, kołnierzyk polo w kolorze dodatkowym`,
+  if (rocz && uSiebie && !bezZmian) out.push(nowa("retro", `Retro ${rocz}`, `kopia koszulki mistrzowskiej z sezonu ${rocz}/${String(rocz + 1).slice(2)} (${s.sezon - rocz}. rocznica tytułu): jednolita, kołnierzyk polo w kolorze dodatkowym`,
     { wzor: "jednolity", kolnierz: "polo", kolorKolnierza: d, mankiety: [d], napisKark: `MISTRZ ${rocz}` }, []));
   // ——— charytatywna: raz w sezonie (mecz u siebie, kolejka z hasza klubu) — sponsor główny odstępuje pierś fundacji ———
   const kolCh = 3 + (h32(`charyt:${k.id}:${s.sezon}`) % 12);
   if (uSiebie && s.kolejka === kolCh) out.push(nowa("charytatywna", "Koszulka charytatywna", `zamiast sponsora na piersi logo fundacji „${k.miasto} Pomaga” — koszulki meczowe na licytację po meczu`,
     { piersCharytatywna: `Fundacja ${k.miasto} Pomaga` }, [], ["sponsor główny odstępuje miejsce na 1 mecz (zapis w umowie); w UEFA dozwolone jedno logo charytatywne"]));
   // ——— „różowa” (październik, profilaktyka): różowe numery i nazwiska, różowe mankiety ———
-  if (dt && dt.getMonth() === 9 && uSiebie && h32(`roz:${k.id}:${s.sezon}`) % 3 === 0 && dt.getDate() >= 15) out.push(nowa("rozowa", "Edycja profilaktyczna (październik)", "różowe numery, nazwiska i mankiety — akcja zachęcająca do badań profilaktycznych",
+  if (dt && dt.getMonth() === 9 && uSiebie && !bezZmian && h32(`roz:${k.id}:${s.sezon}`) % 3 === 0 && dt.getDate() >= 15) out.push(nowa("rozowa", "Edycja profilaktyczna (październik)", "różowe numery, nazwiska i mankiety — akcja zachęcająca do badań profilaktycznych",
     { kolorNapisow: ROZ, mankiety: [ROZ] }, [ROZ], ["kolor numerów musi kontrastować z koszulką — przy jasnej koszulce zostają zwykłe numery"]));
   return out.filter((e) => r.poziom >= 5 || e.kolorow <= 3 || e.rodzaj === "jubileusz");
 }

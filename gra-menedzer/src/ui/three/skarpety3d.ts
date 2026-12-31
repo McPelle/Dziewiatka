@@ -22,7 +22,7 @@ import { teksturaNapisuMarki, PROPORCJA_NAPISU_MARKI } from "./teksturaLogo";
 export const LINIA_CIECIA = 0.1883;
 
 /** 2.1.14: `marka` — marka butów z osobistej umowy (logo na skarpecie antypoślizgowej, po obu bokach kostki); null — bez nadruku */
-export interface OpcjeSkarpet3d { styl: StylSkarpet; kolor: string; tasma: boolean; marka?: string | null }
+export interface OpcjeSkarpet3d { styl: StylSkarpet; kolor: string; tasma: boolean; marka?: string | null; /** 0–1 z DNA: układ fałd przy kostce */ ziarno?: number }
 
 /** Styl i kolor skarpet postaci, gdy scena nie podała ubioru (trening, szatnia, sceny bez generatora ubioru): nawyk z DNA/klucza
  *  osoby — ten sam co w meczu; kolor wg ulubionego (bez przepisu ligi — treningi i sceny poza meczem). */
@@ -35,7 +35,7 @@ export function skarpetyDomyslne(o: { osoba?: string; seed: number; dna?: number
   // osoby (zawodnik/bramkarz/junior ze znanym id); sędzia — marka jego butów (ubiorSedziego → skarpety.marka)
   let marka: string | null = o.skarpetyMarka ?? null;
   if (!marka && o.osoba && !o.osoba.startsWith("seed:") && (o.rola === "zawodnik" || o.rola === "bramkarz" || o.rola === "junior")) { try { marka = markaUmowyButow({ id: o.osoba, dna: o.dna, wiek: o.wiek, bramkarz: o.rola === "bramkarz" }); } catch { marka = null; } }
-  return { styl, kolor, tasma: !!o.skarpetyTasma, marka };
+  return { styl, kolor, tasma: !!o.skarpetyTasma, marka, ziarno: (((o.dna ?? o.seed) >>> 0) * 0.6180339887) % 1 };
 }
 
 /** Kolor gumowych kropek: na jasnej skarpecie szare, na ciemnej jasnoszare (silikon). */
@@ -43,6 +43,30 @@ function kolorKropek(c: THREE.Color): THREE.Color {
   const j = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
   return j > 0.5 ? c.clone().multiplyScalar(0.62) : c.clone().lerp(new THREE.Color(0.62, 0.62, 0.64), 0.55);
 }
+
+/** 2.3.0 (G43): marszczenia dzianiny przy kostce, tuż nad butem — materiał zbiera się w zgięciu z przodu i nad piętą, a gdy stopa się zgina,
+ *  fałdy rosną (kąt między kością łydki i stopy). Kształt (3–4 nierówne, lekko skośne fałdy, co 10–12 mm) — MODEL wg obserwacji zdjęć meczowych;
+ *  przepisy go nie dotyczą. Fragment: `faldyKostki(p, n, zg)` — wysokość fałdy w metrach; `n` — kierunek od nogi, `zg` — zgięcie 0–1. */
+export const FALDY_KOSTKI_VERT = `vZgK = 0.0;
+#ifdef USE_SKINNING
+  { vec3 a = normalize(boneMatX[1].xyz), b = normalize(boneMatY[1].xyz); vZgK = min(1.0, length(a - b) * 5.0 * skinWeight.x * skinWeight.y); }
+#endif
+`;
+export const FALDY_KOSTKI_GLSL = `varying float vZgK; uniform float uZiarnoK;
+float faldyKostki(vec3 p, vec3 n, float zg) {
+  if (p.y > 0.2 || p.y < 0.07) return 0.0;
+  float bok = sign(p.x), kat = atan(n.x * bok, n.z), z1 = fract(uZiarnoK * 7.31 + bok * 0.21), z2 = fract(uZiarnoK * 3.77 + bok * 0.37), przod = smoothstep(-0.15, 0.75, n.z), tyl = smoothstep(0.1, 0.85, -n.z);
+  float yc = mix(0.136, 0.128, tyl) + 0.008 * (z1 - 0.5), d = (p.y - yc) / (0.021 + 0.006 * z2), okn = exp(-d * d);
+  float fz = (p.y + 0.006 * sin(kat * 1.3 + z1 * 6.28) + 0.0012 * sin(kat * 3.1 + z2 * 6.28)) / (0.0098 + 0.0026 * z2);
+  float g = 0.5 + 0.5 * sin(6.2832 * fz + 0.9 * sin(3.1 * fz + z1 * 6.28)); // fałdy nierównej grubości
+  float nr = floor(fz + 0.25), prz = 0.35 + 0.65 * smoothstep(-0.5, 0.6, sin(kat * 1.6 + nr * 2.4 + z1 * 9.0)); // każda fałda gdzie indziej zanika
+  return 0.0021 * pow(g, 1.5) * prz * okn * (0.8 * przod + 0.7 * tyl + 0.18) * (0.55 + 1.1 * zg);
+}
+`;
+/** Światło fałd: normalna z pochodnych wysokości (jak mapa wypukłości), po mapie splotu. */
+export const FALDY_KOSTKI_NORMALNA = (p: string, n: string, war = "true") => `if (${war}) { float hK = faldyKostki(${p}, normalize(${n}), vZgK); if (hK > 0.0) { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); normal = normalize(abs(dt) * normal - sign(dt) * (dFdx(hK) * r1 + dFdy(hK) * r2)); } }`;
+/** Cień w dolinach fałd (działa też na lekkim materiale). */
+export const FALDY_KOSTKI_CIEN = (p: string, n: string) => `{ vec3 nK = normalize(${n}); float hK = faldyKostki(${p}, nK, vZgK), sK = faldyKostki(${p} + vec3(0.0, 0.0022, 0.0), nK, vZgK); diffuseColor.rgb *= 1.0 - clamp((sK - hK) * 210.0, -0.05, 0.24); }`;
 
 /** Materiał skarpety antypoślizgowej (cięty getr) — jeden program dla wszystkich postaci (uniform taśmy, kolory jako uniformy). */
 export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Material {
@@ -52,11 +76,12 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
   const uKrop = { value: kolorKropek(m.color) }, uTasma = { value: o.tasma ? 1 : 0 };
   // 2.1.14: logo marki butów (umowa osobista) — ta sama tekstura napisu co na opaskach ochraniaczy (teksturaNapisuMarki)
   const uSkLogo = { value: teksturaNapisuMarki(o.marka ?? null) }, uSkLogoOn = { value: o.marka && !o.tasma ? 1 : 0 };
-  const uSkMokre = { value: 0 }; m.userData.skarpety = { uKrop, uTasma, uSkLogo, uSkLogoOn, uSkMokre }; m.userData.markaSkarpet = o.marka ?? null; oznaczTSL(m, "skarpety", { uTasma, uSkLogo, uSkLogoOn }); // P16: port WebGPU (bez kropek; P20: z równymi zwojami taśmy)
+  const uSkMokre = { value: 0 }, uZiarnoK = { value: o.ziarno ?? 0.37 }; m.userData.skarpety = { uKrop, uTasma, uSkLogo, uSkLogoOn, uSkMokre }; m.userData.markaSkarpet = o.marka ?? null; oznaczTSL(m, "skarpety", { uTasma, uSkLogo, uSkLogoOn }); // P16: port WebGPU (bez kropek; P20: z równymi zwojami taśmy)
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uKrop = uKrop; sh.uniforms.uTasma = uTasma; sh.uniforms.uSkLogo = uSkLogo; sh.uniforms.uSkLogoOn = uSkLogoOn; sh.uniforms.uSkMokre = uSkMokre;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPSk = position; vNSk = normal;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk; uniform vec3 uKrop; uniform float uTasma; uniform sampler2D uSkLogo; uniform float uSkLogoOn; uniform float uSkMokre;")
+    sh.uniforms.uKrop = uKrop; sh.uniforms.uTasma = uTasma; sh.uniforms.uSkLogo = uSkLogo; sh.uniforms.uSkLogoOn = uSkLogoOn; sh.uniforms.uSkMokre = uSkMokre; sh.uniforms.uZiarnoK = uZiarnoK;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk; varying float vZgK;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPSk = position; vNSk = normal;\n" + FALDY_KOSTKI_VERT);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk; uniform vec3 uKrop; uniform float uTasma; uniform sampler2D uSkLogo; uniform float uSkLogoOn; uniform float uSkMokre;\n" + FALDY_KOSTKI_GLSL)
+      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + FALDY_KOSTKI_NORMALNA("vPSk", "vNSk", "uTasma < 0.5"))
       .replace("#include <color_fragment>", `#include <color_fragment>
 {
   float y = vPSk.y;
@@ -94,6 +119,7 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
       diffuseColor.rgb = mix(diffuseColor.rgb, jasL > 0.5 ? vec3(0.08) : vec3(0.96), ostr * smoothstep(0.35, 0.5, abs(bok)));
     }
   }
+  if (uTasma < 0.5) ${FALDY_KOSTKI_CIEN("vPSk", "vNSk")}
   diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.25)) * 0.78, uSkMokre); // 2.2.0: mokra dzianina — ten sam wzór co getr (zasoby/tkaniny)
   // cień kontaktowy pod odstającym brzegiem getra (łatka 1.6.2): 1,2 cm pod linią cięcia, najciemniej tuż pod brzegiem
   diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(0.0, 0.012, ${LINIA_CIECIA.toFixed(4)} - y));
@@ -102,8 +128,17 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
       // jaśniejsza od getra; ten sam średni cień splotu i prawie bez odblasku (frotte), żeby kolor zgadzał się z getrem (Przepis 4)
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 0.62; reflectedLight.indirectSpecular *= 0.12; reflectedLight.directSpecular *= 0.12;");
   };
-  m.customProgramCacheKey = () => `skarpetyGrip4${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `skarpetyGrip5${lekka ? "L" : ""}`;
   return m;
+}
+
+const podGetrem = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+/** Klasyczny getr (bez cięcia): część ze stopą chowa się górą pod getr — jedna tkanina do buta, bez uskoku na wysokości cięcia. Wynik wspólny dla wszystkich postaci. */
+export function stopaPodGetrem(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const jest = podGetrem.get(g); if (jest) return jest; const P = g.getAttribute("position"), N = g.getAttribute("normal"), n = P.count, W = new Float32Array(n * 3), h = new THREE.BufferGeometry();
+  for (let i = 0; i < n; i++) { const t = Math.min(1, Math.max(0, (P.getY(i) - (LINIA_CIECIA - 0.028)) / 0.03)), u = -0.0042 * t * t * (3 - 2 * t); W[i * 3] = P.getX(i) + N.getX(i) * u; W[i * 3 + 1] = P.getY(i); W[i * 3 + 2] = P.getZ(i) + N.getZ(i) * u; }
+  for (const k of Object.keys(g.attributes)) h.setAttribute(k, g.attributes[k]); h.setAttribute("position", new THREE.BufferAttribute(W, 3)); for (const k of Object.keys(g.morphAttributes)) h.morphAttributes[k] = g.morphAttributes[k]; h.morphTargetsRelative = g.morphTargetsRelative;
+  h.setIndex(g.getIndex()); h.userData = g.userData; h.boundingSphere = g.boundingSphere; h.boundingBox = g.boundingBox; for (const q of g.groups) h.addGroup(q.start, q.count, q.materialIndex); podGetrem.set(g, h); return h;
 }
 
 /** Zmiana koloru skarpety w locie (zmiana kompletu; skarpeta w kolorze getra). */
