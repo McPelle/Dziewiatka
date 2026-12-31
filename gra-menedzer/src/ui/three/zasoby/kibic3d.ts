@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { KIBIC_DALEKI } from "./kibicDalekiDane";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { GLSL_STARZENIE_KIBICA } from "../../../engine/generatorStarzenia/tlo"; // generator starzenia: tłum — siwizna i łysina z wieku z DNA
+import { GLSL_STARZENIE_KIBICA } from "../../../engine/generatorStarzenia/tlo"; /** ST2: ile sezonów minęło (stadion3d ustawia z kariery) */ export const U_LATA = { value: 0 }; // generator starzenia: tłum — siwizna i łysina z wieku z DNA
 import { TWARZE_TLUMU } from "./twarzeTlumuDane";
 import { GLSL_LOS_MIEJSCA, GLSL_KROJ_CZAPKI, GLSL_DOL_KIBICA, GLSL_UBIOR, GLSL_UBIOR_DEKL, GLSL_WARSTWY, U_UBIOR, uniformyBarw } from "./ubiorKibicow";
 import { KIBIC4K_DANE, KIBIC4K_GLOWA, KIBIC4K_N, KIBIC4K_T } from "./kibic4kDane"; // 2.1.20 (sesja 5): kibic z modelu postaci 4K // koszulka/kurtka/szalik/czapka — jak sylwetki z atlasu
@@ -178,7 +178,7 @@ export function materialKibica3D(U: Record<string, { value: number }>, barwy: Re
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTwarze = teksturaTwarzy(); sh.uniforms.uBlisko = uBlisko; sh.uniforms.uCienK = U_CIEN; for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
     sh.uniforms.uNocWys3 = noc?.uNocWys ?? { value: 0 }; sh.uniforms.uRozbl3 = noc?.uRozbl ?? { value: 0 };
-    sh.uniforms.uLod = U_LOD; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; sh.uniforms.uLato = U_UBIOR.uLato; Object.assign(sh.uniforms, barwy);
+    sh.uniforms.uLod = U_LOD; sh.uniforms.uLata = U_LATA; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; sh.uniforms.uLato = U_UBIOR.uLato; Object.assign(sh.uniforms, barwy);
     const un = Object.keys(U).map((k) => `uniform float ${k};`).join(" ");
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", `#include <common>

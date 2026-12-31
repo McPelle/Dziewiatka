@@ -36,13 +36,13 @@ import { dodajSponsorowStadionu, ledBand, planBand, rotacjaBand, sponsorzyBand }
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
-import { GLSL_RUCH, U_CIEN, geometriaKibica3D, wybierzListe, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
+import { GLSL_RUCH, U_CIEN, U_LATA, geometriaKibica3D, wybierzListe, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
 import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, rozroznijSasiadow, ubiorKibica, uniformyBarw, wielkoscMlyna, zimaZDaty, type BarwyKadryKibicow, type TypKibica } from "./zasoby/ubiorKibicow";
 import { kulturaTrybun } from "../../engine/flagi";
 import { dataGry } from "../../engine/extranet";
 import { dnaTla, profilWygladu } from "../../engine/dna";
 import { nrKibicaMlyna, osobaTla } from "../../engine/budowaGra";
-import { plecTla } from "../../engine/generatorStarzenia/tlo";
+import { plecTla, ustawSezonWidowni } from "../../engine/generatorStarzenia/tlo";
 
 export { DL, SZ, ustawWymiaryBoiska } from "./trybuny3d";
 /** Wyposażenie boiska, które WOLNO postawić w pasie bezpieczeństwa wokół pola gry (bramki, chorągiewki, ławki rezerwowych,
@@ -516,6 +516,7 @@ export { mrozDachu } from "./dachMroz";
 export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): Stadion3D {
   // budowa jako generator: te same instrukcje w tej samej kolejności (to samo losowanie r()), przerwy tylko między działami —
   // bez wKrokach wszystko od razu (wynik bit w bit jak dotąd); z wKrokach pierwszy dział od razu, reszta w Stadion3D.kroki
+  U_LATA.value = ustawSezonWidowni(s?.sezon); // ST2: ta sama osoba na tym samym miejscu, co sezon o rok starsza
   const wynik = {} as Stadion3D, gen = budujStadion(s, klub, o, wynik), ms: Record<string, number> = {};
   const krok = (): boolean => { const t0 = performance.now(); const r = gen.next(); const nazwa = r.done ? "koniec" : r.value; ms[nazwa] = Math.round((ms[nazwa] ?? 0) + performance.now() - t0); return !r.done; };
   if (typeof window !== "undefined") (window as unknown as { __stadionKrokiMs?: Record<string, number> }).__stadionKrokiMs = ms; // diagnostyka (studio): czasy działów ostatniej budowy

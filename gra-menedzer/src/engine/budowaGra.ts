@@ -12,7 +12,7 @@ import { budowaOsoby, czynnikiFizyczne, posturaZCiala, wplywBudowy, type BudowaC
 import { budowaRealna, liczbaBudowRealnych } from "../data/budowaRealna";
 import { dnaTla, haszDna, losDna, plecZImienia, type RolaOsoby } from "./dna";
 import { imieINazwisko } from "./odmiana";
-import { plecTla, wiekTla, type RolaTla } from "./generatorStarzenia";
+import { lataWidowni, plecTla, ulamekTla, wiekKibicaZUlamka, wiekTla, type RolaTla } from "./generatorStarzenia";
 import { osobaSwiata } from "./ludzieSwiata/odczyt"; // łatka 1.6.7: trwali ludzie świata (kibice, stewardzi, policja, dziennikarze)
 import type { FunkcjaSwiata } from "./ludzieSwiata/typy"; // generator starzenia: wiek i płeć osób tła z DNA
 
@@ -83,7 +83,7 @@ export function osobaTla(rola: "kibic" | "porzadkowy" | "policja", kontekst: str
 /** 2.2.0: numer osoby na miejscu w młynie. Młyn i sektor gości są młodsze niż reszta stadionu: ok. 85% ma 16–35 lat, siwi pojedynczo, dzieci brak, a dziewczyn i kobiet jest ok. 30% (MODEL —
  *  kluby nie publikują składu sektorów). Ten sam wynik przy każdej budowie sceny; podać go do dnaTla i osobaTla zamiast numeru miejsca. */
 export function nrKibicaMlyna(kontekst: string, nr: number): number {
-  for (let p = 0; p < 80; p++) { const q = nr + p * 1000003, d = dnaTla("kibic", kontekst, q), w = wiekTla(d, "kibic"), l = ((d >>> 9) % 1000) / 1000; if (w < 16 || (w > 35 && l > (w > 60 ? 0.02 : w > 45 ? 0.07 : 0.22))) continue; if (plecTla(d, "kibic") === "M" && ((d >>> 17) % 100) / 100 < 0.26) continue; return q; }
+  for (let p = 0; p < 80; p++) { const q = nr + p * 1000003, d = dnaTla("kibic", kontekst, q), w = wiekKibicaZUlamka(ulamekTla(d), lataWidowni() - (lataWidowni() % 6)) /* ST2: skład młyna zmienia się co sześć sezonów, w tym czasie to te same, coraz starsze osoby */, l = ((d >>> 9) % 1000) / 1000; if (w < 16 || (w > 35 && l > (w > 60 ? 0.02 : w > 45 ? 0.07 : 0.22))) continue; if (plecTla(d, "kibic") === "M" && ((d >>> 17) % 100) / 100 < 0.26) continue; return q; }
   return nr;
 }
 

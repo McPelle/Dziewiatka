@@ -25,7 +25,7 @@ export { starzenieTwarzy, starzenieOdWygladu, wlosyZNorwooda, norwoodWWieku, typ
 export { starzenieCiala, type StarzenieCiala, type KontekstCiala } from "./cialo";
 export { stylWCzasie, historiaStylu, FRYZURY_M, FRYZURY_K, ZAROSTY, type StylWCzasie, type KontekstStylu } from "./styl";
 export { wiekWDniu, przedzialWieku, rolaWZyciu, wiekWEpoce, osobaWEpoce, type DataGry } from "./czas";
-export { wiekTla, plecTla, wiekDomyslny, wiekKibicaZUlamka, ulamekTla, GLSL_STARZENIE_KIBICA, type RolaTla } from "./tlo";
+export { wiekTla, plecTla, wiekDomyslny, wiekKibicaZUlamka, lataWidowni, ustawSezonWidowni, ulamekTla, GLSL_STARZENIE_KIBICA, type RolaTla } from "./tlo";
 export { zapamietajWiek, wiekZRejestru } from "./rejestr";
 export { TYPY_POSTACI, type TypPostaci, type Droga } from "./typy";
 
