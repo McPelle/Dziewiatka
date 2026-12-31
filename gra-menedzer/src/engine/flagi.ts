@@ -104,6 +104,14 @@ export function odslonyFlag(nazwa: string, fl: FlagaRealna[]): Map<FlagaRealna, 
   return new Map(m.map((x, i) => [x.f, i < start ? 0 : Math.max(1, Math.round(t += (3 + Math.floor(r() * 4)) * gest))]));
 }
 
+/** Na płot mieści się 46 płócien. Klub, który ma ich więcej (Wisła Kraków, Ruch, Lechia, Stomil, Arka), wiesza zawsze główne i te świeżo odsłonięte,
+ *  a reszta zmienia się z kolejki na kolejkę — dawniej nadmiar nie wisiał nigdy. */
+const PLOT = 46, GLOWNE = 16;
+function naMecz(l: Flaga[], klucz: string): Flaga[] {
+  if (l.length <= PLOT) return l; const wolne = l.map((f, i) => ({ f, i })).filter((x) => x.i >= GLOWNE && !x.f.nowa).map((x) => ({ ...x, w: rng(`naMecz|${klucz}|${x.f.tekst}|${x.i}`)() })).sort((a, b) => a.w - b.w), zdejmij = new Set(wolne.slice(0, l.length - PLOT).map((x) => x.i));
+  return l.filter((_, i) => !zdejmij.has(i)).slice(0, PLOT);
+}
+
 /** Ile flag / jak „mocna" scena kibicowska wg szczebla i renomy. */
 function sila(k: Klub) { return Math.max(0.05, (k.poziom <= 1 ? 1 : k.poziom <= 2 ? 0.75 : k.poziom <= 3 ? 0.55 : k.poziom <= 4 ? 0.4 : k.poziom <= 5 ? 0.25 : k.poziom <= 6 ? 0.15 : 0.07) * (0.6 + (k.renoma ?? 0.5) * 0.8)); }
 
@@ -158,7 +166,7 @@ function kulturaTrybunSurowa(s: StanGry, k: Klub, kolory: [string, string]): Kul
     // bez dopisanej flagi z nazwą klubu — na płocie tylko flagi ze źródeł
     for (const f of [...wg("grupa"), ...wg("haslo"), ...wg("dzielnica")]) dodaj(f);
     for (const f of wg("fanklub")) dodaj(f);
-    const plot = [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46).filter((x) => (odKiedy.get(x) ?? 0) <= tydz), nowe = plot.slice(2).filter((x) => x.nowa); // świeżo odsłonięta wisi na widoku, zaraz za głównymi płótnami
+    const plot = naMecz([...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].filter((x) => (odKiedy.get(x) ?? 0) <= tydz), `${k.nazwa}|${s.sezon}|${s.kolejka}`), nowe = plot.slice(2).filter((x) => x.nowa); // świeżo odsłonięta wisi na widoku, zaraz za głównymi płótnami
     const gr = [...(real?.ultras ?? []), ...(real?.chuligani ?? []), ...wszystkie!.filter((f) => f.typ === "ekipa" || f.typ === "grupa").map((f) => f.t)];
     return { mlyn: real?.trybuna?.[0] ? `Młyn — ${real.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? [...new Set(gr)] : grupy, flagi: nowe.length ? [...plot.slice(0, 2), ...nowe, ...plot.slice(2).filter((x) => !x.nowa)] : plot, pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real?.zgody, realne: true };
   }
