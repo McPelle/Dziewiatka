@@ -264,3 +264,6 @@ export function czynnikiFizyczne(b: { wzrost: number; waga: number; bmi: number 
     ryzykoUrazu: klamra(1 + nadwaga * 0.2 + Math.max(0, masa) * 0.03, 0.9, 1.35),
   };
 }
+
+/** Sylwetka potężnego mężczyzny (siłownia, sporty walki): ten sam wzrost, BMI 29–35, masywne barki. MODEL przedziału; WZÓR obwodów: trójbój siłowy, szyja ok. 42 cm, ramię ok. 41 cm (pubmed 32187154). */
+export function potezny(b: BudowaCiala, dna: number): BudowaCiala { const u = ((dna >>> 6) % 997) / 997, bmi = Math.round((29 + u * 6) * 10) / 10, wzrost = Math.max(b.wzrost, 176); return { ...b, wzrost, bmi, waga: Math.round(((bmi * wzrost * wzrost) / 1e4) * 10) / 10, somatotyp: u > 0.6 ? "endomorfik" as Somatotyp : "mezomorfik" as Somatotyp, szerokosc: 0.85 + u * 0.15 }; }

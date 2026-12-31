@@ -2518,6 +2518,15 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 "Stal Stalowa Wola": {
 "przyspiewki": [
+{ "tekst": "Do boju Stalowa! Marsz, marsz, marsz!", "typ": "okrzyk" }, // źródło: http://stalstalowawola.pl/spiewnik.html
+{ "tekst": "Stal ZKS! Południa panem jest!", "typ": "doping" }, // źródło: http://stalstalowawola.pl/spiewnik.html
+{ "tekst": "Miasto rowerów, Stalowa miasto rowerów!", "typ": "miasto" }, // źródło: http://stalstalowawola.pl/spiewnik.html
+{ "tekst": "Była, będzie, jest Stalówka ZetKaeS!", "typ": "okrzyk" }, // źródło: http://stalstalowawola.pl/spiewnik.html
+{ "tekst": "Stalówka gol! Stalówka gol! Stalówka gol, gol, gol!", "typ": "okrzyk" }, // źródło: http://stalstalowawola.pl/spiewnik.html
+{ "tekst": "Stalówka to jest potęga, Stalówka najlepsza jest!", "typ": "doping" }, // źródło: http://stalstalowawola.pl/spiewnik.html
+{ "tekst": "Tak się bawi, tak się bawi ZetKaeS!", "typ": "okrzyk" }, // źródło: http://stalstalowawola.pl/spiewnik.html
+{ "tekst": "Hej Stal, Stalowa ZetKaeS!", "typ": "okrzyk" }, // źródło: http://stalstalowawola.pl/spiewnik.html
+{ "tekst": "Kto dziś wygra mecz? Stal! Kto? Stal! Do boju, do boju, do boju ZetKaeS!", "typ": "okrzyk" }, // źródło: http://stalstalowawola.pl/spiewnik.html
 {
 "tekst": "Wiernym i wytrwałym będę dziś, w swojej sile będę trwać, po to by na całą Polskę dziś słynął...",
 "typ": "doping"
@@ -2954,6 +2963,16 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 "Wisła Płock": {
 "przyspiewki": [
+{ "tekst": "Niebiesko-białe to nasze barwy wspaniałe!", "typ": "doping" }, // źródło: https://www.sskwp.net/kibice/spiewnik/
+{ "tekst": "Kto wygra mecz? Wisła! Kto? Wisła! Do boju, do boju, do boju ZKS!", "typ": "okrzyk" }, // źródło: https://www.sskwp.net/kibice/spiewnik/
+{ "tekst": "My chcemy gola! ZKS, my chcemy gola!", "typ": "okrzyk" }, // źródło: https://www.sskwp.net/kibice/spiewnik/
+{ "tekst": "Hej Nafciarze, ole!", "typ": "okrzyk" }, // źródło: https://www.sskwp.net/kibice/spiewnik/
+{ "tekst": "Petrochemia! Petrochemia! ZKS!", "typ": "okrzyk" }, // źródło: https://www.sskwp.net/kibice/spiewnik/
+{ "tekst": "Płocka Wisła ole! Petrochemia ole!", "typ": "okrzyk" }, // źródło: https://www.sskwp.net/kibice/spiewnik/
+{ "tekst": "Tam gdzie Ty, tam i ja!", "typ": "doping" }, // źródło: https://www.sskwp.net/kibice/spiewnik/
+{ "tekst": "Que sera sera, Wisełka trzy punkty ma!", "typ": "doping" }, // źródło: https://www.sskwp.net/kibice/spiewnik/
+{ "tekst": "Do boju ZKS! Marsz! Marsz! Marsz!", "typ": "okrzyk" }, // źródło: https://www.sskwp.net/kibice/spiewnik/
+{ "tekst": "Ooo, płocka Wisła! Ooo, ZKS!", "typ": "okrzyk" }, // źródło: https://www.sskwp.net/kibice/spiewnik/
 {
 "tekst": "Wisła dzisiaj nas zaprasza na wspaniały mecz, kibicować naszym chłopcom najważniejsza rzecz",
 "typ": "doping"
@@ -3619,6 +3638,29 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "tekst": "Przemsza Okradzionów nasz dom!",
 "typ": "miasto"
 }
+]
+},
+"ŁKS Łomża": {
+"przyspiewki": [
+{ "tekst": "My kochamy nasz ŁKS!", "typ": "okrzyk" }, // źródło: http://elkaesiacy.net/kibice-2/spiewnik/
+{ "tekst": "Łomżyńska duma, łomżyńska wiara!", "typ": "miasto" }, // źródło: http://elkaesiacy.net/kibice-2/spiewnik/
+{ "tekst": "Łomża! Zawsze kocham Cię!", "typ": "miasto" }, // źródło: http://elkaesiacy.net/kibice-2/spiewnik/
+{ "tekst": "Biało-czerwone serce każdy z nas ma!", "typ": "doping" }, // źródło: http://elkaesiacy.net/kibice-2/spiewnik/
+{ "tekst": "Płynie Narew, płynie, Łomża nie zaginie!", "typ": "miasto" }, // źródło: http://elkaesiacy.net/kibice-2/spiewnik/
+{ "tekst": "Wygraj, wygraj ten mecz!", "typ": "doping" }, // źródło: http://elkaesiacy.net/kibice-2/spiewnik/
+{ "tekst": "W moim sercu ŁKS, i na dobre, i na złe!", "typ": "doping" }, // źródło: http://elkaesiacy.net/kibice-2/spiewnik/
+]
+},
+"KSZO Ostrowiec Świętokrzyski": {
+"przyspiewki": [
+{ "tekst": "KSZO, KSZO, Ostrowiec!", "typ": "okrzyk" }, // źródło: https://kszo.info/wp-content/uploads/2014/09/%C5%9APIEWNIK-KSZO-MANIAKA-19.09.2014.pdf
+{ "tekst": "Kto wygra mecz? KSZO! Kto? KSZO! Do boju, do boju, do boju Ostrowiec!", "typ": "okrzyk" }, // źródło: https://kszo.info/wp-content/uploads/2014/09/%C5%9APIEWNIK-KSZO-MANIAKA-19.09.2014.pdf
+{ "tekst": "W górę serca, Ostrowiec wygra mecz!", "typ": "doping" }, // źródło: https://kszo.info/wp-content/uploads/2014/09/%C5%9APIEWNIK-KSZO-MANIAKA-19.09.2014.pdf
+{ "tekst": "Heja, heja, heja Ostrowiec!", "typ": "okrzyk" }, // źródło: https://kszo.info/wp-content/uploads/2014/09/%C5%9APIEWNIK-KSZO-MANIAKA-19.09.2014.pdf
+{ "tekst": "Jesteśmy z Wami, Ostrowiec, jesteśmy z Wami!", "typ": "doping" }, // źródło: https://kszo.info/wp-content/uploads/2014/09/%C5%9APIEWNIK-KSZO-MANIAKA-19.09.2014.pdf
+{ "tekst": "Hej KSZO Ostrowiec, sialalalala!", "typ": "okrzyk" }, // źródło: https://kszo.info/wp-content/uploads/2014/09/%C5%9APIEWNIK-KSZO-MANIAKA-19.09.2014.pdf
+{ "tekst": "Cały świat to wie, KSZO dziś wygra mecz!", "typ": "doping" }, // źródło: https://kszo.info/wp-content/uploads/2014/09/%C5%9APIEWNIK-KSZO-MANIAKA-19.09.2014.pdf
+{ "tekst": "Oleole, oleola, gra nasza ostrowiecka drużyna!", "typ": "miasto" }, // źródło: https://kszo.info/wp-content/uploads/2014/09/%C5%9APIEWNIK-KSZO-MANIAKA-19.09.2014.pdf
 ]
 }
 };

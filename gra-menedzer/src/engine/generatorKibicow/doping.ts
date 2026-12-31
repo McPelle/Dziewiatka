@@ -1,6 +1,7 @@
 // Doping: prawdziwe przyśpiewki (TYLKO z istniejących danych data/przyspiewki.ts, dosłownie — zasada 40: filtr treści
 // odrzuca wulgaryzmy w każdej postaci, obelgi, przemoc, policję, narkotyki, upijanie się, politykę i religię) oraz generowane
 // szablony dopingu (okrzyki, zaśpiewy, call-and-response dwóch trybun) — dla każdego klubu, także z B-klasy.
+import { pierwszaDruzyna } from "../flagiRealne";
 import { PRZYSPIEWKI, type Przyspiewka } from "../../data/przyspiewki";
 import { PRZYSPIEWKI_WULGARNE } from "../../data/przyspiewkiWulgarne";
 import { wulgarnePrzyspiewki } from "./ustawieniaPrzyspiewek";
@@ -9,11 +10,13 @@ import { wypelnij, type Sloty } from "./hasla";
 import type { Los } from "./los";
 import { dozwolony, maskuj, wg, type Rodzaj } from "./tekst";
 
+/** Na meczach rezerw (II, III) dopingują kibice pierwszej drużyny — te same przyśpiewki, tak jak te same flagi. */
+export const daneDopingu = (n: string) => PRZYSPIEWKI[n] ?? PRZYSPIEWKI[pierwszaDruzyna(n) ?? ""];
 const _pamiec = new Map<string, Przyspiewka[]>();
 /** Przyśpiewki klubu dopuszczone do gry (filtr treści + maskowanie). */
 export function przyspiewkiKlubu(k: Pick<Klub, "nazwa">): Przyspiewka[] {
   let l = _pamiec.get(k.nazwa);
-  if (!l) { l = (PRZYSPIEWKI[k.nazwa]?.przyspiewki ?? []).filter((p) => dozwolony(p.tekst)).map((p) => ({ ...p, tekst: maskuj(p.tekst.replace(/\s*\(bis\)\s*/giu, " ").trim()) })); _pamiec.set(k.nazwa, l); }
+  if (!l) { l = (daneDopingu(k.nazwa)?.przyspiewki ?? []).filter((p) => dozwolony(p.tekst)).map((p) => ({ ...p, tekst: maskuj(p.tekst.replace(/\s*\(bis\)\s*/giu, " ").trim()) })); _pamiec.set(k.nazwa, l); }
   return l;
 }
 /** Statystyka filtra (do testera). */
@@ -38,7 +41,7 @@ export interface SytuacjaDopingu { wynik: number; min: number; derby: boolean; z
  *  i tylko bez obrażania rywala; nigdy na meczu zgody. Własny strumień losowy — wyłącznik nie zmienia niczego innego. */
 export function wulgarnaPrzyspiewka(L0: Los, k: Pick<Klub, "nazwa">, r: Klub, st: SytuacjaDopingu, uzyte?: Set<string>): string | null {
   if (st.zgoda || st.gol || st.koniec || !wulgarnePrzyspiewki()) return null;
-  const l = PRZYSPIEWKI_WULGARNE[k.nazwa]; if (!l) return null;
+  const l = PRZYSPIEWKI_WULGARNE[k.nazwa] ?? PRZYSPIEWKI_WULGARNE[pierwszaDruzyna(k.nazwa) ?? ""]; if (!l) return null;
   const L = L0.pod("wulgarne"), goraco = st.derby || !!st.kosa;
   if (!L.szansa(goraco ? 0.35 : 0.04)) return null;
   const pula = l.filter((p) => (p.typ === "rywal" ? goraco && pasujeDoRywala(p, r) : true) && !uzyte?.has(p.tekst));

@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { KIBIC_DALEKI } from "./kibicDalekiDane";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { GLSL_STARZENIE_KIBICA } from "../../../engine/generatorStarzenia/tlo"; // generator starzenia: tłum — siwizna i łysina z wieku z DNA
+import { GLSL_STARZENIE_KIBICA } from "../../../engine/generatorStarzenia/tlo"; /** ST2: ile sezonów minęło (stadion3d ustawia z kariery) */ export const U_LATA = { value: 0 }; // generator starzenia: tłum — siwizna i łysina z wieku z DNA
 import { TWARZE_TLUMU } from "./twarzeTlumuDane";
 import { GLSL_LOS_MIEJSCA, GLSL_KROJ_CZAPKI, GLSL_DOL_KIBICA, GLSL_UBIOR, GLSL_UBIOR_DEKL, GLSL_WARSTWY, U_UBIOR, uniformyBarw } from "./ubiorKibicow";
 import { KIBIC4K_DANE, KIBIC4K_GLOWA, KIBIC4K_N, KIBIC4K_T } from "./kibic4kDane"; // 2.1.20 (sesja 5): kibic z modelu postaci 4K // koszulka/kurtka/szalik/czapka — jak sylwetki z atlasu
@@ -146,7 +146,7 @@ float amp = 0.45 + aDna.z * 1.0, tem = aDna.y;
 float rytm = max(0.0, sin(6.28318 * uTakt * uCzas + aGosc * 1.3 + aDna.w * 0.5 - 0.25)); // każdy trochę inaczej trafia w takt
 // 2.2.0: poza stojącego — losowana dla osoby co kilkanaście sekund, każdy we własnym czasie: 1 obie ręce w górze, 2 klaskanie nad głową, 3 jedna ręka (pokazuje / pięść), 4 dłonie przy ustach, 0 śpiewa z opuszczonymi
 float okrP = 9.0 + 8.0 * fract(ind * 13.3), nrP = uCzas / okrP + fract(ind * 53.7) * 7.0, fP = fract(nrP), zapal = aProg < 0.0 && aProg > -1.0 ? 1.0 - smoothstep(0.12, 0.6, -aProg) : 0.0 /* pierwsze rzędy młyna */, losP = fract(sin(floor(nrP) * 7.13 + ind * 61.0) * 437.5) * (1.0 - 0.32 * zapal), obwP = smoothstep(0.0, 0.05, fP) * smoothstep(1.0, 0.95, fP) * max(mlyn, aGosc * step(0.15, dop));
-float pozaK = losP < 0.2 ? 1.0 : losP < 0.4 ? 2.0 : losP < 0.58 ? 3.0 : losP < 0.68 ? 4.0 : 0.0; float klask = 0.5 + 0.5 * sin(uCzas * 6.28318 * uTakt * 0.5 + aDna.w);
+float pozaK = losP < 0.12 ? 1.0 : losP < 0.26 ? 2.0 : losP < 0.44 ? 3.0 : losP < 0.52 ? 4.0 : losP < 0.63 ? 5.0 : losP < 0.7 ? 6.0 : 0.0; /* 5 klaskanie przed piersią, 6 telefon w dłoni */ float klask = 0.5 + 0.5 * sin(uCzas * 6.28318 * uTakt * 0.5 + aDna.w);
 // wspólny doping w takt bębna (dopingOsoby)
 float udP = uSzal > 0.5 ? 0.0 /* oprawa z szalików */ : fract(uCzas * 0.1 / 6.28318), aktP = max(mlyn, aGosc) * smoothstep(0.1, 0.2, dop), opoP = 0.03 + 0.15 * fract(ind * 19.7), fB = fract(uTakt * (uCzas - opoP)), fB2 = fract(uTakt * 0.5 * (uCzas - opoP));
 float okSk = aktP * smoothstep(0.16, 0.175, udP) * (1.0 - smoothstep(0.405, 0.42, udP)) * step(fract(ind * 43.1), 0.82 + 0.15 * zapal), okKl = aktP * smoothstep(0.47, 0.485, udP) * (1.0 - smoothstep(0.715, 0.73, udP)) * step(fract(ind * 27.9 + 0.3), 0.86 + 0.12 * zapal), okSz = aktP * max(1.0 - smoothstep(0.075, 0.09, udP), smoothstep(0.91, 0.925, udP));
@@ -178,7 +178,7 @@ export function materialKibica3D(U: Record<string, { value: number }>, barwy: Re
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTwarze = teksturaTwarzy(); sh.uniforms.uBlisko = uBlisko; sh.uniforms.uCienK = U_CIEN; for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
     sh.uniforms.uNocWys3 = noc?.uNocWys ?? { value: 0 }; sh.uniforms.uRozbl3 = noc?.uRozbl ?? { value: 0 };
-    sh.uniforms.uLod = U_LOD; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; sh.uniforms.uLato = U_UBIOR.uLato; Object.assign(sh.uniforms, barwy);
+    sh.uniforms.uLod = U_LOD; sh.uniforms.uLata = U_LATA; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; sh.uniforms.uLato = U_UBIOR.uLato; Object.assign(sh.uniforms, barwy);
     const un = Object.keys(U).map((k) => `uniform float ${k};`).join(" ");
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", `#include <common>
@@ -196,8 +196,8 @@ ${GLSL_OSOBA_ATLASU}
 ${un} uniform float uLod; uniform float uBlisko; uniform float uZima; uniform float uCzapki; uniform float uLato; varying float vBok; varying float vKob; varying float vYw3; varying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok; varying float vXs; // vCz bez przejść (flat): na styku szyi z głową przejście 0 → 4 malowało trójkąty kolorem spodni i butów`)
       .replace("#include <beginnormal_vertex>", `${GLSL_RUCH}
 // ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
-float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) * (1.0 - max(okSk, max(okKl, okSz))) + (pozaK > 0.5 ? (pozaK > 3.5 ? 0.55 : 1.0) * obwP : 0.0) + vLat + 2.0 * aKij, 0.0, 1.0); if (aKij > 0.5) wstal = 1.0; // młyn: ponad połowa co pewien czas z rękami w górze (każdy we własnym rytmie), reszta śpiewa z opuszczonymi
-float ramK = (aCzL.x > 4.9 || (aCzL.x > 0.99 && aCzL.x < 1.2)) ? 1.0 : 0.0; if (pozaK > 2.5 && pozaK < 3.5 && aKij < 0.5 && ramK > 0.5 && (aP1.x > 0.0) == (fract(ind * 71.3) > 0.5)) rece *= 1.0 - obwP; // jedna ręka
+float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) * (1.0 - obwP * step(0.5, pozaK)) * (1.0 - max(okSk, max(okKl, okSz))) + (pozaK > 0.5 ? (pozaK > 3.5 ? 0.55 : 1.0) * obwP : 0.0) + vLat + 2.0 * aKij, 0.0, 1.0); if (aKij > 0.5) wstal = 1.0; // młyn: ponad połowa co pewien czas z rękami w górze (każdy we własnym rytmie), reszta śpiewa z opuszczonymi
+float ramK = (aCzL.x > 4.9 || (aCzL.x > 0.99 && aCzL.x < 1.2)) ? 1.0 : 0.0; float bokJ = (aP1.x > 0.0) == (fract(ind * 71.3) > 0.5) ? 1.0 : 0.0; if (((pozaK > 2.5 && pozaK < 3.5) || pozaK > 5.5) && aKij < 0.5 && ramK * bokJ > 0.5) rece *= 1.0 - obwP; /* jedna ręka */ if (pozaK < 0.5 && fract(ind * 3.7) < 0.8 && em < 0.55 && okSk < 0.5 && okSz < 0.5 && aKij < 0.5 && vLat < 0.5 && ramK * bokJ > 0.5) rece *= 0.12; // w takt bębna większość podnosi jedną rękę
 float obrK = (fract(ind * 29.7) - 0.5) * 0.4 * wstal + 0.1 * sin(uCzas * 0.23 + fz) * wstal; vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
 // szyja i spód żuchwy (siatka 4K): normalne w dół / w głąb — tylko światło otoczenia (sine) dawało poszarpaną ciemną plamę pod
 // brodą; normalna odchylona ku górze i do przodu — szyja oświetlona jak twarz
@@ -272,7 +272,7 @@ ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atla
   float gl = (aCzL.x > 3.5 && aCzL.x < 4.5) ? 1.0 : aCzL.x < 0.5 ? 0.5 : 0.0, kt = gl * (0.14 * sin(uCzas * (0.17 + 0.2 * fract(ind * 7.7)) + fz) * (0.4 + 0.6 * fract(ind * 3.3)) + ob * 0.7 * eS) + ob * gT * (aCzL.x < 1.5 ? 0.8 : 0.0) + ob * gT * gl * 0.3; // głowa ku boisku, wodzi za akcją; u każdego trochę inaczej
   float cG = cos(kt), sG = sin(kt), z0 = gl * (0.02 + dz * gT); transformed.xz = vec2(cG * transformed.x + sG * (transformed.z - z0), -sG * transformed.x + cG * (transformed.z - z0) + z0); }
 if (aKij > 0.5) { kol = 0.0; skok = 0.0; if (aCzL.x > 4.9 || (aCzL.x > 1.05 && aCzL.x < 1.2)) { float ku = smoothstep(0.55, 1.2, transformed.y); transformed.x *= 1.0 - 0.86 * ku; transformed.z += 0.13 * ku; transformed.y += transformed.x > 0.0 ? 0.0 : -0.1 * ku; } } // obie dłonie na kiju nad głową
-else { if (ramK > 0.5) { float gK = smoothstep(0.45, 1.1, transformed.y) * obwP; if (pozaK > 1.5 && pozaK < 2.5) { transformed.x *= 1.0 - gK * (0.35 + 0.55 * klask); transformed.z += 0.1 * gK; } if (pozaK > 3.5) { float gU = smoothstep(0.0, 0.5, transformed.y) * obwP; transformed.x *= 1.0 - 0.7 * gU; transformed.z += 0.16 * gU; } }
+else { if (ramK > 0.5) { float gK = smoothstep(0.45, 1.1, transformed.y) * obwP; if (pozaK > 1.5 && pozaK < 2.5) { transformed.x *= 1.0 - gK * (0.35 + 0.55 * klask); transformed.z += 0.1 * gK; } if (pozaK > 3.5) { float gU = smoothstep(0.0, 0.5, transformed.y) * obwP; transformed.x *= 1.0 - (pozaK > 5.5 ? 0.35 : pozaK > 4.5 ? 0.45 + 0.42 * klask : 0.7) * gU; transformed.z += (pozaK > 4.5 ? 0.24 : 0.16) * gU; if (pozaK > 4.5 && pozaK < 5.5) transformed.y -= 0.16 * gU; } }
   transformed.z += (fract(ind * 91.3) - 0.45) * 0.12 * wstal * (transformed.y + 0.56); float cO = cos(obrK), sO = sin(obrK); transformed.xz = vec2(cO * transformed.x + sO * transformed.z, -sO * transformed.x + cO * transformed.z); } // różne obroty i pochylenia
 if (aKij < 0.5) { float gr = mix(0.31, 0.38, wstal), nad = abs(transformed.x) - gr; if (nad > 0.0) { transformed.x = sign(transformed.x) * (gr + nad * 0.3); transformed.z += nad * 0.4; } } // łokcie i dłonie zostają nad własnym miejscem
 transformed.x += kol * (transformed.y + 0.5);
@@ -336,6 +336,11 @@ else if (vCz < 4.5) { // głowa: włosy z tyłu i na czubku (albo czapka), twarz
   if (wKapturze && vLok.x < 0.06 && vLok.y > -0.3) c = kolCzapki * (0.75 + 0.25 * step(vLok.x, 0.02)); // kaptur kurtki na głowie
   if (nausz && abs(vBok) > 0.03 && abs(vLok.x + 0.02) < 0.1 && vLok.y > -0.3 && vLok.y < 0.16) c = lin(vec3(0.36, 0.3, 0.25)) * (0.8 + 0.4 * fract(vInd * 7.0)); // nauszniki
 } else c = skora; // dłonie
+// PK40: osoba z racą w jednolitym kombinezonie z kapturem i czarnej kominiarce (aKurtka − 2, srodkiPirotechniczne3d.ubierzWKombinezony)
+if (vKurtka.x < -0.5) { vec3 kK = (vKurtka + 2.0) * oswK, ciemny = lin(vec3(0.09, 0.09, 0.1));
+  if (vCz < 2.5) c = kK * (vCz < 0.5 ? 0.8 : 1.0) * (vCz > 1.2 && vCz < 1.5 ? 1.0 - 0.2 * step(abs(vLok.x), 0.012) * step(0.1, vNl.z) : 1.0); // zamek z przodu
+  else if (vCz > 3.5 && vCz < 4.5) c = vLok.x < 0.05 || vLok.y > 0.3 ? kK * 0.92 : vNl.z > 0.15 && vLok.y > 0.0 && vLok.y < 0.13 ? c : ciemny; // kaptur, szpara na oczy
+  else if (vCz >= 4.5) c = ciemny; } // rękawiczki
 if (vCz > 0.9 && vCz < 2.6) { float fal = sin(vYl * 46.0 + vInd * 30.0 + vNl.x * 5.0) * sin(vYl * 19.0 + vNl.z * 4.0 + vInd * 11.0); c *= 1.0 + 0.09 * fal; } // fałdy tkaniny
 c *= (0.72 + 0.28 * clamp((vYl + 0.56) / 1.3, 0.0, 1.0)) * 1.12; // okluzja: nogi i dół sylwetki w cieniu rzędu przed nimi
 diffuseColor.rgb = c;`)

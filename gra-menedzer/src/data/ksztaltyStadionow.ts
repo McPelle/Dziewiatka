@@ -8,6 +8,7 @@
 // W i E = trybuny za bramkami.
 
 import { KSZTALTY_OSM } from "./stadionyOsm";
+import { NAPISY_KRZESEL, type NapisKrzesel } from "./napisyKrzesel";
 export type BokTrybuny = "S" | "N" | "W" | "E";
 
 export interface TrybunaKsztalt {
@@ -43,6 +44,8 @@ export interface KsztaltStadionu {
   krzeselkaGorne?: string[];
   /** rozkład kolorów: jednolity, sektory (naprzemiennie), mozaika (losowo), pasy (rzędami) */
   wzor?: "jednolity" | "sektory" | "mozaika" | "pasy";
+  /** napisy ułożone z krzesełek (data/napisyKrzesel) */
+  napis?: NapisKrzesel[];
   /** kolor elewacji/zewnętrznych ścian trybun */
   elewacja?: string;
   /** kolor pokrycia dachu */
@@ -106,8 +109,8 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
   "Cracovia": czteryOsobne(["#c8102e", "#ffffff"], "pasy",
     "Stadion Cracovii im. J. Piłsudskiego: cztery zadaszone trybuny, otwarte narożniki (?); krzesełka biało-czerwone („Pasy\")."),
   "Korona Kielce": misa(1, ["#f2c230", "#c8102e", "#f2c230"], "sektory",
-    "Exbud Arena (Suzuki Arena): jednopoziomowa misa z pełnym dachem; trybuna główna z żółto-czerwonymi krzesełkami (od 2024), reszta mieszana (?).",
-    { trybuny: { S: { u: 0.3, dach: true, k: ["#f2c230", "#c8102e"] }, N: { u: 0.28, dach: true }, W: { u: 0.21, dach: true }, E: { u: 0.21, dach: true } }, krzeselka: ["#2b5aa8", "#f2c230", "#2b5aa8"] }),
+    "Exbud Arena (Suzuki Arena): misa z pełnym dachem, wzdłuż boiska dwa poziomy rozdzielone pasem reklam; od lipca 2026 krzesełka żółto-czerwone na całym stadionie (cksport.pl, 23.07.2026)",
+    { trybuny: { S: { u: 0.3, dach: true, k: ["#f2c230", "#c8102e"] }, N: { u: 0.28, p: 2, dach: true }, W: { u: 0.21, dach: true }, E: { u: 0.21, dach: true } }, krzeselka: ["#f2c230", "#c8102e"] }),
   "Motor Lublin": misa(1, ["#f2c230", "#f2c230", "#ffffff", "#1d3f94"], "mozaika",
     "Arena Lublin: jednopoziomowa misa z pełnym dachem; krzesełka w barwach Motoru (?)."),
   "Widzew Łódź": misa(1, ["#c8102e", "#c8102e", "#c8102e", "#ffffff"], "mozaika",
@@ -480,5 +483,5 @@ for (const [k, g] of Object.entries(WSPOLNE_STADIONY)) if (KSZTALTY_STADIONOW[g]
 /** Kształt stadionu klubu (rezerwy „X II" grające na stadionie pierwszego zespołu — bez dopasowania). */
 export function ksztaltStadionu(nazwa: string): KsztaltStadionu | undefined {
   const r = KSZTALTY_STADIONOW[nazwa];
-  return r ? { ...r, reczny: true } : KSZTALTY_OSM[nazwa];
+  return r ? { ...r, reczny: true, ...(NAPISY_KRZESEL[nazwa] ? { napis: NAPISY_KRZESEL[nazwa] } : {}) } : KSZTALTY_OSM[nazwa];
 }

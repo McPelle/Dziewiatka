@@ -2,12 +2,13 @@
 // wyglądem flagi z engine/flagi → ui/flagaRysunek: napis, barwy, układ pól, symbol, herb) falująca w shaderze i oflagowanie
 // trybun meczu (płot młyna, barierka trybuny głównej, zgody/układy, klatka gości, flagi na kijach). Używają: stara scena Mecz3D
 // i hak otoczenia nowej sceny (three/otoczenieNowejSceny). Zachowanie i pozycje — bez zmian względem Mecz3D.
+import { podobneBarwy } from "../../../data/barwy";
 import * as THREE from "three";
 import type { MeczLive } from "../../../engine/meczNaZywo";
 import type { Flaga } from "../../../engine/flagi";
 import { tekstZAliasami } from "../../../data/aliasyNazwKlubow";
 import { rysujFlage, proporcjaFlagi, naFontyFlag, naHerbFlagi } from "../../flagaRysunek";
-import { plotnaBarierki, plotnaMlyna, type OpcjePlocien, type PlotnaMeczu } from "./plotnaMlyna";
+import { plotnaBarierki, plotnaMlyna, type OpcjePlocien, type PlotnaMeczu, flagaEkipy } from "./plotnaMlyna";
 import { czytelnaZObuStron, type Obrys } from "../zasoby/naTrybunie";
 
 /** Flaga kibiców: płótno w proporcji flagi (płot 4:1, transparent 6:1, sektorówka / flaga na kiju 1,5:1), falująca na wietrze
@@ -39,9 +40,11 @@ export interface OpcjeOflagowania {
   m: Pick<MeczLive, "kultura" | "wsparcie" | "zgodaMecz">; DL: number; SZ: number; uFlagi: { value: number };
   herbDom?: string; herbGosc?: string; /** młyn gospodarzy (obrys trybuny) */ obrysMlyna: () => Obrys | undefined; sektorGosci: boolean;
   /** limit (telefon, profil lekki): flag na płocie i barierce gospodarzy / flag na kijach w młynie; brak = jak w Mecz3D */ maks?: { plot?: number; kije?: number };
-  /** 2.2.0: młyn i klatka gości z ciągłą ścianą płócien i ludźmi przy kijach (plotnaMlyna); brak albo bez tłumu — dawne oflagowanie barierki */ plotna?: Omit<OpcjePlocien, "dom" | "gosc" | "uCzas" | "DL" | "SZ"> & { barwyDom: [string, string]; barwyGosc: [string, string]; klubDom: string; klubGosc: string; miastoDom?: string; miastoGosc?: string }; naPlotna?: (p: PlotnaMeczu) => void;
+  /** 2.2.0: młyn i klatka gości z ciągłą ścianą płócien i ludźmi przy kijach (plotnaMlyna); brak albo bez tłumu — dawne oflagowanie barierki */ plotna?: Omit<OpcjePlocien, "dom" | "gosc" | "uCzas" | "DL" | "SZ"> & { barwyDom: [string, string]; barwyGosc: [string, string]; klubDom: string; klubGosc: string; miastoDom?: string; miastoGosc?: string; /** herb klubu po nazwie (płótna przyjaciół) */ herbKlubu?: (nazwa: string) => string | undefined }; naPlotna?: (p: PlotnaMeczu) => void;
 }
 
+/** ZG3: przyjaciele w tych samych barwach co gospodarze — ich płótno i szaliki mają odwrócone tło, żeby było je widać. */
+const odroznij = (k: [string, string], swoje: [string, string]): [string, string] => (podobneBarwy(k[0], swoje[0]) ? [k[1], k[0]] : k);
 /** Oflagowanie trybun: flagi dzielnic, fanklubów i grup — gospodarze za bramką i wzdłuż trybuny głównej, goście na płocie klatki;
  *  zgody / układy, flagi na kijach w młynie i w klatce gości. Dodaje do `cel` (scena); zwraca dodane obiekty. */
 export function oflagujTrybuny(cel: THREE.Object3D, o: OpcjeOflagowania): THREE.Object3D[] {
@@ -49,9 +52,9 @@ export function oflagujTrybuny(cel: THREE.Object3D, o: OpcjeOflagowania): THREE.
   const add = (x: THREE.Object3D) => { cel.add(x); dodane.push(x); };
   const flagaMesh = (tekst: string, k1: string, k2: string, w: number, druga?: [string, string], f?: Flaga, herbUri?: string) => flagaKibicow(uFlagi, tekst, k1, k2, w, druga, f, herbUri);
   if (!m.kultura) return dodane;
-  if (o.plotna) { const q = o.plotna, zg = (l: { nazwa: string; kolory: [string, string] }[] | undefined): Flaga[] => (l ?? []).map((w) => ({ tekst: w.nazwa.toUpperCase(), typ: "zgoda", kolory: w.kolory })), wg = (t: (f: Flaga) => boolean, l: Flaga[]) => [...l.filter(t), ...l.filter((f) => !t(f))];
-    /* mecz zgody: jeden płot, płótna obu klubów na przemian; klatka gości pusta */ const razem = !!m.zgodaMecz, naPrzemian: Flaga[] = []; if (razem) for (let i = 0; i < Math.max(m.kultura.dom.flagi.length, m.kultura.gosc.flagi.length); i++) for (const f of [m.kultura.dom.flagi[i], m.kultura.gosc.flagi[i]]) if (f) naPrzemian.push(f);
-    const pm = plotnaMlyna(cel, { stadion: q.stadion, lekki: q.lekki, ziarno: q.ziarno, DL, SZ, uCzas: uFlagi, dom: { flagi: razem ? naPrzemian : [...m.kultura.dom.flagi.slice(0, 3), ...zg(m.wsparcie?.dom as never), ...m.kultura.dom.flagi.slice(3)], ...(razem ? { goscie: { flagi: new Set(m.kultura.gosc.flagi), herb: herbGosc } } : {}), barwy: q.barwyDom, klub: q.klubDom, miasto: q.miastoDom, herb: herbDom }, gosc: sektorGosci && !razem ? { flagi: [...wg((f) => f.typ === "ekipa", m.kultura.gosc.flagi), ...zg(m.wsparcie?.gosc as never)], barwy: q.barwyGosc, klub: q.klubGosc, miasto: q.miastoGosc, herb: herbGosc } : undefined });
+  if (o.plotna) { const q = o.plotna, zg = (l: { nazwa: string; kolory: [string, string] }[] | undefined): Flaga[] => (l ?? []).map((w) => flagaEkipy(w.nazwa, odroznij(w.kolory, l === (m.wsparcie?.gosc as never) ? q.barwyGosc : q.barwyDom))), naKiju = (l: { nazwa: string; kolory: [string, string] }[] | undefined, gosc: boolean) => (l ?? []).map((w, nr) => { const k = odroznij(w.kolory, gosc ? q.barwyGosc : q.barwyDom); return { gosc, nr, flaga: flagaEkipy(w.nazwa, k, true) }; }), wg = (t: (f: Flaga) => boolean, l: Flaga[]) => [...l.filter(t), ...l.filter((f) => !t(f))];
+    /* mecz zgody: jeden płot, płótna obu klubów na przemian; klatka gości pusta */ const razem = !!m.zgodaMecz, naPrzemian: Flaga[] = []; if (razem) for (let i = 0; i < Math.max(m.kultura.dom.flagi.length, m.kultura.gosc.flagi.length); i++) for (const f of [m.kultura.dom.flagi[i], m.kultura.gosc.flagi[i]]) if (f) naPrzemian.push(f); /* wspólne płótno obu klubów wisi pierwsze, za nim flagi przyjaciół (układ trójstronny) */ if (razem) { const kr = (n: string) => (n.split(" ").filter((w) => w.length > 2)[0] ?? n).toUpperCase(), [a, b] = [kr(q.klubDom), kr(q.klubGosc)], i = naPrzemian.findIndex((f) => f.typ === "zgoda" && f.tekst.includes(a) && f.tekst.includes(b)), w = i >= 0 ? naPrzemian.splice(i, 1)[0] : { tekst: `${a} – ${b}`, typ: "zgoda" as const, kolory: q.barwyDom, kolory2: q.barwyGosc }; naPrzemian.unshift(w); const inni = new Map([...(m.wsparcie?.dom ?? []), ...(m.wsparcie?.gosc ?? [])].map((x) => [x.nazwa, x])); naPrzemian.splice(3, 0, ...zg([...inni.values()].slice(0, 3) as never)); }
+    const pm = plotnaMlyna(cel, { stadion: q.stadion, lekki: q.lekki, ziarno: q.ziarno, DL, SZ, uCzas: uFlagi, herbKlubu: q.herbKlubu, ekipy: [...naKiju(m.wsparcie?.dom as never, false), ...(razem ? [] : naKiju(m.wsparcie?.gosc as never, true))], dom: { flagi: razem ? naPrzemian : [...m.kultura.dom.flagi.slice(0, 2), ...zg(m.wsparcie?.dom as never), ...m.kultura.dom.flagi.slice(2)] /* flagi obecnych ekip przed flagami innych zgód */, ...(razem ? { goscie: { flagi: new Set(m.kultura.gosc.flagi), herb: herbGosc } } : {}), barwy: q.barwyDom, klub: q.klubDom, miasto: q.miastoDom, herb: herbDom }, gosc: sektorGosci && !razem ? { flagi: ((l, z) => [...l.slice(0, 1), ...z.slice(0, 1), ...l.slice(1), ...z.slice(1)])(wg((f) => f.typ === "ekipa", m.kultura.gosc.flagi), zg(m.wsparcie?.gosc as never)) /* PK46: flaga przyjaciół zaraz za główną, płot gości jest krótki */, barwy: q.barwyGosc, klub: q.klubGosc, miasto: q.miastoGosc, herb: herbGosc } : undefined });
     if (pm) { dodane.push(...pm.obiekty); o.naPlotna?.(pm); return dodane; } }
   // mały obiekt bez młyna (klasa A i B): 1–3 płótna zawieszone na barierce boiska od strony widzów, wiązane do rury (1,05 m)
   if (o.plotna && m.kultura.dom.flagi.length <= 9) { const q = o.plotna, pm = plotnaBarierki(cel, { stadion: q.stadion, lekki: q.lekki, ziarno: q.ziarno, DL, SZ, uCzas: uFlagi, dom: { flagi: m.kultura.dom.flagi, barwy: q.barwyDom, klub: q.klubDom, herb: herbDom } }); if (pm) { dodane.push(...pm.obiekty); o.naPlotna?.(pm); return dodane; } }
@@ -67,8 +70,10 @@ export function oflagujTrybuny(cel: THREE.Object3D, o: OpcjeOflagowania): THREE.
   // flagi zgód / układów obok flag klubów (klatka gości: na drugim rzędzie płotu; gospodarze: na barierce za bramką)
   (m.wsparcie?.gosc ?? []).slice(0, 4).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3); fl.position.set(DL / 2 - 12.5 + i * 3.3, 2.6, -SZ / 2 - 5.5); add(fl); });
   (m.wsparcie?.dom ?? []).slice(0, 8).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3.4); fl.position.set(-DL / 2 - 6.9, 3.6, -14 + i * 4); fl.rotation.y = Math.PI / 2; add(fl); });
-  if (sektorGosci) [...m.kultura.gosc.flagi.filter((f) => f.typ === "ekipa"), ...m.kultura.gosc.flagi.filter((f) => f.typ !== "ekipa")].slice(0, 4).forEach((f, i) => {
-    const fl = flagaMesh(f.tekst, f.kolory[0], f.kolory[1], 3, f.kolory2, f.wyglad?.ks === "plot" || !f.wyglad?.ks ? f : { ...f, wyglad: { ...f.wyglad!, ks: "plot" } }, herbGosc); fl.position.set(DL / 2 - 12.5 + i * 3.3, 1.5, -SZ / 2 - 5.4); add(fl);
+  // PK37/PK41: główna flaga klubu wisi na wyjeździe zawsze jako pierwsza, dalej flagi miejscowości i grup; drugi rząd płotu, o ile nie zajęły go zgody
+  const gf = m.kultura.gosc.flagi, zajete = Math.min(4, (m.wsparcie?.gosc ?? []).length), ileG = Math.min(o.maks?.plot ?? 99, 4 + 4 - zajete);
+  if (sektorGosci) [...gf.slice(0, 1), ...gf.slice(1).filter((f) => f.typ === "ekipa").slice(0, 2), ...gf.slice(1).filter((f) => f.typ !== "ekipa" && f.typ !== "zgoda")].slice(0, ileG).forEach((f, i) => {
+    const fl = flagaMesh(f.tekst, f.kolory[0], f.kolory[1], 3, f.kolory2, f.wyglad?.ks === "plot" || !f.wyglad?.ks ? f : { ...f, wyglad: { ...f.wyglad!, ks: "plot" } }, herbGosc); if (i < 4) fl.position.set(DL / 2 - 12.5 + i * 3.3, 1.5, -SZ / 2 - 5.4); else fl.position.set(DL / 2 - 12.5 + (zajete + i - 4) * 3.3, 2.6, -SZ / 2 - 5.5); add(fl);
   });
   // flagi na kijach: prawdziwe flagi (najpierw te odczytane jako „na kiju”, potem ekipy i grupy) w młynie i w klatce gości
   const naKij = (fl: Flaga[], ile: number) => [...fl.filter((f) => f.wyglad?.ks === "kij"), ...fl.filter((f) => f.wyglad?.ks !== "kij" && f.typ !== "zgoda")].slice(0, ile)

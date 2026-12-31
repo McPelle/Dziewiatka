@@ -3,7 +3,7 @@
 import { Pressable, Text, View } from "react-native";
 import { FIRMY_OCHRONY, planZabezpieczenia, ustawieniaOchrony, type FirmaOchrony } from "../engine/bezpieczenstwo";
 import { liczba, zl } from "./format";
-import { MIN_SEKTOR_GOSCI } from "../engine/kibice";
+import { MIN_SEKTOR_GOSCI, sektorGosci } from "../engine/kibice";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
@@ -37,14 +37,14 @@ export function Bezpieczenstwo({ s, odswiez }: { s: StanGry; odswiez: () => void
       </View>
       {u.obsada < 1 && k.pojemnosc >= 1000 && <Text style={[st.maly, { color: K.czerwony }]}>Poniżej minimum ustawowego — ryzyko kontroli wojewody i zakazu (mecz bez publiczności).</Text>}
       <Text style={[st.naglowek, { marginTop: 8 }]}>🧱 Sektor gości („klatka”)</Text>
-      <Text style={[st.maly, { fontSize: 11 }]}>PZPN: gospodarz musi przyjąć zorganizowaną grupę gości — min. 5% udostępnionych miejsc, wydzielony sektor z trwałym ogrodzeniem min. 2,2 m. Na derby zwykle więcej.</Text>
+      <Text style={[st.maly, { fontSize: 11 }]}>PZPN: gospodarz musi przyjąć zorganizowaną grupę gości — min. 5% udostępnionych miejsc, wydzielony sektor z trwałym ogrodzeniem min. 2,2 m. Ta sama zasada na derbach. Możesz dać więcej miejsc.</Text>
       <View style={[st.wiersz, { gap: 6, flexWrap: "wrap", marginTop: 4 }]}>
-        {[0, MIN_SEKTOR_GOSCI, 0.06, 0.08, 0.1, 0.15].map((p) => { const akt = (s.sektorGosciProcent ?? 0.06) === p; return (
+        {[0, MIN_SEKTOR_GOSCI, 0.06, 0.08, 0.1, 0.15].map((p) => { const akt = (s.sektorGosciProcent ?? MIN_SEKTOR_GOSCI) === p; return (
           <Pressable key={p} onPress={() => { s.sektorGosciProcent = p; odswiez(); }} style={[st.chip, { marginBottom: 0 }, akt && st.chipAktywny]}>
             <Text style={{ color: akt ? K.naZlocie : p === 0 ? K.czerwony : K.tekst, fontSize: 12, fontWeight: "700" }}>{p === 0 ? "Zamknięty ⚠" : `${Math.round(p * 100)}% · ${odm(Math.round(k.pojemnosc * p), "miejsce", "miejsca", "miejsc")}`}</Text>
           </Pressable>); })}
       </View>
-      {(s.sektorGosciProcent ?? 0.06) === 0 && k.poziom <= 4 && <Text style={[st.maly, { color: K.czerwony }]}>Zamknięcie sektora gości bez decyzji służb narusza wymogi PZPN — wysoka kara Komisji Licencyjnej po każdym meczu u siebie.</Text>}
+      {(s.sektorGosciProcent ?? MIN_SEKTOR_GOSCI) === 0 && k.poziom <= 4 && <Text style={[st.maly, { color: K.czerwony }]}>Zamknięcie sektora gości bez decyzji służb narusza wymogi PZPN — wysoka kara Komisji Licencyjnej po każdym meczu u siebie.</Text>}
       <Pressable onPress={() => { u.wsparcieOpraw = !u.wsparcieOpraw; odswiez(); }} style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start", borderColor: u.wsparcieOpraw ? K.zielony : K.linia }]}>
         <Text style={st.przyciskMalyTekst}>{u.wsparcieOpraw ? "✅" : "⬜"} Wspieraj legalne oprawy (materiały, magazyn na flagi)</Text>
         <Text style={[st.maly, { fontSize: 11 }]}>Więcej sektorówek i dopingu, lepsze relacje z kibicami. Koszt zależny od frekwencji.</Text>
@@ -52,7 +52,7 @@ export function Bezpieczenstwo({ s, odswiez }: { s: StanGry; odswiez: () => void
       <Text style={[st.maly, { marginTop: 8 }]}>Szacunek kosztu: zwykły mecz (~{liczba(typowo)} widzów) — {zwykly.ochroniarze} os., {zl(zwykly.koszt)}; mecz podwyższonego ryzyka (komplet) — {ryzyko.ochroniarze} os., {zl(ryzyko.koszt)}, policja ok. {ryzyko.policja} funkcjonariuszy, armatka wodna w gotowości.</Text>
       <Text style={[st.maly, { marginTop: 4 }]}>👮 Opinia policji o organizacji meczów: {Math.round(s.opiniaPolicji ?? 60)}/100</Text>
       {(() => { // łatka 1.10: służby wg ustawy, policja, rejestr zdarzeń i kar, sankcje UEFA, ludzie świata
-        const L = ludzieTrybun(s, k.id); const ps = planSluzb(s, k, undefined, Math.round(k.pojemnosc * 0.9), Math.round(k.pojemnosc * 0.06), true);
+        const L = ludzieTrybun(s, k.id); const ps = planSluzb(s, k, undefined, Math.round(k.pojemnosc * 0.9), sektorGosci(s, k).miejsca, true);
         const rej = rejestrKlubu(s, k.id).slice(0, 10); const u = sankcjeUefa(s, k.id);
         return (<View style={{ marginTop: 8 }}>
           <Text style={st.naglowek}>📋 Służby na meczu podwyższonego ryzyka (komplet)</Text>

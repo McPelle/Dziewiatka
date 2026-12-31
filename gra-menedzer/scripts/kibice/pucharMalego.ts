@@ -1,0 +1,9 @@
+// RV1: mniejszy klub gości w pucharze rywala z wyższej ligi — większy młyn i większa oprawa niż w lidze. npx tsx scripts/kibice/pucharMalego.ts
+import { ustawZiarno } from "../testy-gry/srodowisko"; import { nowaGra } from "../../src/engine/swiat"; import { SCIEZKI } from "../../src/data/sciezki"; import type { StanGry } from "../../src/engine/types"; import { planOprawGen, slotyOpraw } from "../../src/engine/generatorKibicow/plan";
+let bl = 0; const ok = (w: boolean, t: string) => { console.log(`${w ? "✓" : "✗"} ${t}`); if (!w) bl++; };
+ustawZiarno(91); const s = nowaGra(SCIEZKI[0].id) as StanGry, K = Object.values(s.kluby), M = K.filter((k) => k.poziom >= 2 && k.poziom <= 4).slice(0, 60), W = K.filter((k) => k.poziom === 1), R = { silna: 0, l: 0, p: 0, mL: 0, mP: 0, dL: 0, dP: 0 };
+const duza = (o: { skala?: string }) => (o.skala === "duża" || o.skala === "wielka" ? 1 : 0);
+M.forEach((k, i) => { s.kolejka = 3 + (i % 9); const rowny = M[(i + 7) % M.length], wyz = W[i % W.length], liga = { derby: null, zgoda: null, gosci: 0, widzowie: Math.round(k.pojemnosc * 0.5) }, puch = { ...liga, puchar: true, widzowie: Math.round(k.pojemnosc * 0.97) }; if (rowny === k) return; const a = slotyOpraw(s, k, rowny, liga), b = slotyOpraw(s, k, wyz, puch); if (b.length < 2) { R.silna++; } R.l += a.length; R.p += b.length; R.mL += a[0]?.opcje.kibice ?? 0; R.mP += b[0]?.opcje.kibice ?? 0;
+  for (const x of planOprawGen(s, k, rowny, liga)) R.dL += duza(x.o); for (const x of planOprawGen(s, k, wyz, puch)) R.dP += duza(x.o); });
+ok(R.p > R.l * 1.8, `opraw gospodarzy: puchar ${R.p}, zwykły mecz ligi ${R.l} (na ${M.length} meczów)`); ok(R.dP > R.dL * 2, `dużych opraw: puchar ${R.dP}, liga ${R.dL}`); ok(R.mP / Math.max(1, R.p) > 0 && R.mP > R.mL, "młyn większy niż w lidze"); ok(R.silna < M.length * 0.5, `mecze z jedną oprawą lub bez: ${R.silna}`);
+console.log(`${bl} błędów`); process.exit(bl ? 1 : 0);
