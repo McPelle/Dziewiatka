@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import type { ModelPodeszwy } from "../../engine/generatorKorkow/podeszwaModelu";
 import type { Podeszwa } from "../../engine/generatorKorkow/typy";
-import { geometriaPodeszwy, podeszwaDomyslna } from "./podeszwy4k";
+import { zwezNosek, geometriaPodeszwy, podeszwaDomyslna } from "./podeszwy4k";
 import { anizotropia4k, zarejestrujTeksture } from "../jakosc4k/tekstury3d";
 import { ladujTeksture } from "../jakosc4k/ktx2";
 import { profilAktywny } from "../jakosc4k/profil";
@@ -35,7 +35,7 @@ function para(d: CzescKorka, zr: Zrodlo, kosci: Record<string, number>, zBall: n
   const sj = zr.geo.getAttribute("skinIndex"), sw = zr.geo.getAttribute("skinWeight");
   for (let s = 0; s < 2; s++) for (let i = 0; i < n; i++) { const k = s * n + i, m = s ? -1 : 1, x = p[i * 3] * 1e-5, y = p[i * 3 + 1] * 1e-5, z = p[i * 3 + 2] * 1e-5;
     P[k * 3] = x * m; P[k * 3 + 1] = y; P[k * 3 + 2] = z; N[k * 3] = (o[i * 3] / 127) * m; N[k * 3 + 1] = o[i * 3 + 1] / 127; N[k * 3 + 2] = o[i * 3 + 2] / 127; if (U && uv) { U[k * 2] = uv[i * 2] / 65535; U[k * 2 + 1] = uv[i * 2 + 1] / 65535; }
-    B[k * 4] = zKopyta(z) / DL; B[k * 4 + 1] = (y - 0.0045) / 0.109; B[k * 4 + 2] = (x - X0) / 0.046; B[k * 4 + 3] = m; // t od pięty do noska, h od podeszwy, bok (+ zewnętrzny), stopa
+    B[k * 4] = zKopyta(z) / DL; B[k * 4 + 1] = (y - 0.0045) / 0.109; B[k * 4 + 2] = (x - X0) / 0.046; B[k * 4 + 3] = m; P[k * 3] = zwezNosek(x, z) * m; // t od pięty do noska, h od podeszwy, bok (+ zewnętrzny), stopa
     const q = s ? zr.lustro[nb[i]] : nb[i]; skad[k] = q;
     if (wagiZeZrodla) for (let c = 0; c < 4; c++) { J[k * 4 + c] = sj.getComponent(q, c); W[k * 4 + c] = sw.getComponent(q, c); }
     else { const w = sst(zBall - 0.036, zBall + 0.012, z), st = s ? "r" : "l"; J[k * 4] = kosci["foot_" + st] ?? 0; J[k * 4 + 1] = kosci["ball_" + st] ?? 0; W[k * 4] = 1 - w; W[k * 4 + 1] = w; } }
@@ -81,7 +81,7 @@ export function ksztaltButa(g: THREE.BufferGeometry, m: ModelButa, spod?: ModelP
     for (let c = 0; c < C.kol; c++) { const D = C.d + f * (1 - gl(Math.abs(uv.getX(c) - 0.5))), I = (r: number) => (r * C.kol + c) * 3; let r = C.rz - 1, s = 0, dl = 0; for (; r > 1; r--) { dl = Math.hypot(P[I(r)] - P[I(r - 1)], P[I(r) + 1] - P[I(r - 1) + 1], P[I(r) + 2] - P[I(r - 1) + 2]); if (s + dl >= D) break; s += dl; }
       const t = (D - s) / Math.max(1e-9, dl), X = [0, 1, 2].map((q) => P[I(r) + q] * (1 - t) + P[I(r - 1) + q] * t), Y = [0, 1, 2].map((q) => N[I(r - 1) + q]); for (let g = r; g < C.rz + 4; g++) for (let q = 0; q < 3; q++) for (let e = 0; e < 2; e++) { const k = I(g) + q + e * n * 3, z = e && q === 0 ? -1 : 1; P[k] = (X[q] - Y[q] * 0.0011 * Math.min(1, g - r + 0.4)) * z; N[k] = Y[q] * z; } } }
   if (!m.skarpeta && (q.cz === "cholewka" || q.cz === "sznurowki")) for (let i = 0; i < N2; i++) { const s = P[i * 3] < 0 ? -1 : 1, d = doSkarpety(P[i * 3] * s, P[i * 3 + 1], P[i * 3 + 2]); P[i * 3] += d[0] * s; P[i * 3 + 2] += d[1]; }
-  for (let i = 0; i < N2; i++) { const s = P[i * 3] < 0 ? -1 : 1; B[i * 4] = zKopyta(P[i * 3 + 2]) / DL; B[i * 4 + 1] = (P[i * 3 + 1] - 0.0045) / 0.109; B[i * 4 + 2] = (P[i * 3] * s - X0) / 0.046; B[i * 4 + 3] = s; }
+  for (let i = 0; i < N2; i++) { const s = P[i * 3] < 0 ? -1 : 1; B[i * 4] = zKopyta(P[i * 3 + 2]) / DL; B[i * 4 + 1] = (P[i * 3 + 1] - 0.0045) / 0.109; B[i * 4 + 2] = (P[i * 3] * s - X0) / 0.046; B[i * 4 + 3] = s; P[i * 3] = zwezNosek(P[i * 3] * s, P[i * 3 + 2]) * s; } // nosek zwężony po zapisaniu współrzędnych wzoru — barwy i znaki zostają na miejscu
   w = new THREE.BufferGeometry(); for (const a of ["uv", "skinIndex", "skinWeight"]) { const v = wz.getAttribute(a); if (v) w.setAttribute(a, v); } w.setAttribute("position", new THREE.BufferAttribute(P, 3)); w.setAttribute("normal", new THREE.BufferAttribute(N, 3)); w.setAttribute("aBut4", new THREE.BufferAttribute(B, 4));
   w.setIndex(wz.getIndex()); for (const gr of wz.groups) w.addGroup(gr.start, gr.count, gr.materialIndex); if (wz.morphAttributes.position) { w.morphAttributes.position = wz.morphAttributes.position; w.morphTargetsRelative = wz.morphTargetsRelative; } w.userData = { ...wz.userData, bryla: b }; w.computeBoundingBox(); w.computeBoundingSphere(); q.pamiec.set(kp, w); return w;
 }
