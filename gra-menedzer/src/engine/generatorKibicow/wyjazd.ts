@@ -7,7 +7,8 @@ import { druzynaKibicow } from "../kibiceRelacje/druzyna";
 import { mnoznikWyjazdu, skadJada } from "../mapaKibicow";
 import type { Klub, StanGry } from "../types";
 import { Los } from "./los";
-import { relacjaMeczu, zgodyKlubu } from "./relacje";
+import { ekipyWsparcia } from "../kibiceRelacje/wsparcie";
+import { relacjaMeczu } from "./relacje";
 import { czysc, D, liczNarz, lp } from "./tekst";
 import { silaSceny } from "./tozsamosc";
 import type { Wyjazd } from "./typy";
@@ -44,7 +45,7 @@ export function wyjazdKibicow(s: StanGry, gosc: Klub, gospodarz: Klub, o: OpcjeW
   if (o.liczba != null) liczba = Math.max(0, Math.round(o.liczba));
   const transport: Wyjazd["transport"] = d < 4 ? "pieszo" : liczba < 15 ? "auta" : liczba < 70 ? "busy" : liczba >= 900 && d > 150 && gosc.poziom <= 2 ? (L.szansa(0.6) ? "pociag_specjalny" : "pociag_rejsowy") : "autokary";
   const eskorta = liczba > 0 && gosc.poziom <= 4 && (rel.typ === "kosa" || rel.typ === "derby" || liczba >= 300);
-  const wsparcie = liczba > 0 ? zgodyKlubu(s, gosc).filter((n2) => { const k2 = Object.values(s.kluby).find((x) => x.nazwa === n2); return !!k2 && odlegloscDrogowa(k2.miasto, gospodarz.miasto, k2.woj, gospodarz.woj) < Math.max(80, d * 0.8); }).slice(0, 3) : [];
+  const wsparcie = liczba > 0 ? ekipyWsparcia(s, gosc, gospodarz, gospodarz.miasto, rel.typ === "derby", gospodarz.woj).filter((x) => x.typ !== "oboz").slice(0, 3).map((x) => x.klub.nazwa) : []; // ta sama lista co w 3D
   const skad = liczba > 0 ? skadJada(kib, gospodarz.miasto, gospodarz.woj, `${s.sezon}|${s.kolejka}|${gosc.id}`) : [];
   return { liczba, odleglosc: d, ...(skad.length ? { skad: skad.map((x) => x.miejsce) } : {}), transport, eskorta, zakaz, wsparcieZgody: wsparcie.length ? wsparcie : undefined, czynniki, opis: opisWyjazdu(L, gosc, gospodarz, liczba, d, transport, eskorta, zakaz, wsparcie, rel.typ) + zMiejsc(skad) };
 }

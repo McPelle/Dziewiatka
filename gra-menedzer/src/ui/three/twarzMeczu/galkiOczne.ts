@@ -39,6 +39,8 @@ function daneGalki(geo: THREE.BufferGeometry): DaneGalki {
 
 const _R = new THREE.Matrix4(), _T = new THREE.Matrix4(), _Ti = new THREE.Matrix4(), _S = new THREE.Matrix4(), _Si = new THREE.Matrix4(), _c = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, "YXZ");
 
+/** Połowa rozstawu źrenic [m]. */
+const ROZSTAW_OCZU = 0.0316;
 /** Podpina obrót gałek pod siatkę oka 4K (SkinnedMesh z kością „head”). Zwraca uniformy do shadera (GLSL i TSL). */
 /** `galka` — geometria gałki (siatka „Oczy”): środek obrotu rogówki to środek gałki, nie środek samej czaszy rogówki. */
 export function podlaczGalki(m: THREE.Mesh, katy: KatyWzroku, galka?: THREE.BufferGeometry): UniformyGalek {
@@ -46,27 +48,23 @@ export function podlaczGalki(m: THREE.Mesh, katy: KatyWzroku, galka?: THREE.Buff
   const sm = m as THREE.SkinnedMesh, dg = daneGalki(galka ?? m.geometry);
   const ik = sm.isSkinnedMesh ? sm.skeleton.bones.findIndex((b) => b.name === "head") : -1;
   const stary = m.onBeforeRender;
-  let zero = true;
-  m.onBeforeRender = function (r, s, c, g, mt, gr) {
-    stary.call(this, r, s, c, g, mt, gr);
-    const yaw = katy.value.x, pitch = katy.value.y;
-    if (Math.abs(yaw) < 1e-4 && Math.abs(pitch) < 1e-4) { if (!zero) { for (const k of [u.uGalkaBL, u.uGalkaBP, u.uGalkaSL, u.uGalkaSP]) k.value.identity(); zero = true; } return; }
-    zero = false;
+  const licz = () => {
+    const yaw = katy.value.x, pitch = katy.value.y, zb = Math.atan(ROZSTAW_OCZU / Math.max(0.35, katy.value.z || 3)) + 0.007; // zbieżność: oba oczy patrzą w ten sam punkt (z — odległość do niego [m], 0 — rozmówca 3 m dalej); równoległe patrzyły „w próżnię”
     const wezlowy = ik >= 0; // macierze po skinningu zawsze (port WebGPU może mieć inny obiekt materiału niż ten w siatce)
     // obrót: oś Y (w lewo / w prawo, twarz patrzy w +z), oś X (w górę: pitch > 0 → oś optyczna ku +y)
-    _R.makeRotationFromEuler(_e.set(-pitch, yaw, 0));
     const inf = m.morphTargetInfluences;
     if (wezlowy) { // układ siatki po skinningu: S = bindMatrixInverse · (kość · odwrotność kości) · bindMatrix
       _S.multiplyMatrices(sm.bindMatrixInverse, sm.skeleton.bones[ik].matrixWorld).multiply(sm.skeleton.boneInverses[ik]).multiply(sm.bindMatrix); _Si.copy(_S).invert();
     }
     for (const s0 of [0, 1] as const) {
-      _c.copy(dg.c[s0]); const d = dg.d[s0];
+      _R.makeRotationFromEuler(_e.set(-pitch, yaw + (s0 === 0 ? -zb : zb), 0)); _c.copy(dg.c[s0]); const d = dg.d[s0];
       if (inf) for (let k = 0; k < inf.length && k * 3 < d.length; k++) { const w = inf[k]; if (w !== 0) { _c.x += d[k * 3] * w; _c.y += d[k * 3 + 1] * w; _c.z += d[k * 3 + 2] * w; } }
       _T.makeTranslation(_c.x, _c.y, _c.z); _Ti.makeTranslation(-_c.x, -_c.y, -_c.z);
       const B = (s0 === 0 ? u.uGalkaBL : u.uGalkaBP).value; B.multiplyMatrices(_T, _R).multiply(_Ti);
       if (wezlowy) (s0 === 0 ? u.uGalkaSL : u.uGalkaSP).value.multiplyMatrices(_S, B).multiply(_Si);
     }
   };
+  m.onBeforeRender = function (r, s, c, g, mt, gr) { stary.call(this, r, s, c, g, mt, gr); licz(); }; m.userData.krokZywy = licz; // krokZywy: woła go też krok twarzy (twarzModelu) — silnik meczu pomija haki siatek ze szkieletem
   return u;
 }
 

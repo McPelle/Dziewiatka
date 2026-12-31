@@ -8,6 +8,7 @@
 // Brzegi (dekolt, dół, rękawy): reguła brzegowa — brzeg gładki, ale w miejscu.
 // LOD: wersja HD tylko blisko kamery (pilkarzModel.lodPostaci), daleko — siatka bazowa (słabe telefony: profil „lekka” — zawsze bazowa).
 import * as THREE from "three";
+import { rownyDekolt } from "./dekoltKoszulki4k";
 
 export interface SiatkaSurowa {
   /** położenia (n×3) */ P: Float32Array;
@@ -377,6 +378,7 @@ export function przygotujKoszulke(scena: THREE.Object3D): void {
   g.userData.wygladzenie2118 = wygladzKoszulke(P, T, { P: SP, N: SN });
   let cialo4k = false; scena.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "Przedramie") cialo4k = true; });
   if (cialo4k) g.userData.dekolt2118 = wyprostujDekolt(P, T, SP, SN, sk.geometry.getIndex()?.array); // tylko ciało 4K (sesja 5): stary model ma szeroki dekolt MakeHuman — tam kołnierz z wypełnieniem jak dotąd
+  if (cialo4k) try { rownyDekolt(P, T, { P: SP, N: SN }, Object.entries(ko.morphTargetDictionary ?? {}).filter(([k]) => /^(c_|kobieta|tusza|stary|afryka|azja|szyja)/.test(k)).map(([, i]) => g.morphAttributes.position?.[i])); } catch { /* uskok przy dekolcie jak dotąd */ }
   for (let i = 0; i < pa.count; i++) pa.setXYZ(i, P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
   // wagi skóry w indeksach szkieletu koszulki (szwy kości przy podziale)
   const ksi = sk.geometry.getAttribute("skinIndex"), ksw = sk.geometry.getAttribute("skinWeight");

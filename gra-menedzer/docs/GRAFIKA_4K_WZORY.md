@@ -61,9 +61,79 @@ Krótko: jak to wygląda naprawdę, zanim powstanie w grze. Własne słowa, bez 
 - **Mężczyźni ok. 22 lat (mm, zdjęcia 3D, n = 50):** nos 36,6 ± 3,3 szer. i 56,9 ± 4,5 wys., usta 51,1 ± 4,8, żuchwa 113,5 ± 6,2, siodełko nosa–broda 120,4 ± 8,2, oczy 32,5 między wewnętrznymi i 90,4 między zewnętrznymi kącikami. **Kobiety (n = 50):** nos 31,2, usta 47,3, żuchwa 107,6, oczy 31,4 i 86,6. [Badanie z Granady, tabela 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC6714104/)
 - **ANSUR II, do 34 lat:** policzki 142,2 ± 6,3 (kobiety 133,6 ± 5,5), siodełko nosa–broda 122,4 (112,8), ucho 63,4 (58,9). [Dane publiczne](https://www.openlab.psu.edu/datasets/ansur2/)
 - **Brew mężczyzny jest płaska i niska:** dolny brzeg 11,2 mm, górny 19,8 mm nad źrenicą. [Goldstein, Katowitz 2005](https://read.qxmd.com/read/16052142/). Długość 47,3 ± 4,6 mm. [Badanie modeli](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_2771635744). Kobieca brew ok. 2 mm wyżej i bardziej łukowata (?).
+- **Otwarcie oczu:** brzeg górnej powieki 3,66 ± 0,89 mm nad środkiem źrenicy, dolnej 5,24 ± 1,22 mm pod nim, szpara 8,9 ± 1,5 mm (dorośli, śr. 59 lat; młodsi szerzej (?)). [Badanie z Adelajdy, tabela 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC11697500/) W modelu powieka wisiała 1,5 mm nad źrenicą i każdy wyglądał na smutnego.
+- **Typy twarzy** (owalna, kwadratowa, okrągła, pociągła, serce, diament, gruszka) rozróżnia stosunek szerokości czoła, policzków i żuchwy oraz długość brody. [Opis miar](https://bespokeunit.com/face-shapes/) Jak często się zdarzają (?). Obrys od policzków do żuchwy jest wypukły; zwężenie zaczęte pod kośćmi policzkowymi daje klin.
+- **Zarost:** wąsy sięgają brzegu wargi i schodzą obok kącików ust do brody, pod dolną wargą po bokach kępki są rzadsze miejsca, policzki rzadsze niż broda, brzeg rzednie na 2–3 cm (?).
+- **Łysienie:** włosy rzedną ku czubkowi na kilku centymetrach, nie kończą się równym paskiem (?). **Włosy upięte:** linia czoła z cienkich włosków, coraz gęstszych i dłuższych ku tyłowi (?).
+- **Rzęsy mężczyzn** są krótsze i cieńsze niż w makijażu; z bliska widać pojedyncze włoski, nie wachlarz (?).
 - **Usta w spoczynku są zamknięte,** oddycha się nosem; otwarte usta dopiero przy zadyszce.
 - **Przedziałek** to cienka linia skóry (2–3 mm), włosy odchodzą od niej na obie strony (?).
 - **Włosy cięte maszynką** (3–6 mm): widać pojedyncze włosy w jednym kierunku, przy czole rzadsze i cieńsze, bez kępek i płytek (?).
 - **Plaster na nosie** leży na środku nosa, tuż nad skrzydełkami, i przylega do obu boków (?).
 - **Model przed poprawką:** żuchwa 130 mm u każdego, brwi 25 mm nad źrenicą, suwak ust zmieniał je o 1 mm; u ok. 11% osób skóra pod okiem wchodziła w gałkę. Po: wszystkie miary w granicach normy, rozrzut jak u ludzi.
-- **W grze:** `twarzMeczu/ksztaltTwarzy4k.ts` (poprawka bryły, światło z kształtu osoby, zamknięte usta, skóra przed gałką), `twarzParametry.ts` (`WYRAZ`, `KOBIECE`), `wlosy/karty.ts` (krótki włos z odcinka pasma o swojej długości). Sprawdzian: `npx tsx scripts/grafika4k/miaryTwarzy.ts`.
+- **W grze:** `twarzMeczu/ksztaltTwarzy4k.ts` (poprawka bryły, typy twarzy, powieki, światło z kształtu osoby, zamknięte usta, skóra przed gałką), `twarzParametry.ts` (`WYRAZ`, `KOBIECE`), `wlosy/karty.ts` (krótki włos z odcinka pasma o swojej długości). Sprawdzian: `npx tsx scripts/grafika4k/miaryTwarzy.ts`.
+
+## Oczy, piegi, opalenizna, loki, kołnierz (uwagi z 30.12.2026)
+- **Kolory oczu Polaków** (1020 dorosłych): niebieskie i szare 52,5%, piwne 21,4%, brązowe 13,7%, zielone 12,5%. [Pośpiech i in. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4912978). Południe Europy i Afryka: przewaga brązu (?).
+- **Oko z bliska:** tęczówka ma ciemny brzeg, górną część przykrywa cień powieki i rzęs, białko nie jest białe (szarokremowe), blik jest mały i jeden (?).
+- **Piegi** 1–3 mm, gęściej na nosie i policzkach, o różnej sile; **pieprzyki** 2–5 mm (?). **Mocna opalenizna** przyciemnia jasną skórę o kilkanaście procent i ociepla ją, ciemną prawie wcale (?).
+- **Włosy afro i kręcone** (zdjęcia piłkarzy na Wikimedia Commons, tylko do porównania): gęsta, ciemna w głębi masa bez prześwitów skóry, loki widać na jej powierzchni i na obrysie; w kręconych pasma skręcają się po kilkanaście włosów razem w luźne zwoje 1–2 cm, w afro zwoje mają kilka milimetrów (?).
+- **Kołnierz** przylega do szyi na całym obwodzie, bez widocznej skóry pod nim (ustalenie gracza).
+
+## Barwa włosów, oko w słońcu, okulary, tarcza (30.12.2026)
+
+- **Barwa włosów w pomiarach** (CIELAB): czarne L* 17,3, a* 1,8, b* 1,6; jasny brąz L* 32,6, a* 6,9, b* 14,4 — włos jest dużo mniej nasycony, niż się wydaje ([J. Soc. Cosmet. Chem. 46/4, tabela I](https://library.scconline.org/v046n04/3)). Nasz jasny brąz miał b* 27, więc szatyni w słońcu wyglądali na rudych. Rude zostają wyraźnie cieplejsze (?).
+- **Oko na dworze:** słońce z góry zatrzymują brew, powieka i rzęsy, więc białko ma jasność skóry w cieniu, a nie bieli; niebo odbija się w tęczówce tylko w wąskiej szparze (?).
+- **Okulary:** szkło ok. 50 mm szerokości, mostek ok. 18 mm, oprawka z tworzywa ok. 2 mm, metalowa ok. 1 mm; szkło węższe u dołu i ścięte od strony nosa (?).
+- **Prewencja:** przezroczysta tarcza ok. 0,56 × 0,98 m trzymana pionowo przed lewą stroną ciała na przedramieniu, pałka w prawej garści, w kasku ciemna wyściółka między skorupą i głową, szyba sięga pod brodę (?).
+- **W grze:** `twarzParametry.barwaWlosow3D`, `twarzMeczu/oslonaOka.ts`, `twarz3d.zbudujOkulary`, `rynsztunek3d.ts`.
+
+## Twarz w świetle dziennym — porównanie z portretami (30.12.2026)
+Zdjęcia CC0 ze StockSnap (tylko do porównania, nie ma ich w repo): młody mężczyzna w słońcu, mężczyzna o ciemnej karnacji w świetle rozproszonym, mężczyzna z pełną brodą, profil w świetle z boku.
+- Usta: kąciki na jednej wysokości, linia ust cienka i miękka; spód górnej wargi w słońcu ciemniejszy, ale nadal czerwony (światło odbite od dolnej wargi).
+- Oczy: w słońcu przymrużone, tęczówka ciemna, białko przygaszone cieniem powieki; blik mały albo niewidoczny.
+- Skóra: odblask na nosie i czole szeroki i miękki, nie kreska. Szorstkość skóry 0,45–0,6 — liczby orientacyjne „?”.
+- Włosy strzyżone maszynką: zarys gęsty od pierwszych 2–5 mm, prześwituje skóra głowy, kolor szarobrązowy, nie czarny.
+- Krótka broda: rzadsza na policzkach, przerwa pośrodku wąsów (rynienka), pasemka jaśniejsze i ciemniejsze.
+
+## Wargi z profilu, cień skóry w słońcu, najciemniejsza skóra (30.12.2026)
+- Profil warg (18 lat, mężczyźni i kobiety, odległość od prostej podstawa nosa–broda): górna warga +4,0 mm, dolna +3,0 mm, bruzda pod dolną wargą ok. −3 mm. Źródło: PMC8683052 („Longitudinal study of cephalometric soft tissue profile traits between the ages of 6 and 18 years”). W modelu było +3,9 / −1,0 / −5,1, a styk warg leżał 7 mm za górną — dlatego górna warga ginęła w cieniu, a dolna świeciła jak półka. Samo przesuwanie dolnej wargi do normy dawało usta „w dzióbek”, bo prawdziwy błąd był w bryle: górna warga była daszkiem (brzeg 7,7 mm przed stykiem), dolna miała szpic „V”, a linia ust była prosta. Teraz brzeg górnej jest cofnięty, jej dół i styk wysunięte: +2,3 / −0,3 / −3,4, styk 3 mm za górną (300 Polaków z DNA).
+- Wysokość czerwieni dolnej wargi 9,5 ± 1,7 mm (PMC6714104, tabela 2); w grze 10,0 ± 1,4.
+- Cień na jasnej twarzy w słońcu: ta sama barwa co w świetle, tylko ciemniejsza — ani zielona, ani ceglasta. Nasycenie spada razem z jasnością (granica w teście `kolorSkory`: nasycenie w słońcu × (L cienia + 16) / (L słońca + 16) + 1), kąt barwy 30–68°. Na zdjęciach cień bywa chłodniejszy od niebieskiego nieba, odbicie trawy widać najwyżej pod brodą „?” (ocena ze zdjęć, bez pomiaru).
+- Najciemniejsza skóra (przedramię od wewnątrz, 101 osób „Black or African American”): L 47,3 ± 7,7, a 9,4 ± 1,1, b 20,1 ± 2,1 — kąt barwy ok. 65°, więc brąz, nie rudy i nie szary. Źródło: PMC3465481.
+- Krótkie boki i jasny zarost: włos 0,05–0,1 mm, z 1–2 m widać cienkie pasma w kierunku włosa i skórę między nimi, nie plamki „?”.
+
+## Tęczówka, proporcje twarzy, plaster na nosie, czarne włosy (30.12.2026)
+- **Tęczówka w dzień:** kolor widać z odległości rozmowy i na zbliżeniu telewizyjnym; ciemny jest tylko wąski brzeg (rąbek) i źrenica. Źrenica w słońcu ma 2–4 mm przy tęczówce ok. 12 mm, wieczorem przy reflektorach jest większa (?). Kolory Polaków: wyżej, „Kolory oczu Polaków”.
+- **Kształt ust z przodu** (zdjęcia CC0 ze StockSnap, tylko do porównania): linia styku faluje — guzek górnej wargi opada pośrodku, obok linia się podnosi; jest miękkim cieniem, nie krawędzią. Górna czerwień to łagodny łuk z łukiem Kupidyna, nieco niższa i ciemniejsza od dolnej. Dolny brzeg dolnej wargi to łuk „U” zwężony ku kącikom.
+- **Linia włosów z bliska:** włosy nie zaczynają się równo — pierwsze 2–3 mm to pojedyncze, cienkie włoski (?).
+- **Niebieskie oczy** są szaroniebieskie, zielone — szarozielone; czysty błękit wygląda jak szkła kontaktowe.
+- **Usta w spoczynku:** wargi luźno zamknięte, szerokość mniej więcej do środka źrenic (w grze 54 ± 4 mm), kąciki prosto albo do 2 mm w górę lub w dół, u każdego inaczej (?).
+- **Zęby (korony widoczne nad dziąsłem, 412 odlewów dorosłych):** siekacz przyśrodkowy górny 8,7 × 10,2 mm, boczny 6,8 × 8,6, kieł 7,8 × 9,9 (szerokość × wysokość). Źródło: [PubMed 25858215](https://pubmed.ncbi.nlm.nih.gov/25858215/). Dwójka krótsza od jedynki o ok. 1 mm, kieł ostry, rogi siekaczy zaokrąglone.
+- **Ile zębów widać:** mężczyźni ok. 22 l. przy rozchylonych wargach 3,7 ± 2,7 mm górnych siekaczy ([Angle Orthodontist 86/4](https://angle-orthodontist.kglmeridian.com/downloadpdf/view/journals/angl/86/4/article-p631.pdf)). W uśmiechu dolna warga idzie wzdłuż brzegu górnych zębów; w krzyku widać oba łuki, język leży na dnie jamy ust, nad nim ciemno (?).
+- **W grze:** `twarzMeczu/usta4k.ts` (korony, dziąsło, język, wnętrze ust, miny ust).
+- **Proporcje twarzy mężczyzny** (średnie z PMC6714104 i ANSUR II, rozrzut stosunków „?”): żuchwa / policzki 0,80 ± 0,035, wysokość nosa / nos–broda 0,45 ± 0,022, szerokość policzków / nos–broda 1,14 ± 0,065. Skrajne połączenia z losowania zbliżają się do średniej (`twarzParametry.proporcjeWNormie`), osoby w normie bez zmian. W grze (300 Polaków): 0,801 ± 0,038, 0,448 ± 0,023, 1,143 ± 0,070.
+- **Plaster na nosie** leży w poprzek miękkiej części nosa, tuż nad skrzydełkami, i nie zasłania nozdrzy ani nasady między oczami (tak pokazują instrukcje na opakowaniach „?”).
+- **Czarne włosy** to bardzo ciemny brąz (L* ok. 17, tabela wyżej), z szerokim, słabym odblaskiem i widocznymi pasmami.
+- **Barwa warg względem skóry tej samej osoby** (jasna skóra): L* niżej o 11–14, a* wyżej o ok. 10, b* niżej o ok. 4 ([J. Soc. Cosmet. Chem. 46/4](https://library.scconline.org/v046n04/3)); na zdjęciach w słońcu górna warga bywa ciemniejsza o 20 i więcej, bo patrzy w dół. Ciemna skóra: górna warga ciemniejsza od skóry, dolna różowawa i jaśniejsza (?).
+- **Kącik ust:** czerwień zwęża się i blednie w ostatnich 4–5 mm, w samym kąciku jest mały, miękki cień; skóra tuż nad i tuż pod kącikiem leży prawie w jednej płaszczyźnie, ok. 1 mm różnicy (?).
+
+## Portret piłkarza: obiektyw, usta, powieki, linia włosów (31.12.2026)
+Źródło miar: 28 oficjalnych portretów jednej drużyny z sezonu 2026/27 ([lechpoznan.pl, pierwsza drużyna](https://www.lechpoznan.pl/lech-poznan-pierwsza-druzyna,11.html)). Zdjęcia tylko obejrzane i zmierzone, nie ma ich w repo ani w grze. Punkty twarzy liczył program MediaPipe Face Mesh (Apache 2.0, tylko narzędzie pomiarowe); te same punkty policzone na naszych awatarach.
+- **Obiektyw i wysokość kamery** decydują o minie. Portret klubowy robi się z ok. 3 m dłuższym obiektywem, z wysokości piersi: twarz jest względem kamery ok. 12° bardziej „od dołu” niż na wprost. Z 1,3 m i na wprost nos i usta wychodzą za duże, usta wyglądają na wydęte, broda jest krótka, a spojrzenie „spode łba”.
+- **Linia ust:** kąciki leżą niżej niż środek linii o 3,7 ± 4,1% szerokości ust. U nas były wyżej — stąd grymas.
+- **Powieki:** górna 0,68 ± 0,12 promienia tęczówki nad jej środkiem, dolna 0,87 ± 0,09 pod nim. Otwarcie oka (wysokość do szerokości) 0,32 ± 0,03.
+- **Usta:** szerokość 0,77 ± 0,08 rozstawu źrenic, warga górna 0,13 ± 0,03 i dolna 0,18 ± 0,03 szerokości ust — ludzie różnią się tu bardziej, niż różniły się nasze twarze.
+- **Brew:** 0,19 ± 0,03 rozstawu źrenic nad powieką, na zewnątrz opada o 9,9 ± 2,7°.
+- **Linia włosów na czole:** nierówna, z pojedynczych włosów, które gęstnieją na ok. 1–1,5 cm; przy krótkich bokach długość rośnie płynnie ku czubkowi (ocena ze zdjęć „?”).
+- **W grze:** `obraz3d/portret.ts` (`DALEJ`, `Z_DOLU`), `ksztaltTwarzy4k.ts` (`LINIA_UST`, `POWIEKI`), `twarzParametry.ts` (`WYRAZ`, `SPOKOJ`), `wlosyModelu.ts` (`liniaF`), `karty.ts` (pas czoła).
+- Ucho na tych samych 28 portretach (0 — środek brwi, 1 — podstawa nosa; odczyt z linijki): góra 0,38 ± 0,15, dół 1,23 ± 0,19, czyli od wysokości oczu do połowy między nosem a ustami; oczy leżą na 0,30, linia ust na 1,34. Rozrzut jest duży, bo każdy trzyma głowę inaczej (od 0,12–1,00 do 0,67–1,55).
+- Usta z bliska: górna warga ma dwa szczyty ok. 6 mm od środka i opada prosto do kącików, linia ust jest prawie prosta, dolna warga jaśnieje ku dołowi bez ostrej granicy; kilka osób na 28 lekko się uśmiecha.
+
+## Dziecko 7–14 lat: proporcje głowy (31.12.2026)
+
+- Średnie z 85 dzieci (PMC8156684, tabela 2, mm): nos–broda 87,6 (5–6,5 roku), 100,1 (10–11,5), 105,2 (13–14,5); nasada nosa–podnosie 36,1 / 45,5 / 44,6; szerokość nosa 27,3 / 30,4 / 30,3; policzki 116,9 / 126,2 / 129,4; usta 36,8 / 43,1 / 44,1.
+- Dorosły mężczyzna w tych samych miarach (nasze normy wyżej): nos–broda ok. 122, nos ok. 54, policzki ok. 139, usta ok. 53. Dziewięciolatek ma więc twarz niższą o ok. 22%, nos krótszy o ok. 23%, usta węższe o ok. 22%, policzki węższe o ok. 11%.
+- Czaszka i oczy rosną najwcześniej: w wieku 7–12 lat ok. 94–97% wymiaru dorosłego, nos 83–88%, usta 86–90% (PMC4841054, zestawienie „?”). Stąd wrażenie dużych oczu i wysokiego czoła.
+- Na boisku: dzieci z eskorty mają zwykle 6–10 lat, podający piłki 11–16; dziewczynki grają w związanych włosach „?”.
+

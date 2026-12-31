@@ -15,7 +15,8 @@ import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { opcjePostaciOsoby, ubiorOsoby, SKALA_DZIECKA, type RolaOsobyTla, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
 import { czapkaZimowa3d, nalozWierzch, znakiOdziezyKlubu } from "../ubior3d";
 import { czapkaDaszek4k, materialLodOdziezy } from "./odziez4k";
-import type { BudowaCiala } from "../../engine/budowa";
+import { budowaOsoby, type BudowaCiala } from "../../engine/budowa";
+import { haszDna } from "../../engine/dna";
 import { lodDziecka } from "./dzieckoLod";
 
 const MAT = new Map<string, THREE.Material>();
@@ -129,13 +130,16 @@ function maskaKamizelkiLod(p: Postac, szafa: NonNullable<ReturnType<typeof ubran
 export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = true): Postac {
   if (u.rola === "eskorta") return postacDziecka(u, o);
   const foto = u.rola === "fotoreporter" && !!u.napis /* 2.2.0: plastron FOTO jako kamizelka na ubraniu, jak u służb */, szafa = foto ? undefined : ubranieOsoby(u), sluzby = !szafa && (u.rola === "steward" || u.rola === "ochrona" || u.rola === "porzadkowy" || foto) && !!u.napis, podKam = u.dlugiRekaw || foto ? u.dodatek : "#20252e";
-  const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), ubranie: szafa, ...(sluzby ? { koszulka: podKam, dodatek: podKam, wzor: "jednolity" } : {}), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
+  const latem = u.rola === "podajacy" && !u.kurtka && !u.dlugiRekaw; // 2.2.0: podający piłki w cieple — koszulka, spodenki i getry (jak w opisie roli), nie długie spodnie
+  const maly = u.rola === "podajacy" && u.skala < 0.95 ? opisDziecka(o.osoba ?? `podajacy-${o.seed ?? 1}`, u.skala, o.dna, 22) : null; // 2.2.0: podający piłki to dzieci i młodzież, nie pomniejszeni dorośli
+  const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), ...(maly ? { budowa: o.budowa ?? maly.budowa, twarzOs: o.twarzOs ?? maly.twarzOs } : {}), ubranie: latem ? undefined : szafa, ...(latem ? { dziecko: true, cywil: false, spodenki: u.spodnie, getry: u.skarpety } : {}), ...(sluzby ? { koszulka: podKam, dodatek: podKam, wzor: "jednolity" } : {}), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
   if (u.skala !== 1) p.g.scale.multiplyScalar(u.skala);
+  if (maly) powiekszGlowe(p, (0.86 + (maly.lat - 7.5) * 0.0125) / u.skala); // głowa rośnie wolniej niż ciało
   p.g.userData.ubiorOsoby = u;
   if (u.czapka === "zimowa" || u.czapka === "z daszkiem")
     dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: false, /* szalik z szafy (odziez4k) */ kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
   if (u.czapka === "czapkaPolicyjna" && p.rig) czapkaDaszek4k(p.rig, u.kolorCzapki); // służbowa czapka z daszkiem w kolorze munduru (dawniej walec)
-  const prew = u.rola === "policjant" && u.czapka === "kask"; if (prew) rynsztunek(p, u.kolorCzapki, u.akcesoria.includes("tarcza"), !!o.lekka); // oddział prewencji
+  const prew = u.rola === "policjant" && u.czapka === "kask"; if (prew) rynsztunek(p, u.kolorCzapki, u.akcesoria.includes("tarcza"), !!o.lekka, !szafa); // oddział prewencji
   const n = prew ? null : nakrycie(u); if (n) naGlowie(p, n); if (u.czapka === "kominiarka" || prew) { const w: THREE.Object3D[] = []; p.g.traverse((o) => { if (o.userData.czesc === "WlosyKarty") w.push(o); }); for (const o of w) o.removeFromParent(); } // włosy pod dzianiną
   // 2.2.0: czapka, kask i szalik na każdym planie (jak czapka zawodnika) — na planie średnim osoba nagle była bez czapki
   if (n && !n.name) n.name = "nakrycieGlowy";
@@ -156,6 +160,17 @@ export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = t
   return p;
 }
 
+/** 2.2.0: jak wygląda dziecko o tej skali postaci (0,70 — ok. 7,5 roku, 0,78 — 10, 0,88 — niecałe 14 lat): twarz z dziecięcymi proporcjami dla wieku, szczupłe ramiona bez mięśni dorosłego (co ósme krąglejsze),
+ *  zwykłe dziecięce fryzury, co trzecie to dziewczynka. Wszystko z id osoby — to samo dziecko w każdym ujęciu. */
+function opisDziecka(id: string, skala: number, dna: number | undefined, dziewczynek: number) {
+  const h = haszDna(`dziecko:${id}`), lat = Math.max(6, Math.min(16, 7.5 + (skala - 0.7) * 35 + ((h >>> 5) % 100) / 100 - 0.5)), wzrost = 171 + (h % 15), bmi = (h >>> 11) % 8 === 0 ? 25.5 : 19.6 + ((h >>> 14) % 20) / 10, dz = (h >>> 19) % 100 < dziewczynek;
+  return { lat, budowa: budowaOsoby({ id, dna: h, wzrost, waga: (bmi * wzrost * wzrost) / 1e4 }, "zawodnik"), twarzOs: { seed: `dziecko:${id}`, dna, rola: "junior", wiek: 14, dziecko: lat, plec: dz ? "K" : "M", cechy: { zarost: 0, ...(dz ? {} : { stylWlosow: [0, 2, 5, 0, 2, 5, 4, 0, 5, 2][(h >>> 23) % 10] }) } } as OpcjeOsoby3D["twarzOs"] };
+}
+/** Głowa dziecka względem ciała: kość głowy powiększona `k` razy, także po mikserze animacji. */
+function powiekszGlowe(p: Postac, k: number, odZera = false): void {
+  const r = p.rig, glowa = r?.kosci.head; if (!r || !glowa) return; const baza = odZera ? new THREE.Vector3(1, 1, 1) : glowa.scale.clone(), prev = r.poMikserze, ust = () => glowa.scale.copy(baza).multiplyScalar(k); ust(); r.poMikserze = (x) => { prev?.(x); ust(); };
+}
+
 /** 2.1.24 [postac]: wariant DZIECKA (eskorta przedmeczowa, ubiorOsoby("eskorta", id, { barwy, temp, opad })) na tej samej ścieżce
  *  postaci co dorośli (stworzPostac → model 4K): ciało ×0,7, głowa ×0,86 (kość głowy powiększona względem ciała, także po
  *  mikserze animacji), twarz młoda z generatora twarzy (rola „junior”, najmłodszy wiek generatora, gładko, krótkie włosy z kart —
@@ -163,13 +178,15 @@ export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = t
  *  rękawem (nalozWierzch) i czapka zimowa (czapkaZimowa3d). `bezTwarzy` z opcji jest pomijane. Koszt: twarz jak u zawodnika. */
 function postacDziecka(u: UbiorOsoby, o: OpcjeOsoby3D): Postac {
   const id = o.osoba ?? `eskorta-${o.seed ?? 1}`;
-  const op = { ...o, bezTwarzy: false } as OpcjeOsoby3D & { bezTwarzy?: boolean };
-  const p = stworzPostac({ ...op, ...opcjePostaciOsoby(u), nr: 0, seed: o.seed ?? 1, model: o.model ?? true,
-    twarzOs: { seed: `eskorta:${id}`, dna: o.dna, rola: "junior", wiek: 14, cechy: { stylWlosow: 0, zarost: 0 } } } as Parameters<typeof stworzPostac>[0]);
+  const op = { ...o, bezTwarzy: false } as OpcjeOsoby3D & { bezTwarzy?: boolean }; const opis = opisDziecka(id, SKALA_DZIECKA.cialo, o.dna, 34);
+  // 2.2.0: gdy jest ciepło — pełny komplet drużyny jak u zawodników: koszulka, spodenki i getry (dotąd długie spodnie, przebijały z tyłu koszulkę). WZÓR: eskorta przed meczem Austria – Grecja 2013
+  // (Wikimedia Commons, „Player escort”). W chłodzie dres i kurtka bez zmian.
+  const komplet = !u.kurtka && !u.dlugiRekaw ? { dziecko: true, cywil: false, ubranie: undefined, spodenki: u.spodnie, getry: u.skarpety } : {};
+  const p = stworzPostac({ ...op, ...opcjePostaciOsoby(u), ...komplet, nr: 0, seed: o.seed ?? 1, model: o.model ?? true,
+    budowa: opis.budowa, twarzOs: opis.twarzOs } as Parameters<typeof stworzPostac>[0]);
   const s = SKALA_DZIECKA.cialo; p.g.scale.multiplyScalar(s); // proporcje dziecka zawsze z SKALA_DZIECKA (u.skala nadpisane przez scenę — bez znaczenia)
   p.g.userData.ubiorOsoby = u; p.g.userData.dziecko = true;
-  const r = p.rig, glowa = r?.kosci.head;
-  if (r && glowa) { const k = SKALA_DZIECKA.glowa / s, prev = r.poMikserze; glowa.scale.setScalar(k); r.poMikserze = (x) => { prev?.(x); glowa.scale.setScalar(k); }; }
+  const r = p.rig; powiekszGlowe(p, SKALA_DZIECKA.glowa / s, true);
   if (r && u.kurtka) nalozWierzch(r, { rodzaj: "kurtka", kolor: u.koszulka, dodatek: u.dodatek, herb: false, dlugi: false, rekaw: "dlugi", ...(u.marka ? { marka: u.marka } : {}) }, !!o.lekka);
   else if (u.marka) znakiOdziezyKlubu(r, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): strój akademii z logo producenta klubu
   if (r && u.czapka === "zimowa") czapkaZimowa3d(r, u.kolorCzapki);

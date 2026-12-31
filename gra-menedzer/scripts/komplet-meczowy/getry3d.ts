@@ -127,7 +127,7 @@ export async function sprawdzGetry3d(ok: Ok, log: (s: string) => void): Promise<
     // spoczynek ≤ 0,5 mm; w pozach 99% wierzchołków ≤ 2 mm (reszta: fałd z tyłu zgiętego kolana — mieszanie wag kości, nie budowa)
     const mxS = Math.max(9e-9, ...odejscia.spoczynek), p99 = odejscia.pozy.sort((x, y) => x - y)[Math.floor(odejscia.pozy.length * 0.99)] ?? 9;
     ok(zMorfami === 2 && odejscia.spoczynek.length > 1000 && mxS <= 0.0005 && p99 <= 0.002, "G-jeden", `rysowany getr zgodny z budową osoby (2.2.0): odejście od siatki z morfami w spoczynku ${(mxS * 1000).toFixed(2)} mm (próg 0,5), w pozach p99 ${(p99 * 1000).toFixed(2)} mm (próg 2), osób z morfami ${zMorfami}/2`);
-    ok(skora0 > 6052 && /^1924 893 $/.test(lody) && kolanoLod === 0, "G-jeden", `skóra kolana zagęszczona tylko na LOD 0: LOD 0 ${skora0} wierzch. (model 6052), LOD dalekie ${lody.trim()} (model od 30.12: 1924 893), dodanych przy kolanie ${kolanoLod}`);
+    ok(skora0 > 6052 && lody.trim().split(" ").length === 2 && +lody.split(" ")[0] <= 1490 && +lody.split(" ")[1] <= 751 && kolanoLod === 0, "G-jeden", `skóra kolana zagęszczona tylko na LOD 0: LOD 0 ${skora0} wierzch. (model 6052), LOD dalekie ${lody.trim()} (limit 1490 751), dodanych przy kolanie ${kolanoLod}`);
     log(`  G. getr jednym kawałkiem (G135 cz. 5): krawędzi wewnątrz ${krawedzi}; grubość w spoczynku ${prz.slice(0, 5).join(", ")}; maks. różnica w pozach ${(maksRozn * 1000).toFixed(2)} mm (${gdzieR}); rysowany getr od siatki z morfami: spoczynek ≤ ${(mxS * 1000).toFixed(2)} mm, pozy p99 ${(p99 * 1000).toFixed(2)} mm; skóra LOD 0 ${skora0} wierzch.`);
   }
 

@@ -840,6 +840,10 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     ciagnij(gD, b.s, b.prz.dolne, undefined, (u) => zacB(u, 0)); ciagnij(gG, b.s, b.prz.gorne, undefined, (u) => zacB(u, 1));
     const otwarteKonce = !b.s.luk && !(narozniki && rogi.some((r) => (b.st === "S" && r.sz > 0) || (b.st === "N" && r.sz < 0) || (b.st === "E" && r.sx > 0) || (b.st === "W" && r.sx < 0)));
     if (otwarteKonce || b.s.luk) { zaslepka(gD, b.s, b.s.t0, b.prz.zarys, c.beton); zaslepka(gD, b.s, b.s.t1, b.prz.zarys, c.beton); }
+    if (!b.s.luk) for (const r of rogi) { // narożnik ma tyle rzędów, co płytsza z sąsiednich trybun
+      const wz = b.st === "S" || b.st === "N", przy = b.st === "S" ? r.sz > 0 : b.st === "N" ? r.sz < 0 : b.st === "E" ? r.sx > 0 : r.sx < 0; if (!przy || b.prz.uTyl < r.prz.uTyl + 0.4) continue;
+      const q = b.s.map(b.s.t1, 0, 0), t = Math.sign(wz ? q[0] : q[2]) === (wz ? r.sx : r.sz) ? b.s.t1 : b.s.t0; zaslepka(gD, b.s, t, b.prz.zarys, c.beton); if (zamknieta) zaslepka(gG, b.s, t, [[r.prz.uTyl - 0.1, 0], [b.prz.uTyl + 0.6, 0], [b.prz.uTyl + 0.6, b.yDach - 1.2], [r.prz.uTyl - 0.1, b.yDach - 1.2]], c.elew);
+    }
     let yDachF = 0;
     if (b.t.dach) {
       const uF = b.t.stara ? 0 : b.prz.uTyl > 20 ? 2 : 0.2, uB = (otok ? tylOtoku : b.prz.uTyl) + 0.6; // krawędź dachu nie wystaje nad pas bezpieczeństwa
