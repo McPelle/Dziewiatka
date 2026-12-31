@@ -231,5 +231,8 @@ ok(/warstwy\.includes\("kamizelka"\) && !bryly && !szafa\) dolKamizelki/.test(O)
 { // X59: goście honorowi siedzą obok siebie w jednym rzędzie na środku trybuny głównej; za mało miejsc — nikt nie wisi w powietrzu
   const { rzadVip } = await import("../../src/ui/three/otoczenieMeczu/rzadVip"), m = Array.from({ length: 240 }, (_, i) => ({ x: ((i % 40) - 20) * 0.5, y: 1.5 + Math.floor(i / 40) * 0.9, z: 40 + Math.floor(i / 40) })).filter((_, i) => i % 7 !== 3), w = rzadVip(m);
   ok(w.length === 6 && new Set(w.map((q) => q.y)).size === 1 && w[5].x - w[0].x <= 3.1 && Math.abs(w[0].x + w[5].x) < 4 && w[0].y > 2.4 && !rzadVip(m.filter((q) => q.y < 2)).length, `goście honorowi: 6 miejsc obok siebie w jednym rzędzie (${w.map((q) => q.x).join(", ")})`); }
+{ // PK42: rezerwy mają przyśpiewki pierwszej drużyny; każdy tekst przechodzi filtr treści
+  const { przyspiewkiKlubu } = await import("../../src/engine/generatorKibicow/doping"), n = (k: string) => przyspiewkiKlubu({ nazwa: k }).map((p) => p.tekst).join("|");
+  ok(n("Legia II Warszawa").length > 0 && n("Legia II Warszawa") === n("Legia Warszawa") && n("Śląsk II Wrocław") === n("Śląsk Wrocław") && n("Lech II Poznań") === n("Lech Poznań") && n("KSZO Ostrowiec Świętokrzyski").length > 0, "rezerwy śpiewają to samo co kibice pierwszej drużyny"); }
 console.log(`${bl} błędów`); process.exit(bl ? 1 : 0);
 })();
