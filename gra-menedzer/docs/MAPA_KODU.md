@@ -2424,7 +2424,7 @@
 - `silnikSymulacja3d.ts` (62) Haki 3D dla danych z engine/silnikSymulacja (moduł NIE modyfikuje Mecz3D.tsx — właściciel sceny podpina je w k
 - `skarpety3d.ts` (125) Skarpety antypoślizgowe (grip socks) pod getrem ciętym nad kostką — łatka 1.4 (zgłoszenie gracza: „Brak skarpe
 - `skoraJednolita.ts` (187) Jednolita skóra postaci (łatka 1.6, zgłoszenie gracza: skóra nogi w dwóch odcieniach — uda jaśniejsze, łydka n
-- `skoraKolana.ts` (96) 2.1.27 [postac] (G135 cz. 4, „jeden zawodnik do końca”): zagęszczenie skóry kolana postaci 4K.
+- `skoraKolana.ts` (103) 2.1.27 [postac] (G135 cz. 4, „jeden zawodnik do końca”): zagęszczenie skóry kolana postaci 4K.
 - `skoraUda.ts` (42) 2.2.0 UBIÓR: pas uda pod nogawką (część „Lajkry”, od 0,62 m) ma być tą samą skórą co noga niżej. Model jest ta
 - `sponsorzyStadionu3d.ts` (211) SPONSORZY WIDOCZNI NA STADIONIE (3D) — po podpisaniu umowy, znikają po jej wygaśnięciu. Co i gdzie — engine/re
 - `sprzatanie.ts` (48) Sprzątanie scen 3D: zwolnienie pamięci GPU (geometrie, materiały, tekstury, render targety) i kontekstu WebGL.
@@ -2446,9 +2446,9 @@
 - `trybuny3d.ts` (1042) Trybuny 3D budowane z przekrojów „ciągniętych" po prostej (trybuna) albo po łuku (narożnik, łuk za bramką przy
 - `tuleja3d.ts` (102) 2.2.0 UBIÓR (zasada gracza 29.12: „każdy element przylega do ciała tak jak w rzeczywistości”): wspólne narzędz
 - `twarz3d.ts` (1148) Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt tw
-- `twarzModelu.ts` (926) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
+- `twarzModelu.ts` (930) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
 - `twarzParametry.ts` (607) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
-- `twarzSkora4k.ts` (142) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
+- `twarzSkora4k.ts` (145) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
 - `ubiorStadionuMeczu.ts` (186) UBIÓR STADIONU MECZU (sesja 7) — wszystko, co scena meczu zakłada na stadion wg rozgrywek, w JEDNYM miejscu dl
 - `ukladPiersi.ts` (98) Układ przodu koszulki 3D (metry siatki piłkarza, przodem do +Z; lewa pierś zawodnika = +x): herb, producent, s
 - `wagiBarku.ts` (18) 2.2.0 UBIÓR: bark koszulki bez plamki i dziurki. Na szwie rękawa z tułowiem sąsiednie wierzchołki miały skokow
@@ -2578,7 +2578,7 @@
 - `emocjeMeczu.ts` (180) TWARZ W MECZU — czysta logika (bez three.js): emocje meczowe, rzut mimiki na morfy modelu, mruganie, wzrok, LO
 - `galkiOczne.ts` (83) G50 (sesja 5): RUCH GAŁEK OCZNYCH postaci 4K — wzrok, sakkady i mikrosakkady z twarzZywa (krokWzroku) widoczne
 - `ksztaltBrwi.ts` (17) Kształt brwi osoby — jedna formuła dla postaci 3D (twarzSkora4k), portretu z menu (twarz3d) i sprawdzianu podo
-- `ksztaltTwarzy4k.ts` (223) Grafika 4K — kształt twarzy modelu według miar prawdziwych ludzi i światło z kształtu osoby.
+- `ksztaltTwarzy4k.ts` (228) Grafika 4K — kształt twarzy modelu według miar prawdziwych ludzi i światło z kształtu osoby.
 - `oslonaOka.ts` (45) Osłona oka 4K: oko leży w oczodole, za powieką, rzęsami i łukiem brwiowym. Bez tego w dziennym świetle meczu s
 - `przebiegEmocji.ts` (128) PRZEBIEG EMOCJI W CZASIE (E5, ujęcia W1/W2/W4) — czysta logika (bez three.js), jedno źródło dla symulacji i me
 - `twarzZywa.ts` (331) TWARZ ŻYWA — dopracowanie twarzy modeli 3D (mecz, ławka, sędziowie, trenerzy; też rozmowy i zdjęcie drużyny):

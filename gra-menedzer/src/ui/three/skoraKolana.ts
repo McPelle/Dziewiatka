@@ -12,9 +12,16 @@ export const KOLANO_OD = 0.42, KOLANO_DO = 0.56;
 const GLOWA_KRAWEDZ = 0.0085, MAX_KRAWEDZ = 0.012, PRZEBIEGI = 3, X_NOGI = 0.3;
 const GOTOWE = new WeakSet<THREE.BufferGeometry>();
 
+/** Grafika 4K (E6): palce dłoni — krawędzie do 11 mm między pierścieniami dawały w zgięciu kanciasty obrys; jeden podział po krzywej PN tam, gdzie prowadzą kości palców (2 dłonie: 3647 → ok. 6400 punktów, raz na wspólną geometrię). */
+function zageszczPalce(korzen: THREE.Object3D): void {
+  korzen.traverse((o) => { const m = o as THREE.SkinnedMesh, g = m.geometry; if (!m.isSkinnedMesh || (m.material as THREE.Material | undefined)?.name !== "Dlonie" || GOTOWE.has(g) || !g.getIndex()) return; GOTOWE.add(g);
+    const P = g.getAttribute("position"), SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight"), palec = m.skeleton.bones.map((b) => /^(thumb|index|middle|ring|pinky)_0[123]_/.test(b.name)), kl = (x: number, y: number, z: number) => `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`, S = new Set<string>();
+    for (let i = 0; i < P.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (palec[SI.getComponent(i, k)]) w += SW.getComponent(i, k); if (w > 0.3) S.add(kl(P.getX(i), P.getY(i), P.getZ(i))); }
+    zageszczObszar(g, (x, y, z) => S.has(kl(x, y, z)), 0.006, 1); g.computeBoundingBox(); g.computeBoundingSphere(); });
+}
 /** Zagęszcza skórę kolana we wspólnej geometrii modelu (raz). Zwraca liczbę dodanych wierzchołków. */
 export function zageszczSkoreKolana(korzen: THREE.Object3D): number {
-  let sk: THREE.Mesh | undefined;
+  zageszczPalce(korzen); let sk: THREE.Mesh | undefined;
   korzen.traverse((o) => { const m = o as THREE.Mesh; if (!sk && m.isMesh && (m as THREE.SkinnedMesh).isSkinnedMesh && (m.material as THREE.Material | undefined)?.name === "Skora" && !m.geometry.getAttribute("_czesc")) sk = m; });
   const g = sk?.geometry; if (!g || GOTOWE.has(g) || !g.getIndex()) return 0;
   GOTOWE.add(g);

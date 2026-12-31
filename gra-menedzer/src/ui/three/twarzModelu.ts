@@ -141,7 +141,7 @@ vec3 twarzKolor(vec3 alb){
   if (uSkoraP.r > 0.0) alb = skoraJednolita(alb, dot(uSkoraP, vec3(0.3, 0.55, 0.15)));
 #ifdef SKORA_4K
   twUklad(p); vec3 brwiW = twBrwi(p, ax); // pochodne przed rozgałęzieniami
-  if (gTwW > 0.0) { alb = mix(alb, twSkora(uSkoraP.r > 0.0 ? skoraJednolita(diffuse * uTwOdn, dot(uSkoraP, vec3(0.3, 0.55, 0.15))) : diffuse * uTwOdn, p, ax), gTwW); gTwAO = mix(1.0, gTwN.b, 0.9 * gTwW) * (1.0 - 0.75 * gTwSt);
+  if (gTwW > 0.0) { alb = mix(alb, twSkora(uSkoraP.r > 0.0 ? skoraJednolita(diffuse * uTwOdn, dot(uSkoraP, vec3(0.3, 0.55, 0.15))) : diffuse * uTwOdn, p, ax), gTwW); gTwAO = mix(1.0, gTwN.b, 0.9 * gTwW); /* ten napis podmienia kibiceZBliska.ceraWidza */ gTwAO *= 1.0 - 0.75 * gTwSt;
     if (uZSkora.x > 0.5) { float pot = clamp(uZSkora.z * 1.4 - 0.4, 0.0, 1.0), ile = max(uSkMokro * 0.5, pot * (0.16 + 0.6 * strefaT(p) + 0.3 * smoothstep(0.02, 0.05, p.y))) * gTwW; if (ile > 0.01) { twKrople(p, ile); twStruzki(p, max(uSkMokro * 0.5, pot * pot * 0.26) * gTwW * max(smoothstep(0.026, 0.038, ax), smoothstep(0.03, 0.045, p.y))); } } } // krople na skórze: deszcz, pot po wysiłku
 #endif
   if (p.y < -0.2 || p.y > 0.2 || ax > 0.13) return alb;
@@ -524,7 +524,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.62, 0.47, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25) /* sucha skóra: na nosie i czole miękki odblask, nie mokra kreska (pomiary skóry: szorstkość 0,45–0,6); pot i deszcz dodają połysk niżej */, gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - gKrC;\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => (mW ? "twarzModelu93lw" : "twarzModelu93") + (s4 ? "s4" : "");
+  mat.customProgramCacheKey = () => (mW ? "twarzModelu94lw" : "twarzModelu94") + (s4 ? "s4" : "");
   mat.userData.twarz = uni;
   if (!s4) oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;

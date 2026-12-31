@@ -4,7 +4,7 @@
 //   npx tsx scripts/twarze-podobienstwo/tester.ts [--szczegoly]
 import fs from "node:fs";
 import { CECHY_REALNYCH, ustawCechyRealne, type CechyRealne } from "../../src/data/cechyRealnych";
-import { kluczPortretu, normNazwy, parametryTwarzy, type OsobaTwarzy } from "../../src/ui/three/twarzParametry";
+import { kluczPortretu, normNazwy, parametryTwarzy, type OsobaTwarzy, twarzWzoru } from "../../src/ui/three/twarzParametry";
 import { osobyRealne } from "./eksport_osob";
 
 const SZCZ = process.argv.includes("--szczegoly");
@@ -56,7 +56,8 @@ for (const o of osoby) {
   spr++;
   if (k1 === k0) blad(`${o.nazwa}: klucz portretu nie uwzględnia cech z danych`);
   if (JSON.stringify(p1) !== JSON.stringify(p0)) zmienione++;
-  if (c.oczy && !blisko(p1.oczy, hex(c.oczy))) blad(`${o.nazwa}: oczy nie z danych`);
+  const wzor = twarzWzoru({ seed: o.nazwa, realna: true }), pewne = wzor?.pewny === 1 && wzor.kolorOczu != null; // wzór sprawdzony ręcznie na zdjęciu ma pierwszeństwo przed opisem tekstowym (twarzParametry.bezPolWzoru)
+  if (c.oczy && !pewne && !blisko(p1.oczy, hex(c.oczy))) blad(`${o.nazwa}: oczy nie z danych`);
   if (c.zarost != null && wiek >= 22 && p1.zarost !== c.zarost) blad(`${o.nazwa}: zarost ${p1.zarost} ≠ ${c.zarost}`);
   if (c.lysy != null && c.lysy > 0.5 && p1.lysina <= 0) blad(`${o.nazwa}: łysy w danych, a ma włosy`);
   if (c.fryzura != null && p1.fryzura !== c.fryzura) blad(`${o.nazwa}: fryzura ${p1.fryzura} ≠ ${c.fryzura}`);
