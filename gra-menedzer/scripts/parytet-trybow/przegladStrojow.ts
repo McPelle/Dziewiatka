@@ -27,6 +27,7 @@ import { klubyKanonicznie } from "../../src/engine/generatorKolnierzy/rejestr";
 import { kity, dobierzStroje, podobienstwo, roznicaKolorow, zlewaSie, zlewaSieBr, type Kit } from "../../src/ui/strojeDane";
 import { strojUbioru } from "../../src/ui/ubior3d";
 import { ubiorZawodnika, zgodnoscZPrzepisami, lawkaDruzyny, producentOdziezy, CZAPKA_ZIMOWA_ZAWODNIKA, type RolaUbioru, type WarunkiUbioru, type StrojUbioru } from "../../src/engine/generatorUbioru";
+import { bandazOsoby } from "../../src/engine/generatorKorkow/akcesoria";
 import { roznica } from "../../src/engine/generatorUbioru/wspolne";
 import { zakresOchraniacza, pozycjeOpasek, uchybieniaPrzepisu4, PODPARCIE_OPASKI } from "../../src/engine/kompletMeczowy/getry";
 import type { Klub } from "../../src/engine/types";
@@ -77,7 +78,9 @@ function sprawdzUbior(bl: (kod: string, t: string) => void, kto: string, st: Str
   // S10 (2.1.14): jedna osobista umowa na buty — skarpeta antypoślizgowa w marce butów (nie producenta strojów klubu; sędzia —
   // marka jego butów); bandaż na rękach bez marki, w kolorze warstwy termo (= kolor główny koszulki)
   if (!ub.skarpety.marka || ub.skarpety.marka !== ub.nogi?.buty.marka) bl("S10", `${kto}: skarpety w marce ${ub.skarpety.marka ?? "—"} ≠ buty ${ub.nogi?.buty.marka ?? "—"}`);
-  if (ub.bandaz && (ub.bandaz.marka !== null || lc(ub.bandaz.kolor) !== lc(st.koszulka))) bl("S10", `${kto}: bandaż ${ub.bandaz.kolor} / marka ${ub.bandaz.marka} (oczekiwany kolor termo ${st.koszulka}, bez marki)`);
+  // 2.3.0: taśma z nawyku ma własną barwę (biała, cielista, czarna), bandaż wybrany w kreatorze — kolor termo
+  const kolB = ub.bandaz ? bandazOsoby(osoba)?.kolor ?? st.koszulka : "";
+  if (ub.bandaz && (ub.bandaz.marka !== null || lc(ub.bandaz.kolor) !== lc(kolB))) bl("S10", `${kto}: bandaż ${ub.bandaz.kolor} / marka ${ub.bandaz.marka} (oczekiwany kolor ${kolB}, bez marki)`);
   const P = producentOdziezy(st);
   for (const [n, x] of [["termo", ub.termo], ["lajkry", ub.lajkry], ["spodnie bramkarza", ub.spodnieBramkarza], ["rękawiczki", ub.rekawiczki?.bramkarskie ? null : ub.rekawiczki], ["wierzch", ub.wierzch]] as const)
     if (x && (x as { marka?: string }).marka !== P) bl("S08", `${kto}: ${n} w marce ${(x as { marka?: string }).marka ?? "—"} ≠ producent ${P}`);

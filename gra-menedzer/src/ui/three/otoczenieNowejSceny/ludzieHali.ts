@@ -19,7 +19,7 @@ interface Os { p: Postac; rodzaj: "steward" | "foto" | "operator"; y: number; ak
 export interface LudzieHali { kroki: (() => void)[]; klatka: (dt: number, kamera: THREE.Camera, pilka?: THREE.Vector3) => void; zwolnij: () => void }
 
 export function ludzieHali(k: KontekstOtoczenia, root: THREE.Object3D): LudzieHali {
-  const L = k.boisko.dl / 2, S = k.boisko.sz / 2, plaza = k.boisko.sz > 23, lekka = k.profil === "lekki", idM = `${k.m.dom.klubId}-${k.m.gosc.klubId}`, zi = [...idM].reduce((q, c) => (q * 31 + c.charCodeAt(0)) >>> 0, 7), w: WarunkiOsoby = { temp: plaza ? 26 : 20 } as WarunkiOsoby;
+  const L = k.boisko.dl / 2, S = k.boisko.sz / 2, plaza = k.boisko.sz > 25.5 /* hala do 25 m, plaża od 26 m (dawny próg 23 stawiał w hali porządkowych boso i w szortach) */, lekka = k.profil === "lekki", idM = `${k.m.dom.klubId}-${k.m.gosc.klubId}`, zi = [...idM].reduce((q, c) => (q * 31 + c.charCodeAt(0)) >>> 0, 7), w: WarunkiOsoby = { temp: plaza ? 26 : 20 } as WarunkiOsoby;
   let widzow = 0, sr = 0; const siatki: THREE.Mesh[] = [], M = new THREE.Matrix4(), v = new THREE.Vector3(); k.scena.updateMatrixWorld(true);
   k.scena.traverse((o) => { const m = o as THREE.InstancedMesh; if (!m.isMesh || !m.visible) return; if (m.isInstancedMesh) { if (/^kibice/.test(m.name)) { widzow += m.count; for (let i = 0; i < m.count; i += 7) { m.getMatrixAt(i, M); sr += Math.sign(v.setFromMatrixPosition(M).applyMatrix4(m.matrixWorld).z); } } return; } if (!(m as unknown as THREE.SkinnedMesh).isSkinnedMesh) siatki.push(m); });
   const plan = planObslugiHali(widzow, lekka), r = new THREE.Raycaster(), g = new THREE.Group(); g.name = "obsługaHali"; root.add(g);

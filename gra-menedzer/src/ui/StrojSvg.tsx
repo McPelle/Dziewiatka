@@ -346,7 +346,7 @@ function StrojSvgObraz(p: PropsStroju) {
     if (!o) { setObraz(null); return; }
     const z = zPamieci(o); setObraz(z); if (z || p.tylkoZPamieci) return;
     let zyje = true;
-    stroj3d(o).then(async (u) => { if (zyje && u && (await obrazWidoczny(u)) && zyje) setObraz(u); }).catch(() => undefined);
+    stroj3d(o, () => zyje).then(async (u) => { if (zyje && u && (await obrazWidoczny(u)) && zyje) setObraz(u); }).catch(() => undefined);
     return () => { zyje = false; };
   }, [klucz, !!p.tylkoZPamieci]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!obraz) return <StrojSvgPlaski {...p} />;
