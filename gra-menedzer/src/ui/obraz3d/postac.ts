@@ -15,7 +15,8 @@ import "../three/sprzatanie"; // bezpieczne compileAsync
 import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3d";
 import { rozluznijRece } from "../stroj360/poza360";
 import { oddajZasoby, oddechPracy, otoczenieObrazow, poZwolnieniu, przygotujRender, ustawRozmiar, zRendererem } from "./renderer";
-import { zamrozKsztalty } from "./zamrozKsztalty";
+import { zamrozKsztalty } from "./zamrozKsztalty"; import { wlosyDoObrazka, zapomnijWlosyObrazkow } from "../three/wlosy/wlosyModelu";
+import { mapyDoKadru } from "./mapyDoKadru";
 import { kopiaKlatki, plotnoDoBloba, pokrycie, PROG_PUSTEGO } from "./pamiec";
 import { poGpu } from "./gpu";
 import type { OpcjePostaci3D } from "./typy";
@@ -27,29 +28,9 @@ const klatka = () => new Promise<void>((ok) => (typeof requestAnimationFrame !==
 // od nowa. Tekstury, siatki i cienie schodzą z karty zaraz po zdjęciu (2.3.0, pamięć telefonu).
 let trzymana: { scena: THREE.Scene; post: ReturnType<typeof stworzPostac> | null; mat: Set<object> } | null = null;
 function odloz(): void { const t = trzymana; trzymana = null; if (!t) return; try { t.post?.twarzM?.zwolnij(); } catch { /* */ } for (const m of t.mat) if (!(m as THREE.Material).userData?.wspolny) (m as THREE.Material).dispose(); t.scena.clear(); }
-poZwolnieniu(odloz);
+poZwolnieniu(() => { odloz(); zapomnijWlosyObrazkow(); });
 /** Bok panelu nadruków (atlas ma dwa w boku, 0,95 m koszulki na panel). Metr koszulki na zdjęciu to ok. 0,49 jego wysokości w px (960×1280: 625 px), więc panel ma zawsze więcej szczegółu niż obraz. */
 const bokPanelu = (szer: number, slaby: boolean): number => (slaby ? (szer >= 900 ? 768 : 512) : szer >= 500 ? 1024 : 768);
-
-/** Mapy dobrane do kadru. (1) Kafel porów skóry (1024 px, powtórzony 16 razy na ciele) ma na zdjęciu ok. 9 tekseli na piksel, więc karta i tak czytała dopiero jego 3. pomniejszenie: idzie od razu 256 px
- *  (11 → 0,7 MB, ten sam obraz). (2) „Słaby”: mapa koloru skóry 2048 px w połowie boku (21 → 5 MB): na rękach 360–480 tekseli na metr, na twarzy 820. Oryginały zostają dla innych scen. */
-const doKadru = new Map<THREE.Texture, THREE.Texture>();
-poZwolnieniu(() => { for (const t of doKadru.values()) { const c = t.image as HTMLCanvasElement; if (typeof c?.getContext === "function") c.width = c.height = 1; } doKadru.clear(); });
-const kafel = (t: THREE.Texture | null): boolean => { const i = t?.image as { width?: number; data?: unknown } | undefined; return !!t && !!(t as THREE.DataTexture).isDataTexture && i?.width === 1024 && i.data instanceof Uint8Array && t.repeat.x >= 8; };
-function pomniejszKafel(t: THREE.Texture): THREE.Texture {
-  let n = doKadru.get(t); if (n) return n; const { width: W, height: H, data: D } = t.image as { width: number; height: number; data: Uint8Array }, k = 4, w = W / k, h = H / k, o = new Uint8Array(w * h * 4);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 4; c++) { let s = 0; for (let b = 0; b < k; b++) for (let a = 0; a < k; a++) s += D[((y * k + b) * W + x * k + a) * 4 + c]; o[(y * w + x) * 4 + c] = Math.round(s / (k * k)); }
-  n = t.clone(); n.source = new THREE.Source({ data: o, width: w, height: h }); n.needsUpdate = true; doKadru.set(t, n); return n;
-}
-function polowaBoku(t: THREE.Texture): THREE.Texture {
-  let n = doKadru.get(t); if (n) return n; const i = t.image as CanvasImageSource & { width: number; height: number }, c = document.createElement("canvas"); c.width = i.width / 2; c.height = i.height / 2; const g = c.getContext("2d"); if (!g) return t;
-  g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height); n = t.clone(); n.source = new THREE.Source(c); n.needsUpdate = true; doKadru.set(t, n); return n;
-}
-function mapyDoKadru(korzen: THREE.Object3D, slaby: boolean): void {
-  korzen.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined; for (const m of (!mm ? [] : Array.isArray(mm) ? mm : [mm]) as THREE.MeshStandardMaterial[]) {
-    if (kafel(m.normalMap)) m.normalMap = pomniejszKafel(m.normalMap!); if (kafel(m.roughnessMap)) m.roughnessMap = pomniejszKafel(m.roughnessMap!);
-    if (slaby && m.map && /skora/i.test(m.map.name) && ((m.map.image as { width?: number } | undefined)?.width ?? 0) >= 2048) m.map = polowaBoku(m.map); } });
-}
 
 /** Renderuje postać w stroju → Blob (WebP, w Safari PNG) z przezroczystym tłem. null — brak WebGL / modelu. */
 export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; czasy: Record<string, number> } | null> {
@@ -82,8 +63,8 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       // spodenek, rękawiczki), komplet meczowy nóg (getry zrolowane / do kolana / nad kolano, taśma, nagolennik pod getrem, buty)
       const ub = ubiorPodgladu({ pogoda: o.pogoda ?? "lato", zawodnik: o.zawodnik, osoba: o.osoba, poziom: o.poziom }, p);
       const { nazwisko: _bezN, ...warstwy } = opcjeModeluUbioru(ub);
-      post = stworzPostac({ ...w, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
-        projekt: { tex, gotowe: { value: 1 } }, ...warstwy });
+      post = wlosyDoObrazka(() => stworzPostac({ ...w, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
+        projekt: { tex, gotowe: { value: 1 } }, ...warstwy }));
       await oddechPracy(); // 2.1.23: oddech między krokami (budowa postaci, warstwy, kadr) — ten sam obraz, krótsze zadania
       const kosz = post.rig?.stroj?.kosz;
       if (kosz) wlaczRekawy(kosz, texR, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
@@ -116,7 +97,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       // twarz i mimika dochodzą przez kilka klatek (tekstury twarzy, wizerunek gracza)
       await klatka(); await klatka(); await oddechPracy();
       mapyDoKadru(post1.g, slaby);
-      zamrozKsztalty(r, scena, kam, post1.g); // poza i kształt osoby złożone na procesorze: ok. 110 MB mniej na karcie i drugie tyle w JS, ten sam obraz
+      wlosyDoObrazka(() => zamrozKsztalty(r, scena, kam, post1.g)); // poza i kształt osoby złożone na procesorze: ok. 110 MB mniej na karcie i drugie tyle w JS, ten sam obraz
       post1.g.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined; for (const m of !mm ? [] : Array.isArray(mm) ? mm : [mm]) mat.add(m); });
       await przygotujRender(r, scena, kam); await oddechPracy(); // 2.1.23: tekstury, shadery i siatki w krótkich zadaniach (dotąd do 2 s naraz)
       // utrata kontekstu w trakcie pracy (iOS zabiera kontekst przy braku pamięci) — render nic nie narysował: bez obrazu
@@ -129,7 +110,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       return await kopiaKlatki(r.domElement);
     } finally {
       scena.environment = null; odloz(); trzymana = { scena, post, mat };
-      oddajZasoby((x) => mat.has(x)); ustawRozmiar(r, 2, 2); // karta i bufor obrazu wolne od razu; zostają mapa otoczenia i shadery
+      oddajZasoby((x) => mat.has(x)); ustawRozmiar(r, 2, 2); zapomnijWlosyObrazkow(4 /* następny komplet na tym samym zawodniku */); // karta i bufor obrazu wolne od razu; zostają mapa otoczenia i shadery
       plotno.width = plotno.height = 1; plotnoR.width = plotnoR.height = 1; // pamięć płócien od razu
     }
   });

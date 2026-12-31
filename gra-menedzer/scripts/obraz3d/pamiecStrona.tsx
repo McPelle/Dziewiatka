@@ -7,6 +7,7 @@ import { ScrollView, View } from "react-native";
 import stan from "../zdjecie-druzyny/podglad/stan.json";
 import { StrojObraz3D } from "../../src/ui/obraz3d/StrojObraz3D";
 import { portret3d } from "../../src/ui/three/twarz3d";
+import { diagAwatarow } from "../../src/ui/obraz3d/portret";
 import { ladujModelPilkarza } from "../../src/ui/three/pilkarzModel";
 
 const s: any = (stan as any).stan, klub = s.kluby[s.mojKlub], kadra = (klub.zawodnicy ?? []).map((id: string) => s.zawodnicy[id]).filter(Boolean), pole = kadra.filter((z: any) => z.poz !== "BR"), br = kadra.filter((z: any) => z.poz === "BR");
@@ -21,13 +22,16 @@ function Strona() {
 createRoot(document.getElementById("root")!).render(<Strona />);
 (window as any).THREE = THREE; // --sterta: przegląd obiektów three.js na stercie
 const W = window as any, czekaj = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-const obraz = () => document.querySelector('[aria-label*="obrócić o 360"] img') as HTMLImageElement | null;
+/** Zdjęcie na zawodniku (proporcje 320×420), nie miniatura samego stroju, która stoi w tym miejscu, dopóki zdjęcie się nie zrobi. */
+const obraz = () => [...document.querySelectorAll<HTMLImageElement>('[aria-label*="obrócić o 360"] img')].find((o) => o.naturalWidth > 0 && Math.abs(o.naturalHeight / o.naturalWidth - 420 / 320) < 0.08) ?? null;
 W.pam = {
+  /** pierwsze 16 awatarów (dataURL) — arkusz przed/po */ obrazki: [] as string[],
   ekran: async (n: number, limitMs = 120000) => { ustaw(n); const t0 = performance.now(); while (performance.now() - t0 < limitMs) { await czekaj(100); if (obraz()) return Math.round(performance.now() - t0); } return -1; },
   zamknij: () => { ustaw(null); }, obraz: () => obraz()?.src ?? null, wymiary: () => { const o = obraz(); return o ? `${o.naturalWidth}×${o.naturalHeight}` : null; },
   okno: async () => { (document.querySelector('[aria-label*="obrócić o 360"]') as HTMLElement).click(); const t0 = performance.now(); while (performance.now() - t0 < 120000) { await czekaj(100); if (W.__stroj360?.staty?.gotowy && W.__stroj360.staty.widoki > 0) return Math.round(performance.now() - t0); } return -1; },
   zamknijOkno: () => { const p = [...document.querySelectorAll('[role="button"],button')].find((b) => /Zamknij/.test(b.textContent ?? "") || /Zamknij/.test(b.getAttribute("aria-label") ?? "")) as HTMLElement | undefined; p?.click(); return !!p; },
-  awatary: async (ile: number, od = 0) => { let ok = 0; const czasy: number[] = [], t0 = performance.now(); await Promise.all(Array.from({ length: ile }, (_x, i) => portret3d({ seed: `pam${od + i}`, dna: Math.imul(od + i + 1, 2654435761) >>> 0, rola: "zawodnik", wiek: 18 + ((i * 7) % 16), kraj: ["Polska", "Polska", "Brazylia", "Nigeria"][i % 4], stroj: { baza: BARWY[Math.floor((od + i) / 20) % 8][0], dodatek: BARWY[Math.floor((od + i) / 20) % 8][1] } } as any).then((u) => { if (u) { ok++; czasy.push(Math.round(performance.now() - t0)); } }))); return { ok, pierwszy: czasy[0], ostatni: czasy[czasy.length - 1], osiemnasty: czasy[17] }; },
+  awatary: async (ile: number, od = 0) => { let ok = 0; const czasy: number[] = [], t0 = performance.now(); await Promise.all(Array.from({ length: ile }, (_x, i) => portret3d({ seed: `pam${od + i}`, dna: Math.imul(od + i + 1, 2654435761) >>> 0, rola: "zawodnik", wiek: 18 + ((i * 7) % 16), kraj: ["Polska", "Polska", "Brazylia", "Nigeria"][i % 4], stroj: { baza: BARWY[Math.floor((od + i) / 20) % 8][0], dodatek: BARWY[Math.floor((od + i) / 20) % 8][1] } } as any).then((u) => { if (u) { ok++; czasy.push(Math.round(performance.now() - t0)); if (od + i < 16) W.pam.obrazki[od + i] = u; } }))); return { ok, pierwszy: czasy[0], ostatni: czasy[czasy.length - 1], osiemnasty: czasy[17] }; },
   model: () => ladujModelPilkarza().then(() => new Promise((ok) => setTimeout(ok, 1500))),
+  czasyAwatara: () => ({ ile: diagAwatarow.ile, sredniaMs: Math.round(diagAwatarow.ms / Math.max(1, diagAwatarow.ile)), ostatni: diagAwatarow.ostatni }),
   prace: () => W.__dzObraz3d?.stan?.() ?? null,
 };

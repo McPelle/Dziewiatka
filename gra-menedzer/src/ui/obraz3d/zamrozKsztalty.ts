@@ -15,12 +15,16 @@ export function sumaKsztaltow(l: readonly Atr[] | undefined, w: readonly number[
   return o;
 }
 const bezHaka = () => undefined;
+/** Jedna klatka życia postaci bez rysowania: szkielet, mina, oczy, kołnierz i opaska liczą się w hakach siatek (te same i w tej samej kolejności co przy render()). */
+export function hakiKlatki(r: THREE.WebGLRenderer, scena: THREE.Scene, kam: THREE.Camera, korzen: THREE.Object3D): void {
+  scena.updateMatrixWorld(true); kam.updateMatrixWorld(); if (r.info?.render) r.info.render.frame++; // haki liczą się raz na numer klatki
+  const siatki: THREE.Mesh[] = []; korzen.traverseVisible((x) => { if ((x as THREE.Mesh).isMesh) siatki.push(x as THREE.Mesh); }); siatki.sort((a, b) => a.renderOrder - b.renderOrder);
+  for (const m of siatki) { try { m.onBeforeRender(r, scena, kam, m.geometry, (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material, null as unknown as THREE.Group); } catch { /* ten hak nic nie zmienia */ } }
+}
 /** Zamraża wszystko, co widać pod `korzen`: haki klatki (szkielet, mina, oczy, kołnierz, opaska) liczą się raz, teraz; potem każda siatka dostaje lekką geometrię na tych samych danych z jednym złożonym
  *  kształtem, a niewidoczne części (dalsze plany, ciało pod strojem) schodzą ze sceny. Wołać tuż przed rysowaniem; postać po tym nadaje się już tylko do tego jednego obrazu. */
 export function zamrozKsztalty(r: THREE.WebGLRenderer, scena: THREE.Scene, kam: THREE.Camera, korzen: THREE.Object3D): { siatki: number; wierzcholki: number } {
-  scena.updateMatrixWorld(true); kam.updateMatrixWorld(); zeraWPostaci(korzen); // siatki źródłowe zostają w pamięciach podręcznych modelu, a na kartę już nie trafią
-  const siatki: THREE.Mesh[] = []; korzen.traverseVisible((x) => { if ((x as THREE.Mesh).isMesh) siatki.push(x as THREE.Mesh); }); siatki.sort((a, b) => a.renderOrder - b.renderOrder);
-  for (const m of siatki) { try { m.onBeforeRender(r, scena, kam, m.geometry, (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material, null as unknown as THREE.Group); } catch { /* ten hak nic nie zmienia */ } }
+  hakiKlatki(r, scena, kam, korzen); zeraWPostaci(korzen); // siatki źródłowe zostają w pamięciach podręcznych modelu, a na kartę już nie trafią
   const ukryte: THREE.Object3D[] = [], stat = { siatki: 0, wierzcholki: 0 }; korzen.traverse((x) => { if (!x.visible) ukryte.push(x); }); for (const x of ukryte) x.removeFromParent();
   korzen.traverse((x) => { const m = x as THREE.Mesh; m.onBeforeRender = bezHaka; m.onBeforeShadow = bezHaka; if (!m.isMesh || (m as unknown as THREE.InstancedMesh).isInstancedMesh) return; const g = m.geometry, h = new THREE.BufferGeometry(); h.name = g.name;
     for (const k of Object.keys(g.attributes)) h.setAttribute(k, g.attributes[k]); h.setIndex(g.index); for (const q of g.groups) h.addGroup(q.start, q.count, q.materialIndex); h.setDrawRange(g.drawRange.start, g.drawRange.count); h.boundingBox = g.boundingBox; h.boundingSphere = g.boundingSphere; h.userData = g.userData;
