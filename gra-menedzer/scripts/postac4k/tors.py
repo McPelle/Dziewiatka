@@ -4,7 +4,7 @@
 import base64, json, re, struct, sys
 import numpy as np
 import mh
-from generuj import MIEDNICA_Y, macro_cele, morfy_ciala, normalne, podzial_cc, zloz
+from generuj import MIEDNICA_Y, macro_cele, morfy_ciala, morfy_twarzy, normalne, podzial_cc, zloz
 
 def main():
     V0, VT, F, FT, G = mh.wczytaj_obj(); n = len(V0); grupy = mh.grupy_wierzcholkow(); rig = mh.rig_game_engine(); wagi = mh.wagi_game_engine()
@@ -16,10 +16,13 @@ def main():
     for k, D in morfy_ciala(n, V0).items():
         if k in ("kobieta", "mlody"): continue  # kobiety zawsze zostają w warstwie sportowej (podKoszulka.ts)
         dJ = np.array([mh.pozycja_stawu(rig[b]["head"], Vm + D, grupy) for b in kosci]) - st0; M[k] = (D - Wn @ dJ) * 0.1 * s
+    szy = np.isin(np.arange(n), cialo) & (Vg[:, 1] > 1.45) & (Vg[:, 1] < 1.68) & (np.abs(Vg[:, 0]) < 0.2)
+    for k, D in morfy_twarzy(n).items():  # budowa szyi i podbródka — bez tego skóra szyi osoby przecinała tułów
+        if np.abs(D[szy] * 0.1 * s).max() > 0.0009: M[k] = D * 0.1 * s
     J = {b: (mh.pozycja_stawu(rig[b]["head"], V, grupy) - np.array([0, pod, 0])) * s for b in kosci}
     # zakres: od bioder (pod spodenkami) do 4 cm nad dekoltem i 60% ramienia — zakładka pod skórą szyi i przedramienia
     w_ciele = np.zeros(n, bool); w_ciele[cialo] = True; ax = np.abs(Vg[:, 0]); L = np.array([J["upperarm_l"], J["lowerarm_l"]]); o = L[1] - L[0]; P = Vg.copy(); P[:, 0] = ax; t = ((P - L[0]) @ o) / (o @ o); bok = np.linalg.norm(P - L[0] - t[:, None] * o, axis=1)
-    reka = (t > 0.02) & (bok < 0.12) & (ax > 0.2); dek = 1.587 + 0.042 * (1 - np.cos(np.arctan2(Vg[:, 0], Vg[:, 2] - 0.02))) / 2; ok = w_ciele & (Vg[:, 1] > 0.93) & (Vg[:, 1] < dek + 0.045) & (~reka | (t < 0.62)) & ((ax < 0.3) | reka)
+    reka = (t > 0.02) & (bok < 0.12) & (ax > 0.2); dek = 1.587 + 0.042 * (1 - np.cos(np.arctan2(Vg[:, 0], Vg[:, 2] - 0.02))) / 2; ok = w_ciele & (Vg[:, 1] > 0.93) & (Vg[:, 1] < dek + 0.062) & (~reka | (t < 0.7)) & ((ax < 0.3) | reka)
     Q, QT = [], []
     for f, ft, g in zip(F, FT, G):
         if len(f) == 4 and all(ok[i] for i in f): Q.append(f); QT.append(ft)
@@ -50,7 +53,9 @@ def main():
         skl[nazwa] = [len(buf), int(a.size)]; buf += a.tobytes()
     doloz("poz", np.round(Vs[pos] * 1e4).astype(np.int16)); doloz("nor", np.round(N[pos] * 127).astype(np.int8)); doloz("uv", np.round(uv * 65535).astype(np.uint16)); doloz("j", ji); doloz("w", jw); doloz("idx", np.array(idx, np.uint16)); sk = {}
     for k, D in Ms.items():
-        m = float(np.abs(D[pos]).max()) or 1e-6; sk[k] = round(m, 6); doloz("m_" + k, np.round(D[pos] / m * 127).astype(np.int8)); print("morf", k, round(m, 4))
+        m = float(np.abs(D[pos]).max()) or 1e-6; sk[k] = round(m, 6); q = np.round(D[pos] / m * 127).astype(np.int8); niez = np.nonzero(np.abs(q).max(1))[0]  # morfy twarzy ruszają samą szyję — tylko niezerowe wiersze
+        if len(niez) < 0.6 * ile: doloz("i_" + k, niez.astype(np.uint16)); q = q[niez]
+        doloz("m_" + k, q); print("morf", k, round(m, 4), len(q))
     opis = {"ile": ile, "kosci": [kosci[k] for k in uzyte], "morfy": sk, "skl": skl}
     open(sys.argv[1], "w").write("// Skóra tułowia (scripts/postac4k/tors.py; MakeHuman/MPFB CC0 — docs/ATRYBUCJE_POSTAC4K.md). Plik generowany.\nexport const TORS_OPIS = " + json.dumps(opis, separators=(",", ":")) + ";\nexport const TORS_B64 = \"" + base64.b64encode(buf).decode() + "\";\n"); print("kB:", len(buf) // 1024)
     if "--sprawdz" in sys.argv:

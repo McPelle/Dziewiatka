@@ -14,7 +14,7 @@ export function materialWarstwySpodniej(marka: string | undefined, kolor: string
 varying vec3 vWs; uniform sampler2D uWsL; uniform float uWsN; uniform vec3 uWsK; float wsH = 0.0;
 float wsLinia(float d, float w) { float f = fwidth(d) + 1e-5; return 1.0 - smoothstep(w, w + f, abs(d)); }`)
       .replace("#include <color_fragment>", `#include <color_fragment>
-{ float ax = abs(vWs.x), re = smoothstep(0.2, 0.235, ax), a = mix(atan(vWs.x, vWs.z - 0.02) * 0.15, vWs.z, re), pr = a / 0.0032, fw = fwidth(pr), wid = 1.0 - smoothstep(0.25, 0.7, fw); /* prążek znika, zanim zacznie migotać */
+{ float ax = abs(vWs.x), re = smoothstep(0.2, 0.235, ax), a = mix(atan(vWs.x, vWs.z - 0.02) * 0.15, vWs.z, re), pr = a / 0.0032, fw = fwidth(pr), wid = 1.0 - smoothstep(0.12, 0.34, fw); /* prążek znika, zanim zacznie migotać */
   wsH = cos(pr * 6.2832) * 0.00022 * wid; diffuseColor.rgb *= 1.0 + 0.10 * cos(pr * 6.2832) * wid;
   float pacha = ax - 0.188 + 0.055 * smoothstep(1.32, 1.52, vWs.y), bok = vWs.z - 0.02, s = 0.0; /* wszycie rękawa i szew boczny: płaski podwójny ścieg */
   if (vWs.y > 1.28) s = max(wsLinia(abs(pacha) - 0.0028, 0.0007), 0.55 * wsLinia(pacha, 0.0026)); else if (ax > 0.09) s = max(wsLinia(abs(bok) - 0.0028, 0.0007), 0.55 * wsLinia(bok, 0.0026));
