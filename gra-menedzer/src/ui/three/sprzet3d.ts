@@ -51,24 +51,123 @@ export function pasSpodenekWyzej(p: THREE.Vector3) { const t = ss(0.97, PAS_SPOD
 /** Spodenki pod koszulką na wierzchu: pas zwężony o 9% i obniżony o 1 cm — chowa się pod opadającą koszulką (bez prześwitów). */
 export function pasSpodenekPodKoszulka(p: THREE.Vector3) { const t = ss(0.93, PAS_SPODENEK, p.y); if (t <= 0) return; p.y -= 0.01 * t; const s = 1 - 0.09 * t; p.x *= s; p.z = 0.017 + (p.z - 0.017) * s; }
 
-/** 2.1.20: postać 4K — pas spodenek (górny brzeg siatki „Spodenki”, generuj.py) i koszulka wpuszczona: dół koszulki (poniżej pasa)
- *  zwężony do środka spodenek, tuż nad pasem lekko bufiasta; spodenki — pas o 1,5 cm wyżej i o 3% szerszy (nachodzi na koszulkę). */
+/** 2.1.20: postać 4K — pas spodenek (górny brzeg siatki „Spodenki”, generuj.py). Koszulka włożona: dół koszulki i góra spodenek prowadzone po JEDNYM obwodzie
+ *  pasa, liczonym z siatki spodenek razem z morfami sylwetki — więc schodzą się równo dookoła na każdej budowie, bez przebić, szpar i uskoku na biodrach. */
 export const PAS_SPODENEK_4K = 1.046;
-export function koszulkaWpuszczona4k(p: THREE.Vector3) {
-  // nad pasem lekko bufiasta; od pasa w dół schowana pod spodenkami — zwężona do wnętrza ciała (pod pasem niewidoczna, bez przebić)
-  const b = Math.max(0, 1 - Math.abs(p.y - (PAS_SPODENEK_4K + 0.025)) / 0.025), t = ss(PAS_SPODENEK_4K + 0.012, PAS_SPODENEK_4K - 0.01, p.y), s = (1 + 0.02 * b) * (1 - 0.2 * t);
-  if (s !== 1) { p.x *= s; p.z = 0.02 + (p.z - 0.02) * s; }
-  if (t > 0) p.y = Math.max(p.y, PAS_SPODENEK_4K - 0.05 * t); // dół nie zwisa pod pasem
+const PODNIES_4K = 0.02, OS_Z = 0.02, NK = 48, SKRAJ = 0.95;
+/** Obwód siatki na wysokości y: w każdym z NK kierunków wokół osi ciała średnie położenie i przesunięcia morfów (puste kierunki — z sąsiadów, całość wygładzona). */
+interface Obwod { p: Float32Array; m: Float32Array[] }
+const kier = (x: number, z: number) => ((Math.atan2(x, z - OS_Z) / (2 * Math.PI) + 1) % 1) * NK;
+function obwod(geo: THREE.BufferGeometry, y: number, dy: number): Obwod {
+  const P = geo.getAttribute("position"), mp = geo.morphAttributes.position ?? [], rel = geo.morphTargetsRelative, ile = new Float32Array(NK), W = [new Float32Array(NK * 3), ...mp.map(() => new Float32Array(NK * 3))];
+  for (let i = 0; i < P.count; i++) { if (Math.abs(P.getY(i) - y) > dy || Math.abs(P.getX(i)) > 0.32) continue; const k = Math.floor(kier(P.getX(i), P.getZ(i))) % NK; ile[k]++;
+    W[0][k * 3] += P.getX(i); W[0][k * 3 + 2] += P.getZ(i); mp.forEach((M, j) => { W[j + 1][k * 3] += M.getX(i) - (rel ? 0 : P.getX(i)); W[j + 1][k * 3 + 1] += M.getY(i) - (rel ? 0 : P.getY(i)); W[j + 1][k * 3 + 2] += M.getZ(i) - (rel ? 0 : P.getZ(i)); }); }
+  const gl = W.map((w) => { const o = new Float32Array(NK * 3); for (let k = 0; k < NK; k++) for (let c = 0; c < 3; c++) { let a = 0, b = 0; for (let r = 1; r < 5 && b === 0 || r < 3; r++) for (let q = -r; q <= r; q++) { const h = (k + q + NK) % NK; if (ile[h]) { const wg = 1 / (1 + Math.abs(q)); a += (w[h * 3 + c] / ile[h]) * wg; b += wg; } } o[k * 3 + c] = b ? a / b : 0; } return o; });
+  return { p: gl[0], m: gl.slice(1) };
 }
-export function pasSpodenekWyzej4k(p: THREE.Vector3) { const t = ss(PAS_SPODENEK_4K - 0.08, PAS_SPODENEK_4K, p.y); if (t <= 0) return; p.y += 0.02 * t; const s = 1 + 0.035 * t; p.x *= s; p.z = 0.017 + (p.z - 0.017) * s; }
-function ustawKoszulke(rig: Rig, wpuszczona: boolean) {
+const zObwodu = (o: Float32Array, k: number, v: THREE.Vector3) => { const q = k - 0.5 + NK, a = Math.floor(q), f = q - a, i = (a % NK) * 3, j = ((a + 1) % NK) * 3; return v.set(o[i] + (o[j] - o[i]) * f, o[i + 1] + (o[j + 1] - o[i + 1]) * f, o[i + 2] + (o[j + 2] - o[i + 2]) * f); };
+/** Nowa siatka: każdy wierzchołek przechodzi w stopniu `t(y)` na obwód między `dol` i `gora` (udział `k(y)`), poszerzony `s(y)` razy; tak samo jego morfy. `ytr` — nowa wysokość. */
+function naObwod(geo: THREE.BufferGeometry, klucz: string, dol: Obwod, gora: Obwod, t: (y: number) => number, k: (y: number) => number, s: (y: number) => number, ytr: (y: number, i: number) => number, ponizej?: number): THREE.BufferGeometry {
+  let w = wariantyGeo.get(geo); if (!w) { w = new Map(); wariantyGeo.set(geo, w); } const jest = w.get(klucz); if (jest) return jest;
+  const g = przeksztalc(geo, klucz, () => {}), P0 = geo.getAttribute("position"), P1 = g.getAttribute("position") as THREE.BufferAttribute, N = g.getAttribute("normal") as THREE.BufferAttribute | undefined, a = new THREE.Vector3(), b = new THREE.Vector3(), rel = geo.morphTargetsRelative;
+  const mp = geo.morphAttributes.position ?? [], nowe = mp.map((M) => { const o = new Float32Array(M.count * 3); for (let i = 0; i < M.count; i++) { o[i * 3] = M.getX(i); o[i * 3 + 1] = M.getY(i); o[i * 3 + 2] = M.getZ(i); } return o; });
+  const cel = (x: Float32Array, y2: Float32Array, kt: number, u: number, sk: number, v: THREE.Vector3) => { zObwodu(x, kt, v); zObwodu(y2, kt, b); return v.lerp(b, u).multiply(b.set(sk, 1, sk)); };
+  for (let i = 0; i < P0.count; i++) { const x = P0.getX(i), y = P0.getY(i), z = P0.getZ(i), q = t(y); P1.setY(i, ytr(y, i)); if (q <= 0 || Math.abs(x) > 0.32) continue; const kt = kier(x, z), u = k(y), sk = s(y);
+    cel(dol.p, gora.p, kt, u, sk, a); a.z += OS_Z * (1 - sk); P1.setX(i, x + (a.x - x) * q); P1.setZ(i, z + (a.z - z) * q);
+    nowe.forEach((o, j) => { if (!dol.m[j] || !gora.m[j]) return; cel(dol.m[j], gora.m[j], kt, u, sk, a); if (!rel) { a.x += P1.getX(i); a.y += P1.getY(i); a.z += P1.getZ(i); } o[i * 3] += (a.x - o[i * 3]) * q; o[i * 3 + 1] += (a.y - o[i * 3 + 1]) * q; o[i * 3 + 2] += (a.z - o[i * 3 + 2]) * q; });
+    if (N) { const r = Math.hypot(x, z - OS_Z) || 1, zn = N.getX(i) * x + N.getZ(i) * (z - OS_Z) < 0 ? -1 : 1; a.set(N.getX(i), N.getY(i), N.getZ(i)).lerp(b.set((zn * x) / r, 0.05, (zn * (z - OS_Z)) / r), 0.92 * q).normalize(); N.setXYZ(i, a.x, a.y, a.z); } }
+  if (nowe.length) g.morphAttributes.position = nowe.map((o, j) => { const A = new THREE.Float32BufferAttribute(o, 3); A.name = mp[j].name; return A; });
+  if (ponizej !== undefined && geo.index) { const I = geo.index.array, n: number[] = []; for (let h = 0; h + 2 < I.length; h += 3) if (P0.getY(I[h]) > ponizej || P0.getY(I[h + 1]) > ponizej || P0.getY(I[h + 2]) > ponizej) n.push(I[h], I[h + 1], I[h + 2]); g.setIndex(n); g.clearGroups(); } // część schowana pod spodenkami
+  P1.needsUpdate = true; if (N) N.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); return g;
+}
+const obwody = new WeakMap<THREE.BufferGeometry, { dol: Obwod; gora: Obwod }>();
+const obwodySpodenek = (sp: THREE.BufferGeometry) => { let o = obwody.get(sp); if (!o) obwody.set(sp, (o = { dol: obwod(sp, SKRAJ, 0.012), gora: obwod(sp, PAS_SPODENEK_4K - 0.012, 0.012) })); return o; };
+/** Sklejenie szwów: dla każdego wierzchołka numer pierwszego leżącego w tym samym miejscu (do 0,06 mm; kratka z sąsiadami — samo zaokrąglanie gubiło pary na granicy kratki). */
+export function sklejPunkty(ile: number, x: (i: number) => number, y: (i: number) => number, z: (i: number) => number, tol = 6e-5): Int32Array {
+  const H = 2 * tol, m = new Map<number, number[]>(), w = new Int32Array(ile), kl = (a: number, b: number, c: number) => ((a + 8192) * 16384 + (b + 8192)) * 16384 + (c + 8192);
+  for (let i = 0; i < ile; i++) { const X = x(i), Y = y(i), Z = z(i), a = Math.floor(X / H), b = Math.floor((Y - 0.9) / H), c = Math.floor(Z / H), da = X / H - a < 0.5 ? -1 : 1, db = (Y - 0.9) / H - b < 0.5 ? -1 : 1, dc = Z / H - c < 0.5 ? -1 : 1; let j = -1;
+    for (let q = 0; q < 8 && j < 0; q++) for (const e of m.get(kl(a + (q & 1 ? da : 0), b + (q & 2 ? db : 0), c + (q & 4 ? dc : 0))) ?? []) if (Math.abs(x(e) - X) <= tol && Math.abs(y(e) - Y) <= tol && Math.abs(z(e) - Z) <= tol) { j = e; break; }
+    if (j < 0) { const k = kl(a, b, c), l = m.get(k); if (l) l.push(i); else m.set(k, [i]); j = i; } w[i] = j; }
+  return w;
+}
+const sklejone = (P: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) => sklejPunkty(P.count, (i) => P.getX(i), (i) => P.getY(i), (i) => P.getZ(i));
+/** Krawędzie jednego trójkąta (skierowane), po sklejeniu szwów UV. */
+function wolneKrawedzie(g: THREE.BufferGeometry, y0: number, y1: number): { kr: [number, number][]; wsp: ArrayLike<number> } {
+  const P = g.getAttribute("position"), I = g.index?.array; if (!I) return { kr: [], wsp: [] };
+  const wsp = sklejone(P), ile = new Map<string, number>(), kr: [number, number][] = [], w = (i: number) => P.getY(i) > y0 && P.getY(i) < y1;
+  const kl = (a: number, b: number) => (a < b ? `${a},${b}` : `${b},${a}`); for (let t = 0; t + 2 < I.length; t += 3) for (let k = 0; k < 3; k++) { const a = wsp[I[t + k]], b = wsp[I[t + ((k + 1) % 3)]]; if (a === b || !w(a) || !w(b)) continue; ile.set(kl(a, b), (ile.get(kl(a, b)) ?? 0) + 1); kr.push([a, b]); }
+  return { kr: kr.filter(([a, b]) => ile.get(kl(a, b)) === 1), wsp };
+}
+/** Wierzchołki górnego brzegu spodenek — brzeg siatki jest poszarpany o kilka milimetrów. */
+function brzegPasa(g: THREE.BufferGeometry): Set<number> { const { kr, wsp } = wolneKrawedzie(g, PAS_SPODENEK_4K - 0.022, 9), b = new Set(kr.flat()), w = new Set<number>(); for (let i = 0; i < wsp.length; i++) if (b.has(wsp[i])) w.add(i); return w; }
+const zgodne = new WeakSet<THREE.BufferGeometry>();
+/** Trójkąty odwrócone względem swoich normalnych (cienkie drzazgi przy szwach) świeciły od złej strony — ciemna szczelina z tyłu spodenek i kropkowane rysy. Obrócone na właściwą stronę. */
+function nawinZgodnie(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  if (zgodne.has(g) || !g.index) return g; zgodne.add(g); const P = g.getAttribute("position"), N = g.getAttribute("normal"), I = g.index.array as Uint32Array, w = [0, 1, 2].map(() => new THREE.Vector3()), n = new THREE.Vector3(), q = new THREE.Vector3(); if (!N) return g;
+  const sc = new Set<number>(), kl = (a: number, b: number, c: number) => { const m = Math.min(a, b, c), [y, z] = m === a ? [b, c] : m === b ? [c, a] : [a, b]; return (m * 65536 + y) * 65536 + z; }; for (let t = 0; t + 2 < I.length; t += 3) sc.add(kl(I[t], I[t + 1], I[t + 2]));
+  for (let t = 0; t + 2 < I.length; t += 3) { if (sc.has(kl(I[t], I[t + 2], I[t + 1]))) continue; /* ściana ma już drugą stronę */ n.set(0, 0, 0); for (let k = 0; k < 3; k++) { w[k].fromBufferAttribute(P, I[t + k]); n.add(q.fromBufferAttribute(N, I[t + k])); } const dl = Math.max(w[0].distanceTo(w[1]), w[1].distanceTo(w[2]), w[2].distanceTo(w[0])), pole = w[1].sub(w[0]).cross(w[2].sub(w[0])); if (pole.length() < 6e-4 * dl && pole.dot(n) < 0) { /* tylko drzazgi — w kroku normalne wierzchołków bywają skręcone, a ściany są dobre */ const x = I[t + 1]; I[t + 1] = I[t + 2]; I[t + 2] = x; } }
+  g.index.needsUpdate = true; return g;
+}
+const zaszyte = new WeakSet<THREE.BufferGeometry>();
+/** Małe otwory po zagęszczeniu siatki (podzielona krawędź przy niepodzielonej): kilkumilimetrowa dziurka w szwie z tyłu spodenek i włosowate szczeliny — zamknięte trójkątami z ich brzegu. */
+function zaszyjDziurki(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  if (zaszyte.has(g) || !g.index) return g; zaszyte.add(g); const po = new Map(wolneKrawedzie(g, -1, PAS_SPODENEK_4K - 0.022).kr), nowe: number[] = [];
+  while (po.size) { const [a0] = po.keys(), petla: number[] = []; let a: number | undefined = a0; while (a !== undefined && po.has(a)) { petla.push(a); const b: number = po.get(a)!; po.delete(a); a = b; }
+    if (a === a0 && petla.length > 2 && petla.length < 25) for (let i = 1; i + 1 < petla.length; i++) nowe.push(petla[i + 1], petla[i], a0); }
+  if (nowe.length) { const n = g.index.count, o = g.groups[g.groups.length - 1]; g.setIndex([...Array.from(g.index.array), ...nowe]); if (o && o.start + o.count === n) o.count += nowe.length; } return g;
+}
+const drzazgi = new WeakSet<THREE.BufferGeometry>();
+/** Trójkąty bez szerokości (zszywają szwy siatki): środkowy wierzchołek leży na krawędzi dwóch pozostałych, ale morfy sylwetki przesuwały go inaczej niż tę krawędź —
+ *  drzazga otwierała się w ciemną szczelinę z tyłu spodenek i w kropkowane rysy. Morf środkowego wierzchołka = krawędź. */
+function zamknijDrzazgi(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const M = (g.morphAttributes.position ?? []) as THREE.BufferAttribute[]; if (drzazgi.has(g) || !g.index || !M.length || !g.morphTargetsRelative) return g; drzazgi.add(g);
+  const P = g.getAttribute("position"), I = g.index.array, wsp = sklejone(P), te = new Map<number, number[]>(); for (let i = 0; i < P.count; i++) { const l = te.get(wsp[i]); if (l) l.push(i); else te.set(wsp[i], [i]); }
+  const v = [0, 1, 2].map(() => new THREE.Vector3()), kr = new THREE.Vector3(), lista: [number, number, number[], number][] = [];
+  for (let t = 0; t + 2 < I.length; t += 3) { for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(P, I[t + k]); const d = [0, 1, 2].map((k) => v[(k + 1) % 3].distanceTo(v[(k + 2) % 3])), m = d.indexOf(Math.max(...d)), a = (m + 1) % 3, b = (m + 2) % 3; if (d[m] < 1e-5) continue; kr.copy(v[b]).sub(v[a]); const u = (v[m].x - v[a].x) * kr.x + (v[m].y - v[a].y) * kr.y + (v[m].z - v[a].z) * kr.z, U = Math.min(1, Math.max(0, u / kr.lengthSq()));
+    if (kr.multiplyScalar(U).add(v[a]).distanceTo(v[m]) < 2.5e-4) lista.push([I[t + a], I[t + b], te.get(wsp[I[t + m]])!, U]); }
+  for (let r = 0; r < 4; r++) for (const [a, b, sr, u] of lista) for (const A of M) { const x = A.getX(a) + (A.getX(b) - A.getX(a)) * u, y = A.getY(a) + (A.getY(b) - A.getY(a)) * u, w = A.getZ(a) + (A.getZ(b) - A.getZ(a)) * u; for (const i of sr) A.setXYZ(i, x, y, w); }
+  // 0,1 mm szerokości: trójkąt o zerowym polu wypadał na ekranie raz przodem, raz tyłem — ciemne kropki wzdłuż szwu
+  const N = g.getAttribute("normal"), byl = new Set<number>(); if (N) for (const [a, b, sr] of lista) { if (byl.has(sr[0])) continue; byl.add(sr[0]); v[0].fromBufferAttribute(N, sr[0]).cross(kr.fromBufferAttribute(P, b).sub(v[1].fromBufferAttribute(P, a))).normalize().multiplyScalar(1e-4); for (const i of sr) P.setXYZ(i, P.getX(i) + v[0].x, P.getY(i) + v[0].y, P.getZ(i) + v[0].z); } P.needsUpdate = true;
+  return g;
+}
+const NG = 120, GUMKA = [[-0.034, -0.001, 1.016], [-0.0335, 0.0012, 1.016], [0.002, 0.0012, 1.016], [0.0015, 0, 0.97]] as const;
+/** Gumka pasa: gładka, lekko marszczona taśma 3,5 cm na tym samym obwodzie co spodenki — równy brzeg, a od góry domknięta do koszulki. Morfy i kości jak spodenki pod nią. */
+function gumkaPasa(g: THREE.BufferGeometry, zr: THREE.BufferGeometry, dol: Obwod, gora: Obwod): THREE.BufferGeometry {
+  if (g.userData.gumka || !g.index) return g; g.userData.gumka = true; nawinZgodnie(zamknijDrzazgi(g)); const P0 = zr.getAttribute("position"), n0 = P0.count, W = GUMKA.length, ile = NG * W, Y = PAS_SPODENEK_4K + PODNIES_4K, a = new THREE.Vector3(), b = new THREE.Vector3(), poz = new Float32Array(ile * 3), nor = new Float32Array(ile * 3), mor = (g.morphAttributes.position ?? []).map(() => new Float32Array(ile * 3)), wz = new Int32Array(ile), rel = g.morphTargetsRelative;
+  const kub: number[][] = Array.from({ length: NK }, () => []); for (let i = 0; i < n0; i++) if (P0.getY(i) > SKRAJ && Math.abs(P0.getX(i)) < 0.32) kub[Math.floor(kier(P0.getX(i), P0.getZ(i))) % NK].push(i);
+  for (let w = 0; w < W; w++) { const [dy, od, sk] = GUMKA[w]; let lo = SKRAJ, hi = PAS_SPODENEK_4K; for (let q = 0; q < 24; q++) { const m = (lo + hi) / 2; if (m + PODNIES_4K * ss(SKRAJ, PAS_SPODENEK_4K, m) < Y + dy) lo = m; else hi = m; } const u = ss(SKRAJ - 0.01, PAS_SPODENEK_4K, lo);
+    for (let k = 0; k < NG; k++) { const i = w * NG + k, kt = (k / NG) * NK; zObwodu(dol.p, kt, a); zObwodu(gora.p, kt, b); a.lerp(b, u); const x = a.x * sk, z = OS_Z + (a.z - OS_Z) * sk, r = Math.hypot(x, z - OS_Z) || 1, nx = x / r, nz = (z - OS_Z) / r, f = k % 2 ? 0.22 : -0.22; poz.set([x + nx * od, Y + dy, z + nz * od], i * 3);
+      if (w === 3) nor.set([nx * 0.3, 0.95, nz * 0.3], i * 3); else { b.set(nx + nz * f, w === 2 ? 0.25 : 0, nz - nx * f).normalize(); nor.set([b.x, b.y, b.z], i * 3); }
+      mor.forEach((o, j) => { zObwodu(dol.m[j], kt, a); zObwodu(gora.m[j], kt, b); a.lerp(b, u); if (!rel) a.set(a.x * sk + poz[i * 3], a.y + poz[i * 3 + 1], a.z * sk + poz[i * 3 + 2]); else { a.x *= sk; a.z *= sk; } o.set([a.x, a.y, a.z], i * 3); });
+      let naj = 9; for (let q = -1; q <= 1; q++) for (const c of kub[(Math.floor(kt) + q + NK) % NK]) { const d = Math.abs(P0.getY(c) - lo) + Math.hypot(P0.getX(c) - x, P0.getZ(c) - z); if (d < naj) { naj = d; wz[i] = c; } } } }
+  // kości: średnia z sąsiednich kierunków, jedna dla całej wysokości taśmy — inaczej w pozie brzeg gumki łamał się w ząbki
+  const SI = zr.getAttribute("skinIndex"), SW = zr.getAttribute("skinWeight"), kosci = new Float32Array(ile * 4), wagi = new Float32Array(ile * 4);
+  if (SI && SW) for (let k = 0; k < NG; k++) { const m = new Map<number, number>(); for (let q = -5; q <= 5; q++) { const c = wz[2 * NG + ((k + q + NG) % NG)], wg = 6 - Math.abs(q); for (let e = 0; e < 4; e++) { const w = SW.getComponent(c, e); if (w > 0) m.set(SI.getComponent(c, e), (m.get(SI.getComponent(c, e)) ?? 0) + w * wg); } }
+    const t = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), su = t.reduce((x, y) => x + y[1], 0) || 1; for (let w = 0; w < W; w++) t.forEach(([b, v], e) => { kosci[(w * NG + k) * 4 + e] = b; wagi[(w * NG + k) * 4 + e] = SW.normalized ? Math.round((v / su) * 255) : v / su; }); }
+  const dopisz = (A: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, w?: Float32Array) => { const s = A.itemSize, T = (A as THREE.BufferAttribute).array.constructor as Float32ArrayConstructor, o = new T((n0 + ile) * s), q = new THREE.BufferAttribute(o, s, A.normalized); for (let i = 0; i < n0; i++) for (let c = 0; c < s; c++) o[i * s + c] = rawSkl(A, i, c); for (let i = 0; i < ile; i++) for (let c = 0; c < s; c++) o[(n0 + i) * s + c] = w ? w[i * s + c] : rawSkl(A, wz[i], c); q.name = A.name; return q; };
+  for (const [k, A] of Object.entries(g.attributes)) g.setAttribute(k, dopisz(A as THREE.BufferAttribute, k === "position" ? poz : k === "normal" ? nor : k === "skinIndex" ? kosci : k === "skinWeight" ? wagi : undefined));
+  for (const [k, L] of Object.entries(g.morphAttributes)) g.morphAttributes[k] = (L as THREE.BufferAttribute[]).map((A, j) => dopisz(A, k === "position" ? mor[j] : new Float32Array(ile * A.itemSize)));
+  const I = Array.from(g.index.array), n = I.length; for (let w = 0; w + 1 < W; w++) for (let k = 0; k < NG; k++) { const p = n0 + w * NG + k, q = n0 + w * NG + ((k + 1) % NG); I.push(p, q, p + NG, q, q + NG, p + NG); }
+  g.setIndex(I); const o = g.groups[g.groups.length - 1]; if (o && o.start + o.count === n) o.count = I.length - o.start; g.computeBoundingBox(); g.computeBoundingSphere(); return g;
+}
+const rawSkl = (A: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, i: number, c: number) => { const L = A as THREE.InterleavedBufferAttribute; return L.isInterleavedBufferAttribute ? L.data.array[i * L.data.stride + L.offset + c] : A.array[i * A.itemSize + c]; };
+/** Spodenki pod koszulką włożoną: od bioder do pasa równa powierzchnia, brzeg na jednej wysokości, 2 cm wyżej. */
+const spodenkiPodWlozona = (sp: THREE.BufferGeometry) => { const { dol, gora } = obwodySpodenek(sp), brzeg = brzegPasa(sp); return gumkaPasa(naObwod(sp, "pasWyzej4k", dol, gora, (y) => ss(SKRAJ - 0.02, SKRAJ + 0.04, y), (y) => ss(SKRAJ - 0.01, PAS_SPODENEK_4K, y), (y) => 1.016 - 0.006 * ss(PAS_SPODENEK_4K - 0.016, PAS_SPODENEK_4K, y), (y, i) => (brzeg.has(i) ? PAS_SPODENEK_4K + PODNIES_4K - 0.007 : Math.min(PAS_SPODENEK_4K + PODNIES_4K - 0.008, y + PODNIES_4K * ss(SKRAJ, PAS_SPODENEK_4K, y)))), sp, dol, gora); };
+/** Koszulka włożona: nad pasem lekko wypuszczona, schodzi do obwodu pasa tuż przed brzegiem spodenek i chowa się pod nimi. */
+const koszulkaWpuszczona4k = (ko: THREE.BufferGeometry, sp: THREE.BufferGeometry) => { const { gora } = obwodySpodenek(sp), Y = PAS_SPODENEK_4K + PODNIES_4K; return naObwod(ko, `wpuszczona4k|${sp.uuid}`, gora, gora, (y) => ss(Y + 0.06, Y + 0.012, y), () => 0, (y) => 0.99 - 0.015 * ss(Y + 0.02, Y + 0.006, y) - 0.14 * ss(Y + 0.004, Y - 0.02, y), (y) => y, PAS_SPODENEK_4K - 0.002); };
+export function ustawKoszulke(rig: Rig, wpuszczona: boolean) {
+  let spodenki: THREE.BufferGeometry | undefined; rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (!spodenki && m.isMesh && m.userData.czesc === "Spodenki") spodenki = m.geometry; });
   rig.korzen.traverse((o) => {
     const sm = o as THREE.SkinnedMesh; if (!sm.isMesh) return; const cz = sm.userData.czesc;
     if (cz !== "Koszulka" && cz !== "Spodenki") return;
     const zr = (sm.geometry.userData.zrodloP21 as THREE.BufferGeometry | undefined) ?? sm.geometry;
     if (zr.userData.postac4k) { // 2.1.20 (sesja 5): postać 4K — strój dopasowany w generatorze (koszulka NA spodenkach; pas spodenek 1,046 m)
-      if (cz === "Koszulka") sm.geometry = wpuszczona ? przeksztalc(zr, "wpuszczona4k", koszulkaWpuszczona4k) : zr;
-      else sm.geometry = wpuszczona ? przeksztalc(zr, "pasWyzej4k", pasSpodenekWyzej4k) : zr;
+      // koszulka ma dwie siatki — gęstą z bliska i zwykłą (userData.geoHD / geoBaza, przełącza je pilkarzModel.lodPostaci) — wariant dostają obie; dawniej
+      // tylko aktualna, więc z bliska wracała koszulka wypuszczona na spodenki podniesione jak do włożonej (czerwony płat na białych spodenkach)
+      const zrodlo = (g: THREE.BufferGeometry) => (g.userData.zrodloP21 as THREE.BufferGeometry | undefined) ?? g;
+      const war = (g: THREE.BufferGeometry) => { const z = cz === "Spodenki" ? nawinZgodnie(zamknijDrzazgi(zaszyjDziurki(zrodlo(g)))) : zrodlo(g); return !wpuszczona || !spodenki ? z : cz === "Koszulka" ? koszulkaWpuszczona4k(z, zrodlo(spodenki)) : spodenkiPodWlozona(z); };
+      const u = sm.userData as { geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry };
+      if (u.geoHD) u.geoHD = war(u.geoHD); if (u.geoBaza) u.geoBaza = war(u.geoBaza); sm.geometry = war(sm.geometry);
       return;
     }
     if (cz === "Koszulka") sm.geometry = wpuszczona ? przeksztalc(zr, "wpuszczona", koszulkaWpuszczonaGeo) : przeksztalc(zr, "naWierzchu", koszulkaNaWierzchu);
@@ -86,7 +185,7 @@ export function koszulkaPodWierzchem(rig: Rig, wierzch: boolean) {
   if (!rig.korzen.userData.wierzchNaKoszulce) return;
   delete rig.korzen.userData.wierzchNaKoszulce;
   if (wyb !== undefined) { ustawKoszulke(rig, wyb); return; }
-  rig.korzen.traverse((o) => { const sm = o as THREE.Mesh; if (!sm.isMesh || (sm.userData.czesc !== "Koszulka" && sm.userData.czesc !== "Spodenki")) return; const zr = sm.geometry.userData.zrodloP21 as THREE.BufferGeometry | undefined; if (zr) sm.geometry = zr; });
+  rig.korzen.traverse((o) => { const sm = o as THREE.Mesh; if (!sm.isMesh || (sm.userData.czesc !== "Koszulka" && sm.userData.czesc !== "Spodenki")) return; const u = sm.userData as { geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry }, z = (g?: THREE.BufferGeometry) => (g?.userData.zrodloP21 as THREE.BufferGeometry | undefined) ?? g; if (u.geoHD) u.geoHD = z(u.geoHD); if (u.geoBaza) u.geoBaza = z(u.geoBaza); sm.geometry = z(sm.geometry)!; });
 }
 
 // ——— pierścienie z siatki ciała (tejpy) ———
