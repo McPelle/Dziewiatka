@@ -7,6 +7,7 @@
 //  • czapki zimowe (uCzapki z mechanizmu pogody — pogodaSwiatlo/sezon3d.ts) w barwach klubu, ciemne albo jasne, z pomponem.
 // Barwy klubu i gości są uniformami materiału (per stadion), pora roku i czapki — wspólne (ustawia ostatnia scena:
 // stadion3d z daty gry, potem studio pogody z temperatury dnia meczu).
+import { fontyFlagGotowe, wczytajFontyFlag } from "../../flagaRysunek"; import { rysujMotywy } from "./motywyTatuazy";
 import * as THREE from "three";
 
 /** Wspólne uniformy ubioru tłumu: uZima 0 (upał: koszulki) … 1 (mróz: kurtki), uCzapki — udział czapek zimowych 0..1. */
@@ -109,13 +110,21 @@ export function teksturaNadrukow(o: { dom: { tekst: string; herb?: string; barwy
   return t;
 }
 
-/** SW1: wzory tatuaży klubowych: herb z danych gry, rok założenia (gdy znany) i nazwa klubu albo miasto; górny pas — gospodarze, dolny — goście. Pola: 0–256 herb, 256–512 rok, 512–1024 napis. Bez herbu w danych pole zostaje puste. */
+/** SW1: atlas tatuaży 2048 × 1024: po lewej na klub (górna połowa gospodarze, dolna goście) herb, rok założenia w dwóch krojach i nazwa klubu albo miasto w ośmiu krojach,
+ *  część po łuku; po prawej 16 motywów (motywyTatuazy). Pola czyta kibic3d: pHerb, pRok, pNaz, pMot. Bez herbu albo roku w danych pole zostaje puste. */
 export function teksturaTatuazy(o: Record<"dom" | "gosc", { nazwa: string; miasto?: string; rok?: number; herb?: string }>): THREE.Texture {
-  const c = document.createElement("canvas"); c.width = 1024; c.height = 512; const x = c.getContext("2d")!, t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; x.textAlign = "center"; x.textBaseline = "middle";
-  const napis = (s: string, cx: number, cy: number, szer: number, wys: number) => { let px = wys; const f = () => { x.font = `italic 700 ${px}px "Old English Text MT", Georgia, "Times New Roman", serif`; }; f(); const m = x.measureText(s).width; if (m > szer) { px = Math.max(40, (px * szer) / m); f(); } x.lineJoin = "round"; x.strokeStyle = "#0d0f12"; x.lineWidth = Math.max(3, px * 0.06); x.strokeText(s, cx, cy, szer); const g = x.createLinearGradient(0, cy - px * 0.5, 0, cy + px * 0.5); g.addColorStop(0, "#0d0f12"); g.addColorStop(1, "#3a3d42"); x.fillStyle = g; x.fillText(s, cx, cy, szer); };
-  ([o.dom, o.gosc] as const).forEach((q, w) => { const Y = w * 256; if (q.rok) napis(String(q.rok), 384, Y + 128, 236, 118); const n = q.nazwa.length <= 16 || !q.miasto ? q.nazwa : q.miasto; if (n) napis(n, 768, Y + 122, 490, 150); x.strokeStyle = "#1a1c20"; x.lineWidth = 5; x.beginPath(); x.moveTo(560, Y + 206); x.quadraticCurveTo(768, Y + 236, 976, Y + 206); x.stroke();
-    if (q.herb) { const im = new Image(); im.onload = () => { const s = 244 / Math.max(im.width, im.height, 1); x.drawImage(im, 128 - (im.width * s) / 2, Y + 128 - (im.height * s) / 2, im.width * s, im.height * s); t.needsUpdate = true; }; im.src = q.herb; } });
-  return t;
+  const c = document.createElement("canvas"); c.width = 2048; c.height = 1024; const x = c.getContext("2d")!, t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; rysujMotywy(x, 1024, 0, 256);
+  /** krój: [czcionka, wielkie litery, łuk (rad), rodzaj: 0 pełne, 1 sam kontur, 2 cień z boku, 3 zawijasy pod spodem, 4 wstęga, 5 linie z góry i z dołu] */
+  const KROJE: [string, boolean, number, number][] = [['400 {}px "FlagaGotyk", "Old English Text MT", Georgia, serif', false, 0, 3], ['italic 700 {}px Georgia, "Times New Roman", serif', false, 0.5, 0], ['400 {}px "FlagaSkrypt", "Snell Roundhand", Georgia, cursive', false, 0, 3], ['900 {}px "Arial Black", Impact, Arial, sans-serif', true, 0.42, 1], ['400 {}px "FlagaPedzel", Impact, sans-serif', true, 0, 0], ['700 {}px "Courier New", Courier, monospace', false, 0, 5], ['700 {}px "Times New Roman", Georgia, serif', true, 0.6, 2], ['700 {}px Impact, "Arial Narrow", Arial, sans-serif', true, 0, 4]];
+  const napis = (s0: string, cx: number, cy: number, szer: number, wys: number, [font, duze, luk, rodz]: (typeof KROJE)[number]) => { const s = duze ? s0.toUpperCase() : s0; x.save(); x.translate(cx, cy); x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; let px = wys; const f = () => { x.font = font.replace("{}", String(Math.round(px))); }; f(); const m = x.measureText(s).width; if (m > szer) { px = Math.max(26, (px * szer) / m); f(); }
+    const W = Math.min(szer, x.measureText(s).width), R = luk ? W / luk : 0, g = x.createLinearGradient(0, -px * 0.5, 0, px * 0.5); g.addColorStop(0, "#0b0c0f"); g.addColorStop(1, "#3a3d42");
+    if (rodz === 4) { x.fillStyle = "#16181c"; x.beginPath(); const h = px * 0.62, k = W / 2 + 14; x.moveTo(-k, -h); x.lineTo(k, -h); x.lineTo(k - 10, 0); x.lineTo(k, h); x.lineTo(-k, h); x.lineTo(-k + 10, 0); x.closePath(); x.fill(); }
+    const lit = (q: string) => { if (rodz === 1) { x.strokeStyle = "#0b0c0f"; x.lineWidth = Math.max(3, px * 0.07); x.strokeText(q, 0, 0); x.fillStyle = "#c9cacc"; x.fillText(q, 0, 0); return; } if (rodz === 2) { x.fillStyle = "#6b6e73"; x.fillText(q, px * 0.06, px * 0.06); } if (rodz === 4) { x.save(); x.globalCompositeOperation = "destination-out"; x.fillText(q, 0, 2); x.restore(); return; } x.strokeStyle = "#0b0c0f"; x.lineWidth = Math.max(1.5, px * 0.025); x.strokeText(q, 0, 0); x.fillStyle = g; x.fillText(q, 0, 0); };
+    if (!R) lit(s); else { let a = -W / 2; for (const q of s) { const w = x.measureText(q).width * (W / Math.max(W, x.measureText(s).width)), sr = (a + w / 2) / R; x.save(); x.translate(Math.sin(sr) * R, (1 - Math.cos(sr)) * R - W * luk * 0.05); x.rotate(sr); lit(q); x.restore(); a += w; } }
+    x.strokeStyle = "#14161a"; x.lineWidth = 3; if (rodz === 3) for (const k of [-1, 1]) { x.beginPath(); x.moveTo(0, px * 0.6); x.bezierCurveTo(k * W * 0.2, px * 0.5, k * W * 0.32, px * 0.74, k * W * 0.46, px * 0.56); x.stroke(); } if (rodz === 5) { x.beginPath(); for (const k of [-0.62, 0.6]) { x.moveTo(-W / 2, px * k); x.lineTo(W / 2, px * k); } x.stroke(); } x.restore(); };
+  const rysuj = () => { x.clearRect(0, 0, 1024, 1024); ([o.dom, o.gosc] as const).forEach((q, w) => { const Y = w * 512; if (q.rok) { napis(String(q.rok), 128, Y + 320, 232, 104, KROJE[0]); napis(String(q.rok), 128, Y + 448, 232, 96, KROJE[6]); } const n = q.nazwa.length <= 16 || !q.miasto ? q.nazwa : q.miasto; if (n) KROJE.forEach((k, i) => napis(n, 448 + (i % 2) * 384, Y + 64 + Math.floor(i / 2) * 128, 356, k[2] ? 78 : 92, k));
+    const im = herby[w]; if (im) { const s = 244 / Math.max(im.width, im.height, 1); x.drawImage(im, 128 - (im.width * s) / 2, Y + 128 - (im.height * s) / 2, im.width * s, im.height * s); } }); t.needsUpdate = true; }, herby: (HTMLImageElement | undefined)[] = [];
+  [o.dom, o.gosc].forEach((q, w) => { if (!q.herb) return; const im = new Image(); im.onload = () => { herby[w] = im; rysuj(); }; im.src = q.herb; }); rysuj(); if (!fontyFlagGotowe()) void wczytajFontyFlag().then(rysuj); return t;
 }
 
 /** Kibice reprezentacji (ui/kibice/ubiorKadry): dwie barwy kompletu, trzecia na szaliki i czapki; wzór koszulki: 1 gładka, 2 pasy, 3 szachownica. */
