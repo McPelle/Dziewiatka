@@ -231,6 +231,12 @@ function opaskaNaWlosy(rig: Rig, rodzaj: "frotka" | "opaska", kolor: string, lek
 }
 
 export interface OsobaSprzetu3d { /** 2.2.0: dziecko (eskorta, podający) — bez sprzętu z DNA */ dziecko?: boolean; /** 2.1.10: kolor włosów, łysy, tekstura projektu (opaska na ramię w teksturze), koszulka/dodatek, akcesoria z generatora */ wlosy?: string; lysy?: boolean; projekt?: unknown; koszulka?: string; dodatek?: string; akcesoria?: import("./akcesoria3d").Akcesoria3D | null; dna?: number; osoba?: string; seed?: number; rola?: string; getry: string; skarpety?: string; dlugiRekaw?: boolean; rekawiczki?: string; lekka?: boolean; cywil?: boolean; sedzia?: boolean; wiek?: number; /** 2.1.14: kolor bandaża = warstwa termo (Ubior.bandaz.kolor); brak — kolor główny koszulki (kolorBielizny.termo) */ bandazKolor?: string; termo?: string }
+/** Bandaż na rękach (opis przy bandazNaRekach). Przy długim rękawie wołać po mankiecie: zaczyna się pod jego brzegiem. */
+export function bandazOsoby3d(rig: Rig | undefined, o: OsobaSprzetu3d): void {
+  if (!rig || o.cywil || o.sedzia || o.dziecko || o.dna == null || (o.rola && o.rola !== "zawodnik" && o.rola !== "bramkarz" && o.rola !== "junior")) return;
+  const bd = bandazOsoby({ id: o.osoba ?? `seed:${o.seed ?? 0}`, dna: o.dna, bramkarz: o.rola === "bramkarz" }), zb = zakresBandaza(bd, { dlugiRekaw: o.dlugiRekaw, rekawiczki: !!o.rekawiczki });
+  if (bd && zb) bandazNaRekach(rig, bd.strona === "obie" ? [1, -1] : bd.strona === "lewa" ? [1] : [-1], zb, o.bandazKolor ?? o.termo ?? o.koszulka ?? "#f1efe8", !!o.lekka, !!o.akcesoria?.opaska && !o.dlugiRekaw && !zb.reka);
+}
 /** Sprzęt z kreatora i nawyku na modelu (raz przy tworzeniu postaci). Kolejność niezależna od warstwyPoUtworzeniu (te same dane silnika). */
 export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpuszczona: boolean; tejpy: string | null; opaska: string | null; fryzura?: string | null; plaster?: string | null; tatuaz?: string | null } | null {
   if (!rig || o.cywil || o.sedzia || o.dna == null || (o.rola && o.rola !== "zawodnik" && o.rola !== "bramkarz" && o.rola !== "junior")) return null;
@@ -238,16 +244,17 @@ export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpu
   const wp = !dz && koszulkaWpuszczona({ id, dna: o.dna }); ustawKoszulke(rig, wp);
   // 2.1.14: bandaż na rękach — jedno źródło (akcesoria.bandazOsoby + zakresBandaza, te same co Ubior.bandaz i karta)
   const bd = dz ? null : bandazOsoby({ id, dna: o.dna, bramkarz: o.rola === "bramkarz" }), zb = zakresBandaza(bd, { dlugiRekaw: o.dlugiRekaw, rekawiczki: !!o.rekawiczki });
-  if (bd && zb) bandazNaRekach(rig, bd.strona === "obie" ? [1, -1] : bd.strona === "lewa" ? [1] : [-1], zb, o.bandazKolor ?? o.termo ?? o.koszulka ?? "#f1efe8", lekka);
+  const ak = o.akcesoria?.opaska; // opaska na nadgarstek z generatora akcesoriów (kolor + pasek) — pierścień zamiast farby na skórze
+  if (!(o.dlugiRekaw && !lekka)) bandazOsoby3d(rig, o); // 2.3.0: przy długim rękawie dopiero po mankiecie (zawodnik3d) — inaczej bandaż w kolorze rękawa wchodził na mankiet
   const bdS = new Set<number>(bd && zb?.reka ? (bd.strona === "obie" ? [1, -1] : bd.strona === "lewa" ? [1] : [-1]) : []);
   const tj = w.tejpy === "kostki" || (w.tejpy === "nadgarstki" && !o.dlugiRekaw) || (w.tejpy === "palce" && !o.rekawiczki) ? w.tejpy : null;
   if (tj === "kostki") zalozTejpy(rig, tj, o.skarpety ?? o.getry, lekka);
+  const akS = new Set<number>(ak && !o.dlugiRekaw ? (ak.reka === "obie" ? [1, -1] : ak.reka === "lewa" ? [1] : [-1]) : []), tjS = ([1, -1] as (1 | -1)[]).filter((s) => !bdS.has(s) && !akS.has(s)); // 2.3.0: opaska zakrywa cały tejp — rysowany pod nią przebijał ją o 2,4 mm
   // 2.1.10: nadgarstki i palce — geometria (wyglad3d2110: pierścienie; palce — dwa środkowe palce razem), widać też w WebGPU
-  if (tj === "nadgarstki" && bdS.size < 2) pierscienNadgarstka(rig, ([1, -1] as (1 | -1)[]).filter((s) => !bdS.has(s)), "#f1efe8", "tasma", null, lekka, "tejpNadgarstka2110"); // pod bandażem tejpu nie widać
+  if (tj === "nadgarstki" && tjS.length) pierscienNadgarstka(rig, tjS, "#f1efe8", "tasma", null, lekka, "tejpNadgarstka2110"); // pod bandażem tejpu nie widać
   if (tj === "palce") tejpPalcow(rig, lekka);
-  const ak = o.akcesoria?.opaska; // opaska na nadgarstek z generatora akcesoriów (kolor + pasek) — pierścień zamiast farby na skórze
   // 2.1.14: frotka z logo marki butów (umowa osobista) — pierścień i rysunek opasek na ochraniaczach
-  if (ak && !o.dlugiRekaw) pierscienNadgarstka(rig, ak.reka === "obie" ? [1, -1] : ak.reka === "lewa" ? [1] : [-1], ak.kolor, ak.rodzaj, ak.marka ?? null, lekka, "opaskaNadgarstka2110", bdS.size ? ZAPAS_FROTKI_NA_BANDAZU : 0);
+  if (ak && akS.size) for (const [naB, n] of [[false, "opaskaNadgarstka2110"], [true, "opaskaNadgarstka2110b"]] as const) { const rk = ([1, -1] as (1 | -1)[]).filter((s) => akS.has(s) && bdS.has(s) === naB); if (rk.length) pierscienNadgarstka(rig, rk, ak.kolor, ak.rodzaj, ak.marka ?? null, lekka, n, naB ? ZAPAS_FROTKI_NA_BANDAZU : 0); } // 2.3.0: luz na bandaż tylko na ręce, która go ma
   const c = dz ? ({} as ReturnType<typeof cechyWygladu>) : cechyWygladu(o.dna);
   const dl = wygladOsoby(o.dna)?.v?.dlugosc; // krótkie włosy: gumka, kok i warkoczyki się nie trzymają (opis w kreatorze)
   const fm = c.fryzuraMecz && !o.lysy && !(c.fryzuraMecz !== "opaska" && dl != null && dl < 1.2) ? c.fryzuraMecz : null;
