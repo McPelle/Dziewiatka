@@ -11,8 +11,9 @@ export function bokiKompletu(ultra: boolean, bramkarz: boolean, zrodlo: (proporc
 export const naTelefonie = <T,>(pelny: T, telefon: T): T => (urzadzenieMobilne() ? telefon : pelny);
 /** Ten sam rysunek w mniejszym płótnie (tylko telefon), najwyżej `bok` px w poziomie. */
 export function mniejszePlotno(c: HTMLCanvasElement, bok: number): HTMLCanvasElement { if (!urzadzenieMobilne() || c.width <= bok) return c; const m = document.createElement("canvas"); m.width = bok; m.height = Math.max(1, Math.round((c.height * bok) / c.width)); const x = m.getContext("2d")!; x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, m.width, m.height); return m; }
-/** Obrazy wbudowane w model postaci większe, niż widać: oko miało 2048 × 2048 px (21 MB), a w największym zbliżeniu ma na ekranie ok. 60 px. */
-const MAKS_W_MODELU: Record<string, number> = { oko: 512 };
+/** Obrazy wbudowane w model postaci większe, niż widać. Tylko obrazy bez danych w kanale A: płótno 2D kasuje kolor tam, gdzie A = 0. Oko ma w A maskę tęczówki i po takim pomniejszeniu
+ *  wszyscy mieli czarne białka — dlatego jest mniejsze od razu w modelu (2048 → 1024 px, 21 → 5,6 MB na karcie: scripts/postac4k/oko_mniejsze.py). */
+const MAKS_W_MODELU: Record<string, number> = {};
 export function mniejszeObrazyModelu(scena: THREE.Object3D): void {
   if (typeof document === "undefined") return; const byly = new Set<THREE.Texture>();
   scena.traverse((o) => { const m = (o as THREE.Mesh).material; if (!m) return; for (const x of Array.isArray(m) ? m : [m]) { const t = (x as THREE.MeshStandardMaterial).map, bok = t ? MAKS_W_MODELU[t.name] : undefined, im = t?.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!t || !bok || byly.has(t) || !im || im.width <= bok) continue; byly.add(t);
