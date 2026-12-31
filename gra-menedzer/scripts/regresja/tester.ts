@@ -165,17 +165,19 @@ sekcja("1.6", "tabele dłuższych lig są końcowe w chwili zakończenia sezonu 
 });
 
 // ─────────────────────────────────────────────── 1.8 ───────────────────────────────────────────────
-sekcja("1.8", "ustawienia komentarza: napisy / głos / oba / wyłączony, tempo, domyślnie napisy", async () => {
+sekcja("1.8", "ustawienia komentarza: głos / wyłączony, tempo, bez napisów na ekranie", async () => {
   const mapa = new Map<string, string>();
   (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => mapa.get(k) ?? null, setItem: (k: string, v: string) => void mapa.set(k, v), removeItem: (k: string) => void mapa.delete(k) };
   const K = await import("../../src/ui/komentarz3d/ustawienia");
-  ok(K.trybKomentarza() === "napisy" && K.komentarzNapisy() && !K.komentarzGlos(), "domyślnie czytelne napisy (bez głosu)");
+  ok(K.trybKomentarza() === "glos" && K.komentarzGlos(), "domyślnie głos komentatorów");
+  ok(!/<Text|setLinie/.test((await import("fs")).readFileSync((await import("path")).join(__dirname, "../../src/ui/komentarz3d/NapisyKomentarza.tsx"), "utf8")), "słów komentatorów nie ma na ekranie");
   const wyn: string[] = [];
-  for (const t of ["glos", "oba", "wyl", "napisy"] as const) { K.ustawTrybKomentarza(t); wyn.push(`${K.trybKomentarza()}:${+K.komentarzNapisy()}${+K.komentarzGlos()}`); }
-  ok(wyn.join(" ") === "glos:01 oba:11 wyl:00 napisy:10", `wybór trybu zapamiętany i działa (${wyn.join(" ")})`);
+  for (const t of ["wyl", "glos"] as const) { K.ustawTrybKomentarza(t); wyn.push(`${K.trybKomentarza()}:${+K.komentarzGlos()}`); }
+  for (const stary of ["napisy", "oba"]) { mapa.set("dz_komentarz3d", stary); wyn.push(`${stary}→${K.trybKomentarza()}`); }
+  ok(wyn.join(" ") === "wyl:0 glos:1 napisy→glos oba→glos", `wybór trybu zapamiętany i działa (${wyn.join(" ")})`);
   K.ustawTempoKomentarza(2); const t1 = K.tempoKomentarza(); K.ustawTempoKomentarza(0.1); const t2 = K.tempoKomentarza();
   ok(t1 === 1.3 && t2 === 0.8, `tempo głosu w granicach 0,8–1,3 (${t1}, ${t2})`);
-  ok(K.NAZWY_TRYBOW.length === 4, "cztery tryby w ustawieniach");
+  ok(K.NAZWY_TRYBOW.length === 2, "włączony / wyłączony w ustawieniach");
   delete (globalThis as { localStorage?: unknown }).localStorage;
 });
 

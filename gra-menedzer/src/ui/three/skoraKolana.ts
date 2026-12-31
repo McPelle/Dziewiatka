@@ -17,8 +17,12 @@ function zageszczPalce(korzen: THREE.Object3D): void {
   korzen.traverse((o) => { const m = o as THREE.SkinnedMesh, g = m.geometry; if (!m.isSkinnedMesh || (m.material as THREE.Material | undefined)?.name !== "Dlonie" || GOTOWE.has(g) || !g.getIndex()) return; GOTOWE.add(g);
     const P = g.getAttribute("position"), SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight"), palec = m.skeleton.bones.map((b) => /^(thumb|index|middle|ring|pinky)_0[123]_/.test(b.name)), kl = (x: number, y: number, z: number) => `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`, S = new Set<string>();
     for (let i = 0; i < P.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (palec[SI.getComponent(i, k)]) w += SW.getComponent(i, k); if (w > 0.3) S.add(kl(P.getX(i), P.getY(i), P.getZ(i))); }
-    zageszczObszar(g, (x, y, z) => S.has(kl(x, y, z)), 0.006, 1); g.computeBoundingBox(); g.computeBoundingSphere(); });
+    zageszczObszar(g, (x, y, z) => S.has(kl(x, y, z)), 0.006, 1); zageszczObszar(g, przyNadgarstku, 0.0075, 2); g.computeBoundingBox(); g.computeBoundingSphere(); });
+  // nadgarstek: przedramię i dłoń stykają się krawędziami, więc obie części dzielą je tak samo (bez szczeliny); kanciasty zarys i ostra fałda w zgięciu znikają
+  korzen.traverse((o) => { const m = o as THREE.SkinnedMesh, g = m.geometry; if (!m.isSkinnedMesh || (m.material as THREE.Material | undefined)?.name !== "Przedramie" || GOTOWE.has(g) || !g.getIndex()) return; GOTOWE.add(g); zageszczObszar(g, przyNadgarstku, 0.0075, 2); g.computeBoundingBox(); g.computeBoundingSphere(); });
 }
+/** Od 5 cm nad nadgarstkiem do nasady palców (położenie spoczynkowe; oś ręki od łokcia do nadgarstka). */
+const przyNadgarstku = (x: number, y: number, z: number): boolean => { const s = (Math.abs(x) - 0.556) * 0.5064 - (y - 1.17) * 0.4816 + (z - 0.223) * 0.7153; return Math.abs(x) > 0.45 && s > -0.05 && s < 0.075; };
 /** Zagęszcza skórę kolana we wspólnej geometrii modelu (raz). Zwraca liczbę dodanych wierzchołków. */
 export function zageszczSkoreKolana(korzen: THREE.Object3D): number {
   zageszczPalce(korzen); let sk: THREE.Mesh | undefined;

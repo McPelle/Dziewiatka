@@ -282,7 +282,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [schodzi, setSchodzi] = useState<string | null>(null);
   const [kom, setKom] = useState<string | null>(null);
   const [glosno, setGlosno] = useState(!czyWyciszony() && !wyciszonyMecz());
-  const [trybKom, setTrybKom] = useState<TrybKomentarza>(trybKomentarza()); // łatka 1.8: komentarz meczu 3D — napisy (domyślnie) / głos / oba / wył.
+  const [trybKom, setTrybKom] = useState<TrybKomentarza>(trybKomentarza()); // łatka 1.8: komentarz meczu 3D — głos / wył. (2.3.0: bez napisów)
   useEffect(() => subskrybujKomentarz(() => setTrybKom(trybKomentarza())), []);
   const [startTxt, setStartTxt] = useState(() => m.min === 0);
   useEffect(() => { // motyw przedmeczowy UEFA (własna kompozycja gry, ui/hymnUefa.ts — leniwie) przy wyjściu drużyn; cichnie z pierwszym gwizdkiem
@@ -603,7 +603,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
               <Btn t={tylkoAkcje ? "⚡ Tylko akcje ✓" : "⚡ Tylko akcje"} on={() => setTylkoAkcje(!tylkoAkcje)} akt={tylkoAkcje} />
               <Btn t={autoPauza ? "⏯ Auto-pauza ✓" : "⏯ Auto-pauza"} on={() => setAutoPauza(!autoPauza)} akt={autoPauza} />
               {m.oczy && <Btn t={pauzaDecyzji ? "⚡ Pauza przy decyzji ✓" : "⚡ Pauza przy decyzji"} on={() => setPauzaDecyzji(!pauzaDecyzji)} akt={pauzaDecyzji} />}
-              <Btn t={`🎙 Komentarz: ${NAZWY_TRYBOW.find(([t]) => t === trybKom)?.[1] ?? "Napisy"}`} on={() => { const i = NAZWY_TRYBOW.findIndex(([t]) => t === trybKom); const nast = NAZWY_TRYBOW[(i + 1) % NAZWY_TRYBOW.length][0]; ustawTrybKomentarza(nast); if (nast !== "wyl" && (nast === "glos" || nast === "oba") && !glosWlaczony()) ustawGlos(true); }} akt={trybKom !== "wyl"} />
+              <Btn t={`🎙 Komentarz: ${NAZWY_TRYBOW.find(([t]) => t === trybKom)?.[1] ?? "Włączony"}`} on={() => { const i = NAZWY_TRYBOW.findIndex(([t]) => t === trybKom); const nast = NAZWY_TRYBOW[(i + 1) % NAZWY_TRYBOW.length][0]; ustawTrybKomentarza(nast); if (nast === "glos" && !glosWlaczony()) ustawGlos(true); }} akt={trybKom !== "wyl"} />
               {bez3D && Platform.OS === "web" && webglDostepny() && <Btn t="🏟 Spróbuj ponownie 3D" on={() => setBez3D(false)} />}
             </View>
           )}

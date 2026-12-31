@@ -225,19 +225,19 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
     }
     if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)
       const c = new Float32Array(w.nV * 3);
-      const krotkie = p.fryzura3d === "krotkie"; // 2.1.20: krótkie pasma przy samej skórze — kolor jak farba pod spodem (bez przyciemnienia „głębi” i nasad)
+      const spieteK = !!g4k && /^(kucyk|warkocz|kok|kokM)$/.test(p.fryzura3d ?? ""), krotkie = p.fryzura3d === "krotkie"; // 2.1.20: krótkie pasma przy samej skórze — kolor jak farba pod spodem (bez przyciemnienia „głębi” i nasad)
       for (let i = 0; i < w.nV; i++) { const t = w.t[i], dz = Math.min(1, Math.max(0, w.dist[i] / 0.022)), glab = krotkie ? 1 : 0.5 + 0.5 * dz * dz * (3 - 2 * dz); // 2.1.20: warstwy przy czaszce ciemniejsze (głębia fryzury — bez płaskiej „słomy”)
         // sesja 5 (24.12): przód głowy 4K (zaczes, grzywka — pasma przy czole) w świetle: bez cienia „gęstwiny” i ciemnych nasad,
         // końce jaśniejsze — z bliska ciemne końce kart nad czołem wyglądały jak przypalone klocki. Środek czaszki jak normalne (wyżej)
-        let przod = 0; if (g4k && !krotkie) { const qx = B[i * 3], qy = B[i * 3 + 1] - 0.012, qz = B[i * 3 + 2] + 0.072, ql = Math.hypot(qx, qy, qz) || 1;
+        let przod = 0, bokS = 0 /* upięte: boki i kark są od spodu ciemniejsze niż spłowiały wierzch; sąsiednie pasma różnią się jasnością nawet dwukrotnie (zdjęcia mężczyzn z kokiem) */; if (g4k && !krotkie) { const qx = B[i * 3], qy = B[i * 3 + 1] - 0.012, qz = B[i * 3 + 2] + 0.072, ql = Math.hypot(qx, qy, qz) || 1;
           const sm = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-          przod = sm(0.3, 0.75, qz / ql) * (1 - sm(0.6, 0.9, qy / ql)); }
-        const nas = 0.38 + 0.47 * przod, gl = glab + (1 - glab) * przod, kon = Math.min(1, Math.max(0, (t - 0.5) / 0.5));
+          przod = sm(0.3, 0.75, qz / ql) * (1 - sm(0.6, 0.9, qy / ql)); if (spieteK) bokS = 1 - sm(0.15, 0.7, qy / ql); }
+        const nas = spieteK ? 0.74 + 0.14 * przod : 0.38 + 0.47 * przod, gl = spieteK ? 0.93 : glab + (1 - glab) * przod /* włosy zaczesane do gumki leżą płasko przy głowie i są w świetle — przyciemnione jak głąb gęstwiny dawały jasny przód i ciemnobrązowy tył u blondyna */, kon = Math.min(1, Math.max(0, (t - 0.5) / 0.5));
         if (w.nor && w.jas) { c[i * 3] = 1.05; c[i * 3 + 1] = 0.45 + 0.5 * w.jas[i]; c[i * 3 + 2] = 2 + (p.fryzura3d === "dredy" ? 0.9 * Math.pow(t, 1.6) : 0); continue; } // dredy i warkoczyki: pełna bryła (b = 2: bez wycinania alfą)
         if (w.dlP && w.dlP[i] <= -2) { const pw = -w.dlP[i] - 2; const gr = Math.min(1, w.dist[i] / 0.008); c[i * 3] = (0.40 + 0.72 * pw) * (0.72 + 0.28 * gr); c[i * 3 + 1] = gr; c[i * 3 + 2] = 4 + pw; continue; } // masa loków (lokiMasa.ts): wysokość powłoki 0–1 (głąb ciemna), g — grubość masy: przy jej brzegu wzór włosów rzednie
         if (w.jas && p.fryzura3d?.startsWith("afro")) { c[i * 3] = 0.5 + 0.6 * dz; c[i * 3 + 1] = w.jas[i]; c[i * 3 + 2] = w.dlP && w.dlP[i] < 0 ? 3 : 0; continue; } // afro: głąb ciemna, zewnętrzne sprężynki w świetle
         if (w.jas && w.dlP) { const dk = Math.min(1, Math.max(0, (w.dlP[i] - 0.007) / 0.016)), f = (1 - 0.34 * dk * (1 - Math.min(1, t / 0.5))) * (1 - 0.2 * dk * (1 - dz * dz * (3 - 2 * dz)) * (1 - 0.6 * przod)); c[i * 3] = f; c[i * 3 + 1] = w.jas[i]; c[i * 3 + 2] = Math.min(1, Math.max(0, (w.dlP[i] - 0.03) / 0.12)) * t * t * (/^(zaczes|undercut|przedzialek)$/.test(p.fryzura3d ?? "") ? 0.55 : 1); /* ułożone na żelu — ledwo drgają */ continue; } // krótkie boki w barwie farby pod nimi; w masie włosów na górze ciemniejsze nasady i głąb
-        const f = krotkie ? KOLOR_KROTKICH : (nas + (1 - nas) * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6)) * gl * (1 + 0.3 * przod * kon * kon * (3 - 2 * kon)); c[i * 3] = f; c[i * 3 + 1] = g4k ? w.jas?.[i] ?? 0.5 : f; c[i * 3 + 2] = g4k ? gietkosc(p.fryzura3d, t, B[i * 3 + 1]) : f; }
+        const f = krotkie ? KOLOR_KROTKICH : (nas + (1 - nas) * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6)) * gl * (1 + 0.3 * przod * kon * kon * (3 - 2 * kon)); c[i * 3] = f * (spieteK ? 1 - 0.20 * bokS : 1); c[i * 3 + 1] = spieteK ? Math.min(1.9, Math.max(-0.9, 0.5 + 3.2 * ((w.jas?.[i] ?? 0.5) - 0.5))) : g4k ? w.jas?.[i] ?? 0.5 : f; c[i * 3 + 2] = g4k ? gietkosc(p.fryzura3d, t, B[i * 3 + 1]) : f; }
       geo.setAttribute("color", new THREE.BufferAttribute(c, 3));
     }
     geometrie.set(k, geo);

@@ -1,7 +1,7 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
 import { bezNakladki, nakladkaAktywna, nakladkaPoWczytaniu } from "../engine/generatorPucharowEuropejskich/kalibracjaGosci";
 import { wiadomoscAktualizacji, zastosujPaczkiSwiata } from "../engine/aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
-import { wyczyscPamiecModulow } from "../engine/resetModulow";
+import { nrPamieci, przedCzyszczeniemPamieci, wyczyscPamiecModulow } from "../engine/resetModulow";
 import { ustawPrzedDniem } from "../engine/przedDniem"; // B5
 import { czasSprzetu, okresPar, pamiecPar, przydzielParySwiata, ustawCzasSprzetu, wczytajPary } from "../engine/generatorKorkow";
 import { zaplanuj } from "./magazyn/planer";
@@ -179,9 +179,29 @@ let _wToku: Promise<void> | null = null, _nastepny: StanGry | null = null;
  *  (generatorKorkow: ostatnia data rejestru butów — zużycie butów, a z nim ryzyko urazu w meczu) — po wczytaniu ten sam. */
 export function doZapisu(st: StanGry): StanGry {
   dokonczDzien(); // 2.1.25: dzień liczony etapami — najpierw do końca (w zapisie nigdy pół dnia)
+  if (!pamiecKariery(st)) { const k = _sprzet.get(kluczKariery(st)); if (k) st.czasSprzetu = k; bazaZiarnaMeczow(st); return st; } // 2.3.0: w pamięci jest inny świat (szybki mecz) — jego buty nie idą do zapisu kariery
+  if (_wlasciciel) _wlasciciel.stan = st;
   try { const c = czasSprzetu(); st.czasSprzetu = { sezon: c.sezon, ...(c.data ? { data: c.data.toISOString() } : {}), ...(pamiecPar() ? { pary: pamiecPar() } : {}), ...okresPar(st as never) }; } catch { /* zapis bez zegara — jak dotąd */ }
   bazaZiarnaMeczow(st); // P43 (sesja 2): ziarno meczów w zapisie i w grze bez przerwy (ta sama wartość)
   return st;
+}
+/** 2.3.0: czyja jest pamięć modułów (wygląd z kreatora, blizny, strój trenera, umowy na buty, głosy, kluby gracza). */
+let _wlasciciel: { klucz: string; nr: number; stan: StanGry } | null = null;
+const _sprzet = new Map<string, NonNullable<StanGry["czasSprzetu"]>>(); // buty kariery z chwili, gdy pamięć zajął inny świat
+const kluczKariery = (s: StanGry) => `${s.karieraZawodnika ? 1 : 0}|${bazaZiarnaMeczow(s)}`;
+const pamiecKariery = (s: StanGry) => !_wlasciciel || (_wlasciciel.nr === nrPamieci() && (_wlasciciel.stan === s || _wlasciciel.klucz === kluczKariery(s)));
+const przejmijPamiec = (s: StanGry) => { const klucz = kluczKariery(s); _sprzet.delete(klucz); _wlasciciel = { klucz, nr: nrPamieci(), stan: s }; };
+przedCzyszczeniemPamieci(() => {
+  if (!_wlasciciel || _wlasciciel.nr !== nrPamieci()) return;
+  dokonczPrzygotowanieNowejGry(); const s = doZapisu(_wlasciciel.stan); if (s.czasSprzetu) _sprzet.set(kluczKariery(s), s.czasSprzetu);
+});
+/** Powrót do kariery po szybkim meczu, wyzwaniach, porzuconej nowej grze albo meczu świata: te same kroki co wczytanie zapisu.
+ *  Nic nie robi, gdy pamięć należy do tej kariery. `tylkoZnana`: tylko kariera, której pamięć zajął inny świat (mecz świata bywa też poza karierą). */
+export function odtworzPamiecKariery(s: StanGry | null | undefined, tylkoZnana = false): boolean {
+  if (!s || pamiecKariery(s)) return false;
+  const k = _sprzet.get(kluczKariery(s)); if (!k && tylkoZnana) return false;
+  if (k) s.czasSprzetu = k;
+  przygotuj(s); return true;
 }
 /** Pomiar (scripts/testy-gry/e2e4/zapisWTle.js ustawia globalThis.__dzCzasyZapisu = []): początek, koniec, ścieżka zapisu. */
 type PomiarZapisu = { od: number; do?: number; sciezka?: string; proby?: number };
@@ -376,6 +396,7 @@ function przygotuj(s: StanGry, o: { nowaGra?: boolean; kolejka?: KrokiPrzygotowa
   if (!o.nowaGra) wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
   try { const c = s.czasSprzetu; if (c) { ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); wczytajPary(c.pary, c.okres, c.hala, c.dane, s as never, c.druzyny); } } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
   if (o.nowaGra) s.ziarnoMeczow ??= s.trenerSeed ?? `${s.trener ?? ""}|${s.mojKlub}|${s.sezon}`; // P43 (sesja 2): nowa kariera — własna baza ziarna meczów (nie wspólne „”)
+  przejmijPamiec(s);
   bazaZiarnaMeczow(s); // P43 (sesja 2): baza ziarna meczów przypięta od razu (nowa gra i wczytanie) — mecz po wczytaniu = mecz bez przerwy
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
   // (wcześniej wyjątek → null → „brak zapisu” → nowa gra i autozapis nadpisywał karierę).

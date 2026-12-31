@@ -128,6 +128,12 @@ Ikona aplikacji: `assets/ikona/` (źródło SVG + PNG 180/512/1024). `build-html
 - Znana luka danych: I i II liga futsalu — drużyny fikcyjne (brak oficjalnych składów i wyników: pzpn.pl / laczynaspilka.pl 403).
 
 ## CO JEST W TOKU
+- **Wydane 31.12.2026: 2.2.0** (commit gry e18064eae). Wygląd: zawodnicy, stroje, buty, rękawice, piłki każdych rozgrywek, kibice i prawdziwe
+  flagi, ławka, sztab i służby, dzieci, hala i plaża, 211 herbów kadr, turnieje kadr bez końca, zwalnianie pamięci po meczu 3D. Lista zmian: `src/data/wersja.json`.
+- **Wydane 30.12.2026: 2.1.28.** Poprawki po 2.1.27.
+- **Następna: 2.3.0** (gałąź `claude/latka-220`): nowy mecz 3D pod przełącznikiem w Ustawienia → Grafika, stary mecz zostaje domyślny. Osobny commit
+  podłączenia robi `public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs`. Komentator tylko mówi, bez napisów. Test pamięci kariery: `scripts/pamiec-kariery/tester.ts`.
+- Wydawanie: `scripts/wydanie/wydaj.sh` (buduj, testy, publikuj, po). Każdy wiersz „co nowego” musi mieć wpis w `scripts/regresja/MAPA.md`.
 - **Luka do 2.1.23 (sesja 4, 24.12.2026): mecz na żywo odwołany przez sędziego.** Przełożenia (d2, `zalegleMecze.ts`): gdy sędzia odwoła mecz ligowy klubu gracza (boisko, mgła, wichura, burza), a gracz obejrzał go już na żywo, wynik transmisji przepada („Mecz obejrzany na żywo nie został zaliczony”) i mecz staje się zaległy. Do zrobienia: przed meczem na żywo sprawdzić decyzję sędziego (`pogodaWDniuMeczu` — uwaga na akcję odśnieżania tego dnia) i zamiast transmisji pokazać odwołanie z terminem zastępczym. Etap 2 przełożeń: koszty i walkower za nieprzygotowane boisko.
 - **Do sprawdzenia (sesja 2, 24.12.2026): uchwała PZPN o statusie zawodnika.** Zawodnik przesunięty z rezerw do pierwszego zespołu na szczeblu z umowami zawodowymi zostaje na dotychczasowym typie umowy do przełomu sezonu (`aktualizujTypyKontraktow` w `sezon.ts`); wczytanie zapisu robi to samo. Bez źródła PZPN reguły nie zmieniamy.
 Nic otwartego — użytkownik ma listę kolejnych poprawek, zapytać o nie.
@@ -144,4 +150,4 @@ Nic otwartego — użytkownik ma listę kolejnych poprawek, zapytać o nie.
 - Dodać realny wiek także tam, gdzie są same nazwiska (ROSTERY) — jeśli regiowyniki poda datę urodzenia.
 - Ewentualnie realne składy również III liga (poziom 4), jeśli użytkownik poprosi.
 
-— Punkt zapisu na 27.11.2026. Po wgraniu zmian dopisz tu, co doszło, i skróć „CO JEST W TOKU".
+— Punkt zapisu na 31.12.2026. Po wgraniu zmian dopisz tu, co doszło, i skróć „CO JEST W TOKU".

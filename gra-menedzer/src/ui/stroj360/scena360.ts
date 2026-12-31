@@ -24,7 +24,7 @@ import { drugaOpaska3D, kolorRekawaProjektu, malujProjekt, malujRekawy, projektZ
 import { nalozTkanine } from "../three/zasoby/tkaniny";
 import { zwolnijScene } from "../three/sprzatanie";
 import { pokrycie, PROG_PUSTEGO } from "../obraz3d/pamiec";
-import { zwolnijObrazy3D } from "../obraz3d/renderer";
+import { miejsceNaScene3D, zwolnijObrazy3D } from "../obraz3d/renderer";
 import type { Cel360, Cywil360Opcje, Getry360, Pogoda360, Rekaw360, Tryb360 } from "./typy";
 import type { Zawodnik } from "../../engine/types";
 import { podepnijDiagnostyke } from "../three/renderer/utworzRenderer";
@@ -314,7 +314,7 @@ export class Widok360 {
     if (typeof IntersectionObserver !== "undefined") { this.io = new IntersectionObserver((e) => { this.widoczny = e.some((x) => x.isIntersecting); if (this.widoczny) this.budz(); }, { threshold: 0.02 }); this.io.observe(host); }
     if (typeof ResizeObserver !== "undefined") { this.ro = new ResizeObserver(() => { this.dopasuj(); this.budz(); }); this.ro.observe(host); }
     document.addEventListener("visibilitychange", this.naWidocznosc);
-    zwolnijObrazy3D(); stos.push(this); this.przejmij();
+    zwolnijObrazy3D(); if (!stos.length) miejsceNaScene3D("strój 360"); stos.push(this); this.przejmij();
   }
 
   // ——— kontekst ———

@@ -14,8 +14,15 @@ import type * as THREE from "three";
 import { utworzRenderer, type OpcjeRenderera, type UchwytRenderera } from "./utworzRenderer";
 import { odczytajKadr, zapiszKadrSceny } from "../../leniwe/kadrTla";
 import { kompilujWTle } from "../../stabilnosc/kompilacja";
-import { startSceny3D } from "../../obraz3d/wstrzymanie";
+import { startSceny3D, wstrzymajObrazy3D } from "../../obraz3d/wstrzymanie";
+import { miejsceNaScene3D, TELEFON_APPLE } from "../../obraz3d/renderer";
 import { poGpu } from "../../obraz3d/gpu";
+
+/** 2.2.1: sceny, przed którymi iPhone oddaje pamięć miniatur (renderer.ts → miejsceNaScene3D). */
+const CIEZKIE_SCENY = /^(stadion|menu-stad|obiektFP|osrodek|baza-treningowa|szatnia|konferencja|rozmowa|prezentacja|ceremonia|losowanie)/;
+/** 2.3.0: dopóki taka scena jest na ekranie iPhone'a, zdjęcia strojów i portrety w tle czekają (jak przy oknie 360°) — dwie pełne sceny naraz
+ *  to ok. +200–300 MB i zamknięta karta. Poza ekranem (przewinięcie, wyjście) prace ruszają dalej. Bez tła menu — ono jest widoczne stale. */
+const SAMA_NA_EKRANIE = /^(stadion|obiektFP|osrodek|baza-treningowa)$/;
 
 export interface OpcjeScenyZywej extends Omit<OpcjeRenderera, "naZmianePlotna"> {
   /** klucz kadru (kluczKadruSceny) — prerender sceny; brak = bez prerenderu */
@@ -84,6 +91,7 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
   const styl = (c: HTMLCanvasElement, widac: boolean) => Object.assign(c.style, { width: "100%", height: "100%", display: "block", ...(o.styl ?? {}), ...(o.kadr ? { opacity: widac ? "1" : "0", transition: "opacity 0.4s ease-out" } : {}) });
   let pokazana = false;
   const wystartowala = startSceny3D(); // obrazy 3D w tle czekają na pierwsze klatki tej sceny
+  if (CIEZKIE_SCENY.test(o.nazwa)) miejsceNaScene3D(o.nazwa);
   const u = await utworzRenderer({
     ...o,
     naZmianePlotna: (nowe, stare) => { styl(nowe, pokazana); try { o.naZmianePlotna?.(nowe, stare); } catch { /* */ } },
@@ -92,8 +100,10 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
   host.appendChild(u.domElement);
   // widoczność: karta w tle (document.hidden) i ramka poza ekranem (IntersectionObserver)
   let naEkranie = true;
-  const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { naEkranie = w[0]?.isIntersecting ?? true; }) : null;
-  obs?.observe(host);
+  const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { naEkranie = w[w.length - 1]?.isIntersecting ?? true; pilnujObrazow(); }) : null;
+  let puscObrazy: (() => void) | null = null;
+  const pilnujObrazow = () => { if (!TELEFON_APPLE || !SAMA_NA_EKRANIE.test(o.nazwa)) return; if (naEkranie && !zwolniona) puscObrazy ??= wstrzymajObrazy3D(); else { puscObrazy?.(); puscObrazy = null; } };
+  pilnujObrazow(); obs?.observe(host);
   const widoczna = () => naEkranie && !(typeof document !== "undefined" && document.hidden);
   let klatki = 0, zapisany = !o.kadr, ostRys = 0, t1 = 0, proby = 0, ostProba = 0;
   const progKadru = o.czasKadru ?? 2500;
@@ -140,7 +150,7 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
     },
     zwolnij(scena, composer) {
       if (zwolniona) return; zwolniona = true; wystartowala();
-      obs?.disconnect();
+      obs?.disconnect(); pilnujObrazow();
       try { u.zwolnij(scena, composer); } catch { /* */ }
       try { u.domElement.remove(); } catch { /* */ }
     },

@@ -9,14 +9,16 @@ import type { StanGry } from "../../engine/types";
 import { nazwaKraju, type Edycja, type MeczS } from "../../engine/generatorSwiataReprezentacji";
 import type { KatZ, StadionZ } from "../../engine/reprezentacjeZagraniczne";
 import { przygotujMeczSwiata3D } from "./swiat3d";
+import { odtworzPamiecKariery } from "../zapis";
 import { MeczNaZywo, type MeczZewn } from "../MeczNaZywo";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import { K, st } from "../styl";
 
-export function MeczSwiata3D({ s, e, m, kat, dzis, stadion, zewn, onZamknij }: { s: StanGry; e: Edycja; m: MeczS; kat: KatZ; dzis: string; stadion?: StadionZ; /** pogoda, światło, sędziowie z kraju neutralnego (MeczSwiata) */ zewn?: MeczZewn; onZamknij: () => void }) {
+export function MeczSwiata3D({ s, e, m, kat, dzis, stadion, zewn, onZamknij: zamknij }: { s: StanGry; e: Edycja; m: MeczS; kat: KatZ; dzis: string; stadion?: StadionZ; /** pogoda, światło, sędziowie z kraju neutralnego (MeczSwiata) */ zewn?: MeczZewn; onZamknij: () => void }) {
+  const onZamknij = () => { odtworzPamiecKariery(s, true); zamknij(); }; // 2.3.0: świat meczu zajął pamięć kariery — oddaj ją przed powrotem
   const [gra, setGra] = useState<[StanGry, string, string] | string | null>(null);
   const [wynik, setWynik] = useState<MeczLive | null>(null);
-  useEffect(() => { let ok = true; przygotujMeczSwiata3D(s, e, m, kat, dzis, stadion).then((x) => ok && setGra(x), () => ok && setGra("Nie udało się przygotować meczu.")); return () => { ok = false; }; }, []);
+  useEffect(() => { let ok = true; przygotujMeczSwiata3D(s, e, m, kat, dzis, stadion).then((x) => ok && setGra(x), () => ok && setGra("Nie udało się przygotować meczu.")); return () => { ok = false; odtworzPamiecKariery(s, true); }; }, []);
   // mecz grupowy — bez pucharu (remis możliwy); pucharowy — dogrywka i karne; dwumecz — remis w 1. meczu, bilans w rewanżu
   const pierwszy = m.dw ? e.mecze.find((x) => x.dw === m.dw && x !== m) : undefined;
   const bilans = m.dw && m.ko && pierwszy?.ga != null ? { d: pierwszy.a === m.a ? pierwszy.ga : pierwszy.gb!, g: pierwszy.a === m.a ? pierwszy.gb! : pierwszy.ga } : undefined;
