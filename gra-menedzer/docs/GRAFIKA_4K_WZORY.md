@@ -117,3 +117,13 @@ Zdjęcia CC0 ze StockSnap (tylko do porównania, nie ma ich w repo): młody mę�
 - **Czarne włosy** to bardzo ciemny brąz (L* ok. 17, tabela wyżej), z szerokim, słabym odblaskiem i widocznymi pasmami.
 - **Barwa warg względem skóry tej samej osoby** (jasna skóra): L* niżej o 11–14, a* wyżej o ok. 10, b* niżej o ok. 4 ([J. Soc. Cosmet. Chem. 46/4](https://library.scconline.org/v046n04/3)); na zdjęciach w słońcu górna warga bywa ciemniejsza o 20 i więcej, bo patrzy w dół. Ciemna skóra: górna warga ciemniejsza od skóry, dolna różowawa i jaśniejsza (?).
 - **Kącik ust:** czerwień zwęża się i blednie w ostatnich 4–5 mm, w samym kąciku jest mały, miękki cień; skóra tuż nad i tuż pod kącikiem leży prawie w jednej płaszczyźnie, ok. 1 mm różnicy (?).
+
+## Portret piłkarza: obiektyw, usta, powieki, linia włosów (31.12.2026)
+Źródło miar: 28 oficjalnych portretów jednej drużyny z sezonu 2026/27 ([lechpoznan.pl, pierwsza drużyna](https://www.lechpoznan.pl/lech-poznan-pierwsza-druzyna,11.html)). Zdjęcia tylko obejrzane i zmierzone, nie ma ich w repo ani w grze. Punkty twarzy liczył program MediaPipe Face Mesh (Apache 2.0, tylko narzędzie pomiarowe); te same punkty policzone na naszych awatarach.
+- **Obiektyw i wysokość kamery** decydują o minie. Portret klubowy robi się z ok. 3 m dłuższym obiektywem, z wysokości piersi: twarz jest względem kamery ok. 12° bardziej „od dołu” niż na wprost. Z 1,3 m i na wprost nos i usta wychodzą za duże, usta wyglądają na wydęte, broda jest krótka, a spojrzenie „spode łba”.
+- **Linia ust:** kąciki leżą niżej niż środek linii o 3,7 ± 4,1% szerokości ust. U nas były wyżej — stąd grymas.
+- **Powieki:** górna 0,68 ± 0,12 promienia tęczówki nad jej środkiem, dolna 0,87 ± 0,09 pod nim. Otwarcie oka (wysokość do szerokości) 0,32 ± 0,03.
+- **Usta:** szerokość 0,77 ± 0,08 rozstawu źrenic, warga górna 0,13 ± 0,03 i dolna 0,18 ± 0,03 szerokości ust — ludzie różnią się tu bardziej, niż różniły się nasze twarze.
+- **Brew:** 0,19 ± 0,03 rozstawu źrenic nad powieką, na zewnątrz opada o 9,9 ± 2,7°.
+- **Linia włosów na czole:** nierówna, z pojedynczych włosów, które gęstnieją na ok. 1–1,5 cm; przy krótkich bokach długość rośnie płynnie ku czubkowi (ocena ze zdjęć „?”).
+- **W grze:** `obraz3d/portret.ts` (`DALEJ`, `Z_DOLU`), `ksztaltTwarzy4k.ts` (`LINIA_UST`, `POWIEKI`), `twarzParametry.ts` (`WYRAZ`, `SPOKOJ`), `wlosyModelu.ts` (`liniaF`), `karty.ts` (pas czoła).
