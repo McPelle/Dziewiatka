@@ -31,7 +31,7 @@ export function slotyOpraw(s: StanGry, kd: Klub, kg: Klub, o: OpcjePlanu): SlotO
   let ileD = 0;
   if (glowna.typ === "derby") ileD = silaD > 0.3 ? 2 + L.int(0, 2) : 1 + L.int(0, 1);
   else if (o.final) ileD = 2; // finał: oprawa na wejście i druga po przerwie
-  else if (glowna.typ === "zgoda") ileD = 1 + (L.szansa(silaD) ? 1 : 0);
+  else if (glowna.typ === "zgoda") ileD = 1 + (L.szansa(silaD) ? 1 : 0) + (silaD > 0.4 && L.pod("zgoda3").szansa(0.5) ? 1 : 0); /* PK38 */
   else if (DUZE.has(glowna.typ)) ileD = 1 + (silaD > 0.6 && L.szansa(0.5) ? 1 : 0);
   else if (glowna.typ === "start_sezonu" || glowna.typ === "koniec_sezonu") ileD = L.szansa(0.25 + silaD * 0.55) ? 1 : 0;
   else ileD = L.szansa(silaD * 0.42) ? 1 : 0;

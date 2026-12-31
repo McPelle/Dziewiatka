@@ -28,6 +28,7 @@ Commit `de9f0011`, 31.12.2026. Uruchomienie: `npx tsx scripts/<nazwa>.ts` (kod 0
 | `kibice/mapaKibicow` | mapa kibicowska: dane, karta miejscowości, wyjazd, flagi, zgody mieszkające blisko | zielony |
 | `kibice/rezerwyRelacje` | rezerwy: te same zgody, układy, kosy i flagi co pierwsza drużyna, wszystkie ścieżki (ok. 2 min) | zielony |
 | `kibice/flagiGlowne` | główna flaga klubu na każdym meczu, u siebie i na wyjeździe; nowe flagi z czasem; zakazane płótna nigdy | zielony |
+| `kibice/oprawyMeczu` | ile opraw mają derby, mecze zgody i zwykłe; żadna nie wraca w sezonie | zielony |
 | `kibice/zgodyTrybun` | szaliki pół na pół na meczu zgody i na wyjeździe | zielony |
 | `kibice/flagi/test` | flagi klubów | zielony |
 
