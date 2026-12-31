@@ -287,7 +287,7 @@ Próba bez meczu: `node narzedzia/test-przyciskow.mjs` (18 sytuacji × 8 ekranó
 
 Jedna scena to ok. 100 MB buforów i 25 MB obiektów, a karta przeglądarki żyje przez wiele meczów. Dotąd po każdym meczu i treningu zostawała w pamięci cała.
 `silnik/obraz/sprzatanie.ts` (`scenaZamknieta`) i `silnik/obraz/koniecSceny.ts` (`naKoniecSceny`, `poOstatniejScenie`): przy zamknięciu sceny odpinają się słuchacze szyny zdarzeń, czyszczą kolejki ludzi do zbudowania, zegar i liczby belki hali oraz okienka do prób (`window.__…`), a części sceny tracą połączenie z nią.
-W modułach gry trzymały scenę: `ubiorStadionuMeczu.ts` i `stadionFP.ts` (słuchacze bez odpięcia; od 2.2.0 gra ma własne `odlacz()` i łatki same ustępują) oraz `zasoby/tkaniny.ts` (`_uzycia` — spis strojów, teraz słaby).
+W modułach gry trzymały scenę: `ubiorStadionuMeczu.ts` i `stadionFP.ts` (słuchacze bez odpięcia; od 2.2.0 gra ma własne `odlacz()` i łatki same ustępują) oraz `zasoby/tkaniny.ts` (`_uzycia` — spis strojów, teraz ze słabymi odwołaniami; zmiana wprost w pliku gry, działa też przy dotychczasowym meczu).
 Pomiar: `node narzedzia/trening-z-menu.mjs` liczy kopie stanu gry po wyjściu (ma być zero). Migawka pamięci z prawdziwymi nazwami: budowa `wloz-do-gry.mjs --strona=… --czytelnie`.
 
 ### Pełne trybuny

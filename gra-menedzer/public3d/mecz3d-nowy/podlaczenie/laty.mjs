@@ -204,11 +204,6 @@ export const LATY = {
   "src/ui/three/twarzMeczu/usta4k.ts": [ // krzyk po golu: przy cienkiej wardze górne dziąsło wychodziło dwiema kropkami nad usta
     { opis: "zęby: górne dziąsło cofnięte za wargę o 2 mm (korony bez zmian)", szukaj: "mat.onBeforeCompile = (sh) => { wspolne(sh as unknown as Sh, uUsta, U, D, K, GLSL_ZAB); ", zamien: "mat.onBeforeCompile = (sh) => { wspolne(sh as unknown as Sh, uUsta, U, D, K, GLSL_ZAB); sh.vertexShader = sh.vertexShader.replace(\"vUsP = position;\", \"vUsP = position; transformed.z -= 0.0022 * smoothstep(9.0, 12.0, uv.y * 13.5) * step(uv.y, 1.5);\"); " },
   ],
-  "src/ui/three/zasoby/tkaniny.ts": [ // spis materiałów do podmiany tekstury trzymał na zawsze każdy strój, którego nikt nie zwolnił, a z nim zawodnika i jego scenę
-    { opis: "tkaniny: słaby spis materiałów", szukaj: "const _uzycia = new Map<string, Set<THREE.MeshStandardMaterial>>();", zamien: "const _uzycia = new Map<string, Set<WeakRef<THREE.MeshStandardMaterial>>>();" },
-    { opis: "tkaniny: podmiana tekstury u tych, którzy jeszcze są", szukaj: "for (const m of _uzycia.get(klucz) ?? []) { if (m.normalMap === stara)", zamien: "for (const w of _uzycia.get(klucz) ?? []) { const m = w.deref(); if (!m) { _uzycia.get(klucz)!.delete(w); continue; } if (m.normalMap === stara)" },
-    { opis: "tkaniny: dopisanie do spisu", szukaj: "if (!z) _uzycia.set(klucz, (z = new Set())); z.add(m); m.addEventListener(\"dispose\", () => z!.delete(m)); }", zamien: "if (!z) _uzycia.set(klucz, (z = new Set())); const w = new WeakRef(m); z.add(w); if (z.size % 256 === 0) for (const q of z) if (!q.deref()) z.delete(q); m.addEventListener(\"dispose\", () => z!.delete(w)); }" },
-  ],
   "src/ui/three/ubiorStadionuMeczu.ts": [ // słuchacze szyny zdarzeń bez odpięcia trzymali stadion i stan gry każdego obejrzanego meczu (ok. 100 MB na mecz)
     { opis: "ubiór stadionu: odpięcie słuchaczy z końcem sceny: import", szukaj: 'import { sluchajZdarzen3D } from "./zdarzenia3d";', zamien: `import { sluchajZdarzen3D } from "./zdarzenia3d";\nimport { naKoniecSceny } from ${JSON.stringify(KONIEC_SCENY)};` },
     { opis: "ubiór stadionu: ślady na murawie", szukaj: "if (mats.length) sluchajZdarzen3D((z) => { try {", zamien: "if (mats.length) naKoniecSceny(scena, sluchajZdarzen3D((z) => { try {" },
