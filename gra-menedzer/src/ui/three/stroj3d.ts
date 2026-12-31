@@ -21,7 +21,7 @@ import { kluczSponsorow } from "../sponsorzyStroju";
 // obrazy 3D (src/ui/obraz3d): wspólny krótko żyjący renderer offscreen, kolejka w bezczynności, pamięć obrazów (Blob)
 import { nowyTakt, obrazy3dMozliwe, otoczenieObrazow, poZwolnieniu, zRendererem } from "../obraz3d/renderer";
 import { kopiaKlatki, PamiecObrazow, plotnoDoBloba } from "../obraz3d/pamiec";
-import { KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
+import { Czekajacy, KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
 import { odciskProjektu } from "../obraz3d/odcisk";
 
 const WERSJA = 11; // 11: dłuższa nogawka, getry pod nią, nie obok (2.3.0); 10: rękawice bramkarza zawsze w kolorze innym niż rękaw (łatka 1.4); 9: 9: kołnierze z generatora kołnierzy (#1155: 12 krojów, pasy, lamówka, taśma na karku); 8: układ przodu z ukladPiersi (śliniak nad linią herbu, sponsor ≤ limit rozgrywek, numer z przodu kadr), sponsor rękawa ≤ 8 cm; 7: kołnierz przy szyi (kolnierz3d.ts: wąski ściągacz, V/polo/guzik/stójka); 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
@@ -312,24 +312,26 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
 // Rendery w bezczynności (requestIdleCallback; Safari — klatka + przerwa), szeregowo, jeden kontekst offscreen na wszystko.
 const pamiec = new PamiecObrazow("stroje", { ramKB: 16 * 1024, idbWpisy: 600 });
 const kolejka = new KolejkaBezczynnosci();
-const oczekujace = new Map<string, Promise<string | null>>();
+const oczekujace = new Map<string, Promise<string | null>>(), czekajacy = new Czekajacy();
 const kluczObrazu = (o: OpcjeStroju3D) => `${odciskProjektu()}-${haszKlucza(kluczStroju(o))}`;
 // stara pamięć (dataURL w IndexedDB „dziewiatka-stroje3d”) — usuwana raz, miejsce na dysku telefonu wraca
 try { if (typeof indexedDB !== "undefined" && typeof localStorage !== "undefined" && !localStorage.getItem("dz_stroje3d_stara_usunieta")) { indexedDB.deleteDatabase("dziewiatka-stroje3d"); localStorage.setItem("dz_stroje3d_stara_usunieta", "1"); } } catch { /* */ }
 
 /** Obraz kompletu z pamięci RAM (synchronicznie). */
 export function stroj3dZPamieci(o: OpcjeStroju3D): string | null { return pamiec.zRam(kluczObrazu(o)); }
-/** Obraz kompletu 3D (adres blob: z przezroczystym tłem) albo null (brak WebGL / błąd). Rendery idą po kolei, w bezczynności. */
-export function stroj3d(o: OpcjeStroju3D): Promise<string | null> {
+/** Obraz kompletu 3D (adres blob: z przezroczystym tłem) albo null (brak WebGL / błąd). Rendery idą po kolei, w bezczynności. `czeka` — czy ekran jeszcze na niego patrzy (2.3.0: zamknięty nie rusza pracy z kolejki). */
+export function stroj3d(o: OpcjeStroju3D, czeka?: () => boolean): Promise<string | null> {
   const k = kluczObrazu(o);
   const m = pamiec.zRam(k); if (m) return Promise.resolve(m);
-  const w = oczekujace.get(k); if (w) return w;
+  const w = oczekujace.get(k); if (w) { czekajacy.dodaj(k, czeka); return w; }
   if (!webglDostepny()) return Promise.resolve(null);
+  czekajacy.dodaj(k, czeka);
   const pr = pamiec.czytaj(k).then((z) => z ?? kolejka.dodaj(async () => {
+    if (!czekajacy.potrzebny(k)) return null;
     const c = await zRendererem("stroj", (r) => renderuj(o, r)).catch(() => null);
     const b = c ? await plotnoDoBloba(c, true, 0.9) : null;
     return b ? pamiec.zapisz(k, b) : null;
-  }, { pilne: true })).catch(() => null).finally(() => oczekujace.delete(k));
+  }, { pilne: true })).catch(() => null).finally(() => { oczekujace.delete(k); czekajacy.koniec(k); });
   oczekujace.set(k, pr);
   return pr;
 }

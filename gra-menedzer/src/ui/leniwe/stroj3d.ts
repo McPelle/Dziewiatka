@@ -8,8 +8,8 @@ let modul: typeof T3 | null = null;
 let obietnica: Promise<typeof T3> | null = null;
 export const zaladujStroj3d = () => (obietnica ??= import("../three/stroj3d").then((m) => (modul = m), (e) => { obietnica = null; throw e; }));
 
-export function stroj3d(o: T3.OpcjeStroju3D): Promise<string | null> {
-  return modul ? modul.stroj3d(o) : zaladujStroj3d().then((m) => m.stroj3d(o), () => null);
+export function stroj3d(o: T3.OpcjeStroju3D, czeka?: () => boolean): Promise<string | null> {
+  return modul ? modul.stroj3d(o, czeka) : zaladujStroj3d().then((m) => m.stroj3d(o, czeka), () => null);
 }
 export function stroj3dZPamieci(o: T3.OpcjeStroju3D): string | null { return modul ? modul.stroj3dZPamieci(o) : null; }
 

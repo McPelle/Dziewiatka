@@ -76,7 +76,7 @@ function usePortret3d(o: OsobaTwarzy | null, miejsce: React.RefObject<Kolko | nu
     let zyje = true, n = 0, t: ReturnType<typeof setTimeout> | null = null;
     // 2.3.0 (BL3): na czas liczenia awatara lekki portret tej samej osoby; podmiana dopiero po zdekodowaniu nowego obrazu (bez mignięcia pustym kółkiem)
     let zastepczy = false; const pokaz = (u: string) => { if (!zastepczy || typeof document === "undefined") { setObraz(u); return; } const im = document.createElement("img"); im.src = u; const gotowe = () => { if (zyje) setObraz(u); }; if (typeof im.decode === "function") im.decode().then(gotowe, gotowe); else gotowe(); };
-    const czekam = { szybki: (u: string) => { if (zyje) { zastepczy = true; setObraz((x) => x ?? u); } }, odEkranu: () => (zyje ? odEkranu(miejsce.current) : null) };
+    const czekam = { szybki: (u: string) => { if (zyje) { zastepczy = true; setObraz((x) => x ?? u); } }, odEkranu: () => (zyje ? odEkranu(miejsce.current) : null), potrzebny: () => zyje };
     const proba = () => { portret3d(o, czekam).then((u) => { if (!zyje) return; setCzeka(false); if (u) pokaz(u); else if (n < PONOWIENIA_3D.length) t = setTimeout(proba, PONOWIENIA_3D[n++]); }).catch(() => undefined); };
     proba();
     return () => { zyje = false; if (t) clearTimeout(t); };
