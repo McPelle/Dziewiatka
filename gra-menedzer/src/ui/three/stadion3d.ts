@@ -324,7 +324,7 @@ export interface OpcjeStadionu { /** budowa w krokach (scena meczu: Stadion3D.kr
   /** kibice gości w sektorze gości (róg trybuny za bramką gości): barwy i liczba — reagują osobno (emocje gości) */ goscie?: { kolory: [string, string]; /** mecz z kosą: szerszy pas buforowy */ kosa?: boolean; ile: number; /** P6: kibice reprezentacji — prawdziwa flaga państwa na kijach */ kraj?: string; /** mecz zgody: kibice obu klubów przemieszani w młynie, klatka gości pusta */ razem?: boolean };
   /** 2.2.0: grupy zgód i układów wspierające gospodarzy (w młynie) i gości (w ich sektorze) — w barwach swoich klubów */ przyjaciele?: { dom: [string, string][]; gosc: [string, string][]; /** ZG2: ilu przyjechało z każdej ekipy */ ileDom?: number[]; ileGosc?: number[] } }
 /** Bieżące zachowanie trybun (Mecz3D → stadion): emocje gości, doping w rytmie, „och”, gwizdy. */
-export interface ReakcjeTrybun { emG?: number; doping?: number; dopingG?: number; takt?: number; och?: number; gwizdy?: number }
+export interface ReakcjeTrybun { emG?: number; doping?: number; dopingG?: number; takt?: number; och?: number; gwizdy?: number; /** SW1: waga ostatniego gola gospodarzy i gości 0…1 (remis, prowadzenie — większa) */ waga?: [number, number] }
 const OS_Y = new THREE.Vector3(0, 1, 0);
 let _tekstKib: THREE.CanvasTexture | null = null;
 /** Sylwetka kibica (głowa + tułów) — biała z przezroczystością; kolor koszulki/szalika nadaje kolor instancji. */
@@ -362,7 +362,7 @@ function nocWysKrzesel(m: THREE.MeshStandardMaterial) {
   m.customProgramCacheKey = () => prevKey() + "|krzesla-nocWys"; m.needsUpdate = true;
 }
 /** Ruch kibiców liczony w shaderze (wstawanie przy akcji, skoki po golu, młyn) — wspólne uniformy czasu i emocji. */
-const U_KIB = { uCzas: { value: 0 }, uEmocje: { value: 0 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 }, /** SW1: chwila ostatniego gola gospodarzy i gości (czas tłumu, 0 = brak) — część elity zdejmuje koszulki */ uGolD: { value: 0 }, uGolG: { value: 0 }, /** 1 = oprawa z szalików (oprawyKibicow.krokOpraw) */ uSzal: { value: 0 } };
+const U_KIB = { uCzas: { value: 0 }, uEmocje: { value: 0 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 }, /** SW1: chwila ostatniego gola gospodarzy i gości (czas tłumu, 0 = brak) — część elity zdejmuje koszulki */ uGolD: { value: 0 }, uGolG: { value: 0 }, /** SW1: jaka część zdejmuje koszulki po tym golu — więcej po bramce na remis albo prowadzenie */ uWagaD: { value: 0.8 }, uWagaG: { value: 0.8 }, /** 1 = oprawa z szalików (oprawyKibicow.krokOpraw) */ uSzal: { value: 0 } };
 let _texKib: [THREE.Texture, THREE.Texture] | null = null;
 /** Materiał sylwetek z atlasu — osobny na trybunę (własny próg LOD `lodS`) i stadion (barwy klubu i gości: `barwy`
  *  z zasoby/ubiorKibicow.uniformyBarw), program wspólny (ten sam klucz). */
@@ -1073,7 +1073,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
     U_KIB.uEmocjeG.value = rk?.emG ?? emocje; U_KIB.uDoping.value = rk?.doping ?? 0; U_KIB.uDopingG.value = rk?.dopingG ?? 0; U_KIB.uTakt.value = rk?.takt ?? 2; U_KIB.uOch.value = rk?.och ?? 0; U_KIB.uGwizdy.value = rk?.gwizdy ?? 0;
     // kibice: siedzą; przy groźnej akcji wstają (każdy z innym progiem), przy golu skaczą; młyn stoi i skacze cały mecz —
     // wszystko w shaderze (uniform czasu i emocji); na CPU tylko widoczność szalików
-    { const g = U_KIB.uEmocjeG.value; if (emocje > 0.92 && U_KIB.uEmocje.value <= 0.92) U_KIB.uGolD.value = t; if (rk?.emG != null && g > 0.92 && emG0 <= 0.92) U_KIB.uGolG.value = t; if (t < U_KIB.uGolD.value) U_KIB.uGolD.value = 0; if (t < U_KIB.uGolG.value) U_KIB.uGolG.value = 0; emG0 = g; } // gol: szczyt emocji swoich kibiców
+    if (rk?.waga) [U_KIB.uWagaD.value, U_KIB.uWagaG.value] = rk.waga; { const g = U_KIB.uEmocjeG.value; if (emocje > 0.92 && U_KIB.uEmocje.value <= 0.92) U_KIB.uGolD.value = t; if (rk?.emG != null && g > 0.92 && emG0 <= 0.92) U_KIB.uGolG.value = t; if (t < U_KIB.uGolD.value) U_KIB.uGolD.value = 0; if (t < U_KIB.uGolG.value) U_KIB.uGolG.value = 0; emG0 = g; } // gol: szczyt emocji swoich kibiców
     U_KIB.uCzas.value = t; U_KIB.uEmocje.value = emocje;
     for (const g of grupyKibicow) if (g.szal) g.szal.visible = g.mlyn || emocje > 0.35 || (rk?.doping ?? 0) > 0.4; // szaliki w górę przy dopingu
     for (const x of dzwigi) x.rotation.y = Math.sin(t * 0.15) * 0.6;

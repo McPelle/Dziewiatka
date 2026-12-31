@@ -17,9 +17,9 @@ export const napiecieSektora = (sd: "dom" | "gosc", w: number): void => { sektor
 
 export function reakcjeTrybun(o: { dlugosc?: number } = {}): { klatka: (czas: number) => ReakcjeTlumu; zdarzenie: (z: Zdarzenie3D) => void; odlacz: () => void } {
   const X_GROZNE = (o.dlugosc ?? 105) / 2 - 30;
-  let emD = 0.15, emG = 0.15, och = 0, gwizdy = 0, golD = 0, golG = 0, napD = 0, napG = 0, ost = -1;
+  let emD = 0.15, emG = 0.15, och = 0, gwizdy = 0, golD = 0, golG = 0, napD = 0, napG = 0, ost = -1; const wynik = [0, 0], /** SW1: bramka na remis albo prowadzenie — szał, przy 4:0 spokojniej (MODEL) */ waga: [number, number] = [0.8, 0.8];
   const zdarzenie = (z: Zdarzenie3D) => {
-    if (z.typ === "gol") { if (z.strona === "dom") { emD = 1; golD = 1; emG = Math.min(emG, 0.05); } else { emG = 1; golG = 1; emD = Math.min(emD, 0.05); } och = 0; }
+    if (z.typ === "gol") { const s = z.strona === "dom" ? 0 : 1; wynik[s]++; const r = wynik[s] - wynik[1 - s]; waga[s] = r === 0 || r === 1 ? 0.9 : r === 2 ? 0.6 : 0.4; if (z.strona === "dom") { emD = 1; golD = 1; emG = Math.min(emG, 0.05); } else { emG = 1; golG = 1; emD = Math.min(emD, 0.05); } och = 0; }
     else if (z.typ === "odcinek") {
       if (z.zd === "obrona") { och = Math.max(och, 1); if (z.strona === "dom") emG = Math.max(emG, 0.6); else emD = Math.max(emD, 0.6); }
       else if (z.zd === "slupek") { och = Math.max(och, 1.2); emD = Math.max(emD, 0.7); emG = Math.max(emG, 0.7); }
@@ -42,7 +42,7 @@ export function reakcjeTrybun(o: { dlugosc?: number } = {}): { klatka: (czas: nu
       const k = 1 - Math.exp(-dt * (emD > celD ? 0.9 : 3)); emD += (celD - emD) * k; emG += (celG - emG) * (1 - Math.exp(-dt * (emG > celG ? 0.9 : 3)));
       const fala = Math.max(0, Math.sin((czas / 45) * Math.PI * 2)); // doping młyna: co ~45 s narasta i opada
       const doping = Math.min(1, 0.25 + 0.45 * fala + 0.5 * golD), dopingG = Math.min(1, 0.3 + 0.35 * Math.max(0, Math.sin((czas / 38) * Math.PI * 2 + 1.3)) + 0.5 * golG);
-      return { emocje: emD, rk: { emG, doping, dopingG, takt: 2.1, och: Math.min(1, och), gwizdy: Math.min(1, gwizdy) } };
+      return { emocje: emD, rk: { emG, doping, dopingG, takt: 2.1, och: Math.min(1, och), gwizdy: Math.min(1, gwizdy), waga } };
     },
   };
 }

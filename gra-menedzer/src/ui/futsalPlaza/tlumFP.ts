@@ -4,7 +4,7 @@
 // Lekka grafika: mniej kibiców (limit), reszta jak na stadionie.
 import * as THREE from "three";
 import { geometriaKibica3D, kibicElity, indeksKibicaLod, wybierzListe, U_CIEN, materialKibica3D } from "../three/zasoby/kibic3d";
-import { rozroznijSasiadow, ubiorKibica, uniformyBarw, type BarwyKadryKibicow } from "../three/zasoby/ubiorKibicow";
+import { U_UBIOR, rozroznijSasiadow, ubiorKibica, uniformyBarw, type BarwyKadryKibicow } from "../three/zasoby/ubiorKibicow";
 import { dnaTla, profilWygladu } from "../../engine/dna";
 import { nrKibicaMlyna, osobaTla } from "../../engine/budowaGra";
 
@@ -27,7 +27,7 @@ export function rozsadzWidzow(miejsca: MiejsceKibica[], ilu: number, klucz: stri
 export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, kol2: string, zapelnienie: number, lekka: boolean, /** światło rozproszone na widowni (kibic3d.U_CIEN): hala 0,32 — twarze widać mimo jasnego parkietu; plaża 0,12 */ swiatlo = 0.12, /** mecz kadr: kibice w koszulkach swoich reprezentacji (kibice/ubiorKadry) */ kadry?: [BarwyKadryKibicow | undefined, BarwyKadryKibicow | undefined]): { siatka: (THREE.Group & { material: THREE.MeshLambertMaterial }) | null; emocje: (e: number) => void } {
   if (!miejsca.length || zapelnienie <= 0) return { siatka: null, emocje: () => undefined };
   const U = { uCzas: { value: 0 }, uEmocje: { value: 0.1 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0.3 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 }, uGolD: { value: 0 }, uGolG: { value: 0 } };
-  if (kadry?.[0]) [kol1, kol2] = kadry[0].k; const barG: [string, string] | undefined = kadry?.[1]?.k;
+  U_UBIOR.uSiatka.value = 0; /* hala i plaża: trybuna bez siatki nad poręczą */ if (kadry?.[0]) [kol1, kol2] = kadry[0].k; const barG: [string, string] | undefined = kadry?.[1]?.k;
   const { mat, lod } = materialKibica3D(U, uniformyBarw(kol1, kol2, barG, kadry), { uNocWys: { value: 0 }, uRozbl: { value: 0 }, realny: true }); // 2.2.0: prawdziwy wzrost jak na stadionie (dotąd 1,5 m, tonęli w krzesełkach)
   lod.value = 0; // 0 = wszyscy jako bryła 3D (bez impostorów — trybuny hali są blisko)
   // 2.2.0: liczba widzów = frekwencja (dawniej słabszy telefon rysował najwyżej 320 osób, a ludzie siedzieli losowo po całej hali)
