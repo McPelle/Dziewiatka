@@ -222,6 +222,9 @@ export class Przerwy {
   /** Ręka na plecach drugiej osoby (`strona` — którą ręką), dopóki stoją blisko. */
   private obejmij(a: Zaw, b: Zaw, od: number, ile: number, h: number, strona: 1 | -1) { this.chwyt(a, od, ile, () => { const p = a.c.p, q = b.c.p, dx = q[0] - p[0], dz = q[1] - p[1], n = H(dx, dz) || 1; if (n > 1.05) return null; const ux = dx / n, uz = dz / n; return { [strona > 0 ? "r" : "l"]: [q[0] + ux * 0.1 - uz * 0.15 * strona, h, q[1] + uz * 0.1 + ux * 0.15 * strona] as V, [strona > 0 ? "l" : "r"]: [q[0] - ux * 0.12 + uz * 0.17 * strona, h - 0.12, q[1] - uz * 0.12 - ux * 0.17 * strona] as V }; }); }
 
+  /** Koniec radości: nikt nie trzyma już pozy ani uścisku, kamera wraca do transmisji. */
+  poCieszynce() { this.ujecia = []; this.wyg = null; this.slizgK = null; this.od.cieszy = null; this.pozy.clear(); this.chwyty.clear(); }
+
   // ——— cieszynka przy ławce ———
   /** Strzelec wpada w ramiona trenera i rezerwowych, koledzy dobiegają (cieszynka „ławka” z profilu zawodnika). */
   doLawki(z: Zaw, za: number, ile: number) {

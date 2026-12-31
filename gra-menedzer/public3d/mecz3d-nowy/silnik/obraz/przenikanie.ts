@@ -2,11 +2,11 @@
 import { RYTM_GOLA } from "../rytmGola";
 
 export class Przenikanie {
-  private el: HTMLCanvasElement | null = null; private t = -1; private nr = -1; private czeka = false; private stoi = 0;
+  private el: HTMLCanvasElement | null = null; private t = -1; private nr = -1; private czeka = false; private stoi = 0; private zPowt = false;
   constructor(private plotno: HTMLCanvasElement) {}
   /** `zamow` — chwila cięcia, które zaraz nastąpi (null: nic); `trwa` — nowe ujęcie już jest na ekranie. */
-  krok(zamow: number | null, trwa: boolean, dt: number): void {
-    if (zamow !== null && zamow !== this.nr) { this.nr = zamow; this.czeka = true; } if (this.t < 0 || !this.el) return; this.stoi += dt; if (!trwa && this.stoi < 0.35) return; this.t += dt; const u = this.t / RYTM_GOLA.przenika; if (u >= 1) { this.t = -1; this.el.style.display = "none"; this.el.width = this.el.height = 1; } else this.el.style.opacity = String(1 - u);
+  krok(zamow: number | null, trwa: boolean, dt: number, /** koniec powtórki: `zamow` to numer powtórki, a nowe ujęcie jest od chwili, gdy ona zniknie */ powtorka: boolean | null = null): void {
+    if (zamow !== null && zamow !== this.nr) { this.nr = zamow; this.czeka = true; this.zPowt = !!powtorka; } if (this.zPowt) trwa = !powtorka; if (this.t < 0 || !this.el) return; this.stoi += dt; if (!trwa && this.stoi < 0.35) return; this.t += dt; const u = this.t / RYTM_GOLA.przenika; if (u >= 1) { this.t = -1; this.el.style.display = "none"; this.el.width = this.el.height = 1; } else this.el.style.opacity = String(1 - u);
   }
   /** Zaraz po narysowaniu klatki (obraz płótna WebGL jest wtedy jeszcze w pamięci). */
   poKlatce(): void {
