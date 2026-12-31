@@ -21,7 +21,7 @@ export interface OsobaTwarzy {
    *  z data/cechyRealnych — sama zgodność imienia i nazwiska nie wystarcza (generowany imiennik nie dziedziczy wyglądu) */
   realna?: boolean;
   wiek?: number;
-  /** dziecko 8–11 lat (eskorta): dziecięce proporcje twarzy; wiek w danych kończy się na 14 */ dziecko?: boolean;
+  /** wiek dziecka w latach (6–16; eskorta, podający piłki): dziecięce proporcje twarzy; `wiek` w danych kończy się na 14 */ dziecko?: number;
   kraj?: string;
   rola?: RolaOsoby;
   /** portret bez tła (przezroczysty, z obciętą szyją) — np. do zdjęcia drużyny */
@@ -133,8 +133,10 @@ function proporcjeWNormie(morfy: Record<string, number>): void {
     const zp = s[1] / s[0], nt = s[2] / s[3], pt = s[0] / s[3]; if (zp > 0.735 && zp < 0.87 && nt > 0.41 && nt < 0.492 && pt > 1.01 && pt < 1.265 && s[0] > 128 && s[0] < 153 && s[1] > 100 && s[1] < 126 && s[3] > 108 && s[3] < 135.5) return;
     for (const n of Object.keys(WPLYW)) if (morfy[n] && !/^(afryka|azja|stary|tusza|szyja)$/.test(n)) morfy[n] *= 0.86; }
 }
-/** Dziecko 8–11 lat wobec dorosłego (po zmniejszeniu całej głowy): krótki, mały nos bez garbka, większe i szerzej osadzone oczy, wyższe, cienkie brwi bez łuku nad okiem, węższe usta, pełne policzki, drobna żuchwa i broda, cienka szyja. */
-const DZIECIECE: [string, number][] = [["nos_dl", -0.3], ["nos_wysun", -0.28], ["nos_garb", -0.2], ["nos_czubek", 0.05], ["nos_szer", -0.05], ["nos_skrzydla", -0.05], ["szczeka", -0.22], ["broda_dl", -0.12], ["broda_szer", -0.1], ["oczy_wiel", 0.5], ["oczy_rozstaw", 0.2], ["oczy_glab", -0.3], ["policzki", 0.35], ["pol_zapad", -0.35], ["kosci_pol", -0.15], ["usta_szer", -0.4], ["usta_kaciki", 0.12], ["brwi_wys", 0.35], ["brwi_kat", -0.15], ["szyja", -0.6]];
+/** Dziecko wobec dorosłego: rysy z DNA słabsze (różnice między dziećmi są mniejsze), większe i szerzej osadzone oczy, płytkie oczodoły, wyższe brwi, węższe usta, pełne policzki, cienka szyja. Długość twarzy, nos, żuchwę i czaszkę daje morf „dziecko4k” (ksztaltTwarzy4k). */
+const DZIECIECE: [string, number][] = [["nos_dl", -0.08], ["nos_wysun", -0.1], ["nos_garb", -0.25], ["nos_czubek", 0.1], ["nos_szer", -0.05], ["nos_skrzydla", -0.05], ["szczeka", -0.16], ["oczy_wiel", 0.62], ["oczy_rozstaw", 0.18], ["oczy_glab", -0.45], ["policzki", 0.2], ["pol_zapad", -0.35], ["kosci_pol", -0.2], ["usta_szer", -0.36], ["usta_kaciki", 0.14], ["brwi_wys", 0.4], ["brwi_kat", -0.12], ["szyja", -0.6]];
+/** Siła dziecięcych proporcji: 1 do ok. 7,5 roku, 0 po szesnastych urodzinach. */
+export const silaDziecka = (lat: number) => clamp((16.5 - lat) / 9, 0, 1);
 /** Twarz ustawiona ręcznie (suwaki edytora) albo wzorzec realnej osoby — bez wzmacniania rysów. */
 export function twarzZmierzona(osoba: OsobaTwarzy): boolean {
   const o = uzupelnijOsobe(osoba), dna = dnaTwarzy(o); if (twarzWzoru({ seed: o.seed, realna: o.realna, dna })) return true;
@@ -145,7 +147,7 @@ const TYPY_TWARZY: [string, number][] = [["", 0.19], ["typ_kwadr", 0.2], ["typ_o
 const PRZECIWNE: Record<string, string> = { typ_okr: "typ_dl", typ_dl: "typ_okr", typ_serce: "typ_grusz typ_kwadr", typ_grusz: "typ_serce typ_diam", typ_kwadr: "typ_serce", typ_diam: "typ_grusz" };
 /** Cechy bryły spoza suwaków, stałe przez całe życie (z DNA): typ twarzy z domieszką drugiego, grzbiet i krzywizna nosa, łuk nadoczodołowy, otwarcie oczu, fałd powieki, łuk i wysunięcie warg, nierówność twarzy. */
 function cechyBryly(p: ParametryTwarzy): Record<string, number> {
-  const K = p.plec === "K", R = losowe(hash32("bryla" + p.ziarno)), N = () => (R() + R() + R() + R() - 2) / 0.577, w: Record<string, number> = {}, tusza = (p.morfy.waga ?? 0) + Math.max(0, p.morfy.tusza ?? 0) * 0.5 - (p.morfy.chudy ?? 0) * 0.6;
+  const K = p.plec === "K" && !p.dziecko, R = losowe(hash32("bryla" + p.ziarno)), N = () => (R() + R() + R() + R() - 2) / 0.577, w: Record<string, number> = {}, tusza = (p.morfy.waga ?? 0) + Math.max(0, p.morfy.tusza ?? 0) * 0.5 - (p.morfy.chudy ?? 0) * 0.6;
     const szansa = ([n, f]: [string, number]) => f * (n === "typ_okr" || n === "typ_grusz" ? clamp(1 + tusza * 1.6, 0.35, 2.6) * (p.sport ? 0.5 : 1) : n === "typ_dl" || n === "typ_diam" || n === "typ_serce" ? clamp(1 - tusza * 1.1, 0.35, 1.9) : 1) * (K && (n === "typ_kwadr" || n === "typ_grusz") ? 0.35 : 1);
   const wybierz = (L: [string, number][], r: number) => { const S = L.map(szansa); let x = r * S.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) { x -= S[i]; if (x <= 0) return L[i][0]; } return ""; };
   const mlody = 0.55 + 0.45 * ss(12, 19, p.wiek), sila = (K ? 0.6 : 1) * mlody, t1 = wybierz(TYPY_TWARZY, R()), s1 = clamp(0.86 + 0.2 * N(), 0.5, 1.2) * sila * (p.sport && (t1 === "typ_okr" || t1 === "typ_grusz") ? 0.7 : 1), t2 = wybierz(TYPY_TWARZY.filter(([n]) => n !== t1 && !(PRZECIWNE[t1] ?? "").includes(n || "-")), R()), s2 = R() * (t1 ? 0.35 : 0.3) * sila;
@@ -157,7 +159,7 @@ function cechyBryly(p: ParametryTwarzy): Record<string, number> {
 }
 /** Parametry do modelu 3D: rysy wzmocnione; `wzorzec` — twarz zmierzona (realna osoba, edytor): tylko szyja. Kobiety: szczęka bez zmian, reszta o połowę słabiej. */
 export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryTwarzy {
-  const K = p.plec === "K", morfy = { ...p.morfy };
+  const K = p.plec === "K" && !p.dziecko, morfy = { ...p.morfy }; // dzieci: chłopcy i dziewczynki mają przed dojrzewaniem te same proporcje twarzy
   for (const [n, [k0, ds = 0]] of Object.entries(WYRAZ)) { const z = zakresMorfu(n), w = morfy[n]; if (!z || w == null || (K && /^(szczeka|broda|glowa_kwadr|szyja)/.test(n))) continue; if (wzorzec && n !== "szyja") { morfy[n] = w + ds; continue; } /* twarz zmierzona: rysy jak podano, tylko średnia modelu sprowadzona do ludzkiej (brwi, wargi, żuchwa, uszy) */
     const [a, b] = z, m = a < 0 ? (a + b) / 2 : b * 0.09, h = (b - a) / 2, k = K ? 1 + (k0 - 1) / 2 : k0; morfy[n] = m + ds + h * 1.3 * Math.tanh(((w - m) * k) / (h * 1.3)); }
   // mina spoczynkowa (arkusz 22 zawodników): opadnięte kąciki, brwi ku nosowi, ciężkie powieki, wydęte wargi i zapadnięte policzki razem dawały grymas — krańce tych cech łagodniejsze, różnice zostają
@@ -172,7 +174,8 @@ export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryT
   if (K) { for (const [n, d] of KOBIECE) if (morfy[n] != null) morfy[n] = clamp(morfy[n] + d, n === "nos_szer" ? -0.55 : -0.95, 0.95); for (const [n, a, b] of [["nos_czubek", -0.7, 0.22], ["nos_wysun", -0.6, 0.3], ["usta_dolna", -0.7, 0.45], ["usta_gorna", -0.6, 0.55]] as const) if (morfy[n] != null) morfy[n] = clamp(morfy[n], a, b); /* czubek nosa i wargi ma już pełne sam morf płci */ if (morfy.rzezba != null) morfy.rzezba *= 0.35; }
   if (!wzorzec) { Object.assign(morfy, cechyBryly(p)); /* szeroki grzbiet przy wąskich skrzydełkach i czubku: nos robił się prostym klockiem — grzbiet najwyżej tak szeroki, jak pozwala dół nosa */ if (morfy.nos_grzb > 0) morfy.nos_grzb = Math.min(morfy.nos_grzb, clamp(0.42 + 0.7 * ((morfy.nos_skrzydla ?? 0) + (morfy.nos_szer ?? 0)) , 0.05, 0.9)); } else morfy.powieki4k = 1;
   if (!wzorzec && !K && !p.dziecko) proporcjeWNormie(morfy);
-  if (p.dziecko) { for (const n of Object.keys(WYRAZ)) if (morfy[n] != null) morfy[n] *= 0.6; for (const [n, d] of DZIECIECE) morfy[n] = clamp((morfy[n] ?? 0) + d, -0.95, 0.95); for (const n of Object.keys(morfy)) if (n.startsWith("typ_")) morfy[n] *= 0.5; if (morfy.typ_dl) morfy.typ_dl = 0; Object.assign(morfy, { mlody: 0.85, luk_brwi: -0.7, nos_krzywy: 0, oczy_wory: 0, usta_wysun: Math.min(morfy.usta_wysun ?? 0, 0.1) }); if (morfy.rzezba != null) morfy.rzezba = 0; return { ...p, morfy, brwiGrub: 0.4, brwiLuk: p.brwiLuk, brwiKat: 0 }; }
+  if (p.dziecko) { const s = silaDziecka(p.dziecko); for (const n of Object.keys(WYRAZ)) if (morfy[n] != null) morfy[n] *= 1 - 0.45 * s; for (const [n, d] of DZIECIECE) morfy[n] = clamp((morfy[n] ?? 0) + d * s, -0.95, 0.95); for (const n of Object.keys(morfy)) if (n.startsWith("typ_")) morfy[n] *= 1 - 0.6 * s; if (morfy.typ_dl) morfy.typ_dl *= 1 - s;
+    Object.assign(morfy, { dziecko4k: s, luk_brwi: Math.min(morfy.luk_brwi ?? 0, 0) * (1 - s) - 0.6 * s, nos_krzywy: (morfy.nos_krzywy ?? 0) * (1 - s), oczy_wory: 0, usta_wysun: Math.min(morfy.usta_wysun ?? 0, 0.1), powieki4k: clamp((morfy.powieki4k ?? 1) + 0.25 * s, 0.8, 1.5), powieka_fald: Math.min(morfy.powieka_fald ?? 0, 0.3) }); if (morfy.rzezba != null) morfy.rzezba *= 1 - s; return { ...p, morfy, brwiGrub: clamp(p.brwiGrub, 0.3, 0.9) * (1 - 0.4 * s), brwiLuk: p.brwiLuk, brwiKat: p.brwiKat * (1 - s) }; }
   return wzorzec ? { ...p, morfy } : { ...p, morfy, brwiGrub: clamp(0.72 + (p.brwiGrub - 0.72) * 2.0, K ? 0.22 : 0.45 /* cieńsze wyglądały u mężczyzn jak wyregulowane */, 1.65), brwiLuk: p.brwiLuk * 1.9, brwiKat: p.brwiKat * 1.25 };
 }
 
@@ -191,7 +194,7 @@ const BEZ_CECH: CechyMimiki = { brwi: 0, oczy: 0, nos: 0, usta: 0, zacisk: 0, sz
 
 export interface ParametryTwarzy {
   wersja: number;
-  dziecko?: boolean;
+  /** wiek dziecka w latach (6–16) */ dziecko?: number;
   plec: "M" | "K";
   /** fryzura z kart włosów 3D (wlosy/karty.ts, StylKart) albo null — tylko malowana na skórze */
   fryzura3d: string | null; /** 2.2.0: zawodnik albo sędzia — szczupła twarz sportowca */ sport?: boolean;
@@ -381,7 +384,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   morfy.mlody = 0; morfy.stary = 0; // wiek: przyrosty z generatora starzenia (po morfach płci, niżej)
   morfy.afryka = afr; morfy.azja = azjata;
   morfy.oczy_wiel = clamp(morfy.oczy_wiel - 0.15, -0.8, 0.5); // mniejsze oczy (mniej „lalkowato”)
-  if (K) { // kobieta: baza żeńska MakeHuman + delikatniejsza żuchwa, mniejszy nos, pełniejsze usta
+  if (K && !o.dziecko) { // kobieta: baza żeńska MakeHuman + delikatniejsza żuchwa, mniejszy nos, pełniejsze usta
     morfy.kobieta = 1;
     morfy.brwi_luk = clamp(morfy.brwi_luk - 0.45, -0.6, 0.3); morfy.nos_dl = clamp(morfy.nos_dl - 0.2, -0.8, 0.5); morfy.glowa_szer = clamp(morfy.glowa_szer - 0.25, -0.6, 0.4);
     morfy.kosci_pol = clamp(morfy.kosci_pol + 0.2, -0.4, 1); morfy.oczy_wiel = clamp(morfy.oczy_wiel + 0.08, -0.4, 0.5); morfy.broda_wysun = clamp(morfy.broda_wysun - 0.2, -0.6, 0.5);
@@ -474,7 +477,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   if (znane?.dlugosc != null) { dlugosc = clamp(znane.dlugosc, 0, 3); if (fryzura === 5 || fryzura === 4) { /* zostaw */ } else fryzura = dlugosc < 0.3 ? 3 : dlugosc < 0.8 ? 1 : dlugosc < 1.4 ? 0 : dlugosc < 2.2 ? 2 : 7; }
   if (K) { // fryzury kobiece: 10 długie, 11 kucyk, 12 bob, 13 krótkie, 14 loki/afro, 15 kok (kucyk związany wysoko)
     const fk = Rf(); fryzura = sty.fryzura >= 10 ? sty.fryzura : 13;
-    if ((rola === "sedzia" || rola === "policjant" || rola === "steward") && fryzura !== 11 && fryzura !== 15) fryzura = fk < 0.65 ? 11 : 15; // związane włosy na służbie
+    if ((rola === "sedzia" || rola === "policjant" || rola === "steward" || o.dziecko) && fryzura !== 11 && fryzura !== 15) fryzura = fk < (o.dziecko ? 0.85 : 0.65) ? 11 : 15; // związane włosy na służbie i u dziewczynek na boisku
     dlugosc = fryzura === 13 ? 1.4 : fryzura === 12 || fryzura === 16 ? 2.2 : 3;
   }
   // 2.0.0: fryzura z edytora — trzymana do ok. 33 lat; potem łysiejący przechodzą na styl z etapu życia (krótko/ogolona)
@@ -541,8 +544,8 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const em: EmocjaTwarzy = nastroj >= 0 ? { radosc: nastroj * 0.45 } : { smutek: -nastroj * 0.35, zlosc: -nastroj * 0.15 * (mimika.neutralBrwi > 0 ? 1 : 0.3) };
   const mimPortret = { ...mimika, intensywnosc: mimika.intensywnosc * 0.7, neutralUsta: mimika.neutralUsta * 0.6, neutralBrwi: mimika.neutralBrwi * 0.6 };
   Object.assign(morfy, morfyMimiki(mimPortret, em));
-  return {
-    wersja: WERSJA, ...(o.dziecko ? { dziecko: true } : {}), plec, sport: gracz || rola === "sedzia", fryzura3d: fe && feAktywna ? (lysina > 0.3 || zakola > 0.45 ? null : fe.k) : fryzura3d(fryzura, lysina, zakola, Rf, { krecone: ciemna > 0.5 || ((h >>> 19) % 100) < 11, ciemna: ciemna > 0.5, wiek }), wiek, morfy, skora,
+  const wynik: ParametryTwarzy = {
+    wersja: WERSJA, ...(o.dziecko ? { dziecko: o.dziecko } : {}), plec, sport: gracz || rola === "sedzia", fryzura3d: fe && feAktywna ? (lysina > 0.3 || zakola > 0.45 ? null : fe.k) : fryzura3d(fryzura, lysina, zakola, Rf, { krecone: ciemna > 0.5 || ((h >>> 19) % 100) < 11, ciemna: ciemna > 0.5, wiek }), wiek, morfy, skora,
     rumieniec: wj("rumieniec") ? clamp(W!.rumieniec, 0, 1) + S.skora.rumien + tradzik * 0.3 : 0.2 + R3() * 0.6 * jasna + S.skora.rumien + tradzik * 0.3, opalenizna: wj("opalenizna") ? W!.opalenizna : opalenizna, piegi: wj("piegi") ? clamp(W!.piegi, 0, 1) * (1 - ss(40, 65, wiek) * 0.5) : piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
     tatuaze: znane?.tatuaze ? clamp(Math.round(znane.tatuaze), 0, 2) : tatW, ...(tatW ? { tatuazZiarno: wj("tatuazWzor") ? (dna ^ Math.imul(Math.round(W!.tatuazWzor) + 1, 0x2f6b9a1d)) >>> 0 : dna, tatuazBlakniecie: wyblakniecieTatuazu(wiek, wj("tatuazWiek") ? W!.tatuazWiek : 19) } : {}),
     wzorSiwienia: S.wzorSiwienia,
@@ -551,6 +554,9 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     odchylenie: fryzura === 11 || fryzura === 15 || fryzura === 6 ? ((h & 1) ? 0.26 : -0.26) : ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28 /* kucyk/kok widoczny z boku */, mimika, ziarno: (h % 9973) / 9973,
     starzenie: { siwZarostu: siwP(S.siwiznaZarostu), siwBrwi: siwP(S.siwiznaBrwi), czolo: S.zmarszczki.czolo, kurze: S.zmarszczki.kurze, bruzdy: S.zmarszczki.bruzdy, lwia: S.zmarszczki.lwia, usta: S.zmarszczki.usta, szyja: S.zmarszczki.szyja, norwood: S.norwood },
   };
+  if (!o.dziecko) return wynik;
+  // dziecko: gładka cera bez śladów wieku i golenia, żywszy rumieniec, delikatne brwi, spokojna, pogodna mina
+  return { ...wynik, zmarszczki: 0, wory: 0, plamy: 0, zarost: 0, zarostCien: 0, zarostDl: 0, siwizna: 0, blizna: 0, lysina: 0, zakola: 0, linia: Math.min(0, wynik.linia), pieprzyki: Math.min(2, wynik.pieprzyki), rumieniec: Math.max(0.45, wynik.rumieniec), gestosc: Math.max(0.9, wynik.gestosc), mimika: { ...mimika, neutralBrwi: Math.min(-0.06, mimika.neutralBrwi), neutralUsta: Math.max(0.1, mimika.neutralUsta) } };
 }
 
 /** Fryzura z kartami włosów (wlosy/karty.ts, styl kart) dla kodu fryzury; null = tylko malowana (maszynka, ogolona, łysienie).

@@ -95,11 +95,12 @@ vec3 kolorZeba(float s, float d, bool dol, vec3 szk) {
   float a = abs(s), w = 0.0, g0 = 0.0, k = 0.0, H = 7.0, ed = 0.0, ro = 0.0, pw = 2.0;
   if (dol) { KOR(5.3, 8.8, 0.15, 0.55, 5.0) KOR(5.9, 9.2, 0.1, 0.7, 4.0) KOR(6.8, 10.4, 0.0, 1.0, 1.6) KOR(7.0, 8.6, 0.3, 0.8, 1.8) KOR(7.2, 7.8, 0.4, 0.6, 2.0) KOR(11.0, 7.4, 0.5, 0.4, 2.0) KOR(99.0, 7.0, 0.5, 0.3, 2.0) }
   else { KOR(8.5, 10.4, 0.1, 1.0, 4.5) KOR(6.6, 9.0, 0.8, 1.2, 3.2) KOR(7.6, 10.3, 0.0, 1.5, 1.6) KOR(7.0, 8.6, 0.6, 1.0, 1.8) KOR(6.8, 7.8, 0.7, 0.8, 2.0) KOR(10.0, 7.3, 0.8, 0.5, 2.0) KOR(99.0, 7.0, 0.8, 0.3, 2.0) }
-  float q = clamp((a - g0) / w * 2.0 - 1.0, -1.0, 1.0), aq = abs(q), h = hU(k + (s < 0.0 ? 10.0 : 0.0) + (dol ? 20.0 : 0.0)), e = ed + ro * pow(aq, pw) + h * uUs.y, f = d - e; if (f < 0.0 && k < 4.5) discard; // brzeg korony: zaokrąglone rogi siekaczy, krótsza dwójka, ostry kieł
+  float q = clamp((a - g0) / w * 2.0 - 1.0, -1.0, 1.0), aq = abs(q), h = hU(k + (s < 0.0 ? 10.0 : 0.0) + (dol ? 20.0 : 0.0)), e = ed + ro * pow(aq, pw) + h * uUs.y, f = d - e; if (f < 0.0 && k < 2.5) discard; // brzeg korony: zaokrąglone rogi siekaczy, krótsza dwójka, ostry kieł. Dalej pełna korona: wycinanie robiło dziury w powierzchni żującej (widać było przez nie szary tył łuku)
   float od = (1.0 - aq) * w * 0.5, dz = H - 3.1 * pow(aq, 2.4), dzi = smoothstep(dz - 0.2, dz + 0.2, d), sz = smoothstep(0.42, 0.04, od) * (1.0 - dzi);
   vec3 c = szk * (0.96 + 0.08 * h) * (k > 1.5 && k < 2.5 ? vec3(0.96, 0.91, 0.82) : vec3(1.0)); c *= mix(vec3(1.0), vec3(0.94, 0.86, 0.73), smoothstep(H * 0.35, H, d)); // szyjka cieplejsza
   if (k < 1.5) c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.80, 0.84, 0.90), smoothstep(1.7, 0.2, f) * 0.5); // brzeg sieczny przezierny
   c *= mix(vec3(1.0), vec3(0.34, 0.20, 0.14), sz * 0.8) * (1.0 - 0.28 * smoothstep(dz - 1.1, dz, d) * (1.0 - dzi)); // szczelina między koronami, cień przy dziąśle
+  c *= 1.0 - 0.34 * smoothstep(0.9, -0.5, f) * smoothstep(0.35, 0.85, abs(vUsN.y)) * step(2.5, k); c *= mix(vec3(0.82, 0.50, 0.40), vec3(1.0), smoothstep(0.116, 0.147, vUsP.z)); // powierzchnia żująca z cieniem; w głębi światło odbite od śluzówki: ciepłe, nie szare
   gUsT = vec2(sign(s) * sign(q) * pow(aq, 1.7) * 0.85, (d - H * 0.42) / H * 0.55) * (1.0 - 0.6 * dzi);
   c = mix(c, uUsD * (0.88 + 0.2 * szU(vec2(s, d) * 1.7)) * (1.0 - 0.22 * smoothstep(0.7, 1.0, aq)), dzi);
   gUsO = mix(0.03, 1.0, pow(smoothstep(0.124, 0.160, vUsP.z), 1.3)) * (1.0 - 0.45 * smoothstep(2.5, 11.0, d)) * mix(0.06, 1.0, otwU()); return c;
@@ -127,7 +128,7 @@ export function doklejZeby(mat: THREE.MeshStandardMaterial, morfy: Record<string
   const z = ziarno(morfy), st = ss(22, 70, wiek) * 0.8 + 0.2 * ((z * 3.17) % 1), K = new THREE.Color().setRGB(0.84 - 0.06 * st, 0.80 - 0.10 * st, 0.715 - 0.16 * st, THREE.SRGBColorSpace), D = new THREE.Color("#b9726c").lerp(new THREE.Color("#6d4340"), ss(0.42, 0.16, jasnosc)), U = new THREE.Vector4(z, 0.15 + 0.55 * ((z * 7.31) % 1) ** 2, 0, 0); // drugi: nierówność brzegów 0,15–0,7 mm
   mat.onBeforeCompile = (sh) => { wspolne(sh as unknown as Sh, uUsta, U, D, K, GLSL_ZAB); sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", "bool dolU = vMapUv.y > 1.5; float sU = (vMapUv.x - 0.5) * 131.0, dU = (dolU ? vMapUv.y - 2.0 : vMapUv.y) * 13.5; vec2 gsU = vec2(dFdx(sU), dFdy(sU)), gdU = vec2(dFdx(dU), dFdy(dU));\n  diffuseColor.rgb = kolorZeba(sU, dU, dolU, uUsK);")
     .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  { vec3 kx = dFdx(-vViewPosition), ky = dFdy(-vViewPosition), r1 = cross(ky, normal), r2 = cross(normal, kx); float zn = sign(dot(kx, r1)); vec3 ts = (r1 * gsU.x + r2 * gsU.y) * zn, td = (r1 * gdU.x + r2 * gdU.y) * zn; normal = normalize(normal + ts * inversesqrt(dot(ts, ts) + 1e-20) * gUsT.x + td * inversesqrt(dot(td, td) + 1e-20) * gUsT.y); } // wypukła korona"); };
-  mat.customProgramCacheKey = () => "zeby4k-1";
+  mat.side = THREE.DoubleSide; mat.customProgramCacheKey = () => "zeby4k-2"; // obie strony: w zaokrąglonym rogu siekacza widać tylną ścianę zęba, nie dziurę
 }
 /** Język: brodawki, bruzda pośrodku, nalot, ciemno w głębi. */
 export function doklejJezyk(mat: THREE.MeshStandardMaterial, morfy: Record<string, number>, uUsta: THREE.IUniform): void {

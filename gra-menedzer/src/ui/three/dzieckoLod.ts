@@ -108,7 +108,8 @@ export function lodDziecka(p: Postac, o: OpcjeLodDziecka): void {
   // plan bliski: wszystko; plan średni z twarzą („T”): części głowy planu bliskiego (skóra — sama głowa i szyja, „glowa”)
   for (const m of czesci) {
     const cz = m.userData.czesc as string;
-    m.userData.lodyDziecka = !GLOWA_L1.has(cz) ? [true, false, false] : m === skoraL0 ? [true, "glowa", false] : [true, "T", false];
+    const dlugie = cz === "WlosyKarty" && !!m.userData.dalekoTez; // 2.2.0: kucyk, warkocz i loki także z daleka — ta sama osoba
+    m.userData.lodyDziecka = dlugie ? [true, true, true] : !GLOWA_L1.has(cz) ? [true, false, false] : m === skoraL0 ? [true, "glowa", false] : [true, "T", false];
     if (cz === "CzapkaZimowa") delete m.userData.wszystkieLod; // poza planem z twarzą czapka w siatce ciała
     m.traverse((x) => { if (x !== m && (x as THREE.Mesh).isMesh && !x.userData.czesc) x.userData.lodyDziecka = m.userData.lodyDziecka; }); // rdzeń kart włosów itp.
   }

@@ -6,6 +6,7 @@
 // tworzeniu twarzy) trafiają do tekstury czytanej w shaderze wierzchołków (ok. 60 KB na osobę); geometria i tekstura morfów zostają wspólne.
 import * as THREE from "three";
 import { zageszczObszar, zageszczSkoreKolana } from "../skoraKolana";
+import { naprawUvPoUproszczeniu } from "../uvDalszychPlanow";
 import { jezykZaZuchwa, miaryZebow, minyUst, schowajWnetrzeUst } from "./usta4k";
 
 type Atr = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
@@ -49,6 +50,19 @@ const powieki = (x: number, y: number, z: number, o: Przes, g: number, d: number
 };
 /** Otwarcie oczu (waga 1 — przeciętne, jak u ludzi 20–35 lat): brzeg górnej powieki modelu wisiał 1,5 mm nad środkiem źrenicy (ludzie 4–4,5 mm), dolnej 6,8 mm pod nim (5,5) — każdy miał smutną, zmęczoną minę. */
 export const POWIEKI = "powieki4k";
+/** Głowa dziecka (waga 1 — ok. 7–8 lat, z wiekiem maleje do zera przed siedemnastką) po zmniejszeniu całej głowy w scenie. Głowa dorosłego tylko pomniejszona wyglądała jak mały dorosły: długi nos, ostra żuchwa, wąska czaszka.
+ *  POMIAR (PMC8156684, 85 dzieci: 5–6,5 i 10–11,5 roku; dorośli z nagłówka): w wieku ok. 9 lat nos–broda 0,78 wymiaru dorosłego, nos 0,77, szerokość nosa 0,84, usta 0,78, policzki 0,89, a czaszka i oczy ok. 0,95 (PMC4841054, zestawienie „?”). */
+export const DZIECKO = "dziecko4k";
+/** O ile dół twarzy dziecka idzie w górę na tej wysokości (m): oczy zostają, nos krótszy o 4 mm, broda wyżej o 12 mm. */
+const skrotTwarzy = (y: number) => { const t = 1.755 - Math.max(y, 1.641); return t <= 0 ? 0 : (0.112 * t * t) / (t + 0.008); };
+const glowaDziecka = (x: number, y: number, z: number, o: Przes) => { const a = Math.abs(x), zn = Math.sign(x), u = ucho(x, y, z), przod = ss(0.085, 0.12, z) * ss(1.815, 1.79, y);
+  o[1] += skrotTwarzy(y) * ss(-0.005, 0.055, z) * (1 - u) * ss(1.596, 1.641, y); // dół twarzy niższy, szyja wraca do zera
+  o[0] += x * 0.066 * ss(1.735, 1.8, y) * (1 - przod); if (z < 0.05) o[2] += (z - 0.05) * 0.075 * ss(1.715, 1.77, y); // czaszka szersza i dłuższa niż twarz (oczy na miejscu)
+  o[2] += 0.0032 * dz(y - 1.828, 0.026) * ss(0.06, 0.02, a) * ss(0.1, 0.14, z) - 0.0022 * dz(y - 1.788, 0.0105) * ss(0.056, 0.034, a) * ss(0.13, 0.15, z); // czoło wypukłe, bez wału nad oczami
+  o[0] -= x * (0.045 * ss(1.735, 1.7, y) + 0.06 * ss(1.687, 1.655, y)) * zuchwa(x, y, z); o[2] -= 0.0042 * dz(y - 1.658, 0.013) * ss(0.045, 0.01, a) * ss(0.1, 0.14, z); // drobna żuchwa, cofnięta broda
+  { const w = 0.0042 * dz(a - 0.046, 0.019) * dz(y - 1.717, 0.021) * dz(z - 0.137, 0.04); o[0] += zn * 0.62 * w; o[2] += 0.78 * w; } // pełny policzek
+  const f = ss(0.024, 0.008, a); o[2] -= 0.0046 * dz(y - 1.729, 0.0125) * f * ss(0.166, 0.182, z) + 0.0028 * dz(y - 1.756, 0.013) * ss(0.017, 0.004, a) * ss(0.15, 0.162, z); o[1] += 0.0011 * dz(y - 1.724, 0.008) * f * ss(0.168, 0.184, z); // mały, lekko zadarty nos z niskim grzbietem
+  o[2] -= 0.0017 * dz(y - 1.69, 0.0115) * ss(0.036, 0.012, a) * ss(0.13, 0.15, z); }; // wargi mniej wysunięte
 /** Górny brzeg czerwieni górnej wargi i skóra tuż nad nim (0–1). */
 const czerwien = (x: number, y: number, z: number) => ss(1.6942, 1.6992, y) * ss(1.712, 1.7025, y) * ss(0.031, 0.018, Math.abs(x)) * ss(0.13, 0.15, z);
 /** Dodatki do przesunięć morfów na jednostkę wagi. Nazwy, których model nie ma, stają się nowymi morfami (wagi: twarzParametry.cechyBryly). */
@@ -60,6 +74,7 @@ const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => voi
     { const a = Math.abs(x); if (a > 0.074 && y > 1.704 && y < 1.734 && z > 0.012 && z < 0.078) { const w = ss(1.733, 1.718, y); o[1] += 0.0027 * ss(0.0775, 0.0865, a) * w; o[0] -= Math.sign(x) * 0.0022 * ss(0.08, 0.087, a) * w; } else if (a > 0.083 && y > 1.784 && z > 0.02 && z < 0.08) o[1] -= 0.0022 * ss(0.085, 0.0935, a) * ss(1.784, 1.7915, y); } // płatek ucha obły (z przodu był uciętym prostokątem), czubek małżowiny bez rogu
     const c = 0.21 * ss(1.861, 1.888, y); o[0] -= x * c; o[2] -= (z - 0.052) * c * 0.8; /* czubek czaszki modelu był płaski (6 mm pod szczytem 91 mm szerokości, u człowieka ok. 65) — łysi wyglądali jak ścięci */ },
   [POWIEKI]: (x, y, z, o) => powieki(x, y, z, o, 0.0029, 0.0002), // POMIAR na portretach: górna powieka 0,68 promienia tęczówki nad jej środkiem, dolna 0,87 pod nim (u nas 0,63 i 0,70 — wzrok przymknięty)
+  [DZIECKO]: glowaDziecka,
   // fałd skóry nad powieką: dodatni zachodzi na powiekę (głębiej na zewnątrz), ujemny odsłania całą powiekę
   powieka_fald: (x, y, z, o) => { const a = Math.abs(x), w = dz(y - 1.7795, 0.0048) * ss(0.02, 0.03, a) * ss(0.054, 0.046, a) * ss(0.142, 0.15, z) * (0.65 + 0.35 * ss(0.03, 0.044, a)); o[1] -= 0.003 * w; o[2] += 0.0011 * w; },
   // typy twarzy (obrys i broda; waga 1 — wyraźny, ale ludzki: żuchwa do 2 odchyleń od średniej)
@@ -140,11 +155,12 @@ const UCHO_GESTE = (x: number, y: number, z: number) => (Math.abs(x) > 0.079 || 
 const BRODA = (x: number, y: number, z: number) => y > 1.598 && y < 1.675 && Math.abs(x) < 0.07 && z > 0.07;
 /** Raz po wczytaniu modelu, na wspólnych geometriach skóry (plan bliski i dalsze). */
 export function poprawMorfyTwarzy(scena: THREE.Object3D): void {
+  scena.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "SkoraLod") naprawUvPoUproszczeniu(m.geometry); }); // dalsze plany bez smug z niewłaściwego kawałka mapy skóry
   zageszczSkoreKolana(scena); // najpierw kolano, czaszka i palce (stała numeracja punktów), usta i uszy dochodzą na końcu
   let zeby: [THREE.BufferGeometry, Atr | undefined] | undefined; const jezyki: [THREE.BufferGeometry, Atr | undefined][] = []; let oko: Omit<DaneOka, "pier" | "sila"> | undefined; scena.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && !oko && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "Oczy") oko = zmierzGalke(m); });
   scena.traverse((ob) => {
     const m = ob as THREE.Mesh; if (!m.isMesh) return; const n = (Array.isArray(m.material) ? m.material[0] : m.material)?.name, g = m.geometry; if (n === "Skora" && !g.userData.twarz4k && g.morphAttributes.position?.length) { g.userData.indeksBazowy = g.getIndex()?.array; /* siatka sprzed zagęszczenia ust i uszu (te same numery punktów): z niej liczy się lekka lista trójkątów kibica — scripts/kibice3d/indeksy.ts */ for (const o of [OKOLICA_UST, UCHO_GESTE]) zageszczObszar(g, o, 2e-4, 1); zageszczObszar(g, BRODA, 0.006, 2); } /* te same trójkąty PN co kolano i czaszka */ const P = g.getAttribute("position") as Atr, d = m.morphTargetDictionary, M = g.morphAttributes.position as Atr[] | undefined; if (g.userData.twarz4k) return;
-    if (n === "Zeby" || n === "Jezyk") { g.userData.twarz4k = true; for (let i = 0; i < P.count; i++) { const x = P.getX(i), a = Math.abs(x); P.setXY(i, a > 0.016 ? Math.sign(x) * (0.016 + (a - 0.016) * 0.5) : x, P.getY(i) - 0.0022); } P.needsUpdate = true; if (n === "Zeby" && d) { zeby = [g, M?.[d.e_szczeka]]; miaryZebow(g, M?.[d.e_szczeka]); } else if (d) jezyki.push([g, M?.[d.e_szczeka]]); return; } // łuk zębów modelu miał 74 mm szerokości: przy wąskiej żuchwie trzonowce wychodziły przez policzek; w uśmiechu widać tylko przednie, a te zostają bez zmian
+    if (n === "Zeby" || n === "Jezyk") { g.userData.twarz4k = true; for (let i = 0; i < P.count; i++) { const x = P.getX(i), a = Math.abs(x); P.setXY(i, a > 0.016 ? Math.sign(x) * (0.016 + (a - 0.016) * 0.5) : x, P.getY(i) - 0.0022); } P.needsUpdate = true; if (d && M?.length && d[DZIECKO] == null) { const T = new Float32Array(P.count * 3), k = skrotTwarzy(1.6935); for (let i = 0; i < P.count; i++) { T[i * 3 + 1] = k; T[i * 3 + 2] = -0.0019; } d[DZIECKO] = M.length; const a = new THREE.BufferAttribute(T, 3); a.name = DZIECKO; M.push(a); m.morphTargetInfluences?.push(0); } /* dziecko: zęby i język za wyżej położonymi ustami */ if (n === "Zeby" && d) { zeby = [g, M?.[d.e_szczeka]]; miaryZebow(g, M?.[d.e_szczeka]); } else if (d) jezyki.push([g, M?.[d.e_szczeka]]); return; } // łuk zębów modelu miał 74 mm szerokości: przy wąskiej żuchwie trzonowce wychodziły przez policzek; w uśmiechu widać tylko przednie, a te zostają bez zmian
     // film łzowy (Rogowka) rozciągał się razem z powiekami i wystawał jako biała plama za zewnętrznym kącikiem: poza rogówką leży 0,07 mm nad gałką (przy 0,2 mm przebijał dolną powiekę kobiet białą kreską) i jedzie z nią sztywno
     if (n === "Rogowka" && oko && d && M?.length) { g.userData.twarz4k = true; const { c, r, d: ruch } = oko, ile = P.count; for (let v = 0; v < ile; v++) { const zn = P.getX(v) < 0 ? -1 : 1, x = Math.abs(P.getX(v)) - c[0], y = P.getY(v) - c[1], z = P.getZ(v) - c[2], l = Math.hypot(x, y, z) || 1, t = ss(0.86, 0.76, z / l), k = (l + (Math.min(l, r + 7e-5) - l) * t) / l; P.setXYZ(v, zn * (c[0] + x * k), c[1] + y * k, c[2] + z * k); } P.needsUpdate = true;
       const R = new Map(ruch); for (const [nazwa, j] of Object.entries(d)) { if (nazwa.startsWith("e_")) continue; const w = R.get(nazwa) ?? [0, 0, 0], T = new Float32Array(ile * 3); for (let v = 0; v < ile; v++) T.set([P.getX(v) < 0 ? -w[0] : w[0], w[1], w[2]], v * 3); const a = new THREE.BufferAttribute(T, 3); a.name = M[j].name; M[j] = a; } return; }
@@ -152,6 +168,7 @@ export function poprawMorfyTwarzy(scena: THREE.Object3D): void {
       for (let v = 0; v < P.count; v++) { const zn = P.getX(v) < 0 ? -1 : 1, x = Math.abs(P.getX(v)) - c[0], y = P.getY(v) - c[1], z = P.getZ(v) - c[2], l = Math.hypot(x, y, z); if (l > r + 0.011 || l < 1e-4) continue; const f = (n === "Skora" ? ss(r - 0.0015, r + 2e-4, l) : 1) * ss(r + 0.011, r + 0.0035, l) * ss(-0.002, 0.003, z); if (!f) continue; T.set([(zn * x / l) * f * 1e-3, (y / l) * f * 1e-3, (z / l) * f * 1e-3], v * 3);
         if (n === "Skora" && zn > 0 && N && f > 0.3 && l > r + 2e-4 && l < r + 0.007 && z > 0.0015 && (N.getX(v) * x + N.getY(v) * y + N.getZ(v) * z) / l > 0.45) { pier.push(v); sila.push(f); } }
       { d[OKO] = M.length; const a = new THREE.BufferAttribute(T, 3); a.name = OKO; M.push(a); m.morphTargetInfluences?.push(0); } if (n === "Skora") OKA.set(g, { ...oko, pier, sila }); }
+    if (n === "StrojLod" && d && M?.length && d[DZIECKO] == null) { const C = g.getAttribute("_czesc") as Atr | undefined, T = new Float32Array(P.count * 3), o: Przes = [0, 0, 0]; if (!C) return; g.userData.twarz4k = true; for (let v = 0; v < P.count; v++) if (Math.round(C.getX(v)) === 9) { o[0] = o[1] = o[2] = 0; glowaDziecka(P.getX(v), P.getY(v), P.getZ(v), o); T.set(o, v * 3); } d[DZIECKO] = M.length; const a = new THREE.BufferAttribute(T, 3); a.name = DZIECKO; M.push(a); m.morphTargetInfluences?.push(0); return; } // bryła włosów dalszych planów rośnie razem z czaszką dziecka — inaczej do czasu mapy twarzy skóra wychodziła przez włosy
     if ((n !== "Skora" && n !== "SkoraLod" && n !== "Rzesy") || !d || !M?.length) return; g.userData.twarz4k = true; if (n === "Rzesy") skrocRzesy(m, g, P, d, M); const cz = g.getAttribute("_czesc") as Atr | undefined, ile = P.count;
     for (const [nazwa, f] of Object.entries(DODATKI)) { const i = d[nazwa], z = i != null ? M[i] : undefined; if (n === "Rzesy" && !RZES.has(nazwa)) continue; if (i == null) DODANE.add(nazwa); const T = new Float32Array(ile * 3), o: Przes = [0, 0, 0];
       for (let v = 0; v < ile; v++) { o[0] = z ? z.getX(v) : 0; o[1] = z ? z.getY(v) : 0; o[2] = z ? z.getZ(v) : 0; const y = P.getY(v); if (y > 1.585 && (!cz || Math.round(cz.getX(v)) === 0)) f(P.getX(v), y, P.getZ(v), o); T.set(o, v * 3); }

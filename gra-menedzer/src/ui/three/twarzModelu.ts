@@ -22,7 +22,7 @@ import { cechyWygladu } from "../../engine/wygladDodatki"; // 2.1.10: motyw i wi
 import { materialZTatuazami } from "./tatuaze3d"; // tatuaże na przedramionach (generowane wzory)
 import { swiatloKarnacji, GLSL_SKORA_JEDNOLITA, jasnoscKarnacji, PAS_NOGI, skoraJednolitaCPU, sredniaTekstury, stanSkory, ujednolicSkore, WILGOC_SKORY } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
 import { GLSL_SKORA_4K, GLSL_SWIATLO_SKORY, klatkaSkory4k, maSkore4k, ODNIESIENIE_SKORY, uniformySkory4k } from "./twarzSkora4k"; // grafika 4K: skóra twarzy z map barwników, por i zmarszczek
-import { barwaWlosow3D, dnaTwarzy, morfyMimiki, parametryTwarzy, twarzZmierzona, uzupelnijOsobe, wyrazistaTwarz, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
+import { barwaWlosow3D, dnaTwarzy, morfyMimiki, parametryTwarzy, silaDziecka, twarzZmierzona, uzupelnijOsobe, wyrazistaTwarz, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 import { doklejPolysk, EMOCJE_MECZU, GLSL_ZYWA, twarzZywa, uniformyZywe, type TwarzZywa, type UniformyZywe } from "./twarzMeczu/twarzZywa";
 import { doklejGalki, podlaczGalki } from "./twarzMeczu/galkiOczne"; // G50: gałki 4K obracają się za wzrokiem (sakkady, śledzenie piłki) // twarz żywa: LOD, oczy, emocje meczowe, skóra w zbliżeniu
 import { doklejOsloneOka } from "./twarzMeczu/oslonaOka";
@@ -638,7 +638,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // kąt żuchwy). Waga z DNA (kości policzkowe osoby), dorośli mężczyźni ~1, kobiety ~0,35, dzieci słabiej — deterministycznie
   if (slownik.rzezba != null) {
     const dor = Math.max(0, Math.min(1, (p.wiek - 13) / 9)), kp = Math.max(0, Math.min(1, ((p.morfy.kosci_pol ?? 0) + 0.5) / 1.4));
-    baza[KOREKTA] = 1; baza[RZESY_KR] = p.plec === "M" ? 1 : 0.2; baza.rzezba = (p.plec === "M" ? 0.42 : 0.18) /* było 1 / 0,35 — dopóki światło nie szło za kształtem, rzeźby prawie nie było widać */ * (0.75 + 0.5 * kp) * (0.25 + 0.75 * dor);
+    baza[KOREKTA] = 1; baza[RZESY_KR] = p.plec === "M" ? 1 : 0.2; baza.rzezba = (p.plec === "M" ? 0.42 : 0.18) /* było 1 / 0,35 — dopóki światło nie szło za kształtem, rzeźby prawie nie było widać */ * (0.75 + 0.5 * kp) * (0.25 + 0.75 * dor) * (p.dziecko ? 1 - silaDziecka(p.dziecko) : 1);
   }
   if (skoraM && slownik[OKO] != null) baza[OKO] = zapasOka(skoraM, (n) => baza[n] ?? 0); // gałka nie przebija skóry wokół oka przy żadnym kształcie oczu
   let kosz4k: THREE.Mesh | undefined; if (skoraM?.geometry.userData.postac4k) root.traverse((o) => { const m = o as THREE.Mesh; if (!kosz4k && m.isMesh && czesc(m) === "Koszulka") kosz4k = m; });
@@ -751,11 +751,20 @@ function liniaWlosowJS(az: number, p: ParametryTwarzy): number {
 /** 2.1.20 (sesja 5): poziomy LOD 1/2 (scalony strój — atrybut _czesc): czapka włosów wg linii włosów osoby (zakola, łysina, uszy —
  *  jak farba w shaderze twarzy, w wierzchołkach) i oczy (tęczówka z DNA, białko) — bez przeskoku koloru głowy przy zmianie poziomu. */
 const WLOSY_LOD = new WeakSet<THREE.BufferAttribute>();
+/** Ile włosów (0–1) jest w tym miejscu czaszki na dalszych planach: linia włosów osoby, uszy, łysina, kark (układ portretu). */
+function kryciaWlosowLod(x: number, y: number, z: number, p: ParametryTwarzy, lysy: boolean): number {
+  if (lysy) return 0; const ss = (e0: number, e1: number, v: number) => { const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const qy = y - 0.012, qz = z + 0.072, r = Math.hypot(x, qy, qz), el = Math.asin(Math.max(-1, Math.min(1, qy / r))), az = Math.abs(Math.atan2(x, qz));
+  let w = ss(-0.012, 0.012, el - liniaWlosowJS(az, p) + 0.04) * ss(1.0, 1.35, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y + 0.011) / 0.042, (z + 0.08) / 0.031));
+  if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); w *= ss(p.lysina - 0.1, p.lysina + 0.08, d); }
+  // 2.1.27: długie włosy i dredy (bez kart na LOD 2 na słabym profilu) — obrys schodzi z tyłu głowy niżej (do karku), barwa z połyskiem (o ton jaśniejsza), żeby z daleka nie zlewała się ze skórą jak łysina; krótkie fryzury bez zmian
+  const dol = p.dlugosc >= DLUGIE_WLOSY_DALEKO && az > 1.6 ? -0.2 : -0.11; return w * ss(dol, dol + 0.025, y);
+}
 function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, kS: THREE.Color, lysy: boolean): void {
   const ss = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const iris = new THREE.Color().setRGB(p.oczy[0], p.oczy[1], p.oczy[2], THREE.SRGBColorSpace), bial = new THREE.Color(0.78, 0.74, 0.7), c = new THREE.Color();
   const kWD = kW.clone().lerp(new THREE.Color(1, 1, 1), 0.015), jS = Math.min(1, (kS.r * 0.3 + kS.g * 0.6 + kS.b * 0.1) / 0.4); // połysk długich włosów z daleka (2.1.27); jasność skóry
-  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.czesc === "SkoraLod") rysyLod(m, p, kW, kS); });
+  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.czesc === "SkoraLod") rysyLod(m, p, kW, kS, lysy); });
   root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "StrojLod") return;
     const P = m.geometry.getAttribute("position"), nr = m.geometry.getAttribute("_czesc"), K = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !K) return;
@@ -768,14 +777,7 @@ function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, k
       const x = (P.getX(i) - DOPAS_T.x) * DOPAS_S, y = (P.getY(i) - DOPAS_T.y) * DOPAS_S, z = (P.getZ(i) - DOPAS_T.z) * DOPAS_S;
       if (n === 10) { const os = Math.hypot(Math.abs(x) - 0.0296, y + 0.003); c.copy(bial).lerp(iris, os < 0.008 ? 0.8 : 0.35).multiplyScalar(0.3 + 0.12 * jS); } // z daleka oko to ciemniejsza plamka (tęczówka, rzęsy i cień powiek razem), nie białe „ślepia”
       else {
-        const qy = y - 0.012, qz = z + 0.072, r = Math.hypot(x, qy, qz), el = Math.asin(Math.max(-1, Math.min(1, qy / r))), az = Math.abs(Math.atan2(x, qz));
-        let w = lysy ? 0 : ss(-0.012, 0.012, el - liniaWlosowJS(az, p) + 0.04);
-        w *= ss(1.0, 1.35, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y + 0.011) / 0.042, (z + 0.08) / 0.031));
-        if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); w *= ss(p.lysina - 0.1, p.lysina + 0.08, d); }
-        // 2.1.27: długie włosy i dredy (bez kart na LOD 2 na słabym profilu) — obrys schodzi z tyłu głowy niżej (do karku), barwa
-        // z połyskiem (o ton jaśniejsza), żeby z daleka nie zlewała się ze skórą jak łysina; krótkie fryzury bez zmian
-        const dlugie = p.dlugosc >= DLUGIE_WLOSY_DALEKO && !lysy, dol = dlugie && az > 1.6 ? -0.2 : -0.11;
-        w *= ss(dol, dol + 0.025, y);
+        const w = kryciaWlosowLod(x, y, z, p, lysy), dlugie = p.dlugosc >= DLUGIE_WLOSY_DALEKO && !lysy;
         const w2 = (1 - ss(0.3, 0.7, w)) * 0.016; D[i * 3] -= NW.getX(i) * w2; D[i * 3 + 1] -= NW.getY(i) * w2; D[i * 3 + 2] -= NW.getZ(i) * w2; c.copy(dlugie ? kWD : kW);
       }
       K.setXYZ(i, c.r, c.g, c.b);
@@ -785,10 +787,11 @@ function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, k
 }
 
 /** Dalsze plany: brwi i zarost osoby w kolorach wierzchołków skóry (mnożnik barwy) — w kadrze TV widać, kto ma brodę, a twarz nie jest pusta. */
-function rysyLod(m: THREE.Mesh, p: ParametryTwarzy, kW: THREE.Color, kS: THREE.Color): void {
+function rysyLod(m: THREE.Mesh, p: ParametryTwarzy, kW: THREE.Color, kS: THREE.Color, lysy = false): void {
   const P = m.geometry.getAttribute("position"), nr = m.geometry.getAttribute("_czesc"), K = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !K) return; const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const fW = [kW.r / Math.max(0.03, kS.r), kW.g / Math.max(0.03, kS.g), kW.b / Math.max(0.03, kS.b)].map((v) => Math.max(0.04, Math.min(1.4, v)));
   const f = [kW.r / Math.max(0.03, kS.r), kW.g / Math.max(0.03, kS.g), kW.b / Math.max(0.03, kS.b)].map((v) => Math.max(0.14, Math.min(0.95, v * 0.85))), br = p.zarost > 0 ? (p.zarost >= 2 ? 0.7 + 0.3 * p.zarostDl : 0.32 + 0.34 * p.zarostDl) : p.zarostCien * 0.14; // siła jak z bliska (pomiar kolorSkory: broda)
-  for (let i = 0; i < P.count; i++) { if (Math.round(nr.getX(i)) !== 0 || P.getY(i) < 1.6) continue; const x = (P.getX(i) - DOPAS_T.x) * DOPAS_S, y = (P.getY(i) - DOPAS_T.y) * DOPAS_S, z = (P.getZ(i) - DOPAS_T.z) * DOPAS_S, ax = Math.abs(x); if (z < -0.08) continue;
+  for (let i = 0; i < P.count; i++) { if (Math.round(nr.getX(i)) !== 0 || P.getY(i) < 1.6) continue; const x = (P.getX(i) - DOPAS_T.x) * DOPAS_S, y = (P.getY(i) - DOPAS_T.y) * DOPAS_S, z = (P.getZ(i) - DOPAS_T.z) * DOPAS_S, ax = Math.abs(x); { const wl = kryciaWlosowLod(x, y, z, p, lysy); if (wl > 0.3) { const u = ss(0.3, 0.8, wl); K.setXYZ(i, 1 - u + u * fW[0], 1 - u + u * fW[1], 1 - u + u * fW[2]); continue; } } /* pod bryłą włosów czaszka w kolorze włosów: rzadkie trójkąty przecinały się i do czasu mapy twarzy z tyłu głowy prześwitywały łaty skóry */ if (z < -0.08) continue;
     const yb = 0.0128 + 0.0024 * Math.sin(Math.min(1, Math.max(0, (ax - 0.012) / 0.036)) * 2.5), b = z > -0.02 ? Math.exp(-(((y - yb) / 0.0062) ** 2)) * ss(0.006, 0.014, ax) * (1 - ss(0.046, 0.056, ax)) * 0.62 * Math.min(1, p.brwiGest) : 0;
     const z0 = p.zarost === 2 ? 1 - ss(0.024, 0.036, ax) : 1, zr = y < -0.030 ? Math.max(maskaBrody(x, y, z), Math.exp(-(((y + 0.0475) / 0.005) ** 2)) * (1 - ss(0.018, 0.026, ax)) * (z > 0 ? 1 : 0)) * z0 * br * (1 - 0.75 * Math.exp(-((ax / 0.022) ** 2 + ((y + 0.0605) / 0.0065) ** 2))) : 0, w = Math.max(b, zr); if (w < 0.02) continue; K.setXYZ(i, 1 - w + w * f[0], 1 - w + w * f[1], 1 - w + w * f[2]); }
   K.needsUpdate = true;

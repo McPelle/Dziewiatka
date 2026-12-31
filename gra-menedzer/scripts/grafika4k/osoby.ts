@@ -5,7 +5,8 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { ladujModelPilkarza } from "../../src/ui/three/pilkarzModel";
 import { animuj, stworzPostac, type Postac } from "../../src/ui/three/zawodnik3d";
 import { ustawLodSceny } from "../../src/ui/three/lodKsztalt";
-import { postacOsoby } from "../../src/ui/three/osoby3d";
+import { postacOsoby, postacZUbioru } from "../../src/ui/three/osoby3d";
+import { ubiorOsoby } from "../../src/ui/ubiorOsob";
 import { rekiFotoreportera } from "../../src/ui/three/otoczenieMeczu/sceneria3d";
 import { opcjeModeluUbioru, warstwyPoUtworzeniu } from "../../src/ui/ubior3d";
 import { ubiorZawodnika } from "../../src/engine/generatorUbioru";
@@ -48,6 +49,9 @@ if (par.get("sylwetki")) OSOBY.splice(0, OSOBY.length, ...SYLW.map(([o, w, k, r]
 /** --sztab 1: sztab z ławki (G40) — wzrost, waga, wiek i funkcja jak u osób z gry, każdy w ubraniu swojej funkcji (te same funkcje co w meczu) */
 const SZTAB: [string, "trener" | "asystent" | "kierownik" | "fizjoterapeuta" | "lekarz", number, number, number, "M" | "K"][] = [["trener", "trener", 181, 79, 47, "M"], ["asystent", "asystent", 191, 84, 44, "M"], ["kierownik", "kierownik", 178, 107, 50, "M"], ["fizjoterapeuta", "fizjoterapeuta", 176, 84, 38, "M"], ["lekarz", "lekarz", 183, 76, 57, "M"], ["lekarka", "lekarz", 165, 60, 41, "K"], ["asystent", "asystent", 173, 68, 35, "M"], ["kierownik", "kierownik", 187, 98, 61, "M"]];
 if (par.get("sztab")) OSOBY.splice(0, OSOBY.length, ...SZTAB.map(([o, f, w, k, wiek, plec], i): Os => [`${o} · ${w} cm, ${k} kg, ${wiek} l.`, () => { const d = dna(60 + i), b = budowaOsoby({ id: `szt${i}`, dna: d, wzrost: w, waga: k }, "sztab", { wiek, plec: plec === "K" ? "k" : "m" }), ub = ubiorSztabuZBarw(1, B, { baza: B[0], dodatek: B[1] }, f as never, `szt${i}`, TEMP), p = stworzPostac({ model: true, ...LK, cywil: true, rola: "sztab", seed: 60 + i, dna: d, osoba: `szt${i}`, budowa: b, nr: 0, ...opcjePostaciSztabu(ub), twarzOs: tw(60 + i, wiek, "sztab", plec) } as never); ubierzSztab(p, ub); if (p.rig) (p.rig as { maniera?: boolean }).maniera = true; return p; }]));
+
+/** --dzieci 1: dzieci z eskorty i podający piłki dokładnie jak w scenie (te same funkcje, id i skala; bez podmiany twarzy) */
+if (par.get("dzieci")) { const nEs = +(par.get("eskorta") ?? 6), nPo = +(par.get("podajacy") ?? 3); OSOBY.splice(0, OSOBY.length, ...Array.from({ length: nEs }, (_, i): Os => [`eskorta ${i + OD}`, () => { const id = `eskorta-${i + OD}`, u = ubiorOsoby("eskorta", id, { temp: TEMP, barwy: B }); u.akcesoria = []; return postacZUbioru(u, { ...LK, osoba: id, seed: 2500 + i + OD } as never, false); }]), ...Array.from({ length: nPo }, (_, i): Os => [`podający ${i + OD}`, () => { const id = `chlopiec-arkusz-${i + OD}`, u = ubiorOsoby("podajacy", id, { temp: TEMP, barwy: B }); u.skala = 0.78; return postacZUbioru(u, { ...LK, dna: dna(300 + i), osoba: id, seed: 1300 + i + OD } as never, false); }])); }
 
 /** --stan "czysty,pot,slizg,ulewa,bloto": stan stroju, skóry i włosów kolejnych osób tymi samymi funkcjami co w meczu (T3, 5.7, R5). Deszcz moczy skórę wszystkim naraz (wspólny uniform), więc „ulewa” i „bloto” w osobnym arkuszu. */
 const STANY: Record<string, { brud: number; bloto: number; mokro: number; pot: number; slady: [Parameters<typeof zabrudz>[1], 1 | -1, Parameters<typeof zabrudz>[3], number][]; opis: string }> = {
