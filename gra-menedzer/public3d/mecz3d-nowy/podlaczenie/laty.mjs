@@ -91,8 +91,9 @@ export const LATY = {
     { opis: "cień styku na piasku: import", szukaj: 'import * as THREE from "three";', zamien: `import * as THREE from "three";\nimport { kontaktNaPiasku } from ${JSON.stringify(CIENIE_LAMP)};` },
     { opis: "cień styku: odcinki leżącego już są", szukaj: "if (_v.y < 0.55) { p.s.skeleton", zamien: "if (!nisko && _v.y < 0.55) { p.s.skeleton" },
   ],
-  "src/ui/three/zasoby/murawa4k.ts": [ // pasy koszenia widoczne z kamery transmisji (różnica jasności sąsiednich pasów ok. 15–18% zamiast 6–13%)
-    { opis: "murawa: wyraźniejsze pasy koszenia", szukaj: "kol *= 1.0 + uSheen * wysF * sheen * (0.55 + 0.45 * skos)", zamien: "kol *= 1.0 + 1.3 * uSheen * wysF * sheen * (0.55 + 0.45 * skos)" },
+  "src/ui/three/zasoby/murawa4k.ts": [ // pasy koszenia z kamery transmisji: różnica jasności sąsiednich pasów 6–9% (jak w transmisji), ślady i przygnieciona trawa mocniejsze niż pasy
+    { opis: "murawa: spokojne pasy koszenia", szukaj: "sheen = sheen * (1.0 - 0.55 * nac.w) + 1.15 * dot(nac.xy, vh);", zamien: "sheen = 0.46 * sheen * (1.0 - 0.55 * nac.w) + 1.15 * dot(nac.xy, vh);" },
+    { opis: "murawa: wyraźniejsze ślady na trawie", szukaj: "kol *= 1.0 + uSheen * wysF * sheen * (0.55 + 0.45 * skos)", zamien: "kol *= 1.0 + 1.3 * uSheen * wysF * sheen * (0.55 + 0.45 * skos)" },
   ],
   "src/ui/three/pilkarzModel.ts": [
     { opis: "poza policzona przed rysowaniem: haczyk szkieletu jej nie powtarza, reszta haczyków (twarz, opaska) działa", szukaj: "if (f !== klatka) { klatka = f; klatkaRig(rig, cam); } };", zamien: "if (f !== klatka) { klatka = f; if (!(rig as Rig & { policzona?: () => boolean }).policzona?.()) klatkaRig(rig, cam); } };" },
@@ -139,6 +140,9 @@ export const LATY = {
   ],
   // ——— hala i plaża: wszystkie rozgrywki (puchary, finały, turnieje, kadry, młodzież), dogrywka i karne ———
   "src/ui/mecz3d/rdzen/rezyser.ts": [ // karny w hali (6 m, 10 m) i na plaży (9 m): kamera za punktem, z którego naprawdę się strzela
+    { opis: "kamera transmisji: zawodnik 9–11% wysokości kadru, ok. 40 m szerokości, trochę wyżej", szukaj: "const H = 40 - 12 * b, D = HZ + 95 - 63 * b, FOV_H0 = 15.5 + 18.5 * b,", zamien: "const H = 44 - 16 * b, D = HZ + 95 - 63 * b, FOV_H0 = 14.7 + 19.3 * b," },
+    { opis: "kamera transmisji: przy polu karnym bramka w ok. 70% szerokości kadru, przed przyciskami", szukaj: "const fP = 0.5 - 0.4 * b,", zamien: "const fP = 0.5 - 0.1 * b," },
+    { opis: "kamera transmisji: hala i plaża, bramka przed przyciskami", szukaj: "-Math.max(0, HX - polSzer * 0.6), Math.max(0, HX - polSzer * 0.6));", zamien: "-Math.max(0, HX - polSzer * 0.45), Math.max(0, HX - polSzer * 0.45));" },
     { opis: "karny: odległość punktu: import", szukaj: 'import { BOISKO, G, zmianaBoiska } from "./stale";', zamien: 'import { BOISKO, G, LINIE, zmianaBoiska } from "./stale";' },
     { opis: "karny: odległość punktu", szukaj: "    if (r === \"karny\") { const xk = sx * (HX - 11); return { rodzaj: r, poz: [xk - sx * 7.2, 1.45, -sx * 0.8], cel: [sx * HX, 0.55, 0], fov: 30 }; }", zamien: "    if (r === \"karny\") { if (this.xKar < 0) { const d = Math.hypot(sx * HX - bx, bz); this.xKar = d > 4 && d < 13 ? d : LINIE.punktKarny; } const xk = sx * (HX - this.xKar), m = HX < 30; /* kamera po stronie rozbiegu i metr dalej: strzelec (także lewonożny) cały w kadrze, bramka i bramkarz odsłonięci */ return { rodzaj: r, poz: [xk - sx * (m ? 6.9 : 8), 1.5, this.bokKar * sx * 0.8], cel: [sx * HX, 0.6, 0], fov: 28 }; }" },
     { opis: "karny: odległość punktu zapamiętana na cały strzał", szukaj: "  wymus(r: RodzajUjecia, s: number) { this.wymusR = r;", zamien: "  private xKar = -1; /** strona rozbiegu: -1 prawonożny, 1 lewonożny */ bokKar = -1;\n  wymus(r: RodzajUjecia, s: number) { if (r === \"karny\") this.xKar = -1; this.wymusR = r;" },
