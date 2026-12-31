@@ -35,8 +35,12 @@ const karty: WeakRef<THREE.WebGLRenderer>[] = [], odlozone = new Set<THREE.Textu
 /** Żywy renderer (nad meczem bywa druga scena: powtórka akcji — bierze się ostatnią, która jeszcze działa). */
 const zywa = (): THREE.WebGLRenderer | null => { for (let i = karty.length - 1; i >= 0; i--) { const r = karty[i].deref(); if (r && !r.getContext().isContextLost()) return r; karty.splice(i, 1); } return null; };
 /** Scena zgłasza swój renderer — od tej chwili można kompresować; obrazy namalowane wcześniej (stroje maluje już ekran przed meczem) idą teraz. */
-export function kartaKompresji(r: THREE.WebGLRenderer): void { if (!karty.some((q) => q.deref() === r)) karty.push(new WeakRef(r)); for (const t of [...odlozone]) { odlozone.delete(t); void skompresuj(t); } }
-const umie = (r: THREE.WebGLRenderer): boolean => urzadzenieMobilne() && !!r.getContext().getExtension("WEBGL_compressed_texture_astc");
+export function kartaKompresji(r: THREE.WebGLRenderer): void {
+  { // przesunięcia kształtów (morfy) three.js trzyma w RGBA32F: ok. 85 MB pod koniec meczu. Połowa precyzji wystarcza (przesunięcie 10 cm z dokładnością 0,05 mm), a dane sterownik zamienia przy wysyłce
+    const gl = r.getContext() as WebGL2RenderingContext & { __polowki?: true }; if (!gl.__polowki && typeof gl.texStorage3D === "function") { gl.__polowki = true; const s = gl.texStorage3D.bind(gl); gl.texStorage3D = (c, l, f, w, h, d) => s(c, l, f === gl.RGBA32F ? gl.RGBA16F : f, w, h, d); } }
+  if (!karty.some((q) => q.deref() === r)) karty.push(new WeakRef(r)); for (const t of [...odlozone]) { odlozone.delete(t); void skompresuj(t); }
+}
+const umie = (r: THREE.WebGLRenderer): boolean => !(globalThis as { __bezKompresji?: boolean }).__bezKompresji && urzadzenieMobilne() && !!r.getContext().getExtension("WEBGL_compressed_texture_astc");
 export const statKompresji = { obrazy: 0, przed: 0, po: 0, ms: 0, bledy: [] as string[], pominiete: [] as string[] }; if (typeof window !== "undefined") (window as unknown as { __kompresja: unknown }).__kompresja = statKompresji; // podgląd dla narzędzi
 
 let ekran: { sc: THREE.Scene; kam: THREE.Camera; mat: THREE.RawShaderMaterial } | null = null;
@@ -67,4 +71,8 @@ async function jeden(t: THREE.Texture): Promise<boolean> {
     const bylo = im instanceof HTMLCanvasElement ? im : null; C.isCompressedTexture = true; C.mipmaps = mips; C.format = THREE.RGBA_ASTC_4x4_Format; C.flipY = false; C.generateMipmaps = false; (C as { image: unknown }).image = { width: W, height: H, dataset: bylo ? { ...bylo.dataset } : undefined }; C.needsUpdate = true;
     if (bylo) { bylo.width = 1; bylo.height = 1; } statKompresji.obrazy++; statKompresji.przed += (W * H * 4 * 4) / 3 / 1048576; statKompresji.po += mips.reduce((a, q) => a + q.data.byteLength, 0) / 1048576; statKompresji.ms += performance.now() - t0; return true;
   } catch (e) { zr.dispose(); if (statKompresji.bledy.length < 5) statKompresji.bledy.push(String((e as Error)?.stack ?? e).slice(0, 300)); return false; }
+}
+/** Zdjęcia wbudowane w model (skóra 2048 × 2048: 21 MB) i inne duże obrazy z plików, które leżą na karcie bez kompresji. Bez obrazów z przezroczystością: włosy i siatki potrzebują dokładnych krawędzi. */
+export function skompresujZdjecia(scena: THREE.Object3D): void {
+  const byly = new Set<THREE.Texture>(); scena.traverse((o) => { const m = (o as THREE.Mesh).material; for (const x of !m ? [] : Array.isArray(m) ? m : [m]) { const t = (x as THREE.MeshStandardMaterial).map, im = t?.image as { width?: number; height?: number } | undefined; if (!t || byly.has(t) || !im || x.transparent || x.alphaTest > 0 || (x as { alphaToCoverage?: boolean }).alphaToCoverage || (im.width ?? 0) * (im.height ?? 0) < 1e6) continue; if (!(typeof ImageBitmap !== "undefined" && im instanceof ImageBitmap) && !(im instanceof HTMLImageElement)) continue; byly.add(t); void skompresuj(t); } });
 }

@@ -12,6 +12,7 @@ import { ubiorOsoby, type WarunkiOsoby } from "../../../../src/ui/ubiorOsob";
 import { dnaTla } from "../../../../src/engine/dna";
 import type { SylwetkiOsob, WpisSylwetki } from "../../../../src/ui/three/otoczenieMeczu/sylwetkiOsob";
 import { PILKA } from "../../../../src/ui/mecz3d/rdzen/stale";
+import { barwa8, nor8, uv16, wspolne, wspolnyAtrybut, zakres, type Atrybut } from "./atrybuty";
 import { dlonie } from "./cialo3d";
 import { postacZUbioruKroki } from "./osobyKroki";
 import { oddechKroku, pora, przesuniecieOsoby, widok, wKrokach, zKrokami } from "./szybkieWczytanie";
@@ -24,17 +25,12 @@ const W = new THREE.Matrix4(), S = new THREE.Matrix4(), V = new THREE.Vector3(),
 
 // Lżejszy zapis (na karcie leżało 82 MB samych liczb zmiennoprzecinkowych): miejsce w pozie po 2 bajty na oś (zakres ±4 m, dokładność 0,12 mm), normalna i barwa po bajcie, reszta w połówkach.
 // Wspólne dla wszystkich osób z tą samą siatką: poza spoczynkowa (shadery liczą z niej tylko strefy: twarz, szyja, pasy), trójkąty, uv i kierunek tkaniny.
-type Atrybut = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
-const ZASIEG = 4, wspolne = new Map<string, Atrybut>(), kl16 = (x: number) => Math.max(-32767, Math.min(32767, Math.round(x)));
+const ZASIEG = 4, kl16 = (x: number) => Math.max(-32767, Math.min(32767, Math.round(x)));
 const poz16 = (p: Float32Array) => { const n = p.length / 3, q = new Int16Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) q[i * 4 + k] = kl16((p[i * 3 + k] / ZASIEG) * 32767); return new THREE.BufferAttribute(q, 4, true); };
-const nor8 = (p: ArrayLike<number>) => { const n = p.length / 3, q = new Int8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) q[i * 4 + k] = Math.max(-127, Math.min(127, Math.round(p[i * 3 + k] * 127))); return new THREE.BufferAttribute(q, 4, true); };
-const barwa8 = (p: ArrayLike<number>): Atrybut => { const n = p.length / 3, q = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) q[i * 4 + k] = Math.max(0, Math.min(255, Math.round(p[i * 3 + k] * 255))); q[i * 4 + 3] = 255; } return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(q, 4), 3, 0, true); };
 const spoczynek = (k: string, a: Atrybut): Atrybut => { let q = wspolne.get(k); if (!q) wspolne.set(k, (q = a.clone() as Atrybut)); return q; };
-/** Ta sama treść = ten sam bufor na karcie. */
-function wspolnyAtrybut(k: string, a: Atrybut): Atrybut { const T = (a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as THREE.InterleavedBufferAttribute).data.array : (a as THREE.BufferAttribute).array, L = T.byteLength % 4 === 0 && T.byteOffset % 4 === 0 ? new Uint32Array(T.buffer, T.byteOffset, T.byteLength / 4) : new Uint8Array(T.buffer, T.byteOffset, T.byteLength); let x = 2166136261, y = 5381; for (let i = 0; i < L.length; i++) { x = Math.imul(x ^ L[i], 16777619); y = (Math.imul(y, 33) + L[i]) | 0; } const kl = `${k}|${a.itemSize}|${T.length}|${x}|${y}`, q = wspolne.get(kl); if (q) return q; wspolne.set(kl, a); return a; }
 function lzejszy(k: string, a: THREE.BufferAttribute): Atrybut {
-  const T = a.array; if (!(T instanceof Float32Array)) return a; let mi = 1e9, ma = -1e9; for (let i = 0; i < T.length; i++) { const x = T[i]; if (x < mi) mi = x; if (x > ma) ma = x; } if (!(mi > -1e4 && ma < 1e4)) return a;
-  if (k === "color" && a.itemSize === 3 && mi >= 0 && ma <= 1.0001) return barwa8(T); if (/^uv/.test(k) && a.itemSize === 2 && mi >= 0 && ma <= 1) { const q = new Uint16Array(T.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(T[i] * 65535); return new THREE.BufferAttribute(q, 2, true); }
+  const T = a.array; if (!(T instanceof Float32Array)) return a; const [mi, ma] = zakres(T); if (!(mi > -1e4 && ma < 1e4)) return a;
+  if (k === "color" && a.itemSize === 3 && mi >= 0 && ma <= 1.0001) return barwa8(T); if (/^uv/.test(k) && a.itemSize === 2 && mi >= 0 && ma <= 1) return uv16(T);
   if (a.itemSize % 2) return a; const q = new Uint16Array(T.length); for (let i = 0; i < q.length; i++) q[i] = THREE.DataUtils.toHalfFloat(T[i]); return new THREE.Float16BufferAttribute(q as unknown as number[], a.itemSize); // połówki: 1 mm przy 2 m
 }
 /** Siatka w chwili pozy: wierzchołki po kształtach i kościach, w układzie postaci (stopy w zerze). `wprost` — poza w `position`; inaczej w `aPoz`/`aNor`,

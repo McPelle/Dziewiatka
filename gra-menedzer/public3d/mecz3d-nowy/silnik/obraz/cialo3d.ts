@@ -1,6 +1,7 @@
 // Obraz ciała zawodnika w nowym silniku: stopa naprawdę trafia w piłkę (przyjęcie, prowadzenie, kopnięcie), krok zgadza się z dotknięciami,
 // a ciało pochyla się przy ruszaniu, hamowaniu i w zakręcie. Klipy zostają bez zmian — to tylko poprawka po mikserze (IK nogi) i obrót postaci.
 // Pozę liczymy przed rysowaniem klatki (klatkaRig w haczyku siatki działał już po policzeniu szkieletu: obraz ciała był o klatkę spóźniony, a włosy — nie).
+import { krotszeListy } from "./krotszeListy";
 import { ustawStyl } from "./stylRuchu";
 import { krokStroju } from "./ruchStroju";
 import { kontakty, kontaktyPilki, kontaktyPostaci } from "./kontaktyPodloza";
@@ -41,18 +42,18 @@ interface Stan { l: StanNogi; r: StanNogi; af: number; ab: number; f: number }
 const stany = new WeakMap<Rig, Stan>();
 /** Numer klatki sceny i klatka, w której poza postaci jest już policzona — wtedy haczyk szkieletu (pilkarzModel, łatka „poza policzona przed rysowaniem”) jej nie powtarza.
  *  Pozostałe haczyki siatek (twarz, gałki oczu, opaska, kołnierz, listy z odległości) działają w każdej klatce: dawniej obejście wyłączało je wszystkie. */
-let nrKlatki = 0; const policzone = new WeakMap<Rig, number>();
-export const nowaKlatka = (r?: THREE.WebGLRenderer) => { nrKlatki++; if (r) { EKRAN.domElement.height = r.domElement.height; EKRAN.info.render.frame = r.info.render.frame; } kontakty.ileStop = 0; const t = performance.now(); if (t - ostKlatka > 0.5) { sredniaKlatka += (Math.min(60, t - ostKlatka) - sredniaKlatka) * 0.1; ostKlatka = t; } };
+/** krótsze listy trójkątów: najwyżej jedna nowa osoba na klatkę (zmiennik; reszta ma je sprzed meczu) */ let zakladaj = 1; let nrKlatki = 0; const policzone = new WeakMap<Rig, number>();
+export const nowaKlatka = (r?: THREE.WebGLRenderer) => { nrKlatki++; zakladaj = 1; if (r) { EKRAN.domElement.height = r.domElement.height; EKRAN.info.render.frame = r.info.render.frame; } kontakty.ileStop = 0; const t = performance.now(); if (t - ostKlatka > 0.5) { sredniaKlatka += (Math.min(60, t - ostKlatka) - sredniaKlatka) * 0.1; ostKlatka = t; } };
 /** Poziom twarzy i gęstość włosów idą za planem postaci. Robi to haczyk siatki głowy, ale na planie średnim i dalekim tej siatki nie ma w kadrze: po jednym zbliżeniu (także po rozgrzewce) gęste
  *  włosy, 20–40 tys. punktów na osobę, zostawały w kamerze TV do końca meczu. Po cięciu na zbliżenie poziom ustala się tu, przed rysowaniem klatki. */
 /** tyle z rysownika czyta poziom twarzy: wysokość obrazu i numer klatki */ const EKRAN = { domElement: { height: 800 }, info: { render: { frame: 0 } } };
 function poziomTwarzy(p: Postac, kam: THREE.Camera): void {
   const z = p.twarzM?.zywa; if (!z) return; const lod = p.g.userData.lodAkt as number | undefined;
   const r = EKRAN as unknown as THREE.WebGLRenderer; if (lod) { if (z.lod) { z.wymusLod(0); z.sprawdzLod(r, kam); z.wymusLod(null); } } else if (!z.lod) z.sprawdzLod(r, kam);
-  if (!lod) drobneTwarzy(p, z.lod > 0);
+  if (!lod) { drobneTwarzy(p, z.lod > 0); p.g.userData.malyWKadrze = z.lod === 0; if (p.g.userData.krotsze === undefined && --zakladaj >= 0) krotszeListy(p); }
 }
-/** Zęby, język, rogówka i rzęsy: 8 tys. trójkątów i cztery wywołania na osobę, a przy głowie mniejszej niż ok. 30 pikseli nie widać z nich nic. Warstwa, nie `visible` — tym steruje plan postaci. */
-const DROBNE = /^(Zeby|Jezyk|Rogowka|Rzesy)$/, drobne = new WeakMap<Postac, THREE.Object3D[]>();
+/** Zęby, język, rogówka, rzęsy, sznurówki i korki pod butem: 18 tys. trójkątów i siedem wywołań na osobę, a przy głowie mniejszej niż ok. 30 pikseli nie widać z nich nic. Warstwa, nie `visible` — tym steruje plan postaci. */
+const DROBNE = /^(Zeby|Jezyk|Rogowka|Rzesy|Sznurowki|Korki)$/, drobne = new WeakMap<Postac, THREE.Object3D[]>();
 function drobneTwarzy(p: Postac, widac: boolean): void {
   if ((p.g.userData.drobneTwarzy ?? true) === widac) return; p.g.userData.drobneTwarzy = widac; let l = drobne.get(p); if (!l) { l = []; p.g.traverse((x) => { if (DROBNE.test(String(x.userData.czesc))) l!.push(x); }); drobne.set(p, l); } for (const x of l) if (widac) x.layers.enable(0); else x.layers.disable(0);
 }
