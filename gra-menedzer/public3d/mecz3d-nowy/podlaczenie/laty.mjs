@@ -331,6 +331,11 @@ export const LATY = {
     { opis: "sprzęt sędziego: budowa osoby tylko z niezerowych morfów", szukaj: "L.forEach((a, j) => { const k = w[j]; if (!k) return; for (let i = 0; i < Math.min(P.count, a.count); i++) {", zamien: "L.forEach((a, j) => { const k = w[j]; if (!k) return; if (!wz && a.count <= P.count) { dodajMorf(o, a as never, k); return; } for (let i = 0; i < Math.min(P.count, a.count); i++) {" },
     { opis: "sprzęt sędziego: import", szukaj: "/** Pozycje siatki z budową osoby — przez odczyt atrybutów", zamien: `import { dodajMorf } from ${JSON.stringify(SZYBKO)};\n/** Pozycje siatki z budową osoby — przez odczyt atrybutów` },
   ],
+  "src/ui/three/sprzetRealizacji3d.ts": [ // kamery przy boisku stały obiektywem do trybun (obiektyw patrzy ku −z, a kąty były liczone dla +z)
+    { opis: "kamery za bramkami patrzą na boisko", opcja: true, szukaj: "rotY: sx > 0 ? -Math.PI / 2 - sz * 0.35 : Math.PI / 2 + sz * 0.35", zamien: "rotY: sx > 0 ? Math.PI / 2 - sz * 0.35 : -Math.PI / 2 + sz * 0.35" },
+    { opis: "kamera przy linii środkowej patrzy na boisko", opcja: true, szukaj: 'z: SZ / 2 + 3.2, y: 0, rotY: Math.PI, rodzaj: "srodkowa"', zamien: 'z: SZ / 2 + 3.2, y: 0, rotY: 0, rodzaj: "srodkowa"' },
+    { opis: "kamera na rusztowaniu patrzy na boisko", opcja: true, szukaj: 'y: 4, rotY: Math.PI, rodzaj: "rusztowanie"', zamien: 'y: 4, rotY: 0, rodzaj: "rusztowanie"' },
+  ],
   "src/ui/three/opaski3d.ts": [
     { opis: "getr na kształt osoby: tylko niezerowe morfy", szukaj: "for (const j of akt) { const m = M[j], w = wplywy[j]; for (let i = 0; i < nz; i++) {", zamien: "for (const j of akt) { const m = M[j], w = wplywy[j]; if (rel && m.count === nz) { dodajMorf(d, m as never, w); continue; } for (let i = 0; i < nz; i++) {" },
     { opis: "getr na kształt osoby: import", szukaj: "export function naKsztaltOsoby(g: THREE.BufferGeometry,", zamien: `import { dodajMorf } from ${JSON.stringify(SZYBKO)};\nexport function naKsztaltOsoby(g: THREE.BufferGeometry,` },
@@ -359,7 +364,10 @@ export const LATY = {
     { opis: "rezerwowy: warstwy ubioru w krokach: import", szukaj: 'import { postacOsoby, postacZUbioru } from "../osoby3d";', zamien: `import { postacOsoby, postacZUbioru } from "../osoby3d";\nimport { wypalKsztaltBlisko } from "../lodKsztalt";\nimport { zawolaj } from ${JSON.stringify(SZYBKO)};` },
     { opis: "żywi ludzie otoczenia: kształt osoby wpisany w siatki jak u zawodników", szukaj: "      pokazOsobe(os); ostKam.set(0, -999, 0);", zamien: "      wypalKsztaltLod(q.g); wypalKsztaltBlisko(q.g); pokazOsobe(os); ostKam.set(0, -999, 0);" },
     { opis: "żywi ludzie otoczenia w krokach (gniazdowy, bębniarze, policja)", szukaj: "    try { const q = x.p(); if (!q) return;", zamien: "    try { const q = zawolaj(x.p); if (!q) return;" },
-    { opis: "osoby: import", szukaj: 'import { planSprzetuRealizacji } from "../sprzetRealizacji3d";', zamien: `import { planSprzetuRealizacji } from "../sprzetRealizacji3d";\nimport { OsobyPieczone, osobaSilnika, type DoPieczenia } from ${JSON.stringify(PIECZONE)};` },
+    { opis: "osoby: import", szukaj: 'import { planSprzetuRealizacji, ZA_KAMERA } from "../sprzetRealizacji3d";', zamien: `import { planSprzetuRealizacji, ZA_KAMERA } from "../sprzetRealizacji3d";\nimport { OsobyPieczone, osobaSilnika, type DoPieczenia } from ${JSON.stringify(PIECZONE)};` },
+    { opis: "fotoreporter patrzy na boisko (hasz osoby to liczba całkowita, nie ułamek 0–1)", opcja: true, szukaj: "skret = ((haszOsoby(`${id}|skret`) - 0.5) * 0.5)", zamien: "skret = (((haszOsoby(`${id}|skret`) % 1000) / 1000 - 0.5) * 0.5)" },
+    { opis: "układ stanowisk fotoreporterów inny w każdym meczu", opcja: true, szukaj: "Math.floor(haszOsoby(idM) * 4096)", zamien: "haszOsoby(idM)" },
+    { opis: "osoby: operator z upieczoną pozą obraca się razem ze swoją kamerą", szukaj: "          const p = o.os.p; if (!p?.g.visible) continue; p.g.position.x = o.x", zamien: "          sylw.ustaw(o.os.i, { x: o.x + Math.sin(o.kat) * ZA_KAMERA, z: o.z + Math.cos(o.kat) * ZA_KAMERA, ry: o.kat + Math.PI });\n          const p = o.os.p; if (!p?.g.visible) continue; p.g.position.x = o.x" },
     { opis: "osoby: lista do pieczenia", szukaj: "  const kolejkaPostaci: {", zamien: "  const piecz: DoPieczenia[] = [];\n  const kolejkaPostaci: {" },
     { opis: "osoby: każda ma swoją postać", szukaj: "if (p && !lekki) kolejkaPostaci.push({ os, w, p });", zamien: "if (p) { piecz.push({ i: os.i, w, p, o }); if (!lekki && !osobaSilnika(o, w)) kolejkaPostaci.push({ os, w, p }); }" },
     { opis: "osoby: sztab na ławce także na telefonie", szukaj: 'if (!lekki) for (const sd of ["dom", "gosc"] as const) { // służba medyczna', zamien: 'for (const sd of ["dom", "gosc"] as const) { // służba medyczna' },

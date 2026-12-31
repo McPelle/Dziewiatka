@@ -75,7 +75,7 @@ export class Figura {
 
 /** Co rysuje silnik meczu sam (silnik/obraz/ludzie3d.ts): kto z ławki jest teraz prawdziwą, ruszającą się postacią. */
 export const zywi: { rysuje: ((id: string) => boolean) | null } = { rysuje: null };
-export interface DoPieczenia { i: number; w: WpisSylwetki; p: () => Postac | undefined; o: { siedzi?: boolean; foto?: boolean; idZaw?: string; sd?: "dom" | "gosc" } }
+export interface DoPieczenia { i: number; w: WpisSylwetki; p: () => Postac | undefined; o: { siedzi?: boolean; foto?: boolean; idZaw?: string; sd?: "dom" | "gosc"; /** wysokość stóp: fotoreporter na klęczkach siedzi niżej niż na stołku */ y0?: number } }
 type Rodzaj = "lawka" | "grzeje" | "trener" | "podajacy" | "inny";
 const rodzajOsoby = (q: DoPieczenia): Rodzaj => (q.o.idZaw ? (q.w.siedzi ? "lawka" : "grzeje") : q.w.skala !== undefined ? "podajacy" : q.o.sd && !q.w.siedzi && Math.abs(q.w.x) === 9 ? "trener" : "inny");
 /** Czy osobą zajmuje się silnik meczu — wtedy otoczenie nie buduje jej drugi raz jako postaci ze szkieletem. */
@@ -89,9 +89,13 @@ function trzymaj(p: Postac, y: number, z: number): [number, number] {
   for (let i = 0; i < 6; i++) { obie(p, y, z, x); if (!p.rig) return [y, z]; p.g.updateMatrixWorld(true); srodek("l", A); srodek("r", B); x = Math.min(0.3, Math.max(0.04, x + (2 * (PILKA.r + 0.016) - A.distanceTo(B)) / 2)); } // 1,6 cm — grubość dłoni od kości do skóry
   return [(A.y + B.y) / 2, (A.z + B.z) / 2];
 }
+/** Fotoreporter: prawa dłoń na korpusie aparatu, lewa pod obiektywem (sceneria3d.stanowiskoFotoreportera: aparat 34 cm przed nim, 1,12 m nad stołkiem); odpoczywa — aparat niżej, lewa dłoń na kolanie. */
+function fotoreporter(p: Postac) { const odp = p.g.userData.stanowiskoFoto === "odpoczywa", y = odp ? 0.93 : 1.12, cel = { r: [-0.09, y - 0.05, 0.27], l: odp ? [0.16, 0.66, 0.36] : [0.07, y - 0.09, 0.43] } as { l: [number, number, number]; r: [number, number, number] }; dlonie(p, null, 1); for (let i = 0; i < 3; i++) dlonie(p, cel, 1); if (p.rig) klatkaRig(p.rig); }
+/** Operator za kamerą na statywie: nadgarstki tuż za uchwytami drążków (sprzetRealizacji3d: 0,585 m przed nim, 1,26 m nad ziemią, 19 cm od osi); co trzeci ma prawą dłoń przy słuchawkach. */
+function operator(p: Postac, nr: number, k: number) { const cel = { l: [0.185, 1.28, 0.5], r: nr % 3 === 2 ? [-0.12 * k, 1.6 * k, 0.1 * k] : [-0.185, 1.28, 0.5] } as { l: [number, number, number]; r: [number, number, number] }; dlonie(p, null, 1); for (let i = 0; i < 3; i++) dlonie(p, cel, 1); if (p.rig) klatkaRig(p.rig); }
 function upozuj(p: Postac, q: DoPieczenia, nr: number) {
   const rola = (p.g.userData.ubiorOsoby as { rola?: string } | undefined)?.rola ?? "", f = ((nr * 0.37) % 1) + 0.02, k = p.g.scale.y; p.g.position.set(0, 0, 0); p.g.rotation.set(0, 0, 0); if (p.rig) p.rig.maniera = false;
-  if (q.o.foto) { ustawPozeZdjecia(p, "siedzi", f); rekiFotoreportera(p); } else if (q.w.siedzi) ustawPozeZdjecia(p, SIEDZI[nr % 3], f); else { const l = STOI[rola]; ustawPozeZdjecia(p, l ? l[nr % l.length] : "stoi", f); if (rola === "operator") obie(p, 1.34 * k, 0.42 * k, 0.12); }
+  if (q.o.foto) { ustawPozeZdjecia(p, "siedzi", f); rekiFotoreportera(p); fotoreporter(p); } else if (q.w.siedzi) ustawPozeZdjecia(p, SIEDZI[nr % 3], f); else { const l = STOI[rola]; ustawPozeZdjecia(p, l ? l[nr % l.length] : "stoi", f); if (rola === "operator") operator(p, nr, k); }
   p.g.updateMatrixWorld(true);
 }
 export interface Podajacy3D { trzyma: Upieczona; rzuca: Upieczona; stoi: Upieczona; /** środek trzymanej piłki: wysokość i wysunięcie przed ciało [m] */ pilka: [number, number] }
@@ -104,7 +108,7 @@ export class OsobyPieczone implements SylwetkiOsob {
   /** Każda osoba jest inna (własne DNA, twarz, budowa, poza) — żadnych powtórzonych wariantów. `dzieci` — podający piłki: skąd ich ubiór. */
   constructor(wpisy: WpisSylwetki[], lista: DoPieczenia[], o: { lekki: boolean; podajacy: number; dzieci?: { kto: string; skala: number; klucz: string; warunki: WarunkiOsoby } }) {
     this.ilePodajacych = o.podajacy; this.n = wpisy.length; this.obiekt.name = "ludzie-upieczeni"; this.st = wpisy.map((w) => ({ x: w.x, y: w.y ?? 0, z: w.z, ry: w.ry, widoczna: true, siedzi: !!w.siedzi, f: null, r: "inny" })); let nr = 0;
-    for (const q of lista) { const s = this.st[q.i], r = (s.r = rodzajOsoby(q)); s.id = q.o.idZaw; if (r === "trener" || r === "grzeje" || (r === "podajacy" && o.dzieci)) continue; this.kolejka.push({ ...q, nr: nr++ }); }
+    for (const q of lista) { const s = this.st[q.i], r = (s.r = rodzajOsoby(q)); s.id = q.o.idZaw; if (q.o.y0 !== undefined) s.y = q.o.y0; if (r === "trener" || r === "grzeje" || (r === "podajacy" && o.dzieci)) continue; this.kolejka.push({ ...q, nr: nr++ }); }
     if (o.dzieci && o.podajacy) { const D = o.dzieci, dzial = D.kto === "dzialacz", ile = o.podajacy < 4 ? Math.max(2, o.podajacy * 2) : 10, w: WpisSylwetki = { x: 0, z: 0, ry: 0, gora: "", dol: "", nogi: "", skala: D.skala };
       for (let i = ile - 1; i >= 0; i--) { const id = `chlopiec-${D.klucz}-${i}`, dna = dnaTla("inna", D.klucz, 300 + i * 13), opis = (): Parameters<typeof postacZUbioru> => { const u = ubiorOsoby(dzial ? "dzialacz" : "podajacy", id, D.warunki); u.skala = D.skala * (dzial ? 1 : 0.94 + ((dna >>> 5) % 100) / 700); return [u, { dna, osoba: id, seed: 1300 + i, lekka: true, ...(dzial ? {} : { twarzOs: { seed: `podajacy:${id}`, dna, rola: "junior", wiek: 12 + (dna % 4), cechy: { zarost: 0 } } }) } as never, false]; }; this.kolejka.unshift({ i: -1, w, nr: i, o: {}, p: zKrokami(() => postacZUbioru(...opis()), async () => postacZUbioruKroki(...opis())) }); } }
     if (typeof window !== "undefined") (window as unknown as { __pieczone?: unknown }).__pieczone = this;
