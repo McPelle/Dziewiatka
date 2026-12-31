@@ -1,15 +1,19 @@
 {
 "ANG": {
 "plik": "assets/herby/reprezentacje/ANG.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/lu2bfjl0/ang.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/ANG",
+"strona": "https://inside.fifa.com/about-fifa/associations/ANG",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "ARU": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/ARU.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/ARU",
+"strona": "https://inside.fifa.com/about-fifa/associations/ARU",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "ASA": {
 "plik": "assets/herby/reprezentacje/ASA.png",
@@ -29,34 +33,34 @@
 },
 "BDI": {
 "plik": "assets/herby/reprezentacje/BDI.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/wgxnnwow/burundi-x5309.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BDI",
+"strona": "https://inside.fifa.com/about-fifa/associations/BDI",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "BEN": {
 "plik": "assets/herby/reprezentacje/BEN.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/hujh54pu/ben.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BEN",
+"strona": "https://inside.fifa.com/about-fifa/associations/BEN",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "BFA": {
 "plik": "assets/herby/reprezentacje/BFA.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/lemdqazx/burkina.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BFA",
+"strona": "https://inside.fifa.com/about-fifa/associations/BFA",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "BHU": {
 "plik": "assets/herby/reprezentacje/BHU.png",
-"zrodlo": "saffederation.org (związki członkowskie SAFF)",
-"url": "https://saffederation.org/wp-content/uploads/2025/05/Bhutan.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BHU",
+"strona": "https://inside.fifa.com/about-fifa/associations/BHU",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://saffederation.org/",
 "nonfree": true
 },
 "BOL": {
@@ -69,42 +73,50 @@
 },
 "BOT": {
 "plik": "assets/herby/reprezentacje/BOT.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/l1hgfway/botswana.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BOT",
+"strona": "https://inside.fifa.com/about-fifa/associations/BOT",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "BRB": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/BRB.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BRB",
+"strona": "https://inside.fifa.com/about-fifa/associations/BRB",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "BRU": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/BRU.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/BRU",
+"strona": "https://inside.fifa.com/about-fifa/associations/BRU",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "CGO": {
 "plik": "assets/herby/reprezentacje/CGO.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/aq5jpjr1/congo.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/CGO",
+"strona": "https://inside.fifa.com/about-fifa/associations/CGO",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "CHA": {
 "plik": "assets/herby/reprezentacje/CHA.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/z2yhkugx/tchad.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/CHA",
+"strona": "https://inside.fifa.com/about-fifa/associations/CHA",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "COD": {
 "plik": "assets/herby/reprezentacje/COD.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/aaqpuloj/congo-dr.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/COD",
+"strona": "https://inside.fifa.com/about-fifa/associations/COD",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "COK": {
@@ -117,10 +129,10 @@
 },
 "COM": {
 "plik": "assets/herby/reprezentacje/COM.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/zdjnogie/comoros.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/COM",
+"strona": "https://inside.fifa.com/about-fifa/associations/COM",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "CPV": {
@@ -133,38 +145,42 @@
 },
 "CTA": {
 "plik": "assets/herby/reprezentacje/CTA.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/iy5lef34/central-african-republic.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/CTA",
+"strona": "https://inside.fifa.com/about-fifa/associations/CTA",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "DJI": {
 "plik": "assets/herby/reprezentacje/DJI.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/nhenzlrs/djibouti.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/DJI",
+"strona": "https://inside.fifa.com/about-fifa/associations/DJI",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "DMA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/DMA.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/DMA",
+"strona": "https://inside.fifa.com/about-fifa/associations/DMA",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "EQG": {
 "plik": "assets/herby/reprezentacje/EQG.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/njdltedd/aquatorial-guinea.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/EQG",
+"strona": "https://inside.fifa.com/about-fifa/associations/EQG",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "ERI": {
 "plik": "assets/herby/reprezentacje/ERI.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/kosnrija/eritrea.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/ERI",
+"strona": "https://inside.fifa.com/about-fifa/associations/ERI",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "FIJ": {
@@ -177,31 +193,35 @@
 },
 "GAB": {
 "plik": "assets/herby/reprezentacje/GAB.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/41fdfhz5/gabon.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/GAB",
+"strona": "https://inside.fifa.com/about-fifa/associations/GAB",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "GAM": {
 "plik": "assets/herby/reprezentacje/GAM.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/0c0ohrbm/gambia.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/GAM",
+"strona": "https://inside.fifa.com/about-fifa/associations/GAM",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "GNB": {
 "plik": "assets/herby/reprezentacje/GNB.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/e0udjhzv/guinea-bissau-x4765.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/GNB",
+"strona": "https://inside.fifa.com/about-fifa/associations/GNB",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "GRN": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/GRN.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/GRN",
+"strona": "https://inside.fifa.com/about-fifa/associations/GRN",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "GUM": {
 "plik": "assets/herby/reprezentacje/GUM.png",
@@ -229,10 +249,10 @@
 },
 "KEN": {
 "plik": "assets/herby/reprezentacje/KEN.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/ryuhvqhk/kenya-x9593.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/KEN",
+"strona": "https://inside.fifa.com/about-fifa/associations/KEN",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "KGZ": {
@@ -244,27 +264,35 @@
 "nonfree": true
 },
 "LAO": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/LAO.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/LAO",
+"strona": "https://inside.fifa.com/about-fifa/associations/LAO",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "LBY": {
 "plik": "assets/herby/reprezentacje/LBY.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/mhbdsdhv/libya.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/LBY",
+"strona": "https://inside.fifa.com/about-fifa/associations/LBY",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "LCA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/LCA.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/LCA",
+"strona": "https://inside.fifa.com/about-fifa/associations/LCA",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "LES": {
 "plik": "assets/herby/reprezentacje/LES.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/0rhjktcw/lesotho-x4221.gif",
+"zrodlo": "lefa.co.ls (strona federacji)",
+"url": "https://lefa.co.ls/wp-content/uploads/2019/07/lefa-logo-01-2.png",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
+"strona": "https://lefa.co.ls/",
 "nonfree": true
 },
 "MAC": {
@@ -277,26 +305,26 @@
 },
 "MAD": {
 "plik": "assets/herby/reprezentacje/MAD.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/njxhhbfd/madagascar.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MAD",
+"strona": "https://inside.fifa.com/about-fifa/associations/MAD",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "MDV": {
 "plik": "assets/herby/reprezentacje/MDV.png",
-"zrodlo": "saffederation.org (związki członkowskie SAFF)",
-"url": "https://saffederation.org/wp-content/uploads/2025/05/Maldives.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MDV",
+"strona": "https://inside.fifa.com/about-fifa/associations/MDV",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://saffederation.org/",
 "nonfree": true
 },
 "MLI": {
 "plik": "assets/herby/reprezentacje/MLI.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/m4eam5m1/mali-x3388.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MLI",
+"strona": "https://inside.fifa.com/about-fifa/associations/MLI",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "MNG": {
@@ -309,26 +337,26 @@
 },
 "MOZ": {
 "plik": "assets/herby/reprezentacje/MOZ.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/0fxnyhep/mozambique.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MOZ",
+"strona": "https://inside.fifa.com/about-fifa/associations/MOZ",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "MRI": {
 "plik": "assets/herby/reprezentacje/MRI.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/y3rddtzg/mauritius.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MRI",
+"strona": "https://inside.fifa.com/about-fifa/associations/MRI",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "MWI": {
 "plik": "assets/herby/reprezentacje/MWI.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/lojphwsv/malawi.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/MWI",
+"strona": "https://inside.fifa.com/about-fifa/associations/MWI",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "NCL": {
@@ -341,27 +369,35 @@
 },
 "NEP": {
 "plik": "assets/herby/reprezentacje/NEP.png",
-"zrodlo": "saffederation.org (związki członkowskie SAFF)",
-"url": "https://saffederation.org/wp-content/uploads/2025/05/Nepal.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/NEP",
+"strona": "https://inside.fifa.com/about-fifa/associations/NEP",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://saffederation.org/",
 "nonfree": true
 },
 "NIG": {
 "plik": "assets/herby/reprezentacje/NIG.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/e15dtwis/niger-x2281.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/NIG",
+"strona": "https://inside.fifa.com/about-fifa/associations/NIG",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "OMA": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/OMA.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/OMA",
+"strona": "https://inside.fifa.com/about-fifa/associations/OMA",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "PAK": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/PAK.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/PAK",
+"strona": "https://inside.fifa.com/about-fifa/associations/PAK",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "PNG": {
 "plik": "assets/herby/reprezentacje/PNG.png",
@@ -381,10 +417,10 @@
 },
 "RWA": {
 "plik": "assets/herby/reprezentacje/RWA.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/bycdqw3d/rwanda.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/RWA",
+"strona": "https://inside.fifa.com/about-fifa/associations/RWA",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "SAM": {
@@ -397,10 +433,10 @@
 },
 "SDN": {
 "plik": "assets/herby/reprezentacje/SDN.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/ekbpidkg/sudan.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SDN",
+"strona": "https://inside.fifa.com/about-fifa/associations/SDN",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "SEN": {
@@ -413,22 +449,26 @@
 },
 "SEY": {
 "plik": "assets/herby/reprezentacje/SEY.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/awqofmmu/seychelles.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SEY",
+"strona": "https://inside.fifa.com/about-fifa/associations/SEY",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "SIN": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/SIN.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SIN",
+"strona": "https://inside.fifa.com/about-fifa/associations/SIN",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "SLE": {
 "plik": "assets/herby/reprezentacje/SLE.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/dhwex4xv/sierra-leone.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SLE",
+"strona": "https://inside.fifa.com/about-fifa/associations/SLE",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "SOL": {
@@ -441,34 +481,34 @@
 },
 "SRI": {
 "plik": "assets/herby/reprezentacje/SRI.png",
-"zrodlo": "saffederation.org (związki członkowskie SAFF)",
-"url": "https://saffederation.org/wp-content/uploads/2025/05/Srilanka.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SRI",
+"strona": "https://inside.fifa.com/about-fifa/associations/SRI",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://saffederation.org/",
 "nonfree": true
 },
 "SSD": {
 "plik": "assets/herby/reprezentacje/SSD.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/3a3dvimj/south-sudan-x7346.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SSD",
+"strona": "https://inside.fifa.com/about-fifa/associations/SSD",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "STP": {
 "plik": "assets/herby/reprezentacje/STP.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/f20bbg2o/sao-tome-e-principe.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/STP",
+"strona": "https://inside.fifa.com/about-fifa/associations/STP",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "SWZ": {
 "plik": "assets/herby/reprezentacje/SWZ.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/0v2hqw0j/eswatini-logo.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/SWZ",
+"strona": "https://inside.fifa.com/about-fifa/associations/SWZ",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "TAH": {
@@ -481,10 +521,10 @@
 },
 "TAN": {
 "plik": "assets/herby/reprezentacje/TAN.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/3wbp0pka/tanzania-x3042.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/TAN",
+"strona": "https://inside.fifa.com/about-fifa/associations/TAN",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "TGA": {
@@ -504,19 +544,27 @@
 "nonfree": true
 },
 "TKM": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/TKM.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/TKM",
+"strona": "https://inside.fifa.com/about-fifa/associations/TKM",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "TLS": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; wcześniej brak pliku herbu w infoboksie reprezentacji"
+"plik": "assets/herby/reprezentacje/TLS.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/TLS",
+"strona": "https://inside.fifa.com/about-fifa/associations/TLS",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "TOG": {
 "plik": "assets/herby/reprezentacje/TOG.png",
-"zrodlo": "cafonline.com (lista związków członkowskich konfederacji CAF)",
-"url": "https://www.cafonline.com/media/z2vlb4cf/togo-x4566.gif",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/TOG",
+"strona": "https://inside.fifa.com/about-fifa/associations/TOG",
 "licencja": "logo federacji członkowskiej (znak towarowy federacji)",
-"strona": "https://www.cafonline.com/inside-caf/member-associations/",
 "nonfree": true
 },
 "VAN": {
@@ -528,19 +576,35 @@
 "nonfree": true
 },
 "VGB": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/VGB.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/VGB",
+"strona": "https://inside.fifa.com/about-fifa/associations/VGB",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "VIE": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/VIE.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/VIE",
+"strona": "https://inside.fifa.com/about-fifa/associations/VIE",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "VIN": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/VIN.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/VIN",
+"strona": "https://inside.fifa.com/about-fifa/associations/VIN",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 },
 "VIR": {
-"plik": null,
-"powod": "API Wikipedii/Commons odpowiada 429 (16–17.12.2026) — przebieg przerwany zgodnie z zasadą; plik z infoboksu reprezentacji to flaga/herb państwa (odrzucone)"
+"plik": "assets/herby/reprezentacje/VIR.png",
+"zrodlo": "FIFA — strona związku członkowskiego (inside.fifa.com)",
+"url": "https://api.fifa.com/api/v3/picture/associations-sq-3/VIR",
+"strona": "https://inside.fifa.com/about-fifa/associations/VIR",
+"licencja": "logo federacji członkowskiej (znak towarowy federacji)",
+"nonfree": true
 }
 }
