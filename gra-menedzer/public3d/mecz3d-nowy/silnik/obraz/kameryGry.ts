@@ -27,14 +27,14 @@ const mWys = (w: number) => (w < 10 ? 0.62 + 0.038 * w : 1 + 0.05 * (w - 10)), m
 const RAD = Math.PI / 180, zawin = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), gladko = (x: number) => { const t = kl(x, 0, 1); return t * t * (3 - 2 * t); };
 /** sprężyna bez przeregulowania */ class Spr { x = 0; v = 0; ustaw(x: number) { this.x = x; this.v = 0; } krok(c: number, om: number, dt: number): number { const e = Math.exp(-om * dt), d = this.x - c, t = (this.v + om * d) * dt; this.x = c + (d + t) * e; this.v = (this.v - om * t) * e; return this.x; } }
 
-export interface StanKamer { /** kamera transmisji z reżysera (już wygładzona) */ uj: Ujecie; pilka: V3; vPilki: V3; /** w którą stronę obrazu atakuje moja drużyna */ kier: 1 | -1; /** prowadzony zawodnik: miejsce, kierunek ciała, prędkość, czy ma piłkę */ ster: { id: string; x: number; z: number; hx: number; hz: number; vx: number; vz: number; mam: boolean } | null; aspekt: number }
+export interface StanKamer { /** kamera transmisji z reżysera (już wygładzona) */ uj: Ujecie; pilka: V3; vPilki: V3; /** w którą stronę obrazu atakuje moja drużyna */ kier: 1 | -1; /** prowadzony zawodnik: miejsce, kierunek ciała, prędkość, czy ma piłkę */ ster: { id: string; x: number; z: number; hx: number; hz: number; vx: number; vz: number; mam: boolean } | null; /** pozostali na boisku (x, z) — kamera zawodnika unosi się, gdy ktoś zasłania */ inni?: Iterable<readonly [number, number]>; aspekt: number }
 
 export class KameryGry {
   g: UstawieniaKamery; z: UstawieniaZawodnika; /** panel wyboru otwarty: gra biegnie wolno, żeby było widać podgląd */ panel = false;
   /** wnętrze hali [m]: ściana za kamerą TV, naprzeciw, za bramkami i dach (ustawia budowa hali) */ static sala: { X: number; Zs: number; Zn: number; H: number } | null = null;
   /** dokąd patrzy kamera po ziemi (x, z) — do gałki; null: kamera transmisji, gałka jak na boisku */ kier: [number, number] | null = null;
   /** w tej klatce obraz daje kamera zawodnika */ zPlecow = false;
-  private nr = -9; private id = ""; private ax = new Spr(); private az = new Spr(); private ay = new Spr(); private zb = new Spr(); private kor = new Spr(); private kat = new Spr(); private px = new Spr(); private pz = new Spr(); private bok = new Spr(); private kto = "";
+  private nr = -9; private id = ""; private ax = new Spr(); private az = new Spr(); private ay = new Spr(); private zb = new Spr(); private kor = new Spr(); private kat = new Spr(); private px = new Spr(); private pz = new Spr(); private bok = new Spr(); private gora = new Spr(); private kto = "";
   constructor(readonly d: Dysc) { const q = wczytajKamery(d); this.g = q.g; this.z = q.z; }
   zapisz() { zapiszKamery(this.d, this.g, this.z); }
   /** początek meczu: wybór mógł się zmienić na ekranie ustawień */ wczytaj() { const q = wczytajKamery(this.d); this.g = q.g; this.z = q.z; this.panel = false; return this; }
@@ -82,6 +82,8 @@ export class KameryGry {
     if (nowy) this.kat.ustaw(cel); else { const om = 1.7 + 0.24 * this.z.szyb, t = this.kat.x + zawin(cel - this.kat.x); this.kat.krok(t, om, dt); this.kat.v = kl(this.kat.v, -2.9, 2.9); }
     const a = this.kat.x, ex = Math.cos(a), ez = Math.sin(a), px = -ez, pz = ex, vb = q.vx * px + q.vz * pz; if (!nowy) this.bok.krok(kl(vb * 0.012 * this.z.kol, -0.9, 0.9), 2.6, dt);
     let x = this.px.x - ex * L - px * this.bok.x, z = this.pz.x - ez * L - pz * this.bok.x, y = H0 * (0.7 + 0.03 * this.z.wys + (this.z.wys > 10 ? 0.045 * (this.z.wys - 10) : 0)); const x0 = x, z0 = z, sala = this.d === "futsal" ? KameryGry.sala : null;
+    // ktoś między kamerą a prowadzonym: kamera unosi się, aż widać zawodnika od kolan w górę ponad głową zasłaniającego
+    let nad = y; for (const [ox, oz] of s.inni ?? []) { const wx = ox - x, wz = oz - z, wz1 = wx * ex + wz * ez; if (wz1 < 0.5 || wz1 > L - 0.7 || Math.abs(wx * px + wz * pz) > 0.75) continue; nad = Math.max(nad, Math.min(y + 1.7, (1.88 * L - 0.45 * wz1) / (L - wz1))); } if (nowy) this.gora.ustaw(nad - y); else this.gora.krok(nad - y, nad - y > this.gora.x ? 5 : 1.6, dt); y += Math.max(0, this.gora.x);
     // przy linii i w rogu: kamera nie wchodzi w ścianę, bandę ani ławkę — podchodzi bliżej i trochę wyżej
     const gx = sala ? sala.X - 0.7 : HX + (this.d === "11" ? 5.5 : 4), gzP = sala ? sala.Zs - 0.7 : HZ + (this.d === "11" ? 3.6 : 3), gzT = sala ? sala.Zn - 0.7 : gzP; x = kl(x, -gx, gx); z = kl(z, -gzT, gzP); y += Math.hypot(x - x0, z - z0) * 0.55;
     if (Math.abs(x) > HX - 0.6 && Math.abs(z) < (this.d === "11" ? 5.2 : 3.6)) y = Math.max(y, BRAMKA_Y[this.d] + 0.95); // za bramką patrzy ponad poprzeczką
