@@ -12,6 +12,7 @@ const NOGI = ["l", "r"] as const;
 const W_PODLOZU: Record<string, number> = { parkiet: 0, sztuczna: 0, trawa: 0.01, trawaMokra: 0.012, bloto: 0.013, snieg: 0.013, piasek: 0.02 };
 /** wysokość podłoża pod punktem (relief piasku); bez niej płaskie zero */
 let teren: ((x: number, z: number) => number) | null = null, sztuczna = false;
+/** wysokość podłoża pod punktem [m]: kopczyki piasku, poza plażą 0 */ export const poziomPodloza = (x: number, z: number): number => (teren ? teren(x, z) : 0);
 export const ustawPodlozeStop = (o: { teren?: ((x: number, z: number) => number) | null; sztuczna?: boolean }) => { teren = o.teren ?? null; sztuczna = !!o.sztuczna; };
 /** Wysokość piasku dokładnie taka jak na ekranie: z siatki boiska (punkty co 15 cm), nie ze wzoru nierówności. */
 export function terenZSiatki(m: THREE.Mesh): ((x: number, z: number) => number) | null {

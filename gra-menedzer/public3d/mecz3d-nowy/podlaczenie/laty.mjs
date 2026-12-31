@@ -403,7 +403,13 @@ export const LATY = {
     { opis: "getr na kształt osoby: tylko niezerowe morfy", szukaj: "for (const j of akt) { const m = M[j], w = wplywy[j]; for (let i = 0; i < nz; i++) {", zamien: "for (const j of akt) { const m = M[j], w = wplywy[j]; if (rel && m.count === nz) { dodajMorf(d, m as never, w); continue; } for (let i = 0; i < nz; i++) {" },
     { opis: "getr na kształt osoby: import", szukaj: "export function naKsztaltOsoby(g: THREE.BufferGeometry,", zamien: `import { dodajMorf } from ${JSON.stringify(SZYBKO)};\nexport function naKsztaltOsoby(g: THREE.BufferGeometry,` },
   ],
+  "src/ui/mecz3d/emocjePostaci.ts": [ // mecz zostaje w grze po zamknięciu sceny (wynik, statystyki), a mapa osób przy nim trzymała całą starą scenę
+    { opis: "osoby oddane po meczu: import", szukaj: 'import { emocja, type Postac } from "../three/zawodnik3d";', zamien: `import { emocja, type Postac } from "../three/zawodnik3d";\nimport { oddajPoMeczu } from ${JSON.stringify(KONIEC_SCENY)};` },
+    { opis: "osoby oddane po meczu: emocje", szukaj: "    mapa.set(k.id, { p, sd: k.sd, bramkarz: k.bramkarz });", zamien: "    oddajPoMeczu(mapa); mapa.set(k.id, { p, sd: k.sd, bramkarz: k.bramkarz });" },
+  ],
   "src/ui/mecz3d/ubiorPostaci.ts": [ // świeża koszulka i opatrunek zakładane przy linii, na oczach widza (silnik/krwawienie.ts), a nie dopiero po zniknięciu ze sceny
+    { opis: "osoby oddane po meczu: import", szukaj: 'import { dnaOsoby } from "../../engine/dna";', zamien: `import { dnaOsoby } from "../../engine/dna";\nimport { oddajPoMeczu } from ${JSON.stringify(KONIEC_SCENY)};` },
+    { opis: "osoby i komplety oddane po meczu", szukaj: "    pamiec.set(k.m, p);\n  }\n  return p;\n}", zamien: "    pamiec.set(k.m, p); const q = p; (p as unknown as { clear(): void }).clear = () => { q.postacie.clear(); q.wyjscie.clear(); q.komplety?.clear(); q.plaza?.clear(); q.projekty.clear(); };\n  }\n  oddajPoMeczu(p as unknown as { clear(): void }); return p;\n}" },
     { opis: "krwawiący: strój zmienia się przy linii bocznej", szukaj: "if (p.g.parent && p.g.visible && (m.min ?? 0) < zk.wraca) {", zamien: "const przy = (globalThis as unknown as { __boisko?: { przerwy?: { krew?: { ma(id: string): boolean; przebrani: ReadonlySet<string> } } } }).__boisko?.przerwy?.krew; if (p.g.parent && p.g.visible && !przy?.przebrani.has(zk.id) && (przy?.ma(zk.id) || (m.min ?? 0) < zk.wraca)) {" },
   ],
   "src/ui/three/twarzModelu.ts": [ // fryzura z kart na uproszczonej głowie: skóra między kartami w kolorze włosów (z daleka włosy były w łatach)
