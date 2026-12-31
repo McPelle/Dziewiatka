@@ -32,14 +32,14 @@ export function startZMeczu(s: StanGry, domId: string, goscId: string, widzow: n
  *  od stadionu klubu (inna akustyka, inna odpowiedź impulsowa). Bez pogody — wnętrze. */
 export function startZHali(s: StanGry, domId: string, goscId: string, widzow: number, o: { hala?: WymiaryHali; pojemnosc?: number; nazwaHali?: string } = {}): StartDzwieku {
   const b = startZMeczu(s, domId, goscId, widzow, undefined, false), poj = Math.max(widzow, o.pojemnosc ?? 1500);
-  return { ...b, klucz: `${domId}:hala:${o.nazwaHali ?? ""}`, pojemnosc: poj, zadaszenie: "pelne", hala: o.hala ?? {}, pogoda: undefined, noc: undefined };
+  return { ...b, mlyn: false, klucz: `${domId}:hala:${o.nazwaHali ?? ""}`, pojemnosc: poj, zadaszenie: "pelne", hala: o.hala ?? {}, pogoda: undefined, noc: undefined };
 }
 
 /** Sesja 7: start dźwięku meczu piłki plażowej — plener na piasku (krótki pogłos, ptaki, gwar promenady, wiatr z pogody),
  *  trybuna z rusztowania. `morze: false` — boisko plażowe w głębi lądu (mniej ptaków). Pojemność domyślnie 800 (typowa arena). */
 export function startZPlazy(s: StanGry, domId: string, goscId: string, widzow: number, pogoda?: KodPogody | string, o: { pojemnosc?: number; nazwa?: string; morze?: boolean } = {}): StartDzwieku {
   const b = startZMeczu(s, domId, goscId, widzow, pogoda, false), poj = Math.max(widzow, o.pojemnosc ?? 800);
-  return { ...b, klucz: `${domId}:plaza:${o.nazwa ?? ""}`, pojemnosc: poj, zadaszenie: "brak", konstrukcja: "modulowa", plaza: { morze: o.morze }, noc: undefined };
+  return { ...b, mlyn: false, klucz: `${domId}:plaza:${o.nazwa ?? ""}`, pojemnosc: poj, zadaszenie: "brak", konstrukcja: "modulowa", plaza: { morze: o.morze }, noc: undefined };
 }
 
 /** Sesja 7: start dźwięku hali (futsal) albo plaży z samego obiektu — dla drużyn, które nie są klubami świata (ligi hali i plaży
@@ -54,7 +54,7 @@ export function startZObiektuFP(o: {
   return {
     klucz: o.klucz ?? `fp:${o.dysc}:${o.gospodarz}:${o.nazwaHali ?? ""}`, pojemnosc: poj, poziom: o.poziom, zadaszenie: fut ? "pelne" : "brak",
     konstrukcja: fut ? undefined : "modulowa", nazwaKlubu: o.gospodarz, gospodarz: o.gospodarz, gosc: o.gosc, widzow: o.widzow,
-    sedzia: o.sedzia ?? `sedziaFP:${o.dysc}:${o.gospodarz}:${o.gosc}`, mlyn: a.mlyn || undefined, zapal: a.zapal, emocja: a.emocja,
+    sedzia: o.sedzia ?? `sedziaFP:${o.dysc}:${o.gospodarz}:${o.gosc}`, mlyn: false /* KS5: hala i plaża bez młyna i bębnów */, zapal: a.zapal, emocja: a.emocja,
     ...(fut ? { hala: o.hala ?? {} } : { plaza: { morze: o.morze }, pogoda: kp }),
   };
 }
