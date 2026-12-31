@@ -92,6 +92,7 @@ export const LATY = {
     { opis: "cień styku: odcinki leżącego już są", szukaj: "if (_v.y < 0.55) { p.s.skeleton", zamien: "if (!nisko && _v.y < 0.55) { p.s.skeleton" },
   ],
   "src/ui/three/zasoby/murawa4k.ts": [ // pasy koszenia z kamery transmisji: różnica jasności sąsiednich pasów 6–9% (jak w transmisji), ślady i przygnieciona trawa mocniejsze niż pasy
+    { zawsze: true, opis: "linie boiska z niskiej kamery: wygładzanie wg rozmiaru piksela w poprzek linii, a nie wzdłuż (linia biegnąca w głąb robiła się w dali metr szeroka, jak smuga światła)", szukaj: "aa = max(max(fwidth(dL), 0.5 * length(fwidth(pl))), 1e-4); float hwE", zamien: "aa = max(fwidth(dL), 1e-4), aP = 0.5 * length(fwidth(pl)); vec2 lX = dFdx(pl), lY = dFdy(pl);\n  if (aP > 0.1 && dL < 3.0 * aP + 0.2) { vec2 nL = vec2(sdLinie(pl + vec2(0.03, 0.0)) - sdLinie(pl - vec2(0.03, 0.0)), sdLinie(pl + vec2(0.0, 0.03)) - sdLinie(pl - vec2(0.0, 0.03))); float nD = length(nL); if (nD > 1e-5) aP = min(aP, 0.7 * (abs(dot(lX, nL)) + abs(dot(lY, nL))) / nD); }\n  aa = max(aa, aP); float hwE" },
     { opis: "murawa: spokojne pasy koszenia", szukaj: "sheen = sheen * (1.0 - 0.55 * nac.w) + 1.15 * dot(nac.xy, vh);", zamien: "sheen = 0.46 * sheen * (1.0 - 0.55 * nac.w) + 1.15 * dot(nac.xy, vh);" },
     { opis: "murawa: wyraźniejsze ślady na trawie", szukaj: "kol *= 1.0 + uSheen * wysF * sheen * (0.55 + 0.45 * skos)", zamien: "kol *= 1.0 + 1.3 * uSheen * wysF * sheen * (0.55 + 0.45 * skos)" },
   ],
