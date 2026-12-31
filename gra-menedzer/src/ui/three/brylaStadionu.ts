@@ -255,20 +255,21 @@ const LITERY: Record<string, string> = {
   B: "11110100011000111110100011000111110", K: "10001100101010011000101001001010001", S: "01111100001000001110000010000111110", T: "11111001000010000100001000010000100",
   "Ł": "01000010000101001100110000100001111", "Ś": "00010001000111110000011100000111110", "Ą": "01110100011000111111100011000100010", "Ę": "11111100001111010000100001111100010",
   0: "01110100011001110101110011000101110", 1: "00100011000010000100001000010001110", 6: "00110010001000011110100011000101110", 9: "01110100011000101111000010001001100",
+  R: "11110100011000111110101001001010001", "Ó": "00010011101000110001100011000101110",
   L: "10000100001000010000100001000011111",
 };
 /** Kolor krzesełka: napis na dolnym poziomie, mieszany gradient na górnym — brak: paleta stadionu. lewo = t rosnące (patrząc z boiska). */
 export function barwyBryly(b: BrylaStadionu, bok: BokTrybuny | null, n1: number, n2: number, sektor: number, sektory: number): ((p: 0 | 1, nr: number, t: number) => THREE.Color | undefined) | undefined {
   const np = b.napis && b.napis.bok === bok ? b.napis : undefined, mapa = (q?: [number, string][]) => q?.map(([f, k]) => [f, kolor(k)] as const), grG = mapa(b.gradientGora), grD = mapa(b.gradientDol);
   if (!np && !grG && !grD) return undefined;
-  const K = np && kolor(np.kol), T = np && [np.tlo].flat().map(kolor), w = Math.max(7, Math.round(n1 * 0.62)), od = Math.round((n1 - w) / 2);
+  const K = np && kolor(np.kol), T = np?.tlo && [np.tlo].flat().map(kolor), w = Math.max(7, Math.round(n1 * 0.62)), od = Math.round((n1 - w) / 2);
   const los = (a: number, c: number) => { const x = Math.sin(a * 127.1 + c * 311.7) * 43758.5453; return x - Math.floor(x); };
   const wg = Math.max(7, Math.round(n2 * 0.7)), od2 = Math.round((n2 - wg) / 2);
   return (p, nr, t) => {
     const tekst = np && (p ? np.gora : np.tekst);
     if (np && tekst) {
       const sek = tekst.length > sektory ? (sektor * sektory) / tekst.length : sektor, ile = Math.max(sektory, tekst.length), w1 = p ? wg : w, od1 = p ? od2 : od;
-      const x = -t / sek + tekst.length / 2 + ((ile - tekst.length) % 2) / 2, i = Math.floor(x), tl = T![((i % 2) + 2) % 2] ?? T![0], lit = LITERY[tekst[i] ?? ""]; if (!lit) return tl;
+      const x = -t / sek + tekst.length / 2 + ((ile - tekst.length) % 2) / 2, i = Math.floor(x), tl = T ? T[((i % 2) + 2) % 2] ?? T[0] : undefined, lit = LITERY[tekst[i] ?? ""]; if (!lit) return tl;
       const kx = Math.floor((x - i - 0.5) / 0.12 + 2.5), ky = 6 - Math.floor(((nr - od1) / w1) * 7);
       return kx >= 0 && kx < 5 && ky >= 0 && ky < 7 && lit[ky * 5 + kx] === "1" ? K : tl;
     }

@@ -25,7 +25,7 @@ export interface BrylaStadionu {
   /** budynek przed trybuną do obrysu (biura, wejścia) i zachowana stara fasada w jego środku */
   budynek?: { bok: BokTrybuny; h: number; kol: string; szklo: string; /** osobne okna w ścianie zamiast pasów; kolor pasów między piętrami */ okna?: string; fasada?: { x0: number; x1: number; h: number; kol: string; wejscie: [number, number] } };
   /** napis z krzesełek na dolnym (jedynym) poziomie i na górnym; jedna litera na sektor; dwa kolory tła — sektory na przemian */
-  napis?: { bok: BokTrybuny; tekst: string; kol: string; tlo: string | [string, string]; gora?: string };
+  napis?: { bok: BokTrybuny; tekst: string; kol: string; /** brak — krzesełka wokół liter z palety stadionu */ tlo?: string | [string, string]; gora?: string };
   /** górny poziom: kolory od dołu do góry, krzesełka losowo mieszane między sąsiednimi progami */
   gradientGora?: [number, string][];
   /** to samo na dolnym (albo jedynym) poziomie */
@@ -198,11 +198,24 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
     dachPlaski: { kol: "#a4aaad", dzwigar: "#70777b", poliweglan: 0.15, wznos: 1, krok: 8 },
   },
   "Wisła Płock": {
-    zrodla: ["OpenStreetMap: obrys zamkniętej misy"],
-    // MODEL: elewacja, dach i krzesełka (brak dostępnego opisu i zdjęcia)
-    sciany: "#aeb4b8",
-    powloka: { typ: "panele", kol: "#aeb4b8", od: 3.5, podzial: 8 },
-    dachPlaski: { kol: "#c3c9cc", dzwigar: "#7d868b", poliweglan: 0.2, wznos: 1, krok: 8 },
+    zrodla: [
+      "wisla-plock.pl — Stadion (klub; parametry i zdjęcia): 15 004 miejsca, 23,7 m wysokości z zadaszeniem, 149 × 176,4 m; biały dach z podłużnych płyt, elewacja z jasnych poziomych pasów nad przeszklonym parterem, za ostatnim rzędem betonowe słupy i szkło, krzesełka w dwóch odcieniach błękitu, im wyżej, tym więcej białych",
+      "inzynierbudownictwa.pl — Nowy stadion w Płocku (wizualizacja): zaokrąglona bryła z poziomymi pasami",
+      "OpenStreetMap: obrys (zgodny z wymiarami klubu)",
+    ],
+    sciany: "#a9aba8",
+    powloka: { typ: "lamele", kol: "#dfe2e3", od: 5, podzial: 7 },
+    dachPlaski: { kol: "#f0f1f1", dzwigar: "#8b9296", poliweglan: 0, wznos: 0.5, krok: 8 },
+    gradientDol: [[0, "#1c4a9e"], [0.5, "#2a78c6"], [1.6, "#eef0f0"]],
+  },
+  "Raków Częstochowa": {
+    zrodla: [
+      "gol24.pl — Stadion Rakowa z drona (zdjęcia): trybuna naprzeciw głównej odkryta, czerwono-niebieska z białym napisem „RAKÓW”, za nią granatowy pas; niska trybuna główna pod szarym dachem; cztery maszty",
+      "stadiony.net — opis (z wyniku wyszukiwania, strona niepobierana): zachodnia zadaszona 1056, wschodnia ok. 3000, północna dla gości ok. 300, południowa 1200",
+      "OpenStreetMap: obrys czterech osobnych trybun",
+    ],
+    sciany: "#22427f",
+    napis: { bok: "N", tekst: "RAKÓW", kol: "#eef0f0" },
   },
   "Pogoń Szczecin": {
     zrodla: [

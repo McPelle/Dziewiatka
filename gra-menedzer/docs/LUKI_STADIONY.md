@@ -20,12 +20,12 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 1 | Piast Gliwice | Stadion Miejski w Gliwicach | tak | wnętrze porównane; MODEL: elewacja, brak obrysu misy |
 | 1 | Pogoń Szczecin | Stadion Miejski w Szczecinie | tak | opis i obrys; MODEL: ściany, dach |
 | 1 | Radomiak Radom | Stadion im. Braci Czachorów | tak | opis kondygnacji i obrys; MODEL: ściany, dach, krzesełka |
-| 1 | Raków Częstochowa | Miejski Stadion Piłkarski Raków w Częstochowie | tak | elewacja, kolor dachu |
+| 1 | Raków Częstochowa | Miejski Stadion Piłkarski Raków w Częstochowie | tak | porównany; bez czerwonych wież kamer i granatowych banerów |
 | 1 | Śląsk Wrocław | Stadion Miejski we Wrocławiu | tak | porównany |
 | 1 | Widzew Łódź | Stadion Widzewa Łódź | tak | porównany |
 | 1 | Wieczysta Kraków | Stadion Miejski w Krakowie | tak | gra na stadionie Wisły (jak wyżej) |
 | 1 | Wisła Kraków | Stadion Miejski w Krakowie | tak | wnętrze porównane; MODEL: elewacja po przebudowie z 2023 r. |
-| 1 | Wisła Płock | Stadion im. Kazimierza Górskiego w Płocku | tak | tylko obrys; MODEL: elewacja, dach, krzesełka |
+| 1 | Wisła Płock | Stadion im. Kazimierza Górskiego w Płocku | tak | porównany |
 | 1 | Zagłębie Lubin | Stadion w Lubinie | tak | wnętrze porównane; MODEL: elewacja |
 | 2 | Arka Gdynia | Stadion Miejski w Gdyni | nie: bez obrysu trybun | elewacja, kolor dachu |
 | 2 | Bruk-Bet Termalica Nieciecza | Stadion Sportowy Bruk-Bet Termalica | tak | kolory krzesełek, elewacja, kolor dachu |
