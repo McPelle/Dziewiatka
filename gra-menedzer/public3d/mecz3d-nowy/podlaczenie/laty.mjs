@@ -413,9 +413,12 @@ export const LATY = {
     { opis: "tablica zmian: krój cyfr", szukaj: 'x.font = "bold 72px monospace";', zamien: 'x.font = zmN ? "bold 104px Arial, sans-serif" : "bold 72px monospace";' },
   ],
   "src/ui/three/koszulkaWRece.ts": [ // zbliżenie podania koszulki: fałdy z rzadkiej siatki (punkt co 2–3 cm) były kanciaste
+    { opis: "koszulka po meczu przyjmuje cienie jak ta na boisku", ile: 2, szukaj: "m.castShadow = zr.castShadow;", zamien: "m.castShadow = zr.castShadow; m.receiveShadow = zr.receiveShadow;" },
+    { opis: "koszulka rywala na sobie przyjmuje cienie", szukaj: "m.castShadow = od.castShadow;", zamien: "m.castShadow = od.castShadow; m.receiveShadow = od.receiveShadow;" },
     { opis: "koszulka w dłoni i na ramieniu z gęstej siatki", szukaj: "const siatkaKoszulki = (m: THREE.Mesh): THREE.BufferGeometry => (m.userData.geoBaza as THREE.BufferGeometry | undefined) ?? m.geometry;", zamien: "const siatkaKoszulki = (m: THREE.Mesh): THREE.BufferGeometry => (m.userData.geoHD as THREE.BufferGeometry | undefined) ?? (m.userData.geoBaza as THREE.BufferGeometry | undefined) ?? m.geometry;" },
   ],
   "src/ui/three/podKoszulka3d.ts": [
+    { opis: "tors, pas spodenek i warstwa spodnia przyjmują cienie (bez tego góra spodenek była jasna, a dół w cieniu)", szukaj: "s.castShadow = !lekka;", zamien: "s.castShadow = !lekka; s.receiveShadow = ko.receiveShadow;" },
     { opis: "zdjęcie koszulki: policzone wcześniej, w dniu wymiany tylko pokazane (p.g.userData.zdejmowanie)", szukaj: '  zaslonCzesci(p.rig, ["Koszulka", "LacznikRekawa", "KolnierzSzyi"], KLUCZ); for (const m of L) ko.parent.add(m); ustawLod(p.g, (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0); return true;', zamien: '  const pokaz = (): void => { if (!p.rig || !ko.parent) return; zaslonCzesci(p.rig, ["Koszulka", "LacznikRekawa", "KolnierzSzyi"], KLUCZ); for (const m of L) ko.parent.add(m); ustawLod(p.g, (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0); }, naPotem = p.g.userData.zdejmowanie as { siatki?: THREE.Object3D[]; pokaz?: () => void } | undefined; if (naPotem) { naPotem.siatki = L; naPotem.pokaz = pokaz; } else pokaz(); return true;' },
   ],
   "src/ui/three/twarzParametry.ts": [ // mimika wg mięśni twarzy (FACS): radość 6 + 12 (szczera także 7), złość 4 + 5 + 7 + 23, smutek 1 + 4 + 15; siła i charakter mimiki dalej z DNA osoby
