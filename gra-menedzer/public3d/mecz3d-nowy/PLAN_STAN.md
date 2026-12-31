@@ -15,7 +15,7 @@ Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: n
 | 8 race i oprawa | działa | z danych gry o kibicach klubu | `cieszynka-lawka.jpg` |
 | 9 kamera TV | działa | obok transmisji 11 widoków do wyboru i kamera zawodnika za plecami, osobno dla boiska, hali i plaży; wysokość i zbliżenie na suwakach | `silnik/obraz/kameryGry.ts`, `kamery-boisko-4k.jpg`, `kamery-hala-4k.jpg`, `kamery-plaza-4k.jpg` |
 | 10 tabelka wyniku | działa | oprawa TV gry, doliczony czas, napisy pod wynikiem | `film_57s.mp4` |
-| 11 sterowanie dotykowe | działa | gałka i przyciski zależne od sytuacji, dwa palce naraz; prawdziwy dotyk sprawdzony też w hali | `silnik/gra/gracz.ts`, `narzedzia/palec.mjs` |
+| 11 sterowanie dotykowe | działa | drążek i przyciski zależne od sytuacji, dwa palce naraz, w hali i na plaży także; nowy wygląd „Szkło” wybrany przez gracza: własne znaki, siła na pierścieniu i pasku, sprint, stan nieczynny, napisy od 11 px, pauza i kamera w tym samym stylu | `silnik/obraz/SterowanieMeczu.tsx`, `narzedzia/test-przyciskow.mjs` (288 prób na 8 ekranach), `narzedzia/palec.mjs`, `narzedzia/mecz-z-menu.mjs` |
 | 12 znacznik zawodnika | działa | pierścień w barwie drużyny, strzałka, nazwisko i pasek kondycji; czytelny na trawie, parkiecie i piasku, nie chowa się pod wynikiem | `silnik/obraz/znacznik.ts`, `kamery-plaza-4k.jpg` |
 | 13 mini-mapa | działa | blednie, gdy ktoś jest pod nią | `silnik/obraz/znacznik.ts` |
 | 14 murawa | działa | pasy, zużycie, mokra, śnieg, boisko odśnieżone i zimowa piłka | `ruch-stroju-i-slady.jpg` |
@@ -85,6 +85,8 @@ Wygląd zawodników bez zmian: 14 682 porównań siatek, 0 różnic (`narzedzia/
 | plaża | 802 MB | 591 MB |
 
 Budżet gry dla iPhone'a to 512 MB obrazów (`jakosc4k/profil.ts`); strona, która bierze ok. 1,5 GB razem z programem, bywa zamykana przez Safari ([WebKit, zgłoszenie 277848](https://bugs.webkit.org/show_bug.cgi?id=277848)). Pamięć programu w czasie gry stoi: 0,3–1,1 MB na minutę.
+
+**Pamięć po wyjściu z meczu** (cała gra z podłączonym nowym meczem, `narzedzia/trening-z-menu.mjs`): dotąd po każdym meczu i treningu zostawała cała scena, ok. 100 MB buforów i 25 MB obiektów. Teraz cztery wejścia z rzędu (boisko, plaża, hala, boisko) kończą się tak samo: w pamięci jest tylko kariera, a drugie wyjście z boiska zostawia tyle samo co pierwsze po wczytaniu modeli trzech dyscyplin (146 MB programu, bufory +5 MB).
 
 **Budowa ludzi w krokach (LD2)**, procesor spowolniony dwa razy. „Przed”: ta sama wersja gry, ale każda osoba powstaje jednym ciągiem (`MECZ_BEZ_KROKOW=1`).
 

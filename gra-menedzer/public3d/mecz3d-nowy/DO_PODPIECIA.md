@@ -232,8 +232,8 @@ o 0,2 m. W rogu powstawały ząbki, a na boisku schodkowy cień. Jedna wspólna 
 ### Dwa palce naraz (błąd także w wydanej grze)
 
 `src/ui/mecz3d/hud/Sterowanie.tsx`: gałka i przyciski używają systemu „responder” React Native, który obsługuje jeden element
-naraz. Kto trzyma gałkę, ten nie może jednocześnie podać ani strzelić. Poprawka: `podlaczenie/wieloDotyk.ts` (zdarzenia
-wskaźnika dla każdego palca osobno), wygląd bez zmian. Test: `narzedzia/palec.mjs`.
+naraz. Kto trzyma gałkę, ten nie może jednocześnie podać ani strzelić. Poprawka jest już w grze: `src/ui/mecz3d/hud/wieloDotyk.ts` (zdarzenia
+wskaźnika dla każdego palca osobno); nowe sterowanie korzysta z tego samego pliku. Test: `narzedzia/palec.mjs`.
 
 ### Wczytywanie, tańsza klatka i pamięć karty (telefon)
 
@@ -270,7 +270,25 @@ Wpięcie: łatki `arena3d.ts`, `hala3d.ts`, `generatorObiektow.ts`, `arenaOtocze
 ### Przyciski zależne od sytuacji
 
 `silnik/obraz/przyciski.ts` → `sytuacjaPrzyciskow(od, strona, atak | obrona)` daje podpisy i listę nieczynnych: przy karnym sam STRZAŁ, przy karnym rywala przyciski znikają (stronę wybiera gałka), rożny WRZUTKA i KRÓTKO, aut WRZUT i DALEKO, wkopnięcie WKOP, bramkarz z piłką WYRZUT i WYKOP, wysoka piłka GŁÓWKA albo na plaży PRZEWROTKA, stojąca piłka na piasku PODRZUT.
-Ikony, kolory i rozmiary zostają z `hud/Sterowanie.tsx` (dochodzą dwa pola: `podpisy`, `ukryj`).
+
+### Wygląd sterowania („Szkło”)
+
+| Plik | Co robi |
+|---|---|
+| `silnik/obraz/rysunekSterowania.ts` | tarcze przycisków, drążek i znaki akcji jako grafika wektorowa (własny zestaw znaków, ostry na każdym ekranie, bez obrazków do pobrania) |
+| `silnik/obraz/SterowanieMeczu.tsx` | drążek, sześć przycisków, pasek siły, mini-mapa i nazwisko prowadzonego. Zastępuje wygląd z `hud/Sterowanie.tsx` i `hud/Hud.tsx` (tablica wyniku zostaje); działanie, układ pod kciuki i pola dotyku bez zmian. Położenie drążka i siła idą prosto do elementów na ekranie, więc ruch palca nie odświeża ekranu meczu |
+| `silnik/obraz/PrzyciskEkranu.tsx` | okrągłe przyciski pauzy, zamknięcia i kamery (pole 44 px, poza wycięciem telefonu, działają drugim palcem) |
+
+Stany: spoczynek, wciśnięty, ładowanie siły (pierścień i pasek na dole, czerwone powyżej 88 %), sprint (dalszy pierścień drążka), nieczynny. Na parkiecie i piasku (`jasne`) mocniejszy obrys i ciemniejsze szkło.
+Podpis ma na telefonie co najmniej 11 px, odsuwa się od sąsiedniej tarczy, a gdy brakuje miejsca, jest węższy, nie mniejszy; można go wyłączyć w ustawieniach meczu („Napisy pod przyciskami”). Gdy mały przycisk robi to samo co główny (rożny, wykop), działa, ale się nie rysuje.
+Próba bez meczu: `node narzedzia/test-przyciskow.mjs` (18 sytuacji × 8 ekranów × 2 podłoża). Próba w całej grze: `node narzedzia/mecz-z-menu.mjs --dysc=11|futsal|plaza`.
+
+### Koniec meczu: nic nie trzyma starej sceny
+
+Jedna scena to ok. 100 MB buforów i 25 MB obiektów, a karta przeglądarki żyje przez wiele meczów. Dotąd po każdym meczu i treningu zostawała w pamięci cała.
+`silnik/obraz/sprzatanie.ts` (`scenaZamknieta`) i `silnik/obraz/koniecSceny.ts` (`naKoniecSceny`, `poOstatniejScenie`): przy zamknięciu sceny odpinają się słuchacze szyny zdarzeń, czyszczą kolejki ludzi do zbudowania, zegar i liczby belki hali oraz okienka do prób (`window.__…`), a części sceny tracą połączenie z nią.
+W modułach gry trzymały scenę: `ubiorStadionuMeczu.ts` i `stadionFP.ts` (słuchacze bez odpięcia; od 2.2.0 gra ma własne `odlacz()` i łatki same ustępują) oraz `zasoby/tkaniny.ts` (`_uzycia` — spis strojów, teraz słaby).
+Pomiar: `node narzedzia/trening-z-menu.mjs` liczy kopie stanu gry po wyjściu (ma być zero). Migawka pamięci z prawdziwymi nazwami: budowa `wloz-do-gry.mjs --strona=… --czytelnie`.
 
 ### Pełne trybuny
 
@@ -294,7 +312,7 @@ Pomiar: `narzedzia/pamiec.mjs`.
 |---|---|
 | `silnik/obraz/kameryWybor.ts` | lista 11 widoków (Transmisja, Meczowa, Bliska, Daleka, Szeroka, Klasyczna, Dynamiczna, Taktyczna, Ze środka, Wzdłuż boiska, Z lotu ptaka) i kamera zawodnika; zapis wyboru osobno dla boiska 11, hali i plaży (`localStorage`, klucz `dziewiatka:kamery`). Bez biblioteki 3D, więc ekran ustawień jej nie pobiera |
 | `silnik/obraz/kameryGry.ts` | liczy kadr co klatkę: piłka zawsze w obrazie, żadna kamera w ścianie hali, trybunie ani ławce; kamera zawodnika stoi za plecami, widzi piłkę i bramkę rywala, unosi się, gdy ktoś zasłania, a gałka działa względem obrazu także po zmianie stron |
-| `silnik/obraz/PanelKamer.tsx` | mały przycisk w meczu i panel: „Widok drużyny” (wysokość, zbliżenie) i „Kamera zawodnika” (wysokość, zbliżenie, szybkość obrotu, kołysanie; menedżer wskazuje jednego zawodnika). Gra w tym czasie zwalnia |
+| `silnik/obraz/PanelKamer.tsx` | przycisk w meczu (`PrzyciskEkranu.tsx`) i panel: „Widok drużyny” (wysokość, zbliżenie) i „Kamera zawodnika” (wysokość, zbliżenie, szybkość obrotu, kołysanie; menedżer wskazuje jednego zawodnika). Gra w tym czasie zwalnia |
 | `silnik/obraz/znacznik.ts` | pierścień w barwie drużyny pod prowadzonym, strzałka, nazwisko i pasek kondycji nad nim; mini-mapa blednie, gdy ktoś pod nią wejdzie |
 
 Transmisja to dotychczasowa kamera i jest domyślna; powtórki, scenki i zbliżenia zostają takie same we wszystkich widokach.
