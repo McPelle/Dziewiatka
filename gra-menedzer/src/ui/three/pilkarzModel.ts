@@ -26,7 +26,7 @@ import { swiatloKarnacji, PAS_NOGI, PAS_RAK, SZORSTKOSC_SKORY, sredniaTekstury, 
 import { wzorZPolem } from "./numerPlecow";
 import { szczegolyStrojuLod } from "./strojDaleki3d";
 import { celBioder, plaskoNaBiodrze } from "./receNaBiodrach";
-import { celLawki, rozstawKolan, type ReceLawki } from "./receNaLawce"; import { receOdStroju } from "./receOdStroju"; // 2.2.0 (KB5): ręce poza strojem w każdej pozie
+import { celLawki, receRezerwowego, rozstawKolan, type ReceLawki } from "./receNaLawce"; import { receOdStroju } from "./receOdStroju"; // 2.2.0 (KB5): ręce poza strojem w każdej pozie
 import { RZUT } from "./wzorStroju";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
 import type { SponsorzyStroju } from "../sponsorzyStroju";
@@ -51,7 +51,7 @@ import { klipStudia, kontaktKlipu } from "./ruchStudio"; // studio ruchu (script
 import { lustrzanyKlip, ustawSzkieletWzorcowy } from "./ruch3d/lustroKlipow";
 import { cechyRigu, najlepszaChwila, wybierzWariant } from "./ruch3d/dopasowanieRuchu"; // łatka 1.7: dopasowanie ruchu przy wejściu w akcję i powrocie do biegu // łatka 1.7: lustrzane klipy (lewonożni) zamiast odbicia postaci
 import { luznyStroj } from "./strojFaldy4k"; // grafika 4K: sylwetka stroju z symulacji tkaniny
-import { brzegNogawkiOsoby, gladkiStroj, koszulkaNaUdzie, nogawkaOsoby, rownyDolKoszulki } from "./strojGladki4k"; // grafika 4K: strój bez rzeźby ciała, równy brzeg, długość nogawki osoby
+import { brzegNogawkiOsoby, gladkiStroj, koszulkaNaUdzie, nogawkaOsoby, rownyDolKoszulki, spodenkiWPozie } from "./strojGladki4k"; // grafika 4K: strój bez rzeźby ciała, równy brzeg, długość nogawki osoby
 import { poprawMorfyTwarzy } from "./twarzMeczu/ksztaltTwarzy4k"; // grafika 4K: żuchwa, wargi i nos według miar ludzi
 import { RABEK_KOSZULKI, rabekModelu } from "./rabekKoszulki";
 import { plaskaKlatka } from "./klatkaKoszulki";
@@ -176,7 +176,7 @@ export interface Rig {
   /** Stałe ułożenie rąk w staniu (zdjęcie drużyny, sceny): ręce splecione za plecami / na biodrach — co klatkę, bez ponawiania przez scenę. */
   /** plan 9.6: rekwizyt trzymany oburącz (np. aparat) — punkty chwytu w układzie przedmiotu; dłonie dochodzą do nich co klatkę, gdy scena nie ustawia gestu */
   trzyma?: { ob: THREE.Object3D; r?: THREE.Vector3; l?: THREE.Vector3; /** ku czemu uchodzą łokcie (układ postaci) */ lokR: THREE.Vector3; lokL: THREE.Vector3 };
-  rece?: "zaPlecami" | "biodra" | "luzno"; /** 2.2.0: w tej klatce dłonie leżą na biodrach — palce płasko (receNaBiodrach) */ naBiodrach?: boolean; /** 2.2.0: siedzący rezerwowy — gdzie trzyma dłonie (receNaLawce) */ receLawki?: ReceLawki; /** o ile wyżej leżą dłonie siedzącego (m): grubość spodni dresowych */ receLawkiWyzej?: number;
+  rece?: "zaPlecami" | "biodra" | "luzno"; /** 2.2.0: w tej klatce dłonie leżą na biodrach — palce płasko (receNaBiodrach) */ naBiodrach?: boolean; /** 2.2.0: siedzący rezerwowy — gdzie trzyma dłonie (receNaLawce) */ receLawki?: ReceLawki; /** spodenki ułożone jak w siadzie */ spodSiedzi?: boolean; /** o ile wyżej leżą dłonie siedzącego (m): grubość spodni dresowych */ receLawkiWyzej?: number;
   /** IK stóp: stopa na murawie trzymana w miejscu (bez ślizgania) w staniu i wolnym ruchu; ustawiane przez scenę meczu */
   /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material; /** skarpeta antypoślizgowa (getr cięty) */ skarpety?: THREE.Material; skarpetyWKolorGetra?: boolean; /** numer i nazwisko w tkaninie (nadrukKoszulki) */ nr?: { nadruk: NadrukKoszulki; nr: number; nazwisko?: string; kolor: string; kroj?: KrojNapisu; obwodka?: string | null; /** jednolite pole na wzorach (kolor) */ pole?: string | null } };
   stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
@@ -554,7 +554,9 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
       else if (st.maniera === 3) { c0.r = new THREE.Vector3(-0.17, -1, -0.05); c0.rp = new THREE.Vector3(-0.08, -1, 0.16); c0.l = new THREE.Vector3(0.17, -1, -0.05); c0.lp = new THREE.Vector3(0.08, -1, 0.16); c0.wr = c0.wl = 0.85; } // przy udach
     }
   }
-  const wLaw = r.receLawki && (!r.jednorazowa || r.jednorazowa === "siedzi") ? r.akcje.siedzi?.getEffectiveWeight() ?? 0 : 0, lawka = wLaw > 0.05 && !r.cele?.r && !r.cele?.l ? r.receLawki : undefined; if (lawka) { const c0 = (r.cele ??= {}); c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = wLaw; }
+  if (r.jednorazowa === "siedzi" && !r.receLawki && !r.trzyma && r.g) { r.receLawki = receRezerwowego(0, Math.floor((r.styl?.faza ?? r.tempo) * 1e4)); r.receLawkiWyzej ??= r.korzen.getObjectByName("odziez-spodnie") ? 0.03 : 0; } // siedzący, któremu scena nie podała ułożenia rąk (ławka nowego silnika): własne z cech osoby — klip trzyma dłonie w powietrzu i sąsiedzi „trzymali się za ręce”
+  const wLaw = r.receLawki && (!r.jednorazowa || r.jednorazowa === "siedzi") ? r.akcje.siedzi?.getEffectiveWeight() ?? 0 : 0, lawka = wLaw > 0.05 && !r.cele?.r && !r.cele?.l ? r.receLawki : undefined; { const sie = wLaw > 0.5; if (sie !== !!r.spodSiedzi) { r.spodSiedzi = sie; spodenkiWPozie(r.korzen, sie); } } // spodenki leżą na udach tylko w siadzie (rezerwowy nowego silnika wstaje na rozgrzewkę)
+  if (lawka) { const c0 = (r.cele ??= {}); c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = wLaw; }
   r.pochylenie = 0; r.naBiodrach = biodra || !!lawka;
   ruchWtorny(r, dt, r.jednorazowa ? 0 : r.akcje.stoi?.getEffectiveWeight() ?? 0);
   for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa (korekty sceny, np. skręt głowy)

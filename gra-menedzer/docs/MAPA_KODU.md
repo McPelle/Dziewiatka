@@ -2390,7 +2390,7 @@
 - `nadrukKurtki.ts` (51) 2.2.0 UBIÓR (RZ1): plecy kurtki ławki — herb i nazwa klubu. Herb klubu i napisy na odzieży ławkowej to standar
 - `numerPlecow.ts` (24) 2.2.0 UBIÓR: nazwisko i numer na plecach — JEDEN rysunek dla projektu kompletu, meczu, szatni i podglądów, w m
 - `odziez3d.ts` (232) 2.2.0 UBIÓR: ODZIEŻ WIERZCHNIA JAKO BRYŁA — kurtka, płaszcz ławkowy, bluza, spodnie dresowe i siatkowy znaczni
-- `odziez4k.ts` (331) Szafa osób na meczu (plan 9.6): ubrania cywilne i służbowe na TEJ SAMEJ postaci 4K co zawodnik. Kurtka, puchów
+- `odziez4k.ts` (337) Szafa osób na meczu (plan 9.6): ubrania cywilne i służbowe na TEJ SAMEJ postaci 4K co zawodnik. Kurtka, puchów
 - `odziezSiedzaca.ts` (163) 2.2.0 UBIÓR: ODZIEŻ SIEDZĄCEGO REZERWOWEGO. Bryły z odziez3d powstają w pozycji spoczynkowej (ręce odwiedzione
 - `opaskaZnaki.ts` (236) G41 (sesja 7, wzór gracza 25.12: „w tle BARWY KLUBU ORAZ HERB jako znak wodny, na wierzchu „C” i znak rozgrywe
 - `opaski3d.ts` (437) P20b — opaski na ochraniacze i taśma jako PRAWDZIWA geometria (życzenie gracza: „mają odstawać od nogi jak pra
@@ -2408,7 +2408,7 @@
 - `pokrywaSniegu.ts` (35) Pokrywa śniegu na boisku (łatka 1.11.3, poprawka po przeglądzie zrzutów): jedna reguła dla Mecz3D, podglądów s
 - `rabekKoszulki.ts` (30) 2.2.0 UBIÓR: równy rąbek koszulki w ruchu. Wagi kości przy dolnym brzegu były z siatki ciała — sąsiednie punkt
 - `reakcjeTrybun3d.ts` (49) Tłum reaguje na akcję (pkt 45, sesja 7) — nowa scena meczu: emocje trybun ze zdarzeń szyny 3D (zdarzenia3d), j
-- `receNaBiodrach.ts` (34) 2.2.0 UBIÓR: ręce na biodrach — nadgarstek przy boku koszulki TEJ osoby (szerokość z siatki i budowy), dłoń pł
+- `receNaBiodrach.ts` (36) 2.2.0 UBIÓR: ręce na biodrach — nadgarstek przy boku koszulki TEJ osoby (szerokość z siatki i budowy), dłoń pł
 - `receNaLawce.ts` (31) 2.2.0 UBIÓR: ręce siedzącego rezerwowego. Klip „siedzi” trzymał dłonie w powietrzu wnętrzem do góry, a w „sied
 - `receOdStroju.ts` (61) 2.2.0 UBIÓR (KB5): dłonie i przedramiona nie wchodzą w koszulkę ani spodenki w ŻADNEJ pozie (bieg, kroki boczn
 - `regiony3d.ts` (73) Cechy krajobrazu województw (tylko ogólne, realne): Śląsk — familoki z czerwonej cegły, hałdy i wieże szybowe

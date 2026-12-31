@@ -298,10 +298,15 @@ function spodenkiNaUdzie(g: THREE.BufferGeometry): THREE.BufferGeometry {
   for (let i = 0; i < P.count; i++) { const x0 = P.getX(i), y = P.getY(i), z = P.getZ(i), zn = x0 < 0 ? -1 : 1; d[i * 3] = x0; d[i * 3 + 1] = y; d[i * 3 + 2] = z; if (y > 0.96 || (q.czesc >= 0 && (!C || Math.round(C.getX(i)) !== q.czesc))) continue; const t = BIODRO.y - y, qx = x0 * zn - BIODRO.x - OX * t, qz = z - BIODRO.z - OZ * t, r = Math.hypot(qx, qz) || 1, a = Math.atan2(qz, qx), w = ss(0.96, 0.84, y) * Math.max(ss(0, 0.02, x0 * zn), ss(0.92, 0.89, y)); // poniżej kroku nogawki są osobne: także ich wewnętrzna strona przylega do uda, więc na złączonych udach brzegi nie krzyżują się w trójkąty
     const gora = Math.max(0, qz / r), dol = Math.max(0, -qz / r), luz = 0.006 + (qx > 0 ? 0.011 : 0.001) * (1 - gora ** 0.7) * (1 - dol ** 1.5) + 0.0022 * Math.sin(a * 5 + zn + y * 40) * (1 - gora), k = 1 - (w * Math.max(0, q.Rs(a, y) - (q.R(a, y) - POD_SPODNIAMI + luz))) / r; d[i * 3] = zn * (BIODRO.x + OX * t + qx * k); d[i * 3 + 2] = BIODRO.z + OZ * t + qz * k; }
   h = new THREE.BufferGeometry(); for (const n of Object.keys(g.attributes)) h.setAttribute(n, g.attributes[n]); for (const n of Object.keys(g.morphAttributes)) h.morphAttributes[n] = g.morphAttributes[n]; h.morphTargetsRelative = g.morphTargetsRelative; h.setAttribute("position", new THREE.BufferAttribute(d, 3)); h.setIndex(g.getIndex()); for (const x of g.groups) h.addGroup(x.start, x.count, x.materialIndex);
-  h.name = g.name; h.userData = { ...g.userData, siedzace: true }; h.boundingBox = g.boundingBox; h.boundingSphere = g.boundingSphere; naSiedzaco.set(g, h); return h;
+  h.name = g.name; h.userData = { ...g.userData, siedzace: true, stojace: g }; h.boundingBox = g.boundingBox; h.boundingSphere = g.boundingSphere; naSiedzaco.set(g, h); return h;
 }
 export function spodenkiSiedzacego(korzen: THREE.Object3D | undefined): void {
   korzen?.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry?.userData.promUda) return; for (const k of ["geoBaza", "geoHD"]) { const g = m.userData[k] as THREE.BufferGeometry | undefined; if (g) m.userData[k] = spodenkiNaUdzie(g); } m.geometry = spodenkiNaUdzie(m.geometry); });
+}
+/** Spodenki w siadzie i z powrotem po wstaniu (ten sam rezerwowy siedzi, a potem idzie na rozgrzewkę). */
+export function spodenkiWPozie(korzen: THREE.Object3D, siedzi: boolean): void {
+  if (siedzi) return spodenkiSiedzacego(korzen); const wstan = (g: THREE.BufferGeometry) => { const s = g.userData.stojace as THREE.BufferGeometry | undefined; return s && !s.morphAttributes.position?.length === !g.morphAttributes.position?.length ? s : g; }; /* budowa osoby wpisana w siatkę już w siadzie (lodKsztalt.wypalona): zostaje ta z budową */
+  korzen.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry?.userData.siedzace) return; for (const k of ["geoBaza", "geoHD"]) { const g = m.userData[k] as THREE.BufferGeometry | undefined; if (g) m.userData[k] = wstan(g); } m.geometry = wstan(m.geometry); });
 }
 /** Wysokość brzegu nogawki osoby (m): zakrycie uda 2/3 na boisku, w hali i na plaży 1/2–2/3; różni się krojem kompletu i osobą (podwinięty pas, wzrost, przyzwyczajenie). */
 export function brzegNogawkiOsoby(h: number, dyscyplina: "boisko" | "hala" | "plaza", kroj = 0): number {

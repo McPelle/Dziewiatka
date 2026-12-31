@@ -129,6 +129,8 @@ Przebudowa siatek: `node scripts/postac4k/lod_zdejmij.mjs` (model bez dalszych p
 
 **Dziesięć sezonów bez powtórzonej twarzy (31.12.2026, 1.2b).** `scripts/grafika4k/dziesiecSezonow.ts`: 14 733 osoby (zawodnicy, sztab, sędziowie, trenerzy), nikt nie ma w tej samej chwili tego samego DNA co ktoś inny, najbliższa para 0,298 (próg 0,2). Ok. 20 minut.
 
+**Sztab przy ławce, dłonie na biodrach, długie włosy (31.12.2026, G40, 6.2c).** Kurtka i puchówka leżą na barkach jak koszulka pod spodem: podnoszenie materiału do kołnierza robiło garb od szyi po bark i każdy w kurtce miał tę samą sylwetkę beczki (`odziez4k.wysokosc`, `ksztaltGory`); kołnierz stoi na kurtce. Budowa z danych osoby jest znowu widoczna (`arkusz3d.mjs osoby … --sztab 1`, zdjęcie `24-sztab-sylwetki.jpg`; w Ekstraklasie podobnych par w jednym klubie 7 na 108). Ręce na biodrach: szerokość bioder mierzona na siatce w tej pozie, z kurtką i skalą kości — dłoń leży na boku, a nie 3–6 cm od niego (`receNaBiodrach`). Długie włosy: rdzeń fryzury w barwie i świetle pasm, 1,5 mm pod nimi — z tyłu wychodził na wierzch jako czarny prostokąt (`wlosyModelu`, zdjęcie `25-wlosy-kobiet.jpg`). Chód i postawa każdej osoby są jej własne, z wiekiem cięższe — sprawdza to `podobienstwo.ts`.
+
 **WebGPU.** Twarz i włosy 4K celowo nie mają portu: scena z taką postacią zostaje na WebGL i wygląda wszędzie tak samo (`renderer/zgodnosc.ts`).
 
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
