@@ -1,35 +1,59 @@
 // Dane, które po wysłaniu na kartę leżały drugi raz w pamięci strony: siatki trybun i upieczonych osób, gotowe tekstury strojów i twarzy tego meczu. Telefon zamyka kartę przeglądarki za sumę
-// (strona + grafika), więc kopia znika zaraz po wysłaniu. Gdyby ktoś ją jednak czytał w trakcie meczu (promień, pomiar), wraca z karty. Tylko dla rzeczy zbudowanych dla jednego meczu: scena
-// po stracie karty i tak powstaje od nowa, a wspólne modele (następny mecz wysyła je drugi raz) zostają w całości.
+// (strona + grafika), więc kopia znika zaraz po wysłaniu. Gdyby ktoś ją jednak czytał w trakcie meczu (promień, pomiar), wraca z karty. Tylko dla rzeczy, które nie przeżywają meczu: scena
+// po stracie karty i tak powstaje od nowa. Co zostaje na następny mecz (piłka, czapki, rzeczy przy ławce), ma tablice cały czas.
 import * as THREE from "three";
+import { poOstatniejScenie } from "./koniecSceny";
 
 type Tab = Float32Array | Int8Array | Uint8Array | Int16Array | Uint16Array | Uint32Array;
 type Zrodlo = (THREE.BufferAttribute | THREE.InterleavedBuffer) & { onUpload(f: () => void): unknown };
-let karta: WeakRef<WebGL2RenderingContext> | null = null;
-/** karta bieżącej sceny (woła oszczednosc.bezPytanDoKarty) */ export const kartaSceny = (gl: unknown): void => { karta = gl && typeof (gl as WebGL2RenderingContext).getBufferSubData === "function" ? new WeakRef(gl as WebGL2RenderingContext) : null; };
-/** pomiar: ile tablic i MB oddano, ile wróciło z karty, ile razy zabrakło danych */ export const stanKarty = { oddane: 0, mb: 0, wrocilo: 0, brak: 0, tekstury: 0, teksturyMb: 0 };
+/** Która tablica leży w którym buforze karty meczu: zapisuje się przy wysłaniu, więc siatka narysowana gdzie indziej (portret w menu) nie pomyli się z meczem. */
+interface NaKarcie { gl: WebGL2RenderingContext; b: WebGLBuffer }
+let bufory = new WeakMap<object, NaKarcie>(); const zyje = (z: NaKarcie): boolean => !z.gl.isContextLost() && z.gl.isBuffer(z.b);
+/** karta bieżącej sceny (woła oszczednosc.bezPytanDoKarty) */
+export function kartaSceny(gl0: unknown): void {
+  const gl = gl0 as (WebGL2RenderingContext & { __bufory?: boolean }) | null; if (!gl || gl.__bufory || typeof gl.getBufferSubData !== "function" || typeof gl.bufferData !== "function") return; gl.__bufory = true; const s = gl.bufferData.bind(gl) as (...a: unknown[]) => void;
+  (gl as unknown as { bufferData: (...a: unknown[]) => void }).bufferData = (...a) => { s(...a); const D = a[1]; if (!ArrayBuffer.isView(D)) return; const z = bufory.get(D); if (z && z.gl !== gl && zyje(z)) return; const b = gl.getParameter(a[0] === gl.ELEMENT_ARRAY_BUFFER ? gl.ELEMENT_ARRAY_BUFFER_BINDING : gl.ARRAY_BUFFER_BINDING) as WebGLBuffer | null; if (b) bufory.set(D, { gl, b }); };
+}
+/** pomiar: ile tablic i MB oddano, ile wróciło z karty, ile razy zabrakło danych */ export const stanKarty: { oddane: number; mb: number; wrocilo: number; wrociloMb: number; brak: number; tekstury: number; teksturyMb: number; /** próba: kto czyta oddane tablice */ kto?: Record<string, number>; /** kto chciał tablicy, której już nie ma */ gdzie?: string[] } = { oddane: 0, mb: 0, wrocilo: 0, wrociloMb: 0, brak: 0, tekstury: 0, teksturyMb: 0 };
 if (typeof window !== "undefined") (window as unknown as { __naKarcie?: unknown }).__naKarcie = stanKarty;
-const zapisane = new WeakSet<object>();
+const zapisane = new WeakSet<object>(), siatki = new WeakSet<object>();
+/** Siatka dostała lżejsze atrybuty (atrybuty.lzejszaGeometria): nowe też zostają tylko na karcie. */ export const odNowaNaKarcie = (g: THREE.BufferGeometry): void => { if (siatki.has(g)) tylkoNaKarcie(g); };
+/** ustawia sprzatanie.ts na czas zamykania ostatniej sceny */ export const zamykanie = { trwa: false, /** karty meczu już nie ma: tablice wspólnych modeli nie trzymają jej dalej */ koniec(): void { this.trwa = false; bufory = new WeakMap(); oddane = new WeakMap(); } };
+const atrybuty = (g: THREE.BufferGeometry): Zrodlo[] => [...Object.values(g.attributes), ...(g.index ? [g.index] : [])].map((a0) => ((a0 as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a0 as unknown as THREE.InterleavedBufferAttribute).data : a0) as Zrodlo);
 
-function oddaj(a: Zrodlo, indeks: boolean): void {
-  const gl = karta?.deref(), D = a.array as unknown as Tab; if (!gl || gl.isContextLost() || !D?.byteLength || Object.getOwnPropertyDescriptor(a, "array")?.get) return;
-  const b = gl.getParameter(indeks ? gl.ELEMENT_ARRAY_BUFFER_BINDING : gl.ARRAY_BUFFER_BINDING) as WebGLBuffer | null; if (!b) return; const T = D.constructor as new (n: number) => Tab, n = D.length;
+/** Tablica atrybutu znika, jeśli leży już na karcie meczu; pierwszy odczyt sprowadza ją z powrotem. */
+let oddane = new WeakMap<object, NaKarcie>(), zwrot = false; const czytane = new WeakSet<object>(), wroc = (a: Zrodlo): void => { const z = oddane.get(a); if (z && Object.getOwnPropertyDescriptor(a, "array")?.get && zyje(z)) { zwrot = true; try { void a.array; } finally { zwrot = false; } } };
+function oddaj(a: Zrodlo): void {
+  if (czytane.has(a) /* ktoś na niej liczy: zostaje, żeby nie wracała z karty co klatkę */ || Object.getOwnPropertyDescriptor(a, "array")?.get) return; const D = a.array as unknown as Tab, z = D?.byteLength ? bufory.get(D) : undefined; if (!z || z.gl.isContextLost()) return; const T = D.constructor as new (n: number) => Tab, n = D.length;
   const zwykla = (w: Tab) => Object.defineProperty(a, "array", { configurable: true, enumerable: true, writable: true, value: w });
-  stanKarty.oddane++; stanKarty.mb += D.byteLength / 1048576;
+  stanKarty.oddane++; stanKarty.mb += D.byteLength / 1048576; oddane.set(a, z);
   Object.defineProperty(a, "array", { configurable: true, enumerable: true, set: zwykla, get: () => {
-    const w = new T(n), g = gl; if (!g.isContextLost() && g.isBuffer(b)) { const byl = g.getParameter(g.COPY_READ_BUFFER_BINDING) as WebGLBuffer | null; g.bindBuffer(g.COPY_READ_BUFFER, b); g.getBufferSubData(g.COPY_READ_BUFFER, 0, w); g.bindBuffer(g.COPY_READ_BUFFER, byl); stanKarty.wrocilo++; }
-    else if (stanKarty.brak++ < 3) console.warn("[mecz3d] tablica oddana na kartę, a karty już nie ma"); zwykla(w); return w; } });
+    const w = new T(n), g = z.gl; if (!zwrot) czytane.add(a); if (zyje(z)) { const byl = g.getParameter(g.COPY_READ_BUFFER_BINDING) as WebGLBuffer | null; g.bindBuffer(g.COPY_READ_BUFFER, z.b); g.getBufferSubData(g.COPY_READ_BUFFER, 0, w); g.bindBuffer(g.COPY_READ_BUFFER, byl); bufory.set(w, z); stanKarty.wrocilo++; stanKarty.wrociloMb += w.byteLength / 1048576; if (stanKarty.kto ??= (globalThis as { __kartaKto?: boolean }).__kartaKto ? {} : undefined) { const k = String(new Error().stack).split("\n").slice(2, 6).join(" < "); stanKarty.kto[k] = (stanKarty.kto[k] ?? 0) + w.byteLength / 1048576; } }
+    else if (stanKarty.brak++ < 5) { (stanKarty.gdzie ??= []).push(`${T.name} ${n} ${String(new Error().stack).split("\n").slice(2, 7).join(" < ")}`); console.warn("[mecz3d] tablica oddana na kartę, a karty już nie ma"); } zwykla(w); return w; } });
 }
 /** Siatka zbudowana dla tego meczu: jej stałe atrybuty zostają tylko na karcie. Wołać przed pierwszym rysowaniem. */
 export function tylkoNaKarcie(g: THREE.BufferGeometry | null | undefined): void {
   if (!g || g.userData.wspolna || !g.attributes.position) return; if (!g.boundingSphere) g.computeBoundingSphere();
-  const zapisz = (a0: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, indeks: boolean) => { const a = ((a0 as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a0 as THREE.InterleavedBufferAttribute).data : a0) as Zrodlo; if (zapisane.has(a) || a.usage !== THREE.StaticDrawUsage) return; zapisane.add(a); a.onUpload(() => oddaj(a, indeks)); };
-  for (const a of Object.values(g.attributes)) zapisz(a as THREE.BufferAttribute, false); if (g.index) zapisz(g.index, true);
+  for (const a of atrybuty(g)) if (!zapisane.has(a) && a.usage === THREE.StaticDrawUsage) { zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ }
+  /* Zwolnienie samej karty w trakcie meczu (gęste włosy, gdy kamera odjedzie): dane wracają, zanim znikną bufory. Przy zamykaniu ostatniej sceny już nie. */
+  if (siatki.has(g)) return; siatki.add(g); const zwolnij = g.dispose; g.dispose = function (this: THREE.BufferGeometry) { if (!zamykanie.trwa) for (const a of atrybuty(this)) wroc(a); zwolnij.call(this); };
 }
 /** Wszystko, co stoi w gałęzi sceny zbudowanej dla tego meczu (trybuny, bandy, dach): siatki bez szkieletu i kształtów. */
 export const galazNaKarcie = (o: THREE.Object3D): void => o.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && !(m as THREE.SkinnedMesh).isSkinnedMesh && !m.userData.wspolna && !Object.keys(m.geometry?.morphAttributes ?? {}).length) tylkoNaKarcie(m.geometry); });
+/** Siatki osób (ciało, strój, buty, wszystkie plany) po wczytaniu: razem ok. 70 MB kopii na słabszym telefonie. Wzorcowy model zawodnika i jego warianty też, bo po meczu znikają i wczytują się od nowa
+ *  (łatka pilkarzModel); osoba budowana w trakcie meczu czyta je z karty. */
+export const osobyNaKarcie = (o: THREE.Object3D): void => o.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const u = m.userData as { geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry }; for (const g of [m.geometry, u.geoHD, u.geoBaza]) if (g?.attributes.skinIndex) tylkoNaKarcie(g); });
 /** Tekstura tego meczu, której nikt już nie przemaluje: po wysłaniu znikają bajty wszystkich poziomów. */
 export function teksturaNaKarcie(t: THREE.Texture | null | undefined): void {
   if (!t || t.userData.wspolna || zapisane.has(t)) return; zapisane.add(t); const byl = t.onUpdate as ((t: THREE.Texture) => void) | null;
   t.onUpdate = (() => { byl?.(t); const m = t.mipmaps as unknown as { data?: ArrayBufferView | null }[] | undefined, im = t.image as { data?: ArrayBufferView | null } | null; let b = 0; for (const q of m ?? []) if (q?.data) { b += q.data.byteLength; q.data = null; } if (im && ArrayBuffer.isView(im.data)) { b += im.data.byteLength; im.data = null; } if (b) { stanKarty.tekstury++; stanKarty.teksturyMb += b / 1048576; } }) as unknown as THREE.Texture["onUpdate"];
 }
+// ——— gęste włosy ———
+/** Po zbliżeniu na karcie zostają gęste włosy tylko kilku ostatnich osób (2–3 MB na osobę); starsze znikają w całości i przy następnym zbliżeniu policzą się od nowa w krokach. */
+const GESTE = 4, geste: { g: THREE.BufferGeometry; zapomnij: () => void }[] = []; let uzycia = new WeakMap<object, number>(); poOstatniejScenie(() => { geste.length = 0; uzycia = new WeakMap(); });
+export function wezGeste(g: THREE.BufferGeometry): void { const i = geste.findIndex((x) => x.g === g); if (i >= 0) geste.splice(i, 1); uzycia.set(g, (uzycia.get(g) ?? 0) + 1); }
+export function odlozGeste(g: THREE.BufferGeometry, zapomnij: () => void): void {
+  uzycia.set(g, Math.max(0, (uzycia.get(g) ?? 0) - 1)); const i = geste.findIndex((x) => x.g === g); if (i >= 0) geste.splice(i, 1); geste.push({ g, zapomnij });
+  while (geste.length > GESTE) { const s = geste.shift()!; if (uzycia.get(s.g)) continue; s.zapomnij(); (s.g.userData as { zapomnij?: () => void }).zapomnij?.(); const byl = zamykanie.trwa; zamykanie.trwa = true; try { s.g.dispose(); } finally { zamykanie.trwa = byl; } }
+}
+/* wspólne moduły gry (włosy) nie znają silnika meczu: siatka policzona w trakcie meczu zgłasza się tędy */ (globalThis as { __naKarte?: (g: THREE.BufferGeometry) => void }).__naKarte = tylkoNaKarcie;

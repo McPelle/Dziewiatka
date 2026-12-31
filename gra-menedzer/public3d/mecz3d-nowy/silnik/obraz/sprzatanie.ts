@@ -3,6 +3,7 @@
 import type * as THREE from "three";
 import { poLudziach, zObiektu } from "./dobudowa";
 import { wykonajKoniec, wykonajPoOstatniej } from "./koniecSceny";
+import { zamykanie } from "./naKarcie";
 import { zywi } from "./pieczone";
 
 const zyje = new Set<THREE.Object3D>();
@@ -13,8 +14,8 @@ export const scenaRusza = (s: THREE.Object3D): void => { zyje.add(s); mecz(true)
 export function scenaZamknieta(s: THREE.Object3D, silnik: unknown, oddaj: () => void): void {
   zyje.delete(s); const W = globalThis as unknown as Record<string, unknown>, jej = (n: string) => { const q = W[n] as { scena?: unknown } | undefined; return q === s || (!!silnik && q === silnik) || q?.scena === s; };
   if (silnik) (silnik as { maPostac?: unknown }).maPostac = undefined; /* silnik zostaje przy meczu (wynik, statystyki), scena — nie */
-  wykonajKoniec(s); const czesci = [...s.children]; oddaj();
+  wykonajKoniec(s); const czesci = [...s.children]; zamykanie.trwa = !zyje.size; oddaj();
   for (const n of OKIENKA) if (W[n] !== undefined && (!zyje.size || jej(n))) W[n] = undefined;
   if (!zyje.size || zywi.scena === s) { zywi.rysuje = null; zywi.scena = null; } if (!zyje.size) { mecz(false); poLudziach.length = 0; zObiektu.length = 0; wykonajPoOstatniej(); }
-  for (const o of czesci) if (o.parent === s) o.parent = null; s.children = []; s.userData = {}; // zapomniany uchwyt do jednej części nie trzyma całej sceny
+  for (const o of czesci) if (o.parent === s) o.parent = null; s.children = []; s.userData = {}; if (zamykanie.trwa) zamykanie.koniec(); // zapomniany uchwyt do jednej części nie trzyma całej sceny
 }

@@ -2,6 +2,9 @@
 // Ta sama treść u wielu osób to jeden bufor. Miejsce wierzchołka zawodnika zostaje w pełnej dokładności, bo czytają je i liczą na nim inne moduły.
 import * as THREE from "three";
 import type { Postac } from "../../../../src/ui/three/zawodnik3d";
+import { wTleMeczu } from "./dobudowa";
+import { poOstatniejScenie } from "./koniecSceny";
+import { odNowaNaKarcie, osobyNaKarcie } from "./naKarcie";
 
 export type Atrybut = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
 const ogr = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
@@ -28,10 +31,12 @@ function lzejszy(n: string, a: THREE.BufferAttribute): Atrybut | null {
 }
 /** Lżejsze atrybuty jednej geometrii. Zmieniane w trakcie gry zostają, jak były. */
 export function lzejszaGeometria<T extends THREE.BufferGeometry | null | undefined>(g: T): T {
-  if (g) for (const [n, a0] of Object.entries(g.attributes)) { const a = a0 as THREE.BufferAttribute; if (n === "position" || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.usage !== THREE.StaticDrawUsage) continue; let q = zamienione.get(a); if (!q) { const w = lzejszy(n, a); if (!w) continue; q = wspolnyAtrybut(n, w); zamienione.set(a, q); } g.setAttribute(n, q as THREE.BufferAttribute); } return g;
+  if (g) for (const [n, a0] of Object.entries(g.attributes)) { const a = a0 as THREE.BufferAttribute; if (n === "position" || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.usage !== THREE.StaticDrawUsage) continue; let q = zamienione.get(a); if (!q) { const w = lzejszy(n, a); if (!w) continue; q = wspolnyAtrybut(n, w); zamienione.set(a, q); } g.setAttribute(n, q as THREE.BufferAttribute); } if (g) odNowaNaKarcie(g); return g;
 }
 /** Zamienia atrybuty siatek postaci (raz, przed pierwszym rysowaniem). */
 export function lzejszaPostac(p: Postac): void {
   if (p.g.userData.lzejsza) return; p.g.userData.lzejsza = true; const byly = new Set<THREE.BufferGeometry>();
   p.g.traverse((o) => { const m = o as THREE.Mesh, g = m.geometry; if (!m.isMesh || !g || byly.has(g) || !CZESCI.test(String(m.userData.czesc ?? ""))) return; byly.add(g); lzejszaGeometria(g); });
+  if (wTleMeczu()) osobyNaKarcie(p.g); /* zmiennik zbudowany w trakcie gry; reszta — naraz, na końcu wczytywania */
 }
+poOstatniejScenie(() => wspolne.clear()); // po meczu zostawało w nim 27 MB
