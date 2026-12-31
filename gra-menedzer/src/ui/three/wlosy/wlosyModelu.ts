@@ -4,7 +4,7 @@
 // Siatka w układzie głowy portretowej, przyczepiona do kości głowy (jak okulary w twarzModelu.ts).
 import * as THREE from "three";
 import { atlasWlosow } from "./tekstura";
-import { daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
+import { zapomnijKarty, daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
 import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, wUchu, type GlowaKart } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
 import { barwaWlosow3D } from "../twarzParametry";
@@ -44,6 +44,8 @@ export function siatkaOpaskiModelu(rodzaj: "frotka" | "opaska", kolor: string, l
   m.name = "opaskaGlowy"; m.userData.czesc = "OpaskaGlowy"; m.renderOrder = 2; m.castShadow = false; return m;
 }
 const geometrie = new Map<string, THREE.BufferGeometry>();
+/** 2.3.0 (pamięć): po meczu znikają fryzury i kopie głów jego uczestników — bez tego każdy mecz zostawiał ok. 50 MB. Następna scena policzy tylko swoje. */
+export function zwolnijFryzury(): void { for (const g of geometrie.values()) g.dispose(); geometrie.clear(); pamiec4k.clear(); glowy4kM.clear(); zapomnijKarty(); }
 
 /** Czy model dostanie karty włosów (wtedy „czapka” modelu ma zostać przy czaszce). */
 export function maKartyWScenie(p: ParametryTwarzy): boolean { return stylObjetosciowy(p.fryzura3d); }
