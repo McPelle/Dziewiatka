@@ -689,7 +689,7 @@ if (uProj > 0.5) { // projekt kompletu (przód/tył z jednej tekstury, jak stroj
 } else` : "";
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor; uniform float uKol3d;\n" + UNIFORMY_KOLNIERZA_GLSL + "\n" + KOLNIERZ3D_GLSL + (nadr ? NADRUK_GLSL : "") + (projekt ? " varying vec3 vNorM; uniform sampler2D uWzorTex; uniform float uProj; uniform vec3 uRzut;" : ""))
       .replace("#include <color_fragment>", `#include <color_fragment>${proj}
-if ((uWzor > 0.5 && uWzor < 1.5 && fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && abs(vPozM.x) > 0.21 && vPozM.y > 1.352)) diffuseColor.rgb = uDod;${nadr ? "\ndiffuseColor.rgb = nadruk(diffuseColor.rgb, vPozM, gl_FrontFacing ? 1.0 : 0.0);" : ""}
+if ((uWzor > 0.5 && uWzor < 1.5 && fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && abs(vPozM.x) > ${SZEW_REKAWA("vPozM")} && vPozM.y > 1.352)) diffuseColor.rgb = uDod;${nadr ? "\ndiffuseColor.rgb = nadruk(diffuseColor.rgb, vPozM, gl_FrontFacing ? 1.0 : 0.0);" : ""}
 if (uKol3d < 0.5 && vPozM.y > 1.47 && abs(vPozM.x) < 0.2) { // 2.1.18: przy kołnierzu 3D (kolnierzSzyja3d) bez malowania 2D — nadruk koszulki biegnie do szwu ściągacza
   // kołnierz przy szyi (kolnierz3d.ts): krawędź = elipsa wokół szyi, ściągacz o realnej szerokości (okrągły / V / polo / guzik / stójka);
   // w otworze (V, resztki siatki nad krawędzią) — skóra postaci (uSk)
@@ -920,12 +920,13 @@ function indeksLod(src: THREE.BufferGeometry, cywil: boolean, boso = false): THR
   zap[kl] = at; LOD_IX.set(src, zap); return at;
 }
 /** 2.2.0 UBIÓR: w siatkach planu średniego i dalekiego jedna trzecia trójkątów getra i skarpety miała normalne odwrócone względem ściany
- *  (uproszczenie siatki) — na goleniach ciemne plamy z kamery TV. Normalna wierzchołka zgodna ze średnią swoich ścian; raz na geometrię. */
+ *  (uproszczenie siatki) — na goleniach ciemne plamy z kamery TV. Normalna wierzchołka zgodna ze średnią swoich ścian; raz na geometrię.
+ *  Tak samo barki koszulki (część 4): na prawym barku między kołnierzem a rękawem świecił granatowy trójkąt jak szczelina. */
 function naprawNormalneNog(g: THREE.BufferGeometry): void {
   const N = g.getAttribute("normal"), P = g.getAttribute("position"), C = g.getAttribute("_czesc"), I = g.getIndex(); if (!N || !C || !I || g.userData.normalneNog) return; g.userData.normalneNog = true;
-  const noga = (i: number) => { const n = Math.round(C.getX(i)); return n >= 6 && n <= 8; }, suma = new Map<number, THREE.Vector3>(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  for (let t = 0; t < I.count; t += 3) { const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (!noga(v[0])) continue; a.fromBufferAttribute(P, v[0]); b.fromBufferAttribute(P, v[1]).sub(a); c.fromBufferAttribute(P, v[2]).sub(a); const f = b.clone().cross(c); for (const i of v) (suma.get(i) ?? suma.set(i, new THREE.Vector3()).get(i)!).add(f); }
-  const o = new Float32Array(N.count * 3); for (let i = 0; i < N.count; i++) { a.fromBufferAttribute(N, i); const f = suma.get(i); if (f && f.lengthSq() > 1e-16) { f.normalize(); if (f.dot(a) < 0.3) a.copy(f); } o.set([a.x, a.y, a.z], i * 3); }
+  const bark = (i: number) => Math.round(C.getX(i)) === 4 && P.getY(i) > 1.38, noga = (i: number) => { const n = Math.round(C.getX(i)); return (n >= 6 && n <= 8) || bark(i); }, wsp = new Map<string, number>(), id = (i: number) => { if (!bark(i)) return i; const k = `${Math.round(P.getX(i) * 1e4)},${Math.round(P.getY(i) * 1e4)},${Math.round(P.getZ(i) * 1e4)}`, j = wsp.get(k); if (j === undefined) wsp.set(k, i); return j ?? i; }, suma = new Map<number, THREE.Vector3>(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let t = 0; t < I.count; t += 3) { const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (!noga(v[0])) continue; a.fromBufferAttribute(P, v[0]); b.fromBufferAttribute(P, v[1]).sub(a); c.fromBufferAttribute(P, v[2]).sub(a); const f = b.clone().cross(c); for (const q of v) { const i = id(q); (suma.get(i) ?? suma.set(i, new THREE.Vector3()).get(i)!).add(f); } }
+  const o = new Float32Array(N.count * 3); for (let i = 0; i < N.count; i++) { a.fromBufferAttribute(N, i); const f = suma.get(id(i)); if (f && f.lengthSq() > 1e-16) { f.normalize(); if (f.dot(a) < (bark(i) ? 0.75 : 0.3)) a.copy(f); } o.set([a.x, a.y, a.z], i * 3); }
   g.setAttribute("normal", new THREE.BufferAttribute(o, 3));
 }
 const REKAW_GEO = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
@@ -953,6 +954,9 @@ if (vTkan.w > 0.5) { diffuseColor.rgb = vTkan.rgb / vTkan.w; float axL = abs(vTk
   };
   m.customProgramCacheKey = () => "tkaninaSkoraLod4";
 }
+/** 2.2.0: szew rękawa we wzorze „rekaw” (|x| w spoczynku) — lekko pochylony, przy pasze dalej od tułowia: pionowa granica 0,21 m szła tam po boku tułowia, styczna do siatki, i na rzadkiej siatce
+ *  dalszego planu wychodziły zęby. Ta sama linia z bliska, z daleka i w porcie WebGPU (portyPostaci). */
+const SZEW_REKAWA = (p: string) => `(0.21 + 0.32 * (1.43 - ${p}.y))`;
 /** 2.1.20 (sesja 5): wzór koszulki na LOD 1/2 liczony na piksel (pasy, rękawy, projekt kompletu z tekstury — ten sam rzut co
  *  materialStroju), nie w kolorach wierzchołków (rzadkie wierzchołki LOD dawały z pasów przypadkowe plamy, zgłoszenie sesji 4:
  *  skok w kadrze TV przy zmianie poziomu). Korpus koszulki ma biały kolor wierzchołka i aWzorL = 1. WebGPU: port „strojLod”. */
@@ -983,7 +987,7 @@ function wzorStrojuLod(m: THREE.Material, o: OpcjeModelu, dod: string, pr: Proje
       .replace("#include <color_fragment>", `#include <color_fragment>
 ${nadr ? "if (vWzorL < -0.5) diffuseColor.rgb = nadrukNog(diffuseColor.rgb, vPozL); else " : ""}if (vWzorL > 0.5) {
   vec3 cw = uKoszL; float ax = abs(vPozL.x);
-  if ((uWzorL > 0.5 && uWzorL < 1.5 && fract((vPozL.x + 0.5) * 7.5) > 0.5 && ax < 0.2) || (uWzorL > 1.5 && ax > 0.21 && vPozL.y > 1.352)) cw = uDodL;
+  if ((uWzorL > 0.5 && uWzorL < 1.5 && fract((vPozL.x + 0.5) * 7.5) > 0.5 && ax < 0.2) || (uWzorL > 1.5 && ax > ${SZEW_REKAWA("vPozL")} && vPozL.y > 1.352)) cw = uDodL;
   ${pr ? `if (uProjL > 0.5) { float przod = smoothstep(-0.12, 0.12, (vPozL.z - 0.02) * 3.0);
     float xW = vPozL.y < 1.362 && ax < 0.24 ? clamp(vPozL.x, -0.187, 0.187) : vPozL.x; vec2 uP = clamp(vec2((xW - uRzutL.x) / uRzutL.z, (uRzutL.y - vPozL.y) / uRzutL.z), 0.002, 0.998), uT = clamp(vec2((-xW - uRzutL.x) / uRzutL.z, (uRzutL.y - vPozL.y) / uRzutL.z), 0.002, 0.998);
     cw = mix(texture2D(uTexL, vec2(0.5 + uT.x * 0.5, 1.0 - uT.y * 0.5)).rgb, texture2D(uTexL, vec2(uP.x * 0.5, 1.0 - uP.y * 0.5)).rgb, przod); }` : ""}${nadr ? "\n  cw = nadruk(cw, vPozL, 1.0);" : ""}
@@ -1110,7 +1114,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     const kKosz = new THREE.Color(o.koszulka), kDod = new THREE.Color(dod ?? o.koszulka);
     // kołnierz (kolor ściągacza jak shader koszulki) i lamówka krótkiego rękawa — widoczne z daleka, bez „przeskoku” przy zmianie poziomu
     const kKol = ((matKosz.userData as { uKolC?: { value: THREE.Color } }).uKolC?.value ?? kDod).clone(), kLam = kolorLamowki(o.termo ?? o.koszulka, dod, o.koszulka);
-    const zWzorem = grupa === "StrojLod" && (!!nadr || (!lekka && (!o.cywil || !!projL || o.wzor === "pasy" || o.wzor === "rekaw"))); // korpus koszulki: wzór, ściągacz, lamówka i nadruk na piksel (strojLod)
+    const zWzorem = grupa === "StrojLod" && (!!nadr || !o.cywil || !!projL || o.wzor === "pasy" || o.wzor === "rekaw"); // korpus koszulki: wzór, ściągacz, lamówka i nadruk na piksel (strojLod)
     let xRek = 0; if (grupa === "StrojLod") for (let i = 0; i < P.count; i++) if (Math.round(nr ? nr.getX(i) : 0) === 4 && P.getY(i) > 1.2) xRek = Math.max(xRek, Math.abs(P.getX(i)));
     for (let i = 0; i < P.count; i++) {
       const n = Math.round(nr ? nr.getX(i) : 0), x = P.getX(i); iTk = i;
