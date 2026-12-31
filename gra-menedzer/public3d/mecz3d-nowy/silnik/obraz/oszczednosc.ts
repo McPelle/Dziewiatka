@@ -3,6 +3,7 @@
 //  • druga mapa cienia rysowana dwa razy z tymi samymi zawodnikami (cień bohaterów kadru i tak bierze się z mapy bliskiej), a daleka odświeżana co klatkę;
 //  • pytania do karty graficznej o jej ustawienia (getParameter) przy każdym skrawku śladów na murawie — każde czeka na odpowiedź karty.
 import * as THREE from "three";
+import { poOstatniejScenie } from "./koniecSceny";
 import { ksztaltyBezKopii } from "./szybkieWczytanie";
 
 // ——— macierze tylko przy zmianie ———
@@ -63,4 +64,5 @@ export function oszczedneOdbicie(lustro: THREE.Mesh): void {
 // ——— co ma się policzyć przed rysowaniem klatki ———
 /** Kafle kibiców 3D (ok. 640 na stadionie) dostawały numer „ilu narysować” dopiero w trakcie rysowania, więc karta dostawała też wszystkie puste. Stadion wpisuje tu swój wybór i chowa puste. */
 export const przedKlatka = new Set<(r: THREE.WebGLRenderer, kam: THREE.Camera) => void>();
+poOstatniejScenie(() => przedKlatka.clear()); // trybuny zamkniętego meczu nie zostają w pamięci
 export function przygotujKlatke(r: THREE.WebGLRenderer, kam: THREE.Camera): void { if (!przedKlatka.size) return; kam.updateMatrixWorld(); for (const f of przedKlatka) { try { f(r, kam); } catch { przedKlatka.delete(f); } } }
