@@ -645,6 +645,9 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   const g4k = skoraM?.geometry.userData.postac4k ? glowaKart4k(skoraM, czapka, kosz4k, wagiTozsamosci(skoraM, baza)) : null; /* grafika 4K: zawsze czaszka z kształtem osoby — na spoczynkowej karty czubka chowały się pod wyższą głową („łysy krąg” na czubku) */ // 2.1.20: karty na czaszce postaci 4K; agent F: pod opaską — czaszka po morfach tożsamości (ta sama co pas opaski, wyglad3d2110.opaskaDopasowana)
   if (g4k?.obrysUcha) for (const m of glowy) { const mt = Array.isArray(m.material) ? m.material[0] : m.material, U = (mt?.userData.twarz as { uUchoT?: { value: THREE.Vector4 } } | undefined)?.uUchoT; if (U) U.value.set(g4k.obrysUcha[0], g4k.obrysUcha[1], g4k.obrysUcha[2] + 0.0045, g4k.obrysUcha[3] + 0.0045); } // włosy malowane też od ok. 5 mm nad uchem tej osoby
   const kartyW = !foto ? siatkaWlosowModelu(p, kolorWlosow3D(p), g4k) : null;
+  // 2.3.0 (pamięć): funkcje żyjące razem z twarzą nie trzymają kopii głowy (`g4k`, 0,6 MB na osobę — w meczu ok. 190 kopii, 110 MB). Gęstsze karty liczą ją jeszcze raz, z tych samych danych.
+  const maGlowe4k = !!g4k, geoSkory = skoraM?.geometry, geoKosz = kosz4k?.geometry, wagiGlowy = maGlowe4k ? wagiTozsamosci(skoraM!, baza) : undefined;
+  const glowaZnow = maGlowe4k ? () => glowaKart4k({ geometry: geoSkory } as THREE.Mesh, undefined, geoKosz && ({ geometry: geoKosz } as THREE.Mesh), wagiGlowy) : null;
   // 2.1.27 (tożsamość, koordynator: ta sama osoba nie może być z daleka łysa): długie włosy i dredy — karty także na planie ogólnym
   // (LOD 2, pilkarzModel.ustawLod); krótkie fryzury z daleka malowane na bryle planu (kolorujLod) jak dotąd. Ta sama, współdzielona geometria kart.
   // koszt (zrzuty.mjs --koszt-kart, profil słaby, 22 postaci na LOD 2): +10% wywołań i czasu rysowania — karty na LOD 2 tylko na mocnych
@@ -687,10 +690,10 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // twarz żywa: LOD, oczy (mruganie, wzrok), emocje meczowe na skórze — twarzMeczu/twarzZywa.ts
   // zbliżenie (LOD 2): karty włosów w gęstości portretu (rzadkie karty sceny z bliska wyglądają jak kolce); plan średni/ogólny — rzadkie
   // 2.1.20 (sesja 5): postać 4K — plan średni (radość, zmiana, ławka) w gęstości 0,6 zamiast rzadkich kart planu ogólnego („makaron”)
-  const gestosc = (l: number) => (l === 2 ? 1 : g4k && l === 1 ? LOD_SREDNI_4K : LOD_SCENY);
+  const gestosc = (l: number) => (l === 2 ? 1 : maGlowe4k && l === 1 ? LOD_SREDNI_4K : LOD_SCENY);
   let czekaLod: number | null = null; // gęstsze karty liczą się kilkadziesiąt ms — najwyżej jedna osoba na ok. 40 ms (zbliżenie grupy nie zacina obrazu); gotowe od razu
-  const wlosyLod = () => { if (czekaLod == null || !kartyW) return; const t = performance.now(); if (t - OST_WLOSY.t < 40 && !geometriaGotowa(p, gestosc(czekaLod), g4k)) return; const l = czekaLod; czekaLod = null; if (!geometriaGotowa(p, gestosc(l), g4k)) OST_WLOSY.t = t + 1; podmienWlosy(l); };
-  const podmienWlosy = kartyW ? (l: number) => { let g = geometriaWlosow(p, gestosc(l), g4k);
+  const wlosyLod = () => { if (czekaLod == null || !kartyW) return; const t = performance.now(); if (t - OST_WLOSY.t < 40 && !geometriaGotowa(p, gestosc(czekaLod), glowaZnow)) return; const l = czekaLod; czekaLod = null; if (!geometriaGotowa(p, gestosc(l), glowaZnow)) OST_WLOSY.t = t + 1; podmienWlosy(l); };
+  const podmienWlosy = kartyW ? (l: number) => { let g = geometriaWlosow(p, gestosc(l), glowaZnow);
     // sesja 5 (25.12): czapka zimowa założona (ubior3d.czapkaZimowa3d) — nowa gęstość kart też pod dzianiną (dawniej zbliżenie podmieniało
     // kopię spod czapki na pełną fryzurę: dredy i kosmyki przebijały czapkę z bliska); oryginał nowej gęstości zostaje do zdjęcia czapki
     const podCz = kartyW.userData.podCzapke as ((g: THREE.BufferGeometry) => THREE.BufferGeometry) | undefined;
