@@ -12,6 +12,7 @@ import { ubiorOsoby, type WarunkiOsoby } from "../../../../src/ui/ubiorOsob";
 import { dnaTla } from "../../../../src/engine/dna";
 import type { SylwetkiOsob, WpisSylwetki } from "../../../../src/ui/three/otoczenieMeczu/sylwetkiOsob";
 import { PILKA } from "../../../../src/ui/mecz3d/rdzen/stale";
+import { tylkoNaKarcie } from "./naKarcie";
 import { barwa8, nor8, uv16, wspolne, wspolnyAtrybut, zakres, type Atrybut } from "./atrybuty";
 import { dlonie } from "./cialo3d";
 import { postacZUbioruKroki } from "./osobyKroki";
@@ -78,7 +79,7 @@ const PM = new THREE.Matrix4(), FR = new THREE.Frustum(), KU = new THREE.Sphere(
 export class Figura {
   readonly g = new THREE.Group(); private siatki: THREE.Mesh[][] = [[], []]; private akt = 1; private u: Upieczona | null = null;
   constructor(u: Upieczona, private faza = 0) { this.g.matrixAutoUpdate = false; this.g.visible = false; /* dopóki nie dostanie miejsca (klatka): bez tego gotowi ludzie stali jeden w drugim na środku boiska */ this.ubierz(u); }
-  ubierz(u: Upieczona) { if (u === this.u) return; this.u = u; this.g.clear(); this.siatki = u.lod.map((l, n) => l.map((b) => { const m = new THREE.Mesh(b.geo, b.mat); m.matrixAutoUpdate = false; m.castShadow = false; m.receiveShadow = false; m.visible = n === this.akt; this.g.add(m); return m; })); }
+  ubierz(u: Upieczona) { if (u === this.u) return; this.u = u; this.g.clear(); this.siatki = u.lod.map((l, n) => l.map((b) => { tylkoNaKarcie(b.geo); const m = new THREE.Mesh(b.geo, b.mat); m.matrixAutoUpdate = false; m.castShadow = false; m.receiveShadow = false; m.visible = n === this.akt; this.g.add(m); return m; })); }
   /** `skala` — ile pikseli ekranu ma osoba 1 m od kamery */
   klatka(x: number, y: number, z: number, ry: number, t: number, kam: THREE.Vector3, skala: number, siedzi = false) {
     const d = Math.max(0.5, Math.hypot(x - kam.x, y + 0.9 - kam.y, z - kam.z)), px = skala / d, n = px >= (this.akt === 0 ? 44 : 55) ? 0 : 1; if (n !== this.akt) { this.akt = n; this.siatki.forEach((l, i) => l.forEach((m) => { m.visible = i === n; })); }
