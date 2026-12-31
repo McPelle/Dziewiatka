@@ -12,6 +12,7 @@ export const HERBY_Z: Record<string, ImageSourcePropType> = {
   "AND": require("../../../assets/herby/reprezentacje/AND.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "ARG": require("../../../assets/herby/reprezentacje/ARG.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "ARM": require("../../../assets/herby/reprezentacje/ARM.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
+  "ASA": require("../../../assets/herby/reprezentacje/ASA.png"), // oceaniafootball.com (lista związków członkowskich konfederacji OFC); logo federacji członkowskiej (znak towarowy federacji)
   "ATG": require("../../../assets/herby/reprezentacje/ATG.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "AUS": require("../../../assets/herby/reprezentacje/AUS.png"), // en.wikipedia (infoboks reprezentacji); CC BY-SA 4.0
   "AUT": require("../../../assets/herby/reprezentacje/AUT.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
@@ -34,6 +35,7 @@ export const HERBY_Z: Record<string, ImageSourcePropType> = {
   "CHN": require("../../../assets/herby/reprezentacje/CHN.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "CIV": require("../../../assets/herby/reprezentacje/CIV.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "CMR": require("../../../assets/herby/reprezentacje/CMR.png"), // en.wikipedia (infoboks reprezentacji); PD
+  "COK": require("../../../assets/herby/reprezentacje/COK.png"), // oceaniafootball.com (lista związków członkowskich konfederacji OFC); logo federacji członkowskiej (znak towarowy federacji)
   "COL": require("../../../assets/herby/reprezentacje/COL.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "CPV": require("../../../assets/herby/reprezentacje/CPV.png"), // fr.wikipedia (infoboks: Équipe du Cap-Vert de football); marque déposée
   "CRC": require("../../../assets/herby/reprezentacje/CRC.png"), // en.wikipedia (infoboks reprezentacji); Public domain
@@ -50,6 +52,7 @@ export const HERBY_Z: Record<string, ImageSourcePropType> = {
   "ESP": require("../../../assets/herby/reprezentacje/ESP.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "EST": require("../../../assets/herby/reprezentacje/EST.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "ETH": require("../../../assets/herby/reprezentacje/ETH.png"), // en.wikipedia (infoboks reprezentacji); PD
+  "FIJ": require("../../../assets/herby/reprezentacje/FIJ.png"), // oceaniafootball.com (lista związków członkowskich konfederacji OFC); logo federacji członkowskiej (znak towarowy federacji)
   "FIN": require("../../../assets/herby/reprezentacje/FIN.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "FRA": require("../../../assets/herby/reprezentacje/FRA.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "FRO": require("../../../assets/herby/reprezentacje/FRO.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
@@ -99,6 +102,7 @@ export const HERBY_Z: Record<string, ImageSourcePropType> = {
   "MYA": require("../../../assets/herby/reprezentacje/MYA.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "NAM": require("../../../assets/herby/reprezentacje/NAM.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "NCA": require("../../../assets/herby/reprezentacje/NCA.png"), // en.wikipedia (infoboks reprezentacji); CC0
+  "NCL": require("../../../assets/herby/reprezentacje/NCL.png"), // oceaniafootball.com (lista związków członkowskich konfederacji OFC); logo federacji członkowskiej (znak towarowy federacji)
   "NED": require("../../../assets/herby/reprezentacje/NED.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "NGA": require("../../../assets/herby/reprezentacje/NGA.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "NIR": require("../../../assets/herby/reprezentacje/NIR.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
@@ -109,6 +113,7 @@ export const HERBY_Z: Record<string, ImageSourcePropType> = {
   "PER": require("../../../assets/herby/reprezentacje/PER.png"), // en.wikipedia (infoboks reprezentacji); PD
   "PHI": require("../../../assets/herby/reprezentacje/PHI.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "PLE": require("../../../assets/herby/reprezentacje/PLE.png"), // en.wikipedia (infoboks reprezentacji); PD
+  "PNG": require("../../../assets/herby/reprezentacje/PNG.png"), // oceaniafootball.com (lista związków członkowskich konfederacji OFC); logo federacji członkowskiej (znak towarowy federacji)
   "POL": require("../../../assets/herby/reprezentacje/POL.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "POR": require("../../../assets/herby/reprezentacje/POR.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "PRK": require("../../../assets/herby/reprezentacje/PRK.png"), // en.wikipedia (infoboks reprezentacji); Public domain
@@ -117,11 +122,13 @@ export const HERBY_Z: Record<string, ImageSourcePropType> = {
   "ROU": require("../../../assets/herby/reprezentacje/ROU.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "RSA": require("../../../assets/herby/reprezentacje/RSA.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "RUS": require("../../../assets/herby/reprezentacje/RUS.png"), // en.wikipedia (infoboks reprezentacji); Public domain
+  "SAM": require("../../../assets/herby/reprezentacje/SAM.png"), // oceaniafootball.com (lista związków członkowskich konfederacji OFC); logo federacji członkowskiej (znak towarowy federacji)
   "SCO": require("../../../assets/herby/reprezentacje/SCO.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "SEN": require("../../../assets/herby/reprezentacje/SEN.png"), // fr.wikipedia (infoboks: Équipe du Sénégal de football); marque déposée
   "SKN": require("../../../assets/herby/reprezentacje/SKN.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "SLV": require("../../../assets/herby/reprezentacje/SLV.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "SMR": require("../../../assets/herby/reprezentacje/SMR.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
+  "SOL": require("../../../assets/herby/reprezentacje/SOL.png"), // oceaniafootball.com (lista związków członkowskich konfederacji OFC); logo federacji członkowskiej (znak towarowy federacji)
   "SOM": require("../../../assets/herby/reprezentacje/SOM.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "SRB": require("../../../assets/herby/reprezentacje/SRB.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "SUI": require("../../../assets/herby/reprezentacje/SUI.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
@@ -130,7 +137,9 @@ export const HERBY_Z: Record<string, ImageSourcePropType> = {
   "SVN": require("../../../assets/herby/reprezentacje/SVN.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "SWE": require("../../../assets/herby/reprezentacje/SWE.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "SYR": require("../../../assets/herby/reprezentacje/SYR.png"), // fr.wikipedia (infoboks: Équipe de Syrie de football); marque déposée
+  "TAH": require("../../../assets/herby/reprezentacje/TAH.png"), // oceaniafootball.com (lista związków członkowskich konfederacji OFC); logo federacji członkowskiej (znak towarowy federacji)
   "TCA": require("../../../assets/herby/reprezentacje/TCA.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
+  "TGA": require("../../../assets/herby/reprezentacje/TGA.png"), // oceaniafootball.com (lista związków członkowskich konfederacji OFC); logo federacji członkowskiej (znak towarowy federacji)
   "THA": require("../../../assets/herby/reprezentacje/THA.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "TPE": require("../../../assets/herby/reprezentacje/TPE.png"), // fr.wikipedia (infoboks: Équipe de Taipei chinois de football); marque déposée
   "TRI": require("../../../assets/herby/reprezentacje/TRI.png"), // en.wikipedia (infoboks reprezentacji); PD
@@ -142,6 +151,7 @@ export const HERBY_Z: Record<string, ImageSourcePropType> = {
   "URU": require("../../../assets/herby/reprezentacje/URU.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "USA": require("../../../assets/herby/reprezentacje/USA.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "UZB": require("../../../assets/herby/reprezentacje/UZB.png"), // en.wikipedia (infoboks reprezentacji); PD
+  "VAN": require("../../../assets/herby/reprezentacje/VAN.png"), // oceaniafootball.com (lista związków członkowskich konfederacji OFC); logo federacji członkowskiej (znak towarowy federacji)
   "VEN": require("../../../assets/herby/reprezentacje/VEN.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "WAL": require("../../../assets/herby/reprezentacje/WAL.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "YEM": require("../../../assets/herby/reprezentacje/YEM.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)

@@ -163,7 +163,11 @@ float tkBl = 0.0, tkPot = 0.0;
   // 2.2.0: zabrudzenia w miejscu kontaktu z podłożem (ui/zabrudzenia3d): środek i promień w spoczynku modelu; rodzaj 0 trawa, 1 błoto, 2 piasek; smuga dłuższa wzdłuż ciała
   float tkKr = 0.0; ${GLSL_PLAMA("vTkPoz", "uTkBrudTex", "uTkPlamy", "uTkPlamyR", "tkBl", "tkKr")}
   // mokry materiał: ciemniejszy i bardziej nasycony (woda wypełnia splot)
-  diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.25)) * 0.78, uTkMokro);
+  // 2.2.0 (X88): nierówno — deszcz moczy najpierw barki, górę piersi i pleców oraz przód ud, boki i dół schną; plamy z tej samej tekstury brudu, a jasny materiał przylega
+  // i lekko prześwituje skórą. MODEL (brak zdjęcia wzorcowego z ulewy w dostępnych galeriach klubów); równe 0,78 na całości wyglądało jak suchy strój w cieniu
+  { float gora = max(max(smoothstep(1.18, 1.5, vTkPoz.y), 0.85 * smoothstep(0.21, 0.25, abs(vTkPoz.x)) * step(1.0, vTkPoz.y)), smoothstep(0.7, 0.95, vTkPoz.y) * (1.0 - smoothstep(0.95, 1.02, vTkPoz.y)) * smoothstep(0.0, 0.08, vTkPoz.z)), wz = texture2D(uTkBrudTex, vTkPoz.xy * 2.3 + 0.61).b * 0.6 + bm.b * 0.4;
+    float wM = uTkMokro * clamp(0.5 + 0.45 * gora + 0.7 * (wz - 0.5), 0.35, 1.0), jas = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
+    diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.3)) * 0.62 * mix(vec3(1.0), vec3(1.0, 0.92, 0.85), smoothstep(0.45, 0.85, jas)), wM); }
   // 2.1.20 (sesja 5, pkt 31): pot koszulki — ciemniejsze, wilgotne plamy na mostku, wzdłuż kręgosłupa i pod pachami; rośnie z minutą
   // (uTkPot), w deszczu znika w ogólnym przemoczeniu. Brzeg plamy nieregularny z tej samej tekstury brudu
   if (${kosz}.0 > 0.5) {
@@ -215,7 +219,7 @@ ${f4 ? "vec3 tkN0 = normal;" + GLSL_FALDY_4K + "\nif (vTkBrz > 0.5) normal = nor
     // mora: okluzja splotu (ORM.r) też wygaszana z odległością
     sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", (f4 ? THREE.ShaderChunk.aomap_fragment.replace(/texture2D\(\s*aoMap,\s*vAoMapUv\s*\)/, "tkOrm") : THREE.ShaderChunk.aomap_fragment).replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)") + (f4 ? "\n{ float tkC = mix(1.0, smoothstep(-0.05, 0.62, tkBruzda), 0.75); reflectedLight.indirectDiffuse *= tkC; reflectedLight.directDiffuse *= mix(1.0, tkC, 0.55); }" : ""));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk15-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk16-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }

@@ -77,6 +77,7 @@ function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu, bezPamieci = false): W
   // MODEL: TEMP_HALI (brak liczby w Futsal Laws of the Game 2025-26); mecz hali poznaje się po kluczu drużyny mostu (mostFP: „fp|…”), też dla sędziów
   else if (d.startsWith("fp|")) pog = { temp: TEMP_HALI, opad: null };
   else try { if (kd && k.data) pog = pogodaUbioruMeczu(k.s, kd, k.data, k.godz, k.pogoda as never); } catch { pog = undefined; }
+  if (k.temp != null && k.temp >= 26 && pog) pog.slonceNisko = true; // 2.2.0 (X88): upalny, słoneczny dzień na plaży — część bramkarzy w czapce z daszkiem (Beach Soccer Laws, Law 4: czapka bramkarza dozwolona; próg 26 °C — MODEL)
   let roz: Parameters<typeof organizatorUbioru>[0];
   try { roz = rozgrywkiMeczu(k.s, k.m as never, d); } catch { roz = undefined; } // te same rozgrywki co naszywki meczu (strojMeczu → naszywkaMeczu)
   // zapas bez planu pogody (gra nie podaje scenie daty): miesiąc z DATY GRY (dawniej z zegara komputera), ta sama reguła co sędziowie
