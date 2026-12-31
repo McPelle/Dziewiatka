@@ -19,8 +19,8 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 1 | Motor Lublin | Motor Lublin Arena | tak | porównany |
 | 1 | Piast Gliwice | Stadion Miejski w Gliwicach | tak | wnętrze porównane; MODEL: elewacja, brak obrysu misy |
 | 1 | Pogoń Szczecin | Stadion Miejski w Szczecinie | tak | opis i obrys; MODEL: ściany, dach |
-| 1 | Radomiak Radom | Stadion im. Braci Czachorów | tak | obrys; kondygnacje do potwierdzenia innym źródłem; MODEL: ściany, dach, krzesełka |
-| 1 | Raków Częstochowa | Miejski Stadion Piłkarski Raków w Częstochowie | tak | wygląd do potwierdzenia innym źródłem (gol24.pl wyklucza roboty AI) |
+| 1 | Radomiak Radom | Stadion im. Braci Czachorów | tak | obrys i liczba kondygnacji z mapy; MODEL: ściany, dach, krzesełka |
+| 1 | Raków Częstochowa | Miejski Stadion Piłkarski Raków w Częstochowie | tak | układ trybun i miejsca z opisu; MODEL: krzesełka, ściany, dach (barwy klubu) |
 | 1 | Śląsk Wrocław | Stadion Miejski we Wrocławiu | tak | porównany |
 | 1 | Widzew Łódź | Stadion Widzewa Łódź | tak | porównany |
 | 1 | Wieczysta Kraków | Stadion Miejski w Krakowie | tak | gra na stadionie Wisły (jak wyżej) |

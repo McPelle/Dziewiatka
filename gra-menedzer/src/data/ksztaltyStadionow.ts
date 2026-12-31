@@ -122,9 +122,10 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     "Stadion Miejski w Gliwicach (2011): jednopoziomowa misa pod ciemnym dachem; krzesełka niebieskie z czerwonym napisem „GLIWICE”, trybuna główna czerwona.",
     { trybuny: { S: { u: 0.3, dach: true, k: ["#d3202c"] }, N: { u: 0.28, dach: true }, W: { u: 0.21, dach: true }, E: { u: 0.21, dach: true } }, elewacja: "#c4cacd" }),
   "Raków Częstochowa": {
-    trybuny: { S: { u: 0.19, dach: true, k: ["#a8243a", "#22427f"] }, N: { u: 0.54 }, E: { u: 0.22 }, W: { u: 0.05, d: 0.5 } },
-    krzeselka: ["#b8283e", "#264a92", "#b8283e", "#264a92"], wzor: "mozaika", elewacja: "#22427f",
-    opis: "Stadion Rakowa: cztery osobne trybuny z modułów; główna pod dachem, naprzeciw odkryta z napisem „RAKÓW” na czerwono-niebieskich krzesełkach, za bramkami niższe.",
+    // układ i miejsca: stadiony.net (z wyniku wyszukiwania, strona niepobierana) + obrys OSM; krzesełka i ściany — MODEL w barwach klubu
+    trybuny: { S: { u: 0.19, dach: true }, N: { u: 0.54 }, E: { u: 0.22 }, W: { u: 0.05, d: 0.5 } },
+    krzeselka: ["#c8102e", "#1d3f94"], wzor: "sektory",
+    opis: "Stadion Rakowa: cztery osobne trybuny, główna pod dachem, naprzeciw duża odkryta, za bramkami niższe; mała dla gości.",
   },
   // Wieczysta (Ekstraklasa 2026/27) gra na stadionie im. Reymana — WSPOLNE_STADIONY niżej; Chałupnika 16 zostaje rezerwom (III liga)
   "Wieczysta II Kraków": glownaIOdkryta(["#f2c230", "#222222"], "Stadion przy Chałupnika: kameralny obiekt, zadaszona trybuna główna (?).", {}, 0.5),
