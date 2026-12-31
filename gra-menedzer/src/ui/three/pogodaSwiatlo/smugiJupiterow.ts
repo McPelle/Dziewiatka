@@ -10,7 +10,8 @@ export interface SmugiJupiterow { obiekt: THREE.Mesh; ustawSile: (x: number) => 
 /** Siła smug 0..1 z warunków: noc i włączone jupitery; mgła (gęstość 0..1) albo deszcz (natężenie 0..1). */
 export function silaSmug(noc: boolean, jupitery: boolean, mgla: number, deszcz: number): number {
   if (!noc || !jupitery) return 0;
-  return Math.max(0, Math.min(1, Math.max(mgla * 1.1, deszcz * 0.6)));
+  const x = Math.max(mgla * 1.1, deszcz * 0.6);
+  return x < 0.35 ? 0 : Math.min(1, x) * 0.5; // lekkie zamglenie zwykłej nocy: bez snopów (wyglądały jak szare trójkąty na niebie); mgła i ulewa — ledwie widoczne
 }
 
 export function zbudujSmugiJupiterow(glowice: THREE.Vector3[], sila: number, o: { maks?: number; lekka?: boolean } = {}): SmugiJupiterow | null {

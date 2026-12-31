@@ -43,25 +43,27 @@ export function dekodujOtoczenie(s: string): OtoczenieOsm | null {
   const zz = (v: number) => (v % 2 ? -(v + 1) / 2 : v / 2);
   const sv = () => zz(u());
   const by = () => b[i++];
-  const wersja = by(); if (wersja !== 1 && wersja !== 2) return null;
+  const wersja = by(); if (wersja < 1 || wersja > 3) return null;
   const kat = wersja >= 2 ? (by() / 256) * Math.PI * 2 : 0;
+  // wersja 3: przesunięcie do dokładnego środka boiska (scripts/stadiony/srodki_boisk.py)
+  const dx = wersja >= 3 ? (by() - 128) / 2 : 0, dz = wersja >= 3 ? (by() - 128) / 2 : 0;
   const pkt = (q: number, last: number[]): P2[] => {
     const n = u(), p: P2[] = [];
-    for (let k = 0; k < n; k++) { last[0] += sv(); last[1] += sv(); p.push([last[0] * q, last[1] * q]); }
+    for (let k = 0; k < n; k++) { last[0] += sv(); last[1] += sv(); p.push([last[0] * q + dx, last[1] * q + dz]); }
     return p;
   };
   const budynki: BudynekOsm[] = [];
   { const n = u(), last = [0, 0]; for (let k = 0; k < n; k++) { const typ = by(), h = by() / 2; budynki.push({ typ, h, p: pkt(0.5, last) }); } }
   const drzewa: DrzewoOsm[] = [];
-  { const n = u(); let x = 0, z = 0; for (let k = 0; k < n; k++) { const a = u(), rodzaj = (a % 4) as 0 | 1 | 2; x += zz(Math.floor(a / 4)); z += sv(); drzewa.push({ x, z, rodzaj }); } }
+  { const n = u(); let x = 0, z = 0; for (let k = 0; k < n; k++) { const a = u(), rodzaj = (a % 4) as 0 | 1 | 2; x += zz(Math.floor(a / 4)); z += sv(); drzewa.push({ x: x + dx, z: z + dz, rodzaj }); } }
   const wiel = (q: number, zKlasa: boolean): WielokatOsm[] => { const n = u(), last = [0, 0], w: WielokatOsm[] = []; for (let k = 0; k < n; k++) { const kk = zKlasa ? by() : 0; w.push({ k: kk, p: pkt(q, last) }); } return w; };
   const lasy = wiel(2, true), uzytki = wiel(2, true);
   const drogi = wiel(1, true), tory = wiel(1, false), parkingi = wiel(1, false);
   const boiska: BoiskoOsm[] = [];
-  { const n = u(); for (let k = 0; k < n; k++) { const kk = by(), x = sv() / 2, z = sv() / 2, dl = u() / 2, sz = u() / 2, kat = (by() / 256) * Math.PI; boiska.push({ k: kk, x, z, dl, sz, kat }); } }
+  { const n = u(); for (let k = 0; k < n; k++) { const kk = by(), x = sv() / 2 + dx, z = sv() / 2 + dz, dl = u() / 2, sz = u() / 2, kat = (by() / 256) * Math.PI; boiska.push({ k: kk, x, z, dl, sz, kat }); } }
   const ogrodzenia = wiel(1, true), wody = wiel(2, false), cieki = wiel(2, true);
   const poi: PoiOsm[] = [];
-  { const n = u(); for (let k = 0; k < n; k++) { const kk = by(), x = sv(), z = sv(); poi.push({ k: kk, x, z }); } }
+  { const n = u(); for (let k = 0; k < n; k++) { const kk = by(), x = sv() + dx, z = sv() + dz; poi.push({ k: kk, x, z }); } }
   if (i > b.length) return null;
   // północ w układzie gry: x = sin(kąt), z = −cos(kąt) (x wzdłuż osi boiska, z = −v)
   return { polnoc: [Math.sin(kat), -Math.cos(kat)], budynki, drzewa, lasy, uzytki, drogi, tory, parkingi, boiska, ogrodzenia, wody, cieki, poi };

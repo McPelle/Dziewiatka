@@ -107,7 +107,7 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Polonia Bytom": 2300,
   "Proszowianka Proszowice": 2000,
   "Radłovia Radłów": 1000,
-  "Resovia": 8030,
+  "Resovia": 11547, "Śląsk II Wrocław": 4364, "Legia II Warszawa": 1000, // Resovia: stadion Stali (stalrzeszow.pl); Oporowska po rozbiórce odkrytej trybuny (stadiumdb.com: 2784 + 1104 + 476); LTC: MODEL, tylko jedno źródło (fotmob.com)
   "Siarka Tarnobrzeg": 3770,
   "Skawa Wadowice": 2000,
   "Sokół Kleczew": 800,

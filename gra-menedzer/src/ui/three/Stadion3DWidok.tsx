@@ -1,6 +1,7 @@
 // Stadion 3D do oglądania: w zakładce klubu (zwiedzanie: obracanie, przybliżanie, przesuwanie, gotowe ujęcia, spacer,
 // pora dnia — zwiedzanie/; widać trwające budowy) i jako tło menu
 // (wolno krążąca kamera, pora dnia wg zegara w telefonie, lekki ruch obrazu przy przechylaniu telefonu).
+import { EKSPOZYCJA_PODGLADU, powietrzePodgladu } from "./powietrzePodgladu";
 import { useEffect, useRef, useState } from "react";
 import { warunkiWidokuStadionu } from "./warunkiWidoku";
 import { TloStadion } from "../TloStadion";
@@ -116,6 +117,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     const jestNoc = war.noc, jestWieczor = war.wieczor;
     const scena = new THREE.Scene();
     const swiatlaS = swiatla(scena, jestNoc, false, lekka, jestWieczor);
+    powietrzePodgladu(scena, swiatlaS, jestNoc ? "noc" : jestWieczor ? "wieczor" : "dzien"); renderer.toneMappingExposure = EKSPOZYCJA_PODGLADU;
     czesciowe.push(() => zwolnijRaz(scena));
     await oddech(); if (przerwane) return; // zadanie 2: stadion
     etap.current = "budowa stadionu";
@@ -171,6 +173,8 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
         cam.position.set(Math.cos(kat + tiltX * 0.25) * r, wysokoscKameryOrbity(stad.grupa, r, 18 + wys * r * 0.55) + tiltY * 6, Math.sin(kat + tiltX * 0.25) * r);
         cam.lookAt(0, 2, 0);
       }
+      // stadion i słońce stoją: mapa cieni odświeżana co 15. klatkę (i w pierwszych klatkach), nie w każdej
+      if (renderer.shadowMap.enabled) { renderer.shadowMap.autoUpdate = false; if (klatki < 4 || klatki % 15 === 0) renderer.shadowMap.needsUpdate = true; }
       stad.aktualizuj(t, tlo ? 0.15 : 0); du.aktualizuj(t);
       try { if (zEfektami) { composer.render(dt); sz.poKlatce(); } else sz.klatka(scena, cam); klatki++; info.current.klatki = klatki; info.current.w = renderer.domElement.width; info.current.h = renderer.domElement.height; if (klatki === 3) etap.current = "OK"; }
       catch (e) { info.current.blad = String((e as Error)?.message ?? e).slice(0, 50); if (zEfektami) zEfektami = false; else { cancelAnimationFrame(raf); setAwaria("rysowanie: " + String((e as Error)?.message ?? e).slice(0, 60)); } } // bez poświaty, a gdy i to nie działa — 2D

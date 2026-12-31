@@ -164,7 +164,8 @@ export function oswietlenieTV(scena: THREE.Scene, sw: SwiatlaSceny, o: OpcjeOswi
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(poz, 3));
     const mat = new THREE.PointsMaterial({ map: teksturaKrazka(0.12), color: new THREE.Color(1, 0.96, 0.85).multiplyScalar(o.noc ? 2.6 : 1.6), size: o.noc ? 16 : 11, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
     poswiata = new THREE.Points(geo, mat); poswiata.name = "poswiataJupiterow"; poswiata.frustumCulled = false; poswiata.renderOrder = 4; scena.add(poswiata);
-    if (!o.lekka && wilgoc > 0.2) { wiazkiM = wiazki(glowice, (o.noc ? 0.055 : 0.03) * wilgoc); scena.add(wiazkiM); }
+    // w czystym powietrzu snopu z boku nie widać, rozprasza go dopiero mgła i opad (en.wikipedia.org/wiki/Tyndall_effect); siła — MODEL
+    if (!o.lekka && wilgoc > 0.5) { wiazkiM = wiazki(glowice, (o.noc ? 0.022 : 0.014) * wilgoc); scena.add(wiazkiM); }
   }
   // ——— mgła warstwowa ———
   // mgła tylko z pogody (studio pogody: mgła, deszcz) — nigdy z samej temperatury nocą (Gra B N4, listopad: bez mgły)

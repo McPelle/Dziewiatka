@@ -1770,5 +1770,16 @@
 "roof"
 ],
 "dach": true
+},
+{
+"klub": "Verta Suwałki",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+110,
+62
+],
+"osm": "224289098",
+"przed": null
 }
 ]

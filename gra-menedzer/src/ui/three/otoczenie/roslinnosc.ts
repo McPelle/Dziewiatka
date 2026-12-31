@@ -33,10 +33,19 @@ function materialDrzew(w: Warunki, u: UniformyOtoczenia): THREE.MeshBasicMateria
   const m = new THREE.MeshBasicMaterial({ map: _tex, alphaTest: 0.42, side: THREE.DoubleSide, color: new THREE.Color(jas * 0.97, jas * 0.97, jas * (0.97 + w.ciemno * 0.1)) });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSnieg = u.uSnieg;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute vec3 aTint; attribute vec2 aSez; varying vec3 vTint; varying vec2 vSez;")
-      .replace("#include <uv_vertex>", `#include <uv_vertex>\nvMapUv.x = (vMapUv.x + aKafel) / ${NK}.0; vTint = aTint; vSez = aSez;`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uSnieg; varying vec3 vTint; varying vec2 vSez;\nfloat h21d(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }")
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute vec3 aTint; attribute vec2 aSez; attribute float aKorona; varying vec3 vTint; varying vec2 vSez; varying float vKorona; varying vec2 vUvK;")
+      .replace("#include <uv_vertex>", `#include <uv_vertex>\nvMapUv.x = (vMapUv.x + aKafel) / ${NK}.0; vTint = aTint; vSez = aSez; vKorona = aKorona; vUvK = uv;`)
+      // widok z góry (kamera wysoko nad drzewem): zwarta pozioma korona zamiast gwiazdy z dwóch płaszczyzn; z boku korona ma rozmiar 0
+      .replace("#include <begin_vertex>", `#include <begin_vertex>
+{ vec3 nD = (modelMatrix * instanceMatrix * vec4(0.0, 0.7, 0.0, 1.0)).xyz; float zG = smoothstep(0.55, 0.8, normalize(cameraPosition - nD).y);
+  if (aKorona > 0.5) transformed.xz *= step(0.02, zG) * (0.5 + 0.5 * zG); else transformed.y *= 1.0 - 0.34 * zG; }`);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uSnieg; varying vec3 vTint; varying vec2 vSez; varying float vKorona; varying vec2 vUvK;\nfloat h21d(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }")
       .replace("#include <map_fragment>", `vec4 tx = texture2D(map, vMapUv);
+if (vKorona > 0.5) { // korona z góry: nierówny brzeg, kępy liści z tego samego atlasu, jaśniejsza od słońca
+  vec2 kp = vUvK * 2.0 - 1.0; float kt = atan(kp.y, kp.x), kr = length(kp), kb = 0.8 + 0.09 * sin(kt * 5.0 + vTint.r * 40.0) + 0.06 * sin(kt * 11.0 + vMapUv.x * 90.0); if (kr > kb) discard;
+  float kn = h21d(floor(vUvK * 9.0) + floor(vMapUv.x * 5.0)); vec4 tk = texture2D(map, vec2((floor(vMapUv.x * ${NK}.0) + 0.36 + 0.28 * fract(vUvK.x * 2.0 + kn)) / ${NK}.0, 0.5 + 0.22 * fract(vUvK.y * 2.0 + kn)));
+  vec3 kl = tk.a > 0.5 ? tk.rgb : vec3(0.1, 0.17, 0.05); tx = vec4(kl * (0.8 + 0.3 * kn) * (1.12 - 0.45 * kr * kr) * (1.0 + 0.22 * (kp.x - kp.y) * 0.7), 1.0);
+}
 float lisc = smoothstep(0.012, 0.05, tx.g - max(tx.r, tx.b * 0.97));
 float hh = h21d(floor(vMapUv * vec2(${NK * 256}.0, 256.0) / 3.0));
 if (lisc > 0.4 && hh < vSez.x) discard;
@@ -45,19 +54,17 @@ tx.rgb = mix(tx.rgb, vTint * (0.45 + lum * 1.3), lisc * vSez.y);
 tx.rgb = mix(tx.rgb, vec3(0.92, 0.94, 0.97), uSnieg * lisc * step(0.5, h21d(floor(vMapUv * vec2(${NK * 256}.0, 256.0) / 5.0) + 3.1)) * 0.85);
 diffuseColor *= tx;`);
   };
-  m.customProgramCacheKey = () => "otoczenie-drzewa";
+  m.customProgramCacheKey = () => "otoczenie-drzewa-korona";
   return m;
 }
 
-/** Dwie skrzyżowane płaszczyzny 1×1 (podstawa w 0). */
+/** Dwie skrzyżowane płaszczyzny 1×1 (podstawa w 0) i pozioma korona na 0,62 wysokości (aKorona = 1, widoczna tylko z góry). */
 function geoImpostora(): THREE.BufferGeometry {
-  const a = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), b = a.clone().rotateY(Math.PI / 2);
-  const g = new THREE.BufferGeometry();
-  const pos = [...(a.getAttribute("position").array as Float32Array), ...(b.getAttribute("position").array as Float32Array)];
-  const uv = [...(a.getAttribute("uv").array as Float32Array), ...(b.getAttribute("uv").array as Float32Array)];
-  const idx = [...(a.getIndex()!.array as Uint16Array), ...Array.from(b.getIndex()!.array as Uint16Array, (i) => i + 4)];
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-  a.dispose(); b.dispose(); return g;
+  const a = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), b = a.clone().rotateY(Math.PI / 2), c = new THREE.PlaneGeometry(0.92, 0.92).rotateX(-Math.PI / 2).translate(0, 0.62, 0);
+  const g = new THREE.BufferGeometry(), cz = [a, b, c], el = (n: string) => cz.flatMap((x) => [...(x.getAttribute(n).array as Float32Array)]);
+  g.setAttribute("position", new THREE.Float32BufferAttribute(el("position"), 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(el("uv"), 2));
+  g.setAttribute("aKorona", new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1], 1)); g.setIndex(cz.flatMap((x, k) => Array.from(x.getIndex()!.array as Uint16Array, (i) => i + 4 * k)));
+  for (const x of cz) x.dispose(); return g;
 }
 
 /** Wszystkie drzewa planu: siatka instancji impostorów + bryły tui. */

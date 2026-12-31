@@ -29,7 +29,7 @@ export const KRAJOWE_DANE: Record<string, { stadion?: string; adres?: string }> 
   "Lech Poznań": { stadion: "Stadion Poznań", adres: "ul. Bułgarska 17, 60-320 Poznań" },
   "Lechia Gdańsk": { stadion: "Polsat Plus Arena Gdańsk", adres: "ul. Pokoleń Lechii Gdańsk 1, Gdańsk" },
   "Lechia Zielona Góra": { stadion: "Stadion MOSiR w Zielonej Górze", adres: "ul. Sulechowska 37, 65-147 Zielona Góra" },
-  "Legia II Warszawa": { stadion: "Legia Training Center w Urszulin (powiat grodziski)", adres: "ul. Łazienkowska 3, 00-449 Warszawa" },
+  "Legia II Warszawa": { stadion: "Legia Training Center", adres: "ul. Legionistów 3, 05-825 Książenice" }, // pik.warszawa.pl/miejsca/legia-training-center
   "Legia Warszawa": { stadion: "Stadion Wojska Polskiego w Warszawie", adres: "ul. Łazienkowska 3, 00-449 Warszawa" },
   "Miedź Legnica": { stadion: "Stadion Miejski w Legnicy", adres: "ul. Hetmańska 2, 59-220 Legnica" },
   "Motor Lublin": { stadion: "Motor Lublin Arena", adres: "ul. Stadionowa 1, 20-405 Lublin" },
@@ -48,7 +48,7 @@ export const KRAJOWE_DANE: Record<string, { stadion?: string; adres?: string }> 
   "Radomiak Radom": { stadion: "Stadion im. Braci Czachorów", adres: "ul. Andrzeja Struga 63, 26-600 Radom" },
   "Raków Częstochowa": { stadion: "Miejski Stadion Piłkarski Raków w Częstochowie", adres: "ul. Limanowskiego 83, 42-208 Częstochowa" },
   "Rekord Bielsko-Biała": { stadion: "Centrum Sportu Rekord w Bielsku-Białej", adres: "ul. Startowa 13, 43-309 Bielsko-Biała" },
-  "Resovia": { stadion: "Stadion Resovii", adres: "ul. Stanisława Wyspiańskiego 22, 35-311 Rzeszów" },
+  "Resovia": { stadion: "Stadion Miejski w Rzeszowie", adres: "ul. Hetmańska 69, 35-078 Rzeszów" }, // cwks-resovia.pl (zapowiedzi meczów i bilety 2026); stadion przy Wyspiańskiego w przebudowie na lekkoatletyczny
   "Ruch Chorzów": { stadion: "Stadion Ruchu Chorzów", adres: "ul. Cicha 6, 41-506 Chorzów" },
   "Sandecja Nowy Sącz": { stadion: "Stadion im. Ojca Władysława Augustynka", adres: "ul. Jana Kilińskiego 47, 33-300 Nowy Sącz" },
   "Sokół Kleczew": { stadion: "Stadion Miejski w Kleczewie", adres: "Aleja 600-lecia 21, 62-540 Kleczew" },
@@ -68,8 +68,8 @@ export const KRAJOWE_DANE: Record<string, { stadion?: string; adres?: string }> 
   "Zawisza Bydgoszcz": { stadion: "Stadion im. Zdzisława Krzyszkowiaka", adres: "ul. Gdańska 163, 85-915 Bydgoszcz" },
   "Znicz Pruszków": { stadion: "Stadion Piłkarski MZOS „Znicz”", adres: "ul. Bohaterów Warszawy 4, 05-800 Pruszków" }, /* sesja 7, 24.12: stadion — https://zniczpruszkow.com.pl/klub/stadion/ (strona klubu) */
   "ŁKS Łódź": { stadion: "Stadion Miejski w Łodzi", adres: "al. Unii Lubelskiej 2, 94-020 Łódź" },
-  "Śląsk II Wrocław": { stadion: "Stadion Miejski we Wrocławiu", adres: "ul. Oporowska 62, 53-434 Wrocław" },
-  "Śląsk Wrocław": { stadion: "Stadion Miejski we Wrocławiu", adres: "ul. Oporowska 62, 53-434 Wrocław" },
+  "Śląsk II Wrocław": { stadion: "Stadion Oporowska", adres: "ul. Oporowska 62, 53-434 Wrocław" },
+  "Śląsk Wrocław": { stadion: "Tarczyński Arena Wrocław", adres: "al. Śląska 1, 54-118 Wrocław" }, // tarczynskiarenawroclaw.pl/kontakt
   "Świt Szczecin": { stadion: "MOSRiR w Szczecinie, obiekt Skolwin ul. Stołczyńska 100", adres: "ul. Stołczyńska 100, 71-831 Szczecin" },
 };
 

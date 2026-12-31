@@ -23,7 +23,7 @@ p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
 await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); localStorage.setItem("dz_profil", "sredni"); localStorage.setItem("dz_lekka", "0"); });
 const hash = arg("--hash", ""); console.log("build", czas());
 try {
-  await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#${SC === "mecz" ? "widzowie=0&" : `hala=${SC}&`}tempo=1&profil=${arg("--urzadzenie", "iphone17promax")}&${hash}`);
+  await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#${SC === "mecz" ? `widzowie=${arg("--widzowie", "0")}&` : `hala=${SC}&`}tempo=1&profil=${arg("--urzadzenie", "iphone17promax")}&${hash}`);
   await p.waitForFunction(() => !!window.__rdzen, null, { timeout: 150000 }); console.log("scena", czas()); await p.addStyleTag({ content: "body *{visibility:hidden!important} canvas{visibility:visible!important}" }); // sam obraz 3D, bez przycisków
   await p.evaluate(() => { window.__klatka = 0.2; }); await p.waitForTimeout(1000 * +arg("--sek", "4")); await p.evaluate(() => { window.__klatka = 0; });
   if (arg("--przed")) console.log(await p.evaluate(fs.readFileSync(arg("--przed"), "utf8"))); // skrypt przed kadrami (diagnostyka)

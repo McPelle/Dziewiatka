@@ -1,7 +1,8 @@
 // Zwiedzanie stadionu: przełączanie pory dnia w podglądzie bez przebudowy sceny i bez nowego kontekstu WebGL —
 // wymiana świateł (stadion3d.swiatla: niebo, mgła, słońce, reflektory-spoty) i jarzenie lamp na masztach / pod dachem.
+import { powietrzePodgladu } from "../powietrzePodgladu";
 import * as THREE from "three";
-import { swiatla, type Stadion3D, type SwiatlaSceny } from "../stadion3d";
+import { ODBICIE_DACHU, swiatla, type Stadion3D, type SwiatlaSceny } from "../stadion3d";
 
 export type Pora = "dzien" | "wieczor" | "noc";
 export const NAZWY_POR: Record<Pora, string> = { dzien: "Dzień", wieczor: "Zmierzch", noc: "Wieczór — reflektory" };
@@ -20,9 +21,12 @@ export function zmienPore(scena: THREE.Scene, stare: SwiatlaSceny, stad: Stadion
   const tlo = scena.background as THREE.Texture | null;
   const nowe = swiatla(scena, pora === "noc", false, o.lekka, pora === "wieczor");
   if (tlo && tlo !== scena.background && (tlo as THREE.Texture).isTexture) tlo.dispose();
+  powietrzePodgladu(scena, nowe, pora);
   nowe.slonce.castShadow = o.cienie;
   const moc = pora === "noc" ? 3 : pora === "wieczor" ? 2 : 0.15;
   stad.grupa.traverse((x) => {
+    const od = ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData?.uOdbicie as { value: number } | undefined; if (od) od.value = ODBICIE_DACHU[pora];
+    if (x.name === "drzewa") ((x as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setScalar(pora === "dzien" ? 0.97 : pora === "wieczor" ? 0.58 : 0.3); // impostory bez światła sceny: jasność wg pory
     if (!x.userData.lampa) return;
     const m = (x as THREE.Mesh).material as THREE.MeshStandardMaterial;
     if (m && "emissiveIntensity" in m) m.emissiveIntensity = moc;

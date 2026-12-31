@@ -52,6 +52,8 @@ export interface KsztaltStadionu {
   dachKolor?: string;
   /** otoczenie stadionu (nadpisuje heurystykę miasto/wieś) */
   otoczenie?: "metropolia" | "miasto" | "wies";
+  /** strona sektora gości — tylko ze źródłem (komentarz przy klubie); brak = „E”, patrz stronaSektoraGosci */
+  sektorGosci?: BokTrybuny;
   /** krótki opis obiektu */
   opis: string;
   /** kształt opracowany ręcznie (KSZTALTY_STADIONOW) — dopasowanie do pojemności (trybuny3d) rusza go tylko, gdy miejsca się nie mieszczą */
@@ -87,48 +89,48 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     { trybuny: { S: { u: 0.3, p: 2, dach: true }, N: { u: 0.28, p: 2, dach: true }, W: { u: 0.21, p: 2, dach: true }, E: { u: 0.21, p: 2, dach: true } }, elewacja: "#8a8f96", dachKolor: "#e6dfcb" }),
   "Legia Warszawa": misa(2, ["#00703c", "#00703c", "#0b5e33"], "mozaika",
     "Stadion Wojska Polskiego: zamknięta misa, dwa poziomy, pełny dach; dolny poziom zielony, górny mieszanka zieleni, bieli i czerwieni.",
-    { krzeselkaGorne: ["#00703c", "#00703c", "#ffffff", "#c8102e"], elewacja: "#3d4248" }),
-  "Śląsk Wrocław": misa(2, ["#1f7a3a", "#1f7a3a", "#ffffff", "#c8102e", "#8c9096"], "mozaika",
-    "Tarczyński Arena: dwupoziomowa misa pod pełnym dachem, półprzezroczysta elewacja z siatki; krzesełka wielobarwne (?).",
-    { elewacja: "#d9d3c4" }),
+    { krzeselkaGorne: ["#00703c", "#00703c", "#ffffff", "#c8102e"], elewacja: "#3d9464", trybuny: { S: { u: 0.3, p: 2, dach: true }, N: { u: 0.28, p: 2, dach: true }, W: { u: 0.21, p: 2, dach: true, k: ["#a4cdb9", "#a4cdb9", "#b4d8c6"] }, E: { u: 0.21, p: 2, dach: true } } }),
+  "Śląsk Wrocław": misa(2, ["#157a42", "#1c9048"], "mozaika",
+    "Tarczyński Arena: jedna wielka zielona misa z pasem promenady w środku, pełny dach z przezroczystym środkiem, powłoka z siatki na pierścieniach.",
+    { elewacja: "#b4b9ba" }),
   "Górnik Zabrze": {
     trybuny: { S: { u: 0.3, p: 2, dach: true }, N: { u: 0.22, dach: true }, W: { u: 0.24, p: 2, dach: true }, E: { u: 0.24, p: 2, dach: true } },
     narozniki: true, krzeselka: ["#c8102e", "#ffffff", "#1d3f94", "#1d3f94"], wzor: "mozaika", elewacja: "#2b2c30",
     opis: "Arena Zabrze: trzy dwupoziomowe zadaszone trybuny w podkowę z zamkniętymi narożnikami (2016) + domykana czwarta trybuna (?); mozaika czerwono-biało-niebieska, ciemna elewacja z rur.",
   },
-  "Wisła Kraków": {
-    trybuny: { S: { u: 0.32, p: 2, dach: true }, N: { u: 0.28, dach: true }, W: { u: 0.2, dach: true, k: ["#c8102e", "#c8102e", "#ffffff"] }, E: { u: 0.2, dach: true } },
-    krzeselka: ["#c8102e", "#c8102e", "#ffffff", "#1d3f94"], wzor: "mozaika",
-    opis: "Stadion im. Henryka Reymana: cztery osobne zadaszone trybuny, otwarte narożniki, główna dwupoziomowa (?); krzesełka czerwono-biało-niebieskie, za bramką biała gwiazda na czerwonym tle.",
-  },
-  "Jagiellonia Białystok": misa(1, ["#f2c230", "#c8102e"], "sektory",
-    "Chorten Arena (Stadion Miejski w Białymstoku): jednopoziomowa misa z pełnym dachem; krzesełka żółto-czerwone (?)."),
+  "Wisła Kraków": misa(2, ["#28479c", "#b8263c"], "sektory",
+    "Stadion im. Henryka Reymana: dwupoziomowe trybuny z zabudowanymi narożnikami pod dachem; sektory niebieskie i czerwone na przemian, białe napisy „WISŁA” i „1906” z krzesełek.", { elewacja: "#b9bdc0" }),
+  "Jagiellonia Białystok": misa(1, ["#f2b632", "#eea42c"], "mozaika",
+    "Chorten Arena (Stadion Miejski w Białymstoku): zamknięta misa, dwa poziomy przy dłuższych bokach, jeden za bramkami, pełny dach; krzesełka żółte, ku dołowi czerwone.",
+    { trybuny: { S: { u: 0.3, p: 2, dach: true }, N: { u: 0.28, p: 2, dach: true }, W: { u: 0.21, dach: true }, E: { u: 0.21, dach: true } }, elewacja: "#a9aca9" }),
   "Pogoń Szczecin": misa(1, ["#3a3d42", "#3a3d42", "#2a2c30", "#3a3d42", "#1b2a5c", "#7a1a2a"], "mozaika",
     "Stadion im. Floriana Krygiera (2022): jednopoziomowa zamknięta misa, pełny dach; dominują antracytowe krzesełka z akcentami granatu i bordo.",
     { elewacja: "#c9ccd0" }),
-  "Cracovia": czteryOsobne(["#c8102e", "#ffffff"], "pasy",
-    "Stadion Cracovii im. J. Piłsudskiego: cztery zadaszone trybuny, otwarte narożniki (?); krzesełka biało-czerwone („Pasy\")."),
+  "Cracovia": misa(1, ["#e9ebea", "#c8102e", "#e9ebea"], "sektory",
+    "Stadion Cracovii im. J. Piłsudskiego: jednopoziomowe trybuny pod dachem, zadaszone narożniki; krzesełka białe z czerwonymi sektorami („Pasy\").", { elewacja: "#a7abad" }),
   "Korona Kielce": misa(1, ["#f2c230", "#c8102e", "#f2c230"], "sektory",
     "Exbud Arena (Suzuki Arena): misa z pełnym dachem, wzdłuż boiska dwa poziomy rozdzielone pasem reklam; od lipca 2026 krzesełka żółto-czerwone na całym stadionie (cksport.pl, 23.07.2026)",
-    { trybuny: { S: { u: 0.3, dach: true, k: ["#f2c230", "#c8102e"] }, N: { u: 0.28, p: 2, dach: true }, W: { u: 0.21, dach: true }, E: { u: 0.21, dach: true } }, krzeselka: ["#f2c230", "#c8102e"] }),
-  "Motor Lublin": misa(1, ["#f2c230", "#f2c230", "#ffffff", "#1d3f94"], "mozaika",
-    "Arena Lublin: jednopoziomowa misa z pełnym dachem; krzesełka w barwach Motoru (?)."),
-  "Widzew Łódź": misa(1, ["#c8102e", "#c8102e", "#c8102e", "#ffffff"], "mozaika",
-    "Stadion Widzewa („Serce Łodzi\", 2017): jednopoziomowa zamknięta misa, pełny dach; krzesełka czerwono-białe (?)."),
-  "Zagłębie Lubin": misa(1, ["#f07d00", "#f07d00", "#1f7a3a", "#ffffff"], "mozaika",
-    "Stadion Zagłębia Lubin: zamknięta misa z pełnym dachem; krzesełka pomarańczowo-zielone (?)."),
-  "GKS Katowice": misa(1, ["#f2c230", "#1f7a3a", "#222222", "#222222"], "mozaika",
-    "Arena Katowice (2024): jednopoziomowy stadion z pełnym dachem i zamkniętymi narożnikami; krzesełka w barwach GKS (?)."),
-  "Wisła Płock": misa(1, ["#1d3f94", "#1d3f94", "#ffffff"], "mozaika",
-    "Orlen Stadion im. Kazimierza Górskiego (przebudowa 2019–2023): jednopoziomowa misa pod dachem; krzesełka niebiesko-białe (?)."),
+    { trybuny: { S: { u: 0.3, dach: true, k: ["#f2c230", "#c8102e"] }, N: { u: 0.28, p: 2, dach: true }, W: { u: 0.21, dach: true }, E: { u: 0.21, dach: true } }, krzeselka: ["#f2c230", "#c8102e"], elewacja: "#b9bab4" }),
+  "Motor Lublin": misa(1, ["#2468b8", "#2f86cc"], "pasy",
+    "Arena Lublin: jednopoziomowa misa z zaokrąglonymi narożnikami, dach z membrany i przezroczystego pasa, elewacja z metalowych lameli; krzesełka w odcieniach błękitu.", { elewacja: "#b9bec2" }),
+  "Widzew Łódź": misa(1, ["#c8242f", "#c01f2b"], "mozaika",
+    "Stadion Widzewa („Serce Łodzi\", 2017): jednopoziomowa zamknięta misa z zaokrąglonymi narożnikami, granatowy dach, ceglany budynek główny; krzesełka czerwone.", { elewacja: "#8f918e" }),
+  "Zagłębie Lubin": misa(1, ["#e2602a", "#dc5a26"], "mozaika",
+    "Stadion Zagłębia Lubin: jednopoziomowa misa z pełnym dachem; krzesełka pomarańczowe z ciemnym napisem „ZAGŁĘBIE”.", { elewacja: "#a9aba7" }),
+  "GKS Katowice": misa(1, ["#f0c51c", "#f0c51c", "#e9bd18"], "mozaika",
+    "Arena Katowice (2024): jednopoziomowy stadion pod wielkim płaskim dachem na smukłych słupach; krzesełka żółte z czarnym napisem „KATOWICE”.", { elewacja: "#26282b" }),
+  "Wisła Płock": misa(1, ["#1c4a9e", "#2a78c6", "#2a78c6"], "mozaika",
+    "Orlen Stadion im. Kazimierza Górskiego: jednopoziomowa misa pod białym dachem, zaokrąglone narożniki, elewacja z jasnych poziomych pasów; krzesełka błękitne z białymi u góry.", { elewacja: "#a9aba8" }),
   "Radomiak Radom": misa(1, ["#1f7a3a", "#1f7a3a", "#ffffff"], "mozaika",
     "Stadion im. Braci Czachorów (2023): jednopoziomowy, zadaszony, zamknięte narożniki; krzesełka zielono-białe (?)."),
-  "Piast Gliwice": misa(1, ["#1d3f94", "#c8102e", "#1d3f94"], "sektory",
-    "Stadion Miejski w Gliwicach (2011): cztery zadaszone trybuny połączone w narożnikach; krzesełka niebiesko-czerwone (?)."),
+  "Piast Gliwice": misa(1, ["#1c3f9c", "#1f46a8"], "mozaika",
+    "Stadion Miejski w Gliwicach (2011): jednopoziomowa misa pod ciemnym dachem; krzesełka niebieskie z czerwonym napisem „GLIWICE”, trybuna główna czerwona.",
+    { trybuny: { S: { u: 0.3, dach: true, k: ["#d3202c"] }, N: { u: 0.28, dach: true }, W: { u: 0.21, dach: true }, E: { u: 0.21, dach: true } }, elewacja: "#c4cacd" }),
   "Raków Częstochowa": {
-    trybuny: { S: { u: 0.45, dach: true }, N: { u: 0.3, dach: true }, W: { u: 0.25, d: 0.8 } },
-    krzeselka: ["#c8102e", "#1d3f94"], wzor: "sektory",
-    opis: "Stadion Miejski przy Limanowskiego: kameralny (ok. 5,5 tys.), zadaszone trybuny wzdłuż boiska, odkryta za bramką (?).",
+    // układ i miejsca: stadiony.net (z wyniku wyszukiwania, strona niepobierana) + obrys OSM; krzesełka i ściany — MODEL w barwach klubu
+    trybuny: { S: { u: 0.19, dach: true }, N: { u: 0.54 }, E: { u: 0.22 }, W: { u: 0.05, d: 0.5 } },
+    krzeselka: ["#c8102e", "#1d3f94"], wzor: "sektory", sektorGosci: "W", // za północną bramką (stadiony.net, z wyniku wyszukiwania); x < 0 to północ
+    opis: "Stadion Rakowa: cztery osobne trybuny, główna pod dachem, naprzeciw duża odkryta, za bramkami niższe; mała dla gości.",
   },
   // Wieczysta (Ekstraklasa 2026/27) gra na stadionie im. Reymana — WSPOLNE_STADIONY niżej; Chałupnika 16 zostaje rezerwom (III liga)
   "Wieczysta II Kraków": glownaIOdkryta(["#f2c230", "#222222"], "Stadion przy Chałupnika: kameralny obiekt, zadaszona trybuna główna (?).", {}, 0.5),
@@ -201,9 +203,10 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     wzor: "sektory", opis: "Stadion Miejski w Grudziądzu: bieżnia lekkoatletyczna, zadaszona trybuna główna (?).",
   },
   "Śląsk II Wrocław": {
-    trybuny: { S: { u: 0.45, dach: true, stara: true }, N: { u: 0.3, stara: true }, W: { u: 0.13, stara: true, d: 0.7 }, E: { u: 0.12, stara: true, d: 0.7 } },
+    // wroclaw.pl (29.09.2026): odkryta trybuna naprzeciw głównej wyburzona; stadiumdb.com: kryta 2784, północna 1104, gości 476; obrys OSM
+    trybuny: { S: { u: 0.64, dach: true, stara: true }, W: { u: 0.25, stara: true, d: 0.7 }, E: { u: 0.11, stara: true, d: 0.4 } },
     krzeselka: ["#1f7a3a", "#ffffff", "#c8102e"], wzor: "sektory",
-    opis: "Stadion Oporowska: dawny stadion Śląska, zadaszona trybuna główna, odkryte pozostałe (?).",
+    opis: "Stadion Oporowska: dawny stadion Śląska, zadaszona trybuna główna i niskie trybuny za bramkami; strona naprzeciw po rozbiórce pusta.",
   },
   "Sandecja Nowy Sącz": {
     trybuny: { S: { u: 0.5, dach: true }, N: { u: 0.3 }, W: { u: 0.2, d: 0.8 } },
@@ -224,11 +227,7 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     opis: "Stadion Suche Stawy: duży stary obiekt z bieżnią, użytkowana głównie zmodernizowana trybuna główna (?).",
   },
   "Świt Szczecin": glownaIOdkryta(["#1f7a3a", "#f2c230"], "Obiekt MOSRiR Skolwin: mała trybuna (?).", { otoczenie: "miasto" }, 0.4),
-  "Resovia": {
-    trybuny: { S: { u: 0.5, dach: true }, N: { u: 0.3 }, W: { u: 0.1, d: 0.6 }, E: { u: 0.1, d: 0.6 } }, bieznia: "lekkoatletyczna",
-    krzeselka: ["#c8102e", "#ffffff"], wzor: "sektory",
-    opis: "Stadion Resovii (Wyspiańskiego): owalny obiekt z bieżnią, zadaszona trybuna główna (?).",
-  },
+  // Resovia (2. Liga) gra na Stadionie Miejskim ze Stalą — WSPOLNE_STADIONY niżej
   "Sokół Kleczew": glownaIOdkryta(undefined, "Stadion Miejski w Kleczewie: mała zadaszona trybuna (?).", { otoczenie: "wies" }, 0.4),
   "Górnik Łęczna": {
     trybuny: { S: { u: 0.4, dach: true }, N: { u: 0.3 }, W: { u: 0.15 }, E: { u: 0.15 } },
@@ -477,7 +476,7 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
  *  Wieczysta Kraków („obiekt sportowy = Stadion Miejski”, artykuł Stadion Miejski w Krakowie: użytkownicy Wisła i Wieczysta),
  *  Pogoń Grodzisk Mazowiecki („obiekt sportowy = Stadion Znicza Pruszków”, własny nie spełnia wymogów licencji).
  *  Otoczenie OSM tych klubów buduje scripts/stadiony-dane/obiekty.py (WSPOLNE) — te same pary. */
-export const WSPOLNE_STADIONY: Record<string, string> = { "Wieczysta Kraków": "Wisła Kraków", "Pogoń Grodzisk Mazowiecki": "Znicz Pruszków" };
+export const WSPOLNE_STADIONY: Record<string, string> = { "Wieczysta Kraków": "Wisła Kraków", "Pogoń Grodzisk Mazowiecki": "Znicz Pruszków", "Resovia": "Stal Rzeszów" };
 for (const [k, g] of Object.entries(WSPOLNE_STADIONY)) if (KSZTALTY_STADIONOW[g] && !KSZTALTY_STADIONOW[k]) KSZTALTY_STADIONOW[k] = KSZTALTY_STADIONOW[g];
 
 /** Kształt stadionu klubu (rezerwy „X II" grające na stadionie pierwszego zespołu — bez dopasowania). */
@@ -485,3 +484,5 @@ export function ksztaltStadionu(nazwa: string): KsztaltStadionu | undefined {
   const r = KSZTALTY_STADIONOW[nazwa];
   return r ? { ...r, reczny: true, ...(NAPISY_KRZESEL[nazwa] ? { napis: NAPISY_KRZESEL[nazwa] } : {}) } : KSZTALTY_OSM[nazwa];
 }
+/** Strona, za którą siedzą goście (z opisu stadionu; bez źródła — „E”). */
+export const stronaSektoraGosci = (nazwa: string): BokTrybuny => KSZTALTY_STADIONOW[WSPOLNE_STADIONY[nazwa] ?? nazwa]?.sektorGosci ?? "E";

@@ -3,6 +3,8 @@
 // rysowania: na trybunę 2 siatki (dolna część + górny poziom z dachem — chowany, gdy kamera TV „siedzi" na trybunie).
 import { poleNapisu, type NapisKrzesel } from "../../data/napisyKrzesel";
 import * as THREE from "three";
+import type { BrylaStadionu } from "../../data/brylyStadionow";
+import { barwyBryly, budynekTrybuny, dachMembrany, dachPlaski, podstawaOtwarta, powloka } from "./brylaStadionu";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { BokTrybuny, KsztaltStadionu, TrybunaKsztalt } from "../../data/ksztaltyStadionow";
 import { R_ROGU, dlugoscBoku, frontTrybuny } from "../../engine/ukladTrybun";
@@ -45,10 +47,11 @@ const ciemniej = (c: THREE.Color): THREE.Color => { let d = CIEMNE.get(c); if (!
 /** Zbieracz trójkątów z kolorami wierzchołków (niezindeksowana geometria → płaskie cieniowanie). */
 export class Geo {
   p: number[] = []; c: number[] = []; r: number[] = [];
-  /** rodzaj powierzchni dla shadera (atrybut „rodzaj”): 0 — reszta, 1 — dach (blacha), 2 — stopień trybuny (beton z góry), 3 — okładzina z paneli */
+  /** rodzaj powierzchni dla shadera (atrybut „rodzaj”): 0 — reszta, 1 — dach (blacha), 2 — stopień trybuny (beton z góry), 3 — okładzina z paneli, 4 — membrana dachu, 5 — powłoka elewacji */
   rodzaj = 0;
   /** rodzaj w wierzchołkach trójkąta (zamiast stałego `rodzaj`) — dach: 1000 + położenie wzdłuż trybuny [m] (fale blachy od spodu) */
   rw: [number, number, number] | null = null;
+  /** drobne pręty (do 20 cm): osobna siatka rysowana tylko z bliska */ det?: Geo;
   tri(a: V3, b: V3, d: V3, k: THREE.Color) {
     // trójkąt o zerowym polu (zbiegające się krawędzie schodów/dachów) daje normalną 0 — czarna plama w świetle (audyt 3D)
     const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2], e2x = d[0] - a[0], e2y = d[1] - a[1], e2z = d[2] - a[2];
@@ -142,7 +145,8 @@ function bryla(g: Geo, s: Sciezka, t: number, w: number, u0: number, u1: number,
   g.quad(a(y1), b(y1), c(y1), d(y1), gora);
 }
 /** belka między dwoma punktami (kratownice dachu, poręcze) — przekrój kwadratowy w × w, bez denek */
-export function belka(g: Geo, A: V3, B: V3, w: number, k: THREE.Color) {
+export function belka(g0: Geo, A: V3, B: V3, w: number, k: THREE.Color) {
+  const g = g0.det && w <= 0.21 ? g0.det : g0; if (g !== g0) g.rodzaj = g0.rodzaj;
   const d = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize();
   const bok = new THREE.Vector3().crossVectors(d, Math.abs(d.y) > 0.95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(w / 2);
   const gora = new THREE.Vector3().crossVectors(bok, d).normalize().multiplyScalar(w / 2);
@@ -191,11 +195,14 @@ export function paletaMiejsc(paleta: string[], gorne: string[] | undefined, wzor
 interface Kolory { stopien: THREE.Color; stopien2: THREE.Color; stal: THREE.Color; wnetrze: THREE.Color; beton: THREE.Color; betonC: THREE.Color; elew: THREE.Color; szklo: THREE.Color; dachG: THREE.Color; dachD: THREE.Color; listwa: THREE.Color; szkloDach: THREE.Color }
 interface Rzad { u0: number; u1: number; y: number; dy: number; p: 0 | 1; nr: number; kol: (k: number, i?: number) => THREE.Color }
 interface Przekroj { dolne: Seg[]; gorne: Seg[]; zarys: P2[]; miejsca: { u: number; y: number; p: 0 | 1; kol: (k: number, i?: number) => THREE.Color; rz: number }[]; rzedy: Rzad[]; n1: number; uTyl: number; gora: number;
+  /** kolor krzesełka z opisu prawdziwej bryły (napis, gradient) przed paletą */ barwa?: (p: 0 | 1, nr: number, t: number) => THREE.Color | undefined;
+  /** dolny poziom bez wyjść w środku sektorów (napis z krzesełek) */ bezVom?: boolean;
+  /** otwarty tył: u ściany za dolnym poziomem i wysokość końca ukośnego spodu górnego poziomu */ tylDolny?: P2;
   /** front poziomów górnych (pas lóż): u, y od–do — szprosy przeszkleń */ loze: { u: number; y0: number; y1: number }[] }
 
 /** Przekrój trybuny: n1 rzędów dolnego poziomu, n2 górnego (0 = jednopoziomowa), n3 — trzeci poziom (wielkie stadiony),
  *  y0 — wysokość muru przy boisku. Poziomy górne cofnięte nad niższy (wspornik), między nimi pas lóż/korytarza. */
-function przekroj(n1: number, n2: number, y0: number, kmWe: (nr: number, p: 0 | 1) => (k: number, i?: number) => THREE.Color, c: Kolory, stara: boolean, n3 = 0, krzesla = false): Przekroj {
+function przekroj(n1: number, n2: number, y0: number, kmWe: (nr: number, p: 0 | 1) => (k: number, i?: number) => THREE.Color, c: Kolory, stara: boolean, n3 = 0, krzesla = false, otwartyTyl = false): Przekroj {
   const dolne: Seg[] = [], gorne: Seg[] = [], zarys: P2[] = [[0, 0], [0, y0]], miejsca: Przekroj["miejsca"] = [], rzedy: Rzad[] = [], loze: Przekroj["loze"] = [];
   // sesja 7: krzesełka jako osobne modele (InstancedMesh) — stopnie i podstopnice z betonu; kolor krzesełka zostaje w miejscach
   const stopien = (k: number) => (k % 2 ? c.stopien : c.stopien2);
@@ -240,6 +247,12 @@ function przekroj(n1: number, n2: number, y0: number, kmWe: (nr: number, p: 0 | 
       uU = u3 + n3 * GL;
     }
     const gora = y + 1.1;
+    if (otwartyTyl) { // prawdziwa bryła z promenadą: spód górnego poziomu ukośny, pod nim ściana dolnego poziomu (brylaStadionu.ts)
+      const uT = uU + 0.4, uW = uL + 2.5, yW = yG - 0.6;
+      gorne.push(okl(seg([uU, y], [uU, gora], c.beton)), seg([uU, gora], [uT, gora], c.beton), seg([uT, gora], [uT, y - 1.4], c.beton), seg([uT, y - 1.4], [uW, yW], c.betonC), okl(seg([uW, yW], [uW, 0], c.beton)));
+      zarys.push([uU, gora], [uT, gora], [uT, y - 1.4], [uW, yW], [uW, 0]);
+      return { dolne, gorne, zarys, miejsca, rzedy, n1, loze, uTyl: uT, gora, tylDolny: [uW, yW] };
+    }
     gorne.push(okl(seg([uU, y], [uU, gora], c.beton)), seg([uU, gora], [uU + 0.4, gora], c.beton), okl(seg([uU + 0.4, gora], [uU + 0.4, 0], c.elew)));
     zarys.push([uU, gora], [uU + 0.4, gora], [uU + 0.4, 0]);
     return { dolne, gorne, zarys, miejsca, rzedy, n1, loze, uTyl: uU + 0.4, gora };
@@ -395,7 +408,7 @@ function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla
   for (let i = 1; i < nb; i++) przejscia.push(s.t0 + ((s.t1 - s.t0) * i) / nb);
   // vomitoria: dolny poziom ≥ 12 rzędów, co drugi blok, rzędy rA..rA+4 (otwór ~2 m)
   const vom: number[] = [], rA = Math.round(prz.n1 * 0.4);
-  if (prz.n1 >= 12 && nb >= 2) for (let i = 0; i < nb; i += 2) vom.push(s.t0 + ((s.t1 - s.t0) * (i + 0.5)) / nb);
+  if (prz.n1 >= 12 && nb >= 2 && !prz.bezVom) for (let i = 0; i < nb; i += 2) vom.push(s.t0 + ((s.t1 - s.t0) * (i + 0.5)) / nb);
   const wPrzejsciu = (t: number, u: number) => przejscia.some((ta) => Math.abs(t - ta) * m(u) < PRZEJSCIE / 2 + ZAPAS_PRZEJSCIA);
   /** 2.2.0: także dwa rzędy przed otworem — wyjście jest wolne, nikt nie stoi w przejściu */
   const wVom = (t: number, u: number, rz: number) => rz >= rA - 2 && rz <= rA + 4 && vom.some((tv) => Math.abs(t - tv) * m(u) < VOM_SZ / 2 + 0.35);
@@ -472,7 +485,7 @@ function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla
       if (wPrzejsciu(t, mj.u) || (!mj.p && wVom(t, mj.u, mj.rz))) continue;
       const v = s.map(t, mj.u, mj.y + 0.5); (mj.p ? w.gorne : w.dolne).push(v[0], v[1], v[2]);
       if (!krzesla) continue;
-      const uk = x.u0 + 0.45, q = s.map(t, uk, x.y), f = s.map(t, uk - 1, x.y), k0 = mj.kol(odcinek(s, t), iMj), [k, lit] = napis ? napis((t - s.t0) / (s.t1 - s.t0), vP, vC, mj.p, k0, iMj + mj.rz * 977) : [k0, 0 as const], z = zac(uk, mj.p);
+      const uk = x.u0 + 0.45, q = s.map(t, uk, x.y), f = s.map(t, uk - 1, x.y), k0 = prz.barwa?.(mj.p, x.nr, t) ?? mj.kol(odcinek(s, t), iMj), [k, lit] = napis ? napis((t - s.t0) / (s.t1 - s.t0), vP, vC, mj.p, k0, iMj + mj.rz * 977) : [k0, 0 as const], z = zac(uk, mj.p);
       const zj = z * (lit ? Math.min(1, 0.7 / Math.max(0.01, 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b)) * (mj.p ? 0.9 : 1) /* litery mają się odcinać */ : jasnoscKrzesla(k, mj.p));
       (mj.p ? w.krzG : w.krzD).push(q[0], q[1], q[2], Math.atan2(f[0] - q[0], f[2] - q[2]), k.r * zj, k.g * zj, k.b * zj, kawBaza + Math.min(nKaw - 1, Math.floor(((t - s.t0) / (s.t1 - s.t0)) * nKaw)) + lit * 0.25);
     }
@@ -537,13 +550,14 @@ function widokGeometrii(g: THREE.BufferGeometry, sr: THREE.InstancedBufferAttrib
 }
 
 /** Krzesełka trybuny: kawałki ~30 m jako THREE.LOD (InstancedMesh na poziom), progi 22 / 50 m od środka kawałka. */
-function krzeslaGrupa(dane: number[], mat: THREE.Material[], geo: THREE.BufferGeometry[], ukryj?: (cam: THREE.Camera) => boolean, lekka = false): THREE.Group | null {
+function krzeslaGrupa(dane: number[], mat: THREE.Material[], geo: THREE.BufferGeometry[], ukryj?: (cam: THREE.Camera) => boolean, lekka = false, ostre = false): THREE.Group | null {
   const n = dane.length / KRZ_POLA;
   if (!n) return null;
   const kaw = new Map<number, number[]>();
   for (let i = 0; i < n; i++) { const c = Math.floor(dane[i * KRZ_POLA + 7]); let l = kaw.get(c); if (!l) kaw.set(c, (l = [])); l.push(i); }
   const grupa = new THREE.Group(); grupa.name = "trybuna:krzesla";
-  const srM = srednieMozaiki(dane, n); for (const m of mat) mipMozaikiKrzesel(m);
+  const srM = ostre ? Float32Array.from({ length: n * 3 }, (_, i) => dane[Math.floor(i / 3) * KRZ_POLA + 4 + (i % 3)]) : srednieMozaiki(dane, n); // ostre: napis z krzesełek bez uśredniania z daleka
+  for (const m of mat) mipMozaikiKrzesel(m);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), K = new THREE.Color();
   for (const idx of kaw.values()) {
     const sr = new THREE.Vector3();
@@ -597,6 +611,7 @@ export interface Trybuny3D {
   miejsca: MiejscaKibicow[];
   zasieg: number; // promień najdalszej konstrukcji od środka
   maszty: { x: number; z: number; h: number }[]; // proponowane maszty (puste → światła na dachu)
+  /** telebimy w narożnikach (prawdziwa bryła) zamiast tablicy za bramką */ telebimy?: { x: number; y: number; z: number; rotY: number; szer: number; wys: number }[];
   swiatlaDach?: THREE.Mesh; // listwa reflektorów pod dachem (misa) — pierwsza siatka; materiał wspólny dla wszystkich boków
   /** sesja 7: siatki naświetlaczy wszystkich zadaszonych boków i znaczniki głowic (położenia dla oswietlenieTV) */
   swiatlaDachWsz?: THREE.Mesh[]; glowiceDachu?: THREE.Object3D[];
@@ -761,7 +776,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
 }
 /** Budowa trybun w krokach (generator): po każdej trybunie i po narożnikach przerwa — stadion3d (wKrokach) dzieli ją między klatki. */
 export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Material, o: OpcjeTrybun, ziarno: number): Generator<string, Trybuny3D, unknown> {
-  const profil = ksWe as KsztaltStadionu & { bursztyn?: boolean; detaleSiedzen?: boolean };
+  const profil = ksWe as KsztaltStadionu & { bursztyn?: boolean; detaleSiedzen?: boolean; bryla?: BrylaStadionu; obrysMisy?: [number, number][] };
   const ks = dopasujDoPojemnosci(ksWe, poj); // trybuny z mapy często mieszczą ułamek pojemności klubu — patrz wyżej
   const grupa = new THREE.Group();
   const bieznia = ks.bieznia;
@@ -771,7 +786,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   const kolBazowy = paletaMiejsc(paleta, ks.krzeselkaGorne, ks.wzor ?? "sektory", ziarno, profil.detaleSiedzen);
   const c: Kolory = {
     stopien: kolor(0xa9aaa5), stopien2: kolor(0xa4a5a0), stal: kolor(0xd5d9dc), wnetrze: kolor(0x16191b),
-    beton: kolor(0x9a9b96), betonC: kolor(0x5d5f60), elew: kolor(ks.elewacja ?? "#8d8f8a"), szklo: kolor(0x2a3d52),
+    beton: kolor(0x9a9b96), betonC: kolor(0x5d5f60), elew: kolor(profil.bryla?.sciany ?? ks.elewacja ?? "#8d8f8a"), szklo: kolor(0x2a3d52),
     dachG: kolor(o.snieg ? "#f1f4f7" : ks.dachKolor ?? "#dfe5e8"), dachD: kolor(0xb4babe), listwa: kolor(ks.elewacja ?? "#c9cdd0"), szkloDach: kolor(o.snieg ? "#eef2f5" : "#dfe9ef"),
   };
   // pas przezroczysty dachu (duże areny: poliwęglan/ETFE/membrana) — osobny materiał półprzezroczysty, 1 siatka na bok
@@ -779,12 +794,12 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   // krzesełka (plastik): materiał pełny i dwustronny dla płaskich LOD; geometrie wspólne dla stadionu (zwalniane z siatkami)
   // także tryb lekki (iPhone domyślnie): poziomy 1 i 2 (płaszczyzny), bez pełnego modelu — patrz krzeslaGrupa
   const matKrz = (() => {
-    const plaski = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide, name: "krzeslaTrybunLod" });
-    return [new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0, name: "krzeslaTrybun" }), plaski, plaski];
+    const plaski = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide, name: "krzeslaTrybunLod" });
+    return [new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, name: "krzeslaTrybun" }), plaski, plaski];
   })();
   const geoKrz = geometrieKrzesla(), lekkaKrz = !!o.lekka;
   const gSwiatla = new Geo(), dolaczSwiatla = (x: Geo) => { for (const v of x.p) gSwiatla.p.push(v); for (const v of x.c) gSwiatla.c.push(v); };
-  const matPrzezr = prDach > 0 && !o.lekka ? new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: o.snieg ? 0.75 : 0.3, depthWrite: false, side: THREE.DoubleSide, roughness: 0.35 }) : null;
+  const matPrzezr = (prDach > 0 || (profil.bryla?.membrana && profil.obrysMisy) || profil.bryla?.dachPlaski) && !o.lekka ? new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: o.snieg ? 0.75 : 0.3, depthWrite: false, side: THREE.DoubleSide, roughness: 0.35 }) : null;
   // geometria boków: front (odległość od środka), długość
   const L_SN = bieznia ? 2 * BIEZ_A : pelnyBok("S"), L_WE = pelnyBok("W");
   const F_SN = frontBoku("S", !!bieznia), F_WE = frontBoku("W", !!bieznia);
@@ -796,14 +811,23 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     const kw = t.k ? paletaMiejsc(t.k, t.k, ks.wzor ?? "sektory", ziarno + 7) : kolBazowy;
     return (nr: number, p: 0 | 1) => (k: number, i?: number) => kw(k, nr, p, i);
   };
+  // narożnik: jeden kolor sektora na całym łuku (odcinki ścieżki mają tu 8° — barwy na przemian dawały wąskie smugi z wierzchołka)
+  const kmRogu = (t: TrybunaKsztalt) => (ks.wzor ?? "sektory") === "sektory" ? (nr: number, p: 0 | 1) => (_k: number, i?: number) => kmDla(t)(nr, p)(0, i) : kmDla(t);
+  // jednobarwne sektory i pasy bez uśredniania z sąsiadami (rozmywało granice sektorów); mozaika i przejścia barw — jak dotąd
+  const ostreKrz = (ks.wzor ?? "sektory") !== "mozaika";
   const plan = planTrybun(ks, poj);
+  const br = profil.bryla, obrys = br && narozniki ? profil.obrysMisy ?? (br.powloka || br.dachPlaski ? [] : undefined) : undefined; // prawdziwa bryła na obrysie z mapy (brylaStadionu.ts)
   for (const st of boki) {
     const t = ks.trybuny[st]!;
     const { d, n1, n2, n3 } = plan.find((p) => p.st === st)!;
     const lukowa = !!bieznia && (st === "W" || st === "E");
     const front = st === "S" || st === "N" ? F_SN : F_WE;
     const L = lukowa ? Math.PI * d : (st === "S" || st === "N" ? L_SN : L_WE) * d;
-    const prz = przekroj(n1, n2 - n3, t.stara ? 0.6 : o.y0, kmDla(t), c, !!t.stara, n3, true);
+    const prz = przekroj(n1, n2 - n3, t.stara ? 0.6 : o.y0, kmDla(t), c, !!t.stara, n3, true, !!obrys && !!br?.otwartyTyl?.boki.includes(st));
+    if (br) {
+      // litery na środkach sektorów (jedna na sektor): szerokość sektora jak w wyposaz
+      prz.bezVom = br.napis?.bok === st; prz.barwa = barwyBryly(br, st, n1, n2, L / blokiRzedu(L), blokiRzedu(L));
+    }
     let s: Sciezka;
     if (lukowa) { const srodek = st === "E" ? Math.PI / 2 : Math.PI * 1.5; s = luk(st === "E" ? BIEZ_A : -BIEZ_A, 0, front, srodek - L / 2, srodek + L / 2); }
     else s = prosta(st, front, L);
@@ -819,7 +843,9 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     if (!a || !b || (a.t.d ?? 1) < 0.95 || (b.t.d ?? 1) < 0.95) continue;
     const r = rzedyRogu(plan.find((p) => p.st === a.st)!, plan.find((p) => p.st === b.st)!);
     const f0 = sx > 0 ? (sz > 0 ? 0 : Math.PI / 2) : (sz < 0 ? Math.PI : Math.PI * 1.5);
-    const prz = przekroj(r.n1, r.n2, o.y0, kmDla(a.t), c, false, r.n3, true);
+    const otw = !!obrys && !!br?.otwartyTyl?.boki.some((x) => x === a.st || x === b.st); // narożnik przy trybunie z promenadą: promenada idzie dookoła
+    const prz = przekroj(r.n1, r.n2, o.y0, kmRogu(a.t), c, false, r.n3, true, otw);
+    if (br) prz.barwa = barwyBryly(br, null, r.n1, r.n2 + r.n3, 0, 0);
     rogi.push({ sx, sz, prz, s: luk(sx * (L_SN / 2), sz * (L_WE / 2), R_ROGU, f0, f0 + Math.PI / 2), dach: !!(a.t.dach && b.t.dach) });
   }
   // wspólna wysokość dachu w zamkniętej misie (ciągły pierścień)
@@ -829,6 +855,24 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   const yMisa = misa ? lista[0].yDach : 0;
   const zamknieta = misa && !!ks.elewacja; // elewacja domyka przestrzeń pod dachem (np. „bursztyn" w Gdańsku)
   const otok = misa && !!profil.bursztyn;
+  const mem = misa && obrys ? br?.membrana ?? br?.dachPlaski : undefined; // własny dach bryły zamiast dachu typowego
+  let zasiegObrysu = 0; if (misa && obrys) for (const [x, z] of obrys) zasiegObrysu = Math.max(zasiegObrysu, Math.hypot(x, z));
+  /** podstawa i dach prawdziwej bryły na ścieżce boku albo narożnika */
+  const bryla = (g: Geo, gP: Geo, s: Sciezka, prz: Przekroj, n: number, st?: Strona) => {
+    if (!br || !obrys || !misa) return;
+    if (!o.lekka) g.det = gDet; try { brylaNa(g, gP, s, prz, n, st); } finally { g.det = undefined; }
+  };
+  const gDet = new Geo();
+  const brylaNa = (g: Geo, gP: Geo, s: Sciezka, prz: Przekroj, n: number, st?: Strona) => {
+    if (!br || !obrys) return;
+    const uF = prz.uTyl > 20 ? 2 : 0.2, zapas = br.zapas ?? 4, maks = br.maks ?? Infinity;
+    if (br.membrana) dachMembrany(g, matPrzezr ? gP : null, s, n, uF, prz.uTyl + 0.6, yMisa, prz.gora, br.membrana, o.snieg, o.lekka);
+    if (br.dachPlaski) dachPlaski(g, matPrzezr ? gP : null, s, obrys, uF, prz.uTyl, zapas, maks, br.powloka?.profil?.at(-1)?.[1] ?? 0, yMisa, !!st && !!br.dachPlaski.maszty?.boki.includes(st), br.dachPlaski, o.snieg, o.lekka);
+    const bud = !!br.budynek && br.budynek.bok === st;
+    if (br.powloka && !bud) powloka(g, s, obrys, prz.uTyl, zapas, maks, yMisa + (br.dachPlaski?.wznos ?? 0) + 0.3, br.powloka, o.lekka);
+    if (prz.tylDolny) { const ost = prz.rzedy[prz.rzedy.length - 1]; podstawaOtwarta(g, s, obrys, prz.tylDolny[0], prz.uTyl - 0.8, ost.y - 1.5, prz.tylDolny[1], br.otwartyTyl!.podest, br.nasyp?.tarasy ?? 0, o.snieg, o.lekka); }
+    else if (br.budynek && bud) budynekTrybuny(g, s, obrys, prz.uTyl, br.budynek, (x) => (br.budynek!.bok === "N" ? -x : x), o.lekka);
+  };
   const tylOtoku = otok ? Math.max(...lista.map(b => b.prz.uTyl), ...rogi.map(r => r.prz.uTyl)) : 0;
   const yOffLuk = (b: Bok) => ks.dachTyp === "luk" && !b.s.luk ? (t: number) => 5.5 * Math.cos((Math.PI * t) / (b.L * 1.15)) - 1.5 : undefined;
   let gora = 0;
@@ -842,7 +886,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     if (otwarteKonce || b.s.luk) { zaslepka(gD, b.s, b.s.t0, b.prz.zarys, c.beton); zaslepka(gD, b.s, b.s.t1, b.prz.zarys, c.beton); }
     if (!b.s.luk) for (const r of rogi) { // narożnik ma tyle rzędów, co płytsza z sąsiednich trybun
       const wz = b.st === "S" || b.st === "N", przy = b.st === "S" ? r.sz > 0 : b.st === "N" ? r.sz < 0 : b.st === "E" ? r.sx > 0 : r.sx < 0; if (!przy || b.prz.uTyl < r.prz.uTyl + 0.4) continue;
-      const q = b.s.map(b.s.t1, 0, 0), t = Math.sign(wz ? q[0] : q[2]) === (wz ? r.sx : r.sz) ? b.s.t1 : b.s.t0; zaslepka(gD, b.s, t, b.prz.zarys, c.beton); if (zamknieta) zaslepka(gG, b.s, t, [[r.prz.uTyl - 0.1, 0], [b.prz.uTyl + 0.6, 0], [b.prz.uTyl + 0.6, b.yDach - 1.2], [r.prz.uTyl - 0.1, b.yDach - 1.2]], c.elew);
+      const q = b.s.map(b.s.t1, 0, 0), t = Math.sign(wz ? q[0] : q[2]) === (wz ? r.sx : r.sz) ? b.s.t1 : b.s.t0; zaslepka(gD, b.s, t, b.prz.zarys, c.beton); if (zamknieta && !mem) zaslepka(gG, b.s, t, [[r.prz.uTyl - 0.1, 0], [b.prz.uTyl + 0.6, 0], [b.prz.uTyl + 0.6, b.yDach - 1.2], [r.prz.uTyl - 0.1, b.yDach - 1.2]], c.elew);
     }
     let yDachF = 0;
     if (b.t.dach) {
@@ -850,11 +894,11 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
       yDachF = b.yDach;
       const yOff = yOffLuk(b);
       const ds = dachSegi(uF, uB, yDachF, c, b.t.stara ? 0 : prDach, o.lekka);
-      ciagnij(gG, b.s, otok && !prDach ? sklepienie(ds.kryte, uF, uB, yDachF, o) : ds.kryte, yOff); if (ds.przezr.length) ciagnij(gP, b.s, ds.przezr, yOff);
-      if (!o.lekka && !b.t.stara && uB - uF > 6) ciagnij(gG, b.s, platwie(uF, uB, yDachF, c.stal), yOff);
+      if (!mem) { ciagnij(gG, b.s, otok && !prDach ? sklepienie(ds.kryte, uF, uB, yDachF, o) : ds.kryte, yOff); if (ds.przezr.length) ciagnij(gP, b.s, ds.przezr, yOff); }
+      if (!mem && !o.lekka && !b.t.stara && uB - uF > 6) ciagnij(gG, b.s, platwie(uF, uB, yDachF, c.stal), yOff);
       // podpory: z tyłu (nowoczesne) albo słupy od boiska (stare trybuny)
       const krok = b.s.luk ? 14 / (b.front + b.prz.uTyl) : 14;
-      for (let t = b.s.t0 + krok / 2; t < b.s.t1; t += krok) {
+      if (!mem) for (let t = b.s.t0 + krok / 2; t < b.s.t1; t += krok) {
         const off = yOff ? yOff(t) : 0;
         if (!o.lekka && !b.t.stara && uB - uF > 6) kratownica(gG, b.s, t, uF, uB, yDachF, off, c.stal);
         if (zamknieta) continue;
@@ -862,7 +906,8 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
         if (b.t.stara) slup(gG, b.s, t, 0.15, 0.6, yDachF - 0.5 + off, 0.3, c.betonC);
       }
       if (otok) bursztyn(gG, b.s, tylOtoku, yDachF, o.lekka);
-      if (zamknieta) { const z = seg([b.prz.uTyl, b.prz.gora], [b.prz.uTyl + 0.6, yDachF - 1.5], c.elew); z.okl = true; ciagnij(gG, b.s, [z]); }
+      bryla(gG, gP, b.s, b.prz, br?.membrana?.n[b.st] ?? 1, b.st);
+      if (zamknieta && !mem) { const z = seg([b.prz.uTyl, b.prz.gora], [b.prz.uTyl + 0.6, yDachF - 1.5], c.elew); z.okl = true; ciagnij(gG, b.s, [z]); }
       gora = Math.max(gora, yDachF + (yOff || otok ? 4 : 0));
     }
     gora = Math.max(gora, b.prz.gora);
@@ -878,13 +923,15 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     // (z dachem) zasłania promień kamery do linii bocznej — inaczej dach przy kamerze zakrywał dół kadru i bliższy aut
     const hTyl = b.t.dach ? b.yDach : gb, nTyl = front + uTyl, nLinii = front - 6;
     const zaslania = (n: number, y: number) => n > nTyl && y < 80 && (y * (nTyl - nLinii)) / (n - nLinii) < hTyl + 0.5;
-    const ukryjGorne = (cam: THREE.Camera) => { const [n, s] = wspol(cam); return (n > front - 2 && (n < front + uTyl + 35 || zaslania(n, cam.position.y))) && Math.abs(s) < (luk2 ? 1e9 : L / 2 + 25) && cam.position.y < 80; };
+    // prawdziwa bryła: kamera za obrysem budynku i nisko (z ulicy) widzi elewację, nie wnętrze
+    const zaObrysem = obrys && misa ? Math.max(front + uTyl + 3, ...obrys.map(([x, z]) => (st === "S" ? z : st === "N" ? -z : st === "E" ? x : -x))) : Infinity;
+    const ukryjGorne = (cam: THREE.Camera) => { const [n, s] = wspol(cam); if (n > zaObrysem && cam.position.y < 12) return false; return (n > front - 2 && (n < front + uTyl + 35 || zaslania(n, cam.position.y))) && Math.abs(s) < (luk2 ? 1e9 : L / 2 + 25) && cam.position.y < 80; };
     // miejsca kibiców, krzesełka i wyposażenie (przejścia, vomitoria, szprosy) — siatki gD/gG budowane poniżej
     const wy = wyposaz(b.s, b.prz, c, gD, gG, true, !b.t.stara, 0, zacB, profil.detaleSiedzen, b.s.luk ? undefined : malarzNapisu((ks.napis ?? []).filter((n) => n.st === b.st), b.s, b.L, b.st));
     const { dolne, gorne } = wy;
     dolaczSwiatla(wy.swiatla);
     if (matKrz) for (const [dane, gorny] of [[wy.krzD, false], [wy.krzG, true]] as const) {
-      const gk = krzeslaGrupa(dane, matKrz, geoKrz, gorny ? (cam) => ukryjGorne(cam) || ukryjWszystko(cam) : ukryjWszystko, lekkaKrz); if (!gk) continue;
+      const gk = krzeslaGrupa(dane, matKrz, geoKrz, gorny ? (cam) => ukryjGorne(cam) || ukryjWszystko(cam) : ukryjWszystko, lekkaKrz, (!gorny && br?.napis?.bok === b.st) || (ostreKrz && !(gorny ? br?.gradientGora : br?.gradientDol))); if (!gk) continue;
       gk.name += ":" + b.st + (gorny ? ":gora" : ":dol"); grupa.add(gk);
     }
     const cien = !o.lekka;
@@ -903,20 +950,26 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
       if (r.dach) {
         const yF = misa ? yMisa : r.prz.gora + 4.5;
         const ds = dachSegi((otok ? tylOtoku : r.prz.uTyl) > 20 ? 2 : 0.2, (otok ? tylOtoku : r.prz.uTyl) + 0.6, yF, c, prDach, o.lekka);
-        ciagnij(g, r.s, otok && !prDach ? sklepienie(ds.kryte, tylOtoku > 20 ? 2 : 0.2, tylOtoku + 0.6, yF, o) : ds.kryte); if (ds.przezr.length) ciagnij(gPR, r.s, ds.przezr);
+        if (!mem) ciagnij(g, r.s, otok && !prDach ? sklepienie(ds.kryte, tylOtoku > 20 ? 2 : 0.2, tylOtoku + 0.6, yF, o) : ds.kryte); if (!mem && ds.przezr.length) ciagnij(gPR, r.s, ds.przezr);
+        bryla(g, gPR, r.s, r.prz, 1);
         if (otok) bursztyn(g, r.s, tylOtoku, yF, o.lekka);
-        if (zamknieta) { const z = seg([r.prz.uTyl, r.prz.gora], [r.prz.uTyl + 0.6, yF - 1.5], c.elew); z.okl = true; ciagnij(g, r.s, [z]); }
+        if (mem) { /* dźwigar narożny stoi na koronie (dachMembrany) */ }
+        else if (zamknieta) { const z = seg([r.prz.uTyl, r.prz.gora], [r.prz.uTyl + 0.6, yF - 1.5], c.elew); z.okl = true; ciagnij(g, r.s, [z]); }
         else slup(g, r.s, (r.s.t0 + r.s.t1) / 2, r.prz.uTyl + 0.3, 0, yF - 1.4, 0.5, c.beton);
       }
       const wy = wyposaz(r.s, r.prz, c, g, g, true, true, rogi.indexOf(r) * 1000, zacR, profil.detaleSiedzen); // osobne kawałki LOD dla każdego narożnika
       for (const [z, d] of [[wy.dolne, dolne], [wy.gorne, gorne], [wy.krzD, krzR], [wy.krzG, krzR]]) for (const x of z) d.push(x); // bez push(...): duże tablice
       dolaczSwiatla(wy.swiatla);
     }
-    const gk = krzeslaGrupa(krzR, matKrz, geoKrz, undefined, lekkaKrz); if (gk) { gk.name += ":rogi"; grupa.add(gk); }
+    const gk = krzeslaGrupa(krzR, matKrz, geoKrz, undefined, lekkaKrz, ostreKrz && !br?.gradientGora && !br?.gradientDol); if (gk) { gk.name += ":rogi"; grupa.add(gk); }
     const m = new THREE.Mesh(g.zbuduj(), mat); m.name = "trybuna:rogi"; m.castShadow = !o.lekka; m.receiveShadow = !o.lekka; grupa.add(m);
     if (!gPR.pusta && matPrzezr) { const mp = new THREE.Mesh(gPR.zbuduj(), matPrzezr); mp.name = "trybuna:rogi:dachPrzezr"; mp.renderOrder = 2; grupa.add(mp); }
     miejsca.push({ klucz: "X", dolne, gorne });
     yield "trybuny:X";
+  }
+  if (!gDet.pusta) { // skratowanie, poręcze i szprosy: z ponad 130 m są cieńsze niż piksel
+    const m = new THREE.Mesh(gDet.zbuduj(), mat); m.name = "trybuny:drobne"; m.castShadow = false; m.receiveShadow = false;
+    const R2 = (Math.max(110, zasiegObrysu) + 25) ** 2; ukrywana(m, (cam) => { const q = cam.position, dol = q.y < 13 ? 0 : 1; return q.x * q.x + q.y * q.y + q.z * q.z > R2 && !!dol; }); grupa.add(m);
   }
   // ——— dach rozsuwany nad murawą (Narodowy, Bernabéu, Amsterdam…): zasunięty tylko przy deszczu/śniegu/mrozie ———
   // Membrana na szynach od krawędzi dachu do krawędzi (prostokąt otworu = fronty trybun + okap), lekko półprzezroczysta.
@@ -938,7 +991,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   // ——— bieżnia ———
   if (bieznia) grupa.add(biezniaMesh(bieznia, o.snieg));
   // ——— zasięg, maszty, tablica, światła dachowe ———
-  let zasieg = 70;
+  let zasieg = Math.max(70, zasiegObrysu);
   if (otok) zasieg = Math.hypot(L_SN / 2, L_WE / 2) + R_ROGU + tylOtoku + 8;
   for (const b of lista) zasieg = Math.max(zasieg, b.s.luk ? b.front + b.prz.uTyl + BIEZ_A : Math.hypot(b.front + b.prz.uTyl, b.L / 2));
   for (const r of rogi) zasieg = Math.max(zasieg, Math.hypot(L_SN / 2, L_WE / 2) + R_ROGU + r.prz.uTyl);
@@ -979,7 +1032,11 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   if (w && w.t.dach && !w.s.luk) tablica = { x: -(w.front + (w.prz.uTyl > 20 ? 3 : 0.5)), y: w.yDach - 4.2, z: 0, rotY: Math.PI / 2, zawieszona: true };
   else if (w) { const v = w.s.map((w.s.t0 + w.s.t1) / 2, w.prz.uTyl + 1, 0); tablica = { x: v[0], y: w.prz.gora + 4, z: v[2], rotY: Math.PI / 2, zawieszona: false }; }
   else tablica = { x: -(bieznia ? BIEZ_A + BIEZ_R + BIEZ_W + 6 : DL / 2 + 10), y: 0, z: 0, rotY: Math.PI / 2, zawieszona: false };
-  return { grupa, strony, miejsca, zasieg, maszty, swiatlaDach, swiatlaDachWsz, glowiceDachu, tablica, bieznia, gora };
+  const telebimy = misa && br?.telebimy ? br.telebimy.rogi.map(([sx, sz]) => { // pod dachem narożnika, przodem do środka boiska
+    const rg = rogi.find((q) => q.sx === sx && q.sz === sz)!, v = rg.s.map((rg.s.t0 + rg.s.t1) / 2, rg.prz.uTyl - 1.5, 0);
+    return { x: v[0], y: rg.prz.gora + 0.6 + br.telebimy!.wys / 2, z: v[2], rotY: Math.atan2(-v[0], -v[2]), szer: br.telebimy!.szer, wys: br.telebimy!.wys };
+  }) : undefined;
+  return { grupa, strony, miejsca, zasieg, telebimy, maszty, swiatlaDach, swiatlaDachWsz, glowiceDachu, tablica, bieznia, gora };
 }
 
 /** Bieżnia: tartan (czerwony, z liniami torów) albo żużel. */
