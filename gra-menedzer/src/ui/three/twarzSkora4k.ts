@@ -41,6 +41,8 @@ function ulepsz(renderer: THREE.WebGLRenderer): void {
 export const ODNIESIENIE_SKORY: [number, number, number] = [0.687, 0.337, 0.202];
 
 const hasz = (p: ParametryTwarzy, s: number) => { const x = Math.sin((p.ziarno + s * 0.137) * 12989.8) * 43758.5453; return x - Math.floor(x); };
+/** Osobnicza linia włosów na czole w farbie (twarzModelu, LINIA_W): szczyt pośrodku i cofnięte rogi [stopnie elewacji]. Karty włosów (wlosyModelu.karty4k) idą za tą samą linią. */
+export const liniaCzola = (p: ParametryTwarzy): { szczyt: number; rogi: number } => ({ szczyt: hasz(p, 7) * 5 - 1.5, rogi: 1 + 3.2 * hasz(p, 2) });
 /** 0–1: jak jasny jest zarost osoby (blond, rudy) — te same progi co `jasP` w shaderze zarostu. */
 const jasnyZarost = (p: ParametryTwarzy): number => { const w = barwaWlosow3D(p.wlosy); const t = Math.max(0, Math.min(1, (0.3 * w[0] * w[0] + 0.55 * w[1] * w[1] + 0.15 * w[2] * w[2] - 0.035) / 0.115)); return t * t * (3 - 2 * t) * (1 - p.siwizna); };
 /** Uniformy skóry osoby. */

@@ -8,6 +8,7 @@ import { daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, tek
 import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, wUchu, type GlowaKart } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
 import { barwaWlosow3D } from "../twarzParametry";
+import { liniaCzola } from "../twarzSkora4k";
 import { dlugoscKrotkiej, jestKrotka } from "./fryzKrotka";
 import { profilAktywny } from "../../jakosc4k/profil";
 import { masaLokowStylu } from "./lokiMasa";
@@ -132,6 +133,12 @@ function gietkosc(styl: string | null, t: number, y: number): number {
 const pamiec4k = new Map<string, ReturnType<typeof kartyWlosow>>();
 /** sesja 5 (tura 2): gęstsze, węższe karty krótkich fryzur z dłuższą górą — tylko profil 4K (ultra); inne profile bez zmian. */
 function gesteCzubki4k(p: ParametryTwarzy): boolean { const pr = profilAktywny().profil; return (pr === "ultra" || pr === "wysoki") && kosmykowa(p); }
+/** Szum z shadera twarzy (twarzModelu: h13t, szumT) policzony na procesorze — ten sam wzór, więc ten sam przebieg linii włosów. */
+const uł = (v: number) => v - Math.floor(v), h13 = (x: number, y: number, z: number) => { let a = uł(x * 0.1031), b = uł(y * 0.1031), c = uł(z * 0.1031); const d = a * (c + 31.32) + b * (b + 31.32) + c * (a + 31.32); a += d; b += d; c += d; return uł((a + b) * c); };
+function szumT(x: number, y: number, z: number): number {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), g = (v: number) => v * v * (3 - 2 * v), u = g(x - X), v = g(y - Y), w = g(z - Z), m = (a: number, b: number, k: number) => a + (b - a) * k;
+  return m(m(m(h13(X, Y, Z), h13(X + 1, Y, Z), u), m(h13(X, Y + 1, Z), h13(X + 1, Y + 1, Z), u), v), m(m(h13(X, Y, Z + 1), h13(X + 1, Y, Z + 1), u), m(h13(X, Y + 1, Z + 1), h13(X + 1, Y + 1, Z + 1), u), v), w);
+}
 /** fryzura z osobnych kosmyków (bez dredów, warkoczy i związanych) — w zbliżeniu wąskie kosmyki i loki 3D także na poziomie lekkim, tylko rzadziej */
 const kosmykowa = (p: ParametryTwarzy) => !["dredy", "warkoczyki", "warkocz", "kok", "kokM", "kucyk"].includes(p.fryzura3d ?? "");
 function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<typeof kartyWlosow> | null {
@@ -146,7 +153,9 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
   const dlugaF = ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? 1.5 : 1, gestK = p.fryzura3d === "krotkie" ? 2.2 : 1; // 2.1.20: krótkie na 4K gęściej (bez prześwitów skóry)
   // grafika 4K: zbliżenie (lod 1) — 4,5× więcej kosmyków szerokości 2–3 mm zamiast wstążek 8 mm: fryzura z włosów, nie z „liści”
   const wsk = spiete && lod > 0.55 ? 1 : 0, u4 = gesteCzubki4k(p) ? 1 : 0, bl = kosmykowa(p) && lod > 0.9 ? 1 : 0, sr = krF && lod > 0.5 && !bl ? 1 : 0; /* krótkie fryzury na planie średnim: dwa razy więcej pasm węższych o połowę — szerokie i krótkie karty wyglądały jak liście albo łuski */ // sesja 5 (tura 2): profil 4K — pasma krótkich fryzur węższe (×0,6) i gęstsze (×1,7): bez płaskich „wstążek” na czubku
-  const w = kartyWlosow(g, p.fryzura3d, { pasPrzod: p.fryzura3d === "krotkie" ? ((p as { zFarby?: boolean }).zFarby ? 0.09 : 0.07) : krF && p.fryzura3d !== "kreconeM" ? 0.11 /* dłuższa góra: farba linii włosów też zaczyna się niżej niż karty */ : 0, maska: (x, y, z2) => maskaWlosow(x, y, z2, p, !!g.obrysUcha) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * (dlugaF > 1 && lod < 0.5 ? 0.45 : 1) /* plan ogólny: długie włosy z mniejszej liczby szerszych pasm (17,7 tys. trójkątów na osobę to za dużo) */ * gestK * (bl ? (gestK > 1 ? 2.6 : 4.5) * (u4 ? 1 : 0.6) : u4 ? 1.7 * (sr ? 2.1 : 1) : wsk ? 2.2 : sr ? 1.6 : 1), kosmykiWaskie: !!bl, waskieUV: !!sr, linia4k: !!wsk, dlugosc: krF ? dlugoscKrotkiej(p) : dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true, szerK: dlugaF > 1 && lod < 0.5 ? 1.45 : bl ? (u4 ? 0.3 : 0.4) : u4 ? (sr ? 0.28 : 0.6) : wsk ? 0.5 : sr ? 0.6 : 1 });
+  // linia czoła ta sama co w farbie skóry (te same wzory i szum co w twarzModelu, LINIA_W): karty zaczynały się na równym łuku i na czole robiła się prosta krawędź w ząbki
+  const lc = krF ? liniaCzola(p) : null, liniaF = lc ? (x: number, y: number, z2: number, az: number) => ((szumT(x * 95, y * 95, z2 * 95) - 0.5) * 3.6 + (szumT(x * 290, y * 290, z2 * 290) - 0.5) * 2.2 + lc.szczyt * Math.exp(-((az / 14) ** 2)) - lc.rogi * Math.exp(-(((az - 37) / 12) ** 2))) * (Math.PI / 180) * (1 - ss(58, 75, az)) : undefined;
+  const w = kartyWlosow(g, p.fryzura3d, { pasPrzod: p.fryzura3d === "krotkie" ? ((p as { zFarby?: boolean }).zFarby ? 0.09 : 0.07) : krF && p.fryzura3d !== "kreconeM" ? 0.11 /* dłuższa góra: farba linii włosów też zaczyna się niżej niż karty */ : 0, maska: (x, y, z2) => maskaWlosow(x, y, z2, p, !!g.obrysUcha, liniaF) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * (dlugaF > 1 && lod < 0.5 ? 0.45 : 1) /* plan ogólny: długie włosy z mniejszej liczby szerszych pasm (17,7 tys. trójkątów na osobę to za dużo) */ * gestK * (bl ? (gestK > 1 ? 2.6 : 4.5) * (u4 ? 1 : 0.6) : u4 ? 1.7 * (sr ? 2.1 : 1) : wsk ? 2.2 : sr ? 1.6 : 1), kosmykiWaskie: !!bl, waskieUV: !!sr, linia4k: !!wsk, dlugosc: krF ? dlugoscKrotkiej(p) : dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true, szerK: dlugaF > 1 && lod < 0.5 ? 1.45 : bl ? (u4 ? 0.3 : 0.4) : u4 ? (sr ? 0.28 : 0.6) : wsk ? 0.5 : sr ? 0.6 : 1 });
   pamiec4k.set(k, w); if (pamiec4k.size > 48) pamiec4k.delete(pamiec4k.keys().next().value as string);
   return w;
 }

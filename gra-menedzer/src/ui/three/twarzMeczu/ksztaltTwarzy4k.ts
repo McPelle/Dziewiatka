@@ -24,8 +24,9 @@ const prof = (y: number, P: readonly (readonly [number, number])[]): number => {
 /** Profil warg pośrodku [wysokość, przesunięcie do przodu]. W modelu górna warga była daszkiem: brzeg czerwieni 7,7 mm przed stykiem warg i 6 mm przed dolną — z przodu zamiast warg widać było ciemną wnękę i jasną półkę.
  *  Ludzie (PMC8683052, od prostej nos–broda): górna +4,0 mm, dolna +3,0, bruzda −3,0, styk 3–4 mm za górną „?”. Brzeg górnej cofnięty, jej dół i styk wysunięte (czerwień patrzy do przodu), dolna obła, bruzda płytsza. */
 const WARGI_PROFIL = [[1.6655, 0], [1.67, 0.0009], [1.6751, 0.0022], [1.6783, 0.0031], [1.6806, 0.0035], [1.6827, 0.0010], [1.6858, 0.0014], [1.6882, 0.0019], [1.6904, 0.0019], [1.6918, 0.0017], [1.6926, 0.0017], [1.6938, 0.0028], [1.6952, 0.0024], [1.6961, 0.0015], [1.6972, 0.0006], [1.6986, -0.0003], [1.7005, -0.0008], [1.7025, -0.0005], [1.7055, -0.0001], [1.709, 0]] as const;
-/** Linia ust [odległość od środka, przesunięcie w pionie]: guzek górnej wargi opada pośrodku, obok linia się podnosi i schodzi do kącików — w modelu była prosta jak od linijki. */
-const LINIA_UST = [[0, -0.0002], [0.0056, 0.0002], [0.0089, 0.0005], [0.0116, 0.0006], [0.0144, 0.0006], [0.0172, 0.0005], [0.02, 0.0004], [0.023, 0.0003], [0.026, 0.0002], [0.029, 0]] as const;
+/** Linia ust [odległość od środka, przesunięcie w pionie]: guzek górnej wargi opada pośrodku, obok linia się podnosi i schodzi do kącików — w modelu była prosta jak od linijki.
+ *  POMIAR (28 oficjalnych portretów): kąciki niżej niż środek linii o 3,7% szerokości ust; u nas były wyżej i każdy miał „wydęte” usta. */
+const LINIA_UST = [[0, 0.0002], [0.0056, 0.0006], [0.0089, 0.0009], [0.0116, 0.0009], [0.0144, 0.0008], [0.0172, 0.0006], [0.02, 0.0004], [0.023, 0.0001], [0.026, 0], [0.029, 0]] as const;
 /** Dolny brzeg dolnej wargi: łagodny łuk zwężony ku kącikom — siatka ma tu cztery kolumny punktów i między nimi rysowała u każdego szpic „V”. */
 const BRZEG_DOLNEJ = [[0, 0.0014], [0.0036, 0.0010], [0.0072, 0.0002], [0.0105, 0.0003], [0.0141, 0.0014], [0.0197, 0.003], [0.024, 0.0029], [0.028, 0.0012], [0.033, 0]] as const;
 /** Obrys twarzy z przodu: zmiana połowy szerokości (ułamek) na każdej wysokości; oczy, nos, uszy i tył głowy zostają. */
@@ -58,7 +59,7 @@ const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => voi
     if (z > 0.148 && y > 1.71 && y < 1.752) { const a = Math.abs(x), row = dz(a - 0.0112 - 0.3 * Math.max(0, y - 1.728), 0.0027) * dz(y - 1.732, 0.0076), skr = dz(a - 0.0159, 0.003) * dz(y - 1.7262, 0.0056), kul = dz(a, 0.0064) * dz(y - 1.7308, 0.0058); o[2] += 0.0009 * kul + 0.0008 * skr - 0.0019 * row; o[0] += Math.sign(x) * (0.0006 * skr - 0.0004 * row); } // rowek między czubkiem nosa a skrzydełkami — bez niego szeroki nos był płaskim klockiem
     { const a = Math.abs(x); if (a > 0.074 && y > 1.704 && y < 1.734 && z > 0.012 && z < 0.078) { const w = ss(1.733, 1.718, y); o[1] += 0.0027 * ss(0.0775, 0.0865, a) * w; o[0] -= Math.sign(x) * 0.0022 * ss(0.08, 0.087, a) * w; } else if (a > 0.083 && y > 1.784 && z > 0.02 && z < 0.08) o[1] -= 0.0022 * ss(0.085, 0.0935, a) * ss(1.784, 1.7915, y); } // płatek ucha obły (z przodu był uciętym prostokątem), czubek małżowiny bez rogu
     const c = 0.21 * ss(1.861, 1.888, y); o[0] -= x * c; o[2] -= (z - 0.052) * c * 0.8; /* czubek czaszki modelu był płaski (6 mm pod szczytem 91 mm szerokości, u człowieka ok. 65) — łysi wyglądali jak ścięci */ },
-  [POWIEKI]: (x, y, z, o) => powieki(x, y, z, o, 0.0025, 0.0009),
+  [POWIEKI]: (x, y, z, o) => powieki(x, y, z, o, 0.0029, 0.0002), // POMIAR na portretach: górna powieka 0,68 promienia tęczówki nad jej środkiem, dolna 0,87 pod nim (u nas 0,63 i 0,70 — wzrok przymknięty)
   // fałd skóry nad powieką: dodatni zachodzi na powiekę (głębiej na zewnątrz), ujemny odsłania całą powiekę
   powieka_fald: (x, y, z, o) => { const a = Math.abs(x), w = dz(y - 1.7795, 0.0048) * ss(0.02, 0.03, a) * ss(0.054, 0.046, a) * ss(0.142, 0.15, z) * (0.65 + 0.35 * ss(0.03, 0.044, a)); o[1] -= 0.003 * w; o[2] += 0.0011 * w; },
   // typy twarzy (obrys i broda; waga 1 — wyraźny, ale ludzki: żuchwa do 2 odchyleń od średniej)

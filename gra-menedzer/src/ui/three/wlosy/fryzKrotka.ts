@@ -44,7 +44,7 @@ export function liniaKarku(az: number): number {
 }
 /** Długość włosa [m] w kierunku `u` od środka czaszki (bez losowego rozrzutu). */
 export function dlugoscWlosa(f: FryzKrotka, u: readonly number[]): number {
-  const el = Math.asin(Math.max(-1, Math.min(1, u[1]))), g = goraFryzury(f, el, u[0]), bok = f.bok * ss(f.cien - 0.34, f.cien + 0.14, el), gora = f.dl * (1 + (f.przod - 1) * ss(0.1, 0.7, u[2])) * (1 - 0.35 * ss(0.25, 0.85, -u[2]));
+  const el = Math.asin(Math.max(-1, Math.min(1, u[1]))), g = goraFryzury(f, el, u[0]), a0 = progiGory(f)[0], bok = f.bok * ss(f.cien - 0.34, f.cien + 0.14, el) + (f.loki ? 0.011 * ss(a0 - 0.34, a0 + 0.04, el) : 0) /* loki: boki rosną ku czuprynie, bez progu między nią a krótkim bokiem */, gora = f.dl * (1 + (f.przod - 1) * ss(0.1, 0.7, u[2])) * (1 - 0.35 * ss(0.25, 0.85, -u[2]));
   return bok + (gora - bok) * g;
 }
 /** Mnożnik długości krótkiej fryzury osoby — ten sam w kartach i w farbie na skórze; ostrzyżeni maszynką mają kilka milimetrów. */

@@ -89,10 +89,10 @@ function liniaWlosow(azDeg: number, p: ParametryTwarzy): number {
   return h * Math.PI / 180 + p.linia * przod + p.zakola * 0.26 * Math.exp(-(((azDeg - 40) / 16) ** 2)) + p.zakola * 0.05 * przod;
 }
 /** Maska włosów w wierzchołku (bez szumu) — do objętości fryzury. */
-export function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy, bezUcha = false /* strefę ucha liczy wołający z siatki osoby */): number {
+export function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy, bezUcha = false /* strefę ucha liczy wołający z siatki osoby */, linia?: (x: number, y: number, z: number, az: number) => number /* przesunięcie linii czoła osoby [rad] — wtedy włosy gęstnieją od niej na ok. 1 cm, nie na 6 mm */): number {
   const qx = x - C[0], qy = y - C[1], qz = z - C[2]; const r = Math.hypot(qx, qy, qz);
   const el = Math.asin(qy / r), az = Math.abs(Math.atan2(qx, qz)) * 180 / Math.PI;
-  let m = st(-0.03, 0.03, el - liniaWlosow(az, p));
+  const sz = linia ? 0.03 + 0.026 * (1 - st(42, 64, az)) : 0.03; let m = st(-sz, sz, el + (linia && az < 75 ? linia(x, y, z, az) : 0) - liniaWlosow(az, p));
   const ex = (Math.abs(x) - 0.0753) / 0.017, ey = (y + 0.0192) / 0.032, ez = (z + 0.0801) / 0.024; if (!bezUcha) m *= st(1.0, 1.4, Math.hypot(ex, ey, ez));
   if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); m *= st(p.lysina - (bezUcha ? 0.16 : 0.1), p.lysina + (bezUcha ? 0.4 : 0.08), d); } // postać 4K: łysina przechodzi we włosy stopniowo (twarzModelu)
   return m * st(-0.11, -0.085, y);
