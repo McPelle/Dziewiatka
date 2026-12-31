@@ -36,7 +36,7 @@ export function ukladPiersi(p: Pick<ProjektStroju, "kolnierz" | "herb" | "sponso
   let xL = sliniak ? sliniak.w / 2 + M : -1;
   const wymNad = nzw.nadHerbem.slice(0, 2).map((n, i, a) => {
     const prop = Math.max(0.3, n.prop), maxW = a.length > 1 ? 0.05 - M : 0.09; // pojedynczy (np. opis finału UEFA art. 34: ≤50 cm², litery ≤2 cm) — do 9 cm
-    const h = Math.min(prop < 1 ? 0.03 : 0.022, maxW / prop), w = h * prop; // pionowa odznaka — wyższa, żeby nie była węższa niż 1,5 cm
+    const h = Math.min(prop < 1 ? 0.03 : n.id === "uefa:final" ? 0.029 : 0.022, maxW / prop), w = h * prop; // pionowa odznaka — wyższa, żeby nie była węższa niż 1,5 cm
     const cx = Math.max(HERB.cx + i * 0.05 - (a.length > 1 ? 0.025 : 0), xL + w / 2); xL = cx + w / 2 + M;
     return { cx, w, h };
   });
