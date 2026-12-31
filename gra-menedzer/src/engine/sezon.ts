@@ -1583,7 +1583,7 @@ function meczKolejki(s: StanGry, liga: Liga, r: number, dom: string, gosc: strin
     const sektorZamk = !!kd.sankcje?.sektorGosciZamkniety, zakazWyj = !!kg.sankcje?.zakazWyjazdowy;
     if (moj && (sektorZamk || zakazWyj)) wiadomosc(s, sektorZamk ? `🧱 Sektor gości na stadionie ${dopKlubu(kd.nazwa)} zamknięty decyzją wojewody — kibice ${dopKlubu(kg.nazwa)} zostają w domach.` : `🚫 Kibice ${dopKlubu(kg.nazwa)} mają zakaz wyjazdowy — sektor gości pusty.`);
     let gosci = 0;
-    const mr = meczRelacji(s, kd, kg, profK); // łatka 1.10: wsparcie zgód gości na wyjeździe, sojusz (układ trójstronny)
+    const mr = meczRelacji(s, kd, kg, !!derbyNazwa); // łatka 1.10: wsparcie zgód gości na wyjeździe
     if (!zakazTeraz && !sektorZamk && !zakazWyj) {
       const dist = odlegloscDrogowa(kd.miasto, kg.miasto, kd.woj, kg.woj);
       const distMn = dist <= 0 ? 1 : Math.max(0.22, 1 - dist / 600);
@@ -1626,7 +1626,7 @@ function meczKolejki(s: StanGry, liga: Liga, r: number, dom: string, gosc: strin
         const sl = widzowie > 0 ? planSluzb(s, kd, kg, widzowie, gosci, !!derbyNazwa || profK.kategoria === 3) : undefined;
         if (sl && w.dom === s.mojKlub && sl.podwyzszoneRyzyko) wiadomosc(s, `🛡 ${opisSluzb(sl)}`);
         const tr = opisMeczuRelacji(kd, kg, mr, gosci); if (tr && widzowie > 0) wiadomosc(s, tr);
-        zapewnijTrybuny(s).ostatniMecz = { sezon: s.sezon, kolejka: s.kolejka, dom: kd.nazwa, gosc: kg.nazwa, kategoria: profK.kategoria, widzowie, gosci, atmosfera: profK.atmosfera, wsparcie: mr.wsparcie, sojusz: mr.sojusz, sluzby: sl, incydenty: 0, kary: 0 };
+        zapewnijTrybuny(s).ostatniMecz = { sezon: s.sezon, kolejka: s.kolejka, dom: kd.nazwa, gosc: kg.nazwa, kategoria: profK.kategoria, widzowie, gosci, atmosfera: profK.atmosfera, wsparcie: mr.wsparcie, sluzby: sl, incydenty: 0, kary: 0 };
         if (widzowie > 0) for (const t of gwizdyZaTransfer(s, dom, gosc, [...dD.sklad, ...dG.sklad])) wiadomosc(s, t);
       }
       if (w.dom === s.mojKlub) for (const t of rozliczBezpieczenstwo(s, kd, kg, widzowie, !!derbyNazwa || profK.kategoria === 3, incLive)) wiadomosc(s, t);
