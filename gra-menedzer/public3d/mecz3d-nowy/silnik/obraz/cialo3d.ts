@@ -39,9 +39,17 @@ const WZROK = new THREE.Vector3();
 interface StanNogi { w: number; x: number; z: number; y: number }
 interface Stan { l: StanNogi; r: StanNogi; af: number; ab: number; f: number }
 const stany = new WeakMap<Rig, Stan>();
-/** Numer klatki sceny i klatka, w której poza postaci jest już policzona — wtedy haczyk rysowania jej nie powtarza. */
+/** Numer klatki sceny i klatka, w której poza postaci jest już policzona — wtedy haczyk szkieletu (pilkarzModel, łatka „poza policzona przed rysowaniem”) jej nie powtarza.
+ *  Pozostałe haczyki siatek (twarz, gałki oczu, opaska, kołnierz, listy z odległości) działają w każdej klatce: dawniej obejście wyłączało je wszystkie. */
 let nrKlatki = 0; const policzone = new WeakMap<Rig, number>();
-export const nowaKlatka = () => { nrKlatki++; kontakty.ileStop = 0; const t = performance.now(); if (t - ostKlatka > 0.5) { sredniaKlatka += (Math.min(60, t - ostKlatka) - sredniaKlatka) * 0.1; ostKlatka = t; } };
+export const nowaKlatka = (r?: THREE.WebGLRenderer) => { nrKlatki++; if (r) { EKRAN.domElement.height = r.domElement.height; EKRAN.info.render.frame = r.info.render.frame; } kontakty.ileStop = 0; const t = performance.now(); if (t - ostKlatka > 0.5) { sredniaKlatka += (Math.min(60, t - ostKlatka) - sredniaKlatka) * 0.1; ostKlatka = t; } };
+/** Poziom twarzy i gęstość włosów idą za planem postaci. Robi to haczyk siatki głowy, ale na planie średnim i dalekim tej siatki nie ma w kadrze: po jednym zbliżeniu (także po rozgrzewce) gęste
+ *  włosy, 20–40 tys. punktów na osobę, zostawały w kamerze TV do końca meczu. Po cięciu na zbliżenie poziom ustala się tu, przed rysowaniem klatki. */
+/** tyle z rysownika czyta poziom twarzy: wysokość obrazu i numer klatki */ const EKRAN = { domElement: { height: 800 }, info: { render: { frame: 0 } } };
+function poziomTwarzy(p: Postac, kam: THREE.Camera): void {
+  const z = p.twarzM?.zywa; if (!z) return; const lod = p.g.userData.lodAkt as number | undefined;
+  const r = EKRAN as unknown as THREE.WebGLRenderer; if (lod) { if (z.lod) { z.wymusLod(0); z.sprawdzLod(r, kam); z.wymusLod(null); } } else if (!z.lod) z.sprawdzLod(r, kam);
+}
 let ostKlatka = 0, sredniaKlatka = 33; const parzystosc = new WeakMap<Rig, number>(); let ileRigow = 0;
 /** Przy pełnych 60 klatkach postać z planu dalekiego (poniżej ok. 55 pikseli) liczy pozę co drugą klatkę: połowa w jednej, połowa w następnej; na ekranie przesuwa się w każdej. */
 const pomijaPoze = (p: Postac, r: Rig): boolean => { if (sredniaKlatka > 21 || p.g.userData.lodAkt !== 2 || swiezo.has(r)) return false; let k = parzystosc.get(r); if (k === undefined) parzystosc.set(r, (k = ileRigow++ & 1)); return ((nrKlatki + k) & 1) === 1; };
@@ -49,7 +57,7 @@ const pomijaPoze = (p: Postac, r: Rig): boolean => { if (sredniaKlatka > 21 || p
 /** Liczy pozę postaci teraz (przed rysowaniem). */
 export function policzPoze(p: Postac, kam: THREE.Camera, kto = "") {
   const r = p.rig; if (!r || !p.g.visible) return; krokStroju(p);
-  if (!policzone.has(r)) r.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const hak = m.onBeforeRender; m.onBeforeRender = function (this: THREE.Object3D, ...a) { if (policzone.get(r) !== nrKlatki) hak.apply(this, a); }; });
+  (r as Rig & { policzona?: () => boolean }).policzona ??= () => policzone.get(r) === nrKlatki; poziomTwarzy(p, kam);
   if (pomijaPoze(p, r)) { policzone.set(r, nrKlatki); return; } kontaktCiala(p); const t = performance.now(), bylo = statInercji.wylaczona; policzone.set(r, nrKlatki); if (swiezo.delete(r)) statInercji.wylaczona = true; klatkaRig(r, kam); statInercji.wylaczona = bylo; kontaktyPostaci(p, kto); statPoz.ms += performance.now() - t; statPoz.n++;
 }
 /** Klip prowadzony przez silnik ma zatrzymany zegar — po akcji trzeba go puścić (inaczej wstawanie z murawy zamierało w pół ruchu). */

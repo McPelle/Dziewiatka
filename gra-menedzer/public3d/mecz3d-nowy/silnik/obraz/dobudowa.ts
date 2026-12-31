@@ -23,6 +23,8 @@ export const odRazu = (): boolean => { const W = typeof window !== "undefined" ?
 
 /** Kolejka bieżącej sceny — dla `wszyscyLudzie`. */
 let biezaca: { wszyscy(postep: (n: number, ile: number) => void, anul: () => boolean): Promise<void> } | null = null;
+/** Trwa mecz z prawdziwym zegarem: czego brakuje w kadrze, powstaje w krokach poza klatką (poza meczem i w narzędziach — od razu, jak w grze). */
+export const wTleMeczu = (): boolean => !!biezaca && !odRazu();
 /** Buduje do końca wszystkich, którzy jeszcze czekają w kolejce (pod ekranem składów albo kurtyną), i podaje postęp. */
 export const wszyscyLudzie = async (postep: (n: number, ile: number) => void, anul: () => boolean): Promise<void> => { await biezaca?.wszyscy(postep, anul); };
 /** Ktoś potrzebny dopiero w akcji: powstaje w krokach, a `gotowa` dostaje go, gdy stoi — chyba że `nadal` mówi, że już niepotrzebny. */
@@ -43,10 +45,10 @@ export function dobudowa(krok: () => boolean, zostalo: () => number): Dobudowa {
   const widac = () => teraz() - klatka < 400 && !skladyStoja();
   // tempo zmienia się także w połowie osoby (gracz właśnie nacisnął „Graj”); po budowie w krokach wystarczy zwykła przerwa, bo praca była już rozłożona
   const petla = () => { if (koniec) return; const w = widac(); spokojnie(w); if (w && teraz() - ost < przerwa) { setTimeout(petla, 50); return; } const pilnuj = setInterval(() => spokojnie(widac()), 100); void poKolei(() => (koniec ? undefined : jedenKroki())).catch((e) => { console.warn("[dobudowa]", e); policz(teraz()); }).finally(() => { clearInterval(pilnuj); if (!koniec) setTimeout(petla, w ? 50 : 0); }); };
-  biezaca = { async wszyscy(postep, anul) { if (zamknieta || (stoi && !koniec)) return; if (koniec && poLudziach.length) { koniec = false; pracuje = true; } stoi = true; if (odRazu()) { while (!koniec) jeden(); return; }
+  const moja = biezaca = { async wszyscy(postep, anul) { if (zamknieta || (stoi && !koniec)) return; if (koniec && poLudziach.length) { koniec = false; pracuje = true; } stoi = true; if (odRazu()) { while (!koniec) jeden(); return; }
     spokojnie(false); const razem = () => zostalo() + poLudziach.length, ile = razem(); while (!koniec && !anul()) { const t = teraz(); await poKolei(() => (koniec ? undefined : jedenKroki())).catch((e) => { console.warn("[dobudowa]", e); policz(t); }); postep(ile - razem(), ile); await oddech(); /* krótkie prace bez własnych oddechów nie sklejają się w jedno długie zadanie */ } } };
   return {
     klatka() { klatka = teraz(); if (koniec && poLudziach.length && !zamknieta) { koniec = false; stoi = false; pracuje = true; } if (koniec || stoi) return; stoi = true; if (odRazu()) { while (!koniec) jeden(); return; } setTimeout(petla, 60); },
-    zostalo: () => (koniec ? 0 : zostalo()), dokoncz() { while (!koniec) jeden(); }, stop() { koniec = zamknieta = true; pracuje = false; poLudziach.length = 0; spokojnie(false); },
+    zostalo: () => (koniec ? 0 : zostalo()), dokoncz() { while (!koniec) jeden(); }, stop() { if (biezaca === moja) biezaca = null; koniec = zamknieta = true; pracuje = false; poLudziach.length = 0; spokojnie(false); },
   };
 }
