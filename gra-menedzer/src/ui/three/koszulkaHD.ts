@@ -8,6 +8,7 @@
 // Brzegi (dekolt, dół, rękawy): reguła brzegowa — brzeg gładki, ale w miejscu.
 // LOD: wersja HD tylko blisko kamery (pilkarzModel.lodPostaci), daleko — siatka bazowa (słabe telefony: profil „lekka” — zawsze bazowa).
 import * as THREE from "three";
+import { wspolneZero } from "../jakosc4k/morfyBezBuforow";
 import { rownyDekolt } from "./dekoltKoszulki4k";
 
 export interface SiatkaSurowa {
@@ -148,8 +149,8 @@ export function koszulkaHD(g: THREE.BufferGeometry, skora?: SiatkaSurowa["skora"
   h.setAttribute("position", new THREE.BufferAttribute(w.P, 3)); h.setAttribute("normal", new THREE.BufferAttribute(w.N, 3));
   for (const a of w.lin) { const src = g.getAttribute(a.nazwa) as THREE.BufferAttribute; h.setAttribute(a.nazwa, new THREE.BufferAttribute(a.d, a.k, src.normalized)); }
   if (w.J && w.W) { h.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(Uint16Array.from(w.J), 4)); h.setAttribute("skinWeight", new THREE.BufferAttribute(w.W, 4)); }
-  if (morfy.length) h.morphAttributes.position = w.morfy!.slice(0, morfy.length).map((m) => new THREE.BufferAttribute(m.d, 3));
-  if (morfyN.length) h.morphAttributes.normal = w.morfy!.slice(morfy.length).map((m) => new THREE.BufferAttribute(m.d, 3));
+  if (morfy.length) h.morphAttributes.position = w.morfy!.slice(0, morfy.length).map((m) => wspolneZero(new THREE.BufferAttribute(m.d, 3)));
+  if (morfyN.length) h.morphAttributes.normal = w.morfy!.slice(morfy.length).map((m) => wspolneZero(new THREE.BufferAttribute(m.d, 3)));
   h.morphTargetsRelative = g.morphTargetsRelative;
   h.setIndex(new THREE.BufferAttribute(w.P.length / 3 > 65535 ? w.T : Uint16Array.from(w.T), 1));
   h.computeBoundingBox(); h.computeBoundingSphere();
