@@ -5,16 +5,12 @@ import { wspolrzedneMiasta } from "../data/miasta";
 import { wojKlubu, wojLigi, wojSciezki } from "../engine/regiony";
 import type { Klub, StanGry } from "../engine/types";
 import { nazwaPierwszejDruzyny } from "./Herb";
-import { PROJ, WOJ_GEO, RAMA } from "./zasoby/mapaPolski";
+import { rzut } from "./rzutMapy";
+import { WOJ_GEO, RAMA } from "./zasoby/mapaPolski";
 import { GPS_STADIONOW } from "./zasoby/mapaStadiony";
 
+export { rzut };
 const D = Math.PI / 180;
-/** [szer., dł.] → [x, y] w km (oś y w dół), ten sam układ co ścieżki SVG mapy. */
-export function rzut(lat: number, lon: number): [number, number] {
-  const rho = (PROJ.r * PROJ.ff) / Math.pow(Math.tan(Math.PI / 4 + (lat * D) / 2), PROJ.n);
-  const th = PROJ.n * (lon - PROJ.l0) * D;
-  return [rho * Math.sin(th), -(PROJ.rho0 - rho * Math.cos(th))];
-}
 /** Odległość po kuli w km. */
 export function km(a: [number, number], b: [number, number]): number {
   const dLat = (b[0] - a[0]) * D, dLon = (b[1] - a[1]) * D;
@@ -55,7 +51,9 @@ export interface PunktKlubu {
   dokl: "boisko" | "miejscowość";
   wSwiecie: boolean;     // klub istnieje w Twoim świecie gry (można otworzyć podgląd)
   rodzic?: string;       // nazwa pierwszej drużyny (dla rezerw)
+  /** KM1: punkt jest miejscowością (mapa kibicowska) — kluby, którym kibicuje; `k` to pierwszy z nich */ miejsce?: { nazwa: string; woj: string; stan: string; kluby: Klub[] };
 }
+export const nazwaPunktu = (p: PunktKlubu): string => p.miejsce?.nazwa ?? p.k.nazwa;
 
 /** Województwa z rozgrywkami w danych gry (rośnie samo, gdy dojdą nowe ścieżki). */
 export function wojZDanymi(): string[] {

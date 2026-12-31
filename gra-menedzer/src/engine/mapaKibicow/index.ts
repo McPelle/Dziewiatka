@@ -24,7 +24,7 @@ export function wczytajMape(dane: readonly MiejsceKibicow[] = MAPA_KIBICOW): { m
     const zle = !woj ? "nieznane województwo" : !m ? "bez nazwy" : !STANY.includes(w.stan) ? `nieznany stan „${w.stan}”` : w.stan === "neutralne" && kluby.length ? "neutralne, a ma klub" : w.stan !== "neutralne" && !kluby.length ? "bez klubu" : ""; if (zle) { bledy.push(`${w.woj} / ${w.miejsce}: ${zle}`); continue; }
     const k = klucz(woj!, m), b = K.get(k), l = w.stan === "neutralne" ? [] : bez([...(b?.stan === "neutralne" ? [] : b?.kluby ?? []), ...kluby]);
     const fan = bez([...(b?.fankluby ?? []), ...(w.fankluby ?? [])]), n: MiejsceKibicow = { woj: woj!, miejsce: m, stan: l.length > 1 && w.stan !== "podzielone" ? "podzielone" : w.stan, kluby: l };
-    if (fan.length) n.fankluby = fan; if (w.flaga ?? b?.flaga) n.flaga = w.flaga ?? b?.flaga; if (w.gps ?? b?.gps) n.gps = w.gps ?? b?.gps; K.set(k, n);
+    if (fan.length) n.fankluby = fan; if (w.flaga ?? b?.flaga) n.flaga = w.flaga ?? b?.flaga; if (w.gps ?? b?.gps) n.gps = w.gps ?? b?.gps; if (w.niepelne && !(b && !b.niepelne)) n.niepelne = true; K.set(k, n);
   }
   const poKlubie = new Map<string, MiejsceKibicow[]>(), poNazwie = new Map<string, MiejsceKibicow[]>(), dod = (m: Map<string, MiejsceKibicow[]>, k: string, x: MiejsceKibicow) => { const l = m.get(k); if (l) l.push(x); else m.set(k, [x]); };
   for (const x of K.values()) { for (const c of x.kluby) dod(poKlubie, c, x); dod(poNazwie, uproscNazwe(x.miejsce), x); }
@@ -35,10 +35,12 @@ export const miejscaMapy = (woj?: string) => (woj ? ind().wiersze.filter((x) => 
 /** Wiersz miejscowości. Bez województwa tylko wtedy, gdy nazwa jest jedna w kraju. */
 export function miejsceMapy(miejsce: string, woj?: string): MiejsceKibicow | undefined { if (woj) return ind().poKluczu.get(klucz(woj, miejsce)); const l = ind().poNazwie.get(uproscNazwe(miejsce)); return l?.length === 1 ? l[0] : undefined; }
 export const miejscaKlubu = (klub: string) => ind().poKlubie.get(klub) ?? [];
-export const polozenieMiejsca = (m: Pick<MiejsceKibicow, "miejsce" | "woj" | "gps">): [number, number] | undefined => m.gps ?? wspolrzedneMiasta(m.miejsce, m.woj);
+/** zasięg województw [szer. min, dł. min, szer. maks., dł. maks.] z zapasem kilku km — ta sama nazwa bywa w kilku województwach i gra zna czasem tylko tę drugą */
+const ZASIEG: Record<string, [number, number, number, number]> = {"śląskie":[49.34,17.93,51.14,20.06],"opolskie":[49.92,16.79,51.24,18.77],"wielkopolskie":[51.02,15.62,53.72,19.19],"zachodniopomorskie":[52.56,14,54.62,17.12],"świętokrzyskie":[50.12,19.64,51.4,21.98],"kujawsko-pomorskie":[52.28,17.15,53.82,19.85],"podlaskie":[52.2,21.44,54.48,24.2],"dolnośląskie":[50,14.66,51.88,17.9],"podkarpackie":[48.94,21.02,50.88,23.66],"małopolskie":[49.12,19.01,50.56,21.56],"pomorskie":[53.44,16.61,54.88,19.73],"warmińsko-mazurskie":[53.04,19.04,54.5,22.91],"łódzkie":[50.78,17.99,52.44,20.75],"mazowieckie":[50.92,19.19,53.56,23.33],"lubelskie":[50.18,21.47,52.38,24.29],"lubuskie":[51.3,14.39,53.18,16.52]};
+export function polozenieMiejsca(m: Pick<MiejsceKibicow, "miejsce" | "woj" | "gps">): [number, number] | undefined { if (m.gps) return m.gps; const g = wspolrzedneMiasta(m.miejsce, m.woj), z = ZASIEG[m.woj]; return g && z && g[0] >= z[0] && g[0] <= z[2] && g[1] >= z[1] && g[1] <= z[3] ? g : undefined; }
 /** km w linii prostej do miasta; undefined, gdy położenie nieznane */
 export function kmDoMiejsca(m: MiejsceKibicow, miasto: string, woj?: string): number | undefined {
-  const a = polozenieMiejsca(m), b = wspolrzedneMiasta(miasto, woj); if (!a || !b) return undefined; if (!m.gps) return odlegloscMiast(m.miejsce, miasto, m.woj, woj);
+  const a = polozenieMiejsca(m), b = wspolrzedneMiasta(miasto, woj); if (!a || !b) return undefined; 
   const r = Math.PI / 180, q = Math.sin(((b[0] - a[0]) * r) / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(((b[1] - a[1]) * r) / 2) ** 2; return Math.round(12742 * Math.asin(Math.sqrt(q)));
 }
 /** Klub, z którym sympatyzują kibice miejscowej drużyny (obozy). */

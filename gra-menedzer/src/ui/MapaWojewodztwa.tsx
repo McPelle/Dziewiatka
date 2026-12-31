@@ -22,9 +22,9 @@ import { grafika3D } from "./leniwe/grafika";
 import { Mapa3D } from "./leniwe/trojwymiar";
 import { AUTOSTRADY, GRANICE_PANSTW_D, JEZIORA, KRAINY, KRAJE, LAD_D, MIASTA_MAPY, PODOKREGI, PODOKREGI_GRANICE, POLSKA_D, RAMA, RZEKI, SZCZYTY, WODY_D, WOJ_GEO } from "./zasoby/mapaPolski";
 import { RELIEF } from "./zasoby/mapaRelief";
-import { KATEGORIE, KOLOR_KAT, NAZWA_KAT, RANGA_KAT, WSP_DROGI, klastruj, km, klubyMapy, polozenie, rzut, wojMapy, wojZDanymi, type Kat, type Klaster, type PunktKlubu } from "./mapaKlubow";
+import { KATEGORIE, KOLOR_KAT, NAZWA_KAT, RANGA_KAT, WSP_DROGI, klastruj, km, klubyMapy, nazwaPunktu, polozenie, rzut, wojMapy, wojZDanymi, type Kat, type Klaster, type PunktKlubu } from "./mapaKlubow";
 import { uklad } from "./ds/responsywnosc";
-import { MapaKibicow } from "./kibice/MapaKibicow";
+import { KartaMiejscowosci, ListaMiejscowosci, KrazekMiejsca, LegendaKlubow, WyszukiwarkaMiejsc, useMapaKibicow } from "./kibice/MapaKibicow";
 
 type Widok = { vx: number; vy: number; z: number }; // lewy górny róg (km) i skala (px na km)
 const WEB = Platform.OS === "web";
@@ -173,16 +173,17 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   const derby = useMemo(() => new Set(punkty.filter((p) => p.id !== s.mojKlub && p.rodzic !== moj.nazwa && nazwaPierwszejDruzyny(moj.nazwa) !== p.k.nazwa
     && (p.k.miasto === moj.miasto || (p.wSwiecie && !!mojLl && km(mojLl, p.ll) <= 25 && !!jestDerby(s, s.mojKlub, p.id)))).map((p) => p.id)), [punkty, mojLl]);
   const katObecne = useMemo(() => KATEGORIE.filter((x) => punkty.some((p) => p.kat === x.k)), [punkty]);
+  const [kibice, setKibice] = useState(false); // KM1: mapa kibicowska zamiast klubów
   const [filtr, setFiltr] = useState<Set<Kat> | null>(null);
   const [tylkoLiga, setTylkoLiga] = useState(false);
   const [relacje, setRelacje] = useState(false);
   const aktywne = filtr ?? new Set<Kat>(woj === "polska" ? (["E", "1", "2", "3"] as Kat[]) : katObecne.map((x) => x.k));
   const [wyb, setWyb] = useState<string | null>(null);
+  const mk = useMapaKibicow(s, woj, kibice); // KM1: ta sama mapa, tylko w kółkach miejscowości zamiast drużyn
   const [podglad, setPodglad] = useState<string | null>(null);
-  const [kibice, setKibice] = useState(false); // KM1: mapa kibicowska zamiast klubów
   const [tryb3d, setTryb3d] = useState(false); // makieta 3D (src/ui/menu/Mapa3D.tsx), ładowana leniwie
   const moze3d = WEB && grafika3D();
-  const widoczne = useMemo(() => punkty.filter((p) => p.id === s.mojKlub || p.id === wyb || rywale.has(p.id) || (!tylkoLiga && aktywne.has(p.kat))), [punkty, wyb, rywale, tylkoLiga, [...aktywne].join()]);
+  const widoczne = useMemo(() => kibice ? mk.punkty : punkty.filter((p) => p.id === s.mojKlub || p.id === wyb || rywale.has(p.id) || (!tylkoLiga && aktywne.has(p.kat))), [punkty, wyb, rywale, tylkoLiga, [...aktywne].join(), kibice, mk.punkty]);
   const policz = useMemo(() => { const c: Record<string, number> = {}; for (const p of punkty) c[p.kat] = (c[p.kat] ?? 0) + 1; return c; }, [punkty]);
 
   // ——— widok (skala, przesunięcie) ———
@@ -246,6 +247,8 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   };
   const przybliz_ = useRef(przybliz); przybliz_.current = przybliz;
   const doPunktu = (x: number, y: number, z: number, nadKarta = false) => animujDo({ z, vx: x - szer / 2 / z, vy: y - (nadKarta ? wys * 0.27 : wys / 2) / z });
+
+  const doPunktuRef = useRef(doPunktu); doPunktuRef.current = doPunktu;
 
   // gesty (web): wskaźniki — przesuwanie jednym palcem, szczypanie dwoma, kółko myszy, podwójne dotknięcie
   useEffect(() => {
@@ -359,8 +362,8 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
     const waga = (z: Zn) => (z.p?.id === wyb ? 3 : z.p?.id === s.mojKlub ? 2 : z.p && rywale.has(z.p.id) ? 1 : 0);
     return out.sort((a, b) => waga(a) - waga(b));
   }, [widoczne, r.vx, r.vy, r.z, szer, wys, wyb]);
-  const poz = new Map(znaczniki.flatMap((z) => (z.p ? [[z.p.k.nazwa, z] as const] : z.kl!.czlonkowie.map((c) => [c.k.nazwa, z] as const))));
-  const ekranMoj = ja ? poz.get(ja.k.nazwa) : undefined;
+  const poz = new Map(znaczniki.flatMap((z) => (z.p ? [[nazwaPunktu(z.p), z] as const] : z.kl!.czlonkowie.map((c) => [nazwaPunktu(c), z] as const))));
+  const ekranMoj = ja && !kibice ? poz.get(ja.k.nazwa) : undefined;
   const przeszkody = useMemo(() => znaczniki.map((z) => [r.vx + (z.sx - z.r) / r.z, r.vy + (z.sy - z.r) / r.z, r.vx + (z.sx + z.r) / r.z, r.vy + (z.sy + z.r) / r.z] as [number, number, number, number]), [znaczniki]);
 
   // podpisy znaczników bez nakładania się
@@ -370,7 +373,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
     const prio = (z: (typeof znaczniki)[number]) => (z.p?.id === s.mojKlub ? 0 : z.p?.id === wyb ? 1 : z.p && rywale.has(z.p.id) ? 2 : 3 + (z.p ? RANGA_KAT[z.p.kat] : 9));
     const pokaz = (z: (typeof znaczniki)[number]) => !!z.p && (z.p.id === s.mojKlub || z.p.id === wyb || (rywale.has(z.p.id) && (tylkoLiga || r.z > zFit * 1.25)) || r.z > zFit * 2.2 || (woj === "polska" && RANGA_KAT[z.p.kat] <= 0 && r.z > zFit * 1.4));
     for (const z of [...znaczniki].filter(pokaz).sort((a, b) => prio(a) - prio(b))) {
-      const t = z.p!.k.nazwa.length > 24 ? z.p!.k.nazwa.slice(0, 23) + "…" : z.p!.k.nazwa;
+      const n = nazwaPunktu(z.p!), t = n.length > 24 ? n.slice(0, 23) + "…" : n;
       const w = t.length * 5.7 + 10, h = 16;
       for (const [x, y] of [[z.sx - w / 2, z.sy + z.r + 2], [z.sx + z.r + 3, z.sy - h / 2], [z.sx - z.r - 3 - w, z.sy - h / 2], [z.sx - w / 2, z.sy - z.r - h - 2]] as [number, number][]) {
         const b: [number, number, number, number] = [x, y, x + w, y + h];
@@ -384,6 +387,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   // linie: rezerwy ↔ pierwsza drużyna, derby, rywale (tryb „Twoja liga”), zgody/kosy wybranego
   const linie = useMemo(() => {
     const out: { a: [number, number]; b: [number, number]; kolor: string; w: number; dash?: string; o: number }[] = [];
+    if (kibice) return out;
     const ek = (n: string) => { const z = poz.get(n); return z ? ([z.sx, z.sy] as [number, number]) : null; };
     for (const p of widoczne) {
       if (!p.rodzic) continue;
@@ -427,7 +431,9 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
     doPunktu((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, Math.min(z, r.z * 6));
   };
   const pokazMoj = () => { if (ja) { setWyb(null); doPunktu(ja.x, ja.y, Math.max(r.z, zFit * 3)); } else if (mojLl) { const w = wojMapy(s, moj); if (w && w !== woj && WOJ_GEO[w]) setWoj(w); } };
-  const wybrany = wyb ? punkty.find((p) => p.id === wyb) ?? null : null;
+  const wybraneM = kibice && wyb ? mk.znajdz(wyb) : null;
+  const wybrany = wyb && !kibice ? punkty.find((p) => p.id === wyb) ?? null : null;
+  const pokazMiejsce = (id: string) => { const w = mk.znajdz(id); if (!w) return; if (woj !== "polska" && w.woj && w.woj !== woj && WOJ_GEO[w.woj]) setWoj(w.woj); mk.setKlub(null); setTimeout(() => { setWyb(id); if (w.punkt) doPunktuRef.current(w.punkt.x, w.punkt.y, Math.max(3.2, zywy.current.z), true); }, woj !== "polska" && w.woj !== woj ? 120 : 0); };
   const zmienWoj = (w: string) => { setWoj(w); setFiltr(null); setWyb(null); setTylkoLiga(false); };
   const przelaczKat = (k: Kat) => { const n = new Set(aktywne); if (n.has(k)) n.delete(k); else n.add(k); setFiltr(n); setTylkoLiga(false); };
 
@@ -450,23 +456,16 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
       <Text style={{ color: K.tekst, fontSize: t.length > 1 ? 15 : 20, fontWeight: "800", lineHeight: 22 }}>{t}</Text>
     </Pressable>);
 
-  const przelacznik = <View style={{ flexDirection: "row", marginBottom: 8 }}>{chip(!kibice, "Kluby", () => setKibice(false), undefined, "tkl")}{chip(kibice, "Kibice", () => setKibice(true), undefined, "tki")}</View>;
-  if (kibice) return (
-    <View style={[st.karta, { marginTop: 10, padding: 12 }]}>
-      <Text style={st.naglowek}>🗺 Mapa kibicowska</Text>
-      {przelacznik}
-      <MapaKibicow s={s} woj={woj} zmienWoj={setWoj} pokazKlub={setPodglad} />
-      <WidokKlubu s={s} klubId={podglad} onClose={() => setPodglad(null)} odswiez={odswiez ?? (() => {})} />
-    </View>);
+  const przelacznik = <View style={{ flexDirection: "row", marginBottom: 8 }}>{chip(!kibice, "Kluby", () => { setKibice(false); setWyb(null); }, undefined, "tkl")}{chip(kibice, "Kibice", () => { setKibice(true); setTryb3d(false); setWyb(null); }, undefined, "tki")}</View>;
   return (
     <View style={[st.karta, { marginTop: 10, padding: 12 }]}>
-      <Text style={st.naglowek}>🗺 Mapa {woj === "polska" ? "Polski" : "województwa"}</Text>
+      <Text style={st.naglowek}>🗺 {kibice ? "Mapa kibicowska" : `Mapa ${woj === "polska" ? "Polski" : "województwa"}`}</Text>
       {przelacznik}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 6 }} contentContainerStyle={{ paddingRight: 8 }}>
         {chip(woj === "polska", "🇵🇱 Polska", () => zmienWoj("polska"), undefined, "pl")}
         {listaWoj.map((w) => chip(woj === w, WIELKA(w), () => zmienWoj(w), undefined, w))}
       </ScrollView>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }} contentContainerStyle={{ paddingRight: 8 }}>
+      {kibice ? <WyszukiwarkaMiejsc mk={mk} wybierz={pokazMiejsce} /> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }} contentContainerStyle={{ paddingRight: 8 }}>
         {rywale.size > 0 && chip(tylkoLiga, `⭐ Twoja liga (${rywale.size + 1})`, () => {
           const wl = !tylkoLiga; setTylkoLiga(wl); setWyb(null);
           const pk = punkty.filter((p) => p.id === s.mojKlub || rywale.has(p.id));
@@ -480,7 +479,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
         {moze3d && chip(tryb3d, tryb3d ? "Widok 3D ✓" : "Widok 3D", () => setTryb3d(!tryb3d), undefined, "3d")}
         {chip(!tylkoLiga && katObecne.every((x) => aktywne.has(x.k)), "Wszystkie", () => { setFiltr(new Set(katObecne.map((x) => x.k))); setTylkoLiga(false); }, undefined, "wsz")}
         {katObecne.map((x) => chip(!tylkoLiga && aktywne.has(x.k), `${x.n} ${policz[x.k] ?? 0}`, () => przelaczKat(x.k), x.kolor, x.k))}
-      </ScrollView>
+      </ScrollView>}
 
       {tryb3d && moze3d && <View>
         <Mapa3D woj={woj} punkty={widoczne} mojId={s.mojKlub} rywale={rywale} wyb={wyb} onWybierz={(id) => setWyb(id)} wysokosc={wys} barwa={barwa1} akcent={akcent} onBlad={() => setTryb3d(false)} miasto={moj.miasto} derby={[...derby]} />
@@ -509,16 +508,17 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
           </Svg>
           {znaczniki.map((z) => {
             if (z.kl) {
-              const c = z.kl, d = z.r * 2, top = c.czlonkowie[0];
+              const c = z.kl, d = z.r * 2, top = kibice ? mk.przewaga(c.czlonkowie) : c.czlonkowie[0], obw = kibice ? mk.obwodka(top) : [KOLOR_KAT[c.kat], KOLOR_KAT[c.kat]];
               return (
                 // cel dotyku ≥ 44 px (DOTYK): przezroczysty obszar wokół krążka, krążek bez zmian
-                <Pressable key={`kl${top.id}`} onPress={() => rozwin(c)} accessibilityLabel={`${c.n} klubów`} {...({ dataSet: { znacznik: "1" } } as object)} style={{ position: "absolute", left: z.sx - Math.max(z.r, 22), top: z.sy - Math.max(z.r, 22), width: Math.max(d, 44), height: Math.max(d, 44), alignItems: "center", justifyContent: "center" }}>
-                  <View style={{ width: d, height: d, borderRadius: z.r, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(9,17,31,0.9)", borderWidth: 2, borderColor: KOLOR_KAT[c.kat], ...web({ boxShadow: `0 3px 8px rgba(0,0,0,0.55), 0 0 0 3px rgba(9,17,31,0.35), inset 0 1px 0 rgba(255,255,255,0.18)` }) }}>
+                <Pressable key={`kl${top.id}`} onPress={() => rozwin(c)} accessibilityLabel={kibice ? `${c.n} miejscowości, najwięcej: ${top.k.nazwa}` : `${c.n} klubów`} {...({ dataSet: { znacznik: "1" } } as object)} style={{ position: "absolute", left: z.sx - Math.max(z.r, 22), top: z.sy - Math.max(z.r, 22), width: Math.max(d, 44), height: Math.max(d, 44), alignItems: "center", justifyContent: "center" }}>
+                  <View style={{ width: d, height: d, borderRadius: z.r, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(9,17,31,0.9)", borderWidth: 2, borderColor: obw[0], ...(kibice ? { borderRightColor: obw[1], borderBottomColor: obw[1], borderWidth: 2.5 } : {}), ...web({ boxShadow: `0 3px 8px rgba(0,0,0,0.55), 0 0 0 3px rgba(9,17,31,0.35), inset 0 1px 0 rgba(255,255,255,0.18)` }) }}>
                   <Text style={{ color: "#fff", fontSize: d > 34 ? 13 : 11.5, fontWeight: "900", fontFamily: CZCIONKA }}>{c.n}</Text>
-                  <View style={{ position: "absolute", left: -5, top: -6 }}><Herb klub={top.k} rozmiar={15} /></View>
+                  {top.miejsce && !top.miejsce.kluby.length ? null : <View style={{ position: "absolute", left: kibice ? -8 : -5, top: kibice ? -9 : -6 }}><Herb klub={top.k} rozmiar={kibice ? 20 : 15} /></View>}
                 </View>
                 </Pressable>);
             }
+            if (z.p!.miejsce) { const p = z.p!; return <KrazekMiejsca key={p.id} p={p} x={z.sx} y={z.sy} r={z.r} wyb={p.id === wyb} na={() => wybierz(p)} />; }
             const p = z.p!, mj = p.id === s.mojKlub, ryw = rywale.has(p.id), sel = p.id === wyb, d = z.r * 2;
             return (
               <View key={p.id} style={{ position: "absolute", left: z.sx - z.r, top: z.sy - z.r, width: d, height: d }}>
@@ -545,7 +545,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
           <Text style={{ color: akcent, fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900", marginBottom: -2 }}>▲</Text>
           <Text style={{ color: K.tekst, fontSize: 10, fontWeight: "900", fontFamily: CZCIONKA }}>N</Text>
         </View>
-        {!wybrany && <View pointerEvents="none" style={{ position: "absolute", left: 10, bottom: 10, paddingHorizontal: 7, paddingVertical: 4, borderRadius: 8, backgroundColor: "rgba(8,15,28,0.72)" }}>
+        {!wybrany && !wybraneM && <View pointerEvents="none" style={{ position: "absolute", left: 10, bottom: 10, paddingHorizontal: 7, paddingVertical: 4, borderRadius: 8, backgroundColor: "rgba(8,15,28,0.72)" }}>
           <View style={{ flexDirection: "row" }}>
             <View style={{ width: (kmSkali * pxKm) / 2, height: 5, backgroundColor: "#eef4fb" }} />
             <View style={{ width: (kmSkali * pxKm) / 2, height: 5, backgroundColor: "#1b2a40", borderWidth: 1, borderColor: "#eef4fb" }} />
@@ -559,6 +559,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
           {przycisk("⤢", () => { setWyb(null); animujDo(dopasuj()); }, "Cała mapa")}
         </View>
 
+        {wybraneM && <KartaMiejscowosci s={s} w={wybraneM} wys={wys} akcent={akcent} zamknij={() => setWyb(null)} pokazKlub={setPodglad} odMnie={mojLl ? (ll) => Math.max(1, Math.round(km(mojLl, ll) * WSP_DROGI)) : undefined} />}
         {/* karta klubu */}
         {wybrany && (() => {
           const p = wybrany, mj = p.id === s.mojKlub;
@@ -585,10 +586,12 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
             </View>);
         })()}
       </View>
-      <Text style={[st.maly, { fontSize: 11, marginTop: 6 }]}>{tytulWoj} · klubów na mapie: {widoczne.length}{bezPolozenia ? ` · bez znanego położenia: ${bezPolozenia}` : ""}. Szczypnij, by przybliżyć; przesuwaj palcem; dotknij herbu lub grupy.</Text>
+      <Text style={[st.maly, { fontSize: 11, marginTop: 6 }]}>{tytulWoj} · {kibice ? `miejscowości na mapie: ${widoczne.length}${mk.bezPunktu ? ` · bez znanego położenia: ${mk.bezPunktu}` : ""}. Dotknij kółka lub grupy` : ""}{kibice ? "" : "klubów na mapie: "}{kibice ? "" : widoczne.length}{!kibice && bezPolozenia ? ` · bez znanego położenia: ${bezPolozenia}` : ""}. Szczypnij, by przybliżyć; przesuwaj palcem{kibice ? "" : "; dotknij herbu lub grupy"}.</Text>
 
+      {kibice && <LegendaKlubow mk={mk} />}
+      {kibice && <ListaMiejscowosci mk={mk} wyb={wyb} wybierz={pokazMiejsce} zWoj={woj === "polska"} />}
       {/* legenda */}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 8, padding: 10, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 1, borderColor: K.linia }}>
+      {!kibice && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 8, padding: 10, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 1, borderColor: K.linia }}>
         <Legenda znak={<View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: barwa1, borderWidth: 2, borderColor: barwa2 }} />} t="Twój klub" />
         <Legenda znak={<View style={{ width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: akcent }} />} t="rywal z Twojej ligi" />
         <Legenda znak={<View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: "#9fb3c8", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#fff", fontSize: 8 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900" }}>5</Text></View>} t="grupa klubów" />
@@ -600,11 +603,11 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
         <Legenda znak={<Text style={{ color: "#f3e6c4", fontSize: 10 }}>▲</Text>} t="szczyt" />
         {(PODOKREGI[woj]?.length ?? 0) > 0 && <Legenda znak={<Kreska kolor="rgba(255,255,255,0.6)" dash />} t={PODOKREGI[woj]?.[0]?.t === "strefa" ? "granica stref grup" : "granica podokręgu ZPN"} />}
         <Pressable onPress={() => setRelacje(!relacje)} accessibilityRole="checkbox" accessibilityState={{ checked: relacje }} style={{ minHeight: 44, justifyContent: "center", paddingRight: 8 }}><Legenda znak={<Text style={{ fontSize: 11 }}>{relacje ? "☑" : "☐"}</Text>} t="zgody / kosy kibiców" /></Pressable>
-      </View>
-      {(PODOKREGI[woj]?.length ?? 0) > 0 && <Text style={[st.maly, { fontSize: 10.5, marginTop: 4 }]}>{PODOKREGI[woj]?.[0]?.t === "strefa" ? "Strefy terytorialne grup (ZPN bez podokręgów w nazwach lig) odwzorowane z powiatów wg siedzib klubów — B → A → okręgówka jak w przydziale grup (przybliżenie; powiaty mieszane bez przydziału)." : "Podokręgi ZPN odwzorowane z powiatów wg siedzib klubów lig podokręgów (przybliżenie; powiaty mieszane bez przydziału)."}</Text>}
+      </View>}
+      {!kibice && (PODOKREGI[woj]?.length ?? 0) > 0 && <Text style={[st.maly, { fontSize: 10.5, marginTop: 4 }]}>{PODOKREGI[woj]?.[0]?.t === "strefa" ? "Strefy terytorialne grup (ZPN bez podokręgów w nazwach lig) odwzorowane z powiatów wg siedzib klubów — B → A → okręgówka jak w przydziale grup (przybliżenie; powiaty mieszane bez przydziału)." : "Podokręgi ZPN odwzorowane z powiatów wg siedzib klubów lig podokręgów (przybliżenie; powiaty mieszane bez przydziału)."}</Text>}
 
-      {rywaleLista.length > 0 && <Text style={[st.naglowek, { marginTop: 14 }]}>Twoja liga — odległości od stadionu</Text>}
-      {rywaleLista.map(({ p, d }) => (
+      {!kibice && rywaleLista.length > 0 && <Text style={[st.naglowek, { marginTop: 14 }]}>Twoja liga — odległości od stadionu</Text>}
+      {!kibice && rywaleLista.map(({ p, d }) => (
         <Pressable key={p.id} onPress={() => { setWyb(p.id); doPunktu(p.x, p.y, Math.max(r.z, zFit * 2.5), true); }} style={[st.wiersz, { gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: p.id === wyb ? "rgba(255,206,71,0.1)" : "transparent" }]}>
           <Herb klub={p.k} rozmiar={26} />
           <Text style={[st.tekst, { fontSize: 13, flexShrink: 1 }]} numberOfLines={2} /* Z8: długie nazwy (Bruk-Bet Termalica Nieciecza) bez „…” */>{p.k.nazwa}</Text>
