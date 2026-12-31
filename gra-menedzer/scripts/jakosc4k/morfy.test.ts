@@ -1,6 +1,6 @@
 // Kształty osób (morfy) w pamięci: npx tsx scripts/jakosc4k/morfy.test.ts — bez drugiego kompletu buforów na karcie, puste kształty na wspólnych zerach, kopia przy zapisie, zdjęcie z jednym złożonym
 // kształtem i zwrot wszystkiego, co renderer wysłał, bez ruszania innych scen.
-import * as THREE from "three"; import { morfyBezBuforow, pustyMorf, wspolneZera } from "../../src/ui/jakosc4k/morfyBezBuforow"; import { ZasobyKarty } from "../../src/ui/jakosc4k/zasobyKarty"; import { sumaKsztaltow, zamrozKsztalty } from "../../src/ui/obraz3d/zamrozKsztalty";
+import * as THREE from "three"; import { morfyBezBuforow, pustyMorf, wspolneKsztalty, wspolneZera, zeraCzyste } from "../../src/ui/jakosc4k/morfyBezBuforow"; import { ZasobyKarty } from "../../src/ui/jakosc4k/zasobyKarty"; import { sumaKsztaltow, zamrozKsztalty } from "../../src/ui/obraz3d/zamrozKsztalty";
 const bl: string[] = [], ok = (w: boolean, o: string) => { if (!w) bl.push(o); };
 const wys: any[] = [], gl: any = { texStorage3D() {}, bufferData: (...a: any[]) => wys.push(["d", a[1]]), bufferSubData: (...a: any[]) => wys.push(["s", a[2]]) };
 morfyBezBuforow({ getContext: () => gl } as any);
@@ -13,6 +13,10 @@ const k = new THREE.BoxGeometry(); k.morphAttributes.position = [new THREE.Buffe
 ok(oddane === 72 * 6 && K[0].array === M[1].array && pustyMorf(K[1]) && K[1].array instanceof Int16Array && !pustyMorf(M[0]) && M[0].array === m, "puste kształty na wspólnych zerach");
 K[0].setX(3, 0.5); ok(K[0].getX(3) === 0.5 && !pustyMorf(K[0]) && M[1].getX(3) === 0 && K[0].array.length === 72, "zapis do pustego kształtu robi własną kopię"); K[1].setXYZ(1, 1, 0, 0); ok(K[1].getX(1) === 1 && K[1].array instanceof Int16Array, "zapis do kształtu Int16");
 ok(!pustyMorf(M[1].clone()), "kopia atrybutu ma własną tablicę");
+// mecz: odmiany siatek w userData (jeszcze poza kartą) też na wspólnych zerach; niepuste bez zmian; kopia tekstury kształtów znika po wysłaniu
+{ const mk = () => { const x = new THREE.BoxGeometry(), p1 = new Float32Array(72); p1[7] = 0.2; x.morphAttributes.position = [new THREE.BufferAttribute(new Float32Array(72), 3), new THREE.BufferAttribute(p1, 3)]; return x; }, S = new THREE.Group(), a = new THREE.Mesh(mk()), b = mk(), c = mk(); a.userData.geoHD = b; b.userData.stojace = c; S.add(a);
+  const c1 = c.morphAttributes.position![1].array; ok(wspolneKsztalty(S) && [a.geometry, b, c].every((q) => pustyMorf(q.morphAttributes.position![0])) && c.morphAttributes.position![1].array === c1 && c1[7] !== 0, "odmiany siatek w userData");
+  const war = (typ: THREE.TextureDataType) => { const x = new THREE.DataArrayTexture(typ === THREE.FloatType ? new Float32Array(16) : new Uint8Array(16), 2, 2, 1); x.type = typ; (x as any).onUpdate?.(x); return x.image.data as unknown; }; ok(war(THREE.FloatType) === null && war(THREE.UnsignedByteType) !== null, "kopia kształtów po wysłaniu"); ok(zeraCzyste(), "wspólne zera czyste"); }
 // zdjęcie: suma kształtów z wagami = to, co policzyłby shader; siatka źródłowa bez zmian
 const sm = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()), D = [0, 1, 2].map((q) => { const t = new Float32Array(72); for (let i = 0; i < 72; i++) t[i] = Math.sin(i * 1.7 + q) * 0.02; return new THREE.BufferAttribute(t, 3); }), wagi = [0.3, 0, -0.7]; sm.geometry.morphAttributes.position = D; sm.geometry.morphTargetsRelative = true; sm.morphTargetInfluences = [...wagi]; sm.morphTargetDictionary = { a: 0, b: 1, c: 2 };
 const s = sumaKsztaltow(D, wagi, null)!; let r = 0; for (let i = 0; i < 24; i++) r = Math.max(r, Math.abs(s[i * 3 + 1] - (D[0].getY(i) * 0.3 - D[2].getY(i) * 0.7))); ok(r < 1e-8, `suma kształtów (${r})`);

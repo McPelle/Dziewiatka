@@ -885,7 +885,7 @@ function renderZGlowa(gl: WebGLRenderingContext | WebGL2RenderingContext, bezTla
 // (v14) karty włosów generowane proceduralnie na skórze głowy (wlosy/karty.ts) z atlasem pasm rysowanym na płótnie (wlosy/tekstura.ts)
 // zamiast gotowych proxy MakeHuman (wlosy3d.ts, ~0,5 MB): miękka linia włosów bez „czepka”, więcej fryzur, 0 bajtów w paczce.
 interface FryzuraSiatka { nV: number; base: Float32Array; pos: Float32Array; sk: Uint16Array; geo: THREE.BufferGeometry; mesh: THREE.Mesh; tex: THREE.Texture }
-const pamiecKart = new Map<string, KartyWlosow>();
+const pamiecKart = new Map<string, KartyWlosow>(); /** po meczu: karty włosów kilkudziesięciu osób nie czekają w pamięci */ export const zapomnijKarty = (): void => pamiecKart.clear();
 /** Klucz siatki kart: styl + to, co zmienia korzenie (linia włosów, zakola, łysina, gęstość, długość) + ziarno osoby. */
 export function kluczKart(p: ParametryTwarzy, lod = 1): string {
   return `${p.fryzura3d}|${p.linia.toFixed(3)}|${p.zakola.toFixed(2)}|${p.lysina.toFixed(2)}|${p.gestosc.toFixed(2)}|${p.dlugosc.toFixed(2)}|${p.ziarno.toFixed(4)}|${lod}|${p.opaska > 0 ? "op" : ""}`;
