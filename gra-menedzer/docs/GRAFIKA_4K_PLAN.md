@@ -141,6 +141,14 @@ Przebudowa siatek: `node scripts/postac4k/lod_zdejmij.mjs` (model bez dalszych p
 
 **Test białek (31.12.2026).** `node scripts/grafika4k/bialka.mjs`: jasność białka w obrazie oka i na gotowej gałce po wczytaniu modelu, na komputerze i na telefonie; w pełnej regresji. Zdrowe 217, po przerysowaniu na płótno 0.
 
+**Dzieci z eskorty i podający piłki (31.12.2026).** Dotąd pomniejszeni dorośli: długi nos, ostra żuchwa, zapadnięte policzki, u wszystkich te same krótkie włosy. Teraz głowa ma kształt dziecka (morf `dziecko4k` w `ksztaltTwarzy4k`, siła według wieku — `twarzParametry.silaDziecka`): nos krótszy o 4 mm, broda wyżej o 12 mm, czaszka szersza o 6,6%, pełne policzki, płytkie oczodoły, gładka cera bez zarostu i zmarszczek. Wiek wynika ze skali postaci (0,70 — ok. 7,5 roku, 0,78 — 10, 0,88 — niecałe 14), głowa podającego jest większa względem ciała, ramiona szczupłe. Fryzury są różne, co trzecie dziecko z eskorty to dziewczynka (kucyk, warkocz, kok); długie włosy widać też z daleka (`osoby3d.opisDziecka`, `dzieckoLod`). Miary i źródła we WZORACH. Arkusz: `osoby.ts --dzieci 1`. Zdjęcie `31-dzieci-przed-po.jpg`.
+
+**Skóra dalszych planów bez smug (31.12.2026).** „Czerwona kreska” na przedramieniu od strony łokcia: przy upraszczaniu siatki punkty z dwóch stron szwu mapy zlały się w jeden i 425 z 2296 trójkątów planu średniego (dalekiego 241 z 1039) brało kolor przez kilka wysp tekstury. `uvDalszychPlanow.ts` daje im własne punkty z mapą po jednej stronie szwu, raz po wczytaniu modelu; trójkątów nie przybywa. Czaszka pod włosami ma na dalszych planach kolor włosów, więc zanim powstanie mapa twarzy, z tyłu głowy nie prześwitują łaty skóry.
+
+**Zęby w okrzyku (31.12.2026).** Zaokrąglanie rogów koron wycinało też powierzchnię żującą i przez dziury było widać szary tył łuku. Wycinane są tylko siekacze i kły, zęby mają obie strony, a w głębi ust światło jest ciepłe (`usta4k`). Zęby schodzą o 2,2 mm razem z wargami (`korekta4k`) i osobno o 2,5 mm, żeby było widać brzeg górnych siekaczy — to dwie różne poprawki. Zdjęcie `33-zeby-przed-po.jpg`.
+
+**Awatary w menu po zmianie obiektywu.** To jeden obrazek dla wszystkich miejsc (karta, skład, nagłówki, konferencja). Zmierzone na 22 awatarach: twarz niższa o 1,1%, szersza o 0,8%, oczy o 1,7% wysokości kadru wyżej, więc kadr jest ten sam. Głowa bez tła (zdjęcie drużyny) ma dawną kamerę. Zdjęcie `32-karta-zawodnika-przed-po.jpg`.
+
 **WebGPU.** Twarz i włosy 4K celowo nie mają portu: scena z taką postacią zostaje na WebGL i wygląda wszędzie tak samo (`renderer/zgodnosc.ts`).
 
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).

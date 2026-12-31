@@ -127,3 +127,11 @@ Zdjęcia CC0 ze StockSnap (tylko do porównania, nie ma ich w repo): młody mę�
 - **Brew:** 0,19 ± 0,03 rozstawu źrenic nad powieką, na zewnątrz opada o 9,9 ± 2,7°.
 - **Linia włosów na czole:** nierówna, z pojedynczych włosów, które gęstnieją na ok. 1–1,5 cm; przy krótkich bokach długość rośnie płynnie ku czubkowi (ocena ze zdjęć „?”).
 - **W grze:** `obraz3d/portret.ts` (`DALEJ`, `Z_DOLU`), `ksztaltTwarzy4k.ts` (`LINIA_UST`, `POWIEKI`), `twarzParametry.ts` (`WYRAZ`, `SPOKOJ`), `wlosyModelu.ts` (`liniaF`), `karty.ts` (pas czoła).
+
+## Dziecko 7–14 lat: proporcje głowy (31.12.2026)
+
+- Średnie z 85 dzieci (PMC8156684, tabela 2, mm): nos–broda 87,6 (5–6,5 roku), 100,1 (10–11,5), 105,2 (13–14,5); nasada nosa–podnosie 36,1 / 45,5 / 44,6; szerokość nosa 27,3 / 30,4 / 30,3; policzki 116,9 / 126,2 / 129,4; usta 36,8 / 43,1 / 44,1.
+- Dorosły mężczyzna w tych samych miarach (nasze normy wyżej): nos–broda ok. 122, nos ok. 54, policzki ok. 139, usta ok. 53. Dziewięciolatek ma więc twarz niższą o ok. 22%, nos krótszy o ok. 23%, usta węższe o ok. 22%, policzki węższe o ok. 11%.
+- Czaszka i oczy rosną najwcześniej: w wieku 7–12 lat ok. 94–97% wymiaru dorosłego, nos 83–88%, usta 86–90% (PMC4841054, zestawienie „?”). Stąd wrażenie dużych oczu i wysokiego czoła.
+- Na boisku: dzieci z eskorty mają zwykle 6–10 lat, podający piłki 11–16; dziewczynki grają w związanych włosach „?”.
+
