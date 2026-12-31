@@ -53,7 +53,7 @@ export function zasadyReklam(r: Rozgrywki): ZasadyReklam {
   // liga / baraż / PP ZPN / superpuchar ZPN — wg szczebla
   const p = r.poziom;
   if (p === 1) return { miejsca: ["piers", "rekaw", "plecyGora", "plecyDol", "spodenki"], limity: PZPN_LIMITY, maxPrzod: 3, maxTyl: 2, stadion: { bandy: true, scianka: false, ledLigi: "czas LED i ścianki dla Ekstraklasy S.A. i sponsorów ligi" },
-    opis: "PKO BP Ekstraklasa: prawy rękaw — naszywka ligi; klub: pierś, lewy rękaw, plecy (max 2), spodenki (lewa nogawka). Regulamin Strojów Meczowych Ekstraklasy S.A. niepubliczny — limity jak w ligach PZPN", zrodla: [zrodlo("regEkstra2627"), z25], pewnosc: "NV" };
+    opis: "PKO BP Ekstraklasa: prawy rękaw — naszywka ligi; klub: pierś, lewy rękaw, plecy (max 2), spodenki (lewa nogawka).", zrodla: [zrodlo("regEkstra2627"), z25], pewnosc: "NV" };
   if (p === 2) return { miejsca: ["piers", "rekaw", "plecyDol", "kark", "spodenki"], limity: PZPN_LIMITY, maxPrzod: 3, maxTyl: 2, stadion: { bandy: true, scianka: false, ledLigi: "LED: 25 min czasu gry dla PZPN/PLP (45 min z systemem PZPN), doliczony czas — liga; tablica centralna 6×1 m; ścianki ligowe" },
     opis: "Betclic 1. Liga: śliniak (sponsor tytularny ≤96 cm²), prawy rękaw — logo ligi ≤81 cm² + sponsor rozgrywek ≤64 cm², NAD NAZWISKIEM sponsor rozgrywek ≤80 cm²; klub: przód ≤350 cm² (max 3 logotypy), lewy rękaw ≤64 cm², tył max 2, spodenki ≤200 cm² (nie na prawej nogawce z numerem)", zrodla: [z25], pewnosc: "V" };
   if (p <= 4 && r.rodzaj !== "pucharZPN") return { miejsca: ["piers", "rekaw", "plecyGora", "plecyDol", "spodenki"], limity: PZPN_LIMITY, maxPrzod: 3, maxTyl: 2, stadion: { bandy: true, scianka: p === 4, ledLigi: "tablica centralna 6×1 m w pierwszym rzędzie; nośniki partnerów ligi" },

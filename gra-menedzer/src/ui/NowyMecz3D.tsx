@@ -13,7 +13,9 @@ const SCIEZKI = ["3d/mecz3d-nowy/index.html", "public3d/mecz3d-nowy/index.html",
 const hex = (k: string | undefined, z: string) => (/^#[0-9a-f]{6}$/i.test(k ?? "") ? k! : z).slice(1).toLowerCase();
 const jasny = (h: string) => { const n = parseInt(h, 16); return 0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255) > 140; };
 
-export const nowyMecz3DMozliwy = (m: MeczLive, zawodnikId?: string): boolean => typeof document !== "undefined" && typeof window !== "undefined" && m.min === 0 && !m.koniec && (!zawodnikId || m[m.moja].naBoisku.includes(zawodnikId));
+/** Nowy mecz 3D wchodzi w 2.3.0 razem z wyborem w ustawieniach; do tego czasu przycisk jest ukryty. */
+export const NOWY_MECZ_3D_WLACZONY: boolean = false;
+export const nowyMecz3DMozliwy = (m: MeczLive, zawodnikId?: string): boolean => NOWY_MECZ_3D_WLACZONY && typeof document !== "undefined" && typeof window !== "undefined" && m.min === 0 && !m.koniec && (!zawodnikId || m[m.moja].naBoisku.includes(zawodnikId));
 
 type Wpis = [string, number, number, number, Record<string, number>, string, unknown?];
 /** 7. pole: ten sam wygląd co w meczu 3D gry (twarz z DNA, skóra, włosy, zarost, budowa, akcesoria). */

@@ -55,7 +55,7 @@ export function naszywkiSponsoraLigi(r: Rozgrywki, o: { niepelnoletni?: boolean 
   if (r.rodzaj !== "liga" && r.rodzaj !== "baraz") return { naszywki: [], uwagi };
   const sp = r.nazwaLigi ? sponsorTytularnyLigi(r.nazwaLigi) : null;
   if (r.poziom >= 5) { uwagi.push(sp?.sponsor ? `Sponsor tytularny „${sp.sponsor}” — w regulaminach ZPN brak obowiązku noszenia na stroju (nie naszywamy).` : "Rozgrywki bez sponsora tytularnego — miejsce zostaje puste."); return { naszywki: [], uwagi }; }
-  if (r.poziom === 1) { if (sp?.sponsor) uwagi.push(`${sp.nazwaHandlowa}: marka sponsora tytularnego w naszywce ligi na prawym rękawie (Regulamin Strojów Ekstraklasy S.A. niepubliczny).`); return { naszywki: [], uwagi }; }
+  if (r.poziom === 1) { if (sp?.sponsor) uwagi.push(`${sp.nazwaHandlowa}: marka sponsora tytularnego w naszywce ligi na prawym rękawie.`); return { naszywki: [], uwagi }; }
   if (!sp?.sponsor) { uwagi.push("Liga PZPN bez sponsora tytularnego w tym sezonie — śliniak pusty."); return { naszywki: [], uwagi }; }
   // śliniak: SAM znak sponsora tytularnego (prawdziwy Betclic — wektor bez czerwonego pola, kolor dobierany do koszulki w UI:
   // naszywkiWektorowe), wymyślony sponsor epoki — logo z logoSponsora; awans/spadek/zmiana sponsora → inny znak od nowego sezonu

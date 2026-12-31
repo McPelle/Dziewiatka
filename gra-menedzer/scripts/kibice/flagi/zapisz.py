@@ -20,7 +20,7 @@ ZRODLA = os.path.join(os.path.dirname(TU), "flagi_zrodla.json")
 PLIK_TS = os.path.join(GRA, "src", "data", "flagiKibicow.ts")
 DZIS = datetime.date.today().isoformat()
 TYP_GRUPY = {"u": "grupa", "h": "ekipa", "fc": "fanklub", "u/h": "grupa", "h/u": "grupa"}
-UKLADY = {"gladka", "pasy_poziom", "pasy_pion", "obszycie", "ramka", "pol_pion", "ukos", "krzyz", "szachownica", "pol_ukos", "krzyz_ukos"}
+UKLADY = {"gladka", "pasy_poziom", "pasy_pion", "obszycie", "ramka", "pol_pion", "ukos", "krzyz", "szachownica", "pol_ukos", "krzyz_ukos", "pasy_dwa"}
 KSZTALTY = {"plot", "sektorowka", "transparent", "kij"}
 
 
