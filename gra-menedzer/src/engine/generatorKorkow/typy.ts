@@ -7,9 +7,9 @@ import type { StylPakietu, WzorCholewki } from "./kolory";
 export type Podeszwa = "FG" | "SG" | "AG" | "TF" | "MG" | "IC";
 export const PODESZWY: Podeszwa[] = ["FG", "SG", "AG", "TF", "MG", "IC"];
 export const NAZWA_PODESZWY: Record<Podeszwa, string> = { FG: "korki lane (FG)", SG: "wkręty (SG)", AG: "korki na sztuczną trawę (AG)", TF: "turfy (TF)", MG: "korki uniwersalne (MG)", IC: "halówki (IC)" };
-/** Rodzaj kołków w modelu 3D (korki3d.ts ma geometrię FG/SG/AG/TF; MG ≈ AG — krótkie, gęste; IC ≈ TF — płaska podeszwa). */
-export type Korki3d = "FG" | "SG" | "AG" | "TF";
-export const KORKI_3D: Record<Podeszwa, Korki3d> = { FG: "FG", SG: "SG", AG: "AG", TF: "TF", MG: "AG", IC: "TF" };
+/** Podeszwa w modelu 3D — 1:1 z kartą sprzętu (korki4k.ts: osobna geometria każdego rodzaju, także MG i halowej IC). */
+export type Korki3d = Podeszwa;
+export const KORKI_3D: Record<Podeszwa, Korki3d> = { FG: "FG", SG: "SG", AG: "AG", TF: "TF", MG: "MG", IC: "IC" };
 
 export type NawierzchniaMeczu = "naturalna" | "podgrzewana" | "hybryda" | "sztuczna" | "hala";
 
@@ -55,7 +55,7 @@ export interface SprzetButow {
   generacja: number; kolorystyka: Kolorystyka; personalizacja: Personalizacja | null; kontrakt: KontraktButowy;
   zuzycie: Zuzycie; /** pary w szafce (typy podeszwy) */ szafka: Podeszwa[]; cena: number;
   szczesliwe: boolean; poBracie: boolean; /** nawyk: zawsze wkręty na naturalnej (część zawodowców) */ zawszeWkrety: boolean;
-  /** sezon zakupu/otrzymania tej pary i powód ostatniej zmiany */ od: { sezon: number; pakiet: number; powod: string };
+  /** sezon zakupu/otrzymania tej pary i powód ostatniej zmiany */ od: { sezon: number; pakiet: number; powod: string; /** nowa para z każdym pakietem producenta (umowa) */ zmienna?: boolean };
   odcisk: string; odciskWizualny: string; wariant: number;
   /** 1.6.3 */ detal: DetalButa; /** odcisk + detal — sygnatura pary (0 powtórzeń w grze) */ sygnatura: string;
 }

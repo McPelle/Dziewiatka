@@ -6,6 +6,7 @@ import { dataB, decydujeGracz, dzienB, isoB, logB, osobaB, osobyB, pelne } from 
 import { odm } from "../losuj";
 import { losFP, odczytFP, osobaFP, stanFP, terminDzis } from "./stan";
 import { rozgrywki } from "./rozgrywki";
+import { piramidaKlubow } from "./piramidaKlubow";
 import { ligaFP, symulujMecz, tabelaFP, walkowerMeczuFP } from "./liga";
 import { protokolMeczuFP } from "./skladyFP";
 import { PROTESTY, dopuszczenieNaPlaze, juniorMozeGracSeniorow, rozpatrzProtest } from "./przepisyMeczu";
@@ -366,7 +367,7 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           if (g.o.turnieje.length > 20) g.o.turnieje.length = 20;
         }
         // 2.1.15: nagrody indywidualne po sezonie (te same w obu trybach)
-        const nag = nagrodySezonuFP(L, g.u, dzienB(s), sezonTxt, udzialLideraFP(s, L));
+        const nag = nagrodySezonuFP(L, g.u, dzienB(s), sezonTxt, udzialLideraFP(s, L), g.z.poz === "BR");
         if (nag.length) {
           g.o.nagrody = [...nag, ...(g.o.nagrody ?? [])].slice(0, 30);
           for (const x of nag) logB(s, osobaB(s, g.z.id), 31, "🏅", tekstFP(s, "nagroda", `nag|${g.z.id}|${L.key}|${x.nazwa}`, { imie: pelne(g.z), nagroda: x.nazwa, liga: `${L.nazwa} ${sezonTxt}`, wart: x.wart ?? "" }), 3);
@@ -378,6 +379,8 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
   }
   // sprzątanie: ligi bez graczy starsze niż 2 lata (zapis gry)
   const rokTeraz = dataB(s).getFullYear();
+  // 2.2.0 (FP1): przed usunięciem starych tabel piramida klubów dochodzi do bieżącego sezonu (awanse z prawdziwych wyników)
+  if (Object.keys(st.ligi).length) { piramidaKlubow(s, "futsal", sezonDaty(dataB(s))); piramidaKlubow(s, "plaza", rokTeraz); }
   for (const [k, L] of Object.entries(st.ligi)) if (L.sezon < rokTeraz - 1 && !aktywne.has(k)) delete st.ligi[k];
 }
 

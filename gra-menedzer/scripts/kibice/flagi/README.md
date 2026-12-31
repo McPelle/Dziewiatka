@@ -58,3 +58,10 @@ npx tsx scripts/kibice/flagi/test.ts                              # kontrola dan
   (base64, ładowany leniwie przez `flagaRysunek.wczytajFontyFlag`, poza paczką startową). Brak `font` = Arial Bold.
 - Krój wybierany według zdjęcia: `odczyt_font.py <plik.json>` (`[{klub, t, font}]`) dopisuje `font` do `dane/odczyt.json`
   i „| krój: …” do opisu wyglądu; potem `zapisz.py`.
+
+## Nie znaleziono czytelnego zdjęcia płótna (30.12.2026)
+Szukane w wyszukiwarce i na dostępnych stronach (kibice.net, bielskatwierdza.net, sportowepodhale.pl, sportowetempo.pl, eska.pl, motorlublin.com); stron z odmową (401/403/406/429) i ze sprawdzaniem przeglądarki nie obchodzimy.
+Na meczach tych klubów nie wisi nic wymyślonego: zostaje flaga z nazwą klubu.
+- I liga: Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedlce.
+- II liga: Avia Świdnik, Górnik Łęczna, Lechia Zielona Góra, Olimpia Grudziądz, Podhale Nowy Targ, Rekord Bielsko-Biała, Sokół Kleczew, Świt Szczecin.
+- Znalezione w tej rundzie: Wieczysta Kraków (1 płótno, finał baraży 31.05.2026), Podbeskidzie Bielsko-Biała (10 płócien).

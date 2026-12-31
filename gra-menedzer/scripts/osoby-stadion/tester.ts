@@ -9,6 +9,7 @@
 // neonu korków, różnorodność, determinizm), C. plan otoczenia meczu 100% szczebli (służby, policja, ratownicy, media, podający),
 // D. tłum: każdy klub wszystkich lig (barwy, różnorodność, kurtki i czapki wg pogody), E. portrety, F. model 3D każdej roli
 // (części ciała i ubioru, stopy na ziemi, skala, nakrycie głowy, napis, przestrzeń barw).
+import { planSprzetuRealizacji } from "../../src/ui/three/sprzetRealizacji3d";
 import "../testy-gry/srodowisko";
 import "../studio-grafiki/generatory/stadiony/atrapaDom";
 import * as THREE from "three";
@@ -202,7 +203,7 @@ async function main() {
       const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       const g = (o as THREE.Mesh).geometry as THREE.PlaneGeometry | undefined;
       // sesja 7 (26.12): szerokość napisu na plecach dopasowana do pleców (≤ 0,36 m) — rozpoznanie po nazwie siatki, nie po stałej szerokości
-      if (g?.type === "PlaneGeometry" && (o.name === "napisRoliPlecy" || Math.abs((g.parameters?.width ?? 0) - 0.36) < 1e-3) && m?.map) napis = true;
+      if ((o.name === "napisRoliPlecy" || (g?.type === "PlaneGeometry" && Math.abs((g.parameters?.width ?? 0) - 0.36) < 1e-3)) && m?.map) napis = true;
       if (m?.map && (m.map as THREE.Texture).isTexture && (m.map as THREE.CanvasTexture).isCanvasTexture && m.map.colorSpace !== THREE.SRGBColorSpace) zlyKolor.push(o.name || c || "?");
     });
     const brak = ["Buty", "Skora", "Dlonie", "Koszulka"].filter((c) => !czesci.has(c));
@@ -212,18 +213,21 @@ async function main() {
     if (u.napis) {
       const pl = p.g.getObjectByName("napisRoliPlecy") as THREE.Mesh | undefined, pr = p.g.getObjectByName("napisRoliPrzod") as THREE.Mesh | undefined;
       if (ok(!!pl && !!pr, `${tag}: napis ${u.napis} — brak ${!pl ? "na plecach" : "na piersi (z przodu)"}`)) {
-        const gp = pl!.geometry as THREE.PlaneGeometry, gq = pr!.geometry as THREE.PlaneGeometry, wp = new THREE.Vector3(), wq = new THREE.Vector3(), nq = new THREE.Vector3(0, 0, 1);
-        pl!.getWorldPosition(wp); pr!.getWorldPosition(wq); nq.applyQuaternion(pr!.getWorldQuaternion(new THREE.Quaternion()));
+        // napis leży na tkaninie (siatka ze skinowaniem) albo jest płaszczyzną na kości — rozmiar z obwiedni siatki, położenie i kierunek ze środkowego wierzchołka
+        const miary = (m: THREE.Mesh) => { const g = m.geometry; g.computeBoundingBox(); const b = g.boundingBox!, N = g.getAttribute("normal"), sr = new THREE.Vector3(), v = new THREE.Vector3(), n = new THREE.Vector3(); m.updateWorldMatrix(true, false); for (let i = 0; i < N.count; i++) { m.getVertexPosition(i, v); sr.add(m.localToWorld(v)); n.add(new THREE.Vector3().fromBufferAttribute(N, i)); } sr.divideScalar(N.count);
+          if (!(m as THREE.SkinnedMesh).isSkinnedMesh) n.applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion())); return { w: b.max.x - b.min.x, h: b.max.y - b.min.y, sr, n: n.normalize() }; };
+        const gp = miary(pl!), gq = miary(pr!), wp = gp.sr, wq = gq.sr, nq = gq.n;
         const sk = p.g.getWorldScale(new THREE.Vector3()).y;
-        ok(gq.parameters.width < gp.parameters.width * 0.7 && gq.parameters.height < gp.parameters.height * 0.7, `${tag}: napis na piersi nie jest mniejszy od napisu na plecach (${gq.parameters.width}×${gq.parameters.height} vs ${gp.parameters.width}×${gp.parameters.height})`);
+        ok(gq.w < gp.w * 0.7 && gq.h < gp.h * 0.7, `${tag}: napis na piersi nie jest mniejszy od napisu na plecach (${gq.w.toFixed(3)}×${gq.h.toFixed(3)} vs ${gp.w.toFixed(3)}×${gp.h.toFixed(3)})`);
+        ok(gp.n.z < -0.85, `${tag}: napis na plecach nie jest zwrócony do tyłu (${gp.n.z.toFixed(2)})`);
         ok(wq.z - wp.z > 0.2 * sk && nq.z > 0.9, `${tag}: napis „przód” nie leży z przodu tułowia, przodem do patrzącego (z przód ${wq.z.toFixed(3)}, plecy ${wp.z.toFixed(3)}, normalna ${nq.z.toFixed(2)})`);
         ok(Math.abs(wq.y - wp.y) < 0.15 * sk && wq.y > wp.y - 0.02 * sk, `${tag}: napis na piersi poza klatką piersiową (y ${wq.y.toFixed(3)} vs plecy ${wp.y.toFixed(3)})`);
         ok((pr!.material as THREE.MeshBasicMaterial).map === (pl!.material as THREE.MeshBasicMaterial).map, `${tag}: napis z przodu z innej tekstury niż na plecach (inny tekst/kolor)`);
       }
     } else ok(!p.g.getObjectByName("napisRoliPrzod") && !p.g.getObjectByName("napisRoliPlecy"), `${tag}: napis roli na ubiorze bez napisu`);
     ok(!zlyKolor.length, `${tag}: tekstura koloru nie w sRGB (${zlyKolor.join(",")})`);
-    const nakr = ["czapkaZimowa", "czapkaBramkarza", `nakrycie-${u.czapka}`]; let maNakrycie = false, maSzalik = false;
-    p.g.traverse((o) => { if (nakr.includes(o.name) && (o.children.length || (o as THREE.Mesh).isMesh)) maNakrycie = true; if (o.name === "szalikSztabu") maSzalik = true; });
+    const nakr = ["czapkaZimowa", "czapkaBramkarza", "czapkaDaszek4k", `nakrycie-${u.czapka}`]; let maNakrycie = false, maSzalik = false;
+    p.g.traverse((o) => { if (nakr.includes(o.name) && (o.children.length || (o as THREE.Mesh).isMesh)) maNakrycie = true; if (o.name === "szalikSztabu" || o.name === "odziez-szalik") maSzalik = true; });
     if (u.czapka) ok(maNakrycie, `${tag}: ubiór ma nakrycie głowy (${u.czapka}), model — nie`);
     if (u.szalik) ok(maSzalik, `${tag}: ubiór ma szalik, model — nie`);
     for (const a of u.akcesoria.filter((x) => ["aparat", "telefon", "megafon", "raca", "pilka", "mikrofon", "notes", "torba"].includes(x))) { let jest = false; p.g.traverse((o) => { if (o.name === `rekwizyt-${a}`) jest = true; }); ok(jest, `${tag}: brak rekwizytu roli (${a})`); }
@@ -252,7 +256,10 @@ async function main() {
 async function nogiBoso() {
   console.log("\nH. Plaża boso: łydka i stopa jak przedramię (karnacje × zawodnik/sędzia × LOD 0/1/2)");
   const Z = await import("../../src/ui/three/zawodnik3d");
-  const { odcienSkory } = await import("../../src/ui/three/pilkarzModel");
+  const { odcienSkory, ustawLod } = await import("../../src/ui/three/pilkarzModel");
+  /** Czy siatka (i każdy jej rodzic) jest widoczna po przełączeniu postaci na dany plan — jak w meczu (ustawLod), potem powrót do planu 0. */
+  const widocznaNaLod = (p: { g: THREE.Object3D }, m: THREE.Object3D, lod: number) => { ustawLod(p.g, lod as 0 | 1 | 2); let w = true;
+    for (let o: THREE.Object3D | null = m; o; o = o.parent) { if (!o.visible) w = false; if (o === p.g) break; } ustawLod(p.g, 0); return w && ((m as THREE.Mesh).geometry.index?.count ?? 0) > 0; };
   let n = 0;
   for (const skora of ["#f1c9a5", "#b07a52", "#4e3220"]) for (const rola of ["zawodnik", "sedzia"] as const) {
     const tag = `boso ${rola} ${skora}`;
@@ -275,8 +282,11 @@ async function nogiBoso() {
       } else { let getr = 0, stopa = 0; const kSt = new Set<string>(), c = new THREE.Color(), pal = new THREE.Color(odcienSkory(skora)).multiplyScalar(0.85).getHexString();
         for (let t = 0; t < ix.count; t++) { const v = ix.getX(t), k = Math.round(nr.getX(v)); if (k === 6) getr++; if (k === 8 || k === 7) { stopa++; if (kol) kSt.add(c.fromBufferAttribute(kol as THREE.BufferAttribute, v).getHexString()); } }
         ok(getr === 0, `${tag}: LOD ${lod} — siatka stroju ma ${getr} wierzchołków getra (przykrywa skórę łydki)`);
-        ok(stopa > 0, `${tag}: LOD ${lod} — brak stopy (kostka i stopa 7–8 wycięte, skóra LOD stopy nie ma)`);
-        ok(kSt.size === 1 && !kSt.has(pal), `${tag}: LOD ${lod} — stopa w kolorze z palety portretu albo niejednolita (${[...kSt].join(",")}), a nie w kolorze skóry nóg`); }
+// 2.2.0: stopa na KAŻDYM planie to siatka „Stopy” (userData.wszystkieLod), a nie but w kolorze skóry — w siatce stroju nie może być
+        // drugiej stopy (kSt/pal: dawny kolor z palety portretu), a „Stopy” muszą być widoczne na tym LOD i mieć materiał skóry nóg
+        ok(stopa === 0 && !kSt.has(pal), `${tag}: LOD ${lod} — druga stopa (${stopa} wierzchołków buta) pod bosą stopą`);
+        ok(!!stopy && widocznaNaLod(p, stopy, lod as number), `${tag}: LOD ${lod} — bosa stopa niewidoczna na tym planie`);
+        ok(!!stopy && !!przedr && stopy.material === przedr, `${tag}: LOD ${lod} — stopa w innym materiale niż skóra nóg`); }
     });
   }
   console.log(`   ${n} porównań łydka–przedramię na LOD 1/2`);
@@ -323,6 +333,11 @@ async function wzorLawki() {
 }
 const BUTY_ELEG = (b: string) => ["#16181c", "#2a1d14", "#3a2a1e"].includes(b);
 function koniec() {
+  // 2.2.0: każda kamera TV przy boisku patrzy na murawę (obiektyw ku lokalnemu −z), nie w trybuny
+  { for (const n of [2, 4, 8, 12, 16, 24]) for (const k of planSprzetuRealizacji(n, 105, 68).kamery) {
+      const wx = -Math.sin(k.rotY), wz = -Math.cos(k.rotY), d = Math.hypot(k.x, k.z);
+      ok((wx * -k.x + wz * -k.z) / d > 0.8, `kamera ${k.rodzaj} (${n} kamer) nie patrzy na boisko: x=${k.x} z=${k.z} rotY=${k.rotY.toFixed(2)}`);
+    } }
   if (bledy.length) { console.log(`\nOSOBY: ${bledy.length} błędów na ${testy} sprawdzeń:`); for (const b of bledy.slice(0, 60)) console.log(`  ✗ ${b}`); process.exit(1); }
   console.log(`\nOSOBY${SZYBKO ? " (skrót)" : ""}: OK — ${testy} sprawdzeń, każda osoba w komplecie`); process.exit(0);
 }

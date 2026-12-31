@@ -3,7 +3,8 @@ import { bezNakladki, nakladkaAktywna, nakladkaPoWczytaniu } from "../engine/gen
 import { wiadomoscAktualizacji, zastosujPaczkiSwiata } from "../engine/aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { wyczyscPamiecModulow } from "../engine/resetModulow";
 import { ustawPrzedDniem } from "../engine/przedDniem"; // B5
-import { czasSprzetu, ustawCzasSprzetu } from "../engine/generatorKorkow";
+import { czasSprzetu, okresPar, pamiecPar, przydzielParySwiata, ustawCzasSprzetu, wczytajPary } from "../engine/generatorKorkow";
+import { zaplanuj } from "./magazyn/planer";
 import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
 import { migrujNapisy } from "../engine/napisKoszulki";
 import { zarejestrujMenedzera } from "../engine/kreatorMenedzera";
@@ -178,7 +179,7 @@ let _wToku: Promise<void> | null = null, _nastepny: StanGry | null = null;
  *  (generatorKorkow: ostatnia data rejestru butów — zużycie butów, a z nim ryzyko urazu w meczu) — po wczytaniu ten sam. */
 export function doZapisu(st: StanGry): StanGry {
   dokonczDzien(); // 2.1.25: dzień liczony etapami — najpierw do końca (w zapisie nigdy pół dnia)
-  try { const c = czasSprzetu(); st.czasSprzetu = { sezon: c.sezon, ...(c.data ? { data: c.data.toISOString() } : {}) }; } catch { /* zapis bez zegara — jak dotąd */ }
+  try { const c = czasSprzetu(); st.czasSprzetu = { sezon: c.sezon, ...(c.data ? { data: c.data.toISOString() } : {}), ...(pamiecPar() ? { pary: pamiecPar() } : {}), ...okresPar(st as never) }; } catch { /* zapis bez zegara — jak dotąd */ }
   bazaZiarnaMeczow(st); // P43 (sesja 2): ziarno meczów w zapisie i w grze bez przerwy (ta sama wartość)
   return st;
 }
@@ -373,7 +374,7 @@ export const przygotowanieNowejGryTrwa = () => !!_oczekujace;
 function przygotuj(s: StanGry, o: { nowaGra?: boolean; kolejka?: KrokiPrzygotowania } = {}): StanGry {
   dokonczDzien(); // 2.1.25: dzień poprzedniej kariery liczony etapami kończy się na SWOIM stanie, zanim pamięć modułów zostanie wyczyszczona — nie dopisze się do nowej
   if (!o.nowaGra) wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
-  try { const c = s.czasSprzetu; if (c) ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
+  try { const c = s.czasSprzetu; if (c) { ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); wczytajPary(c.pary, c.okres, c.hala, c.dane, s as never, c.druzyny); } } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
   if (o.nowaGra) s.ziarnoMeczow ??= s.trenerSeed ?? `${s.trener ?? ""}|${s.mojKlub}|${s.sezon}`; // P43 (sesja 2): nowa kariera — własna baza ziarna meczów (nie wspólne „”)
   bazaZiarnaMeczow(s); // P43 (sesja 2): baza ziarna meczów przypięta od razu (nowa gra i wczytanie) — mecz po wczytaniu = mecz bez przerwy
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
@@ -456,7 +457,13 @@ function przygotuj(s: StanGry, o: { nowaGra?: boolean; kolejka?: KrokiPrzygotowa
   krok("kariera zawodnika", () => { migrujKarieraZawodnika(s); }); // 2.0.0: tryb „kariera zawodnika” (brak pola = menedżer, bez zmian)
   krok("koniec kariery", () => { migrujKoniecKariery(s); });
   krok("dyrektorzy", () => { migrujDyrektorow(s); }); // 2.1.20: zapis bez kadrySam / naborDyrektor = gracz prowadzi sam (bez automatu bez jego decyzji) // 2.0.5: życie po karierze (s.poKarierze) i archiwum emerytur — stare zapisy bez pól działają
+  paryButowWTle(s);
   return s;
+}
+/** 2.3.0: przydział niepowtarzalnych par butów całemu światu w wolnych chwilach (po ~8 ms) — karta zawodnika i mecz mają je potem od ręki. */
+function paryButowWTle(s: StanGry): void {
+  if (typeof window === "undefined") return; const porcja = (): void => { try { if (!przydzielParySwiata(s as never, "buty", 8) || !przydzielParySwiata(null, "hala", 8)) void zaplanuj(porcja, { nazwa: "pary butów", ciezka: false }); } catch { /* przydział powstanie przy pierwszym użyciu */ } };
+  void zaplanuj(porcja, { nazwa: "pary butów", ciezka: false });
 }
 
 /** Powód odmowy ostatniego wczytania slotu (tryb „jeden zapis”) albo null. */

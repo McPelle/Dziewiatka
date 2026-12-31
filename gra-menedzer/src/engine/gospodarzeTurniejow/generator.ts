@@ -71,7 +71,13 @@ export function decyzja(c: Ctx, k: KluczT, rok: number): Decyzja | null {
     if (b) d = { ...b, rok, uw: `Kolejna edycja w bloku ${b.rok}–${b.rok + def.blok - 1}.` };
   } else if (rok < def.od && !z) {
     return null; // przed okresem generowania i bez danych — edycja poza grą
-  } else d = generuj(c, def, rok, z?.kandydaci, z ? dataPelna(z.decyzja) : undefined);
+  } else {
+    // wcześniejsze edycje po kolei od najstarszej brakującej (wybór zależy od poprzednich gospodarzy): bez zagnieżdżania wywołań rok po
+    // roku, które dla odległych lat przepełniało stos — kariera nie ma granicy lat. Wynik ten sam, bo każda decyzja ma własny los.
+    let p = rok - 1; while (p >= def.od && !c.pam[`${k}|${p}`]) p--;
+    for (let r = Math.max(p + 1, def.od); r < rok; r++) if (def.rok(r)) decyzja(c, k, r);
+    d = generuj(c, def, rok, z?.kandydaci, z ? dataPelna(z.decyzja) : undefined);
+  }
   if (d) c.pam[klucz] = d;
   return d;
 }

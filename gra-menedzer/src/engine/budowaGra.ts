@@ -73,10 +73,17 @@ export function osobaTla(rola: "kibic" | "porzadkowy" | "policja", kontekst: str
   const rolaDna: RolaOsoby = rola === "kibic" ? "kibic" : rola === "porzadkowy" ? "steward" : "policjant";
   const dna = dnaTla(rolaDna, kontekst, nr);
   const plec: "m" | "k" = plecTla(dna, rolaDna as RolaTla) === "K" ? "k" : "m";
-  // generator starzenia (wiekTla): kibice ~7% dzieci (8–14), ~10% młodzież, dorośli do ~75; służby 21–57 — ten sam wiek co twarz
+  // generator starzenia (wiekTla): kibice 11% dzieci (6–14), 9% młodzież, dorośli do 78; służby 21–57 — ten sam wiek co twarz
   // (twarzParametry) i tłum na trybunach (kibic3d), bo liczony z tego samego DNA
   const wiek = wiekTla(dna, rolaDna as RolaTla);
   return { dna, plec, wiek, budowa: budowaOsoby({ id: `${kontekst}:${nr}`, dna }, rola, { wiek, plec }) };
+}
+
+/** 2.2.0: numer osoby na miejscu w młynie. Młyn i sektor gości są młodsze niż reszta stadionu: ok. 85% ma 16–35 lat, siwi pojedynczo, dzieci brak, a dziewczyn i kobiet jest ok. 30% (MODEL —
+ *  kluby nie publikują składu sektorów). Ten sam wynik przy każdej budowie sceny; podać go do dnaTla i osobaTla zamiast numeru miejsca. */
+export function nrKibicaMlyna(kontekst: string, nr: number): number {
+  for (let p = 0; p < 80; p++) { const q = nr + p * 1000003, d = dnaTla("kibic", kontekst, q), w = wiekTla(d, "kibic"), l = ((d >>> 9) % 1000) / 1000; if (w < 16 || (w > 35 && l > (w > 60 ? 0.02 : w > 45 ? 0.07 : 0.22))) continue; if (plecTla(d, "kibic") === "M" && ((d >>> 17) % 100) / 100 < 0.26) continue; return q; }
+  return nr;
 }
 
 /**

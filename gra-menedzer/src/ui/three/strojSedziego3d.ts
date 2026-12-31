@@ -19,8 +19,11 @@ export function kompletDlaStrojow(st: Pick<StrojeMeczu, "dom" | "gosc">, konteks
   const stroje = [st.dom.pole, st.gosc.pole, st.dom.br, st.gosc.br];
   const kol = stroje.flatMap((k) => (k.wzor === "pasy" ? [k.baza, k.dodatek] : [k.baza]));
   const pierwszy = wybierzKomplet(kontekst, kol), czysty = (k: KompletSedziego) => !stroje.some((x) => zlewaSie(kitSedziego(k), x));
-  if (czysty(pierwszy)) return pierwszy;
   const l = kompletyRozgrywek(kontekst), minR = (k: KompletSedziego) => Math.min(...kol.map((c) => roznicaKolorow(k.baza, c)));
+  // 2.2.0: najpierw komplet, który oko odróżnia bez wątpienia od wszystkich czterech koszulek (≥ 200 — górna granica strojeDane.podobienstwo);
+  // sam próg 150 przepuszczał czarnego sędziego przy drużynie w ciemnym graficie
+  const wyrazny = l.find((k) => minR(k) >= 200 && czysty(k)); if (wyrazny) return wyrazny;
+  if (czysty(pierwszy)) return pierwszy;
   const czyste = l.filter(czysty);
   if (czyste.length) return czyste.find((k) => minR(k) >= PROG_KONTRASTU) ?? czyste.reduce((a, b) => (minR(b) > minR(a) ? b : a));
   const maxPod = (k: KompletSedziego) => Math.max(...stroje.map((x) => podobienstwo(kitSedziego(k), x)));
@@ -84,11 +87,18 @@ export function zZimaSedziow<T extends { kompletSedziow: KompletSedziego }>(st: 
   return (zima ? { ...st, kompletSedziow: { ...st.kompletSedziow, zima } } : st) as T & { kompletSedziow: KompletSedziegoMeczu };
 }
 
+/** 2.2.0: kołnierz kompletu z opisu kroju kolegium — zapinany kołnierzyk albo ściągacz przy szyi, w kolorze dodatków. MODEL: wymiary. */
+export const kolnierzSedziego = (k: Pick<KompletSedziego, "kroj" | "dodatek">): string => `K1.${/kołnierzyk/.test(k.kroj) ? "2.21.55.2" : "0.13.0.0"}.0.0.0.0.0.0.${k.dodatek.replace("#", "").toLowerCase()}.000000.000000.000000`;
+/** 2.2.0: odznaka na piersi wg rozgrywek (opis kompletu: engine/generatorSedziow/stroje) — sędzia z listy międzynarodowej, kolegium PZPN albo kolegium ZPN. Napis, bez cudzych logotypów. */
+export function odznakaSedziego(k: Pick<KompletSedziego, "naszywka" | "organ" | "sezonKompletu">): { gora: string; linie: [string, string]; kolor: string } {
+  if (/odznaka sędziego FIFA/.test(k.naszywka) || k.organ === "UEFA" || k.organ === "FIFA") return { gora: "FIFA", linie: ["SĘDZIA", String(k.sezonKompletu ?? "")], kolor: "#1b3f8b" };
+  return { gora: k.organ && k.organ !== "PZPN" ? "ZPN" : "PZPN", linie: ["KOLEGIUM", "SĘDZIÓW"], kolor: "#c8102e" };
+}
 /** Parametry stworzPostac() dla sędziego / asystenta związkowego. `dlugiRekaw` — z sceny (śnieg); ubiór zimowy kompletu meczu
  *  (zZimaSedziow) dokłada długi rękaw i rękawiczki w chłodzie. */
 export function parametrySedziego3d(k: KompletSedziegoMeczu, dlugiRekaw: boolean) {
   const z = k.zima;
-  return { koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry, skarpety: k.getryDetal?.kolor ?? k.getry, dlugiRekaw: dlugiRekaw || !!z?.dlugiRekaw, naszywka: true, producent: k.producent,
+  return { koszulka: k.baza, dodatek: k.dodatek, kolnierz: kolnierzSedziego(k), wzor: k.wzor, spodenki: k.spodenki, getry: k.getry, skarpety: k.getryDetal?.kolor ?? k.getry, dlugiRekaw: dlugiRekaw || !!z?.dlugiRekaw, naszywka: odznakaSedziego(k), producent: k.producent,
     ...(z?.rekawiczki ? { rekawiczki: z.rekawiczki, rekawiceMarka: z.rekawiceMarka } : {}) } as const;
 }
 /** Parametry stworzPostac() dla klubowego asystenta (dres w barwie klubu, bez naszywki kolegium). */

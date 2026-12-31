@@ -22,7 +22,9 @@ import { dataGry } from "../engine/extranet";
 import { jestDerby } from "../engine/derby";
 import { rozgrywkiKlubu } from "../engine/generatorNaszywek";
 import type { Rozgrywki360 } from "./stroj360/typy";
+import { NAZWY_WARIANTOW, WARIANT_OPASKI, type WariantOpaski } from "./three/opaskaZnaki";
 import { StrojObraz3D } from "./obraz3d/StrojObraz3D";
+import { strojZawodnikaTeraz } from "./strojOsoby";
 
 export { uriHerbu };
 export { kity };
@@ -64,6 +66,13 @@ export function StrojZawodnika({ s, klub, numer, nazwisko, bramkarz }: { s: Stan
     sponsorzy={sponsorzyStroju(s, klub)} naszywki={smZ.projekt} zawodnik={z} poziom={klub.poziom} tytul={`${nazwisko ?? ""} — stroje ${klub.nazwa} ${sez}`} />;
 }
 
+/** PK85: junior akademii i zawodnik bez klubu też mają w profilu strój do obracania — ten sam co na portrecie (strojOsoby): akademia klubu bez numeru i nazwiska albo losowy neutralny strój treningowy. */
+export function StrojBezNumeru({ s, z }: { s: StanGry; z: Zawodnik }) {
+  const o = strojZawodnikaTeraz(s, z.klubId ? z : { ...z, wiek: Math.min(z.wiek, 34) }); // weteran na portrecie jest w cywilnym — tu zawsze strój piłkarski
+  return <StrojObraz3D komplety={[{ etykieta: o.rodzaj === "akademia" ? "Akademia" : "Treningowy", kit: o.kit, numer: 0, bramkarz: z.poz === "BR" }]} kompakt szer={104} wys={156} sponsorzy={o.sponsor ? { piers: o.sponsor } as SponsorzyStroju : undefined}
+    herb={o.klubStroju ? uriHerbu(o.klubStroju) : undefined} zawodnik={z} poziom={o.klubStroju?.poziom} tytul={`${z.nazwisko} — ${o.opis}`} />;
+}
+
 /** Zawodnicy klubu do zdjęć strojów: kapitan (albo „dziesiątka”, albo pierwszy z pola) i pierwszy bramkarz (najlepiej z „jedynką”). */
 function modeleStrojow(s: StanGry, klub: Klub): { pole: Zawodnik | null; bramkarz: Zawodnik | null } {
   const kadra = (klub.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
@@ -78,7 +87,7 @@ function modeleStrojow(s: StanGry, klub: Klub): { pole: Zawodnik | null; bramkar
 /** Opis zestawu naszywek do podpisu (nazwy naszywek albo udokumentowany brak). */
 const opisNaszywek = (sm: ReturnType<typeof strojMeczu>) => `${sm.naszywki.rozgrywki.nazwa}: ${sm.naszywki.naszywki.length ? sm.naszywki.naszywki.map((n) => n.nazwa).join(" · ") : sm.naszywki.brak ?? "bez naszywek"}`;
 
-export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
+export function Stroje({ s, klub, odswiez }: { s: StanGry; klub: Klub; /** zapis wyboru (tylko własny klub) — bez niego wykończenia opaski nie można zmienić */ odswiez?: () => void }) {
   const kit = kity(klub);
   const dom = kompletRoli(kit, "dom"); // kapitan, żałoba, edycje specjalne i naszywki — zawsze na komplecie domowym
   const moj = klub.id === s.mojKlub;
@@ -90,7 +99,7 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
   const sponsorGlowny = moj ? aktywniSponsorzy(s).find((sp) => sp.typ === "glowny")?.nazwa : undefined;
   const producent = moj ? producentStrojow(s) : undefined;
   let dzis: Date | undefined; try { dzis = dataGry(s); } catch { dzis = undefined; }
-  const warianty = useMemo(() => lista.map((r) => strojMeczu(s, r.mecz, klub.id, { data: dzis, kit: dom, bezEdycji: true })), [lista, s.sezon, dzis?.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const warianty = useMemo(() => lista.map((r) => strojMeczu(s, r.mecz, klub.id, { data: dzis, kit: dom, bezEdycji: true })), [lista, s.sezon, dzis?.getTime(), klub.opaskaWariant]); // eslint-disable-line react-hooks/exhaustive-deps
   const rozgrywki360: Rozgrywki360[] = useMemo(() => warianty.map((w, i) => ({ etykieta: lista[i].etykieta, naszywki: w.projekt, sponsorzy: w.reklamy.naKoszulce, opis: opisNaszywek(w) })), [warianty, lista]);
   const wersja = lista[iw]?.klucz;
   const sm = warianty[iw];
@@ -130,9 +139,20 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
       {rzad(kit.bramkarz, true)}
       <Text style={[st.naglowek, { marginTop: 8 }]}>Kapitan i żałoba</Text>
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "space-around" }]}>
-        <Koszulka kit={dom} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} sponsorzy={sponzy} naszywki={sm.projekt} opaski={sm.opaski(true)} podpis="Opaska kapitana" />
+        <Koszulka kit={dom} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} sponsorzy={sponzy} naszywki={sm.projekt} opaski={sm.opaski(true)} podpis="Opaska kapitana" key={klub.opaskaWariant ?? "A"} />
         <Koszulka kit={dom} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} sponsorzy={sponzy} naszywki={sm.projekt} opaski={{ zaloba: true }} podpis="Czarna opaska (żałoba)" />
       </View>
+      {moj && odswiez && !s.karieraZawodnika ? ( // 2.2.0: wykończenie opaski klubu — barwy, herb i znak rozgrywek zostają te same
+        <View style={[st.wiersz, { gap: 6, marginTop: 4, flexWrap: "wrap", justifyContent: "center" }]}>
+          {(Object.keys(NAZWY_WARIANTOW) as WariantOpaski[]).map((w) => { const ten = (klub.opaskaWariant ?? WARIANT_OPASKI) === w;
+            return (
+              <Pressable key={w} onPress={() => { klub.opaskaWariant = w; odswiez(); }} accessibilityRole="button" accessibilityState={{ selected: ten }} accessibilityLabel={`Opaska: ${NAZWY_WARIANTOW[w]}`}
+                style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 22, borderWidth: ten ? 2 : 1, borderColor: ten ? K.akcent : "rgba(255,255,255,0.25)" }}>
+                <Text style={[st.maly, { fontWeight: "700" }]}>{NAZWY_WARIANTOW[w]}</Text>
+              </Pressable>
+            ); })}
+        </View>
+      ) : null}
       <Text style={[st.maly, { marginTop: 2 }]}>Kapitan: {sm.kapitan.opis}. Żałoba: czarne opaski całej drużyny i minuta ciszy (pamięć zmarłego) — znak żałoby, nie hasło; na opaskach i strojach żadnych haseł politycznych ani światopoglądowych (przepisy gry).</Text>
       <Text style={[st.maly, { marginTop: 2 }]}>Numer na spodenkach: {ns.nogawka === "prawa" ? "przód prawej nogawki" : "przód, dowolna nogawka"}, {ns.wysCm[0]}–{ns.wysCm[1]} cm{ns.obowiazkowy ? "" : " (w ligach ZPN — zwyczaj, nie obowiązek)"}; nazwisko wielkimi literami z polskimi znakami (np. {nazwiskoNaKoszulce("Żółkiewski")}). Fair Play: {fp.opis}.</Text>
       {katalog.length > 0 && (

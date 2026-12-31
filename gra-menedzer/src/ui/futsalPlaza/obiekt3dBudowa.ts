@@ -6,14 +6,16 @@ import { siatkaNaBramke, type SiatkaBramki } from "../three/siatkaBramki";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { materialNawierzchni } from "./nawierzchnia3d";
 import { odbicieParkietu } from "./odbicieParkietu";
+import type { PlotnoFP } from "./flagiKadryFP";
+import type { BarwyKadryKibicow } from "../three/zasoby/ubiorKibicow";
 import { zbudujHale } from "./hala3d";
-import { zbudujArene } from "./arena3d";
+import { zbudujArene } from "./arena3d"; import { naTelefonie } from "./tekstury4kFP";
 import { terenPiasku, type Teren } from "./terenPiasku";
 import { projektHali, projektAreny, strumien, type ProjektHali, type ProjektAreny } from "./generatorObiektow";
 import { mapaZuzycia } from "./odbicieParkietu";
 import { scalStatyczne } from "./scalanieFP";
 
-export type Obiekt = { nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number; /** ziarno wyglądu (drużyna|miasto|dyscyplina) i poziom rozgrywek — generatorObiektow */ ziarno?: string; poziom?: number; piasekCm?: number; /** zapełnienie trybun 0..1 (frekwencja H35) */ zapelnienie?: number; /** hala wielofunkcyjna — linie innych sportów (domyślnie wg projektu) */ wielofunkcyjna?: boolean;
+export type Obiekt = { /** mecz kadr: płótna kibiców na balustradach (flagiKadryFP) */ plotna?: PlotnoFP[]; /** mecz kadr: ubiór kibiców obu reprezentacji (kibice/ubiorKadry) */ kadry?: [BarwyKadryKibicow | undefined, BarwyKadryKibicow | undefined]; nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number; /** ziarno wyglądu (drużyna|miasto|dyscyplina) i poziom rozgrywek — generatorObiektow */ ziarno?: string; poziom?: number; piasekCm?: number; /** zapełnienie trybun 0..1 (frekwencja H35) */ zapelnienie?: number; /** hala wielofunkcyjna — linie innych sportów (domyślnie wg projektu) */ wielofunkcyjna?: boolean;
   /** 2.1.27: herb gospodarzy w kole środkowym parkietu (URI obrazu herbu z HERBY_FUTSAL / herbu sekcji — dokłada widok w przeglądarce); brak → bez herbu */ herbSrodka?: string };
 
 /** Wysokość piasku (m) w punkcie świata — teren zryty grą (terenPiasku.ts — MODEL wizualny); wariant areny z ziarna nazwy. */
@@ -159,16 +161,16 @@ export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; 
   let arenaRzedy = 0; const hala = ph ? zbudujHale(o, lekka, ph) : null; if (hala) g.add(hala.grupa); // budynek hali: trybuny, ściany, dach, oprawy (hala3d.ts)
   const zOff = hala ? (hala.wymiary.Zs - hala.wymiary.Zn) / 2 : 0;
   const morskie = !pa || pa.otoczenie.tlo === "morze" || pa.otoczenie.tlo === "promenada"; const mL = hala ? 2 * hala.wymiary.X : L + (morskie ? 40 : 24), mS = hala ? hala.wymiary.Zn + hala.wymiary.Zs : S + (morskie ? 40 : 24); // hala — parkiet na całej arenie; plaża — pas plaży aż do brzegu morza
-  const pod = new THREE.Mesh(new THREE.PlaneGeometry(mL, mS), materialNawierzchni(o.dysc, mL, mS, lekka, { podloga: ph?.podloga, piasek: pa?.piasek, ziarno: strumien(proj.ziarno, "tekstura").z(), boisko: { L, S, cx: 0, cz: -zOff } })); pod.position.z = zOff; // parkiet / piasek do 4096 px (D1)
+  const pod = new THREE.Mesh(new THREE.PlaneGeometry(mL, mS), materialNawierzchni(o.dysc, mL, mS, lekka || (!fut && naTelefonie(false, true)), { podloga: ph?.podloga, piasek: pa?.piasek, ziarno: strumien(proj.ziarno, "tekstura").z(), boisko: { L, S, cx: 0, cz: -zOff } })); pod.position.z = zOff; pod.name = fut ? "podlogaHali" : "pasPlazy"; /* żywa nawierzchnia (three/zywaNawierzchnia/podlogi) */ // parkiet / piasek do 4096 px (D1)
   if (!fut) { // piasek nie jest płaski: dołki po stopach, kopki, koleiny (terenPiasku); boisko gęsta siatka, dalej rzadsza
-    const plat = (w: number, h: number, seg: number, z0 = 0) => { const gp = new THREE.PlaneGeometry(w, h, Math.round(w / seg), Math.round(h / seg)); const ps = gp.attributes.position; const kol = new Float32Array(ps.count * 3);
-      for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), z = -ps.getY(i) + z0; const hh = wysPiasku(x, z, L, S); ps.setZ(i, hh);
+    const plat = (w: number, h: number, seg: number, z0 = 0, dol = 0) => { const gp = new THREE.PlaneGeometry(w, h, Math.round(w / seg), Math.round(h / seg)); const ps = gp.attributes.position; const kol = new Float32Array(ps.count * 3);
+      for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), z = -ps.getY(i) + z0; const hh = wysPiasku(x, z, L, S); ps.setZ(i, dol && Math.abs(x) < (L + 12) / 2 - 1 && Math.abs(z) < (S + 12) / 2 - 1 ? hh - dol : hh); // pas plaży pod boiskiem niżej — nie przebija w dołkach
         const sr = (wysPiasku(x + 0.22, z, L, S) + wysPiasku(x - 0.22, z, L, S) + wysPiasku(x, z + 0.22, L, S) + wysPiasku(x, z - 0.22, L, S)) / 4; // zagłębienie (dołek) ciemniej, grzbiet jaśniej — ślady widoczne z kamery TV
         const k = THREE.MathUtils.clamp(1 + (hh - sr) * 9, 0.62, 1.12); kol[i * 3] = kol[i * 3 + 1] = kol[i * 3 + 2] = k; }
       gp.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3)); gp.computeVertexNormals(); return gp; };
-    pod.geometry.dispose(); pod.geometry = plat(mL, mS, lekka ? 0.8 : 0.3); pod.position.y = -0.012; (pod.material as THREE.MeshPhysicalMaterial).vertexColors = true; pod.receiveShadow = true; // pas plaży (rzadziej), minimalnie niżej
+    pod.geometry.dispose(); pod.geometry = plat(mL, mS, lekka ? 0.8 : 0.3, 0, 0.4); pod.position.y = -0.012; { const I = pod.geometry.index!, Q = pod.geometry.attributes.position, w: number[] = []; for (let t = 0; t < I.count; t += 3) { let pod0 = true; for (let c = 0; c < 3; c++) { const i = I.getX(t + c); if (Math.abs(Q.getX(i)) > L / 2 + 5.4 || Math.abs(Q.getY(i) - zOff) > S / 2 + 5.4) pod0 = false; } if (!pod0) w.push(I.getX(t), I.getX(t + 1), I.getX(t + 2)); } pod.geometry.setIndex(w); } /* pod gęstym piaskiem boiska rzadszy się nie rysuje */ (pod.material as THREE.MeshPhysicalMaterial).vertexColors = true; pod.receiveShadow = true; // pas plaży (rzadziej), minimalnie niżej
     const bw = L + 12, bh = S + 12; const mBo = materialNawierzchni("plaza", bw, bh, lekka, { piasek: pa?.piasek, ziarno: strumien(proj.ziarno, "tekstura").z(), boisko: { L, S, cx: 0, cz: 0 } }); mBo.vertexColors = true;
-    const boisko = new THREE.Mesh(plat(bw, bh, lekka ? 0.35 : 0.08), mBo); boisko.receiveShadow = true; boisko.rotation.x = -Math.PI / 2; boisko.name = "piasekBoiska"; g.add(boisko); }
+    const boisko = new THREE.Mesh(plat(bw, bh, lekka ? 0.35 : 0.15), mBo); boisko.receiveShadow = true; boisko.rotation.x = -Math.PI / 2; boisko.name = "piasekBoiska"; g.add(boisko); }
   pod.rotation.x = -Math.PI / 2; g.add(pod); let linie = 0; const dodaj = (m: THREE.Mesh) => { g.add(m); linie++; };
   if (hala && typeof document !== "undefined") { // mapa światła podłogi: plamy pod oprawami, spadek ku ścianom, zacienienie pod trybunami (pseudo-AO) — MODEL
     const c = document.createElement("canvas"); c.width = 1024; c.height = Math.max(64, Math.round(1024 * mS / mL)); const x = c.getContext("2d")!; const px = c.width / mL; const X0 = (wx: number) => (wx + mL / 2) * px, Z0 = (wz: number) => (wz - zOff + mS / 2) * px;
@@ -216,7 +218,7 @@ export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; 
     const ar = zbudujArene(o, lekka, (x, z) => wysPiasku(x, z, L, S), pa!); g.add(ar.grupa); g.userData.mgla = ar.grupa.userData.mgla; arenaRzedy = ar.rzedy; // trybuny tymczasowe, bandy, siatki, niebo i morze (arena3d.ts)
   }
   const rzedy = hala ? hala.wariant.boki.reduce((a, b) => a + b.rzedy, 0) : arenaRzedy;
-  if (!fut && !lekka) g.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && !["piasekBoiska", "grunt", "morze", "jezioro", "niebo"].includes(m.name) && m.geometry && (m.geometry.boundingSphere ?? (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere))!.radius < 60) m.castShadow = true; }); // cienie słońca (trybuny, bramki, maszty, kibice)
+  if (!fut && !lekka) g.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && !["kibiceFP", "piasekBoiska", "pasPlazy", "grunt", "morze", "jezioro", "niebo"].includes(m.name) && m.geometry && (m.geometry.boundingSphere ?? (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere))!.radius < 60) m.castShadow = true; }); // cienie słońca (trybuny, bramki, maszty); tłum bez cieni — rysowałby się dwa razy
   g.userData.cienie = !fut && !lekka;
   const sc = scalStatyczne(g); // statyczna geometria → jedna siatka na materiał (mniej wywołań rysowania)
   if (fut && o.herbSrodka) g.add(herbKolaSrodkowego(o.herbSrodka, PRZEPIS_1.futsal.koloSrodkowe)); // po scaleniu: nazwana, przezroczysta, tekstura ładowana później

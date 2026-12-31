@@ -21,7 +21,10 @@ const URZ = { iphone: { w: 390, h: 844, dpr: 2, ua: "Mozilla/5.0 (iPhone; CPU iP
 
 // scenariusze: zgłoszenie gracza (bramkarz Zenitu, fiolet + liliowe rękawy), wszystkie kołnierze z pola, warstwy pogodowe
 // 2.1.20 (sesja 5): kadry pierś/rękawy na punkt modelu (ciało 4K) — kadr „kąt + zoom” celował w środek sylwetki (obraz za nisko: brzuch, nadgarstek)
+const POZY_UBIORU = [["stoi", 0], ["sprint", 0.25], ["strzal", 0.35], ["wslizg", 0.5], ["radoscKolana", 0.6]];
+const KADRY_UBIORU = [["kolano", 0.5, "calf_l", 5], ["tyl", 2.6, "calf_l", 5], ["kostka", 0.9, "foot_l", 6], ["cale", 0.6, "pelvis", 1.1]];
 const SCEN = [
+  { id: "br_hala_ochr", q: "br=1&ochr=%23161616&baza=%23f2c418&dod=%23111111&spod=%23111111&getry=%23f2c418&wzor=jednolity&kol=okragly", chipy: ["Lato 18°", "Krótki"], kadry: [["caly", 0, 1], ["bok", 1.2, 1], ["lokiec", 0.3, [0.36, 1.22, 0.05], 3.2], ["kolano", 0.3, [0.1, 0.5, 0.05], 3.2]] },
   { id: "br_zenit", q: "br=1&baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw" },
   { id: "br_zenit_zima", q: "br=1&baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw", chipy: ["Mróz −8°"] },
   { id: "pole_okragly", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly" },
@@ -29,13 +32,24 @@ const SCEN = [
   { id: "pole_polo", q: "baza=%23ffffff&dod=%23006b3f&wzor=pasy&kol=polo" },
   { id: "pole_guzik", q: "baza=%23111111&dod=%23ffd400&wzor=jednolity&kol=guzik" },
   { id: "pole_termo", q: "baza=%231d428a&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Krótki + termo"] },
-  { id: "pole_getry_nisko", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Getry opuszczone"] },
-  { id: "pole_getry_wysoko", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Getry wysoko"] },
+  { id: "pole_getry_nisko", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Opuszczone"] },
+  // 2.2.0 (LZ9): dodatki z kreatora — opaska i frotka na włosach, taśma palców i kostek, małe i duże ochraniacze
+  ...[["opaska1", { opaskaWlosy: 2 }, 1], ["opaska3", { opaskaWlosy: 2 }, 3], ["opaska5", { opaskaWlosy: 2 }, 5], ["frotka1", { opaskaWlosy: 1 }, 1]].map(([i, v, z]) => ({ id: `dod_${i}`, q: `baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}&wyg=${encodeURIComponent(JSON.stringify(v))}`, kadry: [["glprz", 0.4, [0, 1.72, 0.06], 6], ["gltyl", 2.6, [0, 1.72, 0], 6]] })),
+  { id: "dod_palce", q: `baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=1&rek=krotki&wyg=${encodeURIComponent('{"tejpy":3}')}`, kadry: [["dlon", 1.3, [0.37, 0.84, 0.06], 6], ["dlon2", 0.4, [0.37, 0.84, 0.06], 6], ["dlon3", 2.6, [0.37, 0.84, 0.06], 6], ["kropka", 0, [0, 0.93, 0.13], 8]] },
+  ...[["mal", 1], ["duz", 2]].map(([i, o]) => ({ id: `dod_ochr_${i}`, q: `baza=%23c8102e&dod=%23ffffff&spod=%23ffffff&getry=%23c8102e&wzor=jednolity&kol=okragly&zaw=1&get=doKolana&wyg=${encodeURIComponent(JSON.stringify({ ochraniacze: o, tejpy: 1 }))}`, kadry: [["prz", 0.3, [0.1, 0.32, 0.05], 3.4], ["bok", 1.4, [0.1, 0.32, 0.05], 3.4]] })),
+  // 2.2.0 (H49): wybór z zakładki „Hala i plaża”: buty halowe w kolorze, plaża boso albo z opaskami
+  ...[["hala_czerw", { buty: "#c8102e", butyAkcent: "#f4f4f4", korki: "IC" }], ["hala_fluo", { buty: "#d9f425", butyAkcent: "#17191d", korki: "TF" }], ["plaza_boso", { boso: true, opaski: null }], ["plaza_opaski", { boso: true, opaski: "#1f4fbf" }]].map(([i, w]) => ({ id: `h49_${i}`, q: `baza=%23c8102e&dod=%23ffffff&spod=%23ffffff&getry=%23c8102e&wzor=jednolity&kol=okragly&zaw=1&rek=krotki&stopy=${encodeURIComponent(JSON.stringify(w))}`, kadry: [["stopy", 0.6, [0.1, 0.1, 0.06], 4], ["spod", 0.6, [0.1, 0.05, 0.06], 5, -0.35]] })),
+  // 2.2.0 (G47): getry przełączane w otwartym oknie — po zmianie nie może zostać nic z poprzedniej długości
+  ...[["dokol", ["Nad kolano", "Do kolana"]], ["opu", ["Nad kolano", "Opuszczone"]], ["opunad", ["Opuszczone", "Nad kolano"]], ["dokolopu", ["Do kolana", "Opuszczone"]]].flatMap(([i, ch]) => [["cz", "baza=%231c1c1c&dod=%23d8b600&spod=%231c1c1c&getry=%231c1c1c"], ["bi", "baza=%23c8102e&dod=%23ffffff&spod=%23ffffff&getry=%23ffffff"]].map(([k, q]) => ({ id: `przel_${i}_${k}`, q: `${q}&wzor=jednolity&kol=okragly&zaw=1`, chipy: ch, kadry: [["nprz", 0.35, [0.1, 0.42, 0.05], 3], ["ntyl", 2.8, [0.1, 0.42, 0.05], 3]] }))),
+  { id: "pole_getry_wysoko", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Nad kolano"] },
   // 1.6.6 (zgłoszenie z iPhone'a, Zenit Łęczyce, wyjazdowy): poza stojąca — ręce odwiedzione, dłonie OBOK ud, nie w spodenkach
   { id: "rece_termo", q: "baza=%231d2b5a&dod=%231e5bff&spod=%231e5bff&getry=%231d2b5a&wzor=jednolity&kol=okragly&zaw=1", chipy: ["Lato 18°", "Krótki + termo"] },
   { id: "rece_masywny", q: "baza=%231d2b5a&dod=%231e5bff&spod=%231e5bff&getry=%231d2b5a&wzor=jednolity&kol=okragly&zaw=1&waga=104&wzrost=176&poziom=8", chipy: ["Lato 18°", "Krótki"] },
   { id: "rece_dlugi_br", q: "br=1&baza=%2300a651&dod=%23111111&spod=%23111111&getry=%2300a651&wzor=jednolity&kol=okragly&zaw=0", chipy: ["Mróz −8°", "Długi"] },
   // 1.6.6: audyt naszywek 2026/27 — przykładowa koszulka z każdego typu rozgrywek (prawy rękaw + przód); ekstra_legia: biała koszulka (granatowy wariant naszywki)
+  ...[["bialy", "baza=%23ffffff&dod=%23111111&spod=%23111111&wzor=jednolity&kol=okragly"], ["pasy", "baza=%23ffffff&dod=%23c8102e&spod=%23c8102e&wzor=pasy&kol=okragly"], ["zielony_V", "baza=%23006a44&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=V"], ["zolty_polo", "baza=%23ffd400&dod=%23111111&spod=%23111111&wzor=jednolity&kol=polo"]].map(([n, q]) => ({ id: `lotto_${n}`, q: `betclic=1&piers=Fikcja%20Bank&liga=ekstra100&${q}`, kadry: [["przod", 0, [0, 1.38, 0.1], 3]] })), // PK101: partner główny Ekstraklasy na środku piersi
+  { id: "nogawka_tyl", q: "baza=%231e5bff&dod=%23ffffff&spod=%231e5bff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=1&pog=lato", pozy: [["strzal", 0.35], ["wslizg", 0.5], ["sprint", 0.35]], kadry: [["tylL", 2.6, "calf_l", 3.4], ["tylP", 3.7, "calf_r", 3.4]] }, // G139: tylny brzeg nogawki na mocno ugiętym udzie
+  { id: "uefa_debiut_final", q: `betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=lm&debiut=1&baza=%23ffffff&dod=%23006a44&spod=%23ffffff&final=${encodeURIComponent("FINAŁ · MADRYT · 05.06.2027 · LEG – RMA")}`, kadry: [["przod", 0, [0, 1.4, 0.1], 3], ["rekaw_bok", 1.25, [-0.29, 1.43, 0.02], 5.5]] }, // 5.20: element debiutu w LM i opis finału na koszulce 3D
   { id: "n_ekstra_legia", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra&baza=%23ffffff&dod=%23111111&spod=%23111111", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
   { id: "n_ekstra100_legia", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra100&baza=%23ffffff&dod=%23111111&spod=%23111111", kadry: ["rekaw", ["rekaw_bok", 1.25, [-0.29, 1.43, 0.02], 5.5]] },
   { id: "n_ekstra100_granat", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra100&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff", kadry: ["rekaw"] },
@@ -92,9 +106,15 @@ const SCEN = [
   ...[0, 1, 2, 3, 4, 5].map((z) => ({ id: `skarpety_z${z}`, q: `baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}` })),
   ...[0, 1, 2, 4].map((z) => ({ id: `skarpety_klB_z${z}`, q: `baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}&poziom=9` })), // klasa B: dowolny kolor skarpet
   // ochraniacze: spod opuszczonego getra widać ochraniacz (kolor, obrys, opaska), getr normalny — lekkie wybrzuszenie
-  ...[1, 3, 5, 6].map((z) => ({ id: `ochr_nisko_z${z}`, q: `baza=%23005ca9&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}`, chipy: ["Getry opuszczone"] })),
-  ...[1, 3].map((z) => ({ id: `ochr_wysoko_z${z}`, q: `baza=%23005ca9&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}`, chipy: ["Getry wysoko"] })),
-  ...[0, 2, 4, 7].map((z) => ({ id: `lydka_mroz_z${z}`, q: `baza=%237b2fd6&dod=%23ffffff&wzor=jednolity&kol=V&zaw=${z}`, chipy: ["Mróz −8°", "Getry opuszczone"] })),
+  ...[1, 3, 5, 6].map((z) => ({ id: `ochr_nisko_z${z}`, q: `baza=%23005ca9&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}`, chipy: ["Opuszczone"] })),
+  ...[1, 3].map((z) => ({ id: `ochr_wysoko_z${z}`, q: `baza=%23005ca9&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}`, chipy: ["Nad kolano"] })),
+  ...[0, 2, 4, 7].map((z) => ({ id: `lydka_mroz_z${z}`, q: `baza=%237b2fd6&dod=%23ffffff&wzor=jednolity&kol=V&zaw=${z}`, chipy: ["Mróz −8°", "Opuszczone"] })),
+  // 2.2.0 UBIÓR: strój w ruchu — trzy wysokości getra × pozy z klipów gry; kadry na kość (kolano, kostka) i z daleka (TV); --szybko pomija pomiar fps
+  ...[["kol", "doKolana"], ["nad", "nadKolano"], ["opu", "opuszczone"]].flatMap(([i, chip]) => [["", ""], ["_br", "br=1&"]].map(([b, q]) => ({ id: `ruch_${i}${b}`, q: `${q}baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${b ? 0 : 1}&pog=lato&get=${chip}`, pozy: POZY_UBIORU, kadry: KADRY_UBIORU }))),
+  ...[["lajkry", 1, "chlod"], ["mroz", 3, "mroz"]].map(([i, z, chip]) => ({ id: `ruch_${i}`, q: `baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=${z}&pog=${chip}`, pozy: POZY_UBIORU, kadry: KADRY_UBIORU })),
+  ...[[0, "#c62828"], [1, "#111111"]].map(([z, m]) => ({ id: `czapka_z${z}`, q: `br=1&baza=%2300a651&dod=%23111111&wzor=jednolity&kol=okragly&zaw=${z}&pog=lato`, maska: m, pozy: [["stoi", 0]], kadry: [["przod", 0, "head", 6], ["polprofil", 0.75, "head", 6], ["bok", 1.5, "head", 5], ["tyl", 3.1, "head", 5]] })), // czapka bramkarza z daszkiem
+  ...[1, 2, 5].map((z) => ({ id: `ruch_czarne_z${z}`, q: `baza=%231a1816&dod=%23ffffff&spod=%23ffffff&getry=%231a1816&wzor=jednolity&kol=okragly&zaw=${z}&pog=lato&get=doKolana`, pozy: [["stoi", 0]], kadry: [["kostka", 0.9, "foot_l", 6]] })), // czarne getry: skarpeta i taśma w tym samym kolorze
+  ...[[1, "czarna"], [3, "przezroczysta"], [0, "czarna"]].map(([z, m]) => ({ id: `maska_${m}_z${z}`, q: `baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}&pog=lato`, maska: m, pozy: [["stoi", 0]], kadry: [["przod", 0, "head", 6], ["polprofil", 0.75, "head", 6], ["bok", 1.5, "head", 6], ["tyl", 3.1, "head", 5]] })), // 2.2.0: maska ochronna
 ].filter((s) => !arg("--tylko") || arg("--tylko").split(",").includes(s.id));
 
 // ——— build ———
@@ -118,7 +138,9 @@ fs.writeFileSync(path.join(BUD, "index.html"), `<!doctype html><html lang="pl"><
 const srv = spawn("python3", ["-m", "http.server", "0", "--bind", "127.0.0.1"], { cwd: BUD, stdio: ["ignore", "pipe", "pipe"] });
 const port = await new Promise((ok) => { const f = (d) => { const m = /port (\d+)/.exec(String(d)); if (m) ok(+m[1]); }; srv.stdout.on("data", f); srv.stderr.on("data", f); });
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const SZYBKO = process.argv.includes("--szybko"), PROFIL = arg("--profil"); // --profil wysoki|ultra: pełna postać 4K (bez tego programowy WebGL = profil słaby)
 const ctx = await b.newContext({ viewport: { width: URZ.w, height: URZ.h }, deviceScaleFactor: +arg("--dpr", URZ.dpr), userAgent: URZ.ua, isMobile: true, hasTouch: true });
+if (PROFIL) await ctx.addInitScript((v) => localStorage.setItem("dz_profil", v), PROFIL);
 const wyniki = {}; const bledy = [];
 try {
   for (const sc of SCEN) {
@@ -134,7 +156,16 @@ try {
       }
       if (sc.lajk) await p.evaluate((kol) => { // 1.6.6: lajkry w innym kolorze niż spodenki (kontrola widoczności warstwy w szparze nogawki)
         window.__stroj360.widok().scena.traverse((o) => { const u = o.material?.userData?.lajkryU; if (u) u.uLajk.value.set(kol); }); }, sc.lajk);
-      await p.evaluate(() => window.__stroj360.ustaw(0, 1)); await p.waitForTimeout(1500);
+      if (sc.pozy && process.env.POMIAR360) console.log(await p.evaluate(fs.readFileSync(process.env.POMIAR360, "utf8")));
+      if (sc.pozy) { // 2.2.0: zamrożone pozy z ruchu × kadry na kość
+        if (sc.maska) console.log("maska", await p.evaluate((m) => window.__maska(m), sc.maska));
+        for (const [klip, faza] of sc.pozy) { if (arg("--poza") && !arg("--poza").split(",").includes(klip)) continue;
+          if (!(await p.evaluate(([k, f]) => window.__poza(k, f), [klip, faza]))) { bledy.push(`${sc.id}: brak klipu ${klip}`); continue; }
+          for (const [n, kat, kosc, zoom] of sc.kadry) { if (arg("--kadr") && !arg("--kadr").split(",").includes(n)) continue;
+            const jpg = await p.evaluate(({ kat, kosc, zoom }) => window.__kadr(kat, kosc, zoom), { kat, kosc, zoom });
+            fs.writeFileSync(path.join(OUT, `${sc.id}_${klip}_${n}.jpg`), Buffer.from(jpg.split(",")[1], "base64")); } }
+        wyniki[sc.id] = { pozy: sc.pozy.length, etapy: await p.evaluate(() => window.__stroj360.staty.etapy) }; await p.close(); continue; }
+      await p.evaluate(() => window.__ochr?.()); if (process.env.POMIAR360) console.log(await p.evaluate(fs.readFileSync(process.env.POMIAR360, "utf8"))); await p.evaluate(() => window.__stroj360.ustaw(0, 1)); await p.waitForTimeout(1500);
       await p.screenshot({ path: path.join(OUT, `${sc.id}_caly.png`) });
       const kadr = async (cel, plik, zap) => { await p.evaluate(({ cel, zap }) => { const s = window.__stroj360; if (cel === "kolnierz" && !s.kadry?.includes?.("kolnierz")) s.ustaw(zap[0], zap[1]); else s.pokaz(cel); }, { cel, zap }); await p.waitForTimeout(2200); await p.screenshot({ path: path.join(OUT, plik) }); };
       await kadr("kolnierz", `${sc.id}_kolnierz.png`, [0, 3.2]);
@@ -147,6 +178,7 @@ try {
         else if (Array.isArray(k)) { await p.evaluate(([a, z]) => window.__stroj360.ustaw(a, z), [k[1], k[2]]); await p.waitForTimeout(2200); await p.screenshot({ path: path.join(OUT, `${sc.id}_${k[0]}.png`) }); }
         else await kadr(k, `${sc.id}_${k}.png`, [0, 3]);
       }
+      if (SZYBKO) { wyniki[sc.id] = { ubior: await p.evaluate(() => window.__stroj360.staty.ubior) }; await p.close(); continue; }
       // pomiar płynności: 3 s obrotu (auto) — fps i koszt klatki
       await p.evaluate(() => { window.__stroj360.ustaw(0, 1); });
       const t0 = await p.evaluate(() => window.__stroj360.staty.klatki);

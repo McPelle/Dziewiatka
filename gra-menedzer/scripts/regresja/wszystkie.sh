@@ -19,9 +19,14 @@ TMPR=$(mktemp -d "${TMPDIR:-/tmp}/regresja.XXXXXX"); trap 'rm -rf "$TMPR" /tmp/d
 LISTA=$(cat <<'L'
 kariera-zawodnika/test_starzenie.ts
 kariera-zawodnika/test_kadraPrzelom.ts
+kibice/wulgarne.ts
 latka204/tester.ts
 mecz3d/laboratorium.ts --mecze 40
+mecz3d/obrotPilki.ts
 mecz3d/kontrole.ts
+jakosc4k/morfy.test.ts
+grafika4k/bialka.mjs
+jakosc4k/astc.test.ts
 latka166/test_unikalnosc_swiata.ts
 kariera-zawodnika/test_rozwoj_juniorow.ts
 latka201/tester.ts
@@ -37,6 +42,9 @@ inwentarz/tester.ts
 latka203/tester.ts
 latka205/tester.ts
 latka19/tester.ts
+umowy-wstepne/tester.ts
+klauzule-kontraktow/tester.ts
+macierzysty-odszkodowanie/tester.ts
 rezerwy/tester.ts
 statystyki-r9/tester.ts
 przepisy-r9/tester.ts
@@ -64,6 +72,11 @@ naszywki-reprezentacji/tester.ts
 naszywki-reprezentacji/tester_edycje.ts
 horyzont-reprezentacji/tester.ts
 gospodarze-turniejow/tester.ts
+pilki-edycji/tester.ts
+pilki-edycji/eliminacje.ts
+pilki-rozgrywek/tester.ts
+pilki-rozgrywek/unikalne.ts
+futsal-piramida/tester.ts
 banery-tv/tester.ts
 oprawa-tv/tester.ts
 oprawa-kadr/tester.ts
@@ -126,6 +139,7 @@ talenty/tester.ts
 taktyka/tester.ts
 taktyka-p31/tester.ts
 twarze-mecz/tester.ts
+kibice-kolory/tester.ts
 epoka/test-epoka.ts
 rozgrywki/baraze.ts
 mecz3d/nicNieGinie.ts

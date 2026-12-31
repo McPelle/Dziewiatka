@@ -8,13 +8,16 @@
 //
 // Jedno miejsce dla scen poza meczem (szatnia, konferencja, zdjęcie drużyny); Mecz3D woła to samo przez hak (patrz raport/README).
 // Materiały i geometrie współdzielone (pamięć podręczna wg koloru) — zero alokacji na klatkę.
+import { szafa4k, ubranieSztabu } from "./ubranieOsob"; // plan 9.6: prawdziwe ubrania sztabu
 import * as THREE from "three";
 import type { Klub, StanGry } from "../engine/types";
 import { kolorSztabu, napisNaKolorze, wzorCzapkiZimowej, regulaminLawki, rozgrywkiLawki, ubiorSztabu, type RolaSztabuLawki, type UbiorSztabu, type WyposazenieLawki } from "../engine/generatorUbioru";
 import type { Organizator } from "../engine/generatorUbioru";
 import { szczebelPoziomu } from "../engine/obsadaSedziowska";
 import { dataGry } from "../engine/extranet";
-import { czapkaBramkarza, warunkiUbioru } from "./ubior3d";
+import { czapkaZimowa3d, znakiWierzchu, warunkiUbioru } from "./ubior3d";
+import { czapkaDaszek4k } from "./three/odziez4k";
+import { koloryOdziezy, odcienSpodni, zalozOdziez } from "./three/odziez3d";
 import { pogodaUbioruMeczu } from "./three/pogodaSwiatlo";
 import { barwyKlubu } from "./barwy";
 import { kity } from "./strojeDane";
@@ -51,8 +54,8 @@ export function ubiorSztabuZBarw(poziom: number, barwy: [string, string], kit: {
 /** Opcje stworzPostac (model cywila) z ubioru sztabu. */
 /** 1.6.3: z `odziez` (marka producenta z umowy — producentKlubu, herb, nazwa klubu) — dres, kurtka, bluza, polo i odzież medyczna dostają
  *  znak producenta (prawa pierś), herb (lewa) i nazwę klubu na plecach; garnitur i płaszcz — bez oznaczeń (odzież prywatna/oficjalna). */
-export function opcjePostaciSztabu(ub: UbiorSztabu, odziez?: OdziezSztabu3d): { koszulka: string; dodatek: string; wzor: "jednolity" | "rekaw"; spodenki: string; getry: string; buty: string; napis?: string; napisKolor?: string; dlugiRekaw: boolean; odziez?: OdziezSztabu3d } {
-  const o = opcjeBez(ub);
+export function opcjePostaciSztabu(ub: UbiorSztabu, odziez?: OdziezSztabu3d): { koszulka: string; dodatek: string; wzor: "jednolity" | "rekaw"; spodenki: string; getry: string; buty: string; napis?: string; napisKolor?: string; dlugiRekaw: boolean; odziez?: OdziezSztabu3d; ubranie?: ReturnType<typeof ubranieSztabu>; rekawiczki?: string } {
+  const o = { ...opcjeBez(ub), ubranie: ubranieSztabu(ub) }; if (ub.rekawiczki) o.rekawiczki = "#15171b"; // 2.2.0: generator je wybierał, postać nie nosiła
   if (odziez && ub.gora !== "garnitur" && ub.gora !== "plaszcz") o.odziez = { marka: odziez.marka, herb: ub.herb || ub.gora === "dres" ? odziez.herb : undefined, nazwa: odziez.nazwa };
   return o;
 }
@@ -148,13 +151,17 @@ export function dodajAkcesoriaSztabu(p: Postac, ub: UbiorSztabu): THREE.Object3D
   return out;
 }
 
+/** Pompon z włóczki: kula z nieregularnymi kępkami (jedna geometria dla wszystkich). */
+function geometriaPompona(): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(0.03, 4), P = g.getAttribute("position"), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = Math.sin(v.x * 700 + v.y * 310) * Math.sin(v.y * 640 + v.z * 280) * Math.sin(v.z * 760 + v.x * 190); v.multiplyScalar(1 + 0.16 * n); P.setXYZ(i, v.x, v.y * 0.92, v.z); } g.computeVertexNormals(); return g;
+}
+
 /** Łatka 1.12: czapka (z daszkiem / zimowa) i szalik z ubioru sztabu — na kości głowy i szyi (wybór w kreatorze menedżera albo
  *  generator wg pogody). Wcześniej generator je wybierał, ale postać ich nie nosiła. Ponowne wywołanie podmienia elementy. */
 export function dodajCzapkeISzalik(p: Postac, ub: Pick<UbiorSztabu, "czapka" | "szalik" | "kolor" | "dodatek" | "pompon" | "barwyKlubu">): void {
   const r = p.rig; if (!r) return;
   const kolCz = ub.kolor === "#1c1f26" || ub.kolor === "#14161b" ? "#2a2e36" : ub.kolor;
-  // z daszkiem — ta sama czapka co bramkarza (geometria i ustawienie nad kością głowy)
-  czapkaBramkarza(r, ub.czapka === "z daszkiem" ? kolCz : null);
+  czapkaDaszek4k(r, ub.czapka === "z daszkiem" ? kolCz : null); // plan 9.6: kliny i profilowany daszek, włosy schowane
   const glowa = r.kosci.head, szyja = r.kosci.neck_01 ?? r.kosci.head;
   for (const [k, n] of [[glowa, "czapkaZimowa"], [szyja, "szalikSztabu"]] as const) { const o = k?.getObjectByName(n); if (o) k!.remove(o); }
   r.korzen.updateMatrixWorld(true);
@@ -169,17 +176,12 @@ export function dodajCzapkeISzalik(p: Postac, ub: Pick<UbiorSztabu, "czapka" | "
   if (ub.czapka === "zimowa" && glowa) { // czapka-beanie w barwach klubu (generatorUbioru/czapkaZimowa): obszerna kopuła zakrywająca
     // włosy, wywinięty otok w barwie korpusu (ciemniejszy odcień), dzianinowy prążek, mały pompon w barwie dodatkowej albo bez
     const wz = wzorCzapkiZimowej(ub, ub.pompon ?? true);
-    const g = new THREE.Group(); g.name = "czapkaZimowa";
-    const kop = GEO.get("beanie3") ?? (GEO.set("beanie3", new THREE.SphereGeometry(0.115, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.56).scale(0.93, 1.02, 1.13)), GEO.get("beanie3")!);
-    const sciag = GEO.get("beanieS3") ?? (GEO.set("beanieS3", new THREE.CylinderGeometry(0.116, 0.118, 0.045, 22, 1, true).scale(0.93, 1, 1.13)), GEO.get("beanieS3")!);
-    const pompon = GEO.get("beanieP2") ?? (GEO.set("beanieP2", new THREE.IcosahedronGeometry(0.024, 1)), GEO.get("beanieP2")!);
-    g.add(new THREE.Mesh(kop, mat(`czapka${wz.korpus}`, () => new THREE.MeshStandardMaterial({ color: wz.korpus, roughness: 0.95, map: prazekDzianiny(26, 1), bumpMap: prazekDzianiny(26, 1), bumpScale: 0.6 }))));
-    const mO = mat(`czapkaO${wz.otok}`, () => new THREE.MeshStandardMaterial({ color: wz.otok, roughness: 0.95, side: THREE.DoubleSide, map: prazekDzianiny(44, 1), bumpMap: prazekDzianiny(44, 1), bumpScale: 0.8 }));
-    const s2 = new THREE.Mesh(sciag, mO); s2.position.y = -0.002; g.add(s2);
-    if (wz.pompon) { const mP = mat(`czapkaP${wz.pompon}`, () => new THREE.MeshStandardMaterial({ color: wz.pompon!, roughness: 1 })); const pp = new THREE.Mesh(pompon, mP); pp.position.y = 0.115 * 1.02 + 0.012; g.add(pp); }
-    przypnij(glowa, g, 0.068, 0.016);
+    // plan 9.6: dzianina dopasowana do czaszki i fryzury (ta sama co u zawodników), otok i pompon w swoich barwach
+    czapkaZimowa3d(r, wz.korpus); const cz = glowa.getObjectByName("czapkaZimowa") as THREE.Mesh | undefined;
+    if (cz && Array.isArray(cz.material)) { const [m0, m1] = cz.material as THREE.MeshStandardMaterial[]; cz.material = [m0, mat(`czapkaO4k${m1.type}${m1.normalMap ? 1 : 0}${wz.otok}`, () => { const m = m1.clone(); m.color.set(wz.otok); return m; })];
+      if (wz.pompon) { const P = cz.geometry.getAttribute("position"); let t = 0; for (let i = 1; i < P.count; i++) if (P.getY(i) > P.getY(t)) t = i; const pp = new THREE.Mesh(GEO.get("pompon4k") ?? (GEO.set("pompon4k", geometriaPompona()), GEO.get("pompon4k")!), mat(`czapkaP${wz.pompon}`, () => new THREE.MeshStandardMaterial({ color: wz.pompon!, roughness: 1 }))); pp.position.set(P.getX(t) * 0.5, P.getY(t) + 0.018, P.getZ(t)); cz.add(pp); } }
   }
-  if (ub.szalik && szyja) { // szalik: pętla wokół szyi + dwa końce na piersi, w barwach (dodatek / kolor)
+  if (ub.szalik && szyja && !r.korzen.getObjectByName("odziez-szalik")) { // szalik: pętla wokół szyi + dwa końce na piersi, w barwach (dodatek / kolor)
     const g = new THREE.Group(); g.name = "szalikSztabu";
     const m1 = mat(`szalik${ub.dodatek}`, () => new THREE.MeshStandardMaterial({ color: ub.dodatek, roughness: 0.95 }));
     const tor = GEO.get("szalikT") ?? (GEO.set("szalikT", new THREE.TorusGeometry(0.075, 0.026, 8, 20).rotateX(Math.PI / 2).scale(1, 1, 1.15)), GEO.get("szalikT")!);
@@ -187,6 +189,22 @@ export function dodajCzapkeISzalik(p: Postac, ub: Pick<UbiorSztabu, "czapka" | "
     for (const x of [-0.035, 0.03]) { const e = new THREE.Mesh(box(0.055, 0.22, 0.02), m1); e.position.set(x, -0.12, 0.095); e.rotation.z = x * 2; g.add(e); }
     przypnij(szyja, g, -0.01, 0.0);
   }
+}
+
+/** 2.2.0: odzież sztabu jako bryła (three/odziez3d): kurtka klubowa, długi płaszcz ławkowy (mróz) albo palto, bluza dresowa, kamizelka
+ *  medyczna i luźne spodnie w innym odcieniu; herb i producent na kurtce, napis roli na jej plecach. Garnitur i polo — jak dotąd (sam strój
+ *  modelu). Zwraca true, gdy założono górę. Wołać raz, po stworzPostac i przed akcesoriami. */
+export function ubierzSztab(p: Postac, ub: UbiorSztabu, o: { marka?: string; herb?: string; lekka?: boolean; mroz?: boolean; koc?: boolean; krotkie?: boolean; /** kolor spodni / spodenek inny niż odcień góry */ spodnie?: string } = {}): boolean {
+  const r = p.rig; if (!r || szafa4k() /* ubranie z szafy odziez4k jest już częścią postaci */ || o.lekka || (ub.gora === "garnitur" && !o.krotkie)) return false;
+  if (o.krotkie) { zalozOdziez(r, "spodenki", koloryOdziezy(o.spodnie ?? odcienSpodni(ub.kolor), ub.dodatek)); return zalozOdziez(r, "polo", koloryOdziezy(ub.kolor, ub.dodatek)); } // plaża: polo i krótkie spodenki
+  const kr = ub.gora === "plaszcz" ? "palto" as const : ub.gora === "kurtkaSztabu" || ub.gora === "kurtkaMedyczna" ? (o.mroz ? "plaszcz" as const : "kurtka" as const) : ub.gora === "dres" || ub.gora === "bluzaSztabu" ? "bluza" as const : ub.gora === "kamizelkaMedyczna" ? "bezrekawnik" as const : ub.gora === "polo" ? "polo" as const : null;
+  if (ub.gora !== "plaszcz") zalozOdziez(r, "spodnie", koloryOdziezy(o.spodnie ?? odcienSpodni(ub.kolor), ub.dodatek));
+  if (!kr || !zalozOdziez(r, kr, koloryOdziezy(ub.kolor, ub.gora === "plaszcz" ? ub.kolor : ub.dodatek))) return false;
+  if (ub.gora !== "plaszcz") znakiWierzchu(r, { rodzaj: "kurtka", kolor: ub.kolor, dodatek: ub.dodatek, herb: ub.herb || ub.gora === "dres", dlugi: false, rekaw: "dlugi", ...(o.marka ? { marka: o.marka } : {}) }, o.herb);
+  const s = new THREE.Vector3(); r.korzen.updateMatrixWorld(true); // napis LEKARZ / FIZJOTERAPEUTA z koszulki na kurtkę
+  for (const n of ["napisRoliPlecy", "napisRoliPrzod"]) { const m = r.korzen.getObjectByName(n); if (m?.parent) { m.parent.getWorldScale(s); if (n === "napisRoliPrzod") m.visible = false; else m.translateZ(((kr === "plaszcz" ? 0.055 : 0.04) * (p.g.scale.y || 1)) / (s.y || 1)); } }
+  if (o.koc) zalozOdziez(r, "koc", koloryOdziezy(ub.kolor, ub.dodatek));
+  return true;
 }
 
 /** Ławka wg wyposażenia (wyposazenieLawki): fotele kubełkowe w barwie sztabu (podgrzewane — czerwony pasek grzałki), wiata

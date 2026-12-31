@@ -40,6 +40,11 @@ export function rozgrywkiMeczu(s: Pick<StanGry, "ligi" | "kluby" | "sezon">, mec
   const poziom = liga.poziom;
   const baza = { poziom, nazwaLigi: liga.nazwa, sezon: ROK(s), ...(zagr ? { krajKlubu: zagr } : {}) };
   const ligowe = (): Rozgrywki => ({ ...baza, rodzaj: "liga", nazwa: zagr ? liga.nazwa : nazwaLigi(liga.nazwa), organizator: zagr ? "klub" : poziom === 1 ? "Ekstraklasa S.A." : poziom <= 4 ? "PZPN" : "ZPN" });
+  // 2.2.0: mecz juniorów na żywo (karieraZawodnika/mecz.ts → m.juniorzy) — znak rozgrywek JUNIORSKICH, nie ligi seniorów klubu: Centralna
+  // Liga Juniorów — PZPN, ligi i puchary niższe — wojewódzki ZPN klubu (te same podziały co ligaJuniorow.organizatorLigiJun; CLJ nie ma własnego pliku znaku)
+  const jun = (o as { juniorzy?: { liga: string; puchar?: string } }).juniorzy;
+  if (jun && !zagr) { const clj = !jun.puchar && /^Centralna Liga Juniorów/.test(jun.liga);
+    return jun.puchar ? { ...baza, rodzaj: "pucharZPN", poziom: 6, nazwaLigi: jun.liga, nazwa: jun.puchar, organizator: "ZPN" } : { ...baza, rodzaj: "liga", poziom: clj ? 5 : 6, nazwaLigi: jun.liga, nazwa: jun.liga, organizator: clj ? "PZPN" : "ZPN" }; }
   // świat meczu reprezentacji („Obejrzyj” w 3D): kluby podmienione na kadry — rozgrywki z kontekstu (bez zmian w Mecz3D)
   const kr = kontekstReprezentacji(s);
   if (kr && !o.rodzaj) {
@@ -56,7 +61,7 @@ export function rozgrywkiMeczu(s: Pick<StanGry, "ligi" | "kluby" | "sezon">, mec
   if (!nazwaP) return ligowe();
   if (/sparing|towarzysk|szybki mecz/i.test(nazwaP)) return { ...baza, rodzaj: "sparing", nazwa: nazwaP, organizator: "klub" };
   for (const [re, u] of UEFA_RE) if (re.test(nazwaP)) return { ...baza, rodzaj: "uefa", uefa: u, fazaUefa: o.fazaUefa ?? fazaUefaZNazwy(nazwaP), nazwa: nazwaP, organizator: "UEFA" };
-  if (/reprezentac|Liga Narodów|eliminacje (ME|MŚ|Mistrzostw)|Mistrzostwa (Europy|Świata)|\bEURO 20\d\d/i.test(nazwaP)) { const repr = reprZNazwy(nazwaP) ?? "towarzyski"; return { ...baza, rodzaj: "reprezentacja", repr, kraj: o.kraj, kat: o.kat, nazwa: nazwaP, organizator: /^(turniejMS|msU)/.test(repr) ? "FIFA" : "UEFA" }; }
+  if (/reprezentac|Liga Narodów|eliminacje (ME|MŚ|Mistrzostw)|Mistrzostwa (Europy|Świata)|\bEURO \d{4,}/i.test(nazwaP)) { const repr = reprZNazwy(nazwaP) ?? "towarzyski"; return { ...baza, rodzaj: "reprezentacja", repr, kraj: o.kraj, kat: o.kat, nazwa: nazwaP, organizator: /^(turniejMS|msU)/.test(repr) ? "FIFA" : "UEFA" }; }
   // paczka P3: Superpuchar UEFA (przed krajowym — „Superpuchar” bez „UEFA” to STS Superpuchar Polski albo regionalny ZPN)
   if (/Superpuchar UEFA|UEFA Super Cup/i.test(nazwaP)) return { ...baza, rodzaj: "uefa", uefa: rolaWSuperpucharzeUefa(s, klubId) ?? "LM", fazaUefa: "superpuchar", nazwa: "Superpuchar UEFA", organizator: "UEFA" };
   if (/Superpuchar/i.test(nazwaP)) return { ...baza, rodzaj: /Superpuchar Polski/i.test(nazwaP) ? "superpuchar" : "superpucharZPN", nazwa: nazwaP, organizator: /Superpuchar Polski/i.test(nazwaP) ? "PZPN" : "ZPN" };

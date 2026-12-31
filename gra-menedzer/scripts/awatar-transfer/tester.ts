@@ -54,6 +54,12 @@ function przenies(z: Zawodnik, z0: Klub | undefined, cel: Klub, wyp?: Klub) {
   if (wyp) { z.macierzysty = wyp.id; z.wypozyczenieDo = s.sezon; }
   przejscieDoKlubu(s, z, cel.nazwa); nadajNumerNowemu(s, cel, z);
 }
+/** OD42: model 3D (mecz, szatnia, trening, prezentacja, rozmowa, ceremonie) ubiera zawodnika kompletem klubu, w którego kadrze jest — musi to być ten sam klub i te same barwy co na awatarze i karcie. */
+function model3D(etap: string, z: Zawodnik, k: Klub) {
+  const w = Object.values(s.kluby).filter((q) => q.zawodnicy.includes(z.id)), st = strojZawodnikaTeraz(s, z), kit = kitPola(k, z);
+  ok(w.length === 1 && w[0].id === k.id && z.klubId === k.id, `${etap}: w kadrze tylko ${k.nazwa} (model 3D wychodzi w tej drużynie)`);
+  ok(st.klubStroju?.id === pierwszaDruzyna(s, k).id && st.kit.baza === kit.baza && st.kit.dodatek === kit.dodatek && st.kit.wzor === kit.wzor, `${etap}: awatar, karta i model 3D w tym samym komplecie (${kit.baza}/${kit.dodatek})`);
+}
 const kitPola = (k: Klub, z: Zawodnik) => (z.poz === "BR" ? kity(pierwszaDruzyna(s, k)).bramkarz[0] : kity(pierwszaDruzyna(s, k)).pole[0]);
 
 log("\n① Kupno: zawodnik A → Twój klub");
@@ -67,6 +73,7 @@ const nrPrzed = z.numer;
 przenies(z, A, moj);
 const po = zrzut("po_kupnie", z);
 ok(po.kit.baza === kitPola(moj, z).baza, `po: barwy ${moj.nazwa} (${po.kit.baza})`);
+model3D("kupno", z, moj);
 ok(po.klucz !== przed.klucz, "klucz pamięci portretu zmienił się (stary obraz nie wisi)");
 ok(z.numer !== nrPrzed && z.numer >= 1 && z.numer <= 99, `numer zajęty przez kolegę → nowy ${z.numer} (był ${nrPrzed}; warianty: ${wariantyNumeru(nrPrzed).join(", ")})`);
 ok(!moj.zawodnicy.some((id) => id !== z.id && s.zawodnicy[id].numer === z.numer), "bez duplikatu numeru w kadrze");
@@ -82,6 +89,7 @@ log("\n② Wypożyczenie: Twój klub → B");
 przenies(z, moj, B, moj);
 const wyp = zrzut("na_wypozyczeniu", z);
 ok(wyp.kit.baza === kitPola(B, z).baza, `wypożyczony gra w barwach ${B.nazwa} (${wyp.kit.baza})`);
+model3D("wypożyczenie", z, B);
 ok(z.kariera[z.kariera.length - 1].wypozyczenie === true, "etap kariery oznaczony jako wypożyczenie");
 
 log("\n③ Powrót z wypożyczenia: B → Twój klub");
@@ -90,6 +98,7 @@ z.macierzysty = undefined; z.wypozyczenieDo = undefined;
 przenies(z, B, moj);
 const pow = zrzut("po_powrocie", z);
 ok(pow.kit.baza === kitPola(moj, z).baza, `po powrocie znów barwy ${moj.nazwa}`);
+model3D("powrót", z, moj);
 ok(z.numer === nrMoj || moj.zawodnicy.some((id) => id !== z.id && s.zawodnicy[id].numer === nrMoj), `odzyskał dawny numer ${nrMoj} (jest ${z.numer})`);
 log(`     wiadomości: ${s.wiadomosci.slice(0, s.wiadomosci.length - pre + 1).map((w) => w.tekst).join(" | ")}`);
 
@@ -97,6 +106,7 @@ log("\n④ Sprzedaż do C i powrót po latach do Twojego klubu");
 przenies(z, moj, C);
 zrzut("po_sprzedazy", z);
 ok(strojZawodnikaTeraz(s, z).kit.baza === kitPola(C, z).baza, `barwy ${C.nazwa}`);
+model3D("sprzedaż", z, C);
 s.sezon += 3;
 przenies(z, C, moj);
 zrzut("powrot_po_latach", z);
@@ -142,6 +152,11 @@ ok(t0.rodzaj === "cywilny", "bez klubu — cywilny");
 log("\n⑩ Amatorzy: komplet 1–22");
 const am = Object.values(s.kluby).find((k) => k.poziom >= 8 && k.zawodnicy.length >= 10 && !k.pozaLiga);
 if (am) { const za = s.zawodnicy[B.zawodnicy[1]]; za.numer = 77; przenies(za, B, am); ok(za.numer >= 1 && za.numer <= 22, `${za.imie} ${za.nazwisko} z 77 → ${za.numer} w ${am.nazwa} (${za.koszulka?.wybor?.tekst ?? "-"})`); }
+
+log("\n⑪ Sceny 3D: strój z bieżącego klubu, liczony przy budowie sceny");
+{ const UI = path.join(__dirname, "../../src/ui"), pliki = ["three/Szatnia3D.tsx", "three/Konferencja3D.tsx", "three/Prezentacja3D.tsx", "three/Rozmowa3D.tsx", "three/Cwiczenia3D.tsx", "three/Trofea3D.tsx", "three/CeremoniaMistrzostwa3D.tsx", "CeremoniaPucharu3D.tsx"];
+  const zle = pliki.filter((f) => { const t = fs.readFileSync(path.join(UI, f), "utf8"); return !/kity\(\s*\w+[^)]*\)|strojZawodnikaTeraz\(|gr\.kit\b|kitBr : kit\b/.test(t) || /new Map<[^>]*>\(\)[^\n]*(kit|stroj)/i.test(t); });
+  ok(!zle.length, `${pliki.length} scen bierze komplet bieżącego klubu (kity, strojZawodnikaTeraz albo komplet grupy treningowej), bez pamięci stroju po zawodniku${zle.length ? ` — sprawdź: ${zle.join(", ")}` : ""}`); }
 
 log(`\nZrzuty: ${katalog} (${nrZrzutu} plików)`);
 log(bledy ? `\n❌ BŁĘDY: ${bledy}` : "\n✅ Wszystko OK");

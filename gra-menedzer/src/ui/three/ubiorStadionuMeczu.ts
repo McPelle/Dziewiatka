@@ -19,6 +19,7 @@ import type { StanGry, Klub } from "../../engine/types";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import { oprawaRozgrywek, stanBelki } from "../../engine/realizmMeczu/oprawaRozgrywek";
 import { oprawaMeczuLive, pilkaZimowaMeczu, type OprawaSzczebla } from "../../engine/realizmMeczu";
+import "../pilkaHerby"; // znaki rozgrywek i związku na piłce
 import { planBandTV } from "../../engine/reklamyStadionu/bandyTV";
 import { planOprawyStadionu } from "../../engine/oprawaStadionu";
 import { decyzjaPilkiZimowej, pilkaDlaTozsamosci, pilkaRozgrywek, type PilkaMeczu } from "../../engine/pilki";
@@ -36,10 +37,12 @@ import { zbudujPareZUst, type GlowaOddechu } from "./pogodaSwiatlo/paraZUst";
 import { silaSmug, zbudujSmugiJupiterow } from "./pogodaSwiatlo/smugiJupiterow";
 import { ustawKamereDzwieku } from "../leniwe/dzwiekPrzestrzenny";
 import { malujSladMurawy } from "./zasoby/murawa";
+import { uZywa } from "./zywaNawierzchnia/glslNacisk";
 import { sluchajZdarzen3D } from "./zdarzenia3d";
 import { reakcjeTrybun } from "./reakcjeTrybun3d";
 import { trescLedGola } from "../../engine/reklamyStadionu/ledTresc";
 import { zbudujZdzbla } from "./zdzbla3d";
+import { zbudujZdzbla4k } from "./zdzbla4k"; // grafika 4K: gęste kępki przy murawie 4K
 import { zbudujOpady, type Opady } from "./pogodaSwiatlo/opady";
 
 type Oprawa = ReturnType<typeof oprawaRozgrywek>;
@@ -133,7 +136,7 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       // pkt 30: ślady meczu na murawie ze zdarzeń szyny 3D (te same w meczu i w powtórce): faul — wślizg i upadek, obrona — odcisk
       // bramkarza, mocny strzał / wybicie — wyrwana darń przy nodze zakrocznej. Na sztucznej murawie shader i tak ślady tłumi (×0,25).
       { const mats: THREE.Material[] = []; stad.grupa.traverse((x) => { const mt = (x as THREE.Mesh).material as THREE.Material | undefined; if (mt && !Array.isArray(mt) && mt.userData?.murawa && !mats.includes(mt)) mats.push(mt); });
-        const slad = (x: number, z: number, r: Parameters<typeof malujSladMurawy>[3], kat?: number) => { if (Math.abs(x) > 56 || Math.abs(z) > 36) return; for (const mt of mats) malujSladMurawy(mt, x, z, r, kat); };
+        const slad = (x: number, z: number, r: Parameters<typeof malujSladMurawy>[3], kat?: number) => { if (uZywa.uNacP.value.z > 0.5 /* żywa nawierzchnia maluje ślady z obrazu: droga ciała, noga podporowa */ || Math.abs(x) > 56 || Math.abs(z) > 36) return; for (const mt of mats) malujSladMurawy(mt, x, z, r, kat); };
         if (mats.length) sluchajZdarzen3D((z) => { try {
           if (z.typ === "odcinek" && z.zd === "faul") { slad(z.x, z.z, "wslizg"); slad(z.x + 0.9, z.z + 0.4, "upadek"); }
           else if (z.typ === "odcinek" && z.zd === "obrona") slad(z.x, z.z, "bramkarz", Math.PI / 2);
@@ -144,10 +147,10 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       const _kamD: [number, number, number] = [0, 0, 0], _celD: [number, number, number] = [0, 0, 0]; let nrD = 0;
       const _kier = new THREE.Vector3(), _cel = new THREE.Vector3();
       // pkt 29: źdźbła trawy 3D przy niskiej, bliskiej kamerze (murawa boiska — materiał z liniami)
-      let zdzbla: ReturnType<typeof zbudujZdzbla> = null;
+      let zdzbla: ReturnType<typeof zbudujZdzbla> | ReturnType<typeof zbudujZdzbla4k> = null;
       try { let mp: THREE.Material | null = null; stad.grupa.traverse((x) => { const mt = (x as THREE.Mesh).material as THREE.Material | undefined;
           const U = mt && !Array.isArray(mt) ? (mt.userData?.murawa as Record<string, THREE.IUniform> | undefined) : undefined; if (!mp && U && U.uLinie.value > 0.5) mp = mt!; });
-        if (mp) { zdzbla = zbudujZdzbla(mp, { lekka, wymiary: [DL, SZ] }); if (zdzbla) scena.add(zdzbla.obiekt); } } catch { zdzbla = null; }
+        if (mp) { zdzbla = (mp as THREE.Material).userData.murawa4k ? ((mp as THREE.Material).userData.murawaTania ? null : zbudujZdzbla4k(mp, { naBok: lekka ? 80 : 128, wymiary: [DL, SZ] })) : zbudujZdzbla(mp, { lekka, wymiary: [DL, SZ] }); if (zdzbla) scena.add(zdzbla.obiekt); } } catch { zdzbla = null; }
       const krokOpadow = (czas: number) => { if (!kamOp) return;
         kamOp.getWorldDirection(_kier); { const t = _kier.y < -0.02 ? -kamOp.position.y / _kier.y : 40; _cel.copy(kamOp.position).addScaledVector(_kier, Math.min(120, t)); }
         if (nrD++ % 3 === 0) { _kamD[0] = kamOp.position.x; _kamD[1] = kamOp.position.y; _kamD[2] = kamOp.position.z; _celD[0] = _cel.x; _celD[1] = _cel.y; _celD[2] = _cel.z;

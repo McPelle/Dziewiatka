@@ -1,6 +1,7 @@
 // Hala i plaża (2.0.6 B) — futsal i piłka plażowa czynnego piłkarza. Wspólny panel obu trybów: zakładka w karierze
 // zawodnika (gracz przyjmuje oferty, prosi klub o zgodę) i sekcja w profilu zawodnika u menedżera (menedżer jako klub
 // macierzysty wydaje albo odmawia zgody, może ją cofnąć). Dane wyłącznie z engine/futsalPlaza (widokFP).
+import { TozsamoscKlucza } from "../reprezentacje/TozsamoscEdycjiR";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
@@ -17,6 +18,10 @@ import { HerbFP, herbBelki } from "./HerbFP";
 import { BelkaHalowaTV, type TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
 import { profilOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
 import { K, st } from "../styl";
+import { leniwy } from "../leniwe/leniwy";
+import { kity } from "../strojeDane";
+import { wybraneStopyFP } from "../../engine/futsalPlaza/stroje";
+import type { Opcje360 } from "../stroj360/typy";
 import { TaktykaHaliPlazy } from "../taktyka/TaktykaHaliPlazy";
 
 type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
@@ -25,6 +30,17 @@ const ZAK: [Zak, string][] = [["futsal", "Futsal"], ["plaza", "Plaża"], ["swiat
 const STATUS: Record<string, string> = { niepotrzebna: "niepotrzebna", wniosek: "wniosek czeka", udzielona: "zgoda wydana", odmowa: "odmowa", cofnieta: "zgoda cofnięta", wygasla: "wygasła" };
 const KOLOR_STREFY: Record<string, string> = { awans: "#3fd47f", playoff: "#3fd47f", mp: "#3fd47f", baraz: "#ffd166", spadek: "#ff6470" };
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
+
+const Okno360 = leniwy<{ widoczny: boolean; onZamknij: () => void; opcje: Opcje360 }>(() => import("../stroj360/Stroj360").then((m) => m.Okno360), { ladujGdy: (x) => x.widoczny });
+/** 2.2.0 (H49): wybrany strój do hali / na plażę na tym zawodniku w oknie 360°, w komplecie jego drużyny (bez drużyny — klubu). */
+function Stroj3DFP({ s, zid, d, druzyna }: { s: StanGry; zid: string; d: "futsal" | "plaza"; druzyna?: string }) {
+  const [okno, setOkno] = useState(false); const z = s.zawodnicy[zid], k = z && s.kluby[z.klubId ?? ""]; if (!z) return null;
+  const ki = kity((druzyna && druzyna !== k?.nazwa ? { nazwa: druzyna } : k ?? { nazwa: druzyna ?? "Klub" }) as never), br = z.poz === "BR";
+  return (<>
+    <View style={{ flexDirection: "row", marginTop: 6 }}><Przycisk t="Zobacz w 3D" na={() => setOkno(true)} /></View>
+    {okno ? <Okno360 widoczny onZamknij={() => setOkno(false)} opcje={{ komplety: (br ? ki.bramkarz : ki.pole).map((x) => ({ etykieta: x.nazwa, kit: x, bramkarz: br })), numer: z.numer, nazwisko: z.nazwisko, zawodnik: z, poziom: k?.poziom, tryb: "postac", pogoda: "lato", rekaw: d === "plaza" && !br ? "krotki" : undefined, stopy: wybraneStopyFP(s, zid, d) ?? (d === "plaza" ? { boso: true } : { korki: "IC" }), tytul: `${z.nazwisko} — ${d === "futsal" ? "strój do futsalu" : "strój na plażę"}` }} /> : null}
+  </>);
+}
 
 function Przycisk({ t, na, kolor }: { t: string; na: () => void; kolor?: string }) {
   return <Pressable onPress={na} accessibilityRole="button" style={[st.przyciskMaly, { alignItems: "center", marginTop: 6 }, kolor ? { borderColor: kolor } : null]}><Text style={st.przyciskMalyTekst}>{t}</Text></Pressable>;
@@ -213,6 +229,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
           {w.stroj.opcje[d].obuwie.map((o) => <Przycisk key={o.kod} t={o.nazwa} na={() => akcja(ustawStroj(s, zid, d, o.kod, w.stroj.wybrany[d].kolor))} />)}
           {w.stroj.kolory.map((k) => <Przycisk key={k} t={k} na={() => akcja(ustawStroj(s, zid, d, w.stroj.wybrany[d].obuwie, k))} />)}
         </View> : null}
+        <Stroj3DFP s={s} zid={zid} d={d} druzyna={u?.druzyna} />
       </Sekcja>
       <Sekcja tytul="Nawyki z gry" ikona="✨" styl={styl}>
         {x.nawyki.map((n) => <WierszDanych key={n.nazwa} etyk={n.nazwa} wart={n.ma ? "nabyty" : `${Math.min(n.licz, n.prog)}/${n.prog} meczów`} kolor={n.ma ? "#3fd47f" : undefined} />)}
@@ -354,7 +371,7 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
           </Sekcja>
         </>
       ) : null}
-      {zak === "swiat" ? <Swiat w={w} styl={styl} /> : null}
+      {zak === "swiat" ? <Swiat s={s} w={w} styl={styl} /> : null}
       {zak === "historia" ? <Historia w={w} styl={styl} s={s} zid={zid} akcja={akcja} /> : null}
       {zak === "zasady" ? (
         <>
@@ -386,7 +403,9 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
 
 /** 2.1.19 (sesja 3): rozgrywki w tle — turnieje zimowe, kobiety, młodzież, puchary europejskie, reprezentacje (dane z silnika). */
 const RODZAJ: Record<string, string> = { zimowe: "Turnieje zimowe", kobiety: "Rozgrywki kobiet", mlodziez: "Młodzież", klubowe: "Puchary europejskie", reprezentacje: "Reprezentacje" };
-function Swiat({ w, styl }: { w: WidokFP; styl?: object }) {
+/** Rozgrywki reprezentacji hali i plaży → klucz katalogu naszywek (logo, piłka i maskotka edycji). */
+const KLUCZ_EDYCJI: Record<string, string> = { euroFutsal: "uefa:euroF", euroU19Futsal: "uefa:u19F", euroKFutsal: "uefa:euroFK", msFutsal: "fifa:msF", msPlaza: "fifa:msP", ebsl: "uefa:ebsl" };
+function Swiat({ w, s, styl }: { w: WidokFP; s: StanGry; styl?: object }) {
   if (!w.swiat.length) return <PustyStan maly ikona="🌍" tytul="Jeszcze nic się nie toczy" podpowiedz="Turnieje zimowe, rozgrywki kobiet, puchary europejskie i turnieje reprezentacji pojawią się tu, gdy ruszą." />;
   return (
     <>
@@ -395,6 +414,7 @@ function Swiat({ w, styl }: { w: WidokFP; styl?: object }) {
           <Text style={[st.maly, { fontWeight: "800", color: K.tekst, marginTop: 8 }]}>{RODZAJ[l[0].rodzaj]}</Text>
           {l.map((x) => (
             <Sekcja key={x.kod} tytul={x.nazwa} ikona={x.ikona} styl={styl}>
+              {KLUCZ_EDYCJI[x.kod] ? <TozsamoscKlucza s={s} klucz={KLUCZ_EDYCJI[x.kod]} rok={x.sezon} /> : null}
               <WierszDanych pierwszy etyk="Etap" wart={x.etap || "—"} />
               <WierszDanych etyk="Drużyny" wart={String(x.druzyn)} />
               {x.druzyna ? <WierszDanych etyk={x.druzyna} wart={x.miejsce ? `${x.miejsce}. miejsce` : x.sciezka.length ? "w grze" : "czeka na start"} kolor={x.miejsce === 1 ? "#3fd47f" : undefined} /> : null}

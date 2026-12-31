@@ -1,0 +1,19 @@
+// Pomiar (bez progów): odległość brzegów KAŻDEGO dodatku i ciasnej części stroju od tego, co pod nią, w kilku pozach.   npx tsx scripts/ubior/pomiarElementow.ts
+import * as THREE from "three";
+import { odleglosc, poSkorowaniu } from "./test_przyleganie";
+void (async () => {
+await import("../studio-grafiki/generatory/stadiony/atrapaDom");
+{ const d = (globalThis as unknown as { document: Record<string, unknown> }).document; d.addEventListener ??= () => {}; d.removeEventListener ??= () => {}; d.visibilityState ??= "visible"; (globalThis as unknown as { ImageData: unknown }).ImageData ??= class {}; }
+const PM = await import("../../src/ui/three/pilkarzModel"), Z = await import("../../src/ui/three/zawodnik3d"), W = await import("../../src/ui/three/wyglad3d2110"); await PM.ladujModelPilkarza();
+const PODLOZE: Record<string, string[]> = { Getry: ["Skora", "Skarpety", "Stopy"], Skarpety: ["Stopy", "Skora"], KolnierzSzyi: ["Skora"], KolnierzButa: ["Skarpety", "Getry", "Stopy"] }, WSZ = ["Skora", "Przedramie", "Dlonie", "Lajkry", "Getry", "Koszulka", "Skarpety"];
+for (const [opis, dna, op] of [["krótki", 5, {}], ["termo", 1717171, { termo: "#1746a2" }]] as [string, number, object][]) {
+  const p = Z.stworzPostac({ osoba: `pe${dna}`, rola: "zawodnik", koszulka: "#1746a2", dodatek: "#ffffff", wzor: "jednolity", spodenki: "#ffffff", getry: "#1746a2", nr: 8, seed: dna, model: true, dna, wiek: 27, akcesoria: { opaska: { kolor: "#ffffff", kolor2: "#111111", reka: "obie", rodzaj: "frotka" }, kinezjo: null, getryNaciete: false, palce: true }, ...op } as never), rig = p.rig!; try { W.ochraniaczeLokci(rig, "#111111", false); } catch (e) { console.log(String(e)); }
+  const S: THREE.SkinnedMesh[] = []; rig.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.visible && !/Lod|Oczy|Rogowka|Rzesy|Zeby|Jezyk|Wlosy|Korki|Sznur/.test(String(m.userData.czesc)) ) S.push(m); });
+  const el = S.filter((m) => m.userData.czesc in PODLOZE || /Dodatek|Opask/.test(String(m.userData.czesc)) || m.name.includes("kolnierz")), naz = (m: THREE.Object3D) => m.name || String(m.userData.czesc);
+  for (const m of new Set(el)) { const I = m.geometry.index ?? { count: m.geometry.getAttribute("position").count, getX: (i: number) => i }, ile = new Map<string, number>(), P = m.geometry.getAttribute("position"), kl = (i: number) => `${Math.round(P.getX(i) * 1e4)}|${Math.round(P.getY(i) * 1e4)}|${Math.round(P.getZ(i) * 1e4)}`, rep = new Map<string, number>(); for (let t = 0; t < I.count; t += 3) for (let e = 0; e < 3; e++) { const a = kl(I.getX(t + e)), b = kl(I.getX(t + (e + 1) % 3)); rep.set(a, I.getX(t + e)); rep.set(b, I.getX(t + (e + 1) % 3)); if (a !== b) { const k = a < b ? a + "/" + b : b + "/" + a; ile.set(k, (ile.get(k) ?? 0) + 1); } }
+    const br = new Set<number>(); for (const [k, n] of ile) if (n === 1) for (const x of k.split("/")) br.add(rep.get(x)!); const B = [...br].filter((_, i) => i % Math.max(1, Math.floor(br.size / 150)) === 0), w: string[] = [];
+    for (const k of ["stoi", "sprint", "parada", "siedzi"]) { Z.ustawPozeZdjecia(p, k as never, 0.4); p.g.updateMatrixWorld(true); const pow = S.filter((x) => x !== m && (PODLOZE[m.userData.czesc as string] ?? WSZ).includes(x.userData.czesc as string)).map((x) => ({ P: poSkorowaniu(x), I: x.geometry.index?.array ?? Array.from({ length: x.geometry.getAttribute("position").count }, (_, i) => i) })), M = poSkorowaniu(m), q = new THREE.Vector3(); const D = B.map((i) => odleglosc(q.fromArray(M, i * 3), pow)).filter((x) => Math.abs(x) < 1).sort((a, b) => a - b); w.push(D.length ? `${k} ${(D[0] * 1000).toFixed(1)}…${(D[D.length >> 1] * 1000).toFixed(1)}…${(D[D.length - 1] * 1000).toFixed(1)}` : `${k} –`); }
+    console.log(opis, naz(m).padEnd(26), `brzeg ${br.size}`.padEnd(12), w.join(" | ")); }
+}
+process.exit(0);
+})();

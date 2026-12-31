@@ -53,14 +53,14 @@ export function akcesoriaNaSkorze(m: THREE.Material, a: Akcesoria3D) {
   if (!u) {
     u = { uOpK: { value: new THREE.Color() }, uOpK2: { value: new THREE.Color() }, uOpR: { value: 0 }, uOpT: { value: 0 }, uKiK: { value: new THREE.Color() }, uKiM: { value: 0 }, uTpP: { value: 0 } };
     m.userData.akcesoriaU = u; const uu = u;
-    hak(m, "akcesoria3d1", (sh) => {
+    hak(m, "akcesoria3d3", (sh) => {
       Object.assign(sh.uniforms, uu);
       sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vAkP; uniform float uOpR; uniform float uOpT;\n${GLSL_RAMIE}`)
         .replace("#include <begin_vertex>", `#include <begin_vertex>
 vAkP = position;
 if (uOpR > 0.5 && abs(position.x) > 0.2) { // opaska: 3–5 mm nad skórą/termo (frotka grubsza), tylko na wybranym nadgarstku
   float sOp = position.x > 0.0 ? 1.0 : 2.0; float rr, aa; float tt = bzRamie(position, rr, aa);
-  if ((uOpR > 2.5 || abs(uOpR - sOp) < 0.5) && tt > 0.142 && tt < 0.19 && rr < 0.07) transformed += objectNormal * (uOpT > 0.5 ? 0.0022 : 0.0045) * smoothstep(0.142, 0.146, tt) * (1.0 - smoothstep(0.186, 0.19, tt));
+  if ((uOpR > 2.5 || abs(uOpR - sOp) < 0.5) && tt > 0.142 && tt < 0.19 && rr < 0.07) transformed += normal * (uOpT > 0.5 ? 0.0022 : 0.0045) * smoothstep(0.142, 0.146, tt) * (1.0 - smoothstep(0.186, 0.19, tt));
 }`);
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vAkP; uniform vec3 uOpK; uniform vec3 uOpK2; uniform float uOpR; uniform float uOpT; uniform vec3 uKiK; uniform float uKiM; uniform float uTpP;\n${GLSL_RAMIE}`)
         .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
@@ -80,24 +80,24 @@ if (uTpP > 0.5 && abs(vAkP.x) > 0.2) { // P21: tejpy na palcach — dwa białe p
   if (pp > 0.0) diffuseColor.rgb = vec3(0.88, 0.87, 0.83) * (0.94 + 0.06 * sin(aa * 40.0));
 }
 if (uKiM > 0.5) {
-  vec3 p = vAkP; float pas = 0.0;
-  if (uKiM < 1.5 && p.y > 0.56 && p.y < 0.745 && abs(p.x) > 0.04 && abs(p.x) < 0.22) { // udo: „Y” z dwóch pasków na przodzie mięśnia
-    float k = atan(p.z - 0.03, abs(p.x) - 0.125), d = (p.y - 0.56) / 0.185;
-    float a1 = abs(k - (1.57 - 0.22 * d)), a2 = abs(k - (1.57 + 0.22 * d));
-    pas = max(1.0 - smoothstep(0.17, 0.2, a1), (1.0 - smoothstep(0.17, 0.2, a2)) * step(0.45, d));
-  } else if (uKiM < 2.5 && p.y > 0.44 && p.y < 0.575 && abs(p.x) > 0.03 && abs(p.x) < 0.2) { // kolano: dwa łuki wokół rzepki
-    float k = atan(p.z - 0.02, abs(p.x) - 0.11), dy = p.y - 0.505;
-    float luk = abs(length(vec2((k - 1.57) * 0.06, dy)) - 0.045);
-    pas = (1.0 - smoothstep(0.009, 0.012, luk)) * step(0.0, p.z - 0.0);
-  } else if (uKiM > 3.5 && p.y > 0.3 && p.y < 0.6 && abs(p.x) > 0.03 && abs(p.x) < 0.2) { // P21: łydka — dwa pionowe pasy z tyłu łydki (kinesiotaping)
-    float k = atan(p.z - 0.01, abs(p.x) - 0.115);
-    float s2 = min(abs(k + 1.57 - 0.3), abs(k + 1.57 + 0.3));
-    pas = (1.0 - smoothstep(0.1, 0.13, s2)) * smoothstep(0.3, 0.31, p.y) * (1.0 - smoothstep(0.59, 0.6, p.y));
+  // 2.2.0: oś PRAWDZIWEJ nogi modelu 4K (biodro → kolano → kostka): paski stałej szerokości, liczone w metrach po obwodzie, z zaokrąglonymi końcami
+  vec3 p = vAkP; float pas = 0.0, kiB = 1.0;
+  if ((uKiM < 2.5 || uKiM > 3.5) && p.y > 0.28 && p.y < 0.8 && abs(p.x) > 0.02 && abs(p.x) < 0.32) {
+    float gk = clamp((p.y - 0.558) / 0.465, 0.0, 1.0), dk = clamp((0.558 - p.y) / 0.48, 0.0, 1.0);
+    vec2 os = p.y > 0.558 ? mix(vec2(0.158, 0.033), vec2(0.118, -0.004), gk) : mix(vec2(0.158, 0.033), vec2(0.212, 0.020), dk), d = vec2(abs(p.x), p.z) - os;
+    float r = length(d), sp = atan(d.x, d.y) * r, st = (3.14159 - abs(atan(d.x, d.y))) * r, od = 1.0; // sp: od przodu, st: od tyłu
+    if (uKiM < 2.5) { // udo: „Y” schodzące po obu stronach rzepki; kolano: sam owal z poprzeczką pod rzepką
+      float gora = uKiM < 1.5 ? 0.62 : 0.612, t = clamp((gora - p.y) / 0.122, 0.0, 1.0), lz = 0.041 * sqrt(max(0.0, 1.0 - (2.0 * t - 1.0) * (2.0 * t - 1.0)));
+      if (p.y < gora && p.y > gora - 0.118) od = abs(abs(sp) - lz) - 0.0095;
+      if (uKiM < 1.5) od = min(od, max(abs(sp) - 0.0235, gora - 0.012 - p.y));
+      else od = min(od, max(abs(p.y - 0.488) - 0.0105, abs(sp) - 0.052));
+    } else od = max(abs(st - 0.024) - 0.012, abs(p.y - 0.45) - 0.15); // łydka: dwa pionowe pasy z tyłu
+    float f = fwidth(od) * 0.8 + 1e-5; pas = 1.0 - smoothstep(-f, f, od); kiB = 0.72 + 0.28 * smoothstep(0.0, 0.0016, -od); // cień na brzegu taśmy
   } else if (uKiM > 2.5 && uKiM < 3.5 && abs(p.x) > 0.2) { // bark: pasek na zewnętrznej stronie ramienia pod rękawem
     float rr, aa; float tt = bzRamie(p, rr, aa);
     pas = step(-0.2, tt) * (1.0 - step(-0.1, tt)) * (1.0 - smoothstep(0.55, 0.7, abs(atan(sin(aa - 1.4), cos(aa - 1.4)))));
   }
-  if (pas > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, uKiK * (0.93 + 0.07 * sin(p.y * 900.0)), pas); // bawełna z falą kleju
+  if (pas > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, uKiK * kiB * (0.96 + 0.04 * sin(p.y * 1500.0)), pas); // bawełna z falą kleju
 }`);
     });
   }

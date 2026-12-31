@@ -10,11 +10,13 @@ import { zrodloLogoLigi, zrodloZasobuLigi } from "./LogoLigi";
 import { uriLogo } from "./logoSponsora";
 import type { EdycjaProjektu, NaszywkaProjektu, NaszywkiProjektu, OpaskiProjektu } from "./three/wzorStroju";
 import { edycjaMeczu, opaskaKapitana, opaskaZalobna, type EdycjaStroju, type Opaska } from "../engine/generatorBrandinguLig/edycje";
+import { kontrast } from "../engine/generatorNaszywek/rekawy";
+import { uriHerbuGenerowanego } from "./herbGenSvg";
 import { uriZasobu } from "./uriZasobu";
 import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "./odznakaRekawa";
 import { jasnyKolor, kontrastLogo, PLAKIETKA_ZAPAS } from "./kontrastLogo";
 import { nadrukiDruzyny, rejestrujNadruki, sliniakMeczu, type NadrukiDruzyny, type SliniakMeczu } from "../engine/kompletMeczowy";
-import { kolorEmblematu, uriNaszywkiLigi, uriSliniakaBetclic } from "./naszywkiWektorowe";
+import { kolorEmblematu, uriNaszywkiLigi, uriSliniakaBetclic, znakLotto } from "./naszywkiWektorowe";
 import { logoPzpnZnak, uriZnakuOficjalnego, znakOficjalnySponsora, KOLOR_PZPN } from "./odznakiOficjalne";
 import { kluczZnakuZpn } from "./logoKlucz";
 import { obrazNaszywkiReprezentacji } from "../engine/naszywkiReprezentacji";
@@ -37,6 +39,7 @@ import "./naszywkiReprezentacjiOficjalne"; // prawdziwe pliki logo rozgrywek rep
 /** Znak prawdziwego sponsora tytularnego (śliniak Betclic 1./2./3. Ligi) — wektor z polem znaku, bez zmian w logotypie. */
 const jestBetclic = (e: Emblemat) => e.typ === "sponsor" && /^betclic$/i.test(e.nazwa.trim());
 
+const jestLotto = (e: Emblemat) => e.typ === "sponsor" && e.nazwa === "LOTTO"; // PK101: partner główny Ekstraklasy
 /** Naszywka tekstowa (RESPECT, 11.11, „100 LAT”, odznaki reprezentacji, plakietka ligi) — oryginalne odznaki z generatora odznakaRekawa. */
 export function uriNaszywkiTekstowej(tekst: string, tlo: string, kolor: string): { uri: string; prop: number } {
   return uriOdznakiTekstowej(tekst, tlo, kolor);
@@ -54,6 +57,7 @@ export function obrazEmblematu(e: Emblemat): { uri: string; prop: number; /** zn
   const nr = obrazNaszywkiReprezentacji(e); if (nr) return { uri: nr.uri, prop: nr.prop, pole: true }; // reprezentacje: wszystkie rozgrywki świata, edycje, kampanie (wektor, bez tła)
   if (e.typ === "tekst") return uriNaszywkiTekstowej(e.tekst, e.tlo, e.kolor);
   if (jestBetclic(e)) return { ...uriSliniakaBetclic(), pole: true }; // czerwony prostokąt z białym znakiem (oryginał, bez zmian)
+  if (jestLotto(e)) { const l = znakLotto(); return { uri: l.uri, prop: l.prop }; }
   if (e.typ === "sponsor") { const o = znakOficjalnySponsora(e.nazwa); if (o) return { ...o, pole: true }; return { uri: uriLogo(e.nazwa, { uklad: "poziomy" }), prop: 2.6 }; }
   if (e.typ === "odznaka") { const o = uriZnakuOficjalnego(e); if (o) return { ...o, pole: true }; return uriOdznakiRozgrywek(e); }
   if (e.typ === "zasob" && (e.klucz === "ekstraklasaRekaw" || e.klucz === "ekstraklasaRekaw100")) return naszywkaEkstraklasy(e.klucz === "ekstraklasaRekaw100"); // biały znak; wariant granatowy — naszywkaProjektu
@@ -77,6 +81,13 @@ export function obrazEmblematu(e: Emblemat): { uri: string; prop: number; /** zn
 const EKSTRAKLASA_GRANAT = require("../../assets/ligi/ekstraklasa_rekaw_granat.png");
 /** 1.6.6: 100. sezon (2026/27) — złota piłka z „100” nad napisem (biały / granatowy wg rękawa), logo jubileuszowe ekstraklasa.org. */
 const EKSTRAKLASA100_GRANAT = require("../../assets/ligi/ekstraklasa100_rekaw_granat.png");
+/** 2.2.0: Futsal Ekstraklasa — białe logo monochromatyczne na ciemne tło. ŹRÓDŁO: „Księga znaku Futsal Ekstraklasy sp. z o.o.” (futsalekstraklasa.pl/uploads/ksiega_znaku.pdf), pkt 1b
+ *  i 4: na jasnym, kontrastowym tle wersja kolorowa, na ciemnym — monochromatyczna biała. Obraz wycięty z formy 1b księgi. Rękaw prawy: Regulamin strojów meczowych FE, pkt 17.2. */
+const FUTSAL_EKSTRA_BIALE = require("../../assets/ligi/futsal_ekstraklasa_biale.png");
+function wariantyFutsalEkstra(e: Emblemat, uri: string): { warianty?: { kolor: string; uri: string }[] } {
+  if (e.typ !== "zasob" && e.typ !== "liga") return {}; const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn, e.woj), b = z?.plik === "futsal_ekstraklasa" ? uriZasobu(FUTSAL_EKSTRA_BIALE) : undefined;
+  return b ? { warianty: [{ kolor: "#002d5c", uri }, { kolor: "#ffffff", uri: b }] } : {};
+}
 function naszywkaEkstraklasy(jub = false): { uri: string; prop: number } {
   const z = zrodloZasobuLigi(jub ? "ekstraklasaRekaw100" : "ekstraklasaRekaw"); return { uri: uriZasobu(z.src) ?? "", prop: z.prop };
 }
@@ -105,7 +116,8 @@ export function naszywkaProjektu(n: Naszywka): NaszywkaProjektu | null {
   // Sesja 7 (gracz 25.12): naszywka Ekstraklasy — JEDEN plik u wszystkich 18 klubów (biały znak, bez zamiany na wariant granatowy wg
   // rękawu); kontrast na jasnej tkaninie daje obwódka haftu w kształcie znaku (kolor #ffffff → obwodkaHaftu), tak samo na opasce.
   if (n.emblemat.typ === "zasob" && (n.emblemat.klucz === "ekstraklasaRekaw" || n.emblemat.klucz === "ekstraklasaRekaw100")) return { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: "#ffffff" };
-  return o.pole ? { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, pole: true } : { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: kolorZnaku(n.emblemat) };
+  if (jestLotto(n.emblemat)) return { id: n.id, ...znakLotto() };
+  return o.pole ? { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, pole: true } : { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: kolorZnaku(n.emblemat), ...wariantyFutsalEkstra(n.emblemat, o.uri) };
 }
 
 /** (Dawniej: plakietka naszywki.) Tło i obwódka emblematu ligi na plakietce UI — naszywki na strojach są bez tła (naszywkaProjektu).
@@ -137,7 +149,7 @@ export function naszywkiProjektu(nm: NaszywkiMeczu): NaszywkiProjektu {
     // prawy rękaw: DOKŁADNIE jedna naszywka rozgrywek (pierwsza wygrywa); pod nią tylko inny znak (kampania UEFA), nigdy duplikat
     if (n.miejsce === "rekawPrawy") { if (!glowna) { glowna = p; w.prawy.unshift(p); } }
     else if (n.miejsce === "rekawPrawyPod") { if (!w.prawy.some((x) => x.uri === p.uri) && w.prawy.length < 2) w.prawy.push(p); }
-    else if (n.miejsce === "rekawLewy") w.lewy.push(p); else if (n.miejsce === "sliniak") w.sliniak = p;
+    else if (n.miejsce === "rekawLewy") w.lewy.push(p); else if (n.miejsce === "sliniak" || n.miejsce === "piersSrodek") w.sliniak = p; // piersSrodek: p.liniaHerbu — ukladPiersi kładzie go między producentem a herbem
     else if (n.miejsce === "plecyNadNazwiskiem") w.plecy = p; else w.nadHerbem.push(p);
   }
   return w;
@@ -158,6 +170,7 @@ export interface StrojMeczu {
   naszywki: NaszywkiMeczu; projekt: NaszywkiProjektu; reklamy: ReklamyStroju;
   edycja: EdycjaStroju | null; edycjaProjektu?: EdycjaProjektu;
   kapitan: Opaska; zaloba: Opaska | null;
+  /** 2.2.0: herb drużyny na koszulkę — klub: herb z menu, reprezentacja: godło / herb związku (nie flaga) */ herb?: string;
   /** opaski do projektu: zawodnik (kapitan = true → opaska kapitańska) */ opaski: (kapitan: boolean) => OpaskiProjektu | undefined;
   /** numery i nazwiska wg szczebla (kompletMeczowy/nadruki) — zarejestrowane dla składu klubu (sceny 3D) */ nadruki: NadrukiDruzyny;
   /** śliniak sponsora tytularnego w tym meczu (tylko liga/baraż Betclic 1.–3. Liga) */ sliniak: SliniakMeczu;
@@ -170,9 +183,12 @@ export function strojMeczu(s: StanUI, mecz: MeczOpis, klubId: string, o: OpcjeSt
   const r = naszywki.rozgrywki;
   const edycja = o.bezEdycji ? null : edycjaMeczu(s as never, r, klubId, { derby: o.derby, data: o.data, u_siebie: o.uSiebie, barwy: o.kit ? [o.kit.baza, o.kit.dodatek] : undefined, wzor: o.kit?.wzor });
   // G41 (wzór gracza 25.12): opaska w BARWACH DRUŻYNY — klub: barwy klubu z danych gry (nie kolory kompletu: biały komplet wyjazdowy
-  // nie robi białej opaski klubowi bez bieli w barwach); reprezentacja: barwy narodowe (barwyKadry). Komplet — tylko zapas.
+  // nie robi białej opaski klubowi bez bieli w barwach); reprezentacja: barwy narodowe (barwyKadry).
+  // 2.2.0: klub — opaska w barwach AKTUALNEGO kompletu (o.kit: koszulka i dodatek), gdy te dwie barwy się różnią; brzegi opaski zawsze
+  // w barwie odcinającej się od rękawa (opaskaNaRekaw). Komplet jednobarwny albo nieznany — barwy klubu.
   const kadra = r.rodzaj === "reprezentacja" && !!r.kraj;
-  const barwyOpaski: [string, string] | undefined = (kadra ? barwyKadry(r.kraj!) : undefined) ?? (s.kluby[klubId] && !kadra ? ((s.kluby[klubId] as { barwyWlasne?: [string, string] }).barwyWlasne ?? barwyKlubu(s.kluby[klubId].nazwa)) : undefined) ?? (o.kit ? [o.kit.baza, o.kit.dodatek] : undefined);
+  const barwyKompletu: [string, string] | undefined = o.kit && !kadra && kontrast(o.kit.baza, o.kit.dodatek) >= 1.5 ? [o.kit.baza, o.kit.dodatek] : undefined;
+  const barwyOpaski: [string, string] | undefined = (kadra ? barwyKadry(r.kraj!) : undefined) ?? barwyKompletu ?? (s.kluby[klubId] && !kadra ? ((s.kluby[klubId] as { barwyWlasne?: [string, string] }).barwyWlasne ?? barwyKlubu(s.kluby[klubId].nazwa)) : undefined) ?? (o.kit ? [o.kit.baza, o.kit.dodatek] : undefined);
   const druzyna = kadra ? { id: `kadra:${r.kraj}`, nazwa: nazwaRz(r.kraj!), kraj: r.kraj! } : s.kluby[klubId] ? { id: klubId, nazwa: s.kluby[klubId].nazwa } : undefined;
   const kapitan = opaskaKapitana(r, { data: o.data, barwy: barwyOpaski, dyscyplina: o.dyscyplina, druzyna }); // 2.1.18 / G41: opaska z przepisów (opaskaPrzepisy)
   const zaloba = opaskaZalobna(o.zaloba);
@@ -180,11 +196,12 @@ export function strojMeczu(s: StanUI, mecz: MeczOpis, klubId: string, o: OpcjeSt
   const nadruki = nadrukiDruzyny(klubId, s.sezon, k?.poziom ?? r.poziom, lg?.nazwa ?? r.nazwaLigi);
   rejestrujNadruki(k?.zawodnicy, nadruki); // ui/ubior3d: zawodnik bez nazwiska na plecach w ligach ZPN, które ich nie noszą
   const projekt = naszywkiProjektu(naszywki);
-  const znaki = znakiOpaski(kapitan, projekt, o.herbOpaski ?? (kadra ? herbKadry(r.kraj!, barwyOpaski) : k ? uriHerbuDruzyny(k) : undefined)); // G41: kadra — godło/herb związku jak na koszulce
+  const herb = o.herbOpaski ?? (kadra ? herbKadry(r.kraj!, barwyOpaski) : k ? uriHerbuDruzyny(k) : undefined); // 2.2.0: jeden herb na koszulkę (sceny meczu) i opaskę
+  const znaki = znakiOpaski(kapitan, projekt, herb); // G41: kadra — godło/herb związku jak na koszulce
   return {
-    nadruki, sliniak: sliniakMeczu(naszywki),
+    herb, nadruki, sliniak: sliniakMeczu(naszywki),
     naszywki, projekt, reklamy: reklamyStroju(s, mecz, klubId), edycja, edycjaProjektu: edycja?.projekt as EdycjaProjektu | undefined, kapitan, zaloba,
-    opaski: (kap) => (kap || zaloba ? { kapitan: kap ? { kolor: kapitan.kolor, napis: kapitan.napis, obwodka: kapitan.obwodka, znak: kapitan.znak, ...(znaki ? { znaki } : {}), ...(kapitan.tlo ? { tlo: kapitan.tlo } : {}), ...(kapitan.zapas ? { zapas: kapitan.zapas } : {}) } : undefined, zaloba: !!zaloba } : undefined),
+    opaski: (kap) => (kap || zaloba ? { kapitan: kap ? { kolor: kapitan.kolor, napis: kapitan.napis, obwodka: kapitan.obwodka, znak: kapitan.znak, ...(znaki ? { znaki } : {}), ...(kapitan.tlo ? { tlo: kapitan.tlo } : {}), ...(kapitan.zapas ? { zapas: kapitan.zapas } : {}), ...(k?.opaskaWariant && !kadra ? { wariant: k.opaskaWariant } : {}) } : undefined, zaloba: !!zaloba } : undefined),
   };
 }
 
@@ -216,10 +233,10 @@ export function opaskaHali(o: { dyscyplina: "futsal" | "plaza"; druzyna: { id: s
   return { kolor: kap.kolor, napis: kap.napis, obwodka: kap.obwodka, znak: kap.znak, ...(znaki ? { znaki } : {}), ...(kap.tlo ? { tlo: kap.tlo } : {}), ...(kap.zapas ? { zapas: kap.zapas } : {}) };
 }
 const uriObr = (x: unknown): string | undefined => (typeof x === "string" ? x : (x as { uri?: string; default?: string } | undefined)?.uri ?? (typeof (x as { default?: unknown })?.default === "string" ? (x as { default: string }).default : undefined));
-/** Herb drużyny do opaski: herb własny (nowe kluby, klub gracza) przed plikiem z HERBY — jak Mecz3D.uriHerbuKlubu. */
+/** Herb drużyny do opaski: herb własny (nowe kluby, klub gracza) przed plikiem z HERBY, a bez pliku — herb rysowany przez grę — jak Mecz3D.uriHerbuKlubu. */
 function uriHerbuDruzyny(k: { nazwa: string; herb?: string; herbWlasny?: string }): string | undefined {
   if (k.herbWlasny) return k.herbWlasny;
-  try { const kl = kluczHerbu(k as never); return kl ? uriZasobu(HERBY[kl] as never) ?? uriObr(HERBY[kl]) : undefined; } catch { return undefined; }
+  try { const kl = kluczHerbu(k as never); return kl && HERBY[kl] ? uriZasobu(HERBY[kl] as never) ?? uriObr(HERBY[kl]) : uriHerbuGenerowanego(k as never); } catch { return undefined; }
 }
 /** G41: znaki opaski kapitana z przepisów (edycje.opaskaKapitana → herb/znakRozgrywek) i z TEJ SAMEJ naszywki prawego rękawa
  *  (projekt.prawy[0] ← naszywkaMeczu) — żadnej drugiej tabeli rozgrywek; brak logo ligi → znak ZPN/PZPN, dokładnie jak naszywka. */

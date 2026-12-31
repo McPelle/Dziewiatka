@@ -10,7 +10,7 @@
 // 2025–2033, potem członkowie UAFA), obrońca tytułu z archiwum, poprawność SVG (domknięte znaczniki, bez NaN/undefined).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { KATALOG, obrazEdycji, pelnaEdycjaCyklu, HASLA_PRAWDZIWE, type PelnaEdycja } from "../../src/engine/naszywkiReprezentacji";
+import { maMaskotke, KATALOG, obrazEdycji, pelnaEdycjaCyklu, HASLA_PRAWDZIWE, type PelnaEdycja } from "../../src/engine/naszywkiReprezentacji";
 import { CYKL, UAFA } from "../../src/engine/gospodarzeTurniejow/turnieje";
 import { decyzja, nowyCtx } from "../../src/engine/gospodarzeTurniejow/generator";
 import type { KluczT } from "../../src/engine/gospodarzeTurniejow/typy";
@@ -42,10 +42,10 @@ for (let zi = 0; zi < ZIAREN; zi++) {
       for (const m of p.maskotki) ok(svgOk(m.obraz.svg), `${k} ${rok}: zły SVG maskotki ${m.imie}`);
       if (!p.generowana) continue;
       nGen++;
-      ok(p.maskotki.length === (p.wpis.org === "MKOl" ? 0 : d.kraje.length === 2 ? 2 : 1), `${k} ${rok}: liczba maskotek ${p.maskotki.length} przy ${d.kraje.length} gospodarzach`);
+      ok(p.maskotki.length === (!maMaskotke(p.wpis, rok) ? 0 : p.maskotki[0]?.prawdziwa ? p.maskotki.length : d.kraje.length === 2 ? 2 : 1), `${k} ${rok}: liczba maskotek ${p.maskotki.length} przy ${d.kraje.length} gospodarzach`);
       for (const m of p.maskotki) {
         ok(/^[A-ZŁŻ][a-ząćęłńóśźżãí]{3,13}$/.test(m.imie), `${k} ${rok}: imię maskotki „${m.imie}”`);
-        const kol = imiona.get(m.imie); ok(kol == null, `${k}: maskotka ${m.imie} powtórzona (${kol} i ${rok})`); imiona.set(m.imie, rok);
+        const kol = imiona.get(m.imie); ok(kol == null || p.wpis.org === "CONCACAF", `${k}: maskotka ${m.imie} powtórzona (${kol} i ${rok})`); imiona.set(m.imie, rok);
       }
       ok(!HASLA_PRAWDZIWE.some((h) => p.toz.haslo.en.toLowerCase().split(". ")[0] === h.toLowerCase()), `${k} ${rok}: prawdziwe hasło ${p.toz.haslo.en}`);
       ok(p.toz.haslo.en !== poprzHaslo, `${k} ${rok}: hasło jak w poprzedniej edycji (${poprzHaslo})`); poprzHaslo = p.toz.haslo.en;

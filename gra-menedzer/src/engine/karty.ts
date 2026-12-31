@@ -131,7 +131,7 @@ function snapshot(s: StanGry, z: Zawodnik, typ: TypKartySpecjalnej, opis: string
     klucz: `${typ}-${z.id}-${s.sezon}-${kolejka}`,
     typ, zawodnikId: z.id, sezon: s.sezon, kolejka,
     imie: z.imie, nazwisko: z.nazwisko, poz: z.poz, pozS: z.pozS,
-    umiej: Math.min(99, Math.round(z.umiej) + bonus), numer: z.numer,
+    umiej: Math.min(99, Math.floor(z.umiej) + bonus), numer: z.numer,
     klubId: z.klubId ?? s.mojKlub, klubNazwa: klub?.nazwa ?? "",
     kraj: z.kraj, atrybuty: atr, opis,
   };
@@ -189,7 +189,7 @@ export function tydzienKart(s: StanGry): string[] {
     if (w.sezon !== s.sezon || w.kolejka !== s.kolejka || !w.tekst.startsWith("⭐ Zawodnik miesiąca:")) continue;
     const z = moj.zawodnicy.map((id) => s.zawodnicy[id]).find((x) => x && w.tekst.includes(`${imieINazwisko(x)} (`));
     if (z && dodajKarte(s, snapshot(s, z, "miesiaca", `Sezon ${s.sezon}, kolejka ${nrKolejki}`, nrKolejki)))
-      out.push(`🃏 Karta specjalna „Zawodnik Miesiąca”: ${imieINazwisko(z)} (${Math.min(99, Math.round(z.umiej) + 2)} OVR)!`);
+      out.push(`🃏 Karta specjalna „Zawodnik Miesiąca”: ${imieINazwisko(z)} (${Math.min(99, Math.floor(z.umiej) + 2)} OVR)!`);
   }
 
   // 3) Jednorazowe: debiutant, wychowanek, legenda

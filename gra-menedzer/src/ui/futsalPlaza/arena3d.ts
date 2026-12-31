@@ -12,6 +12,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MIEJSCE, SZ, zbudujTrybuneModulowa } from "../three/trybuny3d";
+import { powiesPlotnaFP, type PlotnoFP } from "./flagiKadryFP";
 import { zbudujBandy } from "../three/stadion3d";
 import { zbudujLawkeRezerwowych, zbudujStanowiskoCzwartego, LAWKA, type UkladLawek } from "../three/lawkaRezerwowych3d";
 import { zbudujMaszt } from "../three/maszt3d";
@@ -44,7 +45,7 @@ export function planAreny(nazwa: string, ziarno: string | undefined, lekka: bool
   return planPogodySwiatla({ data: new Date(2026, 6, 15), godz: "17:00", klub: { nazwa, miasto, poziom: 4 }, pogoda: "slonce", lekka });
 }
 
-export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemnosc: number; zapelnienie?: number }, lekka: boolean, wysPiasku: (x: number, z: number) => number, PA?: ProjektAreny): { grupa: THREE.Group; miejsca: number; rzedy: number } {
+export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemnosc: number; zapelnienie?: number; plotna?: PlotnoFP[]; kadry?: Parameters<typeof tlumFP>[7] }, lekka: boolean, wysPiasku: (x: number, z: number) => number, PA?: ProjektAreny): { grupa: THREE.Group; miejsca: number; rzedy: number } {
   const g = new THREE.Group(); g.name = "arenaFP"; const L = o.dl, S = o.szer; const r = los(hash(o.nazwa) ^ 0xbeac);
   const plan = planAreny(o.nazwa, PA?.ziarno, lekka); g.userData.planPogody = plan; // niebo rysuje scena (zbudujNiebo z planu — jak Mecz3D)
   otoczenieAreny(g, o.dl, o.szer, PA, lekka, wysPiasku, plan.slonce.kier, koloryNieba(plan)); g.userData.mgla = MGLA; // perspektywa powietrzna — scene.fog w widoku
@@ -61,6 +62,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
   const banerKol = PA?.trybuny.baner ?? [0x0b3d91, 0xd62828, 0x1b998b, 0x222831, 0xf77f00][Math.floor(r() * 5)];
   const mRura = new THREE.MeshStandardMaterial({ color: 0xb8bec4, roughness: 0.35, metalness: 0.85 });
   const miejscaK: MiejsceKibica[] = []; let nMiejsc = 0;
+  { let p = o.plotna ?? []; for (const st of ["N", "E", "W"] as Strona[]) if (p.length && boki.some((b) => b.st === st)) p = powiesPlotnaFP(g, p, rama(st, front[st] - 0.1), dlBoku[st] - 1, 1.5, 1); } // mecz kadr: płótna kibiców na froncie trybuny
   for (const b of boki) {
     const t = zbudujTrybuneModulowa({ st: b.st, front: front[b.st], dl: dlBoku[b.st], rzedy: b.rz, y0: 0.6, krzeselka: kolM.map((c) => `#${c.getHexString()}`), wzor: kolM.length > 1 ? "sektory" : "jednolity", rusztowanie: true, lekka, ziarno: hash(`${o.nazwa}|${b.st}`) });
     g.add(t.grupa); const mk = miejscaZModulu(t.miejsca); nMiejsc += mk.length; for (const m of mk) miejscaK.push(m);
@@ -79,7 +81,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
       imR.name = "slupyDachu"; g.add(imR); }
   }
   { const RK = los(hash(o.nazwa) ^ 0x7c1c); const k1 = new THREE.Color().setHSL(RK(), 0.65, 0.42), k2 = RK() < 0.5 ? new THREE.Color(0xf4f4f2) : new THREE.Color().setHSL(RK(), 0.6, 0.3); // kibice — wspólny tłum 3D
-    const tl = tlumFP(miejscaK, `${o.nazwa}|arena`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.45 + RK() * 0.45, lekka); if (tl.siatka) g.add(tl.siatka); g.userData.emocje = tl.emocje; }
+    const tl = tlumFP(miejscaK, `${o.nazwa}|arena`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.45 + RK() * 0.45, lekka, 0.12, o.kadry); if (tl.siatka) g.add(tl.siatka); g.userData.emocje = tl.emocje; }
   // ławki (strona S, przy strefie zmian — FIFA Beach Soccer LotG, Przepis 3): wiaty wspólnego modułu (sesja 7: zbudujLawkeRezerwowych),
   // 10 miejsc na stronę (MODEL), rząd foteli 2,6 m od linii (przód wiaty 1,35 m — jak bandy ≥ 1 m); bandy stają za wiatami (zZaLawkami) — strefa zmian wolna
   const zL = S / 2 + 2.6; const uL: UkladLawek = { miejsca: 10, naOsobe: 0.58, odLinii: zL - SZ / 2 + LAWKA.zPrzod, x0Gosp: -(4 + 9 * 0.58), x0Gosc: 4 };
@@ -124,7 +126,7 @@ function otoczenieAreny(g: THREE.Group, L: number, S: number, P: ProjektAreny | 
     const cP = new THREE.Color(0xc9b58c), cT = new THREE.Color(0x5b7a37), cT2 = new THREE.Color(0x7d8f45), c = new THREE.Color();
     const szum = (x: number, z: number) => Math.sin(x * 0.31 + Math.sin(z * 0.17) * 2) * 0.5 + Math.sin(z * 0.23 - x * 0.11 + 1.7) * 0.5;
     for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), z = ps.getZ(i); const d = Math.hypot(x / ((L / 2 + 20) / R0), z / ((S / 2 + 20) / R0)); const tr = THREE.MathUtils.smoothstep(d + szum(x, z) * 4, R0, R0 + 9);
-      c.copy(cP).lerp(cT, tr).lerp(cT2, tr * (0.5 + 0.5 * Math.sin(x * 0.7 + z * 0.5)) * 0.35); c.toArray(kol, i * 3); ps.setY(i, tlo === "jezioro" && z < zBrzeg - 9 ? -2.5 : Math.min(wys(x, z), -0.03) * (1 - tr) - 0.05 * tr); } // jezioro: grunt schodzi pod wodę za linią brzegu
+      c.copy(cP).lerp(cT, tr).lerp(cT2, tr * (0.5 + 0.5 * Math.sin(x * 0.7 + z * 0.5)) * 0.35); c.toArray(kol, i * 3); ps.setY(i, Math.abs(x) < L / 2 + 3.4 && Math.abs(z) < S / 2 + 3.4 ? -0.6 /* pod boiskiem niżej — nie przebija w dołkach po stopach */ : tlo === "jezioro" && z < zBrzeg - 9 ? -2.5 : Math.min(wys(x, z), -0.03) * (1 - tr) - 0.05 * tr); } // jezioro: grunt schodzi pod wodę za linią brzegu
     gp.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3)); gp.computeVertexNormals();
     const fG = typeof document !== "undefined" ? teksturaGruntu().clone() : null; if (fG) { fG.repeat.set(700 / 4, 700 / 4); fG.needsUpdate = true; } // faktura gruntu otoczenia stadionu (sesja 7: szum, kępy, ślady), co 4 m
     const grunt = new THREE.Mesh(gp, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: fG ?? undefined })); grunt.position.y = -0.04; grunt.receiveShadow = true; grunt.name = "grunt"; g.add(grunt);

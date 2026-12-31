@@ -15,6 +15,7 @@
 // — bliżej) sylwetki, a schowana postać odpięta od sceny (bez macierzy szkieletu co klatkę); poza — po kolei kilka na klatkę.
 // Profil „lekki”: wszyscy jako sylwetki, mniej flag, race w wersji lekkiej (bez światła, mniej dymu); spadek jakości w grze do
 // najniższej — flagi do limitu, bez radiowozów i stojaków. Hala / plaża: nic (null). Bez rnd() silnika — warianty z ziarna id.
+import { ludzieHali } from "./ludzieHali";
 import * as THREE from "three";
 import { zarejestrujHakOtoczenia, type KontekstOtoczenia, type OtoczenieSceny } from "../../mecz3d/haki";
 import { przerwa as przerwaMeczu, type MeczLive } from "../../../engine/meczNaZywo";
@@ -23,10 +24,21 @@ import { nowyRezyserTrybun } from "../otoczenieMeczu/rezyserTrybun";
 import { podlaczDzwiek3D } from "../../dzwiek/most3d";
 import { scena3DNadaje } from "../zdarzenia3d";
 import { oflagujTrybuny } from "../otoczenieMeczu/flagiKibicow";
+import type { Oprawa, PokazOprawy } from "../../../engine/oprawy";
+import type { PlotnaMeczu } from "../otoczenieMeczu/plotnaMlyna";
+import { barwyKlubu } from "../../../data/barwy";
 import { krokOpraw, oprawyMeczu } from "../otoczenieMeczu/oprawyKibicow";
+import { napiecieSektora } from "../reakcjeTrybun3d";
+import { akcjeKibicow } from "../otoczenieMeczu/akcjeKibicow";
+import type { OprawaGen } from "../../../engine/generatorKibicow/typy";
 import { pozycjeRac, stworzRace, type Race } from "../zasoby/race";
 import { zwolnijScene } from "../sprzatanie";
-import { daneMeczu, ludzieOtoczenia } from "./ludzie";
+import { teksturaNadrukow } from "../zasoby/ubiorKibicow";
+import { krotka } from "../../../engine/generatorKibicow/tekst";
+import type { Klub } from "../../../engine/types";
+import { listyZOdleglosci } from "../lzejszaOdziez";
+import { kibiceZBliska } from "../kibiceZBliska";
+import { beben, daneMeczu, herbKlubu, ludzieOtoczenia } from "./ludzie";
 import "./gps"; // 2.1.26: kamizelka GPS zawodników (hak postaci — jak Mecz3D)
 
 /** flag widocznych na najniższej jakości (telefon): pierwsze z płotu młyna i barierki — jak limit profilu lekkiego */
@@ -34,8 +46,34 @@ const FLAG_LEKKO = 10;
 /** kroki budowy postaci z bliska (start sceny porcjami: ~40–50 postaci po ~50 ms — ok. 2 s, czyli ~10 kroków po 180 ms) */
 const KROKI_POSTACI = 20; // w tym kawałki mapy skóry przy pierwszej postaci w sesji (puste kroki ~0 ms)
 
+/** ilu kibiców naraz jest modelem zawodnika na szczeblach jakości 0–3 (telefon zwykle 2): zbliżenie na trybunę najwyżej ok. 25% cięższe od kadru meczowego */
+const LIMIT_Z_BLISKA = [6, 8, 10, 16];
+/** hala i plaża: trybuna jest tuż przy kamerze, bliższy model ma cały pierwszy plan */
+const LIMIT_HALA = [6, 16, 16, 16];
+/** wysokość kadru w pikselach (próg „z bliska” dla kibiców) */
+const wysKadru = () => (typeof window === "undefined" ? 700 : window.innerHeight || 700);
+/** nazwa klubu i herb na koszulkach kibiców (tłum i kibice z bliska — wspólny uniform materiału) */
+function nadrukiKoszulek(k: KontekstOtoczenia): () => void {
+  if (typeof document === "undefined") return () => {};
+  const opis = (id: string, i: 0 | 1) => { const q = k.s.kluby[id] as Klub | undefined, f = k.druzyny?.[i]; if (q) return { tekst: krotka(q), herb: herbKlubu(q), barwy: barwyKlubu(q.nazwa) as [string, string] };
+    return { tekst: f ? krotka({ nazwa: f.nazwa.replace(/\b(futsal|beach|soccer|team|sekcja|plaża|plażowa|BSC?|FS)\b/gi, " ").replace(/\s+/g, " ").trim() || f.nazwa, miasto: f.miasto ?? "" }) : "", herb: f?.herb ?? undefined, barwy: (f ? barwyKlubu(f.nazwa) : ["#ffffff", "#222222"]) as [string, string] }; }; let t: THREE.Texture | null = null;
+  try { t = teksturaNadrukow({ dom: opis(k.m.dom.klubId, 0), gosc: opis(k.m.gosc.klubId, 1) }); } catch { return () => {}; }
+  const ust = new Set<THREE.IUniform>(); k.stadion.traverse((o) => { const u = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData?.kibic3d?.barwy?.uNadr as THREE.IUniform | undefined; if (u && !ust.has(u)) { ust.add(u); u.value = t; } }); return () => t?.dispose();
+}
+/** 2.2.0: hala i plaża — najbliżsi kibice jako model zawodnika (jak na stadionie) */
+function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
+  if (k.powtorkaAkcji) return null;
+  const kb = kibiceZBliska(k.stadion, k.scena, { klucz: `hala-${k.m.dom.klubId}`, lekka: k.profil === "lekki", osob: 16 }); kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, k.jakosc))]); let i = 0, nrL = 0; const krok = () => { if (i < kb.kroki.length) kb.kroki[i++](); };
+  const zdejmijNadruki = nadrukiKoszulek(k);
+  // bęben przed grupą dopingującą (tlumFP.userData.sektorDopingu)
+  const bb = new THREE.Group(); k.scena.add(bb); k.stadion.traverse((x) => { const d = x.userData.sektorDopingu as { srodek: THREE.Vector3 } | null | undefined; if (!d) return; x.updateWorldMatrix(true, false); const p = d.srodek.clone().applyMatrix4(x.matrixWorld), b = beben([k.m.dom.klubId.length % 2 ? "#1f3f8c" : "#a8202a", "#f2f2f2"]), l = Math.hypot(p.x, p.z) || 1; b.position.set(p.x * (1 - 0.55 / l), p.y + 0.42, p.z * (1 - 0.55 / l)); b.rotation.y = Math.atan2(p.x, p.z); bb.add(b); });
+  try { (globalThis as { __kibiceZBliska?: unknown }).__kibiceZBliska = kb.stan; } catch { /* diagnostyka */ }
+  const obs = ludzieHali(k, bb); let j = 0; const krokO = () => { if (j < obs.kroki.length) obs.kroki[j++](); }; // stewardzi, fotoreporterzy i operator przy boisku (G137)
+  return { kroki: [...kb.kroki.map(() => krok), ...obs.kroki.map(() => krokO)], klatka(_t, dt, { kamera, pilka, powtorka }) { while (i < kb.kroki.length) krok(); while (j < obs.kroki.length) krokO(); obs.klatka(dt, kamera, powtorka ? undefined : pilka); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, zwolnij: () => { kb.zwolnij(); obs.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } } };
+}
+
 export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null {
-  if (k.hala) return null; // hala / plaża — obiekt sesji 3 ma własne otoczenie
+  if (k.hala) return kibiceHali(k); // hala / plaża — obiekt sesji 3 ma własne otoczenie; stąd tylko kibice z bliska
   const d = daneMeczu(k); if (!d) return null;
   const { scena, m } = k, { DL, SZ, pusto, derby, lekki, obrysMlyna, herbDom, herbGosc, sektorGosci } = d;
   const root = new THREE.Group(); root.name = "otoczenie-nowej-sceny"; scena.add(root);
@@ -44,25 +82,35 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   let ludzie: ReturnType<typeof ludzieOtoczenia> | null = null;
   // —— kibice: flagi z napisami, oprawy z planu meczu, race w młynie ——
   const uFlagi = { value: 0 };
-  let flagi: THREE.Object3D[] = [], oprawy: ReturnType<typeof oprawyMeczu> = [];
-  let race: Race | undefined, raceT = derby && m.min <= 1 ? 8 : 0, raceWidac = 0;
+  let plotna: PlotnaMeczu | undefined, flagi: THREE.Object3D[] = [], oprawy: ReturnType<typeof oprawyMeczu> = [];
+  let race: Race | undefined, raceT = derby && m.min <= 1 ? 8 : 0, raceWidac = 0, raceZa = 0, raceNa = 0, srodkiT = 0, srodki: { dym?: string; stroboskopy?: boolean } | undefined;
+  /** grupa najpierw się maskuje, race zapala po chwili (`za` s) */
+  const odpal = (ile: number, za = 1.8) => { if (raceT > 0) raceT = Math.max(raceT, ile); else { raceNa = Math.max(raceNa, ile); if (raceZa <= 0) raceZa = za; } };
   let ostGd = m.gd, ostInc = (m.incydenty ?? []).length;
   let interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
   const kam = new THREE.Vector3();
+  // 2.2.0: najbliżsi kamery kibice — ten sam model co zawodnicy (three/kibiceZBliska); dalej tłum w instancjach
+  const kbl = pusto || k.powtorkaAkcji ? null : kibiceZBliska(k.stadion, root, { klucz: d.idM, lekka: lekki, osob: k.jakosc >= 3 ? 16 : 10 });
+  // akcje kibiców ze starej sceny: transparent, dron / balony / kukła / dach, pirotechnicy, armatka, wtargnięcie (otoczenieMeczu/akcjeKibicow)
+  const akcje = akcjeKibicow(k, root, d, uFlagi); let ostZmian = m.zmianyLog?.length ?? 0;
+  kbl?.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, k.jakosc))]);
   // reżyser trybun (jak Mecz3D: otoczenieMeczu/rezyserTrybun — fala na dużych stadionach, latarki wieczorem, wychodzenie po meczu);
   // ruch kibiców liczy shader stadionu (stadion3d: grupa.userData.trybuny), emocje — ubiorStadionuMeczu (reakcjeTrybun3d)
   const trybuny = k.stadion.userData.trybuny as { fala?: (s: number) => void; latarki?: (w: boolean) => void; kibiceWychodza?: (u: number) => void } | undefined;
   let rezTryb: ReturnType<typeof nowyRezyserTrybun> | null = null;
-  let nrKlatki = 0, jakosc: [number, boolean] | null = null, zwolnione = false;
-  let odpDzwiek = () => {};
+  let nrL = 0, nrKlatki = 0, jakosc: [number, boolean] | null = null, zwolnione = false;
+  let odpDzwiek = () => {}, zdejmijNadruki = () => {};
   const kroki: (() => void)[] = [
     () => { ludzie = ludzieOtoczenia(k, root, d); if (jakosc) ludzie.ustawJakosc(...jakosc); },
     // postacie z bliska (ławki, sztab, służby, media, gniazdowy) — po ~180 ms na krok; ostatni dokańcza resztę
     ...Array.from({ length: KROKI_POSTACI }, (_, i) => () => { ludzie?.zbudujPostacie(i === KROKI_POSTACI - 1 ? Infinity : 180); }),
-    () => { flagi = pusto ? [] : oflagujTrybuny(root, { m, DL, SZ, uFlagi, herbDom, herbGosc, obrysMlyna, sektorGosci, ...(lekki ? { maks: { plot: 8, kije: 2 } } : {}) }); if (jakosc) ustawFlagi(...jakosc); },
-    () => { oprawy = oprawyMeczu(root, pusto ? [] : (m.oprawyPlan ?? []), { DL, SZ, herbDom, herbGosc, obrysMlyna }); },
+    ...(kbl?.kroki ?? []),
+    () => { zdejmijNadruki = pusto ? () => {} : nadrukiKoszulek(k); },
+    () => { const kl = { dom: k.s.kluby[m.dom.klubId], gosc: k.s.kluby[m.gosc.klubId] }; flagi = pusto ? [] : oflagujTrybuny(root, { m, DL, SZ, uFlagi, herbDom, herbGosc, obrysMlyna, sektorGosci, ...(lekki ? { maks: { plot: 8, kije: 2 } } : {}), plotna: { stadion: k.stadion, lekki, ziarno: d.idM, barwyDom: barwyKlubu(kl.dom.nazwa), barwyGosc: barwyKlubu(kl.gosc.nazwa), klubDom: kl.dom.nazwa, klubGosc: kl.gosc.nazwa, miastoDom: kl.dom.miasto, miastoGosc: kl.gosc.miasto }, naPlotna: (p) => { plotna = p; } }); if (jakosc) ustawFlagi(...jakosc); },
+    ...akcje.kroki,
+    () => { oprawy = oprawyMeczu(root, pusto ? [] : (m.oprawyPlan ?? []), { DL, SZ, herbDom, herbGosc, obrysMlyna, tkanina: { stadion: k.stadion, uCzas: uFlagi, noc: !!k.noc } }); },
     // race w wersji bez światła punktowego: światło włączane z racami zmieniałoby liczbę świateł sceny (przebudowa shaderów, koszt piksela)
-    () => { if (!pusto) { race = stworzRace(pozycjeRac(lekki ? 24 : 60, obrysMlyna(), DL, SZ), lekki, { swiatlo: false, noc: !!k.noc }); race.grupa.visible = false; root.add(race.grupa); } },
+    () => { if (!pusto) { race = stworzRace(pozycjeRac(lekki ? 24 : 60, obrysMlyna(), DL, SZ), lekki, { swiatlo: false, noc: !!k.noc }); race.ustawIle(Math.max(6, Math.round((m.kultura?.dom.pirotechnika ?? 0.5) * 70))); race.grupa.visible = false; root.add(race.grupa); } },
     () => {
       rezTryb = pusto || !trybuny ? null : nowyRezyserTrybun(d.otoP, dnaTla("inna", d.idM, 7));
       // dźwięk boiska i reakcje trybun ze zdarzeń 3D (dzwiek/most3d — ten sam most co Mecz3D): nowa scena nadaje zdarzenia (szynaZdarzen),
@@ -71,7 +119,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       // druga scena powtórki akcji nad meczem (sesja 4: KontekstOtoczenia.powtorkaAkcji) — bez dźwięku, inaczej dublowałaby mecz pod spodem;
       // gwizdki sędziego gra sama scena (gwizdek rdzenia) — ze scenariuszy reakcji bez gwizdków
       if (!(k as { powtorkaAkcji?: boolean }).powtorkaAkcji) { const od = podlaczDzwiek3D({ derby, bezGwizdka: true }); scena3DNadaje(true); odpDzwiek = () => { od(); scena3DNadaje(false); }; }
-      try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie!.stan(), oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie!.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : typ === "jakoscOprawy" ? (k.stadion.userData.oprawaStadionu as { ustawJakosc?: (j: number, l: boolean) => void } | undefined)?.ustawJakosc?.(3, false) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
+      try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie!.stan(), plotna: plotna?.stan(), kibiceZBliska: kbl?.stan(), akcje: { ...akcje.stan(), raceT: +raceT.toFixed(1), raceZa: +raceZa.toFixed(1), interwencja: interwencja?.toArray() }, oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), srodki: (x: typeof srodki) => { srodki = x; srodkiT = 60; odpal(30, 1); }, schowajOprawy: () => { for (const x of oprawy) x.p = { ...x.p, min: -99 }; }, oprawa: (o: Oprawa) => { oprawy.push(...oprawyMeczu(root, [{ o, sektor: "gospodarzy", min: m.min } as PokazOprawy], { DL, SZ, herbDom, herbGosc, obrysMlyna, tkanina: { stadion: k.stadion, uCzas: uFlagi, noc: !!k.noc } })); }, plachty: () => oprawy.map((x) => (x.mesh.material as THREE.MeshLambertMaterial).map?.image as HTMLCanvasElement | undefined), sekt: () => oprawy.map((x) => x.sekt?.stan() ?? null), race: (n: number) => { race?.ustawIle(n); raceT = 40; }, wymus: (typ: string) => typ === "rozgrzewka" ? ludzie!.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : typ === "jakoscOprawy" ? (k.stadion.userData.oprawaStadionu as { ustawJakosc?: (j: number, l: boolean) => void } | undefined)?.ustawJakosc?.(3, false) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
     },
   ];
   let nastepny = 0;
@@ -82,7 +130,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   const wynik: OtoczenieSceny & { kroki: (() => void)[] } = {
     // kroki budowy dla sceny (S4: wykonywane między await porcja()); każdy wywołany raz, w kolejności — tu przez krok()
     kroki: kroki.map(() => () => { krok(); }),
-    klatka(t, dt, { m: mm, kamera, powtorka }) {
+    klatka(t, dt, { m: mm, kamera, powtorka, pilka }) {
       while (krok()); // scena nie wykonała kroków — dokończ przed pierwszą klatką
       if (!ludzie) return;
       const mL = mm as MeczLive;
@@ -90,31 +138,39 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       if (rezTryb && trybuny) { const r = rezTryb.krok(dt, mL, { gra: !powtorka && !mL.koniec && mL.min > 0 && !przerwaMeczu(mL), wieczor: k.noc });
         if (++nrKlatki % 10 === 0) { trybuny.fala?.(r.fala); trybuny.latarki?.(r.latarki); trybuny.kibiceWychodza?.(r.wychodza); } rezTryb.dzwieki(); }
       kamera.getWorldPosition(kam);
-      ludzie.klatka(dt, kam, kamera);
+      ludzie.klatka(dt, kam, kamera, powtorka ? undefined : pilka);
+      if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(scena); // odzież i stopy: krótsze listy trójkątów z daleka i w cieniu
+      kbl?.klatka(kamera, dt, wysKadru());
       // gol gospodarzy — race w młynie (jak Mecz3D); incydenty i zadyma — race, kordon policji / stewardów przy sektorze
       if (mL.gd > ostGd) raceT = Math.max(raceT, 7); ostGd = mL.gd;
       if (mL.zadyma && !mL.zadyma.koniec) { const z = mL.zadyma, zS = z.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xS = z.sektor === "gosci" ? DL / 2 - 10 : 0;
-        if (["przepychanki", "starcie", "stewardzi", "policja", "opor", "wycofanie"].includes(z.faza)) { interwencja = new THREE.Vector3(xS, 0, Math.sign(zS) * (SZ / 2 + 5)); interwencjaT = Math.max(interwencjaT, 1.5); }
+        if (["przepychanki", "starcie", "stewardzi", "policja", "opor", "wycofanie"].includes(z.faza)) { interwencja = new THREE.Vector3(xS, 0, Math.sign(zS) * (SZ / 2 + 4)); /* szereg metr od muru; awanturnicy po drugiej stronie, w dolnych rzędach */ interwencjaT = Math.max(interwencjaT, 1.5); napiecieSektora(z.sektor === "gosci" ? "gosc" : "dom", 0.9); }
         if (z.faza === "opor" && raceT <= 0) raceT = 5; }
       if ((mL.incydenty ?? []).length > ostInc) {
         const inc = mL.incydenty![mL.incydenty!.length - 1]; ostInc = mL.incydenty!.length;
         const zSek = inc.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xSek = inc.sektor === "gosci" ? DL / 2 - 10 : 0;
-        if (inc.typ === "race" && race) { raceT = 9; const pa = race.punkty.geometry.getAttribute("position") as THREE.BufferAttribute;
+        if (inc.typ === "race" && race) { odpal(9); const pa = race.punkty.geometry.getAttribute("position") as THREE.BufferAttribute;
           if (inc.sektor !== "gosci") (pa.array as Float32Array).set(pozycjeRac(pa.count, obrysMlyna(), DL, SZ)); // gospodarze: w młynie, nie przed kamerą
           else for (let i = 0; i < pa.count; i++) pa.setXYZ(i, xSek - 12 + ((i * 7919) % 24), 3 + ((i * 31) % 15) / 10, zSek + Math.sign(zSek) * ((i * 13) % 8)); // klatka gości (rozrzut z indeksu — bez losowania)
           pa.needsUpdate = true; }
         interwencja = new THREE.Vector3(xSek, 0, Math.sign(zSek) * (SZ / 2 + 5)); interwencjaT = inc.opanowany ? 6 : 10;
       }
       if (interwencjaT > 0 && interwencja) { interwencjaT -= dt; ludzie.kordon(interwencja, dt); } else ludzie.kordon(null, dt);
-      krokOpraw(oprawy, mL, dt, kam, (x) => { if (x.p.o.pirotechnika && race) raceT = Math.max(raceT, 8); });
+      krokOpraw(oprawy, mL, dt, kam, (x, zRacami) => { napiecieSektora(x.p.sektor === "gosci" ? "gosc" : "dom", 0.8); if (zRacami && x.p.o.pirotechnika && race) { const pr = (x.p.o as Partial<OprawaGen>).render?.pirotechnika; srodki = pr ? { dym: pr.dym, stroboskopy: pr.stroboskopy } : undefined; odpal(14, 2); } /* sektorówka nad sektorem, płótno schodzi, dopiero race */ });
+      // zmiany w niższych ligach: kierownik podnosi ręczną tabliczkę (z tablicą elektroniczną — sędzia techniczny)
+      while (ostZmian < (mL.zmianyLog?.length ?? 0)) { const x = mL.zmianyLog[ostZmian++]; if (d.otoP.tablicaZmian === "reczna") ludzie.tabliczka(x.klubId === mL.dom.klubId ? "dom" : "gosc", String(k.s.zawodnicy[x.schodzi]?.numer ?? ""), String(k.s.zawodnicy[x.wchodzi]?.numer ?? "")); }
+      if (raceZa > 0) { raceZa -= dt; if (raceZa <= 0) { raceT = Math.max(raceT, raceNa); raceNa = 0; } }
+      const zak = akcje.klatka({ t, dt, m: mL, kam, kamera, ludzie, raceT, raceZa, srodki, race: race?.punkty.geometry.getAttribute("position") as THREE.BufferAttribute | undefined }).race; if (zak > 0) odpal(zak);
+      if (raceT <= 0 && raceZa <= 0) { if ((srodkiT -= dt) <= 0) srodki = undefined; } else srodkiT = 6;
+      if (raceT > 0) napiecieSektora("dom", 0.5);
       if (race) { raceT = Math.max(0, raceT - dt); raceWidac = raceT > 0 ? 9 : Math.max(0, raceWidac - dt); // dym wygasa ~8 s po zgaszeniu
         race.grupa.visible = raceWidac > 0; if (raceWidac > 0) race.aktualizuj(dt, raceT > 0); }
     },
-    ustawJakosc(j, l) { jakosc = [j, l]; ludzie?.ustawJakosc(j, l); ustawFlagi(j, l); }, // spadek jakości w grze: na najniższym szczeblu postacie ławki / mediów zostają sylwetkami
+    ustawJakosc(j, l) { jakosc = [j, l]; ludzie?.ustawJakosc(j, l); ustawFlagi(j, l); kbl?.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, j))]); }, // spadek jakości w grze: na najniższym szczeblu postacie ławki / mediów zostają sylwetkami
     zwolnij() {
       zwolnione = true;
       try { odpDzwiek(); } catch { /* — */ }
-      ludzie?.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
+      zdejmijNadruki(); kbl?.zwolnij(); akcje.zwolnij(); ludzie?.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
       try { zwolnijScene(root); } catch { /* sprzątanie nie zatrzymuje zamknięcia sceny */ }
     },
   };

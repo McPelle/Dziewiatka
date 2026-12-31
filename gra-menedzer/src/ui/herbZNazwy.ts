@@ -12,7 +12,7 @@
 //   6) ostateczność: emblemat gry w barwach z nazwy (typ „nieznany” — tester go zgłasza, trzeba uzupełnić dane).
 // Brak klubu (wolny agent, koniec kontraktu, akademia, nabór z niższych lig, wyjazd do pracy, opis „klub z ligi X”) →
 // spójna ikona ze studia graficznego (ui/Ikona.tsx), nie pusty kwadrat.
-import { klubZagrFikcyjny } from "../engine/przepisyKadrowe/klubyZagrFikcyjne";
+import { klubZagrFikcyjny } from "../data/klubyZagrFikcyjne";
 import { HERBY } from "../data/herby";
 import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
 import { BARWY_KLUBOW, BARWY_WLASNE, barwyKlubu } from "../data/barwy";

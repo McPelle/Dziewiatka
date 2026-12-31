@@ -289,10 +289,13 @@ export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, 
         mtx.compose(v.set(d.x, 0, d.z), q, sc.set(s0, s0, s0)); im.setMatrixAt(k, mtx); im.setColorAt(k, bialy.clone().lerp(d.kw, regKol ? 0.6 : 0.25)); });
       im.castShadow = !o.lekka; im.receiveShadow = !o.lekka; grupa.add(im);
     }
-    const reszta = domy.filter((_, i) => !zModelem.has(i));
-    if (reszta.length) {
-      const sciany = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.95 }), reszta.length);
-      const dachy = new THREE.InstancedMesh(geoDachu(), new THREE.MeshStandardMaterial({ roughness: 0.85 }), reszta.length);
+    const reszta0 = domy.filter((_, i) => !zModelem.has(i));
+    // osiem wycinków wokół stadionu: domy za plecami kamery odpadają z rysowania
+    const wyc = new Map<number, typeof domy>(); for (const d of reszta0) { const k = Math.floor(((Math.atan2(d.z, d.x) + Math.PI) / (Math.PI * 2)) * 8) % 8, l = wyc.get(k); if (l) l.push(d); else wyc.set(k, [d]); }
+    const gSc = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), mSc = new THREE.MeshStandardMaterial({ roughness: 0.95 }), gDa = geoDachu(), mDa = new THREE.MeshStandardMaterial({ roughness: 0.85 });
+    for (const reszta of wyc.values()) {
+      const sciany = new THREE.InstancedMesh(gSc, mSc, reszta.length);
+      const dachy = new THREE.InstancedMesh(gDa, mDa, reszta.length);
       reszta.forEach((d, i) => {
         q.setFromAxisAngle(osY, d.rot);
         mtx.compose(v.set(d.x, 0, d.z), q, sc.set(d.sx, d.sy, d.sz)); sciany.setMatrixAt(i, mtx); sciany.setColorAt(i, d.kw);

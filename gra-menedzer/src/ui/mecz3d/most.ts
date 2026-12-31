@@ -12,7 +12,8 @@ import { decyzjeTicku, type MigawkaSwiata } from "../../engine/aiZawodnika3d";
 import { aiSedziowDlaRdzenia, kontekstMinuty, type MigawkaSedziow } from "../../engine/aiSedziow3d";
 import { planZespolu } from "../../engine/taktykaZespolu/plan";
 import { rozegranieRoznego } from "../../engine/taktykaZespolu/sfg";
-import { cieszynkaNaGol } from "../../engine/kreatorZawodnika/api3d";
+import { planCieszynkiGola } from "./cieszynkaGola";
+import { charakterBramkarza } from "../three/realizm3d/stylGry";
 
 export function skladyMeczu(s: StanGry, m: MeczLive): SkladOdgrywacza[] {
   const out: SkladOdgrywacza[] = [];
@@ -58,11 +59,13 @@ export const znani = (o: Odgrywacz) => new Set([...o.ciala.keys(), ...o.zeszli.m
 
 /** AI zawodnika sesji 6 (engine/aiZawodnika3d) podpięte do rdzenia: migawka rdzenia uzupełniona o dane drużyn i minuty z MeczLive. */
 export function aiSesji6(s: StanGry, m: MeczLive, graczSd?: 0 | 1) {
+  const wyjscieBr = new Map<string, number>(); // raz na bramkarza (umiejętności nie zmieniają się w meczu)
   return (mig: MigawkaSwiata) => {
     const dr = [m.dom, m.gosc] as const;
     mig.min = m.min; mig.polowa = m.polowa; mig.ziarno = `${kluczMinuty(m)}`;
     mig.druzyny.forEach((d, i) => { d.klubId = dr[i].klubId; d.formacja = dr[i].formacja; d.nastawienie = dr[i].nastawienie;
-      for (const z of d.zawodnicy) { const k = s.zawodnicy[z.id]?.kondycja; if (typeof k === "number") z.kondycja = Math.min(z.kondycja, k); } });
+      for (const z of d.zawodnicy) { const k = s.zawodnicy[z.id]?.kondycja; if (typeof k === "number") z.kondycja = Math.min(z.kondycja, k);
+        if (z.bramkarz) { let w = wyjscieBr.get(z.id); if (w === undefined) { try { w = charakterBramkarza(s.zawodnicy[z.id]).wyjscie; } catch { w = 9; } wyjscieBr.set(z.id, w); } z.wyjscieBr = w; } } }); // 2.2.0: charakter bramkarza
     if (graczSd !== undefined) mig.graczSd = graczSd;
     // rożny: decyzja krótko / dośrodkowanie zapada w rdzeniu przy planie minuty (opcja rozegranieRoznego) i jest już w mig.przepis.krotko
     return decyzjeTicku(s, mig);
@@ -90,9 +93,9 @@ export function aiSedziow(s: StanGry, m: MeczLive) {
 export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Partial<OpcjeOdgrywacza> & { aiSesji6?: boolean; graczSd?: 0 | 1; sedziowie?: boolean } = {}) {
   return new Odgrywacz({ sklady: skladyMeczu(s, m), ziarno: o.ziarno ?? kluczMinuty(m), tryb: o.tryb ?? "skrot", pogoda: o.pogoda, efektywny: o.efektywny, ai: o.ai ?? ((o.aiSesji6 ?? true) ? aiSesji6(s, m, o.graczSd) : undefined), // AI zawodnika sesji 6 domyślnie (laboratorium 200 meczów w normie); AI rdzenia — podkład i zapas
     aiSedziow: o.aiSedziow ?? (o.sedziowie ? aiSedziow(s, m) : undefined), rozegranieRoznego: o.rozegranieRoznego ?? rozegranieRoznegoMeczu(s, m),
-    cieszynka: o.cieszynka ?? ((kto: string, klucz: string) => { const z = s.zawodnicy[kto]; if (!z) return 0;
-      // tylko z klucza zagrania (minuta silnika + numer zdarzenia) — bez żywego stanu MeczLive (odtwarzanie z migawki i powtórki bez różnic)
-      try { return cieszynkaNaGol(z, { wazny: false, klucz: `${m.dom.klubId}|${m.gosc.klubId}|${klucz}` }).id3d; } catch { return 0; } }),
+    // 2.2.0: cieszynka wybrana przez zawodnika i sytuacja meczu; liczone z klucza zagrania (minuta silnika + numer zdarzenia) i listy goli do
+    // tej minuty, bez żywego stanu — odtwarzanie z migawki i powtórki bez różnic
+    cieszynka: o.cieszynka ?? ((kto: string, klucz: string) => { try { return planCieszynkiGola(s, m, kto, klucz); } catch { return 0; } }),
     ...(o.dyscyplina ? { dyscyplina: o.dyscyplina } : {}), ...(o.podloze ? { podloze: o.podloze } : {}) });
 }
 

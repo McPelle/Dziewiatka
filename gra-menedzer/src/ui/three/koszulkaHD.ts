@@ -8,6 +8,7 @@
 // Brzegi (dekolt, dół, rękawy): reguła brzegowa — brzeg gładki, ale w miejscu.
 // LOD: wersja HD tylko blisko kamery (pilkarzModel.lodPostaci), daleko — siatka bazowa (słabe telefony: profil „lekka” — zawsze bazowa).
 import * as THREE from "three";
+import { rownyDekolt } from "./dekoltKoszulki4k";
 
 export interface SiatkaSurowa {
   /** położenia (n×3) */ P: Float32Array;
@@ -111,7 +112,7 @@ export function podzielSiatke(s: SiatkaSurowa): SiatkaSurowa & { N: Float32Array
       if (sk && dom(a) !== dom(b)) { const j = najSk(P2[(n + i) * 3], P2[(n + i) * 3 + 1], P2[(n + i) * 3 + 2]); if (j >= 0) { for (let c = 0; c < 4; c++) { J2![(n + i) * 4 + c] = sk.J[j * 4 + c]; W2![(n + i) * 4 + c] = sk.W[j * 4 + c]; } return; } }
       const acc = new Map<number, number>();
       for (const v of [a, b]) for (let c = 0; c < 4; c++) { const w = s.W![v * 4 + c]; if (w > 0) acc.set(s.J![v * 4 + c], (acc.get(s.J![v * 4 + c]) ?? 0) + w / 2); }
-      const top = [...acc].sort((x, y) => y[1] - x[1]).slice(0, 4), sw = top.reduce((q, [, w]) => q + w, 0) || 1;
+      const top = [...acc].sort((x, y) => y[1] - x[1] || x[0] - y[0]).slice(0, 4) /* remis wag rozstrzyga numer kości — ta sama czwórka po obu stronach szwu UV (inaczej szew rozchylał się o 0,4 mm) */, sw = top.reduce((q, [, w]) => q + w, 0) || 1;
       top.forEach(([j, w], c) => { J2![(n + i) * 4 + c] = j; W2![(n + i) * 4 + c] = w / sw; });
     });
   }
@@ -377,6 +378,7 @@ export function przygotujKoszulke(scena: THREE.Object3D): void {
   g.userData.wygladzenie2118 = wygladzKoszulke(P, T, { P: SP, N: SN });
   let cialo4k = false; scena.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "Przedramie") cialo4k = true; });
   if (cialo4k) g.userData.dekolt2118 = wyprostujDekolt(P, T, SP, SN, sk.geometry.getIndex()?.array); // tylko ciało 4K (sesja 5): stary model ma szeroki dekolt MakeHuman — tam kołnierz z wypełnieniem jak dotąd
+  if (cialo4k) try { rownyDekolt(P, T, { P: SP, N: SN }, Object.entries(ko.morphTargetDictionary ?? {}).filter(([k]) => /^(c_|kobieta|tusza|stary|afryka|azja|szyja)/.test(k)).map(([, i]) => g.morphAttributes.position?.[i])); } catch { /* uskok przy dekolcie jak dotąd */ }
   for (let i = 0; i < pa.count; i++) pa.setXYZ(i, P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
   // wagi skóry w indeksach szkieletu koszulki (szwy kości przy podziale)
   const ksi = sk.geometry.getAttribute("skinIndex"), ksw = sk.geometry.getAttribute("skinWeight");
@@ -396,6 +398,6 @@ export function przygotujKoszulke(scena: THREE.Object3D): void {
     na.needsUpdate = true;
   } g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.wygladzona2118 = true;
   g.userData.hdGeo = koszulkaHD(g, skoraHD); // LOD0 blisko kamery (pilkarzModel)
-  (g.userData.hdGeo as THREE.BufferGeometry).userData.dekolt2118 = g.userData.dekolt2118; // kołnierz 3D czyta krzywą dekoltu z siatki, na której stoi
+  (g.userData.hdGeo as THREE.BufferGeometry).userData.dekolt2118 = g.userData.dekolt2118; (g.userData.hdGeo as THREE.BufferGeometry).userData.udaOddane = g.userData.udaOddane; /* wagi ud dla kurtek: odziez4k.wagiUd */ // kołnierz 3D czyta krzywą dekoltu z siatki, na której stoi
 }
 

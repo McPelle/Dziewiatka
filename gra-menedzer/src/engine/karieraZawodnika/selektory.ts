@@ -45,7 +45,7 @@ export function profilZawodnika(s: StanGry): ProfilZawodnika {
     numer: numerNaKoszulce(s, z),
     klubId: k.id, klub: k.nazwa, liga: kz.druzyna === "seniorzy" ? (mojaLiga(s)?.nazwa ?? "") : `Akademia — ${kz.druzyna === "U17" ? "U-17" : "U-19"}`,
     druzyna: kz.druzyna === "seniorzy" ? "Seniorzy" : kz.druzyna === "U17" ? "Juniorzy młodsi U-17" : "Juniorzy starsi U-19",
-    ovr: Math.round(z.umiej * 10) / 10,
+    ovr: Math.floor(z.umiej * 10) / 10, // w dół, jak na wszystkich ekranach (24,97 to 24, nie 25) — PK126
     potencjal: { od, do: doP, opis: opT.opis },
     atrybuty: [...SKILL, "prz" as const].map((kk) => ({ klucz: kk, nazwa: ETYKIETA_ATRYB[kk], wartosc: Math.round((z.atrybuty?.[kk] ?? 0) * 10) / 10 })),
     forma: z.forma, formaOpis: opisFormy(z).tekst, kondycja: Math.round(z.kondycja), morale: Math.round(z.morale),

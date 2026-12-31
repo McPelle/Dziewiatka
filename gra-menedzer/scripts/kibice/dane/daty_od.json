@@ -1,0 +1,15 @@
+{
+ "opis": "Rok zawarcia zgody / układu z drugiego źródła: https://www.stylkibica.net/zgody/ (odczyt 2026-12-30, robots.txt pozwala). scal.py dopisuje „od” tylko relacji tego samego typu, która nie ma jeszcze roku; nowe pary tylko z polem „nowa”.",
+ "url": "https://www.stylkibica.net/zgody/",
+ "odczyt": "2026-12-30",
+ "relacje": [
+  {"a": "Ruch Chorzów", "b": "KKS 1925 Kalisz", "typ": "uklad", "od": 2024, "nowa": true},
+  {"a": "Łada Biłgoraj", "b": "Stal Stalowa Wola", "typ": "zgoda", "od": 2023},
+  {"a": "Puszcza Niepołomice", "b": "Garbarnia Kraków", "typ": "zgoda", "od": 2022},
+  {"a": "Miedź Legnica", "b": "BKS Stal Bielsko-Biała", "typ": "zgoda", "od": 2021},
+  {"a": "Jarota Jarocin", "b": "Astra Krotoszyn", "typ": "uklad", "od": 2019},
+  {"a": "Pogoń Szczecin", "b": "Kotwica Kołobrzeg", "typ": "zgoda", "od": 2019},
+  {"a": "Elana Toruń", "b": "Stal Rzeszów", "typ": "uklad", "od": 2018},
+  {"a": "Siarka Tarnobrzeg", "b": "Wisła Sandomierz", "typ": "zgoda", "od": 2013}
+ ]
+}

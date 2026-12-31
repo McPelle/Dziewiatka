@@ -154,6 +154,8 @@ function rysujFifaMs(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb, zloty = false): Ry
   const z = znakMs(e, id, zloty);
   if (tryb === "naszywka") {
     if (zloty) return svg(100, 112, z.t + napis(50, 109, "CHAMPIONS", 11, ZLOTO, { obw: "#3a2a05", sw: 2.4, maxW: 92 }), z.defs);
+    // dwie cyfry roku wracają po stu latach (2030 i 2130) — od 2126 pod znakiem pełny rok, więc naszywka nigdy się nie powtarza
+    if ((e.rok ?? 0) > 2125) return svg(100, 114, z.t + napis(50, 110, String(e.rok), 12, "#ffffff", { obw: "#111111", sw: 3 }), z.defs);
     return svg(100, 100, z.t, z.defs);
   }
   const t = napis(50, 14, "FIFA WORLD CUP", 12, "#111111", { obw: "#ffffff", sw: 2.2, maxW: 90 }) + g(0, 18, 1, z.t) + napis(50, 132, String(e.rok ?? ""), 13, ZLOTO, { obw: "#111111", sw: 3 }) +
@@ -166,7 +168,7 @@ function rysujFifaEl(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
   const z = znakMs(e, id);
   const ramki = `<rect x="3" y="3" width="94" height="114" rx="14" fill="none" stroke="#ffffff" stroke-width="7"/><rect x="3" y="3" width="94" height="114" rx="14" fill="none" stroke="#111111" stroke-width="3"/>` +
     `<rect x="11" y="11" width="78" height="98" rx="9" fill="none" stroke="#ffffff" stroke-width="5"/><rect x="11" y="11" width="78" height="98" rx="9" fill="none" stroke="#111111" stroke-width="1.6"/>`;
-  const dol = e.wariant === "playoff" ? "PLAY-OFF" : "QUALIFIERS";
+  const dol = `${e.wariant === "playoff" ? "PLAY-OFF" : "QUALIFIERS"}${(e.rok ?? 0) > 2125 ? ` ${e.rok}` : ""}`;
   const t = ramki + g(18, 14, 0.64, z.t) + napis(50, 100, dol, 10, "#111111", { obw: "#ffffff", sw: 3, maxW: 70 });
   if (tryb === "naszywka") return svg(100, 120, t, z.defs);
   return svg(100, 150, t + napis(50, 136, `WORLD CUP ${e.rok ?? ""}`, 11, "#ffffff", { obw: "#111111", sw: 3, maxW: 96 }), z.defs);
@@ -218,7 +220,8 @@ function rysujLn(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
   let t = ""; const W = 13, H = 22, rzedy = 3, kol = 7;
   for (let rz = 0; rz < rzedy; rz++) for (let c = 0; c < kol; c++) {
     const x = 50 - (kol * W) / 2 + c * W + rz * 2, y = 10 + rz * H + (c % 2 ? 3 : 0) - Math.sin(c / 2) * 4, gora = (c + rz) % 2 === 0;
-    const k = baza[(ziarno >> ((rz * kol + c) % 24)) % baza.length ^ 0] ?? baza[(rz + c) % baza.length];
+    // do edycji 2027 układ barw jak dotąd; od następnej każda flaga z osobnego losu, więc żadne dwie edycje nie są takie same
+    const k = (e.rok ?? 0) > 2027 ? baza[((h2) => ((h2 ^ (h2 >>> 15)) >>> 4) % baza.length)(hasz(`${rz}|${c}|${ziarno}|${rz * 7 + c}`))] : baza[(ziarno >> ((rz * kol + c) % 24)) % baza.length ^ 0] ?? baza[(rz + c) % baza.length];
     const d = gora ? `M${f(x)},${f(y + H)} L${f(x + W)},${f(y + H)} L${f(x + W / 2)},${f(y)} Z` : `M${f(x)},${f(y)} L${f(x + W)},${f(y)} L${f(x + W / 2)},${f(y + H)} Z`;
     t += `<path d="${d}" fill="${k}" stroke="#10182a" stroke-width="1.1" stroke-linejoin="round"/>`;
   }
@@ -266,13 +269,13 @@ function rysujUefaMl(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
   const barwy = el ? [r.barwy[0], r.barwy[2], "#ffffff"] : barwyGospodarzy(e.gosp, [r.barwy[0], r.barwy[2], "#ffffff"], 5);
   const n = 12, p = (a: number, rr: number) => `${f(50 + Math.cos(a) * rr)},${f(46 + Math.sin(a) * rr)}`;
   let t = "";
-  const przes = e.toz && !el ? e.toz.ziarno % barwy.length : 0;
+  const przes = el ? (e.rok ?? 0) % barwy.length : e.toz ? e.toz.ziarno % barwy.length : 0;
   for (let i = 0; i < n; i++) { const a0 = Math.PI + (i * Math.PI) / n, a1 = a0 + Math.PI / n - 0.04; t += `<path d="M${p(a0, 44)} A44,44 0 0 1 ${p(a1, 44)} L${p(a1, 35)} A35,35 0 0 0 ${p(a0, 35)} Z" fill="${barwy[(i + przes) % barwy.length]}" stroke="#111111" stroke-width="0.7"/>`; }
   t += g(31, 8, 0.38, puchar("uszy", SREBRO, SREBRO_C, 4));
   const kat = (r.kat.includes("K") ? "W" : "") + (r.napis.find((x) => /UNDER/.test(x))?.replace("UNDER-", "U") ?? "U21");
   t += napis(50, 76, kat, 24, r.barwy[0], { obw: "#ffffff", sw: 5, maxW: 80 });
   let h = 84;
-  if (el) { t += `<path d="M6,82 H94 L88,90 L94,98 H6 L12,90 Z" fill="${r.barwy[0]}" stroke="#ffffff" stroke-width="1.4"/>` + napis(50, 94, "QUALIFYING", 8.5, "#ffffff", { maxW: 70, ls: 0.6 }); h = 100; }
+  if (el) { t += `<path d="M6,82 H94 L88,90 L94,98 H6 L12,90 Z" fill="${r.barwy[0]}" stroke="#ffffff" stroke-width="1.4"/>` + napis(50, 94, e.rok ? `QUALIFYING ${e.rok}` : "QUALIFYING", 8.5, "#ffffff", { maxW: 70, ls: 0.6 }); h = 100; }
   else if (e.rok) { t += napis(50, 96, String(e.rok), 11, "#ffffff", { obw: r.barwy[0], sw: 3 }); h = 100; }
   if (tryb === "logo") { t += napis(50, h + 13, `UEFA ${r.kat.includes("K") ? "WOMEN'S" : "EUROPEAN"} ${r.napis.find((x) => /UNDER/.test(x)) ?? ""}`, 8, "#ffffff", { obw: r.barwy[0], sw: 2.2, maxW: 98 }) + (nazwyLinia(e) && !el ? napis(50, h + 26, nazwyLinia(e), 8, "#ffffff", { obw: "#111111", sw: 2, maxW: 98 }) : ""); h += 32; }
   return svg(100, h, t);
@@ -291,6 +294,7 @@ const rysujMistrza = (r: RozgrywkaR, e: EdycjaRys, tryb: Tryb) => rysujFifaMs(r,
 const KSZTALT_ORG: Record<string, keyof typeof KSZTALT> = { CONMEBOL: "tarcza", CAF: "kolo", AFC: "szesciokat", CONCACAF: "tarcza", OFC: "kolo", "UEFA-CONMEBOL": "tarcza", FIFA: "luk", UEFA: "tarcza", MKOl: "kolo" };
 function rysujKonf(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
   const el = r.styl === "konfEl", reg = r.styl === "region", liga = r.styl === "konfLiga";
+  if (!el && !liga && e.toz && e.gosp?.length) return rysujGosp(r, e, tryb);
   const ks = KSZTALT[reg ? (hasz(r.klucz) % 2 ? "romb" : "proporzec") : r.styl === "fifaPuchar" ? "luk" : liga ? "szesciokat" : KSZTALT_ORG[r.org] ?? "tarcza"];
   const [B, A] = r.barwy;
   const host = !el && !liga && e.gosp?.length ? barwyGospodarzy(e.gosp, [r.barwy[2], A], 4) : null;
@@ -310,13 +314,65 @@ function rysujKonf(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
   if (host && e.gosp?.[0]) t += g(8, 8, 0.18, symbolMotywu(motywKraju(e.gosp[0], r.org), najkontrastowsza(host, B), "#111111"));
   // napis organizatora / rozgrywek
   const ORG_SKR = /^(CAF|AFC|OFC|FIFA|CONMEBOL|CONCACAF)$/;
-  const glowny = r.napis.length > 1 && !ORG_SKR.test(r.napis[0]) && !el ? r.napis.join(" ") : r.napis[r.napis.length - 1];
+  const glowny = el && r.napis.length > 1 ? r.napis[0] : r.napis.length > 1 && !ORG_SKR.test(r.napis[0]) && !el ? r.napis.join(" ") : r.napis[r.napis.length - 1];
   t += napis(50, 66, glowny, glowny.length > 9 ? 10 : 13, "#ffffff", { obw: B, sw: 3, maxW: 74 });
-  const dol = el ? (r.napis[1] ?? "QUALIFIERS") : liga ? (e.rok ? `${e.rok - 1}/${String(e.rok).slice(2)}` : "") : e.rok ? String(e.rok) : r.napis[0] !== glowny ? r.napis[0] : "";
+  const dol = el ? `${r.napis[1] ?? "QUALIFIERS"}${e.rok ? ` ${e.rok}` : ""}` : liga ? (e.rok ? `${e.rok - 1}/${String(e.rok).slice(2)}` : "") : e.rok ? String(e.rok) : r.napis[0] !== glowny ? r.napis[0] : "";
   if (dol) t += napis(50, 86, dol, 11, "#ffffff", { obw: "#111111", sw: 3, maxW: 60 });
   let h = 110;
   if (tryb === "logo") { t += napis(50, 124, r.napis.join(" "), 8.5, "#ffffff", { obw: B, sw: 2.4, maxW: 98 }) + (nazwyLinia(e) ? napis(50, 137, nazwyLinia(e), 8, "#ffffff", { obw: "#111111", sw: 2, maxW: 98 }) : ""); h = nazwyLinia(e) ? 142 : 130; }
   return svg(100, h, t, "");
+}
+
+/** Kształty rodzin: każda rozgrywka ma swój stały kształt i układ (styl), każda edycja — barwy, motyw i ornament gospodarza. */
+const KSZTALT_R: Record<string, string> = {
+  tarcza: KSZTALT.tarcza, kolo: KSZTALT.kolo, szesciokat: KSZTALT.szesciokat, proporzec: KSZTALT.proporzec, luk: KSZTALT.luk,
+  herbowa: "M50,2 C62,9 78,10 92,8 C95,30 94,58 84,78 C76,92 62,101 50,108 C38,101 24,92 16,78 C6,58 5,30 8,8 C22,10 38,9 50,2 Z",
+  osmiokat: "M30,4 H70 L96,31 V79 L70,106 H30 L4,79 V31 Z",
+  kropla: "M50,2 C74,2 95,20 95,46 C95,76 66,92 50,109 C34,92 5,76 5,46 C5,20 26,2 50,2 Z",
+  wstega: "M8,8 Q50,-2 92,8 V88 Q50,122 8,88 Z",
+  kwadrat: "M22,4 H78 Q96,4 96,22 V88 Q96,106 78,106 H22 Q4,106 4,88 V22 Q4,4 22,4 Z",
+  skrzydlo: "M4,18 L50,3 L96,18 L90,72 L50,108 L10,72 Z",
+};
+const NAZWY_K = Object.keys(KSZTALT_R);
+const mieszaj = (a: string, b: string, t: number) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+const nasycenie = (c: string) => { const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v); };
+
+/** Edycja z gospodarzem (seniorzy, młodzież, kobiety, regiony; trawa, futsal, plaża): pole w barwach gospodarza, znak dyscypliny. */
+function rysujGosp(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
+  const toz = e.toz as TozWizualna, zr = hasz(`rodzina|${r.klucz}`), id = `n${(hasz(`${r.klucz}|${e.rok ?? 0}|${(e.gosp ?? []).join()}|${e.kat ?? ""}`) >>> 0).toString(36)}`;
+  const ks = KSZTALT_R[r.styl === "konf" && !r.dysc && !r.kat.includes("K") ? KSZTALT_ORG[r.org] ?? "tarcza" : NAZWY_K[zr % NAZWY_K.length]];
+  const host = barwyGospodarzy(e.gosp, [r.barwy[0], r.barwy[2]], 4).map((c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : r.barwy[0]));
+  // pole: najmocniejsza ciemniejsza barwa gospodarza (co drugi wariant — druga), nigdy biel; jasna flaga → barwa organizatora
+  const ciemne = host.filter((c) => jasnosc(c) < 0.4 && nasycenie(c) > 60), P = ciemne[toz.wariant % 2 && ciemne.length > 1 ? 1 : 0] ?? r.barwy[0];
+  const G1 = mieszaj(P, "#ffffff", 0.14), G2 = mieszaj(P, "#000000", 0.45), inne = host.filter((c) => c !== P), A = najkontrastowsza(inne.length ? inne : ["#ffffff"], P), Z = r.barwy[1];
+  const met = jasnosc(Z) > 0.18 ? Z : ZLOTO, mCien = mieszaj(met, "#000000", 0.5), pasB = inne.length > 1 ? inne : [A, "#ffffff"].filter((c, i, l) => l.indexOf(c) === i);
+  const defs = `<linearGradient id="${id}g" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${G1}"/><stop offset="0.5" stop-color="${P}"/><stop offset="1" stop-color="${G2}"/></linearGradient><linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${mieszaj(met, "#ffffff", 0.55)}"/><stop offset="0.45" stop-color="${met}"/><stop offset="1" stop-color="${mCien}"/></linearGradient><clipPath id="${id}"><path d="${ks}"/></clipPath>`;
+  let w = `<path d="${ks}" fill="url(#${id}g)"/>` + ornament(id, toz, [A, ...inne]).replace(/ clip-path="[^"]*"/, "");
+  // motyw kraju w tle, duży, przycięty
+  const mot = motywKraju(e.gosp?.[0] ?? "", r.org), uk = (zr >>> 6) % 3;
+  w += `<g opacity="0.3">${g(uk === 1 ? 2 : 46, uk === 2 ? -4 : 2, 0.56, symbolMotywu(mot, A, A))}</g>`;
+  // podłoże dyscypliny i znak: trawa — puchar, futsal — parkiet z linią i mała piłka z klepką, plaża — słońce, fala, piasek i piłka
+  if (r.dysc === "plaza") {
+    w += `<circle cx="${uk === 1 ? 68 : 32}" cy="25" r="12" fill="#ffd34d" stroke="#fff3c4" stroke-width="1.6"/><path d="M-2,50 Q12,38 26,49 T54,48 T82,48 T110,46 V80 H-2 Z" fill="#1fa3c4"/><path d="M-2,50 Q12,38 26,49 T54,48 T82,48 T110,46" fill="none" stroke="#ffffff" stroke-width="2.4"/><path d="M-2,62 Q25,53 50,60 T102,57 V112 H-2 Z" fill="#ecc98a"/><path d="M4,68 q6,-3 12,0 M78,67 q6,-3 12,0" stroke="#c99a55" stroke-width="1.4" fill="none"/>` + pilka(31, 21, 38, "#ffffff", A === "#ffffff" ? P : mieszaj(A, "#000000", 0.25));
+  } else if (r.dysc === "futsal") {
+    w += `<path d="M-2,50 H102 V112 H-2 Z" fill="#c98d4e"/>` + [-40, -20, 0, 20, 40].map((x) => `<path d="M${50 + x * 0.6},50 L${50 + x * 2.2},112" stroke="#9c6530" stroke-width="1"/>`).join("") + `<path d="M8,50 C20,67 80,67 92,50" fill="none" stroke="#ffffff" stroke-width="2.6"/><path d="M-2,50 H102" stroke="#ffffff" stroke-width="2"/>` +
+      `<path d="M12,14 Q24,24 36,30 M8,24 Q22,33 35,37 M9,36 Q22,42 35,43" stroke="${A}" stroke-width="3" stroke-linecap="round" fill="none"/>` + pilka(32, 14, 40, "#ffffff", A === "#ffffff" ? P : mieszaj(A, "#000000", 0.25));
+  } else {
+    w += `<ellipse cx="50" cy="34" rx="25" ry="27" fill="#ffffff" opacity="0.13"/>` + g(26, 7, 0.48, puchar(r.znak, `url(#${id}m)`, mCien, 3.4));
+  }
+  // wstęga barw gospodarza pod napisem
+  const kat = [-9, 0, 7][(zr >>> 9) % 3], hp = 5.5;
+  w += `<g transform="rotate(${kat} 50 82)"><rect x="-30" y="56" width="160" height="26" fill="${G2}"/>${pasB.slice(0, 3).map((c, i, l) => `<rect x="-30" y="${f(56 - (i + 1) * hp / l.length)}" width="160" height="${f(hp / l.length + 0.2)}" fill="${c}"/><rect x="-30" y="${f(82 + i * hp / l.length)}" width="160" height="${f(hp / l.length + 0.2)}" fill="${c}"/>`).join("")}</g><rect y="84.5" width="100" height="28" fill="${G2}" opacity="${kat ? 0 : 0.9}"/>`;
+  let t = `<g clip-path="url(#${id})">${w}</g><path d="${ks}" fill="none" stroke="${mieszaj(met, "#000000", 0.62)}" stroke-width="6"/><path d="${ks}" fill="none" stroke="url(#${id}m)" stroke-width="4"/>` +
+    `<g transform="translate(50 55) scale(0.915) translate(-50 -55)"><path d="${ks}" fill="none" stroke="${toz.wariant % 2 ? A : "#ffffff"}" stroke-width="1" opacity="0.85"/></g>`;
+  // napis: rozgrywki w dwóch wierszach (krótszy organizator/kategoria nad główną nazwą), rok na metalowej tabliczce
+  const n = r.napis.filter(Boolean), dwa = n.length > 1, gl = dwa ? n.slice(1).join(" ") : n[0], T = "#ffffff";
+  const sz = KSZTALT_R.skrzydlo === ks || KSZTALT_R.kropla === ks ? 60 : KSZTALT_R.kolo === ks ? 70 : 66;
+  t += `<g transform="rotate(${kat} 50 72)">${dwa ? napis(50, 65, n[0], 7.6, A === P ? T : jasnosc(A) > 0.35 ? A : T, { maxW: sz - 6 }) : ""}${napis(50, dwa ? 77 : 73.5, gl, gl.length > 12 ? 9.6 : gl.length > 7 ? 11 : 13, T, { obw: "#0a0f18", sw: 1.6, maxW: sz })}</g>`;
+  t += `<path d="M31,85 H69 L65,97.5 H35 Z" fill="url(#${id}m)" stroke="${mCien}" stroke-width="1.2" stroke-linejoin="round"/>` + napis(50, 95.2, String(e.rok ?? ""), 10.5, "#10151f", { maxW: 27 });
+  let h = 112;
+  if (tryb === "logo") { t += napis(50, 124, r.napis.join(" "), 8.5, "#ffffff", { obw: "#0a0f18", sw: 2.4, maxW: 98 }) + (nazwyLinia(e) ? napis(50, 137, nazwyLinia(e), 8, "#ffffff", { obw: "#111111", sw: 2, maxW: 98 }) : ""); h = nazwyLinia(e) ? 142 : 130; }
+  return svg(100, h, t, defs);
 }
 
 /** Ornament edycji w górnej części znaku (przycięty do kształtu `id`): promienie, pionowe smugi, fale albo mozaika. */

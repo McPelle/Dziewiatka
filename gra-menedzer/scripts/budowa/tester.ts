@@ -111,6 +111,9 @@ async function swiat() {
   const { nowaGra } = await import("../../src/engine/swiat");
   const { um, KOMP } = await import("../../src/engine/umiejetnosci");
   const { rocznyRozwojCiala, budowaTreneraKlubu, osobaTla, budowaSedziego } = await import("../../src/engine/budowaGra");
+  // stałe ziarno: świat losuje umiejętności z Math.random, a korelacja z ok. 300 graczy Ekstraklasy waha się między światami o ±0,05
+  // — próg raz na kilkadziesiąt uruchomień padał bez zmiany w kodzie; BUDOWA_ZIARNO=n sprawdza inny świat
+  { let z = (+(process.env.BUDOWA_ZIARNO ?? 220)) >>> 0; Math.random = () => { z = (z + 0x6d2b79f5) >>> 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const s = nowaGra("Tester budowy");
   const zs = Object.values(s.zawodnicy);
   const bez = zs.filter((z) => z.wzrost == null || z.waga == null).length;

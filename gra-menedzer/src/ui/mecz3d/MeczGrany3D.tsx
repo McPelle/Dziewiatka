@@ -6,6 +6,8 @@
 //    model i tekstury postaci należą do agenta 4K, tu używane przez jego API),
 //  • fabryka renderera WebGPU → WebGL2 i regulator jakości (ui/mecz3d/wydajnosc) z dopiskiem w liczniku klatek.
 // Przycisk = decyzja silnika („mecz z oczu zawodnika”: wybierzDecyzje) — rozstrzygnięcie zostaje w silniku (jeden organizm).
+import { kartaKompresji, skompresuj, skompresujZdjecia } from "../jakosc4k/kompresjaNaKarcie";
+import { relacjaKlubow } from "../../engine/kibiceRelacje/siec";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import * as THREE from "three";
@@ -20,21 +22,29 @@ import { kluczHerbu } from "../Herb";
 import { uriObrazka } from "../three/Konferencja3D";
 import { utworzRenderer, type UchwytRenderera } from "../three/renderer/utworzRenderer";
 import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps";
-import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
+import { swiatla, zbudujStadion, ustawWymiaryBoiska, zuzycieMurawy } from "../three/stadion3d";
+import { mrozDachu } from "../three/dachMroz";
+import { zalobaMeczu } from "./realiaMeczu";
 import { przygotujUbiorStadionu } from "../three/ubiorStadionuMeczu";
 import { misaNocaTV, tlumTV } from "./tlumTV";
 import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
 import { scalStatyczne } from "./scalanieSiatek";
 import { InercjaPozy, statInercji } from "./ruch/inercja";
 import { RODZAJE_KORKOW, type RodzajKorkow } from "../three/korki3d";
-import { opaskaKapitana3D } from "../three/wyglad3d2110";
+import { opaskaKapitana3D, ochraniaczeLokci } from "../three/wyglad3d2110";
+import { ochraniaczeKolan } from "../ubior3d";
+import { kitLotnegoFP } from "../futsalPlaza/strojeFP";
+import { graWRekawicachFP } from "../../engine/generatorKorkow/akcesoria";
+import { ochraniaczeBramkarzaFP } from "../../engine/futsalPlaza/stroje";
 import { mostOprawyAktywny } from "../transmisja/most3d";
 import { pokazPlansze, warstwaPlanszAktywna } from "../transmisja/plansze/kolejka";
 /** Zdarzenia, które scena podpisuje także przy oprawie rozgrywek (PLAN_MECZ3D pkt 10; reszta — oprawa sesji 7). */
 const NAPISY_SCENY_PRZY_OPRAWIE = new Set(["aut", "rozny", "wolny", "obok"]);
+import { uriHerbuGenerowanego } from "../herbGenSvg";
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
 import { opaskaHali, strojMeczu } from "../naszywkiObraz"; // G41: opaska hali / plaży jak 11 × 11
 import { barwyKibicowGosci } from "../kibice/barwyKibicowGosci";
+import { ubiorKadry } from "../kibice/ubiorKadry";
 import { opcjeSedziegoZHakow, wywolajHakiSedziego, type KontekstSedziego, opcjeZHakow, saHakiZdarzen, wywolajHakiFazy, type FazaMeczu, wywolajHakiPostaci, wywolajHakiZdarzen, zalozOtoczenie, type KontekstPostaci, type ZdarzenieHaka } from "./haki";
 import { aiSedziowFP, meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
 import { BOISKO, BRAMKA, ustawDyscypline } from "./rdzen/stale";
@@ -48,6 +58,7 @@ import { poraMeczu } from "./poraMeczu";
 import { nadajMinute, nadajZRdzenia } from "./szynaZdarzen";
 import { BuforPowtorki, nowaKlatka } from "./powtorka";
 import { CZAS_PLANSZY, dobiegPilki, kameraUjecia, nowyStanKamery, OdtwarzaczPowtorki, planPowtorki, type StanKamery } from "./powtorkaKamery";
+import "../pilkaHerby"; // znaki rozgrywek i związku na piłce
 import { LOGO_TARCZA } from "../zasoby/logo";
 import { NapisyKomentarza } from "../komentarz3d/NapisyKomentarza";
 import { NapisySpikera } from "../spiker"; // 2.1.25: napisy powitania spikera w przedmeczu
@@ -56,36 +67,40 @@ import { powitanieSpikera } from "../three/realizm3d/powitanieSpikera"; // 2.1.2
 import { grajMotywPrzedmeczu } from "../hymnPrzedmeczu"; // 2.1.25: motyw przedmeczowy — wspólny z ekranem „Rozpocznij mecz” // 2.1.25: jedna flaga „trwa przedmecz” (lekki plik, bez three.js)
 import { dodajRekwizyty, type Rekwizyty } from "./rekwizytySedziow";
 import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
-import { parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
+import { dresAsystenta } from "../ubior3d";
+import { dnaOsoby } from "../../engine/dna";
+import { parametryKlubowegoAsystenta3d, parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
 import { U_UBIOR, zimaUbioru } from "../three/zasoby/ubiorKibicow";
 /** 2.1.27 (G58): od tej temperatury tłum plaży w samych koszulkach (MODEL; silnik plaży: VI 20–30 °C, VII–VIII 24–36 °C) */
 const LATO_TLUMU = 20;
 import { dobierzStroje } from "../strojeDane";
 import { kolegiumZWoj } from "../../engine/generatorSedziow/stroje";
+import { zespolSedziowski3D } from "../../engine/aiSedziow3d/zespol";
 import { kontaktKlipu, ladujRuchStudio } from "../three/ruchStudio";
 import { podlaczStudio, ustawieniaStudia } from "../three/tv/studio"; // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — studio zrzutów sesji 7
 import { gwizdek as gwizdekDz, startDzwieku, stopDzwieku } from "../dzwiek/zgodnosc";
-import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
-import { malujProjekt, projektZOpcji } from "../three/wzorStroju";
+import { animuj, osobaBezKadry, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { napisyProjektu } from "../three/nadrukKoszulki"; // 2.3.0
+import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
+import { kontrastKolorow } from "../naszywkiWektorowe";
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel";
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../three/lodKsztalt";
+import { Zwalnianie } from "./zwolnieniePostaci";
+import { morfyPolowki } from "../jakosc4k/pamiecKarty";
 import { stylGry } from "../three/realizm3d/stylGry";
 import { ulepszObraz } from "../three/jakoscObrazu";
 import { cienKontaktu, ustawCien } from "../three/detaleBoiska"; // Astra test-7: cień kontaktowy piłki (wspólny ze starą sceną)
 import { oslonaPilki } from "../three/mechanika/kontaktPrzyPilce"; // Astra test-7: osłona piłki przy prowadzeniu (wspólna ze starą sceną)
 import { materialPilki } from "../three/pilkaTekstura";
 import { pilkaDlaMeczu } from "../../engine/pilki";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { KompozytorTV } from "../three/tv/kompozytorTV"; // grafika 4K, etap 1: jeden łańcuch obrazu (okluzja, blask, głębia ostrości, krzywa filmowa, korekta barw)
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { nieboDlaMeczu, otoczenieHdri, SILA_HDRI } from "../three/zasoby/niebaHdri";
 import { kluczMinuty, nastepnaMinuta, odgrywaczMeczu, przedMinuta, wejscieMinuty, znani } from "./most";
 import { Rezyser, napisZdarzenia, type RodzajUjecia } from "./rdzen/rezyser";
 import { R as R_PILKI, krokPilki } from "./rdzen/pilka";
+import { ObrotPilki } from "./obrotPilki";
 import { nawierzchnia } from "./rdzen/stale";
 import { odlegloscWolnego, ZASIEG_WOLNEGO, type Odgrywacz } from "./rdzen/odgrywacz";
 import { KLIP_GLOWKI, lotKlipuGlowki, przesuniecieGlowki } from "./rdzen/glowka"; // pojedynek główkowy: klip z wyskokiem w czasie lotu piłki
@@ -96,21 +111,27 @@ import { Galka, PrzyciskiMeczu, type Akcja } from "./hud/Sterowanie";
 import { PowlokaPozioma } from "./PowlokaPozioma";
 import { klinKameryTV } from "../three/klinKameryTV";
 import { cienSlonca } from "./cienSlonca";
-import { materialMurawy, tanaMurawa, ustawMurawe, wariantKoszenia } from "../three/zasoby/murawa";
+import { swiatloMeczu } from "./swiatloMeczu";
+import { cienieSceny } from "../three/tv/cienieMiekkie";
+import { materialMurawy, ustawMurawe, wariantKoszenia } from "../three/zasoby/murawa";
+import { zywaNawierzchnia, type ZywaNawierzchnia } from "../three/zywaNawierzchnia/zywaNawierzchnia"; // grafika 4K: trawa ugina się pod butem i piłką, ślady do końca meczu, cząstki
+import { MUR_MAPA_ZASIEG } from "../three/zasoby/murawaDane";
+import { uStopy } from "../three/tv/cienStop";
+import { murawa4k } from "../three/zasoby/murawa4k"; // grafika 4K: darń ze źdźbeł 3D (menu i podglądy — dotychczasowa murawa)
 import { widokMurawy } from "../../engine/murawa";
 import { NAPIS_POMINIECIA, stylNapisuPominiecia } from "./napisPominiecia";
 
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
 /** próbki MSAA celu kompozytora przy gęstości pikseli < 2,5 (pomiar na profilu „slaby”: zrzuty.mjs --msaa) */
 const PROBKI_MSAA = 4;
-export interface NarzedziaSceny { /** narzędzia: zmiana szczebla jakości w trakcie meczu (0 minimalna … 4 „4K”) — test przełączania cieni jupiterów */ ustawSzczebel?: (n: number) => void; /** maszty z cieniem nocą (indeksy jupiterów) */ masztyCienia?: number[]; /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
+export interface NarzedziaSceny { /** żywa nawierzchnia (testy, pomiar, mop w hali) */ zywa?: ZywaNawierzchnia; /** narzędzia: zmiana szczebla jakości w trakcie meczu (0 minimalna … 4 „4K”) — test przełączania cieni jupiterów */ ustawSzczebel?: (n: number) => void; /** maszty z cieniem nocą (indeksy jupiterów) */ masztyCienia?: number[]; /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
   /** pomiar (testy): gdy tablica — każda klatka dopisuje [nr klatki bufora, x, y, z piłki w obrazie, 1 = powtórka, 2 = dobieg do siatki (poza nagraniem), |przesunięcie osłony|] */ diagPilki?: [number, number, number, number, number, number][];
   /** MSAA celu kompozytora: wymuszona liczba próbek (pomiar), bieżąca (−1: bez kompozytora, antialias płótna) */ msaa?: number; probkiMsaa?: number; /** cel z MSAA niekompletny na tym sprzęcie — MSAA wyłączone na stałe */ msaaZepsute?: boolean;
   /** diagnostyka: kibice gości w sektorach stadionu („W:ile/n”) i liczba z meczu (m.sektorGosci) */ goscie?: { sektory: string[]; mecz: number; kolory?: [string, string] };
   /** pomiar: bajty bufora powtórki */ buforPowtorkiB?: number; /** pomiar: piłka w obrazie z klatki bufora `n` (jak w powtórce) */ obrazBufora?: (n: number) => number[] | null; /** postęp ujęcia powtórki / planszy 0..1 */ powtorkaU?: number; /** pomiar: piłka w obrazie powtórki (x, y, z), x bramki, klatka dobiegu (−1 — nagranie) */ powtorkaPilka?: number[];
   /** pomiar rozkładu kosztu klatki: składnik sceny wł./wył. (murawa, postacie, trybuny z kibicami, cienie) albo prosta murawa zastępcza */
   skladnik?: (nazwa: "murawa" | "postacie" | "trybuny" | "cienie" | "murawaProsta", wl: boolean) => number;
-  /** diagnostyka obrazu: ścieżka renderera i czy działa kompozytor (bloom, korekta barwna, winieta) */ tryb?: string; kompozytor?: boolean;
+  /** diagnostyka obrazu: ścieżka renderera i czy działa kompozytor (bloom, korekta barwna, winieta) */ tryb?: string; kompozytor?: boolean; /** łańcuch obrazu: kalibracja i pomiar pamięci */ lancuch?: KompozytorTV;
   /** 0 = szeroki plan, 1 = zbliżenie (ekspozycja i blask zbliżeń) */ bliskosc?: number;
   /** strojenie ekspozycji zbliżeń (narzędzia) */ zblizenie?: typeof ZBLIZENIE;
   /** diagnostyka: ostatnia cieszynka strzelca (klip studia, czy gest się ustawił) */ cieszynka?: Record<string, unknown>;
@@ -170,57 +191,36 @@ export interface OpcjeMeczuGranego {
 /** Przyciski kopnięcia piłki — działają tylko w momencie decyzji silnika albo u bramkarza z piłką (2.1.x; prawdziwe kopnięcie 2.3.0). */
 const KOPNIECIA: ReadonlySet<Akcja> = new Set<Akcja>(["strzal", "podanieZiemia", "prostopadle", "podanieGora"]);
 const DEC: Partial<Record<Akcja, Decyzja>> = { podanieZiemia: "podanie", prostopadle: "podanie", podanieGora: "dosrodkowanie", strzal: "strzal", zwod: "drybling", oslona: "drybling", pressing: "pressing", podwojenie: "pressing", wslizg: "odbior", odbior: "odbior" };
-const herbKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
+const herbKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]) ?? uriHerbuGenerowanego(k);
 
 /** Mecz z grą — zawsze w układzie poziomym (PowlokaPozioma: obrót 90° na iPhonie w pionie, blokada poziomu na Androidzie). */
 /** `bezPowloki` — scena wewnątrz ekranu, który już jest w PowlokaPozioma (MeczNaZywo): bez drugiego obrotu układu. */
 export function MeczGrany3D(o: OpcjeMeczuGranego & { bezPowloki?: boolean }) { return o.bezPowloki ? <ScenaMeczu {...o} /> : <PowlokaPozioma><ScenaMeczu {...o} /></PowlokaPozioma>; }
 
-/** Obraz (właściciel jasności sceny meczu, sesja 4): ekspozycja ACES i nasycenie korekty barwnej dobrane pomiarem murawy W1
- *  (scripts/mecz3d/kontrast_murawy.py, mediana zielonych pikseli 30–55% × 20–70% kadru) do Gry B: dzień N1/N2 L ≈ 0,50,
- *  nasycenie ≈ 0,69; noc N4 L ≈ 0,51, nasycenie ≈ 0,68 — na darni sesji 7 o fizycznym albedo (b8b07d340, a1498d384). MODEL. */
-const EKSPOZYCJA = { dzien: 1.5, noc: 1.5 }, EKSPOZYCJA_DYSC = { futsal: 1.0, plaza: 1.1 }, NASYCENIE = { dzien: 0.9, noc: 0.92 };
-/** Śnieg w dzień (poprawki 33e2d18b7 / 0a030dce8): ekspozycja i nasycenie przypięte (deszcz też) do wartości sprzed kalibracji szerokiego planu
- *  26.12 (1,6 × 0,92; 0,88 × 0,82) — szary, pochmurny dzień bez zmian. Dzień W1 ↔ N1:2/N5: ekspozycja 1,6 → 1,5, nasycenie 0,88 → 0,9. MODEL. */
-const NASYCENIE_DYSC = 0.88, SNIEG_DZIEN = { ekspozycja: 1.6 * 0.92, nasycenie: 0.88 * 0.82 }, DESZCZ_DZIEN = { ekspozycja: 1.6, nasycenie: 0.88 };
-/** Szeroki plan TV nocą (26.12, porownanie-klatek: murawa W1 ↔ N4:9, dolne 60% kadru): ekspozycja 1,5 i jupitery ×3,9 (było 1,75 i ×5 —
- *  murawa +18 jasności, p95 +14), barwa jupiterów ok. 5600 K i neutralniejszy ton kadru (było R−Y +9: za ciepło, H 89° zamiast 96°). MODEL. */
-const JUPITERY_NOC = { moc: 3.9, barwa: 0xfff4ea };
 /** Noc jak N4 (cały kadr, nie tylko murawa): misa ×misa, tłum ×tlum, winieta kadru (brzegi murawy ciemniej, jasno pod jupiterami),
  *  blask jupiterów (bloom). Cel: L całego kadru i pasa trybun/nieba ±0,05 od N4 (scripts/mecz3d/jasnosc_kadru.py). MODEL. */
 /** Budżet kibiców 3D (osób, zasięg m) wg szczebla — propozycja sesji 5; 4K/wysoka: z profilu jakości stadionu. Słabe ~105 tys. trójkątów. */
 // niska/minimalna (SE2/XR/Mali): bez kibiców 3D — pomiar CPU ×4: 120 osób/22 m podniosło klatkę z ~26 do 37–42 ms (< 30 kl./s)
 const KIBICE_3D: Record<string, { budzet: number; zasieg: number }> = { "średnia": { budzet: 250, zasieg: 30 } };
-const BLISKO_NAS = 1.08;
+const BLISKO_NAS = 1.02;
 /** Noc bez kompozytora (szczeble niska / minimalna, ścieżka WebGPU): bez korekty barwnej, winiety i mapy otoczenia murawa PBR wychodzi
  *  ciemniejsza i bardziej nasycona niż W1 z kompozytorem — kompensacja ekspozycją ACES (×), światłem nieba (×) i nasyceniem albeda
  *  murawy (×). Cel: W1 noc „slaby” ≈ iPhone 17 (L murawy ~0,56, nasycenie ~0,65; kontrast_murawy.py). MODEL. */
 const BEZ_KOMPOZYTORA_NOC = { ekspozycja: 1.3, niebo: 1, nasMurawy: 0.84 };
-/** Murawa nocą, scena 26.12 (wzór gracza: wieczorny mecz Lecha w transmisji — średnia, ciepła zieleń, równe światło; było limonkowo
- *  i za jasno: W1 noc H 93°, S 0,65, L 0,56). Albedo murawy nocą: nasycenie ×nas, jasność ×jasn, odcień +odcien° (HSL) — W1 noc
- *  ok. H 100°, S 0,55, L 0,45 (zrzuty.mjs --kalibracja --noc, mh). Wszystkie szczeble (niska/minimalna dokładają BEZ_KOMPOZYTORA_NOC);
- *  dzień bez zmian. MODEL. */
-const MURAWA_NOC = { nas: 0.82, jasn: 0.72, odcien: 4 };
 /** Po golu (2.1.26, kolejność transmisji wg koordynatora): gol na żywo z kamery TV, po ZBL_PO_GOLU s strzelec z bliska (3 s, cieszynka),
  *  powtórka GOL_DO_POWTORKI klatek (1/60 s gry) po golu — po zbliżeniu; potem wznowienie. Było: powtórka po 1,25 s. MODEL. */
 const ZBL_PO_GOLU = 1.6, GOL_DO_POWTORKI = 265; // 2.1.27: zbliżenie 1,6 s po golu — koledzy zdążą dobiec (rdzeń: od 0,3 s)
-/** Położenie słońca dnia (cel 0, 0, 0): ok. 36° nad horyzontem, 45° do osi boiska (28° — cień na prawie całym boisku), od strony kamery TV (+z) — pas cienia trybuny głównej. MODEL. */
-const SLONCE_DNIA: [number, number, number] = [92, 95, 93];
-/** Światło sceny 26.12 (decyzja gracza 25.12: kierunek słońca / jupiterów mocniej, mniej równego światła otoczenia, ciemniejsze tło,
- *  wyraźny cień pod zawodnikiem i własny na ciele; twarz bez przepaleń i nie czarna). Dzień ze słońcem: słońce ×, niebo (półkula) ×,
- *  mapa otoczenia ×, siła cienia ×, ekspozycja ACES; noc: mapa otoczenia × (niebo już ×0,1), jupitery ×. Kadry: zrzuty.mjs --swiatlo. MODEL. */
-const SWIATLO_26 = { dzien: { slonce: 1.25, niebo: 0.65, hdri: 0.65, cien: 1.3, ekspozycja: 1.45 }, noc: { hdri: 0.6, jupitery: 1.12 } };
 /** Zbliżenia (rez „zblizenie”, kamera narzędzi / studia, odległość kamera–cel < odleglosc m; 2.1.24): niższa ekspozycja ACES (biel
  *  strojów ≤ ~90%, skóra z rysami — arkusz S5 2.1.24; noc pod jupiterami biel jaśniejsza → 0,6) i blask tylko ze źródeł światła (próg bloomu przed ACES wyżej, słabszy).
  *  Przejście płynne (stała czasu `tau` s, ~95% po 3·tau). Szeroki plan TV (W1 dzień/noc 74ecd27bd / 20bb1e032) bez zmian. MODEL. */
-const ZBLIZENIE = { ekspozycja: 0.85, /* 2.1.26: 0,72 → 0,85 — zbliżenie dnia przy nowym, niższym słońcu było prawie czarne (koordynator); kąt ze słońcem za kamerą — rezyser */ ekspozycjaNoc: 0.6, prog: 2.6, sila: 0.6, odleglosc: 15, tau: 0.1 };
+const ZBLIZENIE = { ekspozycja: 0.85, /* 2.1.26: 0,72 → 0,85 — zbliżenie dnia przy nowym, niższym słońcu było prawie czarne (koordynator); kąt ze słońcem za kamerą — rezyser */ ekspozycjaNoc: 0.8, prog: 2.6, sila: 0.6, odleglosc: 15, tau: 0.1 };
 /** id3d cieszynki (engine/tozsamosc/katalog: 0 w miejscu, 1 narożnik, 2 ławka, 3 ślizg, 4 herb, 5 trybuny) → klip studia ruchu */
 /** cieszynki na stojąco (pętla w ruchStudio) — kolejne po pierwszej w czasie jednej cieszynki (2.1.27) */
 const STOJACE_RADOSCI = ["radoscSalut", "radoscNiebo", "radoscHerb", "radoscUcho", "radoscTaniec", "radoscKolyska"];
 const KLIP_CIESZYNKI: Record<number, string> = { 0: "radoscNiebo", 1: "radoscTaniec", 2: "radoscGwiazda", 3: "radoscSlizgKolana", 4: "radoscHerb", 5: "radoscSalut" };
-/** mnożnik barw RGB korekty kadru (lekko ciepło: murawa wzorca H ≈ 95°, B−Y ujemne). MODEL. */
-const TON_KADRU: [number, number, number] = [1.02, 1.0, 0.94], TON_KADRU_NOC: [number, number, number] = [1.0, 1.0, 0.97];
-const NOC_TV = { misa: 0.28, krzesla: 0.28, tlum: 0.25, tlumKoniec: 0.55, winieta: 0.58, bloom: 0.45, promien: 0.22, prog: 2.2, gora: 0.95 }, WINIETA_DZIEN = 0.12;
+/** 2.2.0: wariant planu cieszynki (three/realizm3d/cieszynki) → klip; „nazwisko” — klipu brak, gra firmowa */
+const KLIP_WARIANTU: Record<string, string> = { samolot: "radoscSamolot", cisza: "radoscUcho", skromnie: "radoscPiesc" };
+const NOC_TV = { misa: 0.28, krzesla: 0.28, tlum: 0.25, tlumKoniec: 0.55, gora: 0.95 };
 
 function ScenaMeczu(o: OpcjeMeczuGranego) {
   const host = useRef<HTMLDivElement | null>(null);
@@ -285,7 +285,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // Safari na iPhonie: główna ścieżka WebGL2 (decyzja: gracz gra w przeglądarce/PWA); WebGPU tam, gdzie stabilne (Chrome)
       const ios = /iPhone|iPad/.test(navigator.userAgent);
       try { void (navigator as Navigator & { storage?: { persist?: () => Promise<boolean> } }).storage?.persist?.(); } catch { /* bez trwałej pamięci */ }
-      fz("d_przedRendererem"); u = await utworzRenderer({ nazwa: "mecz-grany", antialias: reg.jakosc.cienie > 0, tylkoWebGL: ios }); fz("d_rendererUtworzony");
+      fz("d_przedRendererem"); u = await utworzRenderer({ nazwa: "mecz-grany", antialias: reg.jakosc.cienie > 0 && !reg.jakosc.bloom /* z kompozytorem płótno dostaje gotowy obraz: jego wygładzanie nic nie daje, a na iPhonie bierze ok. 100 MB */, tylkoWebGL: true }); fz("d_rendererUtworzony");
       if (anul) { u.zwolnij(); return; }
       const W = () => el.clientWidth || 390, H = () => el.clientHeight || 700;
       const dopasuj = () => { const r = reg.rozmiar(W(), H(), devicePixelRatio); u!.setPixelRatio(r.ratio); u!.setSize(W(), H()); };
@@ -311,63 +311,21 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const dataSceny = dataStu7 ?? o.data; // data gry dla ubioru, opadów, sezonu i postaci — ta sama co pora (studio zrzutów)
       const pogodaW = o.pogoda === "snieg" && pm.plan && pm.plan.pogoda !== "snieg" ? pm.plan.pogoda : o.pogoda;
       const noc = pm.noc, wieczor = pm.wieczor;
-      u.renderer.toneMapping = THREE.ACESFilmicToneMapping; u.renderer.toneMappingExposure = noc ? EKSPOZYCJA.noc : EKSPOZYCJA.dzien; // noc: jupitery dają jasność murawy, misa i niebo ciemne (N4) // jasna, równa murawa w kadrze głównym (luminancja 0,46–0,53 — FILMY_ANALIZA §5)
+      u.renderer.toneMapping = THREE.ACESFilmicToneMapping; // szczeble bez łańcucha obrazu (KompozytorTV ma własną krzywą); ekspozycja — swiatloMeczu
       u.renderer.outputColorSpace = THREE.SRGBColorSpace;
       odswiezLicznikFps(); ustawDopisekFps(reg.opis());
       (diagStartu ? faza2 : faza)("renderer"); await porcja(); if (anul) return;
       // —— stadion, światło ——
       // dyscyplina (futsal / plaża — profil sesji 3): wymiary rdzenia przed odgrywaczem; 11 × 11 — domyślne (sprzątanie przy zwolnieniu)
       const dys = o.dyscyplina; ustawDyscypline(dys ? wymiaryZProfilu(dys) : null);
-      // hala / plaża: obiekt ma własne światło (stadionFP.reflektory — oprawy LED nad parkietem, słońce nad plażą); ekspozycja ACES
-      // stadionu 11 × 11 (1,6 dzień) prześwietlała parkiet i piasek (zrzut sesji 3) — MODEL: futsal 0,8, plaża 1,1
-      if (dys) u.renderer.toneMappingExposure = EKSPOZYCJA_DYSC[dys.dyscyplina];
-      else if (pogodaW === "snieg" && !noc) u.renderer.toneMappingExposure = SNIEG_DZIEN.ekspozycja; // pochmurny dzień: niższy kontrast
-      else if (pogodaW === "deszcz" && !noc) u.renderer.toneMappingExposure = DESZCZ_DZIEN.ekspozycja; // mokra, ciemniejsza murawa — bez zmian
       ustawWymiaryBoiska(dys ? dys.boisko.dl : 105, dys ? dys.boisko.sz : 68);
       const lekka = reg.jakosc.tlum < 9000;
-      let slonceKier: [number, number] | undefined; // poziomy kierunek ku słońcu (zbliżenie: słońce za kamerą); noc — brak
-      let dzienSlonca = false; // dzień 11 × 11 ze słońcem — światło sceny 26.12 (SWIATLO_26)
-      const sw = swiatla(scena, noc, pogodaW === "mgla", lekka, wieczor, pogodaW === "snieg" || pogodaW === "deszcz" ? pogodaW : null);
-      // 2.1.26 (decyzja gracza 25.12 i nagranie dzienne z Poznania): słońce dnia nisko i z boku, od strony kamery TV — ostry pas cienia
-      // trybuny głównej na bliższej części murawy, jasny pas słońca dalej, zawodnicy oświetleni z boku (bryła, twarz nie czarna).
-      // Było (60, 80, 45): ok. 47° nad horyzontem — dach nie rzucał cienia na boisko. Tylko dzień 11 × 11 ze słońcem (śnieg / deszcz / mgła bez zmian).
-      if (!noc && !wieczor && !dys && pogodaW !== "snieg" && pogodaW !== "deszcz" && pogodaW !== "mgla" && sw.slonce) { sw.slonce.position.set(SLONCE_DNIA[0], SLONCE_DNIA[1], SLONCE_DNIA[2]); sw.slonce.updateMatrixWorld();
-        const D = SWIATLO_26.dzien; sw.slonce.intensity *= D.slonce; sw.hemi.intensity *= D.niebo; sw.slonce.shadow.intensity = Math.min(1, sw.slonce.shadow.intensity * D.cien); dzienSlonca = true; u.renderer.toneMappingExposure = D.ekspozycja; sw.slonce.shadow.radius = Math.max(sw.slonce.shadow.radius, 2.5); }
-      if (!noc && sw.slonce) { const p = sw.slonce.position, L = Math.hypot(p.x, p.z) || 1; slonceKier = [p.x / L, p.z / L]; }
-      // deszcz: delikatna mgiełka w oddali (trybuny po drugiej stronie lekko przymglone, MODEL) — gra czytelna, bez zasłaniania
-      if (pogodaW === "deszcz" && !noc && !(scena.fog instanceof THREE.Fog)) scena.fog = new THREE.Fog(0x9aa3ad, 140, 420);
-      // hala: pod dachem nie ma słońca ani nieba — zostaje słabe światło kierunkowe (cień pod zawodnikami z opraw nad boiskiem, MODEL)
-      // śnieg (dzień): pełne zachmurzenie — słońce za chmurami (rozproszone, bez ostrych cieni), więcej światła nieba, chłodny balans
-      // (MODEL; nasycenie i ekspozycja niżej — niżej, przy korekcie barwnej)
-      if (pogodaW === "snieg" && !noc && !dys) { if (sw.slonce) { sw.slonce.intensity *= 0.3; sw.slonce.color.set(0xe6ecf5); sw.slonce.shadow.radius = 8; } sw.hemi.intensity *= 1.35; sw.hemi.color.set(0xdfe7f2); scena.background = new THREE.Color(0xc9d0d8); }
-      // plaża (sesja 3, nagrania transmisji MŚ): słońce z planu pory meczu (poraMeczu: data z terminarza plaży, godzina, miasto — tv/slonce),
-      // nie stałe położenie stadionu 11 × 11 (ok. 47°) — w południe wysoko: krótkie, ostre cienie jak w transmisjach z piasku
-      if (dys?.dyscyplina === "plaza" && sw.slonce && pm.plan && !noc && pm.plan.wysSt > 5) { sw.slonce.position.copy(sw.slonce.target.position).addScaledVector(pm.plan.slonce.kier, 110); sw.slonce.shadow.radius = Math.min(sw.slonce.shadow.radius, 1.5);
-        // bezchmurne południe nad piaskiem: więcej światła wprost ze słońca, mniej rozproszonego (jasny piasek odbija i „zalewał” cienie) —
-        // MODEL: proporcja słońce : niebo dobrana do kontrastu cieni w transmisjach, jasność piasku w słońcu bez zmian (ekspozycja plaży 1,1)
-        sw.hemi.intensity *= 0.6; sw.slonce.intensity *= 1.2; }
-      if (dys?.dyscyplina === "futsal") { sw.hemi.intensity = 0; if (sw.slonce) { sw.slonce.intensity = 0; sw.slonce.castShadow = false; } for (const sp of sw.spoty) sp.intensity = 0; } // hala: tylko światło obiektu (hala3d sesji 3: półkula + 4 oprawy + panele LED)
-      // mapa cieni: bokMapyCieni (4096 na szczeblu 4K, na iPhonie najwyżej 2048, 1024 niżej)
-      // noc jak Gra B N4: czarne niebo, mgła prawie czarna (misa stadionu ciemna i kontrastowa, boisko w świetle jupiterów)
-      if (noc) {
-        scena.background = new THREE.Color(0x020306); if (scena.fog instanceof THREE.Fog) scena.fog.color.set(0x05070b);
-        // NOC jak Gra B N4 (@1:38, @2:20): bez światła nieba — otoczenie prawie zero (poza oświetlonym boiskiem niemal czarno);
-        // kluczowe światło to jupitery (4 maszty / rzędy pod dachem): plamy światła na murawie i spadek ku liniom bocznym,
-        // kilka miękkich cieni zawodników (po jednym od masztu); słaba poświata kierunkowa tylko jako cień główny
-        sw.hemi.intensity *= 0.1;
-        sw.slonce.intensity = 0.55; sw.slonce.color.set(0xfff3e2); // ciepła biel jak jupitery (N4: murawa żółtawa, nie niebieska)
-        // scena wzorcowa 26.12: nocą stadion nie rzuca cienia (jupitery na masztach / pod dachem — bez ostrych klinów trybun i dachu na murawie),
-        // więc przebiegi cieni rysują tylko postacie i piłkę; ile masztów rzuca cień — cienieJupiterow() niżej (wg szczebla, też przy zmianie)
-        sw.spoty.forEach((sp, i) => {
-          sp.intensity *= JUPITERY_NOC.moc * (dys ? 1 : SWIATLO_26.noc.jupitery); sp.color.set(JUPITERY_NOC.barwa); /* ok. 5600 K — w zakresie UEFA 4200–6200 K; N4:9 R−Y, H */ sp.decay = 1.6; sp.distance = 260; sp.angle = 0.62; sp.penumbra = 0.85;
-          sp.target.position.set(Math.sign(sp.position.x) * 14, 0, Math.sign(sp.position.z) * 6); sp.target.updateMatrixWorld();
-          sp.shadow.mapSize.set(1024, 1024); sp.shadow.radius = 4; sp.shadow.bias = -0.0006; sp.shadow.intensity = 0.55; sp.shadow.camera.near = 20; sp.shadow.camera.far = 230;
-        });
-      }
-      if (sw.slonce) { const ms = bokMapyCieni(reg.jakosc, ios); sw.slonce.castShadow = reg.jakosc.cienie > 0 && !(noc && reg.jakosc.cienie > 1); sw.slonce.shadow.mapSize.set(ms, ms); } // noc: poświata bez własnego cienia, gdy cienie dają jupitery
+      // światła, tło, mgła i ekspozycja wg pory, pogody i dyscypliny (mecz3d/swiatloMeczu); nocą stadion nie rzuca cienia — tylko postacie i piłka od jupiterów
+      const { sw, slonceKier, obraz: obr, hdri: hdriMoc } = swiatloMeczu(scena, u.renderer, { noc, wieczor, pogoda: pogodaW, lekka, dyscyplina: dys?.dyscyplina, plan: pm.plan });
+      if (sw.slonce) { const ms = bokMapyCieni(reg.jakosc, ios); sw.slonce.castShadow = reg.jakosc.cienie > 0 && sw.slonce.intensity > 0 && !(noc && reg.jakosc.cienie > 1); sw.slonce.shadow.mapSize.set(ms, ms); } // noc: poświata bez własnego cienia, gdy cienie dają jupitery
       // ubiór stadionu wg rozgrywek (sesja 7, ubiorStadionuMeczu): reklamy z umów / czysty stadion UEFA, tablica wg szczebla, oprawa, LED
       fz("d_przedUbiorem"); const ubP = dys ? null : przygotujUbiorStadionu(s, m); fz("d_ubiorStadionu");
-      const stad = dys ? dys.obiekt(lekka) : zbudujStadion(s, ubP!.obiekt(kD), { tablica: ubP!.tablica, noc, wieczor, snieg: pogodaW === "snieg", deszcz: pogodaW === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka,
+      const stad = dys ? dys.obiekt(lekka) : zbudujStadion(s, ubP!.obiekt(kD), { tablica: ubP!.tablica, noc, wieczor, snieg: pogodaW === "snieg", deszcz: pogodaW === "deszcz", mroz: mrozDachu(pm.plan?.temp, m.realizm?.pogoda), widzowie: o.widzowie ?? reg.jakosc.tlum, lekka,
         // kibice 3D z postaci 4K w bliskich rzędach (sesja 5, d1f4aff5) także na słabszych szczeblach; dalej sylwetki + ton sektora (tlumTV)
         ...(KIBICE_3D[reg.jakosc.nazwa] ? { kibice3d: KIBICE_3D[reg.jakosc.nazwa] } : {}),
         // 2.1.25 (S7, b95db55fe): budowa w krokach — od razu boisko z bandami, reszta w stad.kroki (wykonane niżej, przed scena.add)
@@ -376,13 +334,28 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         ...((o.widzowie ?? 1) > 0 && (kD.pojemnosc ?? 0) >= 3000 && (m.sektorGosci ?? 0) > 0
           // kibice noszą barwy KLUBU (szaliki, koszulki klubowe), nie strój meczowy dnia: komplet wyjazdowy (np. czarny Cracovii)
           // ubierał sektor gości na czarno — barwy klubu z data/barwy, strój meczu tylko gdy klub nie ma barw
-          ? { goscie: { kolory: barwyKibicowGosci(kG.nazwa, o.stroje?.gosc.pole), ile: Math.min(900, m.sektorGosci ?? 300) } } : {}) }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
+          ? { goscie: { kolory: barwyKibicowGosci(kG.nazwa, o.stroje?.gosc.pole), ile: Math.min(900, m.sektorGosci ?? 300), razem: !!m.zgodaMecz, kosa: relacjaKlubow(s, m.dom.klubId, m.gosc.klubId)?.typ === "kosa" } } : {}),
+        kadry: [ubiorKadry(kD.nazwa), ubiorKadry(kG.nazwa)],
+        ...(m.wsparcie ? { przyjaciele: { dom: m.wsparcie.dom.map((x) => x.kolory), gosc: m.wsparcie.gosc.map((x) => x.kolory) } } : {}) }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
       // kroki stadionu (S7): trybuny, kibice per sektor, widownia, detale, otoczenie klubu — wszystkie pola stadionu (obrysy, trybuny,
       // ledy, tablica, reflektory, otoczenie) są kompletne dopiero po ostatnim; lista rośnie w trakcie (kibice per trybuna) → indeks.
       // Kolejność: przed scena.add, ubiorem stadionu (nadpisuje uniformy kibiców), hakiem otoczenia, misą, tłumem i klinem TV.
       { const krokiSt = (stad as { kroki?: (() => void)[] }).kroki ?? [];
         for (let i = 0; i < krokiSt.length; i++) { krokiSt[i](); fz(`d_stadionKrok${i}`); await porcja(); if (anul) { (stad as { dokoncz?: () => void }).dokoncz?.(); return; } } }
       scena.add(stad.grupa);
+      // murawa scen meczu (grafika 4K, zasoby/murawa4k): przed ubiorem stadionu, bo ten sadza na niej źdźbła 3D i ślady meczu. Stadion w trybie
+      // lekkim kładzie na boisko teksturę z canvasu — tu dostaje ten sam materiał darni co reszta szczebli; najsłabsze szczeble: wariant tani.
+      if (!dys) {
+        if (lekka) for (const ch of stad.grupa.children) {
+          const ms = ch as THREE.Mesh, mt = ms.material as THREE.MeshStandardMaterial | undefined, g = ms.geometry as THREE.PlaneGeometry | undefined;
+          if (!ms.isMesh || !mt || Array.isArray(mt) || !mt.map || mt.userData?.murawa || g?.type !== "PlaneGeometry" || Math.abs(ms.rotation.x + Math.PI / 2) > 1e-3) continue;
+          const pole = Math.abs(g.parameters.width - 105) < 0.5 && Math.abs(g.parameters.height - 68) < 0.5;
+          const nowy = materialMurawy({ poziom: kD.poziom ?? 1, linie: pole, ...(pole ? { wymiary: [105, 68] as [number, number] } : {}) });
+          nowy.polygonOffset = mt.polygonOffset; nowy.polygonOffsetFactor = mt.polygonOffsetFactor; nowy.polygonOffsetUnits = mt.polygonOffsetUnits;
+          ms.material = nowy; mt.map?.dispose(); mt.dispose();
+        }
+        stad.grupa.traverse((x) => { const ms = x as THREE.Mesh; if (ms.isMesh && !Array.isArray(ms.material) && (ms.material as THREE.Material)?.userData?.murawa) ms.material = murawa4k(ms.material as THREE.Material, { tania: nisko, renderer: u!.renderer }) ?? ms.material; });
+      }
       // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — 2.1.27 (G58, sesja 3): plaża to lato — temperatura dnia meczu z silnika plaży
       // (o.temp) dla ubioru postaci (tempDysc → haki ubioru sesji 5) i tłumu areny (wspólne U_UBIOR kibiców: uZima z temperatury, jak
       // sezon3d 11 × 11; ≥ 20 °C — MODEL: same koszulki, bez czapek zimowych). Bez profilu dyscypliny albo temperatury — bez zmian.
@@ -397,7 +370,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       await porcja(); if (anul) return;
       // [mecz3d] 2.1.24: hak otoczenia (sesja 7 — ludzie poza boiskiem, flagi, oprawy; mecz3d/haki.ts): raz po stadionie, klatka niżej
       fz("d_zbudujStadion"); const otoczenie = zalozOtoczenie({ scena, s, m, stadion: stad.grupa, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, profil: lekka ? "lekki" : "pelny",
-        jakosc: reg.jakosc.nazwa === "minimalna" ? 0 : reg.jakosc.nazwa === "niska" ? 1 : reg.jakosc.nazwa === "średnia" ? 2 : 3, noc, pogoda: pogodaW, data: dataSceny, hala: !!HALA, powtorkaAkcji: !!o.powtorkaAkcji });
+        jakosc: reg.jakosc.nazwa === "minimalna" ? 0 : reg.jakosc.nazwa === "niska" ? 1 : reg.jakosc.nazwa === "średnia" ? 2 : 3, noc, pogoda: pogodaW, data: dataSceny, hala: !!HALA, ...(HALA ? { druzyny: ([0, 1] as const).map((i) => ({ nazwa: HALA.h.nazwy[i], herb: (() => { try { return HALA.h.projekt?.(i)?.herb; } catch { return null; } })() })) } : {}), powtorkaAkcji: !!o.powtorkaAkcji });
       fz("d_otoczenieZalozone"); await porcja(); if (anul) return;
       // budowa otoczenia porcjami (S7: ludzie → flagi → oprawy → race → reżyser trybun i most dźwięku) — przed pierwszą klatką
       { let i = 0; for (const f of otoczenie.kroki) { f(); fz(`d_otoczenieKrok${i++}`); await porcja(); if (anul) return; } }
@@ -426,46 +399,40 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const aniso = Math.min(reg.jakosc.tekstury >= 2048 ? 16 : 4, u.renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
       scena.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined; for (const mt of Array.isArray(mm) ? mm : mm ? [mm] : []) for (const k of ["map", "normalMap", "roughnessMap"] as const) { const tx = mt[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });
       // odbicia (stroje, piłka, bandy): mapa otoczenia z PMREM — tylko WebGL i szczeble ≥ średnia
-      const mnHdri = noc && !dys ? SWIATLO_26.noc.hdri : dzienSlonca ? SWIATLO_26.dzien.hdri : 1; // światło otoczenia sceny 26.12
-      if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = (noc ? 0.25 : 0.4) * mnHdri; pm.dispose(); } catch { /* bez mapy otoczenia */ }
+      const natHdri = hdriMoc; // natężenie mapy nieba wg pory i pogody (swiatloMeczu)
+      if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = natHdri; pm.dispose(); } catch { /* bez mapy otoczenia */ }
         // niebo HDRI zamiast pokoju studyjnego (sesja 7, cb93b19e9: Poly Haven CC0, ładowane leniwie) — przy błędzie zostaje RoomEnvironment
-        otoczenieHdri(u.renderer, nieboDlaMeczu(noc, wieczor, pogodaW)).then((tx) => { if (anul) return; scena.environment = tx; scena.environmentIntensity = (noc ? 0.25 : 0.4) * SILA_HDRI * mnHdri; }).catch(() => {}); }
+        otoczenieHdri(u.renderer, nieboDlaMeczu(noc, wieczor, pogodaW)).then((tx) => { if (anul) return; scena.environment = tx; scena.environmentIntensity = natHdri * SILA_HDRI; }).catch(() => {}); }
       // cień słońca: ciasne pudło wokół akcji (przesuwane za kamerą) → ostre cienie zawodników przy tej samej mapie
       const slonce = sw.slonce; if (slonce) { Object.assign(slonce.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 400 }); slonce.shadow.camera.updateProjectionMatrix(); slonce.shadow.bias = -0.00025; slonce.shadow.normalBias = 0.03; }
       // murawa (wspólny moduł zasoby/murawa — bez kopii): wzór koszenia klubu (engine/murawa: wybór gracza) albo wariant stadionu;
       // dłuższe koszenie (34 mm) — pasy o kontraście ok. 6–9% w kadrze głównym, jak w nowszych filmach (FILMY_ANALIZA §5)
-      // 2.1.25 (S7: „murawa nocą na androidzie blada i wyprana”, L ~185 wobec ~130): szczeble bez kompozytora (niska / minimalna) budują
-      // stadion w trybie lekkim, a ten kładzie na boisko starą teksturę z canvasu (stadion3d) — bez PBR darni, z innym odcieniem (H 113°
-      // zamiast 95°) i kontrastem; tani wariant PBR (tanaMurawa, 47b8e6a5e) niżej nie miał czego podmienić. Boisko i pas wokół dostają
-      // materiał PBR modułu murawy (dalej: parametry klubu i tani wariant jak dotąd). Bez nowych wywołań (ta sama siatka, inny materiał).
-      // Tylko nocą (dzień „niska” bez zmian); kompensację braku korekty barwnej i mapy otoczenia — BEZ_KOMPOZYTORA_NOC niżej.
+      // szczeble bez kompozytora (niska / minimalna) nocą: kompensacja braku korekty barwnej i mapy otoczenia — BEZ_KOMPOZYTORA_NOC niżej
       const bezKompozytora = !(u.tryb === "webgl" && reg.jakosc.bloom), kompNoc = bezKompozytora && noc && !dys;
-      if (lekka && kompNoc) for (const ch of stad.grupa.children) {
-        const ms = ch as THREE.Mesh, mt = ms.material as THREE.MeshStandardMaterial | undefined, g = ms.geometry as THREE.PlaneGeometry | undefined;
-        if (!ms.isMesh || !mt || Array.isArray(mt) || !mt.map || mt.userData?.murawa || g?.type !== "PlaneGeometry" || Math.abs(ms.rotation.x + Math.PI / 2) > 1e-3) continue;
-        const pole = Math.abs(g.parameters.width - 105) < 0.5 && Math.abs(g.parameters.height - 68) < 0.5;
-        const nowy = materialMurawy({ poziom: kD.poziom ?? 1, linie: pole, ...(pole ? { wymiary: [105, 68] as [number, number] } : {}) });
-        nowy.polygonOffset = mt.polygonOffset; nowy.polygonOffsetFactor = mt.polygonOffsetFactor; nowy.polygonOffsetUnits = mt.polygonOffsetUnits;
-        ms.material = nowy; mt.map?.dispose(); mt.dispose();
-      }
       { const mats: THREE.Material[] = []; stad.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm) && mm.userData?.murawa) mats.push(mm); });
         let wm: ReturnType<typeof widokMurawy> | null = null; try { wm = widokMurawy(s, kD.id, { mokro: pogodaW === "deszcz", wielki: false }); } catch { wm = null; }
         // [mecz3d] 2.1.23 (kolejka S4 pkt 2): szron przy opadzie śniegu zgodny z planem pogody S7 — płyta odśnieżona przed meczem
         // (śnieg na płycie z modułu murawy: wm.snieg) ma tylko lekki nalot świeżego opadu, linie i zieleń czytelne; płyta pod śniegiem —
         // mocniejszy szron między płatami pokrywy. Murawa podgrzewana — zielona. MODEL: 0,3 / 0,6 (było 0,85 zawsze — siwa płyta, słabe linie).
         const szronMurawy = pogodaW === "snieg" && (kD as { murawa?: string }).murawa !== "podgrzewana" ? ((wm?.snieg ?? 0) > 0.3 ? 0.6 : 0.3) : 0;
+        // 2.2.0 (nicNieGinie): bez danych modułu murawy — zużycie z liczby meczów na boisku, pory roku i pogody, jak stara scena
+        let zuzZapas = 0; if (!wm) try { zuzZapas = zuzycieMurawy(s, kD as Parameters<typeof zuzycieMurawy>[1], (kD.poziom ?? 1) >= 7, pogodaW === "deszcz" || pogodaW === "snieg"); } catch { zuzZapas = 0.2; }
         const wk = wariantKoszenia(kD.nazwa, kD.poziom ?? 1);
-        for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie, snieg: wm.snieg > 0.3, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: 0, snieg: false, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
-        if (noc && !dys) { const kol = new Set<THREE.Color>(); stad.grupa.traverse((x) => { const kU = ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData?.murawa?.uKol?.value as THREE.Color | undefined; if (kU && !kol.has(kU)) { kol.add(kU); const h = { h: 0, s: 0, l: 0 }; kU.getHSL(h); kU.setHSL((h.h + MURAWA_NOC.odcien / 360) % 1, h.s * MURAWA_NOC.nas, h.l * MURAWA_NOC.jasn); } }); } // murawa nocą (MURAWA_NOC)
+        for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie, snieg: wm.snieg > 0.3, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: zuzZapas, snieg: false, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
         if (kompNoc) { const kol = new Set<THREE.Color>(); stad.grupa.traverse((x) => { const kU = ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData?.murawa?.uKol?.value as THREE.Color | undefined; if (kU && !kol.has(kU)) { kol.add(kU); const h = { h: 0, s: 0, l: 0 }; kU.getHSL(h); kU.setHSL(h.h, h.s * BEZ_KOMPOZYTORA_NOC.nasMurawy, h.l); } }); }
-        // słaby szczebel (niska / minimalna): tani wariant materiału murawy sesji 7 (47b8e6a5e) o wspólnych uniformach — pomiar SE2/Mali CPU ×4
-        if (nisko) stad.grupa.traverse((x) => { const ms = x as THREE.Mesh; if (ms.isMesh && !Array.isArray(ms.material) && (ms.material as THREE.Material)?.userData?.murawa) ms.material = tanaMurawa(ms.material as THREE.Material) ?? ms.material; });
       // klin kamery TV: otoczenie (drzewa, domy, lampy) między kamerą główną a linią boczną nie wchodzi w dół kadru
       const klinTV = stad.otoczenie ? klinKameryTV(stad.otoczenie, stad.grupa, 34) : null; if (klinTV) u.renderer.localClippingEnabled = true;
       if (noc) stad.grupa.traverse((x) => { (x as THREE.Mesh).castShadow = false; }); // noc: trybuny, dach, bandy, ławki, tunel i reklamy bez cienia (wyżej: jupitery)
       if (slonce && !slonce.target.parent) scena.add(slonce.target);
       // pudło cienia słońca wg kadru (cienSlonca): bez trójkątnych klinów cienia dachu na krawędzi stałego pudła ±38 m
       const cienS = slonce ? cienSlonca(slonce, { misa: [BOISKO.dl / 2 + 45, BOISKO.sz / 2 + 45] }) : null;
+      // druga mapa cienia wokół akcji, miękkie krawędzie, jupitery skupione na akcji (three/tv/cienieMiekkie) — szczeble „wysoka” i „4K”
+      const duzeCienie: THREE.Object3D[] = []; if (reg.jakosc.cienie > 1) { const kula = new THREE.Sphere(); scena.updateMatrixWorld(true);
+        scena.traverse((x) => { const ms = x as THREE.Mesh; if (!ms.isMesh || !ms.castShadow) return; const g = ms.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (kula.copy(g.boundingSphere!).applyMatrix4(ms.matrixWorld).radius > 9) duzeCienie.push(ms); });
+        for (const sp of sw.spoty) { const b = reg.jakosc.nazwa === "4K" && !ios ? 2048 : 1024; sp.shadow.mapSize.set(b, b); } }
+      const cienieSc = reg.jakosc.cienie > 1 ? cienieSceny(scena, { slonce: slonce?.castShadow ? slonce : null, jupitery: noc && dys?.dyscyplina !== "futsal" ? sw.spoty : [], statyczne: duzeCienie, bok: ios ? 1024 : 2048 }) : null;
+      let celKadru: ArrayLike<number> = [0, 0, 0]; // punkt, na który patrzy kamera (ekspozycjaKadru — pętla meczu i przedmeczu)
+      const cienieKadru = () => { if (!u!.renderer.shadowMap.enabled) return; if (slonce?.castShadow) cienS?.klatka(kamera); cienieSc?.klatka(kamera, celKadru); };
       // —— rdzeń meczu ——
       HALA?.start(); // hala: mecz od pierwszej minuty przy każdej budowie sceny (ten sam przebieg z klucza)
       const od = HALA ? odgrywaczFP(HALA.h.zrodlo, { pogoda: {}, aiSedziow: aiSedziowFP(HALA.h.zrodlo.dyscyplina), ...(dys ? { podloze: podlozeZProfilu(dys) } : {}) }) : odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: o.aiSesji6 ?? true, sedziowie: true, graczSd: o.sterowany ? (m.dom.naBoisku.includes(o.sterowany) ? 0 : 1) : undefined, pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" },
@@ -475,6 +442,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       odRef.current = od;
       const kamera = new THREE.PerspectiveCamera(31, W() / H(), 0.5, 1500);
       // —— postacie ——
+      morfyPolowki(u!.renderer as THREE.WebGLRenderer); kartaKompresji(u!.renderer as THREE.WebGLRenderer); const zwalnianie = new Zwalnianie(); (narz as { zwalnianie?: unknown }).zwalnianie = zwalnianie; // 2.2.0: kto zszedł na dobre (zmiana, czerwona), zwalnia pamięć
       const postacie = new Map<string, Postac>(); narz.postacie = postacie; narz.ustawLod = ustawLodSceny; if (diagStartu) (window as unknown as { __scenaTestu?: THREE.Scene }).__scenaTestu = scena; // testy tożsamości (zrzuty.mjs --tozsamosc)
       const kapitanowie: [string | null, string | null] = HALA ? [0, 1].map((sd) => HALA.h.kapitanowie?.[sd] ?? HALA.h.zrodlo.sklady[sd][1] ?? null) as [string | null, string | null]
         : [m.dom, m.gosc].map((z) => { try { return (z as { opaska?: string }).opaska ?? opaskaNaBoisku(s, z.klubId, z.naBoisku); } catch { return null; } }) as [string | null, string | null];
@@ -482,32 +450,44 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // liczona raz na drużynę; hala / plaża i błąd — dawna żółta „C”
       const OPASKA_ZAPAS = { kolor: "#f2c418", napis: "C" };
       // G41 (S7, 2.1.27): opaska kapitana w hali i na plaży z tego samego wzoru co 11 × 11 (znak rozgrywek z projektu kompletu, herb)
-      const opaskaSd = ([m.dom, m.gosc] as const).map((z, sd) => { if (HALA) { try { const pr = HALA.h.projekt?.(sd as 0 | 1); return opaskaHali({ dyscyplina: HALA.h.zrodlo.dyscyplina, druzyna: { id: z.klubId, nazwa: HALA.h.nazwy[sd] }, barwy: barwyKlubu(HALA.h.nazwy[sd]), naszywki: pr?.naszywki, herb: pr?.herb }) ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } } try { return strojMeczu(s, m, z.klubId, { bezEdycji: true }).opaski(true)?.kapitan ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } });
+      const opaskaSd = ([m.dom, m.gosc] as const).map((z, sd) => { if (HALA) { try { const pr = HALA.h.projekt?.(sd as 0 | 1); return opaskaHali({ dyscyplina: HALA.h.zrodlo.dyscyplina, druzyna: { id: z.klubId, nazwa: HALA.h.nazwy[sd] }, barwy: ((k) => (k && kontrastKolorow(k.baza, k.dodatek) >= 1.5 ? [k.baza, k.dodatek] as [string, string] : barwyKlubu(HALA.h.nazwy[sd])))((sd === 0 ? o.stroje?.dom : o.stroje?.gosc)?.pole), naszywki: pr?.naszywki, herb: pr?.herb }) ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } } try { return strojMeczu(s, m, z.klubId, { bezEdycji: true, kit: (sd === 0 ? o.stroje?.dom : o.stroje?.gosc)?.pole }).opaski(true)?.kapitan ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } });
       const kolorKoszulki = new Map<string, string>();
+      const ZALOBA = !HALA && zalobaMeczu(s, m) ? { kolor: "#111111" } : null; // 2.2.0: czarna opaska żałobna u każdego zawodnika (pamięć zmarłego kibica)
       const nalozOpaske = (id: string, kap: boolean) => { const p = postacie.get(id), c = od.ciala.get(id); if (!p?.rig || !c) return;
-        try { opaskaKapitana3D(p.rig, kap ? opaskaSd[c.sd] : null, lekka, kolorKoszulki.get(id)); } catch { /* model bez rig */ } };
-      const aktualizujOpaski = () => { if (HALA) return;
+        try { opaskaKapitana3D(p.rig, kap ? opaskaSd[c.sd] : null, lekka, kolorKoszulki.get(id), ZALOBA); } catch { /* model bez rig */ } };
+      const kapHali = [...kapitanowie] as typeof kapitanowie; // hala / plaża: kapitanowie z protokołu
+      const aktualizujOpaski = () => {
+        // 2.2.0 hala / plaża: kapitan poza boiskiem (wykluczenie) → pierwszy zawodnik z pola składu, który gra; kapitan, który gra, nosi ją sam (MODEL)
+        if (HALA) { for (const sd of [0, 1] as const) { const gra = (sd === 0 ? m.dom : m.gosc).naBoisku, wl = kapHali[sd]; if (!gra.length || !wl) continue;
+          const nowy = gra.includes(wl) ? wl : HALA.h.zrodlo.sklady[sd].slice(1).find((x) => gra.includes(x)) ?? gra.find((x) => x !== HALA.h.zrodlo.sklady[sd][0]); if (!nowy || nowy === kapitanowie[sd]) continue;
+          const stary = kapitanowie[sd]; kapitanowie[sd] = nowy; if (stary) nalozOpaske(stary, false); nalozOpaske(nowy, true); } return; }
         ([m.dom, m.gosc] as const).forEach((z, sd) => { const nowy = (z as { opaska?: string }).opaska; if (!nowy || nowy === kapitanowie[sd]) return;
           const stary = kapitanowie[sd]; kapitanowie[sd] = nowy; if (stary) nalozOpaske(stary, false); nalozOpaske(nowy, true); }); };
       // 2.1.20 (sesja 3, zlecenie sesji głównej): hala / plaża — komplet z nadrukami (sponsorzy, producent, herb) tym samym malarzem
       // co mecz 11 × 11 (wzorStroju.projektZOpcji → malujProjekt, rękawy w tej samej teksturze); jedna tekstura na drużynę i bramkarza
-      const projektyHali = new Map<string, ProjektTekstura>();
-      const projektHali = (sd: 0 | 1, br: boolean, baza: string, dodatek: string, spodenki: string, getry: string, wzor?: string): ProjektTekstura | undefined => {
+      const projektyHali = new Map<string, ProjektTekstura>(), rekawyHali = new Map<ProjektTekstura, THREE.Texture>(); // 2.2.0: rękawy osobno (znak ligi, sponsor) jak w 11 × 11
+      const projektHali = (sd: 0 | 1, br: boolean, baza: string, dodatek: string, spodenki: string, getry: string, wzor?: string, kolnierz?: string): ProjektTekstura | undefined => {
         if (lekka || typeof document === "undefined" || !HALA?.h.projekt) return undefined;
         const kl = `${sd}|${br}`; const jest = projektyHali.get(kl); if (jest) return jest;
         const cv = document.createElement("canvas"), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
         const pt: ProjektTekstura = { tex, gotowe: { value: 0 } }; projektyHali.set(kl, pt);
         const n = HALA.h.projekt(sd);
-        const pr = projektZOpcji({ baza, dodatek, wzor: wzor ?? "jednolity", spodenki, getry, bramkarz: br, sponsorzy: n.sponsorzy, herb: n.herb ?? null });
-        void malujProjekt(pr, 1024, cv).then(() => { tex.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
+        const pr = projektZOpcji({ baza, dodatek, wzor: wzor ?? "jednolity", spodenki, getry, kolnierz, bramkarz: br, sponsorzy: n.sponsorzy, naszywki: n.naszywki, herb: n.herb ?? null });
+        const cR = document.createElement("canvas"), tR = new THREE.CanvasTexture(cR); tR.colorSpace = THREE.SRGBColorSpace; tR.anisotropy = 8; rekawyHali.set(pt, tR);
+        pt.napisy = napisyProjektu(pr); pr.nazwisko = " "; // 2.3.0: numer i nazwisko w tkaninie (nadrukKoszulki)
+        void Promise.all([malujProjekt(pr, 1024, cv, { rekawy: "osobno" }), malujRekawy(pr, 512, cR, { opaska3d: true, opaskiDrugie3d: true })]).then(async () => { for (const t of [tex, tR]) if (!(await skompresuj(t))) t.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
         return pt;
       };
+      /** Postać rzuca i przyjmuje cień (szczeble z mapą bliską); malowana plamka pod stopami zostaje tylko bez map cieni. */
+      const cienPostaci = (g: THREE.Object3D) => g.traverse((x) => { const ms = x as THREE.Mesh; if (!ms.isMesh) return; const wl = reg.jakosc.cienie > 1; if (ms.geometry.type === "CircleGeometry") { ms.visible = !wl; return; } ms.castShadow = wl; ms.receiveShadow = wl; });
       const dodajPostac = (id: string, /** Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.27 — rezerwowy plaży na czas przedmeczu (bez ciała rdzenia, poza mapą postaci meczu) */ rez?: { sd: 0 | 1; bramkarz: boolean }): Postac | undefined => {
         if (!rez && postacie.has(id)) return;
         const c = rez ?? od.ciala.get(id); if (!c) return;
         const z = s.zawodnicy[id], br = c.bramkarz, kol = c.sd === 0 ? barwyKlubu(kD.nazwa) : barwyKlubu(kG.nazwa);
         // stroje z doboru meczu (MeczNaZywo: PZPN IX/140 § 13 — bez kolizji barw, bramkarz kontrastuje), inaczej barwy klubu
-        const kit = o.stroje ? (c.sd === 0 ? o.stroje.dom : o.stroje.gosc)[br ? "br" : "pole"] : undefined;
+        const sdK = o.stroje ? (c.sd === 0 ? o.stroje.dom : o.stroje.gosc) : undefined, lotny = !!HALA && br && HALA.stan.lotni[c.sd] === id;
+        // 2.2.0: lotny bramkarz — koszulka bramkarska z własnym numerem, spodenki i getry drużyny, bez rękawic i ochraniaczy bramkarza
+        const kit = sdK ? (lotny ? kitLotnegoFP(sdK) : sdK[br ? "br" : "pole"]) : undefined;
         const kos = kit?.baza ?? (br ? (c.sd === 0 ? "#f2c418" : "#16a34a") : c.sd === 0 ? barwy[0] : barwy[1]);
         const dod = kit?.dodatek ?? (br ? "#111111" : kol[1]);
         const zh = HALA?.h.zawodnik?.(id); // hala: numer i nazwisko z protokołu sesji 3
@@ -519,19 +499,25 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // rękawice bramkarskie w każdej dyscyplinie (ta sama ścieżka stworzPostac w meczu oglądanym i granym). Długie spodnie, czapka
         // i ochraniacze kolan bramkarza idą z generatora ubioru (generatorUbioru → opcjeModeluUbioru / warstwyPoUtworzeniu), którego
         // ta scena jeszcze nie woła — do uzgodnienia z S5 (model postaci).
+        // 2.2.0: w meczu osobista para z rejestru (marka, krój, wzór, imię albo nazwisko na rzepie) — dotąd nadpisywał ją jednolity kolor stroju;
+        // hala i plaża: tylko bramkarze, którzy grają w rękawicach (graWRekawicachFP); lotny bramkarz — bez rękawic
+        const dyF = (dys as { dyscyplina?: "futsal" | "plaza" } | undefined)?.dyscyplina, zPara = br && !lotny && (!dyF || graWRekawicachFP({ id, dna: z?.dna }, dyF));
         const strojBramkarza = br ? { rekawiczki: dod, rekawiceBr: { dlon: dod } } : {}; // kolor rękawic = dodatek stroju bramkarza (MODEL)
-        const pt = HALA?.h.projekt ? projektHali(c.sd, br, kos, dod, kit?.spodenki ?? (br ? "#111111" : kol[1]), kit?.getry ?? kos, kit?.wzor) : undefined;
+        const pt = HALA?.h.projekt ? projektHali(c.sd, br, kos, dod, kit?.spodenki ?? (br ? "#111111" : kol[1]), kit?.getry ?? kos, kit?.wzor, (kit as { kolnierz?: string } | undefined)?.kolnierz) : undefined;
         // [mecz3d] 2.1.24: haki sesji 5 — opcje ubioru PRZED budową (opcjeModeluUbioru), warstwy po budowie (warstwyPoUtworzeniu)
-        const kh: KontekstPostaci = { id, sd: c.sd, bramkarz: br, zawodnik: z, s, m, lekka, hala: !!HALA, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, noc, wieczor, ...tempDysc,
-          kit: { baza: kos, dodatek: dod, wzor: kit?.wzor, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos } };
-        const oh = opcjeZHakow(kh); // po wyglądzie, przed regułami dyscypliny (plaża boso, podeszwa halowa wygrywa), kolorami kompletu i numerem
-        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        const kh: KontekstPostaci = { id, sd: c.sd, bramkarz: br && !lotny, zawodnik: z, s, m, lekka, hala: !!HALA, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, noc, wieczor, ...tempDysc,
+          kit: { baza: kos, dodatek: dod, wzor: kit?.wzor, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, kolnierz: (kit as { kolnierz?: string } | undefined)?.kolnierz } };
+        const oh = { ...(!z && HALA ? wyglad3D(osobaBezKadry(id, br), { poziom: m.poziom }) : {}), ...opcjeZHakow(kh) }; /* 2.2.0: zawodnik AI hali i plaży — własna osoba */ // po wyglądzie, przed regułami dyscypliny (plaża boso, podeszwa halowa wygrywa), kolorami kompletu i numerem
+        const paraBr = !br ? {} : !zPara ? { rekawiczki: undefined, rekawiceBr: undefined } : oh.rekawiceBr ? { rekawiczki: oh.rekawiczki, rekawiceBr: oh.rekawiceBr, rekawiceMarka: oh.rekawiceMarka } : {};
+        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...paraBr, ...((oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP ? { korki: (oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP } : {}), ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        { const tR = pt && rekawyHali.get(pt); if (tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt!.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         // opaska kapitana (Przepis 4 — 11 × 11 i hala / plaża): 11 × 11 — hierarchia kapitanów silnika; hala — kapitan z protokołu
         // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)
         kolorKoszulki.set(id, kos);
-        if (p.rig && !br && id === kapitanowie[c.sd]) { try { opaskaKapitana3D(p.rig, opaskaSd[c.sd], lekka, kos); } catch { /* model bez rig */ } }
+        if (p.rig && (ZALOBA || id === kapitanowie[c.sd])) { try { opaskaKapitana3D(p.rig, id === kapitanowie[c.sd] ? opaskaSd[c.sd] : null, lekka, kos, ZALOBA); } catch { /* model bez rig */ } }
+        if (p.rig && br && !lotny && dys) { try { const oc = ochraniaczeBramkarzaFP(id, dys.dyscyplina as "futsal" | "plaza", kit?.spodenki ?? "#111111"); if (oc.kolana && !(oh as { lajkryDlugie?: boolean }).lajkryDlugie) ochraniaczeKolan(p.rig, oc.kolana); if (oc.lokcie && !oh.dlugiRekaw) ochraniaczeLokci(p.rig, oc.lokcie, lekka); } catch { /* model bez rig */ } } // 2.2.0: miękkie ochraniacze (Przepis 4.4)
         wywolajHakiPostaci(p, kh); // [mecz3d] 2.1.24: hak sesji 5 (generator ubioru) — warstwy po budowie
-        p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
+        cienPostaci(p.g);
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
         wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); // 2.1.27: też strój i buty planu bliskiego (tekstury morfów −~60 MB). 2.1.26: kształt osoby w siatkach planów 1–2 zamiast tekstury morfów na osobę (pamięć iPhone'a)
@@ -548,12 +534,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         for (const c of od.ciala.values()) { r.ciala[c.sd]++; if (c.bramkarz) r.bramkarze[c.sd]++; if (postacie.get(c.id)?.g.visible) r.widoczne[c.sd]++; } return r; };
       // —— zespół sędziowski (AI sesji 6: engine/aiSedziow3d) — strój kolegium rozgrywek, gesty IFAB z klipów studia ruchu ——
       void ladujRuchStudio().catch(() => false);
-      const strojS = (() => { try { if (o.stroje?.kompletSedziow) return parametrySedziego3d(o.stroje.kompletSedziow, pogodaW === "snieg"); const kpl = zKompletemSedziow(dobierzStroje(kD, kG, m.moja === "gosc" ? "gosc" : "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, undefined, false, kolegiumZWoj((kD as { woj?: string }).woj), s.sezon).kompletSedziow; return parametrySedziego3d(kpl, pogodaW === "snieg"); } catch { return { koszulka: "#161616", dodatek: "#e8e8e8", spodenki: "#111111", getry: "#111111" }; } })();
+      const strojS = (() => { try { if (o.stroje?.kompletSedziow) return parametrySedziego3d(o.stroje.kompletSedziow, pogodaW === "snieg"); const kpl = zKompletemSedziow(dobierzStroje(kD, kG, m.moja === "gosc" ? "gosc" : "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, m.puchar?.nazwa, false, kolegiumZWoj((kD as { woj?: string }).woj), s.sezon).kompletSedziow; return parametrySedziego3d(kpl, pogodaW === "snieg"); } catch { return { koszulka: "#161616", dodatek: "#e8e8e8", spodenki: "#111111", getry: "#111111" }; } })();
       const sedziowie3d = new Map<string, Postac>(), rekwizyty = new Map<string, Rekwizyty>();
       // dźwięk meczu (silnik dzwiek/): start przy pierwszym dotknięciu (wymóg przeglądarek), gwizdek sędziego z intencji AI — raz na (t, rodzaj)
       const gwizdniete = new Set<string>(); let dzwiekStart = false;
       const startDz = () => { if (dzwiekStart) return; if (oRef.current.ukryta) { window.addEventListener("pointerdown", startDz, { once: true }); return; } dzwiekStart = true; try { startDzwieku(Math.min(1, (o.widzowie ?? reg.jakosc.tlum) / 26000)); } catch { /* bez dźwięku */ } };
       window.addEventListener("pointerdown", startDz, { once: true });
+      const klubowiAs = (() => { try { return !HALA && zespolSedziowski3D(s, m).asystenci === "klubowi"; } catch { return false; } })(); // 2.2.0: klasy A–C bez asystentów związkowych — dwaj klubowi w dresach swoich klubów (jak stara scena)
       const dodajSedziego = (id: string) => {
         // 2.1.26 (S5): ubiór sędziego z generatora przez hak (jak opcjeSedziego3d / warstwySedziego starej sceny); bez haka — strój kolegium
         const ks: KontekstSedziego = { id, s, m, lekka, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, ...tempDysc, strojS: strojS as Record<string, unknown> };
@@ -563,16 +550,18 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // (README futsalPlaza, nagrania transmisji): krótki rękaw, gołe nogi (bez lajkr, termo i rękawiczek), bez znaku producenta i naszywki
         // kolegium; kolor koszulki — komplet kolegium jak dotąd (odmienny od obu drużyn i bramkarzy). Po haku ubioru, żeby wygrał.
         const plazaS = (o.dyscyplina as { modelPostaci?: { boso?: true } } | undefined)?.modelPostaci?.boso ? { boso: true, lajkry: undefined, lajkryDlugie: false, termo: undefined, rekawiczki: undefined, dlugiRekaw: false, producent: undefined, naszywka: false } : {};
-        const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...strojS, ...opcjeSedziegoZHakow(ks), ...plazaS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
-        wywolajHakiSedziego(p, ks);
-        p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
-        if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
+        const klubowy = klubowiAs && (id === "A1" || id === "A2");
+        const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...(klubowy ? { ...parametryKlubowegoAsystenta3d(barwyKlubu(id === "A1" ? kD.nazwa : kG.nazwa)[0]), cywil: undefined, dlugiRekaw: true, buty: "#17191d", butyAkcent: "#d9dce0", dna: dnaOsoby("inna", `asystent|${id === "A1" ? m.dom.klubId : m.gosc.klubId}`), rola: "inna" } : { ...strojS, ...opcjeSedziegoZHakow(ks) }), ...plazaS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
+        if (!klubowy) wywolajHakiSedziego(p, ks); else dresAsystenta(p, barwyKlubu(id === "A1" ? kD.nazwa : kG.nazwa)[0], lekka);
+        cienPostaci(p.g);
+        if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 1)) korygujRece(r.kosci, r.korzen, 0.03); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
         rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
+        p.g.userData.sedziaMeczu = true; // krok boczny prawie wyprostowany (pilkarzModel)
         wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); p.g.userData.lodAkt ??= 0; scena.add(p.g); sedziowie3d.set(id, p); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
       };
       // oficjalna piłka rozgrywek (katalog 2026/27: wzór paneli, barwy, znak) — zimą wersja zimowa
-      let matP: THREE.Material; try { matP = materialPilki(pilkaDlaMeczu(s, m as never), { zima: pogodaW === "snieg", jakosc: reg.jakosc.tekstury >= 2048 ? 2 : 1, lekka }); } catch { matP = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }); }
-      const pilka = new THREE.Mesh(new THREE.SphereGeometry(R_PILKI * 1.6, 32, 22), matP);
+      let matP: THREE.Material; try { matP = materialPilki(HALA?.h.pilka ?? pilkaDlaMeczu(s, m as never), { zima: !HALA && pogodaW === "snieg", jakosc: reg.jakosc.tekstury >= 2048 ? 2 : 1, lekka }); } catch { matP = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }); }
+      const pilka = new THREE.Mesh(new THREE.SphereGeometry(R_PILKI * 1.6, 32, 22), matP), obrotP = new ObrotPilki(); // piłka się toczy i kręci (obrotPilki.ts)
       pilka.castShadow = reg.jakosc.cienie > 0; scena.add(pilka);
       // Astra test-7 → MeczGrany3D: miękki cień kontaktowy piłki (detaleBoiska — ten sam moduł co stara scena); bez niego piłka „wisi”
       // nad murawą (szczebel bez mapy cieni: brak cienia, z mapą: cień słońca odsunięty i rozmyty w kilku tekselach)
@@ -587,31 +576,30 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // znacznik miejsca dośrodkowania przy rożnym (PLAN_MECZ3D pkt 19, film 6): pulsujący krąg na murawie w celu zagrania z rdzenia
       const kursorSfg = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.25, 48), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.8, depthWrite: false }));
       kursorSfg.rotation.x = -Math.PI / 2; kursorSfg.position.y = 0.03; kursorSfg.renderOrder = 2; kursorSfg.visible = false; scena.add(kursorSfg);
-      // cienie kontaktowe postaci (jedna siatka instancjonowana), dalekie postacie bez cienia z mapy (wydajność)
-      try { ulepszObraz({ renderer: u.renderer, scena, kamera }, { kontakt: true, cienieDalekie: reg.jakosc.cienie > 1 ? 55 : 30 }); } catch { /* scena bez szkieletów */ }
+      // cienie kontaktowe postaci (jedna siatka instancjonowana); cień słońca / jupiterów rzuca każda postać, także w kamerze TV (ok. 100 m) —
+      // dalekie postacie to siatki planu 1–2 (2 wywołania na osobę), a bez cienia zawodnicy „wisieli” nad murawą
+      try { ulepszObraz({ renderer: u.renderer, scena, kamera }, { kontakt: true, cienieDalekie: 0 }); } catch { /* scena bez szkieletów */ }
       // blask reflektorów i świateł LED (WebGL, szczeble z efektem „bloom”): nocą mocniej
-      let composer: EffectComposer | null = null, korekta: ShaderPass | null = null, blask: UnrealBloomPass | null = null, nasBaza = dys ? (noc ? NASYCENIE.noc : NASYCENIE_DYSC) : pogodaW === "snieg" && !noc ? SNIEG_DZIEN.nasycenie : pogodaW === "deszcz" && !noc ? DESZCZ_DZIEN.nasycenie : noc ? NASYCENIE.noc : NASYCENIE.dzien; // hala / plaża: bez zmian (sesja 3) // śnieg: szary, mniej nasycony dzień
+      let composer: KompozytorTV | null = null, korekta: KompozytorTV["korekta"] | null = null, blask: KompozytorTV["blask"] | null = null; const porObr = noc ? "noc" : wieczor ? "zlota" : "dzien"; let nasBaza = obr.nasycenie;
       if (u.tryb === "webgl" && reg.jakosc.bloom) {
-        composer = new EffectComposer(u.renderer); composer.addPass(new RenderPass(scena, kamera));
-        // próg bloomu nocą ponad bielą strojów w świetle jupiterów (tylko lampy i odblaski świecą — N4 1:52 bez halo na postaciach), mały promień
-        composer.addPass(blask = new UnrealBloomPass(new THREE.Vector2(W(), H()), noc ? NOC_TV.bloom : wieczor ? 0.18 : 0.14, noc ? NOC_TV.promien : 0.5, noc ? NOC_TV.prog : 0.9));
-        // korekta barwna kadru: nasycenie 0,85 — naturalna, lekko żółta zieleń zamiast „neonu” ACES (W1: #4f8a26–#609c3a)
-        composer.addPass(korekta = new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: nasBaza }, win: { value: noc ? NOC_TV.winieta : WINIETA_DZIEN }, gora: { value: noc ? NOC_TV.gora : 0 }, ton: { value: new THREE.Vector3(...(noc ? TON_KADRU_NOC : TON_KADRU)) } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-          fragmentShader: "uniform sampler2D tDiffuse; uniform float nas; uniform float win; uniform float gora; uniform vec3 ton; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = mix(vec3(l), c.rgb, nas) * ton; vec2 d = (vUv - 0.5) * vec2(1.0, 1.25); c.rgb *= 1.0 - win * smoothstep(0.3, 0.85, length(d)); c.rgb *= 1.0 - gora * smoothstep(0.6, 1.0, vUv.y); gl_FragColor = c; }" }));
-        composer.addPass(new OutputPass());
-        // GTAO (okluzja otoczenia) WYŁĄCZONE: przebieg normalnych three.js rysuje przezroczyste siatki bramek jako pełne płyty
-        // (czarny „dach” bramki — kanciasty kształt, D5). Wróci jako SSGI/AO z pominięciem materiałów przezroczystych (warstwa TOP).
+        // okluzja i głębia ostrości: szczeble „wysoka” i „4K” poza iPhonem (Safari: osobna tekstura głębi z MSAA = +60 MB na buforze 3×)
+        const bogaty = reg.jakosc.dof && !ios;
+        composer = new KompozytorTV(u.renderer, scena, kamera, { ao: bogaty, dof: bogaty, wygladz: !ios, blask: bogaty ? 5 : 4, jakoscAo: prof.nazwa === "komputer" ? 2 : 1, pora: porObr, pogoda: pogodaW ?? "slonce" });
+        korekta = composer.korekta; blask = composer.blask; blask.threshold = obr.prog; blask.strength = obr.blask;
+        korekta.uniforms.nas.value = nasBaza; korekta.uniforms.win.value = obr.winieta; composer.przyslona.klucz = obr.klucz; composer.przyslona.sila = dys ? 0 : 0.55; if (noc) composer.przyslona.do = 1.02; // nocą ciemne trybuny i niebo w kadrze nie rozjaśniają murawy
+        korekta.uniforms.gora.value = noc && !dys ? NOC_TV.gora : 0; (korekta.uniforms.ton.value as THREE.Vector3).set(...obr.ton);
       }
-      narz.tryb = u.tryb; narz.kompozytor = !!composer; if (kompNoc && !composer) { u.renderer.toneMappingExposure *= BEZ_KOMPOZYTORA_NOC.ekspozycja; sw.hemi.intensity *= BEZ_KOMPOZYTORA_NOC.niebo; } let ekspBaza = u.renderer.toneMappingExposure, bliskosc = 0; narz.zblizenie = ZBLIZENIE; const blaskBaza: [number, number] = blask ? [blask.threshold, blask.strength] : [0, 0];
+      narz.tryb = u.tryb; narz.kompozytor = !!composer; narz.lancuch = composer ?? undefined; if (kompNoc && !composer) { u.renderer.toneMappingExposure *= BEZ_KOMPOZYTORA_NOC.ekspozycja; sw.hemi.intensity *= BEZ_KOMPOZYTORA_NOC.niebo; } let ekspBaza = u.renderer.toneMappingExposure, bliskosc = 0; narz.zblizenie = ZBLIZENIE; const blaskBaza: [number, number] = blask ? [blask.threshold, blask.strength] : [0, 0];
       /** Ekspozycja i blask kadru (zbliżenia: biel strojów i skóra bez przepaleń) — JEDNO miejsce dla pętli meczu i przedmeczu
        *  (S3: tunel, szpaler, losowanie — ta sama ekspozycja co w meczu). `blisko` — wymuszenie zbliżenia (ujęcie reżysera, studio);
        *  inaczej z odległości kamery od celu (< 15 m). Przejście w czasie ściennym `ms` (działa też przy zatrzymanej grze). */
       const ekspozycjaKadru = (poz: ArrayLike<number>, cel: ArrayLike<number>, blisko: boolean, ms: number) => {
-        const dK = Math.hypot(poz[0] - cel[0], poz[1] - cel[1], poz[2] - cel[2]);
+        const dK = Math.hypot(poz[0] - cel[0], poz[1] - cel[1], poz[2] - cel[2]); celKadru = cel;
         const celB = blisko || dK < ZBLIZENIE.odleglosc ? 1 : 0;
         bliskosc += (celB - bliskosc) * (1 - Math.exp(-Math.min(0.25, ms / 1000) / ZBLIZENIE.tau)); if (Math.abs(bliskosc - celB) < 1e-3) bliskosc = celB;
         u!.renderer.toneMappingExposure = ekspBaza * (1 + ((noc ? ZBLIZENIE.ekspozycjaNoc : ZBLIZENIE.ekspozycja) - 1) * bliskosc);
         if (blask) { blask.threshold = blaskBaza[0] + (Math.max(blaskBaza[0], ZBLIZENIE.prog) - blaskBaza[0]) * bliskosc; blask.strength = blaskBaza[1] * (1 + (ZBLIZENIE.sila - 1) * bliskosc); }
+        if (composer) { composer.ostrosc.odleglosc = dK; composer.ostrosc.sila = bliskosc * Math.min(1, Math.max(0, (16 - dK) / 8)); composer.ostrosc.strefa = Math.max(0.3, dK * 0.09); composer.okluzja.promien = 0.75 - 0.35 * bliskosc; } // tło za bohaterem miękkie jak z teleobiektywu
         narz.bliskosc = bliskosc; };
       // MSAA celu kompozytora (kontury postaci i linii): antialias płótna nie działa, gdy scena idzie przez EffectComposer, więc przy
       // gęstości pikseli < 2,5 (dpr × skala po przycięciu do pikseleMax: telefony na „średniej”, iPhone SE/XR, DPR 1) cel ma próbki
@@ -665,6 +653,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       oszczedz(); narz.ustawSzczebel = (n) => { reg.st.szczebel = Math.max(0, Math.min(4, n)); oszczedz(); };
       const fazyNadane = new Set<FazaMeczu>();
       let urazyHaka = ((m as { urazy?: unknown[] }).urazy ?? []).length, koniecHaka = !!m.koniec;
+      // żywa nawierzchnia (grafika 4K): ślady, ugięcie trawy i cząstki z kości stóp, piłki i czasu rdzenia — bez wpływu na grę; powtórka cofa ślady w dzienniku
+      const zywa: ZywaNawierzchnia | null = (() => { try { let U: Record<string, THREE.IUniform> | null = null; stad.grupa.traverse((x) => { const mt = (x as THREE.Mesh).material as THREE.Material | undefined, q = mt && !Array.isArray(mt) ? mt.userData?.murawa as Record<string, THREE.IUniform> | undefined : undefined; if (q && (!U || q.uLinie?.value > 0.5)) U = q; });
+        const mu = U as Record<string, THREE.IUniform> | null; if (!dys && !mu) return null; const kolT = mu ? (mu.uKol.value as THREE.Color).clone().multiply(uStopy.uOdcienMur.value) : undefined;
+        return zywaNawierzchnia({ renderer: u!.renderer, scena, lekka, rPilki: R_PILKI * 1.6, rodzaj: dys ? (dys.dyscyplina === "plaza" ? "piasek" : "parkiet") : mu!.uSztuczna.value > 0.5 ? "sztuczna" : "trawa", zasieg: dys ? [BOISKO.dl / 2 + 6, BOISKO.sz / 2 + 6] : MUR_MAPA_ZASIEG, mokro: pogodaW === "deszcz" ? 1 : mu ? Math.max(0, Math.min(1, mu.uMokro.value as number)) : 0, snieg: mu ? mu.uSnieg.value as number : 0, szron: mu ? mu.uSzron.value as number : 0, trawa: kolT });
+      } catch { return null; } })(); narz.zywa = zywa ?? undefined; const osobyNaw = function* () { for (const [id, p] of postacie) yield { id, g: p.g, rig: p.rig }; for (const [id, p] of sedziowie3d) yield { id, g: p.g, rig: p.rig }; };
       let klatek = 0, autoT = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;
       const KLIP_Z_MIEJSCA = 0.46; // studio ruchu: przyjecieGlowa — kontakt 0,46 s (RUCH_STUDIO_KONTAKT)
       // 2.1.27 (sesja 3): przewrotka — chwile kontaktu (czas rdzenia) do uniesienia piłki w obrazie (na żywo i w powtórce ta sama krzywa)
@@ -692,7 +685,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         raf = requestAnimationFrame(petla);
         // pauza rysowania: ostatnia klatka zostaje na ekranie (bez logiki i GPU); nowy rozmiar ekranu — jedna klatka
         { const rz = `${W()}x${H()}`, stoj = (oRef.current.wstrzymajRender || oRef.current.ukryta || ((oRef.current.tempo ?? 1) === 0 && !powt)) && klatek > 3 && rz === rozmiarR && !zrzutStu7 && !narz.kamera; // studio zrzutów (sesja 7): ujęcie i zrzut rysują klatkę także w pauzie
-          rozmiarR = rz; if (stoj) { ost = performance.now(); return; } klatek++; }
+          if (rz !== rozmiarR) { if (rozmiarR) dopasuj(); rozmiarR = rz; } /* zmiana okna (pełny ekran, pasek przeglądarki, obrót telefonu): płótno w nowym rozmiarze, dotąd obraz zostawał w starym i był ucięty */ if (stoj) { ost = performance.now(); return; } klatek++; }
         const teraz = performance.now(), msK = teraz - ost; ost = teraz; const tL0 = teraz;
         const ck = typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke;
         const dt = (ck ?? Math.min(0.05, msK / 1000)) * (oRef.current.tempo ?? 1);
@@ -713,7 +706,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           }
           else { const { wejscie } = nastepnaMinuta(s, m, znani(od)); od.minuta(wejscie); zmianNadanych = nadajMinute(m, [kD.nazwa, kG.nazwa], zmianNadanych); for (const id of od.ciala.keys()) dodajPostac(id); }
         }
-        minutaGotowa = true;
+        minutaGotowa = true; if (!HALA && !o.powtorkaAkcji) zwalnianie.krok(od.t, !powt, { r: u!.renderer as THREE.WebGLRenderer, scena, postacie, ciala: od.ciala, m, inni: () => sedziowie3d.values() }); // w hali i na plaży zawodnik może wrócić
         // sterowanie
         const st = sterRef.current;
         if (autoSter.current && !oRef.current.sterowany && !s.karieraZawodnika && (autoT -= dt) <= 0) { autoT = 0.3; // menedżer: najbliższy przy piłce (histereza 2 m)
@@ -814,10 +807,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             } }
           // AI sesji 6 „wolaPilke”: kolega w miejscu / truchcie podnosi rękę (w biegu woła samym wybiegiem — README sesji 6)
           // cieszynka strzelca (rdzeń: id3d z profilu kreatora, bieg do narożnika / ławki / trybun): klip studia, gdy dobiegł albo w miejscu
-          { const cz = od.cieszy; if (cz && cz.kto === id && od.t < cz.do && (Math.hypot(c.v[0], c.v[1]) < 1.2 || cz.id3d === 0 || cz.id3d === 4)) {
+          { const cz = od.cieszy; if (cz && cz.kto === id && od.t < cz.do && cz.id3d !== 6 && (Math.hypot(c.v[0], c.v[1]) < 1.2 || cz.id3d === 0 || cz.id3d === 4)) {
             // 2.1.27 (koordynator): jeden gol = jedna cieszynka od początku do końca (klip w pętli — ruchStudio); kolejny gol tej osoby
             // w meczu = następna gotowa cieszynka na stojąco (kolejność stała z osoby); ślizg, na kolana, gwiazda — jak w profilu
-            const k0 = KLIP_CIESZYNKI[cz.id3d] ?? "radoscNiebo", i0 = STOJACE_RADOSCI.indexOf(k0);
+            const k0 = (cz.wariant && KLIP_WARIANTU[cz.wariant]) || (KLIP_CIESZYNKI[cz.id3d] ?? "radoscNiebo"), i0 = STOJACE_RADOSCI.indexOf(k0);
             const nGol = od.zdarzenia.filter((z) => z.typ === "gol" && z.kto === id && z.t < cz.od - 0.01).length;
             const klip = nGol === 0 || i0 < 0 ? k0 : STOJACE_RADOSCI[(i0 + nGol) % STOJACE_RADOSCI.length];
             const ok = gestStudia(p, klip, 0.3); narz.cieszynka = { kto: id, id3d: cz.id3d, klip, gest: ok }; } }
@@ -829,6 +822,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           { const cz = od.cieszy; if (cz && cz.kto !== id && !c.bramkarz && od.t < cz.do) { const sc = od.ciala.get(cz.kto);
             if (sc && sc.sd === c.sd && Math.hypot(c.p[0] - sc.p[0], c.p[1] - sc.p[1]) < 2.6 && Math.hypot(c.v[0], c.v[1]) < 1.5) { p.poza = "radosc"; p.pozaT = Math.max(p.pozaT, 0.3); } } }
           { const vw = Math.hypot(c.v[0], c.v[1]), tw = od.wolaPilke.get(id); if (tw !== undefined && od.t - tw < 1.4 && vw < 2.6) gestStudia(p, "wolaPilke", 0.2); }
+          if (p.rig) p.rig.zmeczenieTwarzy = Math.min(1, c.zmecz * 1.3 + Math.max(0, (m.min ?? 0) / (HALA ? 40 : 90) - 0.08) * 0.85); // pot, zadyszka i rumieniec twarzy (bez wpływu na ruch)
           animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
           // wysokość: animuj zeruje korzeń modelu (y = 0) — ciało w powietrzu z rdzenia (Cialo.y), minus lot zawarty w klipie „glowka”
           // (bez podwójnego wyskoku); klip trzymany w czasie rdzenia (szczyt = kontakt), niezależnie od dopasowania startu akcji
@@ -867,7 +861,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             if (rk?.kartka) { rk.kartka.visible = aktywny && !!g!.kartka; if (g?.kartka) (rk.kartka.material as THREE.MeshStandardMaterial).color.set(g.kartka === "czerwona" ? 0xd0101c : 0xf5d000); }
             if (rk?.tablica) { rk.tablica.g.visible = aktywny && !!g!.tablica; if (g?.tablica) rk.tablica.ustaw(g.tablica); } }
           const gw = it?.gwizdek; if (gw && od.t >= gw.t && od.t - gw.t < 0.5) { const k = `${gw.t.toFixed(2)}:${gw.rodzaj}`; if (!gwizdniete.has(k)) { gwizdniete.add(k); try { gwizdekDz(gw.rodzaj === "dlugi", gw.rodzaj === "potrojny" ? 3 : gw.rodzaj === "podwojny" ? 2 : 1); } catch { /* */ } } }
-          else if (it?.ruch.chod === "bokiem" && vs > 0.6) { const bok = c.h[1] * c.v[0] - c.h[0] * c.v[1]; gestStudia(p, (id === "S" ? "sedziaBiegBokiem" : "asystentBiegBokiem") + (bok > 0 ? "L" : "P"), 0.15); }
+          else if (it?.ruch.chod === "bokiem" && vs > (o.dyscyplina ? 2.5 : 0.6) /* hala i plaża: poprawki do 1,5 m wzdłuż linii — zwykły krok, nie nisko ugięty bieg bokiem */) { const bok = c.h[1] * c.v[0] - c.h[0] * c.v[1]; gestStudia(p, (id === "S" ? "sedziaBiegBokiem" : "asystentBiegBokiem") + (bok > 0 ? "L" : "P"), 0.15); }
           animuj(p, vs, dt);
         }
         const bp = od.pilka.p; if (kl) obrazPilki(kl, pilka.position); else pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
@@ -893,6 +887,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (!kl) { const ko = 1 - Math.exp(-dt * 10); oslP[0] += (ox - oslP[0]) * ko; oslP[1] += (oz - oslP[1]) * ko;
             pilka.position.x += oslP[0] * f; pilka.position.z += oslP[1] * f; bufor.przesuniecie(Math.min(nrKl0, bufor.licznik - 1), oslP[0] * f, oslP[1] * f); } } // także bez kroku: klatka trzyma ostatni obraz
         if (narz.diagPilki) narz.diagPilki.push([kl ? nrOdtw : bufor.licznik - 1, pilka.position.x, pilka.position.y, pilka.position.z, kl ? (ogI >= 0 ? 2 : 1) : 0, kl ? Math.hypot(kl.osl[0], kl.osl[1]) : Math.hypot(oslP[0], oslP[1])]); // pomiar: piłka powtórki = piłka na żywo
+        obrotP.klatka(pilka, kl ? kl.t : od.t, R_PILKI * 1.6 * pilka.scale.x, R_PILKI * 1.6, kl ? null : od.pilka.w, f, !kl && !!od.przy && bp[1] > 0.3);
         ustawCien(cienP, pilka.position, R_PILKI * 1.6, 1.6); // piłka rysowana 1,6 × R: plama w tej samej skali
         // kamera
         const atak = od.ostSd === null ? 0 : ((od.ostSd === 0 ? 1 : -1) * f) as 1 | -1;
@@ -915,7 +910,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         stad.ledy?.aktualizuj(dt);
         (stad as { krokEfektow?: (dt: number) => void }).krokEfektow?.(dt); // hala / plaża (sesja 3): rozprysk piasku w czasie sceny (pauza, zwolnienie)
         ubior.klatka(teraz / 1000, 0, dt, m, wynik);
-        otoczenie.klatka(teraz / 1000, dt, { m, powtorka: !!powt, kamera });
+        otoczenie.klatka(teraz / 1000, dt, { m, powtorka: !!powt, kamera, pilka: pilka.position });
         { // fazy meczu dla haków (sesja 5: dresy zdjęte najpóźniej przy pierwszej minucie gry); przedmecz (sesja 3) nadaje „wyjscie” i „hymn”
           const fz: FazaMeczu | null = m.koniec ? "koniec" : m.min <= 0 ? null : przerwaMeczu(m) ? "przerwa" : m.polowa === 2 ? "drugaPolowa" : "start";
           if (fz && !fazyNadane.has(fz)) { fazyNadane.add(fz); wywolajHakiFazy(fz, m); } }
@@ -928,7 +923,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const para = (ubior as { paraZUst?: (t: number, g: typeof glowyPary) => void }).paraZUst;
         // 26.12 (koordynator): para z ust tylko w zbliżeniach — w szerokim planie bez głów (para zanika), zamiast białych kulek przy głowach
         if (para) { glowyPary.length = 0; if (bliskosc > 0.5) for (const c of [...od.ciala.values(), ...od.sedziowie.values()]) { if (glowyPary.length >= 30) break;
-            glowyPary.push({ p: new THREE.Vector3(c.p[0] * f, 1.62, c.p[1] * f), kier: new THREE.Vector3(c.h[0] * f, 0, c.h[1] * f), wysilek: Math.min(1, Math.hypot(c.v[0], c.v[1]) / 7) }); }
+            const rg = (postacie.get(c.id) ?? sedziowie3d.get(c.id))?.rig, kg = rg?.kosci.head, w = { p: new THREE.Vector3(c.p[0] * f, 1.62, c.p[1] * f), kier: new THREE.Vector3(c.h[0] * f, 0, c.h[1] * f), wysilek: Math.min(1, Math.max(rg?.wysilek ?? 0, Math.hypot(c.v[0], c.v[1]) / 7)), v: [c.v[0] * f, c.v[1] * f] as [number, number] };
+            if (kg && rg?.przodGlowy) { w.p.setFromMatrixPosition(kg.matrixWorld); w.kier.copy(rg.przodGlowy).transformDirection(kg.matrixWorld); w.p.addScaledVector(w.kier, 0.125); w.p.y -= 0.035; } // usta z kości głowy — też u schylonego i niskiego
+            glowyPary.push(w); }
           para(teraz / 1000, glowyPary); }
         if (m.polowa !== polUbioru) { if (polUbioru !== 0 && m.polowa === 2) ubior.plansza(7); polUbioru = m.polowa; }
         // kursor dośrodkowania: tylko w ujęciu rożnego, nie w powtórce
@@ -939,8 +936,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if (sc && !powt && rez.teraz.rodzaj === "tv") { pierscien.visible = true; pierscien.position.x = sc.p[0] * f; pierscien.position.z = sc.p[1] * f; pierscien.rotation.y = Math.atan2(sc.h[0] * f, sc.h[1] * f); } else pierscien.visible = false;
         const zn = znacznik.current as unknown as HTMLElement | null;
         if (zn && sc) { const v = new THREE.Vector3(sc.p[0] * f, 2.35, sc.p[1] * f).project(kamera); zn.style.transform = `translate(${((v.x + 1) / 2) * W() - zn.offsetWidth / 2}px, ${((1 - v.y) / 2) * H() - zn.offsetHeight}px)`; zn.style.opacity = v.z < 1 ? "1" : "0"; }
-        if (u!.renderer.shadowMap.enabled && slonce?.castShadow) cienS?.klatka(kamera); // bez mapy cieni (szczebel „niska”, słaby telefon) — pudła nie liczymy
+        cienieKadru(); // bez mapy cieni (szczebel „niska”, słaby telefon) — nic nie liczy
         u!.renderer.info.autoReset = false; u!.renderer.info.reset(); // suma wszystkich przejść (kompozytor) w jednej klatce
+        zywa?.klatka({ t: kl ? kl.t : od.t, powtorka: !!powt, kamera, pilka: pilka.position, osoby: osobyNaw(), wysPx: u!.renderer.domElement.height });
         lodyPostaci();
         // zbliżenia i powtórki (kamera inna niż TV): pełniejsze barwy skóry i strojów (N1 0:54: nasycenie kadru ~0,56) — MODEL
         if (korekta) korekta.uniforms.nas.value = nasBaza * (powt || rez.teraz.rodzaj !== "tv" ? BLISKO_NAS : 1);
@@ -990,9 +988,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // inny wariant każdego programu i pełną rekompilację w 1. klatce (pomiar: +46 programów, rysowanie 1. klatki 2,8 s)
       const celSceny = composer ? composer.renderTarget1 : null; fz("d_przedKompilacja");
       try { const ca = (u.renderer as unknown as { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> }).compileAsync; u.renderer.setRenderTarget?.(celSceny); if (ca) await ca.call(u.renderer, scena, kamera); } catch { /* starszy renderer: kompilacja przy pierwszej klatce */ } finally { try { u.renderer.setRenderTarget?.(null); } catch { /* */ } }
-      for (const x of lodWidoczne) x.visible = false;
+      for (const x of lodWidoczne) x.visible = false; skompresujZdjecia(scena);
       if (anul) return; (diagStartu ? faza2 : faza)("shadery"); fazy.programyPoKompilacji = (u.renderer.info as { programs?: unknown[] | null }).programs?.length ?? -1; const listaProg = () => ((u!.renderer.info as { programs?: { name?: string; cacheKey?: string }[] | null }).programs ?? []).map((q) => [q.name ?? "", q.cacheKey ?? ""]);
-      (window as unknown as { __programySceny?: Record<string, string[][]> }).__programySceny = { poKompilacji: listaProg() }; // pomiar: które programy dochodzą w 1. klatce await porcja(); if (anul) return;
+      (window as unknown as { __programySceny?: Record<string, string[][]> }).__programySceny = { poKompilacji: listaProg() }; // pomiar: które programy dochodzą w 1. klatce
+      await porcja(); if (anul) return;
       // Poprawka w obszarze sceny 3D (właściciel: sesja 4): uchwyt studia zrzutów (window.__studio) — tylko przy localStorage dz_studio,
       // inaczej no-op (bez kosztu w grze). ujecie() przejmuje kamerę narzędzi (narz.kamera) na t sekund; zrzut() — następna klatka.
       zapisStu7 = podlaczStudio({ renderer: u.renderer, perf: () => { const pm = narz.pomiar; const jn = reg.jakosc.nazwa; // pola jak Mecz3D (scripts/studio-meczu/plynnosc.mjs)
@@ -1053,7 +1052,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             zawodnik: (id) => s.zawodnicy[id], sedziowie: sedz, postacie, sedziowie3d,
             eskorta: PM.eskortaMeczu(!dys, m.poziom, !!m.puchar, o.widzowie ?? reg.jakosc.tlum, [o.stroje?.dom.pole.baza ?? barwy[0], o.stroje?.dom.pole.dodatek ?? barwyKlubu(kD.nazwa)[1]]),
             belka: { nazwy: [kD.nazwa, kG.nazwa], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, podpis: PM.podpisBelki(s, m, dz, plazaPM?.nazwa) }, start: (T) => ubior.plansza(T),
-            klatkaSceny: (cz, wy, dtP) => { if (diagStartu) { const inf = u!.renderer.info; ((window as unknown as { __infoPM?: number[][] }).__infoPM ??= []).push([inf.render.calls, inf.render.triangles]); inf.autoReset = false; inf.reset(); } /* FAZY: wywołania i trójkąty poprzedniej klatki przedmeczu */ if (noc) swiatloTunelu(dtP); /* 2.1.26: kamera w tunelu nocą — jupitery ciszej (patrz swiatloTunelu) */ /* 2.1.26: LOD postaci i dzieci z eskorty wg kadru także w przedmeczu (bez tego kadr wyjścia ~5,2 mln trójkątów, eskorta 1,75 mln) */ ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); if (u!.renderer.shadowMap.enabled && slonce?.castShadow) cienS?.klatka(kamera); }, // pudło cienia wg kadru — jak w klatce meczu
+            klatkaSceny: (cz, wy, dtP) => { if (diagStartu) { const inf = u!.renderer.info; ((window as unknown as { __infoPM?: number[][] }).__infoPM ??= []).push([inf.render.calls, inf.render.triangles]); inf.autoReset = false; inf.reset(); } /* FAZY: wywołania i trójkąty poprzedniej klatki przedmeczu */ if (noc) swiatloTunelu(dtP); /* 2.1.26: kamera w tunelu nocą — jupitery ciszej (patrz swiatloTunelu) */ /* 2.1.26: LOD postaci i dzieci z eskorty wg kadru także w przedmeczu (bez tego kadr wyjścia ~5,2 mln trójkątów, eskorta 1,75 mln) */ ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); cienieKadru(); }, // pudło cienia wg kadru — jak w klatce meczu
             hud: (w) => setWPowtorce(!w), gotowa: () => { if (fazy.pierwszaKlatka === undefined) faza("pierwszaKlatka"); setGotowa(true); }, czasNaKlatke: () => (typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke),
             stoi: () => !!(oRef.current.ukryta || oRef.current.wstrzymajRender || (oRef.current.tempo ?? 1) === 0), anulowano: () => anul, ...dodatkiPM, ...dodatkiPlazy });
           sw.spoty.forEach((x, i) => { x.intensity = spBazaPM[i]; }); // jupitery meczu (przyciszone tylko z kamerą w tunelu)
@@ -1101,7 +1100,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       o.onGotowe?.({ o: od, rezyser: rez, kamera, narz, siatki,
         migawka: () => ({ wersja: 1, rdzen: od.migawkaStanu(), tkaniny: stanTkanin(siatki) }),
         przywroc: (mg) => { if (mg?.wersja !== 1) throw new Error("migawka sceny: inna wersja"); od.przywrocStan(mg.rdzen); if (mg.tkaniny.length === siatki.length) przywrocTkaniny(siatki, mg.tkaniny); } });
-      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); U_UBIOR.uLato.value = 0; for (const x of timerySpikera) clearTimeout(x); timerySpikera.length = 0; ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); otoczenie.zwolnij(); u?.zwolnij(scena); };
+      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); U_UBIOR.uLato.value = 0; for (const x of timerySpikera) clearTimeout(x); timerySpikera.length = 0; ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); zywa?.zwolnij(); otoczenie.zwolnij(); u?.zwolnij(scena); };
     })().catch((e) => { if (anul) return; console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } }).finally(() => sesjaPlanera.koniec());
     return () => { anul = true; sesjaPlanera.koniec(); ustawDyscypline(null); cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
   }, []);

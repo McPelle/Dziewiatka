@@ -6,7 +6,7 @@
 // Źródła (README „Profil dyscypliny 3D”): Przepisy Gry w Futsal FIFA 2025/26 — 1 (boisko, znaki, strefa zmian), 2 (piłka: obwód 62–64 cm,
 // masa 400–440 g, ciśnienie 0,6–0,9 atm, odbicie z 2 m: 50–65 cm), 3 (5 zawodników, w tym bramkarz; zmiany hokejowe bez limitu), 6 (sędzia,
 // drugi sędzia; trzeci sędzia i sędzia mierzący czas), 7 (2 × 20 min czystej gry, time-out 1 na połowę), 13 (faule akumulowane);
-// Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25 — 1, 2 (obwód 68–70 cm, masa 400–440 g, ciśnienie 0,375–0,6 atm), 3, 6, 7 (3 × 12 min).
+// Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25 — 1, 2 (obwód 68–70 cm, masa 400–440 g, ciśnienie 0,4–0,6 atm), 3, 6, 7 (3 × 12 min).
 // Protokół (rezerwowi): engine/futsalPlaza/przepisyMeczu PROTOKOL. MODEL: podłoże plaży (odbicie, toczenie), ustawienia kamer, położenia ławek.
 import { PRZEPIS_1 } from "../../engine/futsalPlaza/obiekty";
 import { PROTOKOL, ROZSTRZYGNIECIE } from "../../engine/futsalPlaza/przepisyMeczu";
@@ -98,7 +98,7 @@ export function szczegolyDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number
     sklad: { naBoisku: PROTOKOL.plaza.naBoisku, rezerwowiMax: PROTOKOL.plaza.rezerwowiMax, zmianyLotne: true, limitZmian: null },
     sedziowie: { naBoisku: ["sedzia", "drugi"], przyStoliku: ["trzeci", "czas"] },
     czas: { okresy: 3, minut: 12, czystyCzas: true, timeoutNaPolowe: 0, dogrywka: ROZSTRZYGNIECIE.plaza.dogrywka, fauleAkumulowane: null },
-    pilka: { obwod: [0.68, 0.7], masa: [0.4, 0.44], cisnienieAtm: [0.375, 0.6] },
+    pilka: { obwod: [0.68, 0.7], masa: [0.4, 0.44], cisnienieAtm: [0.4, 0.6] },
     podloze: { rodzaj: "piasek", odbicie: 0.2, toczenie: 0.35 }, // MODEL: piasek ≥ 40 cm wytraca odbicie i toczenie (brak liczb w przepisach)
     // Przepis 4 Beach Soccer FIFA 2024/25: „Footwear is not permitted”, opaski elastyczne bez pełnego zakrycia pięty i palców; PZPN — Regulamin Rozgrywek Piłki Plażowej 2026 (boso lub w miękkich ściągaczach)
     stroj: { obuwie: "boso", model: { boso: true }, getry: false, ochraniacze: false, opaskiStop: true, koszulkaZRekawem: true, termo: { podkoszulek: "kolor rękawa", spodenki: "kolor spodenek" },

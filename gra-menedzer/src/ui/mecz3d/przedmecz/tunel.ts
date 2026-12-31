@@ -138,6 +138,7 @@ export function przycinanieKorytarza(scena: THREE.Scene, m: THREE.Mesh, wlacz?: 
   m.updateMatrixWorld(); const inv = m.matrixWorld.clone().invert(), mats = new Set<THREE.Material>(), bb = new THREE.Box3();
   scena.traverse((x) => { const o = x as THREE.Mesh; if (!o.isMesh || o === m || o.parent === m) return;
     for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.userData?.lodAkt !== undefined || p.name === "przedmecz:eskorta") return;
+    if (!o.geometry.attributes.position?.count) return; // pusta siatka nie liczy się do obrysu
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.copy(o.geometry.boundingBox!).applyMatrix4(o.matrixWorld).applyMatrix4(inv);
     if (bb.max.x > -w.S && bb.min.x < w.S && bb.min.y < w.H && bb.max.z > 0.05 && bb.min.z < w.dl) for (const mt of ([] as THREE.Material[]).concat(o.material)) if (!mt.clipIntersection) mats.add(mt); }); // klin kamery TV (clipIntersection) — bez zmian
   if (!mats.size) return null;

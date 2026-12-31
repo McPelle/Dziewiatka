@@ -71,12 +71,22 @@ export const PAS_SRODKOWY = [0.3, 0.7] as const;
 // cienkich linii, satynowy splot skośny ton w ton, lamówka, sportowe „C”, nadruk z głębią). Gracz wybiera — domyślnie A.
 // Poprawki dla wszystkich: gładkie proste brzegi (geometria i morfy — wyglad3d2110), mocniejszy herb w tle (SILA_HERBU).
 export type WariantOpaski = "A" | "B" | "C";
-/** Przełącznik wariantu (gracz wybierze; NIE wdrażać innego bez decyzji). Podgląd: window.__wariantOpaski = "B" (render3d INIT). */
+/** Wariant domyślny (2.2.0: gracz wybiera wykończenie swojego klubu w Strojach — Klub.opaskaWariant). Podgląd: window.__wariantOpaski = "B" (render3d INIT). */
 export const WARIANT_OPASKI: WariantOpaski = "A";
-export function wariantOpaski(): WariantOpaski { const w = (globalThis as { __wariantOpaski?: unknown }).__wariantOpaski; return w === "A" || w === "B" || w === "C" ? w : WARIANT_OPASKI; }
-export const NAZWY_WARIANTOW: Record<WariantOpaski, string> = { A: "A — klasyczna (obecny układ pasów)", B: "B — dzianina premium (cienkie pasy akcentu, lamówka)", C: "C — żakard satynowy (przejście linii, splot skośny)" };
+/** 2.2.0: podgląd (window) → wybór klubu (Klub.opaskaWariant) → domyślny. */
+export function wariantOpaski(wybrany?: unknown): WariantOpaski { const jest = (w: unknown): w is WariantOpaski => w === "A" || w === "B" || w === "C"; const w = (globalThis as { __wariantOpaski?: unknown }).__wariantOpaski; return jest(w) ? w : jest(wybrany) ? wybrany : WARIANT_OPASKI; }
+export const NAZWY_WARIANTOW: Record<WariantOpaski, string> = { A: "Klasyczna", B: "Dzianina z lamówką", C: "Żakard satynowy" };
 /** G59: siła herbu w tle (ton w ton) — w 3D światło, splot i wypukłości zjadały różnicę (Lech prawie nieczytelny); 4K mocniej. */
 export const SILA_HERBU = { zwykly: 0.21, mocny: 0.23, rysunek: 0.26 } as const; // sylwetka ton w ton + rysunek herbu w niej (było 0,17 / 0,2 / 0,11–0,14)
+/** Najmniejszy kontrast sylwetki herbu do pasa pod nią (MODEL, dobrany na oko z arkusza). */ export const KONTRAST_HERBU = 1.6;
+/** 2.2.0: barwa sylwetki herbu wodnego. Stała siła dawała bladą sylwetkę na barwach pośrednich (czerwień 1,29 : 1, błękit 1,24 : 1 — Constract, Cracovia):
+ *  ton jest wzmacniany tylko tyle, ile brakuje do KONTRAST_HERBU, w stronę (jaśniej / ciemniej), która daje go mniejszą zmianą barwy. */
+export function tonHerbu(kol: string, mocny: boolean): string {
+  const o0 = mocny ? SILA_HERBU.mocny : SILA_HERBU.zwykly, t0 = tonWTon(kol, o0); if (kontrastKolorow(kol, t0) >= KONTRAST_HERBU) return t0;
+  const c = [1, 3, 5].map((i) => parseInt(kol.slice(i, i + 2), 16)); if (kol.length !== 7 || c.some(Number.isNaN)) return t0;
+  for (let o = o0; o <= 0.46; o += 0.02) for (const cel of [0, 255]) { const k = `#${c.map((v) => Math.round(v + (cel - v) * o).toString(16).padStart(2, "0")).join("")}`; if (kontrastKolorow(kol, k) >= KONTRAST_HERBU) return k; }
+  return tonWTon(kol, 0.46);
+}
 /** Pasy tła wzdłuż opaski: [y0, y1, kolor] w jednostkach płótna (y od brzegu tekstury). Herb wodny barwi się osobno w każdym pasie. */
 export function pasyTla(u: { H: number }, t: TloOpaski, w: WariantOpaski = "A"): [number, number, string][] {
   const H = u.H, k2 = t.kolor2; if (!k2) return [[0, H, t.kolor]];
@@ -95,7 +105,7 @@ export function tloOpaski(g: CanvasRenderingContext2D, u: UkladOpaski, t: TloOpa
 /** Kolory tła pod pierwszym planem (barwy pasów i ich odcienie ton w ton znaku wodnego) — do kontrastu „C” i obwódki znaku. */
 export function koloryTla(t: TloOpaski, wodny: boolean, mocny = false): string[] {
   const b = [t.kolor, ...(t.kolor2 ? [t.kolor2] : [])];
-  return wodny ? [...b, ...b.map((k) => tonWTon(k, mocny ? SILA_HERBU.mocny : SILA_HERBU.zwykly))] : b;
+  return wodny ? [...b, ...b.map((k) => tonHerbu(k, mocny))] : b;
 }
 
 /** Szerokość (jednostki pionowe) pierwszego planu: „C” + odstęp + znak — do wyśrodkowania. */
@@ -114,7 +124,7 @@ export function herbWodny(g: CanvasRenderingContext2D, u: UkladOpaski, im: Obraz
   const W = Math.ceil(w), Hh = Math.ceil(hh);
   if (typeof document === "undefined" || W < 1 || Hh < 1) return;
   const barwiona = (kol: string) => { const c = document.createElement("canvas"); c.width = W; c.height = Hh; const q = c.getContext("2d"); if (!q) return null;
-    q.drawImage(im, 0, 0, W, Hh); q.globalCompositeOperation = "source-in"; q.fillStyle = tonWTon(kol, mocny ? SILA_HERBU.mocny : SILA_HERBU.zwykly); q.fillRect(0, 0, W, Hh);
+    q.drawImage(im, 0, 0, W, Hh); q.globalCompositeOperation = "source-in"; q.fillStyle = tonHerbu(kol, mocny); q.fillRect(0, 0, W, Hh);
     q.globalCompositeOperation = "source-atop"; q.globalAlpha = SILA_HERBU.rysunek; q.drawImage(im, 0, 0, W, Hh); return c; }; // rysunek herbu w sylwetce — nadal ton w ton (G59: wyraźniejszy)
   // G59: herb barwiony osobno w KAŻDYM pasie tła (pasyTla — także cienkie pasy akcentu wariantów B/C), późniejszy pas przykrywa
   const pasy = pasyTla(u, t, wariant), barw = new Map<string, HTMLCanvasElement | null>(); for (const [, , k] of pasy) if (!barw.has(k)) barw.set(k, barwiona(k));
@@ -163,11 +173,12 @@ export function pierwszyPlan(g: CanvasRenderingContext2D, u: UkladOpaski, o: { n
   return { ramkaC, ...(litera ? { litera } : {}), kolorNapisu: nt.kolor, ...(nt.obwodka ? { obwodkaNapisu: nt.obwodka } : {}), szerokosc: p.razem * u.sx * skala, skala };
 }
 
-/** G59: sportowe „C” — własny krój blokowy (zaokrąglony „[”: równa grubość, pionowe ścięcia ramion), środek w (0, 0), wysokość h. */
+/** G59: sportowe „C” — własny krój blokowy, środek w (0, 0), wysokość h. 2.2.0: zaokrąglone też z prawej i z zagiętymi końcami
+ *  (pierścień z przerwą) — wcześniej proste ramiona bez zagięcia z daleka wyglądały jak położone „U”. */
 export function sciezkaC(g: CanvasRenderingContext2D, h: number): number {
-  const H = h, W = h * 0.84, T = h * 0.26, ro = h * 0.47, ri = Math.max(h * 0.08, ro - T), x0 = -W / 2, y0 = -H / 2, x1 = W / 2, y1 = H / 2;
-  g.beginPath(); g.moveTo(x1, y0); g.lineTo(x0 + ro, y0); g.arcTo(x0, y0, x0, y0 + ro, ro); g.lineTo(x0, y1 - ro); g.arcTo(x0, y1, x0 + ro, y1, ro); g.lineTo(x1, y1);
-  g.lineTo(x1, y1 - T); g.lineTo(x0 + T + ri, y1 - T); g.arcTo(x0 + T, y1 - T, x0 + T, y1 - T - ri, ri); g.lineTo(x0 + T, y0 + T + ri); g.arcTo(x0 + T, y0 + T, x0 + T + ri, y0 + T, ri); g.lineTo(x1, y0 + T); g.closePath();
+  const H = h, W = h * 0.84, T = h * 0.24, ro = h * 0.36, ri = ro - T * 0.8, x0 = -W / 2, y0 = -H / 2, x1 = W / 2, y1 = H / 2, k = h * 0.17; // k — połowa przerwy
+  g.beginPath(); g.moveTo(x1, -k); g.arcTo(x1, y0, x1 - ro, y0, ro); g.arcTo(x0, y0, x0, y0 + ro, ro); g.arcTo(x0, y1, x0 + ro, y1, ro); g.arcTo(x1, y1, x1, y1 - ro, ro); g.lineTo(x1, k);
+  g.lineTo(x1 - T, k); g.arcTo(x1 - T, y1 - T, x1 - T - ri, y1 - T, Math.min(ri, H / 2 - T - k)); g.arcTo(x0 + T, y1 - T, x0 + T, y1 - T - ri, ri); g.arcTo(x0 + T, y0 + T, x0 + T + ri, y0 + T, ri); g.arcTo(x1 - T, y0 + T, x1 - T, -k, Math.min(ri, H / 2 - T - k)); g.lineTo(x1 - T, -k); g.closePath();
   return W;
 }
 /** G59 (warianty B/C): pierwszy plan „z wysokiej półki” — „C” sportowym krojem z cienką równą obwódką i znak rozgrywek TEJ SAMEJ
@@ -181,7 +192,7 @@ function pierwszyPlanPremium(g: CanvasRenderingContext2D, u: UkladOpaski, o: { n
   const nt = (() => { const naj = Math.min(...tla.map((k) => kontrastKolorow(o.kolorNapisu, k))); if (naj >= 4.5 && !o.obwodkaNapisu) return { kolor: o.kolorNapisu } as { kolor: string; obwodka?: string };
     const a = napisNaTle(tla[0], tla[1]); const ocena = (k: string) => Math.min(...tla.map((x) => kontrastKolorow(k, x)));
     return ocena(a.kolor) >= 4.5 ? { kolor: a.kolor } : { kolor: a.kolor, obwodka: a.kolor === "#ffffff" ? "#141414" : "#ffffff" }; })();
-  const h = u.font * 0.7; // wysokość „C” = wysokość treści znaku (≈ 2/3 taśmy — margines na lamówkę i pasy)
+  const h = u.font * 0.7; // 2.2.0: font 250 → ok. 68% taśmy; wysokość „C” = wysokość treści znaku (≈ 2/3 taśmy — margines na lamówkę i pasy)
   const sport = o.napis === "C";
   g.font = `900 ${u.font}px 'Arial Black', Arial, sans-serif`;
   const wC = !o.napis ? 0 : sport ? h * 0.84 : g.measureText(o.napis).width;

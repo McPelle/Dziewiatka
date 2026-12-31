@@ -27,6 +27,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wiara Lecha"
   ],
   "fanklub": [
+   "FANKLUB Bnin",
+   "FANKLUB Czarnków",
    "FANKLUB Inowrocław",
    "FANKLUB Janowiec Wielkopolski",
    "FANKLUB Mogilno",
@@ -113,6 +115,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Hajduk Split"
   ],
   "fanklub": [
+   "FANKLUB Świerklany",
    "FANKLUB Ruda Śląska",
    "FANKLUB Gliwice",
    "FANKLUB Piekary Śląskie",
@@ -214,6 +217,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wstań, unieś barwy"
   ],
   "fanklub": [
+   "FANKLUB Ełk",
    "FANKLUB Bielsk Podlaski",
    "FANKLUB Brańsk",
    "FANKLUB Czarna Białostocka",
@@ -292,6 +296,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Rosso Azzurri"
   ],
   "fanklub": [
+   "FANKLUB Raszyn",
    "FANKLUB Herby",
    "FANKLUB Huta Stara B",
    "FANKLUB Radomsko",
@@ -712,6 +717,14 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Pogoń Walcząca"
   ],
   "fanklub": [
+   "FANKLUB Łobez",
+   "FANKLUB Drawsko Pomorskie",
+   "FANKLUB Gryfice",
+   "FANKLUB Wałcz",
+   "FANKLUB Myślibórz",
+   "FANKLUB Międzyzdroje",
+   "FANKLUB Świnoujście",
+   "FANKLUB Goleniów",
    "FANKLUB Chojna",
    "FANKLUB Dębno",
    "FANKLUB Gryfino",
@@ -777,6 +790,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Legia Warszawa"
   ],
   "fanklub": [
+   "FANKLUB Jastrzębia",
    "FANKLUB Białobrzegi",
    "FANKLUB Dobieszyn",
    "FANKLUB Iłża",
@@ -843,6 +857,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Złocisto-Krwiści"
   ],
   "fanklub": [
+   "FANKLUB Łopuszno",
    "FANKLUB Końskie",
    "FANKLUB Północ",
    "FANKLUB Wschód",
@@ -896,6 +911,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Motorowcy"
   ],
   "fanklub": [
+   "FANKLUB Rejowiec",
+   "FANKLUB Zaklików",
    "FANKLUB Abramów",
    "FANKLUB Bełżyce",
    "FANKLUB Bychawa",
@@ -979,6 +996,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Tarnovia Tarnów"
   ],
   "fanklub": [
+   "FANKLUB Maków Podhalański",
    "FANKLUB Andrychów",
    "FANKLUB Czułów",
    "FANKLUB Czernichów",
@@ -1072,6 +1090,11 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wisła Kraków"
   ],
   "fanklub": [
+   "FANKLUB Żyrardów",
+   "FANKLUB Łask",
+   "FANKLUB Warszawa",
+   "FANKLUB Kalisz",
+   "FANKLUB Chełm",
    "FANKLUB Grudziądz",
    "FANKLUB Drezdenko",
    "FANKLUB Aleksandrów Łódzki",
@@ -1235,8 +1258,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "chuligani": [
    "Wisła Devils",
-   "Młoda Ferajna",
-   "Wisła Sharks"
+   "Młoda Ferajna"
   ],
   "zgody": [
    "Ruch Chorzów",
@@ -1248,6 +1270,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Widzew Łódź"
   ],
   "fanklub": [
+   "FANKLUB Żegocina",
+   "FANKLUB Warszawa",
+   "FANKLUB Toronto",
+   "FANKLUB Londyn",
+   "FANKLUB Jaroszowiec",
+   "FANKLUB Gdynia",
    "FANKLUB Alwernia",
    "FANKLUB Bochnia",
    "FANKLUB Bolesław",
@@ -1291,7 +1319,33 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "FANKLUB Połaniec",
    "FANKLUB Jaworzno",
    "FANKLUB Zawiercie",
-   "FANKLUB Kresy Wschodnie"
+   "FANKLUB Kresy Wschodnie",
+   "FANKLUB Brzeźnica",
+   "FANKLUB Bysina",
+   "FANKLUB Chicago",
+   "FANKLUB Cholerzyn",
+   "FANKLUB Dobczyce",
+   "FANKLUB Gdów",
+   "FANKLUB Juszczyn",
+   "FANKLUB Kęty",
+   "FANKLUB Kłaj",
+   "FANKLUB Liszki",
+   "FANKLUB Myślenice",
+   "FANKLUB Ochojno",
+   "FANKLUB Oświęcim",
+   "FANKLUB Pińczów",
+   "FANKLUB Przemyśl",
+   "FANKLUB Skalbmierz",
+   "FANKLUB Skała",
+   "FANKLUB Sułkowice",
+   "FANKLUB Słomniki",
+   "FANKLUB Trzciana",
+   "FANKLUB Tymbark",
+   "FANKLUB Wyspy Brytyjskie",
+   "FANKLUB Węgrzce",
+   "FANKLUB Węgrzce Wielkie",
+   "FANKLUB Zabierzów",
+   "FANKLUB Zator"
   ],
   "kosy": [
    "Cracovia",
@@ -1379,6 +1433,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Legiony Wrocławia"
   ],
   "fanklub": [
+   "FANKLUB Chojnice",
    "FANKLUB Bielawa",
    "FANKLUB Bystrzyca Kłodzka",
    "FANKLUB Bierutów",
@@ -1713,6 +1768,17 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Niebieskie Kalety"
   ],
   "fanklub": [
+   "FANKLUB Suszec",
+   "FANKLUB Łaziska Górne",
+   "FANKLUB Rybnik",
+   "FANKLUB Racibórz",
+   "FANKLUB Pszów",
+   "FANKLUB Nowe Chechło",
+   "FANKLUB Nakło Śląskie",
+   "FANKLUB Miasteczko Śląskie",
+   "FANKLUB Lędziny",
+   "FANKLUB Koszęcin",
+   "FANKLUB Czerwionka-Leszczyny",
    "FANKLUB Dzierżoniów",
    "FANKLUB Kęty",
    "FANKLUB Bieruń",
@@ -1995,6 +2061,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Jedna Odra"
   ],
   "fanklub": [
+   "FANKLUB Głubczyce",
    "FANKLUB Gogolin",
    "FANKLUB Kluczbork",
    "FANKLUB Lewin Brzeski",
@@ -2205,6 +2272,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Lwy Północy"
   ],
   "fanklub": [
+   "FANKLUB Oslo",
+   "FANKLUB Nowe",
+   "FANKLUB Gdynia",
+   "FANKLUB Dobrowo",
    "FANKLUB Anglia",
    "FANKLUB Bytów",
    "FANKLUB Chojnice",
@@ -2212,7 +2283,6 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "FANKLUB Dzierzgoń",
    "FANKLUB Kartuzy",
    "FANKLUB Kościerzyna",
-   "FANKLUB Lębork",
    "FANKLUB Malbork",
    "FANKLUB Miłobądz",
    "FANKLUB Mława",
@@ -2230,7 +2300,22 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "FANKLUB Starogard Gdański",
    "FANKLUB Sztum",
    "FANKLUB Tczew",
-   "FANKLUB Zblewo"
+   "FANKLUB Zblewo",
+   "FANKLUB Hamburg",
+   "FANKLUB Łęgowo",
+   "FANKLUB Leźno",
+   "FANKLUB Lisewo",
+   "FANKLUB Dziemiany",
+   "FANKLUB Straszyn",
+   "FANKLUB Żukowo",
+   "FANKLUB Frombork",
+   "FANKLUB Słupsk",
+   "FANKLUB Kwidzyn",
+   "FANKLUB Tuchom",
+   "FANKLUB Jantar",
+   "FANKLUB Różyny",
+   "FANKLUB Biała Piska",
+   "FANKLUB Iława"
   ],
   "kosy": [
    "Arka Gdynia",
@@ -2296,6 +2381,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Gwardia Koszalin"
   ],
   "fanklub": [
+   "FANKLUB Grosseto",
+   "FANKLUB Chełmno",
    "FANKLUB Bolszewo",
    "FANKLUB Bożepole",
    "FANKLUB Braniewo",
@@ -2398,6 +2485,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "NF'09 - Nieliczni Fanatyczni"
   ],
   "fanklub": [
+   "FANKLUB Zgierz",
    "FANKLUB Łęg Tarnowski"
   ]
  },
@@ -2519,6 +2607,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ]
  },
  "Sandecja Nowy Sącz": {
+  "fanklub": [
+   "FANKLUB Stary Sącz"
+  ],
   "ultras": [
    "Young Group'04"
   ],
@@ -2597,6 +2688,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Moto Jelcz Oława"
   ],
   "fanklub": [
+   "FANKLUB Przechlewo",
    "FANKLUB Brusy",
    "FANKLUB Czersk",
    "FANKLUB Pawłowo"
@@ -2870,6 +2962,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Zawisza Bydgoszcz"
   ],
   "fanklub": [
+   "FANKLUB Kobiór",
+   "FANKLUB Chybie",
+   "FANKLUB Pszczyna",
    "FANKLUB Bieruń",
    "FANKLUB Bojszowy",
    "FANKLUB Piasek",
@@ -3172,6 +3267,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ]
  },
  "Kotwica Kołobrzeg": {
+  "fanklub": [
+   "FANKLUB Świdwin"
+  ],
   "ultras": [
    "UK'10 - Ultras Kotwa"
   ],
@@ -3430,6 +3528,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ]
  },
  "Tarnovia Tarnów": {
+  "fanklub": [
+   "FANKLUB Chicago"
+  ],
   "chuligani": [
    "Młodzi Gniewni"
   ],
@@ -4207,6 +4308,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ]
  },
  "Kolejarz Stróże": {
+  "fanklub": [
+   "FANKLUB Berdechów"
+  ],
   "zgody": [
    "Glinik Gorlice"
   ],
@@ -4569,6 +4673,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "ŁKS Łódź"
   ],
   "fanklub": [
+   "FANKLUB Rybno",
+   "FANKLUB Hamburg",
    "FANKLUB Barczewo",
    "FANKLUB Bartoszyce",
    "FANKLUB Biskupiec",
@@ -4719,6 +4825,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Export Boys"
   ],
   "fanklub": [
+   "FANKLUB Chicago",
    "FANKLUB Kolno",
    "FANKLUB Wizna",
    "FANKLUB Piątnica",
@@ -5353,6 +5460,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ]
  },
  "Stilon Gorzów Wielkopolski": {
+  "fanklub": [
+   "FANKLUB Lubniewice"
+  ],
   "ultras": [
    "PKS - Prawdziwi Kibice Stilonu",
    "Młody Stilon",

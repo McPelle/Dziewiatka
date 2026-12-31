@@ -12,12 +12,15 @@ import { aiSedziowMeczuFP, scenaMeczuFP } from "./scenaMeczuFP";
 import { frekwencjaMeczu } from "../../engine/futsalPlaza/frekwencja";
 export { scenaMeczuFP };
 import type { Obiekt } from "./obiekt3dBudowa";
+import { plotnaMeczuFP } from "./flagiKadryFP";
+import { ubiorKadry } from "../kibice/ubiorKadry";
 import type { StadionFP } from "./stadionFP";
 import { startDzwiekuFP } from "./dzwiekFP";
 import { dzwiekMeczu } from "../dzwiek/dzwiekMeczu";
 import { zamilknij } from "../three/glos";
 import { wycisz as wyciszMuzyke } from "../muzyka";
-import { HERBY_FUTSAL } from "../../data/herbyFutsal";
+import { uriZasobu } from "../uriZasobu";
+import { zrodloHerbuFP } from "./herbKlubuFP";
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
 import { uriObrazka } from "../three/Konferencja3D";
@@ -38,17 +41,18 @@ import { nadajZdarzenie3D, sluchajZdarzen3D } from "../three/zdarzenia3d";
 import { kontekstKomentarzaFP, TransmisjaFP } from "./transmisjaFP";
 import { OprawaZdarzenFP } from "./OprawaZdarzenFP";
 import { StanPowtorkiFP } from "./stanPowtorkiFP";
+import { uriHerbuGenerowanego } from "../herbGenSvg";
 import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
 /** URI herbu klubu futsalowego (decyzja gracza 23.12: prawdziwy herb przy pełnej nazwie ze sponsorem) — brak → bez herbu na koszulce */
 /** Sekcja klubu: drużyna o nazwie klubu świata gry (np. sekcja plażowa) nosi herb tego klubu — ten sam kod co 11 × 11 (Herb.kluczHerbu). */
 const herbSekcji = (s: StanGry, n: string): string | null => { const k = Object.values(s.kluby).find((x) => x.nazwa === n.trim()); if (!k) return null;
-  const kk = k as { herbWlasny?: string; nazwa: string; herb?: string }; return kk.herbWlasny ?? (uriObrazka(HERBY[kluczHerbu(kk) ?? ""]) || null); };
+  const kk = k as { herbWlasny?: string; nazwa: string; herb?: string }; return kk.herbWlasny ?? (uriObrazka(HERBY[kluczHerbu(kk) ?? ""]) || uriHerbuGenerowanego(kk)); };
 /** G60 (sesja 7): drużyna reprezentacji — herb z jednego źródła kadr (herbFederacji przez naszywkiObraz.herbKadry: oryginał z herby.ts,
  *  Polska na koszulce godło RP, kraj bez pliku — neutralne pole w barwach strojów); null — to nie kadra. */
 const herbKadryFP = (n: string): string | null => { const k = kodKadry(n); return k ? herbKadry(k) ?? null : null; };
 /** Herb drużyny w scenie (koszulka, koło środkowe) — kolejność jak HerbFP w 2D: klub futsalowy, kadra, sekcja klubu świata gry. */
 const herbDruzyny = (s: StanGry, n: string): string | null => herbUri(n) ?? herbKadryFP(n) ?? herbSekcji(s, n);
-const herbUri = (n: string): string | null => { const a = HERBY_FUTSAL[n.trim()] as unknown; return typeof a === "string" ? a : (a as { uri?: string; default?: string } | undefined)?.uri ?? (a as { default?: string } | undefined)?.default ?? null; };
+const herbUri = (n: string): string | null => { const z = zrodloHerbuFP(n); return z ? uriZasobu(z) || null : null; };
 
 /** 2.1.24: drużyny faulujące, których rzut z 10 m w tej minucie scena NIE gra (inny rzut albo gol w tej samej minucie) — komentarz
  *  opisuje wtedy tylko faul widoczny na ekranie, bez zapowiedzi rzutu (K14). Strona = faulujący (wykonuje rywal). */
@@ -90,7 +94,7 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
     const widzow = Math.round(mecz.obiekt.pojemnosc * zapelnienie);
     // 2.1.27: herb gospodarzy w kole środkowym parkietu (futsal; ten sam herb co na koszulce — HERBY_FUTSAL / herb sekcji klubu)
     const herbSrodka = mecz.L.dysc === "futsal" ? herbDruzyny(s, mecz.nazwy[0]) ?? undefined : undefined;
-    const b = scenaMeczuFP(s, mecz.L, mecz.kol, mecz.m, { ...mecz.obiekt, herbSrodka, zapelnienie }, mecz.nazwy);
+    const b = scenaMeczuFP(s, mecz.L, mecz.kol, mecz.m, { ...mecz.obiekt, herbSrodka, kadry: [ubiorKadry(mecz.nazwy[0]), ubiorKadry(mecz.nazwy[1])], plotna: plotnaMeczuFP(mecz.nazwy, mecz.L.dysc === "futsal" ? "futsal" : "plaza", `${mecz.L.key}/${mecz.kol}/${mecz.L.sezon}`, Object.values(s.kluby)), zapelnienie }, mecz.nazwy);
     // 2.1.23: spiker zawodów — wspólny moduł spikera 11 × 11 (engine/spiker/meczFP + ui/spiker: głos z nagłośnieniem w pogłosie obiektu, napisy)
     const zr = b.hala.zrodlo; const kadry = zr.lawka ? ([0, 1] as const).map((j) => ({ piatka: zr.sklady[j], lawka: zr.lawka![j] })) as [{ piatka: string[]; lawka: string[] }, { piatka: string[]; lawka: string[] }] : undefined;
     const spiker = spikerScenyFP(s, { L: mecz.L, kol: mecz.kol, m: mecz.m, nazwy: mecz.nazwy, obiekt: mecz.obiekt.nazwa, widzow, kadry }, { wolno: () => aktywna.current });
@@ -115,7 +119,7 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
     const projekt = (sd: 0 | 1) => ({ ...(b.hala.projekt?.(sd) ?? {}), herb: herbDruzyny(s, mecz.nazwy[sd]),
       naszywki: (() => { try { return naszywkiProjektu(naszywkiFP(s, mecz.L, mecz.nazwy[sd])); } catch { return undefined; } })() });
     // 2.1.26: zespół sędziowski z modułu AI sędziów hali (aiSedziowMeczuFP — obsada meczu); scena S4 czyta pole `aiSedziow` po dopisaniu haka
-    return { termin: b.termin, hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta }, aiSedziow: aiSedziowMeczuFP(s, mecz.L, mecz.kol, mecz.m) }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina, spiker, tr, komentarz, widzow };
+    return { termin: b.termin, stroje: b.stroje, hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta }, aiSedziow: aiSedziowMeczuFP(s, mecz.L, mecz.kol, mecz.m) }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina, spiker, tr, komentarz, widzow };
   }, [s, mecz, tv]);
   useEffect(() => { aktywna.current = true; sc.spiker.start(); return () => { aktywna.current = false; sc.spiker.stop(); }; }, [sc]);
   useEffect(() => sluchajZdarzen3D((z) => { if (z.typ === "gol") setWersjaTv((x) => x + 1); }), []); // belka: wynik odsłonięty golem w 3D (TransmisjaFP.gol)
@@ -124,7 +128,7 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
   useEffect(() => { wyciszMuzyke(true); return () => { wyciszMuzyke(false); zamilknij(); try { dzwiekMeczu.stop(); } catch { /* — */ } }; }, []);
   return (
     <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: "#000" }}>
-      <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} data={sc.termin?.data} godz={sc.termin?.godz} temp={sc.termin?.temp} onKoniec={koniec} onGotowe={(u) => { stanPowt.podepnij(u.narz); setGotowa(true); }} />
+      <MeczGrany3D s={s} hala={sc.hala} stroje={sc.stroje} dyscyplina={sc.dyscyplina} data={sc.termin?.data} godz={sc.termin?.godz} temp={sc.termin?.temp} onKoniec={koniec} onGotowe={(u) => { stanPowt.podepnij(u.narz); setGotowa(true); }} />
       {tv ? (() => { const t0 = tablicaTV(mecz.L, mecz.m.a, mecz.m.b, tv.wpisy, nTv), tb = (sc.tr ? sc.tr.tablica(t0) : t0) as TablicaHalowa;
         return <MostOprawyFP o={tv.o} prof={tv.prof} tablica={tb} herb={herbBelki(tb)} powt={powt} />; })() : null}
       {tv && sc.tr ? <OprawaZdarzenFP s={s} o={tv.o} prof={tv.prof} tr={sc.tr} powt={powt} gotowa={gotowa} herb={(n, r) => <HerbFP nazwa={n} rozmiar={r} />} /> : null}

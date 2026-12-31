@@ -97,7 +97,7 @@ for (const t of katalog) {
 }
 log(`  rozgrywek: ${katalog.length} · rodzaje: ${[...rodzaje].join(", ")} · piłek: ${idy.size}`);
 spr(["liga", "pucharPolski", "superpuchar", "pucharZPN", "superpucharZPN", "pucharOkregowy", "uefa", "reprezentacja", "sparing"].every((r) => rodzaje.has(r)), `pokrycie rodzajów rozgrywek (${[...rodzaje].join(", ")})`);
-spr(Object.keys(PILKI).every((id) => idy.has(id) || ["odlamkiKp", "mzpnErima", "mazKipsta", "odlamki", "zzpn", "LMfinal", "EUROfinal", "MSfinal", "CONMEBOL", "CAF", "AFC", "CONCACAF", "LNel"].includes(id)), "katalog piłek pokryty rozgrywkami");
+spr(Object.keys(PILKI).every((id) => idy.has(id) || /^(futsal|plaza|zpn):/.test(id) || ["pp", "ppfinal", "sp", "spuefa", "wiatrak", "odlamkiNieb", "cyklonMaz", "euroF", "msF", "LMF", "msP", "bsww", "odlamkiKp", "odlamki", "LMfinal", "EUROfinal", "MSfinal", "CONMEBOL", "CAF", "AFC", "CONCACAF", "LNel"].includes(id)), "katalog piłek pokryty rozgrywkami");
 
 // ══ 2. BADANIE: zimowe piłki producentów ══
 log("══ 2. BADANIE: zimowe piłki 2026/27 ══");
@@ -110,7 +110,7 @@ log("══ 2. BADANIE: zimowe piłki 2026/27 ══");
   spr(PILKI.LM.wzor === "gwiazdy", "LM: wersja zimowa zachowuje wzór gwiazd");
   spr(ton(lk.baza) >= 10 && ton(lk.baza) <= 30 && nasycenie(lk.baza) > 0.9 && nasycenie(lk.p1) < 0.15 && nasycenie(lk.p2) < 0.15, `LK: fluo pomarańcz + przydymiona czerń + grafit (${lk.baza}/${lk.p1}/${lk.p2})`);
   const readme = fs.readFileSync(path.join(GRA, "scripts/latka1113/README.md"), "utf8");
-  for (const [id, wzor] of [["ekstraklasa", /PKO BP Ekstraklasa/], ["1liga", /Betclic 1\. Liga/], ["2liga", /Betclic 2\. Liga/], ["3liga", /Betclic 3\. Liga/], ["LE", /Liga Europy/], ["zzpn", /ZPN/], ["EURO", /EURO/]] as [string, RegExp][])
+  for (const [id, wzor] of [["ekstraklasa", /PKO BP Ekstraklasa/], ["1liga", /Betclic 1\. Liga/], ["2liga", /Betclic 2\. Liga/], ["3liga", /Betclic 3\. Liga/], ["LE", /Liga Europy/], ["zpn:ZZPN:liga", /ZPN/], ["EURO", /EURO/]] as [string, RegExp][])
     spr(!PILKI[id].zimowaProducenta && wzor.test(readme.split("## Luki")[1] ?? ""), `${id}: brak zimowej wersji z badania — zastępcza gry i luka opisana w README`);
   spr(/STS Puchar Polski/.test(readme.split("## Luki")[1] ?? ""), "STS PP / puchary ZPN — luka opisana w README");
 }

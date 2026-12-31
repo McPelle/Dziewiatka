@@ -12,7 +12,7 @@ import { WYSOKOSC_GETRA } from "../../engine/kompletMeczowy/getry";
 export const DLUGOSCI_STROJU = {
   /** dół nogawki spodenek (prosty brzeg) i zakrycie uda (~2/3) */
   spodenki: { brzeg: KROJ_SPODENEK.brzeg, zakrycieUda: ZAKRYCIE_UDA },
-  /** lajkry/spodenki termoaktywne: krawędź `zapas` (ujemny) pod brzegiem nogawki — nigdy niżej niż brzeg spodenek + zapas */
+  /** lajkry/spodenki termoaktywne: krawędź na brzegu nogawki albo wyżej (`zapas` ≥ 0) — nigdy niżej */
   lajkry: { maksDol: KROJ_SPODENEK.brzeg + BRZEG_NOGAWKI.zapas, zapas: BRZEG_NOGAWKI.zapas },
   /** spodnie dresowe bramkarza (IFAB P4 — dozwolone; to odzież wierzchnia, nie bielizna) — do kostki pod skarpetą */
   spodnieBramkarza: { dol: KOSTKA_LAJKR },

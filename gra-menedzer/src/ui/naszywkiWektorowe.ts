@@ -44,6 +44,12 @@ export function uriZnakuBetclic(kolor: string = BETCLIC_CZERWONY): { uri: string
 export function wariantyZnakuBetclic(): { kolor: string; uri: string }[] {
   return [BETCLIC_CZERWONY, "#ffffff", "#141414"].map((kolor) => ({ kolor, uri: uriZnakuBetclic(kolor).uri }));
 }
+/** PK101: LOTTO — partner główny Ekstraklasy 2026/27 na środku piersi: sam napis w owalu, w JEDNYM kolorze nadruku (biały na ciemnej, czarny na jasnej koszulce) — krój gry,
+ *  nie oryginalny znak graficzny. Na zdjęciach koszulek 2026/27 znak też jest jednokolorowy. `liniaHerbu` — ukladPiersi kładzie go między producentem a herbem. */
+export function znakLotto(): { uri: string; prop: number; obwodka: string; promien: number; kolor: string; liniaHerbu: true; warianty: { kolor: string; uri: string }[] } {
+  const u = (k: string) => { let x = PAMIEC.get(`lotto${k}`); if (!x) { x = uriSvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" width="600" height="200"><ellipse cx="150" cy="50" rx="144" ry="44" fill="none" stroke="${k}" stroke-width="7"/><text x="150" y="71" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="58" text-anchor="middle" textLength="212" lengthAdjust="spacingAndGlyphs" fill="${k}">LOTTO</text></svg>`); PAMIEC.set(`lotto${k}`, x); } return x; };
+  return { uri: u("#ffffff"), prop: 3, obwodka: "transparent", promien: 0, kolor: "#ffffff", liniaHerbu: true, warianty: ["#ffffff", "#141414"].map((kolor) => ({ kolor, uri: u(kolor) })) };
+}
 export { BETCLIC_CZERWONY };
 
 // ——— kontrast WCAG ———

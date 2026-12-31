@@ -9,7 +9,7 @@ import * as THREE from "three";
 /** Powtórzenie kafla mikrostruktury na atlasie UV skóry. */
 export const REPEAT_SKORY = 16;
 /** Siła mapy normalnych (0–1): wyraźne pory z bliska, bez „pomarańczowej skórki”. */
-export const SILA_POROW = 0.45;
+export const SILA_POROW = 0.26; // grafika 4K: na rękach i nogach pory czytały się jak dziurki po igle (twarz ma własny relief)
 const N = 1024;
 
 let pamiec: { normalne: THREE.DataTexture; szorstkosc: THREE.DataTexture } | null = null;

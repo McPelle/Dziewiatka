@@ -3,7 +3,7 @@
   "compilerOptions": {
     "strict": true
   },
-  "exclude": [
+  "exclude": ["public3d/mecz3d-nowy", 
     "node_modules",
     "scripts",
     "dist",

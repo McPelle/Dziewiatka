@@ -45,3 +45,24 @@ export function strojSceny3dFP(s: StanGry, zid: string, d: Dyscyplina): { buty?:
   if (d === "futsal") return { buty: hex, korki: null };
   return w.obuwie === "opaski" ? { boso: true, opaski: hex } : { boso: true };
 }
+
+/** 2.2.0 (H49): strój WYBRANY przez gracza w zakładce „Hala i plaża” dla sceny meczu, ławki i widoku 360°. Bez wyboru — undefined: zostaje para butów
+ *  i nawyk opasek z generatora (inaczej cała hala grałaby w białych butach). Podeszwa: płaska (IC) albo z bieżnikiem (TF), nigdy kołki.
+ *  `opaski: null` — wybrane granie całkiem boso. Akcent buta: czerń na jasnym, biel na ciemnym (MODEL). */
+export interface StopyFP { buty?: string; butyAkcent?: string; korki?: "IC" | "TF"; boso?: true; opaski?: string | null }
+export function wybraneStopyFP(s: StanGry, zid: string, d: Dyscyplina): StopyFP | undefined {
+  const w = ((s as StanGry & { futsalPlaza?: { osoby?: Record<string, OsobaFP> } }).futsalPlaza?.osoby?.[zid] as Os | undefined)?.stroj?.[d]; if (!w) return undefined;
+  const o = strojSceny3dFP(s, zid, d); if (d === "plaza") return { boso: true, opaski: o.opaski ?? null };
+  const jasny = [1, 3, 5].reduce((a, i, n) => a + parseInt(o.buty!.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][n], 0) > 120;
+  return { buty: o.buty, butyAkcent: jasny ? "#17191d" : "#f4f4f4", korki: w.obuwie === "halowkiTurf" ? "TF" : "IC" };
+}
+
+/** 2.2.0 (UBIÓR): miękkie ochraniacze bramkarza hali i plaży — dozwolone, nieobowiązkowe (Przepis 4.4 obu dyscyplin). Kto je nosi —
+ *  stały nawyk osoby (MODEL: hala kolana 70%, łokcie 45%; plaża kolana 15%, bez łokci). Kolor: spodenki, a gdy zlewają się z getrami
+ *  albo są jasne — czarny (profil dyscypliny: „kolor spodenek/spodni albo czarne/białe”). Zawodnik z pola — bez ochraniaczy.
+ *  Łokcie: kolor rękawa albo czarne/białe (Law 4 „Colours”: ochraniacz kolan jak spodenki, rąk jak rękaw, inaczej czarny lub biały) — czarne. */
+export function ochraniaczeBramkarzaFP(zid: string, d: Dyscyplina, spodenki: string): { kolana?: string; lokcie?: string } {
+  const los = (k: string) => { let h = 2166136261; for (const ch of `${zid}|${k}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
+  const [pk, pl] = d === "futsal" ? [0.7, 0.45] : [0.15, 0], kol = los("okol") < 0.6 ? "#161616" : spodenki;
+  return { ...(los("kolana") < pk ? { kolana: kol } : {}), ...(los("lokcie") < pl ? { lokcie: "#161616" } : {}) };
+}

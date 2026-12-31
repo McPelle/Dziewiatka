@@ -154,7 +154,7 @@ for (const prof of TYLKO_RAPORT ? [] : PROF) {
         await klik(p, /^Szybki mecz/, { ostatni: true }); await p.waitForTimeout(2500);
         const wiersze = p.getByText("›", { exact: true }); await wiersze.nth(1).waitFor({ timeout: 30000 });
         await wiersze.nth(0).click(); await p.waitForTimeout(300); await wiersze.nth(1).click(); await p.waitForTimeout(300);
-        await klik(p, "▶ Graj mecz"); await klik(p, /Zasymuluj przedmecz/, { timeout: 60000 });
+        await klik(p, /Graj mecz$/); await klik(p, /Zasymuluj przedmecz/, { timeout: 60000 });
         await klik(p, "▶ Rozpocznij mecz", { timeout: 90000 });
       }, { trzyD: true, czekaj: 9000 });
     }

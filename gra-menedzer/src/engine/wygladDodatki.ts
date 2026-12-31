@@ -88,7 +88,7 @@ export function cechyWygladu(dna: number | undefined): CechyWygladu {
 
 // ——— krój napisu na plecach: przepisy rozgrywek (MODEL — opis w README łatki) ———
 /** Gdzie obowiązuje jednolity krój drużyny: UEFA, Ekstraklasa i ligi centralne (1.–3. Liga) — nadruk wg wzoru klubu/rozgrywek;
- *  w ligach ZPN (IV liga i niżej) i u juniorów klub nie narzuca kroju — zawodnik drukuje napis w wybranym kroju. */
+ *  w ligach ZPN (IV liga i niżej) i u juniorów klub nie narzuca kroju — zawodnik z krojem wybranym w kreatorze drukuje napis po swojemu, reszta drużyny ma krój klubu. */
 export function jednolityKrojDruzyny(poziom: number | undefined, o: { uefa?: boolean } = {}): boolean {
   return !!o.uefa || (poziom != null && poziom <= 4);
 }
@@ -96,14 +96,14 @@ export function jednolityKrojDruzyny(poziom: number | undefined, o: { uefa?: boo
 export function krojDruzyny(klucz: string | undefined): KrojNapisu {
   return KROJE_NAPISU[haszDna(`2110|krojDruzyny|${klucz ?? ""}`) % KROJE_NAPISU.length];
 }
-/** Krój napisu na koszulce osoby w meczu / na podglądzie: krój drużyny tam, gdzie przepisy go narzucają, inaczej wybór zawodnika. */
+/** Krój napisu na koszulce osoby w meczu / na podglądzie. 2.2.0: jedna drużyna — jeden krój na każdym szczeblu, w hali i na plaży; wyjątek to krój jawnie wybrany w kreatorze (poziom 5 i niżej). Krój z DNA — tylko osoba bez klubu. */
 export function krojNaKoszulce(dna: number | undefined, ctx: { poziom?: number; uefa?: boolean; klub?: string } = {}): KrojNapisu {
-  if (ctx.klub && jednolityKrojDruzyny(ctx.poziom, ctx)) return krojDruzyny(ctx.klub);
-  return cechyWygladu(dna).krojNapisu;
+  if (!ctx.klub) return cechyWygladu(dna).krojNapisu;
+  return (jednolityKrojDruzyny(ctx.poziom, ctx) ? undefined : opc(OPCJE_2110.krojNapisu, wygladOsoby(dna)?.v, "krojNapisu")?.x) ?? krojDruzyny(ctx.klub);
 }
 /** Opis zasady dla kreatora (bez źródeł w UI). */
 export function opisZasadyKroju(poziom: number | undefined): string {
-  return jednolityKrojDruzyny(poziom) ? "W Twojej lidze cała drużyna ma jeden krój nadruku — Twój wybór zadziała w niższych ligach i poza meczem." : "W Twojej lidze klub nie narzuca kroju — na plecach będzie Twój wybór.";
+  return jednolityKrojDruzyny(poziom) ? "W Twojej lidze cała drużyna ma jeden krój nadruku — Twój wybór zadziała w niższych ligach i poza meczem." : "W Twojej lidze możesz mieć własny krój — bez wyboru dostajesz krój drużyny.";
 }
 
 // ——— korki: podeszwa z sensem (nawierzchnia, pogoda) ———

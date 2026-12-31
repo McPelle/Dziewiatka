@@ -21,6 +21,7 @@ export const KONTRAST_LOGO_LIG: Record<string, KontrastLogo> = {
   "b_zywiec": { tlo: "#f6f1e4", obrys: "rgba(15,26,46,0.55)", k: 1.13, jasne: true, halo: "rgba(255,255,255,0.9)", hs: 2 },
   "ekstraklasa": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 12.52, jasne: false },
   "ekstraklasa_znak": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 6.33, jasne: false },
+  "futsal_ekstraklasa": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 1.16, jasne: false, halo: "rgba(255,255,255,0.75)", hs: 2 },
   "klasaA_opolska": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 2.08, jasne: false, halo: "rgba(255,255,255,0.75)", hs: 2 },
   "klasaB_opolska": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 2.33, jasne: false, halo: "rgba(255,255,255,0.75)", hs: 2 },
   "ligaeuropy": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 4.72, jasne: false },
@@ -161,6 +162,9 @@ export const PLIK_LOGO_NAZWY: Record<string, string> = {
   "Klasa A (Limanowa)": "mal_pod_limanowa",
   "Klasa B (Limanowa)": "mal_pod_limanowa",
   "Klasa okręgowa (Limanowa-Podhale)": "mal_pod_podhale",
+  "Klasa A (Podhale)": "mal_pod_podhale",
+  "Klasa B (Podhale I)": "mal_pod_podhale",
+  "Klasa B (Podhale II)": "mal_pod_podhale",
   "Klasa okręgowa (Żabno-Tarnów)": "mal_pod_zabno",
   "Klasa A (Żabno)": "mal_pod_zabno",
   "Klasa B (Żabno)": "mal_pod_zabno",
@@ -197,6 +201,7 @@ export const PLIK_LOGO_WZORU: Record<string, string> = {
 
 /** Klucz zasobu LogoLigi (ekstraklasa, l1, zpnSla…) → plik emblematu. */
 export const PLIK_LOGO_KLUCZA: Record<string, string> = {
+  futsalEkstra: "futsal_ekstraklasa",
   ekstraklasa: "ekstraklasa",
   l1: "1liga",
   l2: "2liga",

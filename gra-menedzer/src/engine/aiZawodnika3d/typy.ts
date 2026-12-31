@@ -10,6 +10,7 @@ export interface ZawodnikMigawki {
   /** kondycja 0–100 (ten sam stan co silnik meczu) */ kondycja: number;
   /** sterowany przez gracza (gałka) — AI go nie prowadzi */ sterowany?: boolean;
   /** bramkarz — gdy zawodnika nie ma w s.zawodnicy (hala / plaża: zawodnicy z protokołu futsalPlaza); rdzeń: z.c.bramkarz */ bramkarz?: boolean;
+  /** 2.2.0: charakter bramkarza — zasięg wyjścia [m] z umiejętności (liniowy 5, zrównoważony 9, wychodzący 14–22); brak = zrównoważony */ wyjscieBr?: number;
   zolta?: boolean;
 }
 export interface DruzynaMigawki {

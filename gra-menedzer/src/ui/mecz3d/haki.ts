@@ -19,7 +19,7 @@ export interface KontekstPostaci { id: string; sd: 0 | 1; bramkarz: boolean; zaw
   /** 2.1.27 (G58, sesja 3): temperatura dnia meczu [°C] z silnika dyscypliny (plaża: futsalPlaza/nawierzchnia.temperaturaPlazy z terminu) —
    *  ubiór z niej zamiast planu pogody klubu; brak (11 × 11, hala) — jak dotąd */ temp?: number;
   /** komplet drużyny w tym meczu (dobór strojów MeczNaZywo albo barwy klubu) — pole albo bramkarz wg `bramkarz` */
-  kit: { baza: string; dodatek: string; wzor?: string; spodenki: string; getry: string } }
+  kit: { baza: string; dodatek: string; wzor?: string; spodenki: string; getry: string; /** kod kołnierza kompletu (generatorKolnierzy) */ kolnierz?: string } }
 export type HakPostaci = (p: Postac, k: KontekstPostaci) => void;
 /** Opcje tworzenia postaci (stworzPostac) — dla haka PRZED budową (dlugiRekaw, termo, lajkry, skarpety, buty, korki, nazwisko…). */
 export type OpcjePostaci = Partial<Parameters<typeof stworzPostac>[0]>;
@@ -28,10 +28,11 @@ export type HakOpcjiPostaci = (k: KontekstPostaci) => OpcjePostaci | undefined;
 export interface KontekstOtoczenia {
   scena: THREE.Scene; s: StanGry; m: MeczLive; /** grupa stadionu (trybuny, dach, otoczenie) */ stadion: THREE.Object3D;
   /** wymiary boiska w metrach (11 × 11 105 × 68; hala, plaża — z dyscypliny) */ boisko: { dl: number; sz: number };
+  /** 2.2.0: drużyny hali i plaży (nie ma ich w s.kluby) — nazwa i herb na koszulkach kibiców */ druzyny?: { nazwa: string; miasto?: string; herb?: string | null }[];
   profil: "lekki" | "pelny"; jakosc: number; noc: boolean; pogoda?: unknown; data?: Date; hala: boolean;
   /** scena powtórki akcji (druga MeczGrany3D nad meczem w MeczNaZywo / Analiza meczu) — bez dźwięku i ciężkiego otoczenia, mecz pod spodem już je ma */ powtorkaAkcji: boolean;
 }
-export interface OtoczenieSceny { klatka?: (t: number, dt: number, o: { m: MeczLive; powtorka: boolean; kamera: THREE.Camera }) => void; zwolnij?: () => void; ustawJakosc?: (j: number, lekka: boolean) => void;
+export interface OtoczenieSceny { klatka?: (t: number, dt: number, o: { m: MeczLive; powtorka: boolean; kamera: THREE.Camera; /** miejsce piłki — kamery telewizyjne obracają się za grą */ pilka?: THREE.Vector3 }) => void; zwolnij?: () => void; ustawJakosc?: (j: number, lekka: boolean) => void;
   /** 2.1.25 (S7): budowa porcjami — synchroniczne kroki, które scena wykona po kolei z porcją planera między nimi, przed pierwszą
    *  klatką (start bez długich zadań); nie wykonane kroki dokończy pierwsza klatka haka, jak dawniej */ kroki?: (() => void)[] }
 export type HakOtoczenia = (k: KontekstOtoczenia) => OtoczenieSceny | null | undefined;

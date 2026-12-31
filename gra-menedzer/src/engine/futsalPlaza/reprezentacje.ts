@@ -17,6 +17,9 @@ import { FEDERACJE_FUTSAL } from "./europa";
 import { progKadry, nazwaKadry, oknaFifaFutsal, rocznikU19Futsal } from "./kadry";
 import { silaRank, ustawStartRankingu } from "./ranking";
 import { katalogSwiata, zarejestruj } from "./swiat";
+import { gospodarzCyklu } from "../gospodarzeTurniejow/regionalne";
+import { PO_KLUCZU } from "../naszywkiReprezentacji/katalog";
+import { nazwaKraju } from "../generatorSwiataReprezentacji/kraje";
 import { dodajDni, odczytSwiata, uczestnicy, wygranyT, type DefEtapu, type DruzynaT, type EdycjaT } from "./turniej";
 import type { Dyscyplina } from "./typy";
 
@@ -27,7 +30,9 @@ export const HISTORIA_REPREZENTACJI: { nazwa: string; dysc: Dyscyplina; wynik: s
   { nazwa: "Mistrzostwa Europy w futsalu 2026 (Ryga, Kowno, Lublana)", dysc: "futsal", wynik: "mistrz: Hiszpania (5:3 z Portugalią), 3. miejsce: Chorwacja", polska: "faza grupowa: Węgry 2:4, Włochy 0:4, Portugalia 2:3" },
 ];
 const silaRepr = (lista: string[], kraj: string, f: number) => Math.round(86 - Math.max(0, lista.indexOf(kraj)) * 0.95 + (f - 0.5) * 8);
-export const gospodarzEuro2030 = (s: StanGry) => losFP(s, "reprFP", "euro2030", "gospodarz").wybierz(KANDYDACI_EURO_2030);
+/** Gospodarz edycji z rejestru gospodarzy (GP1): ten sam kraj na naszywce, piłce i maskotce, w zakładce Gospodarze i w turnieju. */
+const gospodarzFP = (s: StanGry, klucz: string, R: number, zapas: string) => { const c = PO_KLUCZU[klucz]?.cyklD, k = c ? gospodarzCyklu(s, klucz, c, R)[0] : undefined; return k ? nazwaKraju(k) : zapas; };
+export const gospodarzEuro2030 = (s: StanGry) => gospodarzFP(s, "uefa:euroF", 2030, KANDYDACI_EURO_2030[0]);
 const polskaKadra = (kod: string) => (s: StanGry, z: Parameters<typeof progKadry>[1], o: Parameters<typeof progKadry>[2], E: { druzyny: DruzynaT[] }) => (progKadry(s, z, o, kod) ? E.druzyny.findIndex((d) => d.polska) : undefined);
 
 zarejestruj({
@@ -35,7 +40,7 @@ zarejestruj({
   nazwa: (R) => `Mistrzostwa Europy w futsalu ${R} (z eliminacjami)`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = 2030; R <= y + 3; R += 4) out.push({ sezon: R, od: `${R - 3}-09-30` }); return out.filter((x) => x.sezon >= y - 1); },
   druzyny: (s, R) => {
-    const r = losFP(s, "reprFP", "euroFutsal", R, "druzyny"); const gosp = R === 2030 ? gospodarzEuro2030(s) : r.wybierz(UEFA_FUTSAL.slice(0, 20));
+    const r = losFP(s, "reprFP", "euroFutsal", R, "druzyny"); const gosp = gospodarzFP(s, "uefa:euroF", R, r.wybierz(UEFA_FUTSAL.slice(0, 20)));
     const el = UEFA_FUTSAL.filter((k) => k !== gosp).slice(0, 46);
     return [...el, gosp].map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "futsal", k, r.f()), polska: k === "Polska" || undefined }));
   },
@@ -78,7 +83,7 @@ zarejestruj({
   nazwa: (R) => `Mistrzostwa Europy U-19 w futsalu ${R} (z eliminacjami)`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = U19_FUTSAL.pierwsza; R <= y + 1; R += U19_FUTSAL.coLat) out.push({ sezon: R, od: `${R - 1}-10-01` }); return out.filter((x) => x.sezon >= y - 1); },
   druzyny: (s, R) => {
-    const r = losFP(s, "reprFP", "euroU19Futsal", R, "druzyny"); const gosp = R === 2027 ? U19_FUTSAL.gospodarz2027 : r.wybierz(UEFA_FUTSAL.slice(0, 15));
+    const r = losFP(s, "reprFP", "euroU19Futsal", R, "druzyny"); const gosp = gospodarzFP(s, "uefa:u19F", R, U19_FUTSAL.gospodarz2027);
     const el0 = UEFA_FUTSAL.filter((k) => k !== gosp).slice(0, U19_FUTSAL.glowna + U19_FUTSAL.wstepna);
     // 2027: 25 drużyn rundy głównej z losowania UEFA (kolejność grup), potem 12 drużyn rundy wstępnej (skład wstępnej — MODEL: kolejne federacje)
     const el = R === 2027 ? [...U19_GLOWNA_2027.flat().filter((k): k is string => typeof k === "string"), ...UEFA_FUTSAL.filter((k) => k !== gosp && !U19_GLOWNA_2027.flat().includes(k)).slice(0, U19_FUTSAL.wstepna)] : el0;
@@ -109,7 +114,7 @@ zarejestruj({
   nazwa: (R) => `Mistrzostwa Europy kobiet w futsalu ${R} (od rundy elitarnej)`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = KOBIETY_EURO.edycja; R <= y + 1; R += KOBIETY_EURO.coLat) out.push({ sezon: R, od: `${R - 1}-07-20` }); return out.filter((x) => x.sezon >= y - 1); },
   druzyny: (s, R) => {
-    const r = losFP(s, "reprFP", "euroKFutsal", R, "druzyny"); const gosp = R === KOBIETY_EURO.edycja ? KOBIETY_EURO.gospodarz2027 : r.wybierz(UEFA_FUTSAL.slice(0, 12));
+    const r = losFP(s, "reprFP", "euroKFutsal", R, "druzyny"); const gosp = gospodarzFP(s, "uefa:euroFK", R, KOBIETY_EURO.gospodarz2027);
     const el = R === KOBIETY_EURO.edycja ? KOBIETY_ELITARNA_2027.flat() : r.tasuj(UEFA_FUTSAL.filter((k) => k !== gosp).slice(0, 24)).slice(0, KOBIETY_EURO.elitarna); // 2027: grupy rundy elitarnej z losowania UEFA
     return [...el, gosp].map((k) => ({ nazwa: `${k} (kobiety)`, kraj: k, sila: silaRepr(UEFA_FUTSAL, k, r.f()), polska: k === "Polska" || undefined }));
   },
@@ -191,9 +196,9 @@ zarejestruj({
   nazwa: (R) => `Mistrzostwa Świata w piłce nożnej plażowej ${R} (z kwalifikacjami)`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = MS.plaza.edycja; R <= y + 2; R += 2) out.push({ sezon: R, od: `${R - 1}-07-20` }); return out.filter((x) => x.sezon >= y - 1); },
   druzyny: (s, R) => {
-    const r = losFP(s, "reprFP", "msPlaza", R, "druzyny"); const gosp = R === MS.plaza.edycja ? MS.plaza.gospodarz2027 : "gospodarz (nieogłoszony)";
+    const r = losFP(s, "reprFP", "msPlaza", R, "druzyny"); const gosp = gospodarzFP(s, "fifa:msP", R, MS.plaza.gospodarz2027), poza = POZA_UEFA_PLAZA.includes(gosp) ? [...POZA_UEFA_PLAZA.filter((k) => k !== gosp), "Salwador"] : POZA_UEFA_PLAZA;
     return [...EUROPA_PLAZA.map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "plaza", k, r.f()), polska: k === "Polska" || undefined })),
-      ...POZA_UEFA_PLAZA.map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "plaza", k, r.f()) })), { nazwa: gosp, kraj: gosp, sila: silaRank(s, "plaza", gosp, r.f()) }];
+      ...poza.map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "plaza", k, r.f()) })), { nazwa: gosp, kraj: gosp, sila: silaRank(s, "plaza", gosp, r.f()) }];
   },
   etapy: (R, E) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i);
     // 2.1.23 (a): MŚ 2027 — beachsoccer.com „El Salvador appointed host nation for the FIFA Beach Soccer World Cup 2027” (16.12.2026): turniej

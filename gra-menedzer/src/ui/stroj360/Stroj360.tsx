@@ -29,7 +29,7 @@ export function opcjeKompletu(o: Opcje360, k: Komplet360): OpcjeStroju3D {
   const nsz = o.naszywka ? (() => { const u = uriZasobu(o.naszywka!.logo); return u ? { uri: u, tlo: o.naszywka!.tlo, obwodka: o.naszywka!.obwodka, prop: o.naszywka!.prop, promien: o.naszywka!.promien } : null; })() : null;
   return {
     baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzorSvg ?? kit.wzor, spodenki: kit.spodenki, getry: kit.getry, kolnierz: kit.kolnierz, wyglad: kit.wyglad, bramkarz: k.bramkarz,
-    numer: k.numer ?? o.numer ?? (k.bramkarz ? 1 : undefined), nazwisko: k.nazwisko ?? o.nazwisko, herb: o.herb ?? null, sponsorzy: o.sponsorzy,
+    numer: (k.numer ?? o.numer ?? (k.bramkarz ? 1 : undefined)) || undefined, nazwisko: k.nazwisko ?? o.nazwisko, herb: o.herb ?? null, sponsorzy: o.sponsorzy,
     ...(o.zawodnik?.dna != null ? { krojNapisu: krojNaKoszulce(o.zawodnik.dna, { poziom: o.poziom, klub: o.zawodnik.klubId ?? undefined }) } : {}), // 2.1.10: krój napisu (kreator: wybór zawodnika)
     naszywka: nsz, naszywki: o.naszywki, edycja: k.bramkarz ? undefined : k.edycja ?? o.edycja, opaski: (() => { const op = k.opaski ?? o.opaski, wl = wyborSprzetu(o.zawodnik?.dna).opaskaRamie; return wl && !k.bramkarz ? { ...op, wlasna: wl } : op; })(), // P21: własna opaska na ramię z kreatora
   };
@@ -102,9 +102,9 @@ export function Stroj360(p0: PropsStroj360) {
   const ustawApi = (a: Api360 | null) => { api.current = a; onApi.current?.(a); };
   const k = komplety[idx] ?? komplety[0];
   const w3d = Platform.OS === "web" && webglDostepny();
-  const komplet = useMemo(() => (k ? { stroj: opcjeKompletu(p, k), tryb, pogoda, rekaw, getry, zawodnik: p.zawodnik, poziom: p.poziom, osoba: p.osoba, odswiez: p.odswiez, cywil: p.cywil } : null),
+  const komplet = useMemo(() => (k ? { stroj: opcjeKompletu(p, k), tryb, pogoda, rekaw, getry, zawodnik: p.zawodnik, poziom: p.poziom, osoba: p.osoba, odswiez: p.odswiez, cywil: p.cywil, stopy: p.stopy } : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [k, tryb, pogoda, rekaw, getry, p.zawodnik, p.poziom, p.osoba, p.odswiez, p.cywil ? JSON.stringify(p.cywil) : "", p.herb, p.sponsorzy, p.naszywka, p.naszywki, p.edycja, p.opaski, p.numer, p.nazwisko]);
+    [k, tryb, pogoda, rekaw, getry, p.zawodnik, p.poziom, p.osoba, p.odswiez, p.stopy ? JSON.stringify(p.stopy) : "", p.cywil ? JSON.stringify(p.cywil) : "", p.herb, p.sponsorzy, p.naszywka, p.naszywki, p.edycja, p.opaski, p.numer, p.nazwisko]);
   // obraz zastępczy 2D od razu; gdy 3D gotowe — płynne przejście (płótno pojawia się, 2D znika, potem odmontowany)
   const [zniknal2D, setZniknal2D] = useState(false);
   useEffect(() => { if (stan !== "gotowy") { setZniknal2D(false); return; } const t = setTimeout(() => setZniknal2D(true), 420); return () => clearTimeout(t); }, [stan]);
@@ -153,9 +153,9 @@ export function Stroj360(p0: PropsStroj360) {
           </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
             {([["auto", "Rękaw: nawyk"], ["krotki", "Krótki"], ["dlugi", "Długi"], ["termo", "Krótki + termo"]] as [Rekaw360, string][]).map(([v, t]) => <Chip key={v} t={t} maly akt={rekaw === v} on={() => setRekaw(v)} />)}
-            {([["auto", "Getry: nawyk"], ["nadKolano", "Nad kolano"], ["doKolana", "Do kolana"], ["opuszczone", "Opuszczone"]] as [Getry360, string][]).map(([v, t]) => <Chip key={v} t={t} maly akt={getry === v} on={() => setGetry(v)} />)}
+            {p.stopy?.boso ? null : ([["auto", "Getry: nawyk"], ["nadKolano", "Nad kolano"], ["doKolana", "Do kolana"], ["opuszczone", "Opuszczone"]] as [Getry360, string][]).map(([v, t]) => <Chip key={v} t={t} maly akt={getry === v} on={() => setGetry(v)} />)}
           </View>
-          {opisUb && tryb === "postac" ? <Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA }} numberOfLines={2}>{opisUb}</Text> : null}
+          {opisUb && tryb === "postac" && !p.stopy?.boso ? <Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA }} numberOfLines={2}>{opisUb}</Text> : null}
         </View>
       ) : null}
       {!kompakt && !podglad ? (

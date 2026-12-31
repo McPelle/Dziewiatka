@@ -2,6 +2,7 @@
 // z prawdziwym obiektem gospodarza (profilDyscypliny3d → stadionFP). Bez Reacta (kontrole w Node).
 import type { StanGry } from "../../engine/types";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
+import { pilkaFP } from "../../engine/pilki";
 import { minutaFP, skladZastepczyFP } from "../../engine/futsalPlaza/minutaFP";
 import type { HalaSceny } from "../mecz3d/mostFP";
 import type { ProfilSceny } from "../mecz3d/dyscyplinaSceny";
@@ -13,6 +14,10 @@ import type { SponsorzyStroju } from "../sponsorzyStroju";
 import { decyzjeTicku } from "../../engine/aiZawodnika3d/decyzje";
 import type { AiZewnetrzne } from "../mecz3d/rdzen/hakAI";
 import { aiSedziowHaliDlaRdzenia } from "../../engine/aiSedziow3d";
+import { RUCH_HALI, type DecyzjeSedziow, type Gest, type MigawkaSedziow } from "../../engine/aiSedziow3d";
+import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
+import { odswiezLawkeFP, rezerwowiNaLawceFP } from "./lawkaFP";
+import { strojeMeczuFP } from "./strojeFP";
 import { obsadaFP } from "../../engine/futsalPlaza/sedziowie";
 import type { FazaFP } from "../../engine/futsalPlaza/oprawaTV";
 import { temperaturaPlazy } from "../../engine/futsalPlaza/nawierzchnia";
@@ -28,6 +33,48 @@ export const aiRzutu10mFP = (s: StanGry): AiZewnetrzne => (mig) => (mig.przepis?
 export function aiSedziowMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP) {
   let ob: { trzeci?: string; czas?: string } | undefined; try { const o = obsadaFP(s, L, kol, m.a, m.b); ob = { trzeci: o.trzeci, czas: o.czas }; } catch { ob = undefined; }
   return aiSedziowHaliDlaRdzenia(L.dysc, { obsada: ob, stronaStolika: 1 });
+}
+
+/** 2.2.0 (H25): chwile sygnałów sędziów w minucie sceny [s od startu minuty rdzenia] — MODEL GRY: scena nie zna sekundy zdarzenia
+ *  w minucie (tryb skrótu skraca minutę do kilku sekund), więc time-out pokazuje się zaraz po starcie minuty, odliczanie 4 s po nim. */
+export const SYGNALY_SEDZIOW_FP = { timeout: 0.5, odliczanie: 0.6, poTimeoucie: 3.2, wznowienie: 2.4 } as const;
+
+/** 2.2.0 (H25 — time-out i 4 sekundy widoczne w meczu 3D): AI sędziów hali z minutami silnika (minutaFP: `timeouty` — wpisy relacji,
+ *  FIFA Futsal Laws 2025/26, Przepis 7.3; `czterySekundy` — MeczFP.c4 z wyniku silnika). Do migawki sędziów dokłada
+ *  `czasDlaDruzyny` (gotowy gest „futsalCzas” sędziego po stronie stolika i sygnał mierzącego czas — engine/aiSedziow3d/hala) i ścieżkę
+ *  odliczania (gotowy gest „futsalOdliczanie” — ręka, palce), po odliczeniu gwizdek i wskazanie kierunku wznowienia dla rywala
+ *  („sedziaWskazanie”; MODEL: silnik zapisuje tylko liczbę przekroczeń, nie rodzaj wznowienia). Tylko obraz: sędziowie nie dotykają
+ *  piłki ani zawodników, bez losowania — sekwencja, gole i wynik minuty bez zmian. `minuta` woła źródło przy każdej minucie silnika. */
+export function sygnalySedziowFP(baza: (m: MigawkaSedziow) => DecyzjeSedziow) {
+  let nast: Pick<MinutaFP, "timeouty" | "czterySekundy"> | null = null, t0: number | undefined;
+  let plan: { to?: { t: number; sd: 0 | 1 }; c4?: { od: number; sd: 0 | 1; kto?: string } } = {};
+  return {
+    minuta(w: Pick<MinutaFP, "timeouty" | "czterySekundy">) { nast = w; },
+    ai(mig: MigawkaSedziow): DecyzjeSedziow {
+      const start = (mig as MigawkaSedziow & { t0?: number }).t0 ?? 0, S = SYGNALY_SEDZIOW_FP;
+      if (start !== t0) { // nowa minuta rdzenia: plan sygnałów z minuty silnika pobranej przed nią
+        t0 = start; const w = nast; nast = null; plan = {};
+        const to = w?.timeouty?.[0], c4 = w?.czterySekundy?.[0];
+        if (to) plan.to = { t: start + S.timeout, sd: to.kto };
+        if (c4) plan.c4 = { od: start + (to ? S.poTimeoucie : S.odliczanie), sd: c4.kto };
+      }
+      const k = mig.tryb === "skrot" ? 0.35 : 1, koniecLicz = plan.c4 ? plan.c4.od + RUCH_HALI.odliczanieOd + 4.6 * k : 0;
+      const m: MigawkaSedziow = { ...mig,
+        ...(plan.to && mig.t >= plan.to.t ? { czasDlaDruzyny: { t: plan.to.t, sd: plan.to.sd } } : {}),
+        ...(plan.c4 && mig.t >= plan.c4.od && mig.t < koniecLicz ? { bramkarzZPilka: { od: plan.c4.od, sd: plan.c4.sd } } : {}) };
+      const d = baza(m);
+      if (plan.c4) {
+        const lic = d.intencje.find((i) => i.gest?.klip === "futsalOdliczanie"); if (lic) plan.c4.kto = lic.id;
+        const kto = plan.c4.kto ?? "S";
+        if (mig.t >= koniecLicz && mig.t < koniecLicz + S.wznowienie * k) { // gwizdek i wskazanie: wznowienie dla rywala drużyny, która przekroczyła 4 s
+          const kier = mig.druzyny.find((x) => x.sd === plan.c4!.sd)?.kier ?? 1, [bx, , bz] = mig.pilka.p;
+          const gest: Gest = { klip: "sedziaWskazanie", od: koniecLicz, do: koniecLicz + S.wznowienie * k, kierunek: [bx - kier * 8, bz] };
+          return { ...d, intencje: d.intencje.map((i) => (i.id === kto ? { ...i, gest, ...(mig.t - koniecLicz < 0.5 ? { gwizdek: { t: koniecLicz, rodzaj: "krotki" as const } } : {}), zadanie: "4 sekundy — wznowienie dla rywala" } : i)) };
+        }
+      }
+      return d;
+    },
+  };
 }
 
 /** 2.1.27 (nagrania transmisji MŚ w piłce plażowej): bramkarz po paradzie zostaje na piasku na boku, zanim wstanie [s] — MODEL (bez źródła
@@ -51,19 +98,31 @@ export function terminScenyFP(L: LigaFP, kol: number, s?: StanGry): { data: Date
 }
 
 /** Źródło sceny dla meczu `m` kolejki `kol` ligi `L` w obiekcie gospodarza: minuty silnika hali + profil dyscypliny z obiektem. */
-export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obiekt: Obiekt, nazwy: [string, string], /** 2.1.27: rozgrywki meczu dla wyjścia na plaży (faza, kadra) */ rozgrywki: { faza?: FazaFP; kadra?: boolean } = {}): { hala: HalaSceny; dyscyplina: ProfilSceny & { przedmecz?: ReturnType<typeof wyjsciePlazyFP> }; termin?: { data: Date; godz: string; temp?: number } } {
+export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obiekt: Obiekt, nazwy: [string, string], /** 2.1.27: rozgrywki meczu dla wyjścia na plaży (faza, kadra) */ rozgrywki: { faza?: FazaFP; kadra?: boolean } = {}): { hala: HalaSceny; dyscyplina: ProfilSceny & { przedmecz?: ReturnType<typeof wyjsciePlazyFP> }; termin?: { data: Date; godz: string; temp?: number }; /** 2.2.0: komplety meczu dobrane jak w 11 × 11 (strojeFP) */ stroje?: ReturnType<typeof strojeMeczuFP> } {
   // 2.1.20: kadry z prawdziwych osób świata (skladyFP — ta sama osoba co w 11 × 11: twarz, nazwisko, numer); niepełna kadra → skład zastępczy
   const ka = skladMeczowyFP(s, L, m.a), kb = skladMeczowyFP(s, L, m.b);
   const pelne = ka.piatka.length === 5 && kb.piatka.length === 5;
   const sklady: [string[], string[]] = pelne ? [ka.piatka, kb.piatka] : [skladZastepczyFP(L, 0), skladZastepczyFP(L, 1)]; // bramkarz pierwszy
+  // 2.2.0 (H25): futsal — sędziowie z modułu AI sędziów hali z obsadą meczu i sygnałami time-outu / 4 sekund z minut silnika
+  const syg = L.dysc === "futsal" ? sygnalySedziowFP(aiSedziowMeczuFP(s, L, kol, m)) : null;
+  let lawkaObiektu: ReturnType<typeof rezerwowiNaLawceFP> | undefined; // 2.2.0: postacie na ławkach (kto wszedł na boisko, znika z ławki)
   const hala: HalaSceny = {
-    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}), minuta: (min) => minutaFP(s, L, kol, m, min, sklady, pelne ? [ka.lawka, kb.lawka] : undefined, { dl: obiekt.dl }), ...(L.dysc === "futsal" ? { ai: aiRzutu10mFP(s) } : {}) }, // 2.1.24: punkt 10 m z długości boiska obiektu
+    pilka: pilkaFP({ dysc: L.dysc, poziom: L.poziom, nazwa: L.nazwa, klucz: L.key, faza: rozgrywki.faza, sezon: s.sezon }),
+    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}),
+      ...(pelne && L.dysc === "futsal" ? { lotnyBramkarz: (sd: 0 | 1) => { const l = sd ? kb.lawka : ka.lawka; return [...l].reverse().find((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR"); } } : {}), // 2.2.0: ostatni zmiennik z pola (nie rotuje w pierwszych czwórkach — asystentFP)
+      poZmianach: (gra) => odswiezLawkeFP(lawkaObiektu, gra),
+      minuta: (min) => { const w = minutaFP(s, L, kol, m, min, sklady, pelne ? [ka.lawka, kb.lawka] : undefined, { dl: obiekt.dl }); syg?.minuta(w); return w; },
+      ...(L.dysc === "futsal" ? { ai: aiRzutu10mFP(s) } : {}), ...(syg ? { aiSedziow: syg.ai } : {}) }, // 2.1.24: punkt 10 m z długości boiska obiektu
     // komplet z nadrukami: sponsorzy i producent z umów drużyny (wspólny kod 11 × 11 — umowyKlubu + rozmiescUmowy); herb dokłada widok (Mecz3DFP)
     projekt: (sd) => ({ sponsorzy: reklamyStrojuFP(s, L, nazwy[sd]) as SponsorzyStroju }), // naszywki rozgrywek i herb dokłada widok (Mecz3DFP — moduły obrazów tylko w przeglądarce)
     ...(L.dysc === "plaza" ? { lezeniePoParadzie: LEZENIE_PO_PARADZIE_PLAZA } : {}),
     nazwy, zawodnik: (id) => { const n = Number(id.split(":").pop()); return Number.isFinite(n) ? { numer: n + 1 } : undefined; }, // numery 1–5 (bramkarz „1” — UEFA Futsal CL art. 37.01)
   };
   const termin = terminScenyFP(L, kol, s);
-  return { hala, dyscyplina: { ...profilDyscypliny3d(L.dysc, { obiekt }), dyscyplina: L.dysc, przedmecz: wyjsciePlazyFP(L, rozgrywki) }, ...(termin ? { termin } : {}) }; // 2.1.27: wyjście na plaży wg rangi (przedmecz), termin plaży
+  const stroje = strojeMeczuFP(nazwy, L.nazwa, L.poziom, L.dysc), profil = profilDyscypliny3d(L.dysc, { obiekt }), miejsca = profil.szczegoly?.lawki;
+  // 2.2.0: rezerwowi w znacznikach na ławkach obiektu (lawkaFP)
+  const obiektZLawka: typeof profil.obiekt = (lekka) => { const st = profil.obiekt(lekka);
+    if (pelne && stroje && miejsca) st.grupa.add(lawkaObiektu = rezerwowiNaLawceFP({ s, lawka: [ka.lawka, kb.lawka], stroje, miejsca, plaza: L.dysc === "plaza", ...(termin?.temp != null ? { temp: termin.temp } : {}), poziom: L.poziom ?? 1, nazwy }, lekka)); return st; };
+  return { hala, dyscyplina: { ...profil, obiekt: obiektZLawka, dyscyplina: L.dysc, przedmecz: wyjsciePlazyFP(L, rozgrywki) }, ...(termin ? { termin } : {}), stroje }; // 2.1.27: wyjście na plaży wg rangi (przedmecz), termin plaży
 }
 

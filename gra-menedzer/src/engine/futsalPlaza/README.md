@@ -726,7 +726,7 @@ Zrzuty: `node scripts/futsalPlaza3d/zrzutHali.mjs --zblizenia` (2 zawodników z 
 | Okulary sportowe, ochraniacze miękkie, rękawice — dozwolone (Law 4.4) | nie występują (dozwolone, nie obowiązkowe) | ✓ | to samo; czapka bramkarza dozwolona | ✓ |
 | Opaski elastyczne na stopach, bez zakrycia pięty i palców (Beach Law 4.4; PZPN 2026: „w miękkich ściągaczach”) | — | — | nie występują (dozwolone) | ✓ |
 | Sędziowie: wyposażenie Law 6 (gwizdek, kartki, notes, zegarek), bez biżuterii; strój i obuwie — przepisy milczą (plaża boso: praktyka BSWW = MODEL) | brak sędziów w scenie hali (odgrywaczFP bez sędziów) | ✗ (sesja 4) | brak | ✗ (sesja 4) |
-| Piłka: futsal rozmiar 4, obwód 62–64 cm, 400–440 g, odbicie z 2 m 50–65 cm (Law 2); plaża obwód 68–70 cm, 0,375–0,6 atm | profil: r 0,1003 m, 0,42 kg, e 0,53 | ✓ | profil: obwód 69 cm, 0,42 kg, e 0,2 (MODEL) | ✓ |
+| Piłka: futsal rozmiar 4, obwód 62–64 cm, 400–440 g, odbicie z 2 m 50–65 cm (Law 2); plaża obwód 68–70 cm, 0,4–0,6 atm | profil: r 0,1003 m, 0,42 kg, e 0,53 | ✓ | profil: obwód 69 cm, 0,42 kg, e 0,2 (MODEL) | ✓ |
 
 Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy scaleniu łatki; opaska kapitana i sędziowie w scenie hali / plaży — zgłoszone sesji 4 (scena) i sesji 5 (opaska na ciele 4K).
 
@@ -843,3 +843,10 @@ Opis zmian tej wersji (bez pełnej tabeli audytu). Nic nie budowano od nowa — 
 - `src/data/kadryFutsalFE.ts`: kadry i trenerzy 16 drużyn Futsal Ekstraklasy (270 zawodników) z oficjalnego serwisu ligi futsalekstraklasa.pl (odczyt 25.12.2026). Etykieta strony „Aktualny sezon 2027/2028” jest błędna — kadry to sezon **2026/27**: strony klubów (piastgliwice.com „Sezon 26/27”, legiafutsal.com „Sezon 2026/27”, jagielloniafutsal.pl „Kadra sezon 2026/2027”, bts.rekord.com.pl — komunikaty z XII 2026 o sezonie 2026/27) i protokoły meczów ligi z 29.08–03.10.2026 mają tych samych zawodników z tymi samymi numerami i tych samych trenerów.
 - `src/data/kadryPolskiFP.ts`: reprezentacja Polski w piłce plażowej — trener Andrzej Szłapa (BSWW beachsoccer.com, zgodnie Wikipedia pl), skład meczu z 24.05.2026 (EBSL, BSWW — nazwiska bez imion i klubów). Futsal: trener i powołania tylko w Wikipedii (pl, en) — luka.
 - Oba pliki nie są jeszcze podłączone do świata gry (luki i plan podłączenia — `docs/LUKI_HALA_PLAZA.md`).
+
+### Kluby hali i plaży przez wszystkie sezony (2.2.0, FP1 i FP2)
+- `piramidaKlubow.ts`: kluby zostają w grze na zawsze; po sezonie awansują i spadają według tabel gry (liga nierozegrana w grze — wynik z siły klubów i losu świata). Wcześniej od 2027/28 zastępowały je drużyny modelowe.
+- I liga 2026/27 (2 × 12) i II liga (8, 8, 7 i 6 drużyn), odczyt 30.12.2026: regionalnyfutbol.pl (I i II liga), zgodność z futsal-polska.pl (I liga) i pomorskifutbol.pl (I liga PN, II liga gr. 2). I liga PD, II liga gr. 4 i III liga świętokrzyska A także zgodne z kieleckapilka.pl. II liga gr. 1 i 3 oraz pozostałe III ligi: jedno źródło (regionalnyfutbol.pl) — do potwierdzenia drugim.
+- III liga: 11 lig wojewódzkich; dolnośląskie i lubuskie grają razem; świętokrzyskie — dwie grupy, w grze jedna liga (MODEL). Lubelskie, opolskie, podlaskie, warmińsko-mazurskie: brak ligi w źródle — MODEL. Miejscowość „woj. …” = źródło nie podaje miejscowości.
+- Ekstraklasa plażowa 2026 (10 drużyn): pomorski-zpn.pl (22.07.2026) i bscpoddebice.pl.
+- MODEL: od 2027/28 II liga ma 4 × 8 drużyn, III liga 6–12; rezerwy nie awansują do I ligi; siła klubów; kluby niewymienione w źródłach.

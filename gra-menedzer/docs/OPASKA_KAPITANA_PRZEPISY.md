@@ -105,3 +105,18 @@ klubów (Ekstraklasa → klasa C, puchary, sparingi, hala, plaża) i reprezentac
 - UEFA Equipment Regulations 2026, art. 42.01h — `zrodla.ts: uefaArt10_11`.
 - Regulamin Ekstraklasy 2026/27 — `zrodla.ts: regEkstra2627`; Podręcznik marketingowy PZPN 2025/26 — `pmBetclic2526`; Uchwała IX/140 — `ix140`.
 - Przepisy gry w futsal FIFA 2025/26 i w piłkę plażową FIFA 2024/25, Przepis 4 — cytowane w `src/engine/futsalPlaza/README.md` (tabela przepisów stroju).
+
+## Łatka 2.2.0 — zmiany i luki
+- **Proporcje**: „C”, znak i herb liczone z prawdziwej bryły na ramieniu danej osoby (`wyglad3d2110.rozciagniecieOpaski`), nie ze stałej — wcześniej litera była o ok. 45% za szeroka.
+- **Barwy**: klub — barwy aktualnego kompletu (koszulka + dodatek); komplet jednobarwny → barwy klubu; reprezentacja → barwy narodowe.
+- **Wykończenie** (klasyczna, dzianina z lamówką, żakard satynowy): wybór w Strojach własnego klubu, `Klub.opaskaWariant`; stary zapis → klasyczna.
+- **Herb klubu bez pliku** (kreator): `herbGenSvg.uriHerbuGenerowanego` — ten sam projekt co w menu, na koszulce i opasce.
+- **Kamera TV**: osobne siatki na planie średnim i dalekim (`opaskaPlanow`). Na silniku WebGPU bez przesunięcia głębi (hak GLSL tam nie działa) — nie sprawdzone.
+- **Futsal Ekstraklasa**: Regulamin strojów meczowych (uchwała 07/2024 z 13.11.2024), pkt 17.2a — logotyp ligi na prawym rękawie, nie mniejszy niż 84 × 48 mm; pkt 5 — numer na plecach 25–30 cm, na spodenkach 10–12 cm; pkt 6 — nazwisko obowiązkowe, litery 5,5–7,5 cm. Znak: wersja podstawowa z księgi znaku (futsalekstraklasa.pl/page/oficjalne-logo), bez sponsora tytularnego (zasada: tylko własne marki gry). Luka: wzór naszywki rękawa dostarczany klubom nie jest publiczny; w grze logo ma proporcje 2,5 : 1, więc przy szerokości 8 cm jest niższe niż 48 mm (MODEL).
+- **Plaża**: oryginalne znaki istnieją w „Księdze znaków PZPN” (pzpn.pl/federacja/ksiega-znakow-pzpn: „Beach Soccer- Ekstraklasa.pdf”, „Beach Soccer- 1 liga.pdf”; dla I i II ligi futsalu „Futsal.pdf”), ale pzpn.pl odmawia pobrania z sesji (403) — LUKA: do czasu wgrania plików znak PZPN.
+- **Ligi bez własnego logo i podokręgu**: `docs/LUKI_ZNAKOW_LIG.md`.
+
+## Stroje względem barw (2.2.0, `scripts/stroje-audyt/audyt.ts`: 5499 klubów)
+Mecz 3D brał spodenki zawsze z koloru dodatku, a getry z koszulki; teraz z danych kompletu. Danych nie zmieniono, bo brak oficjalnej strony albo dwóch zgodnych źródeł:
+- Podhale Nowy Targ — koszulki 2026/27 z rejestru `strojeWeryfikacja.ts`; kolor spodenek domowych niepotwierdzony (nkp.podhale.pl nie odpowiada) → białe (dodatek).
+- Lech Rypin (dom biało-czarny, barwy zielono-żółte), LKS Tworków (zieleń z bielą, barwy zielono-żółte), Start Pruszcz (wyjazd podobny do domowego) — do potwierdzenia.

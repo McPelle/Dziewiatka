@@ -2399,18 +2399,22 @@ function klubZGrupy(s: StanGry, grupy: string[], poziom: number): string | null 
 }
 
 const WICE_INNEJ_GRUPY = "wicemistrz innej grupy 3. Ligi";
+/** R101: klub gracza wycofany z baraży o awans z braku licencji (przygotujBarazeGracza) — w drabince PZPN jego miejsce bierze kolejna drużyna. */
+const bezBarazyGracza = (s: StanGry, id: string) => id === s.mojKlub && s.barazeGracza?.sezon === s.sezon && s.barazeGracza.kontekst === "awans" && !!s.barazeGracza.koniec && !s.barazeGracza.mecze.length && brakLicencjiNaAwans(s);
 /** II liga ↔ III liga (VI/78 art. 11): mistrz Twojej grupy III ligi awansuje bezpośrednio; II liga 15–18 spada;
  *  I etap baraży — 4 wicemistrzów grup, 2 mecze (pary i gospodarze losowani, dogrywka i karne);
  *  II etap — zwycięzcy grają DWUMECZE z 13. i 14. drużyną II ligi (pierwszy mecz u drużyny z III ligi). */
 function granicaIIiIII(s: StanGry, gorna: string[], dolnaE: string[]): { awans: string[]; wirt: string[]; spadaja: string[] } {
   const nazwaG = s.ligi[2].nazwa, nazwaD = s.ligi[3].nazwa;
-  const mistrz = dolnaE[0], wice = dolnaE[1];
+  // R101 (sesja 2): wicemistrz gracza bez licencji nie przystępuje do baraży (przygotujBarazeGracza: mecze = []) — jego miejsce
+  // w barażach bierze kolejna drużyna tabeli; wcześniej z grupy gracza nikt nie grał, a miejsce dostawał klub spoza symulacji
+  const mistrz = dolnaE[0], wice = dolnaE.slice(1).find((x) => !bezBarazyGracza(s, x));
   const awans = mistrz ? [mistrz] : [], wirt: string[] = [];
   const spadaja = gorna.slice(Math.max(0, gorna.length - 4)); // 15–18 bezpośrednio
   if (!wice || gorna.length < 16) return { awans, wirt, spadaja };
   const moj = (id?: string) => !!id && id === s.mojKlub;
   const sV = () => silaWirtualna(s, dolnaE.slice(1, 5));
-  const bg = s.barazeGracza?.sezon === s.sezon && s.barazeGracza.format === "IIiIII" ? s.barazeGracza : null;
+  const bg = s.barazeGracza?.sezon === s.sezon && s.barazeGracza.format === "IIiIII" && !bezBarazyGracza(s, s.mojKlub) ? s.barazeGracza : null;
   if (bg) return granicaIIiIIIGracz(s, bg, gorna, dolnaE, awans, wirt, spadaja, sV);
   // I etap: 4 wicemistrzów (Twój + 3 z grup spoza symulacji), losowanie par i gospodarzy
   type U = { id?: string; sila: number };
@@ -2489,13 +2493,15 @@ function granicaIIIiIV(s: StanGry, dolnaE: string[]): { awans: string[]; wirt: s
   const nazwaG = s.ligi[3].nazwa, nazwaD = s.ligi[4].nazwa;
   const mojeWoj = wojLigi(nazwaD)?.[0];
   const wojGrupy = (wojLigi(nazwaG) ?? []).filter((w) => w !== mojeWoj);
-  const mistrz = dolnaE[0], wice = dolnaE[1];
+  // R101 (sesja 2): wicemistrz gracza bez licencji nie przystępuje do baraży (przygotujBarazeGracza: mecze = []) — jego miejsce
+  // w barażach bierze kolejna drużyna tabeli; wcześniej z grupy gracza nikt nie grał, a miejsce dostawał klub spoza symulacji
+  const mistrz = dolnaE[0], wice = dolnaE.slice(1).find((x) => !bezBarazyGracza(s, x));
   const awans = mistrz ? [mistrz] : [], wirt: string[] = [];
   const zrodlaWoj = (w: string) => { const out: string[] = []; for (const g of rodzenstwo(nazwaG, nazwaD)) if ((wojLigi(g) ?? []).includes(w as never)) out.push(g); return out; };
   // mistrzowie IV lig pozostałych województw grupy
   for (const w of wojGrupy) { const id = klubZWojewodztwa(s, w, 4, zrodlaWoj(w)); if (id) wirt.push(id); }
   if (!wice) return { awans, wirt };
-  const bg = s.barazeGracza?.sezon === s.sezon && s.barazeGracza.format === "IIIiIV" ? s.barazeGracza : null;
+  const bg = s.barazeGracza?.sezon === s.sezon && s.barazeGracza.format === "IIIiIV" && !bezBarazyGracza(s, s.mojKlub) ? s.barazeGracza : null;
   if (bg) { // Twoje baraże rozegrane (na żywo/symulacja) — rozstrzygnięcie z ich wyników
     const fin = bg.mecze.find((m) => m.runda === "Finał");
     const zw = fin?.zwyc ?? bg.mecze.find((m) => m.runda === "Półfinał" && m.zwyc && m.zwyc !== s.mojKlub)?.zwyc;
@@ -3643,6 +3649,7 @@ function nowySezonWlasciwy(s: StanGry, ostatniDzien?: Date) {
   if (reprezentacjeAktywne()) reprezentacjeNowySezon(s); // generatorReprezentacji: czerwcowe turnieje + plan kadr na nowy sezon
   else turniejReprezentacji(s); // (stara ścieżka) lata parzyste: turniej (EURO/MŚ); nieparzyste: eliminacje
   s.kolejka = 0;
+  s.niedzielaPo = undefined;
   s.tydzienPrzerwy = 0; // przerwa reprezentacyjna (dzien.ts) nie przechodzi na nowy sezon
   s.koniecSezonu = false;
   if (s.dataKoncaSezonu) delete s.dataKoncaSezonu; // G136: dzień przejęcia po sezonie — już w ostatnimDniu (nowySezon)
@@ -5325,12 +5332,13 @@ export function wolneKlubyDlaZwolnionego(s: StanGry): string[] {
 // w strefie, mecz u wyżej sklasyfikowanego, zwycięzcy grają dalej (finał u lepiej rozstawionego). Pozostałe pary są
 // rozgrywane od razu (symulacja z dogrywką i karnymi), więc rywala w finale znasz po swoim półfinale.
 export function przygotujBarazeGracza(s: StanGry) {
-  const juz = s.barazeGracza?.sezon === s.sezon;
+  const juz = s.barazeGracza?.sezon === s.sezon; const przed = juz ? null : new Set(s.wiadomosci);
   przygotujBarazeGraczaW(s);
   // R101: bez licencji na wyższy szczebel klub nie przystępuje do baraży o awans (miejsce w barażach bierze kolejna drużyna)
   const b = s.barazeGracza;
   if (!juz && b?.sezon === s.sezon && b.kontekst === "awans" && brakLicencjiNaAwans(s) && b.mecze.some((m) => m.dom === s.mojKlub || m.gosc === s.mojKlub)) {
     b.mecze = []; b.koniec = true;
+    if (przed) s.wiadomosci = s.wiadomosci.filter((w) => przed.has(w) || !w.tekst.startsWith("⚔️")); // sesja 2: bez zaproszenia „Zagraj na żywo” do baraży, do których klub nie przystępuje
     wiadomosc(s, `⛔ Brak licencji na wyższy szczebel — ${s.kluby[s.mojKlub].nazwa} nie przystępuje do baraży o awans (regulamin rozgrywek).`);
   }
 }

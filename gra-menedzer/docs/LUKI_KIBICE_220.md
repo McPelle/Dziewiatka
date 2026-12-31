@@ -1,0 +1,67 @@
+# Zgody, kosy i flagi kibiców — stan danych i luki
+
+Plik z `npx tsx scripts/kibice/licz.ts` (tylko liczy, danych nie zmienia). Pierwsze drużyny; rezerwy biorą relacje i flagi pierwszej drużyny.
+W kolumnach: **potwierdzone / jedno źródło / brak**. Potwierdzone = oficjalna strona albo dwa zgodne, niezależne serwisy. Dwie karty jednego serwisu to jedno źródło.
+
+## Pary i flagi
+- Pary w grze: 1428. Zgody i układy: 20 potwierdzone, 156 z jednego źródła, 87 bez zapisanego źródła. Kosy: 10 potwierdzone, 595 z jednego źródła, 560 bez zapisanego źródła.
+- Flagi: 445, w tym 0 potwierdzonych regułą; reszta ma jedno źródło.
+
+## Województwa
+| województwo | kluby | zgody i układy | kosy | flagi | nic |
+|---|---:|---:|---:|---:|---:|
+| dolnośląskie | 518 | 2 / 29 / 487 | 0 / 33 / 485 | 0 / 10 / 508 | 480 |
+| kujawsko-pomorskie | 182 | 2 / 21 / 159 | 0 / 42 / 140 | 0 / 11 / 171 | 135 |
+| lubelskie | 226 | 1 / 7 / 218 | 0 / 11 / 215 | 0 / 9 / 217 | 214 |
+| lubuskie | 198 | 0 / 6 / 192 | 0 / 28 / 170 | 0 / 5 / 193 | 168 |
+| łódzkie | 263 | 0 / 9 / 254 | 0 / 9 / 254 | 0 / 6 / 257 | 252 |
+| małopolskie | 583 | 2 / 18 / 563 | 1 / 28 / 554 | 0 / 19 / 564 | 547 |
+| mazowieckie | 361 | 3 / 29 / 329 | 4 / 23 / 334 | 0 / 21 / 340 | 321 |
+| opolskie | 240 | 2 / 3 / 235 | 0 / 10 / 230 | 0 / 4 / 236 | 229 |
+| podkarpackie | 507 | 0 / 17 / 490 | 1 / 24 / 482 | 0 / 22 / 485 | 479 |
+| podlaskie | 67 | 2 / 5 / 60 | 3 / 15 / 49 | 0 / 5 / 62 | 48 |
+| pomorskie | 229 | 2 / 22 / 205 | 0 / 42 / 187 | 0 / 12 / 217 | 185 |
+| śląskie | 460 | 3 / 29 / 428 | 0 / 43 / 417 | 0 / 18 / 442 | 413 |
+| świętokrzyskie | 99 | 1 / 6 / 92 | 1 / 9 / 89 | 0 / 7 / 92 | 89 |
+| warmińsko-mazurskie | 134 | 3 / 11 / 120 | 1 / 31 / 102 | 0 / 10 / 124 | 98 |
+| wielkopolskie | 409 | 1 / 10 / 398 | 0 / 21 / 388 | 0 / 15 / 394 | 383 |
+| zachodniopomorskie | 237 | 0 / 30 / 207 | 0 / 40 / 197 | 0 / 6 / 231 | 190 |
+| **razem** | 4713 | 24 / 252 / 4437 | 11 / 409 / 4293 | 0 / 180 / 4533 | 4231 |
+
+## Szczeble
+| szczebel | kluby | zgody i układy | kosy | flagi | nic |
+|---|---:|---:|---:|---:|---:|
+| Ekstraklasa | 18 | 9 / 7 / 2 | 5 / 12 / 1 | 0 / 17 / 1 | 1 |
+| 1. liga | 18 | 4 / 11 / 3 | 1 / 15 / 2 | 0 / 18 / 0 | 0 |
+| 2. liga | 16 | 2 / 12 / 2 | 1 / 14 / 1 | 0 / 13 / 3 | 1 |
+| 3. liga | 61 | 5 / 25 / 31 | 2 / 46 / 13 | 0 / 26 / 35 | 13 |
+| 4. liga | 253 | 2 / 65 / 186 | 2 / 102 / 149 | 0 / 50 / 203 | 135 |
+| 5. liga / okręgówka | 629 | 2 / 63 / 564 | 0 / 109 / 520 | 0 / 36 / 593 | 505 |
+| okręgówka / klasa A | 1344 | 0 / 45 / 1299 | 0 / 76 / 1268 | 0 / 17 / 1327 | 1247 |
+| klasa A / B | 1777 | 0 / 19 / 1758 | 0 / 27 / 1750 | 0 / 1 / 1776 | 1741 |
+| klasa B / C | 578 | 0 / 5 / 573 | 0 / 8 / 570 | 0 / 2 / 576 | 569 |
+| klasa C | 19 | 0 / 0 / 19 | 0 / 0 / 19 | 0 / 0 / 19 | 19 |
+| **razem** | 4713 | 24 / 252 / 4437 | 11 / 409 / 4293 | 0 / 180 / 4533 | 4231 |
+
+## Luki na szczeblu centralnym i w 3. lidze (brak jakichkolwiek danych)
+### Zgody i układy
+- Ekstraklasa (2): Pogoń Szczecin, Wieczysta Kraków
+- 1. liga (3): Bruk-Bet Termalica Nieciecza, Polonia Warszawa, Warta Poznań
+- 2. liga (2): Lechia Zielona Góra, Sokół Kleczew
+- 3. liga (31): AKS 1947 Busko Zdrój, Bałtyk Koszalin, Błękitni Stargard, Carina Gubin, Chemik Bydgoszcz, Flota Świnoujście, Gedania Gdańsk, Górnik Polkowice, Grom Nowy Staw, Kotwica Kórnik, KS CK Troszyn, KTS Weszło, Lipno Stęszew, LKS Goczałkowice-Zdrój, MKS Kluczbork, Moravia Morawica, Odra Bytom Odrzański, Olimpia Zambrów, Pogoń-Sokół Lubaczów, Polonia Lidzbark Warmiński, Polonia Nysa, Polonia Środa Wielkopolska, Sokół Kolbuszowa Dolna, Sparta Katowice, Ślęza Wrocław, Unia Swarzędz, Victoria Września, Warta Gorzów Wielkopolski, Warta Sieradz, Wda Świecie, Wiślanie Skawina
+### Kosy
+- Ekstraklasa (1): Wieczysta Kraków
+- 1. liga (2): Bruk-Bet Termalica Nieciecza, Puszcza Niepołomice
+- 2. liga (1): Sokół Kleczew
+- 3. liga (13): Bałtyk Koszalin, Chemik Bydgoszcz, Kotwica Kórnik, KS CK Troszyn, KTS Weszło, Lipno Stęszew, LKS Goczałkowice-Zdrój, Moravia Morawica, Sokół Kolbuszowa Dolna, Sparta Katowice, Ślęza Wrocław, Unia Swarzędz, Wiślanie Skawina
+### Flagi
+- Ekstraklasa (1): Wieczysta Kraków
+- 1. liga (0): komplet
+- 2. liga (3): Rekord Bielsko-Biała, Sokół Kleczew, Świt Szczecin
+- 3. liga (35): AKS 1947 Busko Zdrój, Bałtyk Koszalin, Błękitni Stargard, Chemik Bydgoszcz, Czarni Połaniec, Gedania Gdańsk, Górnik Polkowice, Grom Nowy Staw, Karkonosze Jelenia Góra, Kluczevia Stargard, Kotwica Kórnik, KS CK Troszyn, KTS Weszło, Lechia Tomaszów Mazowiecki, Lipno Stęszew, LKS Goczałkowice-Zdrój, Mławianka Mława, Moravia Morawica, Noteć Czarnków, Odra Bytom Odrzański, Pogoń-Sokół Lubaczów, Polonia Lidzbark Warmiński, Polonia Nysa, Polonia Środa Wielkopolska, Sokół Kolbuszowa Dolna, Sparta Katowice, Stal Brzeg, Ślęza Wrocław, Unia Swarzędz, Victoria Września, Warta Gorzów Wielkopolski, Warta Sieradz, Wda Świecie, Wikęd Luzino, Wiślanie Skawina
+
+Niżej (od 4. ligi) lista luk jest zbyt długa do pliku; te same kluby wypisuje `npx tsx scripts/kibice/licz.ts` z `WSZYSTKIE=1`.
+
+## Kibic z bliska (proporcje, herby)
+- Szerokość głowy i barków dorosłych: średnie ANSUR II podane w raporcie NIOSH/CDC (stacks.cdc.gov/view/cdc/224382): mężczyźni 155 i 510 mm, kobiety 146 i 450 mm. Obwodu szyi i wysokości głowy nie znaleziono w dostępnych tabelach; proporcje dzieci to MODEL.
+- Drużyny hali i plaży bez herbu w danych mają na koszulkach kibiców neutralne pole ze skrótem nazwy (jak w tabelach). Prawdziwy herb pojawi się sam po uzupełnieniu danych.

@@ -47,3 +47,20 @@ progi temperatur, determinizm, limity ławki, kolory sztabu i znaczników, brak 
   bramkarze +20 p.p.); `Ubior.termo.kroj`. Golf w kolorze rękawa jak całe termo (IFAB Przepis 4). Model 3D: `ui/three/bielizna3d.ts`.
 - Skarpety: KAŻDY zawodnik w getrach ciętych + skarpetach antypoślizgowych; widoczna skarpeta/taśma w kolorze getra na każdym
   szczeblu (dawniej w ligach ZPN dowolny kolor — niezgodne z Przepisem 4). Własne białe/czarne skarpety tylko pod taśmą.
+
+## 2.2.0 — część UBIÓR
+- Getr 4K i opaska ochraniacza mają kształt osoby (`three/opaski3d.naKsztaltOsoby`: morfy budowy z siatki skóry), ściągacz 2,2 cm; skarpeta wchodzi
+  3,4 cm pod getr cięty (`three/getrZeSkory.skarpetaPodGetrem`). Plan średni i daleki: ten sam brzeg getra, wierzch i termo co z bliska.
+- `maska.ts` + `three/maska3d.ts`: maska ochronna 42 dni po złamaniu nosa (`Zawodnik.maskaDo`; IFAB 2026/27, Law 4.4 — dozwolona; czas i kolor: MODEL).
+- Hala i plaża: `ui/futsalPlaza/strojeFP.ts` (dobór kompletów jak 11 × 11), `lawkaFP.ts` (rezerwowi w znacznikach), piasek i elastyczne opaski stóp (plaża).
+- Biżuteria: IFAB 2026/27 dopuszcza bezpiecznie zakryte dodatki, FIFA Futsal 2025-26 i Beach Soccer 2024/25 nadal zakazują — model meczowy bez biżuterii.
+- LUKI: lotny bramkarz (silnik hali nie wprowadza zawodnika z pola do bramki), wymiana koszulek po meczu (brak ruchu postaci po gwizdku),
+  rozgrzewka w hali i na plaży, port WebGPU bez piasku i opasek stóp na skórze oraz bez nowego ściągacza getra.
+- Testy: `npx tsx scripts/ubior/tester.ts kontrast|maska`, `npx tsx scripts/komplet-meczowy/getry3d.ts`; zdjęcia: `scripts/stroje3d/zrzuty360.mjs`
+  (`ruch_*`, `maska_*`, `czapka_*`) i `scripts/stroje3d/meczStroje.mjs` (strój z bliska w prawdziwym meczu 3 dyscyplin).
+- Hala i plaża — bielizna jak w 11 × 11: termo w kolorze koszulki, lajkry i spodnie bramkarza w kolorze spodenek (FIFA Futsal Laws 2025-26 i Beach Soccer Laws 2024/25, Law 4 „Colours”); test: `scripts/ubior/test_bieliznaFP.ts`.
+- Lotny bramkarz futsalu (`mecz3d/mostFP.ts`, `strojeFP.kitLotnegoFP`): koszulka bramkarska z własnym numerem, reszta stroju drużyny; przebieg minut bez zmian (`scripts/ubior/test_lotny.ts`). Ograniczenie: AI trzyma go w bramce, gry 5 na 4 w polu nie widać.
+- Hala: ubiór wg `TEMP_HALI` (18 °C, MODEL), nie wg pogody na dworze; sędziowie w butach bez kołków.
+- Opatrunek po krwawiącej ranie w nowej scenie (`ubior3d.opatrunekNaGlowe`, `maska3d.plasterNaLuku`; decyzja: `krew.ts`, IFAB Przepis 5.3): bandaż z czaszki i fryzury osoby, plaster na łuku. Luka: tampon w nosie nie jest rysowany; pod czapką bandaża nie widać.
+- Rozgrzewka rezerwowych 11 × 11 w nowej scenie: znacznik (`znacznikiMeczu` + `zasadaZnacznika`), bluza pod nim w kolorze koszulki.
+- Odzież wierzchnia jako bryła (`ui/three/odziez3d.ts`): kurtka, pikowany płaszcz ławkowy, palto, bluza, kamizelka, siatkowy znacznik bez rękawów, spodnie dresowe, koc. Kształt liczony z powierzchni ciała i morfów osoby; kroje, progi temperatur i PROG_SZTABU = MODEL. Słaby telefon: dotychczasowy kolor siatki. Garnitur i polo bez zmian. Podgląd: `scripts/stroje3d/odziezPodglad.mjs`.

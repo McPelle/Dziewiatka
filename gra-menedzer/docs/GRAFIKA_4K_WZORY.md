@@ -1,0 +1,139 @@
+# Wzory z natury (grafika 4K)
+
+Krótko: jak to wygląda naprawdę, zanim powstanie w grze. Własne słowa, bez zdjęć i bez wzorów prawdziwych producentów.
+„?” — liczba z jednego źródła albo z oceny, niepotwierdzona.
+
+## Podeszwy butów (5.8, 5.14)
+- **Obrys:** szeroki przód, wyraźnie węższy łuk (talia 65–70% przodu — wymóg odbioru), pięta węższa od przodu, czubek przesunięty ku dużemu palcowi.
+  Najszersze miejsce ok. 64% długości od pięty, środek pięty ok. 25% (?). [US 5661864 — kopyto obuwnicze](https://patents.google.com/patent/US5661864), [opis punktów kopyta](https://www.slideshare.net/slideshow/last-instruction-final-completion-teddy/4487410) (?)
+- **FG (sucha trawa):** 10–14 lanych kołków, stożki i ostrza, pod przodem stopy i pod piętą; 10–12 mm (?).
+  **SG (mokra, miękka):** 6–8 metalowych wkrętów, bywa mieszany z lanymi; metal zakazany na wielu sztucznych boiskach.
+  **AG (sztuczna):** dużo krótkich, wydrążonych stożków, 8–10 mm (?). [Podeszwy](https://www.footballboots.co.uk/soleplate.html), [kołki](https://www.footballboots.co.uk/studs.html), [przewodnik po podeszwach](https://www.sportsdirect.com/the-zone/football/which-soleplate-gives-the-best-grip), [kołki na sztuczną](https://www.unisportstore.com/blog/33041-stud-configuration-guide-football-boots-for-artificial-grass-ag) (?)
+- **TF:** kilkadziesiąt gumowych ząbków. **Halówki:** płaska guma, koło obrotu pod przodem stopy, rowki zgięcia, jodełka albo sześciokąty; guma karmelowa, biała lub czarna.
+  [Badanie 100 par halówek](https://update.library.uitm.edu.my/Record/2-s2.0-85139171640/Details), [projekt podeszwy](https://futbolemotion.com/en/guiamaterialdeportivo/zapatillas/suela/diseno)
+- **W grze:** `engine/generatorKorkow/podeszwaModelu.ts` — układ na model buta, kolory na parę; siatka `ui/three/podeszwy4k.ts`.
+
+## Brwi i spokojna mina (3.8, 6.3)
+- Męska brew jest **płaska i niska**, leży na brzegu oczodołu; szczyt w zewnętrznych 2/3 szerokości, szerokość ok. 47 mm. [Badanie 300 modeli](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_2771635744)
+- **Niski początek brwi i wysoki szczyt z boku dają gniewną minę** — to był błąd dawnej farby brwi. [Kształt i położenie brwi](https://pubmed.ncbi.nlm.nih.gov/25348339/), [pożądany kształt u mężczyzn](https://vivo.weill.cornell.edu/display/pubid20231595)
+- Wysokość środka brwi u mężczyzn ok. 19 mm od dolnego brzegu rogówki (?).
+- **W grze:** początek brwi prawie na wysokości łuku, ogon niżej; kąt, łuk i nawykowe mrużenie z DNA; głowa w pozach spoczynkowych patrzy przed siebie.
+
+## Fryzury piłkarzy (4.1–4.6)
+- Najczęściej cieniowane boki (od skóry do kilku mm) i dłuższa, teksturowana albo kręcona góra 5–7 cm; do tego maszynka, przedziałek, zaczes, warkoczyki przy głowie i dredy.
+  [Fryzury mundialu 2026](https://modernbarber.co.uk/top-football-world-cup-hairstyles-2026), [przewodnik po cięciach](https://haircutinspiration.com/soccer-haircuts), [trendy, w tym warkoczyki](https://www.mrporter.com/en-om/journal/grooming/hair-microtrends-men-25467668) (długości ?)
+- Włosy rozchodzą się od **wiru na czubku**, tył i boki leżą w dół; długość rośnie **płynnie** od karku i skroni ku górze — brak półki. Włosy zbiegają się w kępki, brzeg nad czołem jest nierówny.
+- **W grze:** `wlosy/fryzKrotka.ts` (cechy fryzury z DNA), `wlosy/karty.ts` (kępki, warstwy, loki, dredy i warkoczyki jako bryły, afro ze sprężynek), ruch długich włosów `ruchWlosow`.
+
+## Koszulka i spodenki: brzeg, długość, układ na ciele (5.5–5.7)
+- Dół dzianiny wykańcza się **pojedynczym podwinięciem ze szwem na dwie igły**: na prawej stronie dwie równoległe linie ściegu, na lewej splot podobny do owerloku.
+  [Maszyna do ściegu drabinkowego](https://www.seamwork.com/articles/a-guide-to-coverstitch-machines), [podwijanie koszulki](https://www.brother-usa.com/blogs/stitching-sewcial/coverstitch-hems-for-shirts); w strojach piłkarskich dwie igły na dołach i miejscach obciążonych: [o szyciu strojów](https://xteamwear.com/blogs/decoration/the-invisible-strength-why-stitching-is-the-secret-to-a-long-lasting-soccer-kit). Szerokość podwinięcia ok. 2 cm i odstęp igieł 6 mm (?).
+- Koszulka meczowa w wersji zawodniczej bywa z tyłu dłuższa: [poradnik produkcji strojów](https://ystarwear.com/?p=10833). U nas dół jest równy.
+- Spodenki piłkarskie sprzedaje się z nogawką **5–7 cali od kroku** (13–18 cm): 5 cali to połowa uda, 7 cali kończy się kilka cali nad kolanem. [Spodenki 7 cali](https://www.soccer.com/buy/7-inch-inseam-athletic-shorts), [przewodnik długości](https://amundsen.com/en-GB/highlights/field-short-lenght-guide). Osobnej długości dla futsalu i plaży nie znalazłem (?).
+- Tkanina **rozpina się między wypukłościami ciała**: widać barki, klatkę i brzuch jako całość, nie widać pępka, mięśni brzucha ani sutków. Na podniesionym udzie dół koszulki leży na nodze i marszczy się, nie wchodzi pod spodenki.
+- **W grze:** `strojGladki4k.ts` — filtr morfów budowy na stroju (fala poniżej ok. 8 cm znika), rant 2,2 mm, dwie nitki 17 i 23 mm od brzegu, długość nogawki z dyscypliny, kroju kompletu i osoby (boisko 62–76% uda, hala i plaża 52–66%), dół koszulki układany na udzie w shaderze.
+
+## Pot, para z ust, dłonie (3.9, 6.1)
+- **Pot na twarzy:** najwięcej na czole (ok. 1710 g/m²/h przy dużym wysiłku), dużo mniej na brodzie (ok. 300) i policzkach (ok. 280). Najpierw błyszczący film, potem krople na czole i skroniach, na końcu strużki.
+  [Mapa potu u sportowców](https://figshare.com/articles/journal_contribution/Body_mapping_of_sweating_patterns_in_male_athletes_in_mild_exercise-induced_hyperthermia/9348062), [streszczenie](https://pubmed.ncbi.nlm.nih.gov/21153660/)
+- **Para z ust:** widać ją poniżej ok. 7°C, mocniej w wilgotnym powietrzu; obłok żyje 1–2 s, rusza z ust i zostaje za biegnącym. [Dlaczego widać oddech](https://www.mentalfloss.com/article/611491/why-you-can-see-your-breath), [warunki](https://sciencenotes.org/why-do-you-see-your-breath-when-its-cold/)
+- **Luźna dłoń:** nadgarstek lekko wyprostowany (ok. 16°), palce ugięte coraz mocniej ku małemu, najmocniej w środkowym stawie, kciuk odstawiony. [Pozycja spoczynkowa dłoni](https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-785f4b91-56ad-477b-8b98-36d5dc7e344c/c/Lee.pdf) (kąt w kostkach: źródła podają różnie, „?”)
+- Wnętrze dłoni ciemnej skóry jest wyraźnie jaśniejsze i bardziej różowe niż grzbiet (?).
+- **W grze:** `twarzSkora4k.ts` (film, krople, strużki), `skoraJednolita.ts` (połysk rąk i nóg, wnętrze dłoni), `pogodaSwiatlo/paraZUst.ts` (9 miękkich kłębków na wydech), ugięcie palców w `pilkarzModel.ts`.
+
+## Nawierzchnia pod butem i piłką (2, 5.8, etap „żywa nawierzchnia”)
+- **Trawa:** nacisk kładzie źdźbła w stronę ruchu; zużycie to zgniecenie, rozdarcie i ścięcie blaszek. [Badania zużycia, Rutgers](https://turf.rutgers.edu/wp-content/uploads/2023/03/proceedings-2010-245.pdf). Czasu, po jakim wstaje jedno źdźbło, nie znalazłem: sucha ok. 3 s, mokra ok. 7 s to ocena (?).
+- **Wyrwana darń:** na boisku na piasku ze wzmocnieniem włóknem dziury są rzadkie, zostają **płytkie rysy i bruzdy**; po meczu wciska się je z powrotem. [Boisko Preston](https://www.pitchcare.com/blogs/news/a-new-surface-at-preston-north-end), [naprawa płyty](https://footballfoundation.org.uk/support-article/pitch-repairs-and-quick-fixes-problem-solving-for-groundskeepers). U nas: wślizg zostawia bruzdę z przebłyskami ziemi, na mokro ciemniejszą.
+- **Sztuczna:** zasypka to najczęściej czarny granulat gumowy, a jego **rozprysk ma osobną próbę FIFA**. [Podręcznik prób](https://www.sporteimpianti.it/wp-content/uploads/2024/04/FIFA-TTM-I-Layout-v8.pdf), [badanie zasypek](https://link.springer.com/article/10.1007/s12283-026-00542-x). Wysokość rozprysku 5–15 cm to ocena (?).
+- **Piasek:** co najmniej 40 cm, przesiany, bez kamyków. [FIFA o plaży](https://inside.fifa.com/news/brief-guide-to-beach-soccer-rules). Dołek po stopie 3–5 cm z wałem dookoła, świeże dno ciemniejsze, bo spod wierzchu wychodzi wilgotny piasek (?).
+- **Parkiet:** pot zmniejsza przyczepność, więc **mokre miejsca wyciera się od razu ręcznikiem albo mopem**. [Parkiet w meczu](https://www.hoopsking.com/how-to-clean-a-gym-floor), [mopy do potu](https://h2igroup.com/products/sweat-mops/); gumowe podeszwy zostawiają osad i smugi: [podłogi sportowe](https://www.kaercher.com/us/en/commercial/know-how/cleaning-sports-facilities-c5535).
+- **W grze:** `ui/three/zywaNawierzchnia/` — jedna mapa śladów na całe boisko (bez losowania, z dziennikiem dla powtórek), cząstki liczone z czasu meczu, odciski kołków w układzie podeszwy tej pary; podgląd `scripts/grafika4k/nawierzchnia3d.ts`, test `scripts/grafika4k/nawierzchnia.ts`.
+
+## Sylwetka: wzrost i waga (OD55, barki, proporcje głowy)
+- Dane: ANSUR II (4082 mężczyzn, 1986 kobiet, publiczne: https://www.openlab.psu.edu/datasets/ansur2/) — z nich własne wzory „miara = M · (wzrost/180)^a · (waga/75)^b” w `src/engine/miaryCiala.ts`; rozrzut osobniczy 3–7%.
+- Mężczyzna 180 cm / 75 kg: barki 48,5 cm, klatka 98, biodra 33 (szerokość), udo pod pośladkiem 57, łydka 37, szyja 38, głowa 15,2 × 19,9 cm. Barki rosną z wagą (waga^0,36), prawie nie ze wzrostem — wysoki i lekki ma je wąskie.
+- Piłkarze Serie A (n = 184, https://pmc.ncbi.nlm.nih.gov/articles/PMC10975034/): 183,9 cm, 79,2 kg, pas 75,9, biodra 93,4, udo 54,8, łydka 37,5, ramię 29,0 (napięte 32,5) — przy tej samej wadze węższy pas i smuklejsze ramiona.
+- Model przed poprawką (184 cm / 79 kg): barki 57,4 cm (+17%), ramię 37,2 (+24%), szerokość bioder 40,2 (+22%), stawy biodrowe 24 cm od siebie (u człowieka ok. 17). Po: wszystko w granicach kilku procent.
+- Dłoń w staniu wisi 1–4 cm od uda; kąt ramienia zależy od szerokości bioder i barków. (?)
+- Sprawdzian: `npx tsx scripts/grafika4k/miary.ts`; arkusz: `node scripts/grafika4k/arkusz3d.mjs osoby <plik> --sylwetki 1`.
+
+## Twarz: miary, brwi, usta, oczy, krótkie włosy (3.8, 4.4, 4.5)
+- **Mężczyźni ok. 22 lat (mm, zdjęcia 3D, n = 50):** nos 36,6 ± 3,3 szer. i 56,9 ± 4,5 wys., usta 51,1 ± 4,8, żuchwa 113,5 ± 6,2, siodełko nosa–broda 120,4 ± 8,2, oczy 32,5 między wewnętrznymi i 90,4 między zewnętrznymi kącikami. **Kobiety (n = 50):** nos 31,2, usta 47,3, żuchwa 107,6, oczy 31,4 i 86,6. [Badanie z Granady, tabela 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC6714104/)
+- **ANSUR II, do 34 lat:** policzki 142,2 ± 6,3 (kobiety 133,6 ± 5,5), siodełko nosa–broda 122,4 (112,8), ucho 63,4 (58,9). [Dane publiczne](https://www.openlab.psu.edu/datasets/ansur2/)
+- **Brew mężczyzny jest płaska i niska:** dolny brzeg 11,2 mm, górny 19,8 mm nad źrenicą. [Goldstein, Katowitz 2005](https://read.qxmd.com/read/16052142/). Długość 47,3 ± 4,6 mm. [Badanie modeli](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_2771635744). Kobieca brew ok. 2 mm wyżej i bardziej łukowata (?).
+- **Otwarcie oczu:** brzeg górnej powieki 3,66 ± 0,89 mm nad środkiem źrenicy, dolnej 5,24 ± 1,22 mm pod nim, szpara 8,9 ± 1,5 mm (dorośli, śr. 59 lat; młodsi szerzej (?)). [Badanie z Adelajdy, tabela 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC11697500/) W modelu powieka wisiała 1,5 mm nad źrenicą i każdy wyglądał na smutnego.
+- **Typy twarzy** (owalna, kwadratowa, okrągła, pociągła, serce, diament, gruszka) rozróżnia stosunek szerokości czoła, policzków i żuchwy oraz długość brody. [Opis miar](https://bespokeunit.com/face-shapes/) Jak często się zdarzają (?). Obrys od policzków do żuchwy jest wypukły; zwężenie zaczęte pod kośćmi policzkowymi daje klin.
+- **Zarost:** wąsy sięgają brzegu wargi i schodzą obok kącików ust do brody, pod dolną wargą po bokach kępki są rzadsze miejsca, policzki rzadsze niż broda, brzeg rzednie na 2–3 cm (?).
+- **Łysienie:** włosy rzedną ku czubkowi na kilku centymetrach, nie kończą się równym paskiem (?). **Włosy upięte:** linia czoła z cienkich włosków, coraz gęstszych i dłuższych ku tyłowi (?).
+- **Rzęsy mężczyzn** są krótsze i cieńsze niż w makijażu; z bliska widać pojedyncze włoski, nie wachlarz (?).
+- **Usta w spoczynku są zamknięte,** oddycha się nosem; otwarte usta dopiero przy zadyszce.
+- **Przedziałek** to cienka linia skóry (2–3 mm), włosy odchodzą od niej na obie strony (?).
+- **Włosy cięte maszynką** (3–6 mm): widać pojedyncze włosy w jednym kierunku, przy czole rzadsze i cieńsze, bez kępek i płytek (?).
+- **Plaster na nosie** leży na środku nosa, tuż nad skrzydełkami, i przylega do obu boków (?).
+- **Model przed poprawką:** żuchwa 130 mm u każdego, brwi 25 mm nad źrenicą, suwak ust zmieniał je o 1 mm; u ok. 11% osób skóra pod okiem wchodziła w gałkę. Po: wszystkie miary w granicach normy, rozrzut jak u ludzi.
+- **W grze:** `twarzMeczu/ksztaltTwarzy4k.ts` (poprawka bryły, typy twarzy, powieki, światło z kształtu osoby, zamknięte usta, skóra przed gałką), `twarzParametry.ts` (`WYRAZ`, `KOBIECE`), `wlosy/karty.ts` (krótki włos z odcinka pasma o swojej długości). Sprawdzian: `npx tsx scripts/grafika4k/miaryTwarzy.ts`.
+
+## Oczy, piegi, opalenizna, loki, kołnierz (uwagi z 30.12.2026)
+- **Kolory oczu Polaków** (1020 dorosłych): niebieskie i szare 52,5%, piwne 21,4%, brązowe 13,7%, zielone 12,5%. [Pośpiech i in. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4912978). Południe Europy i Afryka: przewaga brązu (?).
+- **Oko z bliska:** tęczówka ma ciemny brzeg, górną część przykrywa cień powieki i rzęs, białko nie jest białe (szarokremowe), blik jest mały i jeden (?).
+- **Piegi** 1–3 mm, gęściej na nosie i policzkach, o różnej sile; **pieprzyki** 2–5 mm (?). **Mocna opalenizna** przyciemnia jasną skórę o kilkanaście procent i ociepla ją, ciemną prawie wcale (?).
+- **Włosy afro i kręcone** (zdjęcia piłkarzy na Wikimedia Commons, tylko do porównania): gęsta, ciemna w głębi masa bez prześwitów skóry, loki widać na jej powierzchni i na obrysie; w kręconych pasma skręcają się po kilkanaście włosów razem w luźne zwoje 1–2 cm, w afro zwoje mają kilka milimetrów (?).
+- **Kołnierz** przylega do szyi na całym obwodzie, bez widocznej skóry pod nim (ustalenie gracza).
+
+## Barwa włosów, oko w słońcu, okulary, tarcza (30.12.2026)
+
+- **Barwa włosów w pomiarach** (CIELAB): czarne L* 17,3, a* 1,8, b* 1,6; jasny brąz L* 32,6, a* 6,9, b* 14,4 — włos jest dużo mniej nasycony, niż się wydaje ([J. Soc. Cosmet. Chem. 46/4, tabela I](https://library.scconline.org/v046n04/3)). Nasz jasny brąz miał b* 27, więc szatyni w słońcu wyglądali na rudych. Rude zostają wyraźnie cieplejsze (?).
+- **Oko na dworze:** słońce z góry zatrzymują brew, powieka i rzęsy, więc białko ma jasność skóry w cieniu, a nie bieli; niebo odbija się w tęczówce tylko w wąskiej szparze (?).
+- **Okulary:** szkło ok. 50 mm szerokości, mostek ok. 18 mm, oprawka z tworzywa ok. 2 mm, metalowa ok. 1 mm; szkło węższe u dołu i ścięte od strony nosa (?).
+- **Prewencja:** przezroczysta tarcza ok. 0,56 × 0,98 m trzymana pionowo przed lewą stroną ciała na przedramieniu, pałka w prawej garści, w kasku ciemna wyściółka między skorupą i głową, szyba sięga pod brodę (?).
+- **W grze:** `twarzParametry.barwaWlosow3D`, `twarzMeczu/oslonaOka.ts`, `twarz3d.zbudujOkulary`, `rynsztunek3d.ts`.
+
+## Twarz w świetle dziennym — porównanie z portretami (30.12.2026)
+Zdjęcia CC0 ze StockSnap (tylko do porównania, nie ma ich w repo): młody mężczyzna w słońcu, mężczyzna o ciemnej karnacji w świetle rozproszonym, mężczyzna z pełną brodą, profil w świetle z boku.
+- Usta: kąciki na jednej wysokości, linia ust cienka i miękka; spód górnej wargi w słońcu ciemniejszy, ale nadal czerwony (światło odbite od dolnej wargi).
+- Oczy: w słońcu przymrużone, tęczówka ciemna, białko przygaszone cieniem powieki; blik mały albo niewidoczny.
+- Skóra: odblask na nosie i czole szeroki i miękki, nie kreska. Szorstkość skóry 0,45–0,6 — liczby orientacyjne „?”.
+- Włosy strzyżone maszynką: zarys gęsty od pierwszych 2–5 mm, prześwituje skóra głowy, kolor szarobrązowy, nie czarny.
+- Krótka broda: rzadsza na policzkach, przerwa pośrodku wąsów (rynienka), pasemka jaśniejsze i ciemniejsze.
+
+## Wargi z profilu, cień skóry w słońcu, najciemniejsza skóra (30.12.2026)
+- Profil warg (18 lat, mężczyźni i kobiety, odległość od prostej podstawa nosa–broda): górna warga +4,0 mm, dolna +3,0 mm, bruzda pod dolną wargą ok. −3 mm. Źródło: PMC8683052 („Longitudinal study of cephalometric soft tissue profile traits between the ages of 6 and 18 years”). W modelu było +3,9 / −1,0 / −5,1, a styk warg leżał 7 mm za górną — dlatego górna warga ginęła w cieniu, a dolna świeciła jak półka. Samo przesuwanie dolnej wargi do normy dawało usta „w dzióbek”, bo prawdziwy błąd był w bryle: górna warga była daszkiem (brzeg 7,7 mm przed stykiem), dolna miała szpic „V”, a linia ust była prosta. Teraz brzeg górnej jest cofnięty, jej dół i styk wysunięte: +2,3 / −0,3 / −3,4, styk 3 mm za górną (300 Polaków z DNA).
+- Wysokość czerwieni dolnej wargi 9,5 ± 1,7 mm (PMC6714104, tabela 2); w grze 10,0 ± 1,4.
+- Cień na jasnej twarzy w słońcu: ta sama barwa co w świetle, tylko ciemniejsza — ani zielona, ani ceglasta. Nasycenie spada razem z jasnością (granica w teście `kolorSkory`: nasycenie w słońcu × (L cienia + 16) / (L słońca + 16) + 1), kąt barwy 30–68°. Na zdjęciach cień bywa chłodniejszy od niebieskiego nieba, odbicie trawy widać najwyżej pod brodą „?” (ocena ze zdjęć, bez pomiaru).
+- Najciemniejsza skóra (przedramię od wewnątrz, 101 osób „Black or African American”): L 47,3 ± 7,7, a 9,4 ± 1,1, b 20,1 ± 2,1 — kąt barwy ok. 65°, więc brąz, nie rudy i nie szary. Źródło: PMC3465481.
+- Krótkie boki i jasny zarost: włos 0,05–0,1 mm, z 1–2 m widać cienkie pasma w kierunku włosa i skórę między nimi, nie plamki „?”.
+
+## Tęczówka, proporcje twarzy, plaster na nosie, czarne włosy (30.12.2026)
+- **Tęczówka w dzień:** kolor widać z odległości rozmowy i na zbliżeniu telewizyjnym; ciemny jest tylko wąski brzeg (rąbek) i źrenica. Źrenica w słońcu ma 2–4 mm przy tęczówce ok. 12 mm, wieczorem przy reflektorach jest większa (?). Kolory Polaków: wyżej, „Kolory oczu Polaków”.
+- **Kształt ust z przodu** (zdjęcia CC0 ze StockSnap, tylko do porównania): linia styku faluje — guzek górnej wargi opada pośrodku, obok linia się podnosi; jest miękkim cieniem, nie krawędzią. Górna czerwień to łagodny łuk z łukiem Kupidyna, nieco niższa i ciemniejsza od dolnej. Dolny brzeg dolnej wargi to łuk „U” zwężony ku kącikom.
+- **Linia włosów z bliska:** włosy nie zaczynają się równo — pierwsze 2–3 mm to pojedyncze, cienkie włoski (?).
+- **Niebieskie oczy** są szaroniebieskie, zielone — szarozielone; czysty błękit wygląda jak szkła kontaktowe.
+- **Usta w spoczynku:** wargi luźno zamknięte, szerokość mniej więcej do środka źrenic (w grze 54 ± 4 mm), kąciki prosto albo do 2 mm w górę lub w dół, u każdego inaczej (?).
+- **Zęby (korony widoczne nad dziąsłem, 412 odlewów dorosłych):** siekacz przyśrodkowy górny 8,7 × 10,2 mm, boczny 6,8 × 8,6, kieł 7,8 × 9,9 (szerokość × wysokość). Źródło: [PubMed 25858215](https://pubmed.ncbi.nlm.nih.gov/25858215/). Dwójka krótsza od jedynki o ok. 1 mm, kieł ostry, rogi siekaczy zaokrąglone.
+- **Ile zębów widać:** mężczyźni ok. 22 l. przy rozchylonych wargach 3,7 ± 2,7 mm górnych siekaczy ([Angle Orthodontist 86/4](https://angle-orthodontist.kglmeridian.com/downloadpdf/view/journals/angl/86/4/article-p631.pdf)). W uśmiechu dolna warga idzie wzdłuż brzegu górnych zębów; w krzyku widać oba łuki, język leży na dnie jamy ust, nad nim ciemno (?).
+- **W grze:** `twarzMeczu/usta4k.ts` (korony, dziąsło, język, wnętrze ust, miny ust).
+- **Proporcje twarzy mężczyzny** (średnie z PMC6714104 i ANSUR II, rozrzut stosunków „?”): żuchwa / policzki 0,80 ± 0,035, wysokość nosa / nos–broda 0,45 ± 0,022, szerokość policzków / nos–broda 1,14 ± 0,065. Skrajne połączenia z losowania zbliżają się do średniej (`twarzParametry.proporcjeWNormie`), osoby w normie bez zmian. W grze (300 Polaków): 0,801 ± 0,038, 0,448 ± 0,023, 1,143 ± 0,070.
+- **Plaster na nosie** leży w poprzek miękkiej części nosa, tuż nad skrzydełkami, i nie zasłania nozdrzy ani nasady między oczami (tak pokazują instrukcje na opakowaniach „?”).
+- **Czarne włosy** to bardzo ciemny brąz (L* ok. 17, tabela wyżej), z szerokim, słabym odblaskiem i widocznymi pasmami.
+- **Barwa warg względem skóry tej samej osoby** (jasna skóra): L* niżej o 11–14, a* wyżej o ok. 10, b* niżej o ok. 4 ([J. Soc. Cosmet. Chem. 46/4](https://library.scconline.org/v046n04/3)); na zdjęciach w słońcu górna warga bywa ciemniejsza o 20 i więcej, bo patrzy w dół. Ciemna skóra: górna warga ciemniejsza od skóry, dolna różowawa i jaśniejsza (?).
+- **Kącik ust:** czerwień zwęża się i blednie w ostatnich 4–5 mm, w samym kąciku jest mały, miękki cień; skóra tuż nad i tuż pod kącikiem leży prawie w jednej płaszczyźnie, ok. 1 mm różnicy (?).
+
+## Portret piłkarza: obiektyw, usta, powieki, linia włosów (31.12.2026)
+Źródło miar: 28 oficjalnych portretów jednej drużyny z sezonu 2026/27 ([lechpoznan.pl, pierwsza drużyna](https://www.lechpoznan.pl/lech-poznan-pierwsza-druzyna,11.html)). Zdjęcia tylko obejrzane i zmierzone, nie ma ich w repo ani w grze. Punkty twarzy liczył program MediaPipe Face Mesh (Apache 2.0, tylko narzędzie pomiarowe); te same punkty policzone na naszych awatarach.
+- **Obiektyw i wysokość kamery** decydują o minie. Portret klubowy robi się z ok. 3 m dłuższym obiektywem, z wysokości piersi: twarz jest względem kamery ok. 12° bardziej „od dołu” niż na wprost. Z 1,3 m i na wprost nos i usta wychodzą za duże, usta wyglądają na wydęte, broda jest krótka, a spojrzenie „spode łba”.
+- **Linia ust:** kąciki leżą niżej niż środek linii o 3,7 ± 4,1% szerokości ust. U nas były wyżej — stąd grymas.
+- **Powieki:** górna 0,68 ± 0,12 promienia tęczówki nad jej środkiem, dolna 0,87 ± 0,09 pod nim. Otwarcie oka (wysokość do szerokości) 0,32 ± 0,03.
+- **Usta:** szerokość 0,77 ± 0,08 rozstawu źrenic, warga górna 0,13 ± 0,03 i dolna 0,18 ± 0,03 szerokości ust — ludzie różnią się tu bardziej, niż różniły się nasze twarze.
+- **Brew:** 0,19 ± 0,03 rozstawu źrenic nad powieką, na zewnątrz opada o 9,9 ± 2,7°.
+- **Linia włosów na czole:** nierówna, z pojedynczych włosów, które gęstnieją na ok. 1–1,5 cm; przy krótkich bokach długość rośnie płynnie ku czubkowi (ocena ze zdjęć „?”).
+- **W grze:** `obraz3d/portret.ts` (`DALEJ`, `Z_DOLU`), `ksztaltTwarzy4k.ts` (`LINIA_UST`, `POWIEKI`), `twarzParametry.ts` (`WYRAZ`, `SPOKOJ`), `wlosyModelu.ts` (`liniaF`), `karty.ts` (pas czoła).
+- Ucho na tych samych 28 portretach (0 — środek brwi, 1 — podstawa nosa; odczyt z linijki): góra 0,38 ± 0,15, dół 1,23 ± 0,19, czyli od wysokości oczu do połowy między nosem a ustami; oczy leżą na 0,30, linia ust na 1,34. Rozrzut jest duży, bo każdy trzyma głowę inaczej (od 0,12–1,00 do 0,67–1,55).
+- Usta z bliska: górna warga ma dwa szczyty ok. 6 mm od środka i opada prosto do kącików, linia ust jest prawie prosta, dolna warga jaśnieje ku dołowi bez ostrej granicy; kilka osób na 28 lekko się uśmiecha.
+
+## Dziecko 7–14 lat: proporcje głowy (31.12.2026)
+
+- Średnie z 85 dzieci (PMC8156684, tabela 2, mm): nos–broda 87,6 (5–6,5 roku), 100,1 (10–11,5), 105,2 (13–14,5); nasada nosa–podnosie 36,1 / 45,5 / 44,6; szerokość nosa 27,3 / 30,4 / 30,3; policzki 116,9 / 126,2 / 129,4; usta 36,8 / 43,1 / 44,1.
+- Dorosły mężczyzna w tych samych miarach (nasze normy wyżej): nos–broda ok. 122, nos ok. 54, policzki ok. 139, usta ok. 53. Dziewięciolatek ma więc twarz niższą o ok. 22%, nos krótszy o ok. 23%, usta węższe o ok. 22%, policzki węższe o ok. 11%.
+- Czaszka i oczy rosną najwcześniej: w wieku 7–12 lat ok. 94–97% wymiaru dorosłego, nos 83–88%, usta 86–90% (PMC4841054, zestawienie „?”). Stąd wrażenie dużych oczu i wysokiego czoła.
+- Na boisku: dzieci z eskorty mają zwykle 6–10 lat, podający piłki 11–16; dziewczynki grają w związanych włosach „?”.
+

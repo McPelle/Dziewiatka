@@ -21,7 +21,7 @@
 //   zagranicznego tym samym kodem co klub gracza (warunkiZagr → wykonajWypZagr); umowa do końca sezonu — z okna letniego
 //   ok. 11 mies., z zimowego ok. 5–6 mies. (oba w przedziale RSTP); po sezonie zawodnik wraca za granicę albo klub korzysta
 //   z opcji wykupu (koniecWypozyczenZZagr). Częstość, progi decyzji klubu AI i wykupu — MODEL (stałe niżej).
-import { DOPISKI_ZAGR, MIASTA_ZAGR } from "./klubyZagrFikcyjne";
+import { DOPISKI_ZAGR, MIASTA_ZAGR } from "../../data/klubyZagrFikcyjne";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 import { stanPK, stanPKJesli, rng, wariant, h01, type UmowaWypozyczenia, type OfertaZagr } from "./stan";
 import type { Rng } from "../generatorWydarzen/los";
@@ -269,7 +269,7 @@ function utworzOferteZagr(s: StanGry, m: Klub, d: number, r: Rng): OfertaZagr {
 function wiadomoscOferty(s: StanGry, o: OfertaZagr): void {
   const z = s.zawodnicy[o.z]; if (!z) return;
   const ue = czyUE(z) ? "" : " Uwaga: obywatel spoza UE — sprawdź limit na boisku.";
-  dodajWiadomosc(s, `🌍 ${etykietaUefa(o)} proponuje wypożyczenie: ${imieINazwisko(z)} (${z.poz}, ${z.wiek} l., OVR ${Math.round(z.umiej)}). Warunki: płacisz ${o.proc}% pensji, opłata ${o.oplata ? zl(o.oplata) : "brak"}, gwarancja ${o.minMinut} min${o.wykup ? `, opcja wykupu ${zl(o.wykup)}` : ""}. Odpowiedź w 5 dni (Transfery).${ue}`, true);
+  dodajWiadomosc(s, `🌍 ${etykietaUefa(o)} proponuje wypożyczenie: ${imieINazwisko(z)} (${z.poz}, ${z.wiek} l., OVR ${Math.floor(z.umiej)}). Warunki: płacisz ${o.proc}% pensji, opłata ${o.oplata ? zl(o.oplata) : "brak"}, gwarancja ${o.minMinut} min${o.wykup ? `, opcja wykupu ${zl(o.wykup)}` : ""}. Odpowiedź w 5 dni (Transfery).${ue}`, true);
 }
 
 /** Raz na kilka dni w otwartym oknie: klub zagraniczny proponuje wypożyczenie zawodnika (ogrania się u Ciebie).

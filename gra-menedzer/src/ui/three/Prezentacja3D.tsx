@@ -5,6 +5,7 @@ import { postacOsoby } from "./osoby3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { budowaTreneraGracza } from "../../engine/budowaGra";
+import { strojeSceny } from "./strojSceny";
 import * as THREE from "three";
 import type { Klub, StanGry, Zawodnik } from "../../engine/types";
 import type { KtoMowi } from "../../engine/prezentacja";
@@ -14,6 +15,7 @@ import { barwyKlubu } from "../barwy";
 import { kity } from "../strojeDane";
 import { scianka as sciankaSponsorow } from "./Konferencja3D";
 import { uproscMaterialy } from "./stadion3d";
+import { kompletSceny } from "../ubior3d";
 import { animuj, grajPoze, idzModel, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { koscRig, ladujModele, modeleGotowe, przyczep } from "./pilkarzModel";
 import { uruchomScene, type ScenaZywa } from "./renderer/scenaZywa"; // P9: fabryka WebGPU/WebGL + prerender + bateria
@@ -57,7 +59,9 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
     // postacie
     const prezes = postacOsoby("prezes", `prezes-${klub.id}`, { wnetrze: true, barwy: barwyKlubu(klub.nazwa) as [string, string] }, { twarz: true, seed: 777, lysy: true }, false); // 2.1.12: garnitur z jednego źródła (ui/ubiorOsob)
     const trener = stworzPostac({ dna: dnaTreneraGracza(s), budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...opcjeSztabuSceny(s, klub, "trener", "trener-moj", { wnetrze: true }), nr: 0, seed: 21, model: true, cywil: true });
-    const zaw = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko, seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true });
+    const sc = strojeSceny(s, klub)({ poz: "N" as never }), ks = kompletSceny(z, kit, { poziom: klub.poziom }); // na prezentacji także bramkarz w koszulce z pola (jak trzymana koszulka)
+    const zaw = stworzPostac({ ...wyglad3D(z, { poziom: klub.poziom }), ...ks.opcje, ...sc.opcje, twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko, seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true });
+    ks.warstwy(zaw.rig); sc.poBudowie(zaw);
     if (zaw.rig) { const k = zaw.g.scale.y; stol.position.y *= k; kontrakt.position.y *= k; obrus.scale.y = k; obrus.position.y *= k; } // prawdziwy wzrost (sylwetka3d): stół do podpisu na wysokość zawodnika
     const ustaw = (p: Postac, x: number) => { p.g.position.set(x, 0, 0); scena.add(p.g); };
     // P9: życie postaci jak na konferencji — usta w rytm głosu (rola z mow: zawodnik / trener; prezes mówi głosem roli „trener”),

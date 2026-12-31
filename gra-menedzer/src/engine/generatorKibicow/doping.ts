@@ -2,6 +2,8 @@
 // odrzuca wulgaryzmy w każdej postaci, obelgi, przemoc, policję, narkotyki, upijanie się, politykę i religię) oraz generowane
 // szablony dopingu (okrzyki, zaśpiewy, call-and-response dwóch trybun) — dla każdego klubu, także z B-klasy.
 import { PRZYSPIEWKI, type Przyspiewka } from "../../data/przyspiewki";
+import { PRZYSPIEWKI_WULGARNE } from "../../data/przyspiewkiWulgarne";
+import { wulgarnePrzyspiewki } from "./ustawieniaPrzyspiewek";
 import type { Klub } from "../types";
 import { wypelnij, type Sloty } from "./hasla";
 import type { Los } from "./los";
@@ -30,10 +32,23 @@ const pasujeDoRywala = (p: Przyspiewka, r: Klub) => {
 /** Czy przyśpiewka „na rywala” nie wymienia INNEGO klubu niż dzisiejszy rywal (żeby nie śpiewać o Lechii na meczu z Wisłą). */
 function tylkoDzisiejszyRywal(p: Przyspiewka, r: Klub): boolean { return pasujeDoRywala(p, r); }
 
-export interface SytuacjaDopingu { wynik: number; min: number; derby: boolean; zgoda: boolean; gol?: boolean; strzelec?: string; koniec?: boolean; okazja?: string }
+export interface SytuacjaDopingu { wynik: number; min: number; derby: boolean; zgoda: boolean; kosa?: boolean; gol?: boolean; strzelec?: string; koniec?: boolean; okazja?: string }
+
+/** Wulgarna przyśpiewka (decyzja gracza 29.12; w danych tylko z gwiazdkami): głównie derby i mecze z kosą, poza nimi rzadko
+ *  i tylko bez obrażania rywala; nigdy na meczu zgody. Własny strumień losowy — wyłącznik nie zmienia niczego innego. */
+export function wulgarnaPrzyspiewka(L0: Los, k: Pick<Klub, "nazwa">, r: Klub, st: SytuacjaDopingu, uzyte?: Set<string>): string | null {
+  if (st.zgoda || st.gol || st.koniec || !wulgarnePrzyspiewki()) return null;
+  const l = PRZYSPIEWKI_WULGARNE[k.nazwa]; if (!l) return null;
+  const L = L0.pod("wulgarne"), goraco = st.derby || !!st.kosa;
+  if (!L.szansa(goraco ? 0.35 : 0.04)) return null;
+  const pula = l.filter((p) => (p.typ === "rywal" ? goraco && pasujeDoRywala(p, r) : true) && !uzyte?.has(p.tekst));
+  if (!pula.length) return null;
+  const t = L.jeden(pula).tekst; uzyte?.add(t); return t;
+}
 
 /** Prawdziwa przyśpiewka pasująca do chwili (albo null, gdy klub nie ma danych / nic nie pasuje). */
 export function realnaPrzyspiewka(L: Los, k: Klub, r: Klub, st: SytuacjaDopingu, uzyte?: Set<string>): string | null {
+  const wu = wulgarnaPrzyspiewka(L, k, r, st, uzyte); if (wu) return wu;
   const l = przyspiewkiKlubu(k); if (!l.length) return null;
   let pula: Przyspiewka[] = [];
   if (st.derby && L.szansa(0.4)) pula = l.filter((p) => p.typ === "rywal" && tylkoDzisiejszyRywal(p, r));

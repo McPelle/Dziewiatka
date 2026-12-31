@@ -66,8 +66,8 @@ export const CYKLE: DefCyklu[] = [
   D({ k: "meu21", nazwa: "ME U-21", dop: "ME U-21", org: "UEFA", konf: ["UEFA"], rok: co(2, 2025), decyzja: [3, "12-06"], n: 6, min: 10000, duzy: 25000, bezPowt: 5, wagaDuzych: 0.15, wspolna: 0.25, od: 2031, wiadomosc: "zawsze" }),
   D({ k: "meu19", nazwa: "ME U-19", dop: "ME U-19", org: "UEFA", konf: ["UEFA"], rok: (r) => r >= 2026, decyzja: [3, "12-03"], n: 2, min: 8000, duzy: 8000, maxGosp: 1, bezPowt: 8, wagaDuzych: -0.2, wspolna: 0, od: 2030 }),
   D({ k: "meu17", nazwa: "ME U-17", dop: "ME U-17", org: "UEFA", konf: ["UEFA"], rok: (r) => r >= 2026, decyzja: [3, "12-03"], n: 2, min: 8000, duzy: 8000, maxGosp: 1, bezPowt: 8, wagaDuzych: -0.3, wspolna: 0, od: 2030 }),
-  D({ k: "meu19k", nazwa: "ME U-19 kobiet", dop: "ME U-19 kobiet", org: "UEFA", konf: ["UEFA"], rok: (r) => r >= 2028, decyzja: [3, "12-03"], n: 2, min: 8000, duzy: 8000, maxGosp: 1, bezPowt: 8, wagaDuzych: -0.2, wspolna: 0, od: 2030, wiadomosc: "polska" }),
-  D({ k: "meu17k", nazwa: "ME U-17 kobiet", dop: "ME U-17 kobiet", org: "UEFA", konf: ["UEFA"], rok: (r) => r >= 2028, decyzja: [3, "12-03"], n: 2, min: 8000, duzy: 8000, maxGosp: 1, bezPowt: 8, wagaDuzych: -0.3, wspolna: 0, od: 2030, wiadomosc: "polska" }),
+  D({ k: "meu19k", nazwa: "ME U-19 kobiet", dop: "ME U-19 kobiet", org: "UEFA", konf: ["UEFA"], rok: (r) => r >= 2026, decyzja: [3, "12-03"], n: 2, min: 8000, duzy: 8000, maxGosp: 1, bezPowt: 8, wagaDuzych: -0.2, wspolna: 0, od: 2030, wiadomosc: "polska" }),
+  D({ k: "meu17k", nazwa: "ME U-17 kobiet", dop: "ME U-17 kobiet", org: "UEFA", konf: ["UEFA"], rok: (r) => r >= 2026, decyzja: [3, "12-03"], n: 2, min: 8000, duzy: 8000, maxGosp: 1, bezPowt: 8, wagaDuzych: -0.3, wspolna: 0, od: 2030, wiadomosc: "polska" }),
   D({ k: "spuefa", nazwa: "Superpuchar UEFA", dop: "Superpucharu UEFA", org: "UEFA", konf: ["UEFA"], rok: (r) => r >= 2026, decyzja: [2, "09-15"], n: 1, min: 12000, duzy: 12000, maxGosp: 1, bezPowt: 10, wagaDuzych: -0.5, jeden: true, wspolna: 0, od: 2029, wiadomosc: "polska" }),
   D({ k: "flm", nazwa: "Finał Ligi Mistrzów", dop: "finału Ligi Mistrzów", org: "UEFA", konf: ["UEFA"], rok: (r) => r >= 2027, decyzja: [2, "09-15"], n: 1, min: 60000, duzy: 60000, maxGosp: 1, bezPowt: 3, wagaDuzych: 0.6, jeden: true, wspolna: 0, od: 2030, wiadomosc: "polska" }),
   D({ k: "fle", nazwa: "Finał Ligi Europy", dop: "finału Ligi Europy", org: "UEFA", konf: ["UEFA"], rok: (r) => r >= 2027, decyzja: [2, "09-15"], n: 1, min: 40000, duzy: 40000, maxGosp: 1, bezPowt: 4, wagaDuzych: 0.1, jeden: true, wspolna: 0, od: 2030, wiadomosc: "polska" }),
@@ -76,7 +76,7 @@ export const CYKLE: DefCyklu[] = [
   D({ k: "copa", nazwa: "Copa América", dop: "Copa América", org: "CONMEBOL", konf: ["CONMEBOL"], rok: (r) => r === 2024 || r === 2028 || (r > 2028 && r % 4 === 0), decyzja: [3, "11-24"], n: 6, min: 25000, duzy: 40000, maxGosp: 3, bezPowt: 4, wagaDuzych: 0.4, wspolna: 0.2, od: 2032, wiadomosc: "zawsze" }),
   D({ k: "sudu20", nazwa: "Sudamericano Sub-20", dop: "Sudamericano Sub-20", org: "CONMEBOL", konf: ["CONMEBOL"], rok: co(2, 2027), decyzja: [1, "11-03"], n: 2, min: 10000, duzy: 20000, maxGosp: 1, bezPowt: 3, wagaDuzych: 0, wspolna: 0, od: 2029 }),
   D({ k: "sudu17", nazwa: "Sudamericano Sub-17", dop: "Sudamericano Sub-17", org: "CONMEBOL", konf: ["CONMEBOL"], rok: (r) => r >= 2027, decyzja: [1, "10-20"], n: 2, min: 8000, duzy: 15000, maxGosp: 1, bezPowt: 3, wagaDuzych: 0, wspolna: 0, od: 2027 }),
-  D({ k: "preo", nazwa: "Preolímpico", dop: "Preolímpico", org: "CONMEBOL", konf: ["CONMEBOL"], rok: co(4, 2028), decyzja: [1, "08-01"], n: 2, min: 10000, duzy: 20000, maxGosp: 1, bezPowt: 3, wagaDuzych: 0, wspolna: 0, od: 2028 }),
+  D({ k: "preo", nazwa: "Preolímpico", dop: "Preolímpico", org: "CONMEBOL", konf: ["CONMEBOL"], rok: co(4, 2027), decyzja: [1, "08-01"], n: 2, min: 10000, duzy: 20000, maxGosp: 1, bezPowt: 3, wagaDuzych: 0, wspolna: 0, od: 2028 }),
   // ——— CAF ———
   D({ k: "pna", nazwa: "Puchar Narodów Afryki", dop: "Pucharu Narodów Afryki", org: "CAF", konf: ["CAF"], rok: (r) => r === 2025 || r === 2027 || r === 2028 || (r >= 2031 && r % 2 === 1), decyzja: [4, "02-15"], n: 6, min: 20000, duzy: 40000, maxGosp: 4, bezPowt: 4, wagaDuzych: 0.4, wspolna: 0.2, od: 2028, wiadomosc: "zawsze" }),
   D({ k: "pnau23", nazwa: "Puchar Narodów Afryki U-23", dop: "Pucharu Narodów Afryki U-23", org: "CAF", konf: ["CAF"], rok: co(4, 2027), decyzja: [2, "08-10"], n: 2, min: 15000, duzy: 20000, maxGosp: 1, bezPowt: 4, wagaDuzych: 0.1, wspolna: 0, od: 2031 }),
@@ -101,12 +101,12 @@ export const CYKL: Record<KluczT, DefCyklu> = Object.fromEntries(CYKLE.map((d) =
 
 /** Klucz i rok z id edycji świata reprezentacji (katalog generatorSwiataReprezentacji) albo generatora PZPN. */
 const WZORY: [RegExp, KluczT][] = [
-  [/^ms(\d{4})$/, "ms"], [/^msu20-(\d{4})$/, "msu20"], [/^msu17-(\d{4})$/, "msu17"], [/^msk(\d{4})$/, "msk"], [/^io(\d{4})$/, "io"], [/^arab(\d{4})$/, "arab"],
-  [/^euro(\d{4})$/, "euro"], [/^ln(\d{4})$/, "lnf"], [/^meu21-(\d{4})$/, "meu21"], [/^meu19-(\d{4})$/, "meu19"], [/^meu17-(\d{4})$/, "meu17"],
-  [/^copa(\d{4})$/, "copa"], [/^sudu20-(\d{4})$/, "sudu20"], [/^sudu17-(\d{4})$/, "sudu17"], [/^preo(\d{4})$/, "preo"],
-  [/^pna(\d{4})$/, "pna"], [/^pnau23-(\d{4})$/, "pnau23"], [/^pnau20-(\d{4})$/, "pnau20"], [/^pnau17-(\d{4})$/, "pnau17"], [/^chan(\d{4})$/, "chan"],
-  [/^pa(\d{4})$/, "pa"], [/^pau23-(\d{4})$/, "pau23"], [/^pau20-(\d{4})$/, "pau20"], [/^pau17-(\d{4})$/, "pau17"],
-  [/^gc(\d{4})$/, "gc"], [/^concu20-(\d{4})$/, "concu20"], [/^concu17-(\d{4})$/, "concu17"], [/^ofc(\d{4})$/, "ofc"], [/^ofcu19-(\d{4})$/, "ofcu19"], [/^ofcu16-(\d{4})$/, "ofcu16"],
+  [/^ms(\d{4,})$/, "ms"], [/^msu20-(\d{4,})$/, "msu20"], [/^msu17-(\d{4,})$/, "msu17"], [/^msk(\d{4,})$/, "msk"], [/^io(\d{4,})$/, "io"], [/^arab(\d{4,})$/, "arab"],
+  [/^euro(\d{4,})$/, "euro"], [/^ln(\d{4,})$/, "lnf"], [/^meu21-(\d{4,})$/, "meu21"], [/^meu19-(\d{4,})$/, "meu19"], [/^meu17-(\d{4,})$/, "meu17"],
+  [/^copa(\d{4,})$/, "copa"], [/^sudu20-(\d{4,})$/, "sudu20"], [/^sudu17-(\d{4,})$/, "sudu17"], [/^preo(\d{4,})$/, "preo"],
+  [/^pna(\d{4,})$/, "pna"], [/^pnau23-(\d{4,})$/, "pnau23"], [/^pnau20-(\d{4,})$/, "pnau20"], [/^pnau17-(\d{4,})$/, "pnau17"], [/^chan(\d{4,})$/, "chan"],
+  [/^pa(\d{4,})$/, "pa"], [/^pau23-(\d{4,})$/, "pau23"], [/^pau20-(\d{4,})$/, "pau20"], [/^pau17-(\d{4,})$/, "pau17"],
+  [/^gc(\d{4,})$/, "gc"], [/^concu20-(\d{4,})$/, "concu20"], [/^concu17-(\d{4,})$/, "concu17"], [/^ofc(\d{4,})$/, "ofc"], [/^ofcu19-(\d{4,})$/, "ofcu19"], [/^ofcu16-(\d{4,})$/, "ofcu16"],
 ];
 export function kluczZId(id: string): { k: KluczT; rok: number } | null {
   for (const [w, k] of WZORY) { const m = w.exec(id); if (m) return { k, rok: Number(m[1]) }; }
