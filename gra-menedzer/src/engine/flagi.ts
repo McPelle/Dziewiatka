@@ -8,7 +8,7 @@ import { MIASTA, odlegloscMiast } from "../data/miasta";
 import type { Klub, StanGry } from "./types";
 import { barwyKlubu } from "../data/barwy";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
-import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
+import { zgodyKlubu } from "./generatorKibicow/relacje";
 import { flagiRealneKlubu, pierwszaDruzyna, wczytajFlagiKibicow } from "./flagiRealne";
 import { napisFlagiDozwolony, napisRealnyDozwolony } from "./kibiceRelacje/siec";
 import { druzynaKibicow } from "./kibiceRelacje/druzyna";
@@ -75,7 +75,7 @@ const krot = (k: Klub) => k.nazwa.split(" ").filter((w) => w.length > 2 && !/^(K
 export type TypFlagi = "klub" | "ekipa" | "dzielnica" | "fanklub" | "grupa" | "zgoda" | "haslo";
 /** Wygląd prawdziwej flagi odczytany ze źródła (układ pól, kolory, kolor napisu, kształt, symbol) — rysuje ui/flagaRysunek.ts. */
 export interface WygladFlagi { u: UkladFlagi; k: string[]; n?: string; ks?: KsztaltFlagi; sym?: string; font?: FontFlagi; /** ze zdjęcia: proporcja, miejsce herbu, małe napisy, obwódka (data/flagiKibicowTypy) */ st?: "z"; pr?: number; hp?: string; g?: string; d?: string; o?: string; /** kadra: kolor drugiego wiersza (napis dzielony na dwa pasy) */ n2?: string; /** kadra: orzeł zamiast herbu klubu */ godlo?: boolean }
-export interface Flaga { tekst: string; typ: TypFlagi; kolory: [string, string]; kolory2?: [string, string] /* flaga zgody: druga połowa w barwach zgody */; wyglad?: WygladFlagi; realna?: boolean; /** PK37: wisi od niedawna (pierwsze tygodnie po odsłonięciu) */ nowa?: boolean; /** KM1: flaga tej miejscowości (data/mapaKibicow) */ miejsce?: string }
+export interface Flaga { tekst: string; typ: TypFlagi; kolory: [string, string]; kolory2?: [string, string] /* flaga zgody: druga połowa w barwach zgody */; /** ZG3: z kim jest ta zgoda */ zKlubem?: string; wyglad?: WygladFlagi; realna?: boolean; /** PK37: wisi od niedawna (pierwsze tygodnie po odsłonięciu) */ nowa?: boolean; /** KM1: flaga tej miejscowości (data/mapaKibicow) */ miejsce?: string }
 const klucz = (t: string) => t.toUpperCase().replace(/^(FANKLUB|FAN CLUB|FC)\s+/, "").replace(/[^0-9A-ZĄĆĘŁŃÓŚŹŻ]/g, ""); // „FANKLUB WIZNA” = flaga „WIZNA”
 /** Prawdziwa flaga z danych → Flaga gry (kolory brzegowe dla starych rysowników: tło + pasy). */
 export function flagaZDanych(f: FlagaRealna, kolory: [string, string]): Flaga {
@@ -147,9 +147,8 @@ function kulturaTrybunSurowa(s: StanGry, k: Klub, kolory: [string, string]): Kul
   const grupy: string[] = [], ileW = k.poziom >= 9 ? Math.floor(r() * 3) : k.poziom >= 7 ? 1 + Math.floor(r() * 3) : 3, nazwy = [...new Set([k.nazwa.toUpperCase(), K.toUpperCase(), (k.miasto || k.nazwa).toUpperCase()])];
   const flagi: Flaga[] = nazwy.slice(0, ileW).map((tekst, i) => ({ tekst, typ: "klub", kolory: i % 2 ? [kolory[1], kolory[0]] : kolory }));
   // flagi zgód i układów: same nazwy obu klubów (pół na pół w barwach obu klubów) — wiszą obok flag klubu
-  const flagiZgod: Flaga[] = RELACJE_KIBICOW.filter((r) => r.typ !== "kosa" && (r.a === k.nazwa || r.b === k.nazwa)).slice(0, 4).map((r) => {
-    const inny = r.a === k.nazwa ? r.b : r.a;
-    return { tekst: `${krot(k).toUpperCase()} – ${inny.split(" ").filter((w) => w.length > 2)[0]?.toUpperCase() ?? inny.toUpperCase()}`, typ: "zgoda" as TypFlagi, kolory, kolory2: barwyKlubu(inny) };
+  const flagiZgod: Flaga[] = zgodyKlubu(s, k).slice(0, 4).map((inny) => { // aktualne relacje: zerwana zgoda znika z płotu, nowa się pojawia
+    return { tekst: `${krot(k).toUpperCase()} – ${inny.split(" ").filter((w) => w.length > 2)[0]?.toUpperCase() ?? inny.toUpperCase()}`, typ: "zgoda" as TypFlagi, kolory, kolory2: barwyKlubu(inny), zKlubem: inny };
   }).filter((f, i, a) => a.findIndex((x) => x.tekst === f.tekst) === i); // jedna flaga na ten sam napis
   const p1 = pierwszaDruzyna(k.nazwa), rezerwa = !!p1 && !GRUPY_KIBICOW[k.nazwa]; // rezerwy dziedziczą flagi pierwszej drużyny
   const real = GRUPY_KIBICOW[k.nazwa] ?? (p1 ? GRUPY_KIBICOW[p1] : undefined);

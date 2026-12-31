@@ -1,3 +1,4 @@
+import { zmianaNazwyRelacji } from "../engine/kibiceRelacje/siec";
 import { useEffect, useState } from "react";
 import { Image, Pressable, Text, TextInput, View } from "react-native";
 import { PanelHerbuWlasnego } from "./herbWlasny/PanelHerbuWlasnego"; // ten sam panel co w kreatorze klubu
@@ -31,7 +32,7 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
 
   const zapisz = () => {
     if (!klub) return;
-    klub.nazwa = nazwa.trim() || klub.nazwa;
+    { const stara = klub.nazwa; klub.nazwa = nazwa.trim() || klub.nazwa; zmianaNazwyRelacji(s, stara, klub.nazwa); }
     klub.skrot = (skrot.trim() || klub.skrot).slice(0, 4).toUpperCase();
     klub.miasto = miasto.trim() || klub.miasto;
     klub.herb = herb;

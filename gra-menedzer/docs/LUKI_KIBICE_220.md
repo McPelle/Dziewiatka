@@ -99,3 +99,8 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - Górnik Zabrze – GKS Katowice i Górnik Zabrze – ROW Rybnik są w danych gry dawnymi zgodami, a w podsumowaniach występuje wsparcie; bez dat meczów nie zmieniono.
 - Hala i plaża: delegacji zgód nie ma, brak źródła.
 
+## ZG3 — zgody i kosy na każdym meczu
+- Jedno źródło: `src/engine/kibiceRelacje/wsparcie.ts` (`wsparcieMeczu`). Test pilnuje, by inny plik nie czytał relacji wprost z danych.
+- MODEL: pary z listy meczów przyjaźni (`PRZYJAZNIE`), ze zgodnych obozów i z kart ekip, których nie ma w sieci relacji, liczą się jak układ.
+- MODEL: zgoda, która ma kosę z rywalem, przyjeżdża zawsze (najmniej 2 osoby); układ i lokalna sympatia — zależnie od odległości i losu meczu.
+- Mecze w hali i na plaży: bez delegacji (brak źródła). Zagraniczni przyjaciele polskich klubów (dane tylko do opisu) nie przyjeżdżają na mecze.

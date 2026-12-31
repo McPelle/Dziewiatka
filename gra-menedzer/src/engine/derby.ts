@@ -86,6 +86,7 @@ export function jestPrzyjazn(s: StanGry, domId: string, goscId: string): string 
   const dyn = relacjaDyn(s, a, b);
   if (dyn) return dyn.typ === "kosa" ? null : dyn.typ === "zgoda" ? `Nowa zgoda kibicowska ${a} – ${b}` : `Nowy układ kibicowski ${a} – ${b}`;
   const ix = indeks(), para = parA(a, b);
+  if (ix.kosa.has(para) && !ix.zgoda.has(para)) return null; // ZG3: kosa tych dwóch klubów jest ważniejsza niż wspólny patronat i dawna lista meczów przyjaźni
   const p = ix.przyjaznie.get(para); if (p != null) return p;
   const z = ix.zgoda.get(para); if (z) return z.nazwa ?? (z.typ === "zgoda" ? `Zgoda kibicowska ${a} – ${b}` : `Układ kibicowski ${a} – ${b}`);
   // Patronat kibicowski: ten sam obóz (np. oba kluby kibicują Arce) = zgoda kibicowska.

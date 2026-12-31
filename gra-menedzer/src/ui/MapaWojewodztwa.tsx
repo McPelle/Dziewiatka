@@ -7,7 +7,7 @@ import { PrzyciskZamknij } from "./ds/zamknij";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import Svg, { Defs, G, Image as SvgImage, LinearGradient, Path, Rect, Stop, Text as SvgText, Circle, Line } from "react-native-svg";
-import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
+import { relacjeNazw } from "../engine/kibiceRelacje/wsparcie";
 import { jestDerby } from "../engine/derby";
 import type { Klub, StanGry } from "../engine/types";
 import { Herb } from "./Herb";
@@ -401,8 +401,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
     }
     if (relacje) {
       const fok = (wyb && punkty.find((p) => p.id === wyb)) || ja;
-      if (fok) for (const rel of RELACJE_KIBICOW) {
-        if (rel.a !== fok.k.nazwa && rel.b !== fok.k.nazwa) continue;
+      if (fok) for (const rel of ((r) => ([["zgoda", r.zgody], ["uklad", r.uklady], ["kosa", r.kosy]] as const).flatMap(([typ, l]) => l.map((b) => ({ a: fok.k.nazwa, b, typ }))))(relacjeNazw(s, fok.k))) {
         const a = ek(rel.a), b = ek(rel.b);
         if (a && b) out.push({ a, b, kolor: rel.typ === "kosa" ? "#ff5a5a" : rel.typ === "uklad" ? "#5aa9ff" : "#3fe08a", w: 2.4, dash: rel.typ === "uklad" ? "6 4" : undefined, o: 0.9 });
       }

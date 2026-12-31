@@ -179,7 +179,7 @@ import { naciskWspolnikow, oczekiwaniaZarzadu, ofertaKupcaAI, premiaRegeneracji,
 import { rozliczBezpieczenstwo, rozliczWyjazd, zuzyjSankcje, rozrobySwiata, karaZaOprawe, zarejestrujAkcje, karaZaSektorGosci, organDyscyplinarny, planZabezpieczenia } from "./bezpieczenstwo";
 import { meczRelacji, opisMeczuRelacji, planSluzb, opisSluzb, pokazWedrujaca, wedrujacaTydzien, zapewnijTrybuny } from "./trybunyKibicow"; // łatka 1.10: kibice cz. 2 (oba tryby)
 import { profilKibicowMeczu, wiadomosciPrzedMeczem, poMeczuKibicow, gwizdyZaTransfer } from "./kibiceRelacje"; // łatka 1.9: zgody, układy, kosy pierwszych drużyn (oba tryby)
-import { akcjeKibicow, dojazdKibicow, karaZaAkcje, sektorGosci, szkodyZaAkcje, tydzienZgod, wsparcieKibicow, zgodaKibicow } from "./kibice";
+import { akcjeKibicow, dojazdKibicow, karaZaAkcje, sektorGosci, szkodyZaAkcje, tydzienZgod, zgodaKibicow } from "./kibice"; import { opisWsparcia, wsparcieMeczu } from "./kibiceRelacje/wsparcie";
 import { przerwaPokazu } from "./generatorKibicow/pokazPiro";
 import { planOpraw } from "./oprawy";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
@@ -1644,8 +1644,7 @@ function meczKolejki(s: StanGry, liga: Liga, r: number, dom: string, gosc: strin
       }
       if (!incLive && gosci > 0 && (derbyNazwa || w.gosc === s.mojKlub)) { const t = dojazdKibicow(s, kg, kd, gosci, !!derbyNazwa); if (t) wiadomosc(s, t); }
       if (!incLive && widzowie > 0) { // zgody i obóz na trybunach
-        const wd = wsparcieKibicow(s, kd, kd.miasto, !!derbyNazwa, kg), wg = gosci > 0 ? wsparcieKibicow(s, kg, kd.miasto, !!derbyNazwa, kd).filter((k) => !mr.wsparcie.includes(k.nazwa)) : []; // łatka 1.10: wsparcie zgód gości opisuje opisMeczuRelacji
-        if (wd.length || wg.length) wiadomosc(s, `🤝 Wsparcie na trybunach: ${wd.length ? `${zKlubem(kd.nazwa)} — ${wd.slice(0, 5).map((k) => k.nazwa).join(", ")}` : ""}${wd.length && wg.length ? "; " : ""}${wg.length ? `w klatce ${zKlubem(kg.nazwa)} — ${wg.slice(0, 5).map((k) => k.nazwa).join(", ")}` : ""}.`);
+        const op = opisWsparcia(kd, kg, { dom: wsparcieMeczu(s, kd, kg, { derby: !!derbyNazwa, goscie: gosci }).dom, gosc: [] }); if (op) wiadomosc(s, op); // gości opisuje opisMeczuRelacji (ta sama lista)
       }
       // kibice z charakterem (gdy mecz nie był oglądany na żywo — wtedy akcje były w relacji)
       if (!incLive && widzowie > 0) for (const a of akcjeKibicow(s, kd, kg, !!derbyNazwa, !!derbyNazwa || profK.kategoria === 3, gosci)) {

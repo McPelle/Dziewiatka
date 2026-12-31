@@ -8,9 +8,8 @@ import { dopKlubu, narzKlubu } from "./odmiana";
 import type { Klub, StanGry } from "./types";
 import { kulturaTrybun } from "./flagi";
 import { losujAkcje, type Ctx } from "./akcjeKatalog";
-import { jestPrzyjazn } from "./derby";
+import { jestDerby, jestPrzyjazn } from "./derby";
 import { druzynaKibicow } from "./kibiceRelacje/druzyna";
-import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { wyjazdKibicow } from "./generatorKibicow";
 import { Los } from "./generatorKibicow/los";
 import { faktyRywala, pokazaneZaczepki, zaczepkaNaRywala, zapamietajZaczepke } from "./generatorKibicow/zaczepki";
@@ -128,14 +127,11 @@ export function szkodyZaAkcje(gospodarz: Klub, a: AkcjaKibicow): number {
 export function zgodaKibicow(s: StanGry, a0: Klub, b0: Klub): string | null {
   const z = jestPrzyjazn(s, a0.id, b0.id); if (z) return z;
   const a = druzynaKibicow(s, a0), b = druzynaKibicow(s, b0); if (a.id === b.id) return null; // rezerwy = kibice 1. drużyny
-  const za = GRUPY_KIBICOW[a.nazwa]?.zgody ?? [], zb = GRUPY_KIBICOW[b.nazwa]?.zgody ?? [];
-  const pasuje = (lista: string[], k: Klub) => lista.some((x) => k.nazwa.includes(x) || x.includes(krotko(k)));
-  return pasuje(za, b) || pasuje(zb, a) ? `Zgoda ${krotko(a)} – ${krotko(b)}` : null;
+  const r = relacjaKibicow(s, a, b); return (r === "zgoda" || r === "uklad") && !jestDerby(s, a.id, b.id) ? `Zgoda ${krotko(a)} – ${krotko(b)}` : null; // ZG3: dokładne nazwy z danych i zmiany w grze (dawniej dopasowanie po fragmencie nazwy robiło „zgodę” z obcych klubów)
 }
 
 // ——— wsparcie zgód, układów i obozu na meczu ———
-import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
-import { ekipyWsparcia } from "./kibiceRelacje/wsparcie";
+import { ekipyWsparcia, przyjazny, relacjaKibicow, relacjeNazw } from "./kibiceRelacje/wsparcie";
 /** Kto przyjedzie wesprzeć daną drużynę: zgody/układy (bliskie albo na derby i na wspólnego wroga z daleka) i lokalne kluby z obozu (na derby). Przyjaciel obu drużyn nie przyjeżdża — kibiceRelacje/wsparcie.ts. */
 export function wsparcieKibicow(s: StanGry, klub0: Klub, miastoMeczu: string, derby: boolean, rywal0?: Klub): Klub[] { return ekipyWsparcia(s, klub0, rywal0, miastoMeczu, derby).map((x) => x.klub); }
 
@@ -148,27 +144,26 @@ export function dojazdKibicow(s: StanGry, gosc: Klub, gospodarz: Klub, ilu: numb
 }
 
 /** Tydzień życia zgód: jubileusze, wspólne akcje, rzadko zerwanie zgody lub zawarcie nowej (dynamiczne relacje). */
-export function tydzienZgod(s: StanGry, mojKlub: Klub): string | null {
-  const moje = RELACJE_KIBICOW.filter((r) => r.typ !== "kosa" && (r.a === mojKlub.nazwa || r.b === mojKlub.nazwa));
+export function tydzienZgod(s: StanGry, klub0: Klub): string | null {
+  const mojKlub = druzynaKibicow(s, klub0), R = relacjeNazw(s, mojKlub), moje = [...R.zgody, ...R.uklady]; // ZG3: relacje aktualne (po zmianach w grze), rezerwy = kibice pierwszej drużyny
   const dyn = (s.relacjeDyn ??= []);
   const r = Math.random();
-  if (moje.length && r < 0.04) { const z = moje[Math.floor(Math.random() * moje.length)]; const inny = z.a === mojKlub.nazwa ? z.b : z.a;
+  if (moje.length && r < 0.04) { const inny = moje[Math.floor(Math.random() * moje.length)];
     return `🎉 ${["Jubileusz zgody", "Wspólny turniej halowy", "Wspólna zbiórka charytatywna", "Wspólny wyjazd na mecz reprezentacji"][Math.floor(Math.random() * 4)]}: kibice ${dopKlubu(mojKlub.nazwa)} i ${dopKlubu(inny)}${Math.random() < 0.5 ? " — wymiana szalików i wspólna flaga „Zgoda na zawsze”" : ""}.`; }
-  if (moje.length && r < 0.045) { const z = moje[Math.floor(Math.random() * moje.length)]; const inny = z.a === mojKlub.nazwa ? z.b : z.a;
-    if (!dyn.some((x) => x.b === inny)) { dyn.push({ a: mojKlub.nazwa, b: inny, typ: "kosa", od: s.sezon }); return `💔 Zgoda zerwana! Kibice ${dopKlubu(mojKlub.nazwa)} wydają oświadczenie: ${inny} ${["zbliżył się z naszym wrogiem", "nie stanął po naszej stronie na wyjeździe", "zawarł układ z ekipą, z którą mamy kosę"][Math.floor(Math.random() * 3)]} — koniec przyjaźni, od teraz to kosa.`; } }
-  if (r > 0.993) { // nowa zgoda: klub, który ma wspólnego wroga
-    const wrogowie = new Set(RELACJE_KIBICOW.filter((x) => x.typ === "kosa" && (x.a === mojKlub.nazwa || x.b === mojKlub.nazwa)).map((x) => (x.a === mojKlub.nazwa ? x.b : x.a)));
-    const kand = RELACJE_KIBICOW.filter((x) => x.typ === "kosa" && (wrogowie.has(x.a) || wrogowie.has(x.b))).map((x) => (wrogowie.has(x.a) ? x.b : x.a)).filter((n) => n !== mojKlub.nazwa && !moje.some((m) => m.a === n || m.b === n));
+  if (moje.length && r < 0.045) { const inny = moje[Math.floor(Math.random() * moje.length)];
+    if (!dyn.some((x) => x.a === inny || x.b === inny)) { dyn.push({ a: mojKlub.nazwa, b: inny, typ: "kosa", od: s.sezon }); return `💔 Zgoda zerwana! Kibice ${dopKlubu(mojKlub.nazwa)} wydają oświadczenie: ${inny} ${["zbliżył się z naszym wrogiem", "nie stanął po naszej stronie na wyjeździe", "zawarł układ z ekipą, z którą mamy kosę"][Math.floor(Math.random() * 3)]} — koniec przyjaźni, od teraz to kosa.`; } }
+  if (r > 0.993) { // nowa zgoda: klub, który ma wspólnego wroga (sam nie jest wrogiem ani przyjacielem)
+    const N = new Map(Object.values(s.kluby).filter((k) => !!k && !k.rezerwaDla).map((k) => [k.nazwa, k])), kand = R.kosy.flatMap((w) => { const k = N.get(w); return k ? relacjeNazw(s, k).kosy : []; }).filter((n) => n !== mojKlub.nazwa && !moje.includes(n) && !R.kosy.includes(n));
     const n = kand[Math.floor(Math.random() * kand.length)];
-    if (n && !dyn.some((x) => x.b === n)) { dyn.push({ a: mojKlub.nazwa, b: n, typ: "uklad", od: s.sezon }); return `🤝 Nowy układ kibicowski: ${mojKlub.nazwa} i ${n} — „wróg mojego wroga”. Pierwsze wspólne flagi na trybunach.`; }
+    if (n && !dyn.some((x) => x.a === n || x.b === n)) { dyn.push({ a: mojKlub.nazwa, b: n, typ: "uklad", od: s.sezon }); return `🤝 Nowy układ kibicowski: ${mojKlub.nazwa} i ${n} — „wróg mojego wroga”. Pierwsze wspólne flagi na trybunach.`; }
   }
   return null;
 }
 
 /** Pozdrowienia dla zgód grających w tym samym czasie (młyn pozdrawia przyjaciół). */
-export function pozdrowieniaZgod(s: StanGry, klub: Klub, kolejka: number): string | null {
-  const zg = RELACJE_KIBICOW.filter((r) => r.typ === "zgoda" && (r.a === klub.nazwa || r.b === klub.nazwa)).map((r) => (r.a === klub.nazwa ? r.b : r.a));
-  const graja = Object.values(s.kluby).filter((k) => zg.includes(k.nazwa) && s.ligi[k.poziom - 1]?.terminarz[kolejka]?.some(([a, b]) => a === k.id || b === k.id));
+export function pozdrowieniaZgod(s: StanGry, klub: Klub, kolejka: number, /** dzisiejszy rywal: nie pozdrawiamy jego przyjaciół ani jego samego */ rywal?: Klub): string | null {
+  const zg = relacjeNazw(s, klub).zgody.filter((n) => !rywal || n !== druzynaKibicow(s, rywal).nazwa);
+  const graja = Object.values(s.kluby).filter((k) => zg.includes(k.nazwa) && !(rywal && przyjazny(s, k, rywal)) && s.ligi[k.poziom - 1]?.terminarz[kolejka]?.some(([a, b]) => a === k.id || b === k.id));
   if (!graja.length) return null;
   const x = graja[Math.floor(Math.random() * graja.length)];
   return `📣 Młyn pozdrawia przyjaciół: „Pozdrawiamy ${x.nazwa}!” — zgoda gra dziś swój mecz, kibice sprawdzają wynik w telefonach.`;

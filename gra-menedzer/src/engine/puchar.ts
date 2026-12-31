@@ -15,6 +15,7 @@ import { przerwaPokazu } from "./generatorKibicow/pokazPiro";
 import { planOpraw } from "./oprawy";
 import { karaZaOprawe } from "./bezpieczenstwo";
 import { zgodaKibicow } from "./kibice";
+import { opisWsparcia, wsparcieMeczu } from "./kibiceRelacje/wsparcie";
 import { kulturaTrybun } from "./flagi";
 import { BILET, nadajNumery, noweId, nowyZawodnik } from "./swiat";
 import { wojKlubu, podokregKlubu } from "./regiony";
@@ -608,6 +609,9 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
       wiadomosc(s, `🚌 Kibicowski wyjazd życia ${s.kluby[rywalId].miasto ? doMiejscowosci(s.kluby[rywalId].miasto) : `na mecz ${zKlubem(s.kluby[rywalId].nazwa)}`} (${d} km) na Puchar Polski — gorący doping z sektora gości (zaufanie +3, koszt oprawy/dojazdu ${zl(koszt)}).`);
     }
   }
+  { // ZG3: zgody i kosy na trybunach także w pucharze (ta sama lista co na żywo i w 3D); finał główny — odległości do Warszawy
+    const kd = s.kluby[uSiebie ? s.mojKlub : rywalId], kg = s.kluby[uSiebie ? rywalId : s.mojKlub];
+    if (!liveOk && kd && kg && !kd.sankcje?.stadionZamkniety && !(uSiebie && (s.zakazTrybun ?? 0) > 0)) { const op = opisWsparcia(kd, kg, wsparcieMeczu(s, kd, kg, finalGlowny ? { miejsce: { miasto: "Warszawa", woj: "mazowieckie" } } : {})); if (op) wiadomosc(s, op); } }
   const moje = uSiebie ? w.gd : w.gg;
   const ich = uSiebie ? w.gg : w.gd;
   const awans = moje > ich;
