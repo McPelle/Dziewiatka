@@ -8,12 +8,13 @@ import { plecTla, type RolaTla } from "./generatorStarzenia/tlo";
 import { zapamietajWiek } from "./generatorStarzenia/rejestr";
 import type { StanGry } from "./types";
 
-export type GrupaMeczu = "policjant" | "konny" | "fotoreporter" | "operator" | "ratownik" | "podajacy" | "dzialacz" | "bebniarz" | "maskotka";
+export type GrupaMeczu = "policjant" | "konny" | "fotoreporter" | "operator" | "ratownik" | "podajacy" | "dzialacz" | "bebniarz" | "maskotka" | "gosc";
 interface OpisGrupy { zakres: "klub" | "miasto"; rola: RolaOsoby; wiek: [number, number]; /** szansa odejścia w roku */ odejscie: number }
 export const GRUPY_MECZU: Record<GrupaMeczu, OpisGrupy> = {
   policjant: { zakres: "miasto", rola: "policjant", wiek: [22, 52], odejscie: 0.07 }, konny: { zakres: "miasto", rola: "policjant", wiek: [24, 52], odejscie: 0.07 },
   fotoreporter: { zakres: "miasto", rola: "dziennikarz", wiek: [22, 64], odejscie: 0.06 }, operator: { zakres: "klub", rola: "dziennikarz", wiek: [22, 62], odejscie: 0.06 },
   ratownik: { zakres: "klub", rola: "inna", wiek: [22, 60], odejscie: 0.08 }, podajacy: { zakres: "klub", rola: "inna", wiek: [11, 17], odejscie: 0 }, dzialacz: { zakres: "klub", rola: "inna", wiek: [38, 72], odejscie: 0.06 },
+  gosc: { zakres: "klub", rola: "inna", wiek: [35, 76], odejscie: 0.06 },
   bebniarz: { zakres: "klub", rola: "kibic", wiek: [18, 40], odejscie: 0.1 }, maskotka: { zakres: "klub", rola: "inna", wiek: [18, 34], odejscie: 0.1 },
 };
 export interface OsobaMeczu { id: string; dna: number; wiek: number; plec: "M" | "K"; /** 0 — pierwsza osoba na tym miejscu, dalej kolejne */ pokolenie: number }

@@ -26,6 +26,7 @@ import { blyskiSektora, dymSektora, pozaTrzymania, raca as srodekRaca, raceWsrod
 import { kombinezonGrupy, zamaskowany } from "../zamaskowani3d";
 import { zbudujMaskotke, type Maskotka3D } from "../maskotka3d";
 import { maskotkaKlubu } from "../../../engine/sklepKibica/rdzen";
+import { lozaVip } from "./lozaVip";
 import { policjaKonna } from "./policjaKonna";
 import { lodPostaci, type DaneMeczu, type LudzieOtoczenia } from "../otoczenieNowejSceny/ludzie";
 
@@ -216,6 +217,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
   // —— policja konna: na zewnątrz, obok miejsca armatki wodnej ——
   const obK = (k.stadion.userData.obrysy as { min: THREE.Vector3; max: THREE.Vector3 }[] | undefined) ?? [], konni = !pusto && widzowie > 0 && d.otoP.konni ? policjaKonna({ s, klubId: m.dom.klubId, ile: d.otoP.konni, wOs, miejsce: { x: Math.max(DL / 2 + 12, ...obK.map((b) => b.max.x)) + 14, z: -SZ / 2 + 4 } }) : null; if (konni) grupa.add(konni.g);
 
+  const vip = !pusto && widzowie > 0 && d.kd.poziom <= 6 ? lozaVip({ s, klubId: m.dom.klubId, stadion: k.stadion, wOs, lekki }) : null; if (vip) grupa.add(vip.g);
   // —— MAS1: maskotka gospodarzy (tylko klub, który ją ma: sklep kibica albo tożsamość klubu) przy linii od strony trybuny, nigdy na polu gry; cieszy się z goli swoich ——
   let maskotka: Maskotka3D | null = null, golM = m.gd;
   const zbudujMaskotkeKlubu = () => { const nazwa = (s.mojKlub === m.dom.klubId ? maskotkaKlubu(s) : null) ?? d.kd.tozsamosc?.maskotka; if (!nazwa) return; const dna = postacMeczu(s, m.dom.klubId, "maskotka", 0).dna, kl = kit("gospodarzy");
@@ -236,11 +238,11 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
   const barwyDom = [kit("gospodarzy").baza, kit("gospodarzy").dodatek] as [string, string];
   const zbudujIntruza = () => { intruz = postacOsoby("kibic", `intruz-${idM}`, { ...wOs, barwy: barwyDom }, { dna: dnaTla("kibic", idM, 999), budowa: osobaTla("kibic", idM, 999).budowa, seed: 777, ...ogl } as never, false); intruz.g.name = "intruz"; };
 
-  const kroki = pusto || k.powtorkaAkcji ? [] : [zbudujArmatke, zbudujGraffiti, zbudujIntruza, ...(konni?.kroki ?? []), zbudujMaskotkeKlubu, ...Array.from({ length: lekki ? 4 : kombinezony ? 16 : 8 }, (_, i) => () => zbudujPirotechnika(i))].map((f) => () => { try { f(); } catch { /* bez tej osoby — mecz trwa */ } });
+  const kroki = pusto || k.powtorkaAkcji ? [] : [zbudujArmatke, zbudujGraffiti, zbudujIntruza, ...(konni?.kroki ?? []), zbudujMaskotkeKlubu, ...(vip?.kroki ?? []), ...Array.from({ length: lekki ? 4 : kombinezony ? 16 : 8 }, (_, i) => () => zbudujPirotechnika(i))].map((f) => () => { try { f(); } catch { /* bez tej osoby — mecz trwa */ } });
   return {
     kroki,
     klatka({ dt, m: mL, kam, kamera, ludzie, raceT, raceZa, race, srodki }) {
-      czas += dt; zapalRace = 0; konni?.klatka(dt, kam, kamera); if (maskotka) { maskotka.aktualizuj(dt, mL.gd > golM); golM = mL.gd; }
+      czas += dt; zapalRace = 0; konni?.klatka(dt, kam, kamera); vip?.klatka(dt, kam, kamera); if (maskotka) { maskotka.aktualizuj(dt, mL.gd > golM); golM = mL.gd; }
       const tr = mL.transparentTeraz; if (tr && tr.tekst + tr.min !== ostTrans) { ostTrans = tr.tekst + tr.min; if (!pusto) pokazTransparent(tr.tekst, tr.sektor); }
       if (transparent) { transT -= dt; if (transT <= 0) zdejmijTransparent(); else if (++klTr % 2 === 0 || transT > 22.5 || transT < 2) falujPlotno(czas); }
       const wz = mL.wizualTeraz; if (wz && wz.typ + wz.min !== ostWiz) { ostWiz = wz.typ + wz.min; if (!pusto) try { pokazWizual(wz.typ, wz.sektor, mL); } catch { /* — */ } }
