@@ -82,6 +82,9 @@ const HEX = /^#[0-9a-f]{6}$/i;
       const z3 = ["CZE", "GER", "AUT"].map((r) => zestaw(r, 0)); if (new Set(z3).size !== 3) bledy.push("kadra: pierwszy mecz kariery ma ten sam zestaw płócien z każdym rywalem"); if (zestaw("CZE", 0) !== z3[0]) bledy.push("kadra: ten sam mecz dostał inne płótna"); if (zestaw("CZE", 1) === z3[0]) bledy.push("kadra: rewanż z tymi samymi płótnami"); }
     for (const kod of ["ENG", "GER", "AUT", "CZE", "BRA"]) for (const f of flagiKadry({ kod, mecz: 1 })) if (f.tekst && !(PLOTNA_KADRY[kod] ?? []).some((p) => p.t === f.tekst)) bledy.push(`${kod}: napis bez źródła „${f.tekst}”`);
     if (mn < 20) bledy.push(`kadra: tylko ${mn} płócien`); if (!nizsze) bledy.push("kadra: brak klubów z niższych lig"); console.log(`kadra: ${mn}–${mx} płócien na meczu, ze zdjęć ${Math.round((zeZdj / razem) * 100)}%, nazw klubów V liga i niżej ${nizsze} w 120 zestawach`); }
+  // więcej płócien niż miejsc na płocie (46): zmieniają się co kolejkę, każda flaga ze zdjęcia w końcu wisi, główne zawsze
+  for (const [n, fl] of Object.entries(FLAGI_KIBICOW)) { if (fl.filter((f) => f.st).length <= 46) continue; const k = { nazwa: n, miasto: "", poziom: 3, renoma: 0.5 } as any, ile = new Map<string, number>(); for (let t = 0; t < 160; t++) for (const x of new Set(kulturaTrybun({ kluby: {}, sezon: 2026 + Math.floor(t / 40), kolejka: t % 40 } as any, k).flagi.map((f) => f.tekst))) ile.set(x, (ile.get(x) ?? 0) + 1);
+    for (const f of fl) if (f.st && f.t && !ile.has(f.t)) bledy.push(`${n}: flaga ze zdjęcia „${f.t}” nie wisiała ani razu przez 4 sezony`); const st = [...ile.values()].filter((x) => x === 160).length; if (st < 12) bledy.push(`${n}: tylko ${st} głównych płócien na każdym meczu`); console.log(`${n}: ${ile.size} płócien na zmianę, ${st} zawsze`); }
   console.log(bledy.length ? `\nBŁĘDY (${bledy.length}):\n` + bledy.slice(0, 60).join("\n") : "\nOK — brak błędów");
   process.exit(bledy.length ? 1 : 0);
 })();
