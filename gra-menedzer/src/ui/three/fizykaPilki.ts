@@ -10,8 +10,8 @@ export interface WarunkiMurawy { sztuczna?: boolean; mokro?: boolean; snieg?: bo
   /** łatka 1.11.1: mróz — zmarznięta, twarda murawa: piłka wyżej i szybciej odbija się, krócej hamuje */ mroz?: boolean;
   /** łatka 1.11.1: wiatr [m/s] w układzie sceny (x wzdłuż boiska, z w poprzek) — dryf przy dalekich podaniach i strzałach */ wiatr?: { x: number; z: number } }
 
-/** Promień piłki w scenie (powiększona dla czytelności z kamery TV; fizyka w tej skali). */
-export const R_PILKI = 0.2;
+/** Promień piłki [m]: nr 5, obwód 68–70 cm (IFAB, Prawo 2) — bez powiększania. */
+export const R_PILKI = 0.11;
 type Powierzchnia3D = "slupek" | "poprzeczka" | "siatka" | "murawa";
 const G = 9.81;
 const DT = 1 / 120;
