@@ -43,6 +43,7 @@ import type { Obrys } from "../zasoby/naTrybunie";
 import { krokMapySkory } from "../postac4k/skora4k";
 import { akredytacjaMediowSluzb, akredytacjaOsoby, nosiAkredytacje, type Akredytacja, type RolaAkredytacji } from "../../../engine/generatorUbioru/akredytacje";
 import type { OprawaStadionu3D } from "../oprawaStadionu3d";
+import { barwyKlubu } from "../../../data/barwy";
 import { BLIZEJ_KAMERY, planSprzetuRealizacji, ZA_KAMERA } from "../sprzetRealizacji3d";
 
 type Sd = "dom" | "gosc";
@@ -294,7 +295,10 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     // bębniarze po obu stronach podestu, przodem do młyna (2.2.0; bęben na pasie, pałki w dłoniach)
     for (const sz of [-1, 1]) { const idB = `bebniarz-${m.dom.klubId}-${sz}`; dodaj({ x: -DL / 2 - 5.1, z: sz * 2.1, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", idB, wG) }, () => { const p = postacOsoby("kibic", idB, wG, { dna: postacMeczu(s, m.dom.klubId, "bebniarz", sz > 0 ? 1 : 0).dna, seed: 410 + sz, lekka: lekki, lod: 2 } as never, false); const b = beben(barwyDom); b.position.set(0, 1.02, 0.36); p.g.add(b); return p; }, { bebni: true }); }
   }
-  if (!lekki && !pusto && d.sektorGosci && m.kultura?.gosc.gniazdowy) { // gniazdowy gości przy klatce (jak Mecz3D), przodem do swoich
+  // mecz zgody: doping prowadzą dwaj prowadzący, każdy na swoim podeście (WZÓR: legionisci.com/news/106401, mecz przyjaźni Zagłębie Sosnowiec – Legia)
+  if (!lekki && !pusto && m.zgodaMecz) { const pod = podestGniazdowego(); pod.position.set(-DL / 2 - 5.2, 0, 4.6); root.add(pod); const g2 = postacSwiata(s, m.gosc.klubId, "gniazdowy", 0, { rola: "kibic", kontekst: m.gosc.klubId, nr: 0, osoba: `gniazdowy-${m.gosc.klubId}` }), id2 = g2.osoba ?? `gniazdowy-${m.gosc.klubId}`, w2 = { ...wOs, barwy: barwyKlubu(s.kluby[m.gosc.klubId].nazwa) };
+    dodaj({ x: -DL / 2 - 5.2, y: 0.8, z: 4.6, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", id2, w2) }, () => postacOsoby("gniazdowy", id2, w2, { dna: g2.dna, budowa: g2.budowa, seed: 403, lekka: lekki, lod: 2 } as never), { prowadzi: true }); }
+  if (!lekki && !pusto && d.sektorGosci && !m.zgodaMecz && m.kultura?.gosc.gniazdowy) { // gniazdowy gości przy klatce (jak Mecz3D), przodem do swoich
     const gG = postacSwiata(s, m.gosc.klubId, "gniazdowy", 0, { rola: "kibic", kontekst: m.gosc.klubId, nr: 0, osoba: `gniazdowy-${m.gosc.klubId}` }), idG = gG.osoba ?? `gniazdowy-${m.gosc.klubId}`, wG = { ...wOs, barwy: [kit("gosc").baza, kit("gosc").dodatek] as [string, string] };
     dodaj({ x: DL / 2 - 7, z: -SZ / 2 - 4.4, ry: Math.PI, ...kolUbioru("gniazdowy", idG, wG) }, () => postacOsoby("gniazdowy", idG, wG, { dna: gG.dna, budowa: gG.budowa, seed: 402, lekka: lekki, lod: 2 } as never));
   }

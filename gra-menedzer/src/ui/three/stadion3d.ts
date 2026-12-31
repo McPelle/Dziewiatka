@@ -720,7 +720,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
   if (ile > 0) {
     // ubiór tłumu (zasoby/ubiorKibicow.ts): barwy klubu i gości w uniformach materiału; pora roku z daty gry (studio pogody
     // nadpisuje ją potem temperaturą dnia meczu — pogodaSwiatlo/sezon3d.ts)
-    const [kibD1, kibD2] = o.kadry?.[0]?.k ?? [kol1, kol2], barwyU = uniformyBarw(kibD1, kibD2, o.goscie?.kolory, o.kadry); // mecz kadr: barwy i koszulki reprezentacji
+    const [kibD1, kibD2] = o.kadry?.[0]?.k ?? [kol1, kol2], barwyU = uniformyBarw(kibD1, kibD2, o.goscie?.kolory, o.kadry, o.kadry?.[0] ? undefined : o.goscie?.razem ? [o.goscie.kolory, [kibD1, kibD2]] : [o.przyjaciele?.dom[0], o.przyjaciele?.gosc[0]]); // mecz kadr: barwy i koszulki reprezentacji
     { let d = new Date(); try { if (s) d = dataGry(s); } catch { /* podgląd bez stanu gry */ } U_UBIOR.uZima.value = zimaZDaty(d); U_UBIOR.uCzapki.value = czapkiZDaty(d); }
     const geoK = new THREE.PlaneGeometry(0.6, 1.2), matK = materialKibica(U_LOD_SPRITE, barwyU);
     // bliski poziom szczegółu: kibic 3D (pełna grafika) — ta sama pozycja, kolor i DNA co sylwetka z atlasu
