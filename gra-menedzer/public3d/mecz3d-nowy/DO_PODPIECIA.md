@@ -11,7 +11,7 @@ node public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs --sprawdz   # na kopii źró
 node public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs             # zapisuje do src/
 ```
 
-Po każdej zmianie w `src/` najpierw `node public3d/mecz3d-nowy/narzedzia/test-latek.mjs` (5 sekund): wypisuje wszystkie łatki, które nie trafiają w obecne pliki, i te, które są już zbędne.
+Po każdej zmianie w `src/` najpierw `node public3d/mecz3d-nowy/narzedzia/test-latek.mjs` (5 sekund): wypisuje wszystkie łatki, które nie trafiają w obecne pliki, i te, które są już zbędne. Potem `node public3d/mecz3d-nowy/narzedzia/typy-latek.mjs` (45 sekund): kontrola typów plików gry po nałożeniu łatek (literówka w łatce nie przejdzie po cichu).
 
 Co robi: silnik trafia do `src/ui/mecz2/silnik`, ekrany meczu, które nowy mecz zmienia, dostają własne kopie w `src/ui/mecz2/ekrany`
 (stary ekran i stara scena zostają, jak były), a łatki wspólne wchodzą w swoje pliki. `src/ui/mecz2/przelacznik.tsx` ma
@@ -231,7 +231,9 @@ wskaźnika dla każdego palca osobno), wygląd bez zmian. Test: `narzedzia/palec
 | `silnik/obraz/rozgrzewka.ts` | każdy zawodnik raz narysowany w małym obrazku, więc pierwsze zbliżenie nie zatrzymuje ekranu |
 | `silnik/obraz/oszczednosc.ts` | macierze liczone tylko po zmianie, dalsza mapa cieni i odbicie w parkiecie co drugą klatkę, puste kafle trybun nierysowane |
 | `src/ui/jakosc4k/pamiecKarty.ts` (już w grze) | rozmiary obrazów na telefonie: koszulka 3072 px (bramkarz 2048), rękawy 2048 × 1024, opaska 2048 × 256, mankiet rękawic 1024, oko 512, pas piasku 2048; kształty osób w połowie precyzji. Komputer dalej 4096. W największym zbliżeniu nadruk jest ostrzejszy niż ekran |
-| `silnik/obraz/kompresjaNaKarcie.ts` | stroje, parkiet, piasek i zdjęcia z modelu w ASTC 4×4 (cztery razy mniej pamięci), liczone raz przez kartę gracza. Najpierw próba na małym wzorcu; gdy karta się myli, nie odpowiada albo zgłasza błąd, zostają zwykłe obrazy. Testy: `test-astc.ts` (bez przeglądarki), `kompresja-awarie.mjs` (utrata karty, zły odczyt, brak odpowiedzi) |
+| `src/ui/jakosc4k/kompresjaNaKarcie.ts`, `morfyBezBuforow.ts` (już w grze) | stroje, parkiet, piasek i zdjęcia z modelu w ASTC 4×4 (cztery razy mniej pamięci), liczone raz przez kartę gracza. Najpierw próba na małym wzorcu; gdy karta się myli, nie odpowiada albo zgłasza błąd, zostają zwykłe obrazy. Testy: `test-astc.ts` (bez przeglądarki), `kompresja-awarie.mjs` (utrata karty, zły odczyt, brak odpowiedzi) |
+| `silnik/obraz/mniejszeOko.ts` | obraz oka 2048 → 512 px liczony na karcie, każdy kanał osobno: barwa pod przezroczystą maską zostaje, więc białka są jasne (płótno 2D ją kasuje). Ok. 20 MB mniej |
+| `silnik/obraz/koszulki3d.ts` | wymiana koszulek po końcowym gwizdku: kiedy kto ma swoją, a kiedy koszulkę rywala w dłoni; kroje i shadery gotowe wcześniej, w krokach. Przebieg i ujęcia: `silnik/przerwy.ts` (`wymieniaja`), wygląd: `src/ui/three/koszulkaWRece.ts`. Ile par: `podlaczenie/most2.ts` (`paryWymiany`) |
 | `silnik/obraz/atrybuty.ts` | normalne, barwy, uv i wagi kości w 1–2 bajtach zamiast 4; ta sama treść u wielu osób to jeden bufor |
 | `silnik/obraz/krotszeListy.ts` | druga, krótsza lista trójkątów z tych samych wierzchołków dla osób małych w kadrze i dla cieni (ten sam wygląd, o jedną czwartą mniej trójkątów) |
 | `silnik/obraz/lekkiCien.ts` | do mapy cieni rysuje się siatka planu dalekiego, pełna tylko u osób z bliska |
