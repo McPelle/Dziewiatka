@@ -87,5 +87,6 @@ export async function sprawdzOdziez(ok: (w: boolean, opis: string) => void): Pro
       for (const m of T) if (m.userData.czesc === "Spodnie" || m.userData.czesc === "StrojLod") { ile++; wystaje = Math.max(wystaje, dol(m.geometry, 11) - B); if (m.userData.czesc === "StrojLod") ok(!!m.geometry.getAttribute("aWzorL"), "polo z daleka: kołnierzyk z koloru wierzchołków (smuga)"); }
       ok(ile === 3 && wystaje < -0.003, `spodnie pod polo: ${(wystaje * 1000).toFixed(1)} mm względem rąbka (${ile} planów)`);
       wykonczSztab(p, true, { kolor: "#f2f2f2", dodatek: "#c8102e", karta }); ok(!!p.rig!.korzen.userData.medal === karta, `smycz z kartą: ${!karta ? "jest poza najwyższym szczeblem" : "brak"}`); } }
+  { const S3 = await import("../../src/ui/three/stroj3d"), { WYSOKOSC_GETRA } = await import("../../src/engine/kompletMeczowy/getry"), { KROJ_SPODENEK } = await import("../../src/ui/three/krojStroju"), od = KROJ_SPODENEK.brzeg - WYSOKOSC_GETRA.siatka - S3.PODNIESIENIE_GETROW; ok(od > 0.02 && od < 0.08, `miniatura stroju: getr ${(od * 100).toFixed(1)} cm pod nogawką (ujemne — wystaje obok niej)`); } // 2.3.0
   return `ODZIEŻ JAKO BRYŁA: ${n} krojów, śr. ${Math.round(tr / n)} trójkątów`;
 }
