@@ -375,6 +375,8 @@ if (process.argv.includes("--akcje")) {
   if (cz === "st2") { await kadr("20_blisko", [-14, 4.6, -31], [-17, 4.4, -44], 34); await kadr("20_srednio", [-14, 6, -24], [-18, 5.4, -46], 40); }
   // --czesc trybuny: szeroko cała trybuna naprzeciw kamer, młyn z bliska i podesty prowadzących (KZG: &zgoda=1, G46: mało widzów)
   if (cz === "trybuny") { const N = process.env.OP_NOC ? "_noc" : ""; await kadr("19_naprzeciw" + N, [0, 15, 30], [0, 7, -45], 62); if (process.env.OP_SZEROKO) { await b.close(); srv.close(); process.exit(0); } await kadr("19_mlyn" + N, [-26, 9, 14], [-64, 6, 0], 42); await kadr("19_podest" + N, [-44, 3.4, 9], [-60, 2, 1.5], 30); await kadr("19_glowna" + N, [0, 12, -24], [0, 6, 45], 62); }
+  // --czesc wg: sektor gości — główna flaga klubu i flagi miejscowości (PK37, PK41); rywal: OP_DERBY=<nazwa>
+  if (cz === "wg") { await kadr("21_goscie", [38, 5, -22], [62, 4, -27], 52); await kadr("21_goscie_tv", [10, 15, 14], [62, 5, -24], 38); await kadr("21_mlyn", [-26, 8, 12], [-60, 3.5, -2], 46); }
   // --czesc pk: G38, pokaz po płótnie — fajerwerki, dym, race i zasłona dymu; OP_POKAZ = JSON pirotechniki
   if (cz === "pk") { const N = process.env.OP_NOC ? "_noc" : "", TV = [[-6, 17, 26], [-60, 12, -6], 52], piro = JSON.parse(process.env.OP_POKAZ ?? '{"race":70,"stroboskopy":true,"dym":"#1f4fd0","fajerwerki":14,"kolej":["fajerwerki","dym","race"],"przerwa":3,"moment":"koniec","czas":50}'); await p.evaluate((x) => window.__otoczenieNowejSceny.pokaz(x), piro);
     const do_ = async (s) => { for (let i = 0; i < 90; i++) { const q = await p.evaluate(() => window.__otoczenieNowejSceny.stanPokazu()); if (q.t === undefined || q.t >= s) { console.log("pokaz:", JSON.stringify(q)); return; } await zegar(200, 0.1); } };

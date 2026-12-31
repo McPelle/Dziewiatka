@@ -67,8 +67,10 @@ export function oflagujTrybuny(cel: THREE.Object3D, o: OpcjeOflagowania): THREE.
   // flagi zgód / układów obok flag klubów (klatka gości: na drugim rzędzie płotu; gospodarze: na barierce za bramką)
   (m.wsparcie?.gosc ?? []).slice(0, 4).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3); fl.position.set(DL / 2 - 12.5 + i * 3.3, 2.6, -SZ / 2 - 5.5); add(fl); });
   (m.wsparcie?.dom ?? []).slice(0, 8).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3.4); fl.position.set(-DL / 2 - 6.9, 3.6, -14 + i * 4); fl.rotation.y = Math.PI / 2; add(fl); });
-  if (sektorGosci) [...m.kultura.gosc.flagi.filter((f) => f.typ === "ekipa"), ...m.kultura.gosc.flagi.filter((f) => f.typ !== "ekipa")].slice(0, 4).forEach((f, i) => {
-    const fl = flagaMesh(f.tekst, f.kolory[0], f.kolory[1], 3, f.kolory2, f.wyglad?.ks === "plot" || !f.wyglad?.ks ? f : { ...f, wyglad: { ...f.wyglad!, ks: "plot" } }, herbGosc); fl.position.set(DL / 2 - 12.5 + i * 3.3, 1.5, -SZ / 2 - 5.4); add(fl);
+  // PK37/PK41: główna flaga klubu wisi na wyjeździe zawsze jako pierwsza, dalej flagi miejscowości i grup; drugi rząd płotu, o ile nie zajęły go zgody
+  const gf = m.kultura.gosc.flagi, zajete = Math.min(4, (m.wsparcie?.gosc ?? []).length), ileG = Math.min(o.maks?.plot ?? 99, 4 + 4 - zajete);
+  if (sektorGosci) [...gf.slice(0, 1), ...gf.slice(1).filter((f) => f.typ === "ekipa").slice(0, 2), ...gf.slice(1).filter((f) => f.typ !== "ekipa" && f.typ !== "zgoda")].slice(0, ileG).forEach((f, i) => {
+    const fl = flagaMesh(f.tekst, f.kolory[0], f.kolory[1], 3, f.kolory2, f.wyglad?.ks === "plot" || !f.wyglad?.ks ? f : { ...f, wyglad: { ...f.wyglad!, ks: "plot" } }, herbGosc); if (i < 4) fl.position.set(DL / 2 - 12.5 + i * 3.3, 1.5, -SZ / 2 - 5.4); else fl.position.set(DL / 2 - 12.5 + (zajete + i - 4) * 3.3, 2.6, -SZ / 2 - 5.5); add(fl);
   });
   // flagi na kijach: prawdziwe flagi (najpierw te odczytane jako „na kiju”, potem ekipy i grupy) w młynie i w klatce gości
   const naKij = (fl: Flaga[], ile: number) => [...fl.filter((f) => f.wyglad?.ks === "kij"), ...fl.filter((f) => f.wyglad?.ks !== "kij" && f.typ !== "zgoda")].slice(0, ile)
