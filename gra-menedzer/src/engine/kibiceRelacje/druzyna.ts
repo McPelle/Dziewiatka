@@ -10,8 +10,11 @@ import type { Klub, StanGry } from "../types";
 import { podpisKlubow } from "../podpisKlubow";
 
 const RE_REZ = /\s+(II|III)(?=\s|$)/;
+/** Rezerwy zapisane w tabelach inaczej niż pierwsza drużyna z tej samej miejscowości (PK133). */
+const INNA_PISOWNIA: Record<string, string> = { "Termalica Bruk-Bet II Nieciecza": "Bruk-Bet Termalica Nieciecza", "Ekoball II Sanok": "Ekoball Stal Sanok", "Energia II Kozienice": "ENEA KS Energia Kozienice", "Trzciana 2000 II": "LKS Trzciana 2000", "Termy II Poddębice": "Termy Ner Poddębice",
+  "Tuchovia II Tuchów/Biała Lubaszowa": "Tuchovia Tuchów", "Piast II Żerniki": "Piast Żerniki-Wrocław", "Ogrodnik II Chróścina Nyska/Czarnolas": "Ogrodnik Chróścina Nyska", "Gmina II Miękinia": "UKS Gminy Miękinia" };
 /** Nazwa pierwszej drużyny z samej nazwy (lista sieci albo nazwa bez „II/III”) — gdy klubu nie ma w świecie. */
-export const nazwaPierwszejDruzyny = (n: string): string => REZERWY_SIECI[n] ?? (RE_REZ.test(n) ? n.replace(RE_REZ, "").trim() : n);
+export const nazwaPierwszejDruzyny = (n: string): string => INNA_PISOWNIA[n] ?? REZERWY_SIECI[n] ?? (RE_REZ.test(n) ? n.replace(RE_REZ, "").trim() : n);
 
 const _poNazwie = new WeakMap<object, { n: string; m: Map<string, Klub> }>(); // n: podpis klubów (sesja 2: zmiana nazwy = nowa mapa)
 function pierwszaPoNazwie(s: StanGry, n: string): Klub | undefined {

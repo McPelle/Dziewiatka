@@ -26,6 +26,7 @@ Commit `de9f0011`, 31.12.2026. Uruchomienie: `npx tsx scripts/<nazwa>.ts` (kod 0
 | `kibice/starzenieTrybun` | kibice starzeją się co sezon | zielony |
 | `kibice/pucharMalego` | puchar mniejszego klubu z rywalem z wyższej ligi | zielony |
 | `kibice/mapaKibicow` | mapa kibicowska: dane, karta miejscowości, wyjazd, flagi, zgody mieszkające blisko | zielony |
+| `kibice/rezerwyRelacje` | rezerwy: te same zgody, układy, kosy i flagi co pierwsza drużyna, wszystkie ścieżki (ok. 2 min) | zielony |
 | `kibice/zgodyTrybun` | szaliki pół na pół na meczu zgody i na wyjeździe | zielony |
 | `kibice/flagi/test` | flagi klubów | zielony |
 
