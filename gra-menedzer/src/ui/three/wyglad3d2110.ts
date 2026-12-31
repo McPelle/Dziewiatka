@@ -20,7 +20,7 @@ import { teksturaNapisuMarki } from "./teksturaLogo";
 import { opaskaNaRekaw } from "../../engine/generatorNaszywek/rekawy";
 import { projektOpaskiKlubowej, tonWTon, type DruzynaOpaski, type ZnakWodnyOpaski } from "../../engine/generatorBrandinguLig/opaskaKlubowa"; // 2.1.18: opaski klubowe
 import { herbWodny, kluczZnakowOpaski, koloryTla, pierwszyPlan, tloOpaski, wczytajZnakiOpaski, wariantOpaski, type WariantOpaski, type ObrazyOpaski, type PomiarPlanu, type UkladOpaski, type ZnakiOpaski } from "./opaskaZnaki"; // G41: herb i znak rozgrywek na opasce
-import { dostosujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: tekstury opasek przez potok 4K // 2.1.15: opaska kapitana zawsze kontrastowa do rękawa (ten sam generator co nadruk)
+import { dostosujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; import { naTelefonie } from "../jakosc4k/pamiecKarty"; // 2.1.18: tekstury opasek przez potok 4K // 2.1.15: opaska kapitana zawsze kontrastowa do rękawa (ten sam generator co nadruk)
 import { KOLUMNY } from "./wlosy/karty";
 import type { FryzuraMeczowa, PlasterNosa } from "../../engine/wygladDodatki";
 
@@ -717,7 +717,7 @@ const OP_C = { x: 0.25 * 2048, font: 250, sx: 1.4, lustro: -1 as 1 | -1 }, OP_RZ
  *  (nici z połyskiem, cień haftu), zakładka z rzepem z tyłu. Kolory: z rozgrywek, z kontrastem do rękawu (opaskaNaRekaw). */
 export function teksturaOpaskiKapitana(o: OpaskaKapitana3D, sx: number = OP_C.sx): THREE.Texture | null {
   if (typeof document === "undefined") return null;
-  const W4 = zrodlo4k(OPH / OPW), sk = W4 / OPW; // 2.1.18: rozdzielczość wg profilu (4K 4096×512, słaby 1024×128), rysunek w skali
+  const W4 = Math.min(naTelefonie(4096, 2048), zrodlo4k(OPH / OPW)), sk = W4 / OPW; // 2.1.18: rozdzielczość wg profilu (4K 4096×512, słaby 1024×128), rysunek w skali
   const k = `${o.kolor}|${o.kolor2 ?? ""}|${o.obwodkaNapisu ?? ""}|${o.napis}|${o.kolorNapisu ?? ""}|${o.krawedz ? o.obwodka : ""}|${kluczZnakowOpaski(o.znaki)}|${W4}|${wariantOpaski(o.wariant)}|${sx}`; let t = texKapitana.get(k); if (t) return t;
   const wr: WariantOpaski = wariantOpaski(o.wariant); // G59: wariant wykończenia (opaskaZnaki.WARIANT_OPASKI; podgląd window.__wariantOpaski)
   const c = document.createElement("canvas"); c.width = W4; c.height = Math.round(OPH * sk); const g = c.getContext("2d")!;

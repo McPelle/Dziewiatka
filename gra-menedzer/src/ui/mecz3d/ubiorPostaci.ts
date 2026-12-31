@@ -35,6 +35,7 @@ import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { bajtyTekstury, parametryAktywne } from "../jakosc4k/profil";
 import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d";
+import { bokiKompletu } from "../jakosc4k/pamiecKarty";
 import { uriHerbu } from "../Herb";
 import { dzisiaj } from "../../engine/dzien";
 import { TEMP_HALI } from "../../engine/generatorUbioru/wspolne";
@@ -161,7 +162,7 @@ function projektKompletu(k: KontekstPostaci): { pt: ProjektTekstura; rekawy: THR
       // sesja 5 (25.12): rozdzielczość atlasu jak stara scena (Mecz3D.projektDruzyny): 4K — źródło 4K (w budżecie tekstur), inne
       // profile 256 → bokPaneluStroju podnosi do 1024 (telefon 768). Dawne stałe 512 nie było podnoszone — atlas 1024² zamiast 2048²:
       // sponsor na piersi rozmyty i nieczytelny, znak producenta jak dwa kwadraty.
-      const u4k = parametryAktywne().profil === "ultra", Rp = u4k ? zrodlo4k() / 2 : 256, Rr = u4k ? zrodlo4k(0.5) / 2 : 256;
+      const u4k = parametryAktywne().profil === "ultra", [Rp, Rr] = bokiKompletu(u4k, k.bramkarz, zrodlo4k);
       if (u4k) { zarejestrujTeksture(tex, { nazwa: "stroj-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rp, 2 * Rp) }); zarejestrujTeksture(texR, { nazwa: "rekawy-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rr, Rr) }); }
       const pt: ProjektTekstura = { tex, gotowe: { value: 0 } };
       const pr = projektZOpcji({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: (k.kit.wzor ?? "jednolity") as never, spodenki: k.kit.spodenki || k.kit.dodatek, getry: k.kit.getry || k.kit.baza, kolnierz: k.kit.kolnierz,

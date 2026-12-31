@@ -75,7 +75,7 @@ async function przebieg(b, sc, wariant) {
     await klik(sc.liga, { dokladnie: dokl(sc.liga) }); await czekaj(1500);
     if (sc.dom) { await klik(sc.dom, { dokladnie: true }); await klik(sc.gosc, { dokladnie: true }); }
     else { const kl = p.locator('[role="button"], [tabindex="0"]').filter({ hasText: "›" }).filter({ hasText: sc.liga }); await klik(kl.nth(0)); await klik(kl.nth(1)); }
-    await klik("▶ Graj mecz", { dokladnie: true, ostatni: false }); await czekaj(8000);
+    (await klik("Graj mecz", { dokladnie: true, ostatni: false })) || (await klik("▶ Graj mecz", { dokladnie: true, ostatni: false })); await czekaj(8000);
     if (await klik("Zasymuluj przedmecz", { limit: 60000 })) await czekaj(5000);
     await klik("Rozpocznij mecz", { limit: 90000 }); await czekaj(10000);
     await p.waitForFunction(() => !!window.__studio, null, { timeout: 150000 }).catch(() => {});

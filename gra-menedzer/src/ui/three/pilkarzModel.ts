@@ -52,6 +52,7 @@ import { luznyStroj } from "./strojFaldy4k"; // grafika 4K: sylwetka stroju z sy
 import { brzegNogawkiOsoby, gladkiStroj, koszulkaNaUdzie, nogawkaOsoby, rownyDolKoszulki } from "./strojGladki4k"; // grafika 4K: strój bez rzeźby ciała, równy brzeg, długość nogawki osoby
 import { poprawMorfyTwarzy } from "./twarzMeczu/ksztaltTwarzy4k"; // grafika 4K: żuchwa, wargi i nos według miar ludzi
 import { RABEK_KOSZULKI, rabekModelu } from "./rabekKoszulki";
+import { mniejszeObrazyModelu } from "../jakosc4k/pamiecKarty";
 import { plaskaKlatka } from "./klatkaKoszulki";
 import { skoraUda } from "./skoraUda";
 import { gladkiBark } from "./wagiBarku";
@@ -113,7 +114,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       new GLTFLoader().parse(buf.buffer, "", (g) => {
         void (async () => { try { // 2.2.0 (WY2): każdy krok w osobnym zadaniu (kolejność i wynik bez zmian) — dotąd jedno zadanie ~3 s na telefonie w tle Klubu
         const krok = async (f: (s: THREE.Object3D) => void) => { try { f(g.scene); } catch { /* ten element modelu zostaje jak w pliku */ } await nowyTakt(); };
-        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); await nowyTakt();
+        mniejszeObrazyModelu(g.scene); przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); await nowyTakt();
         await krok(poprawMorfyTwarzy); await krok(przebudujButy);
         dopasujKrojStroju(g.scene); await nowyTakt(); // 2.1.11: współczesna długość spodenek (krojStroju)
         await krok(luznyStroj); await krok(gladkiStroj); await krok(plaskaKlatka); await krok(skoraUda);

@@ -3,6 +3,7 @@
 // Źródła: FIFA Futsal Laws of the Game 2025-26 (Law 4 pkt 4 „A bib must be worn over the shirt to identify the substitutes…”), Beach
 // Soccer Laws of the Game 2024/25 (Law 4: znacznik na koszulce, kolor inny niż koszulki obu drużyn i niż znaczniki rywali; bez obuwia — boso także
 // na ławce: MODEL dla rezerwowych).
+import { wypalKsztaltBlisko, wypalKsztaltLod } from "../three/lodKsztalt";
 import * as THREE from "three";
 import type { Klub, StanGry } from "../../engine/types";
 import { budowaOsoby } from "../../engine/budowa";
@@ -53,7 +54,7 @@ function sztabFP(d: DaneLawkiFP, sd: 0 | 1, marka: string | undefined, x: { tren
       const o = opcjePostaciSztabu(ub, { ...(marka ? { marka } : {}), nazwa: d.nazwy[sd] });
       const p = stworzPostac({ ...o, buty: Z.buty, dna: seed, rola: i ? "sztab" : "trener", osoba: id, nr: 0, seed: seed % 9973, budowa: budowaOsoby({ id, dna: seed }, i ? "sztab" : "trener", { wiek: 32 + (seed % 26) }), model: true, lekka, ...(d.plaza ? { boso: true, spodenki: Z.spodnie, dlugiRekaw: false } : { cywil: true }) } as Parameters<typeof stworzPostac>[0]);
       ubierzSztab(p, ub, { ...(marka ? { marka } : {}), lekka, krotkie, spodnie: Z.spodnie }); dodajAkcesoriaSztabu(p, ub); if (Z.czapka && !lekka) dodajCzapkeISzalik(p, ub);
-      p.g.name = `sztab-fp-${rola}`; p.g.position.set(!i ? x.trener : stoi ? x.koniec + (i - 1.5) * 0.7 * (sd ? -1 : 1) : x.siedzi[i - 1], 0, !i ? x.z - 1.15 : stoi ? x.z - 0.45 : x.z); p.g.rotation.y = Math.PI; ustawPozeZdjecia(p, (stoi ? "stoi" : "siedzi") as PozaZdjecia, 0.4); ustawLod(p.g, 1); out.push(p.g);
+      p.g.name = `sztab-fp-${rola}`; p.g.position.set(!i ? x.trener : stoi ? x.koniec + (i - 1.5) * 0.7 * (sd ? -1 : 1) : x.siedzi[i - 1], 0, !i ? x.z - 1.15 : stoi ? x.z - 0.45 : x.z); p.g.rotation.y = Math.PI; ustawPozeZdjecia(p, (stoi ? "stoi" : "siedzi") as PozaZdjecia, 0.4); wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); ustawLod(p.g, 1); out.push(p.g);
     } catch (e) { console.warn("[sztab FP]", id, e); } });
   return out;
 }
