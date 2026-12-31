@@ -57,6 +57,8 @@ export function odchudz(a: THREE.BufferAttribute): void {
 }
 /** Kształty wszystkich części wczytanego modelu (także tych, których teraz nikt nie rysuje: inne wzory butów). */
 export const odchudzModel = (o: THREE.Object3D): void => o.traverse((x) => { const g = (x as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (g?.morphAttributes) for (const l of Object.values(g.morphAttributes)) for (const a of l ?? []) doOdchudzenia(a as Atr); });
+/** Kształty wszystkiego, co stoi w scenie, a jeszcze nie było rysowane (widzowie z bliska za bramką, odzież na zbliżenia): te same skrócone tablice, zanim ktoś podejdzie z kamerą. */
+export const odchudzScene = (s: THREE.Object3D): void => s.traverse((x) => { const m = x as THREE.Mesh, u = m.userData as { geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry }; for (const g of [m.geometry, u.geoHD, u.geoBaza]) if (g?.morphAttributes) for (const l of Object.values(g.morphAttributes)) for (const a of l ?? []) doOdchudzenia(a as Atr); });
 /** Każda geometria z kształtami, która pierwszy raz idzie na kartę: jej kształty chudną zaraz po tej klatce (three.js zgłasza ją nasłuchem „dispose”). */
 { const P = THREE.BufferGeometry.prototype as unknown as { addEventListener: (this: THREE.BufferGeometry, t: string, f: unknown) => void; __chude?: boolean }, stare = P.addEventListener;
   if (!P.__chude) { P.__chude = true; P.addEventListener = function (t, f) { if (t === "dispose") for (const l of Object.values(this.morphAttributes)) for (const a of l ?? []) doOdchudzenia(a as Atr); return stare.call(this, t, f); }; } }
