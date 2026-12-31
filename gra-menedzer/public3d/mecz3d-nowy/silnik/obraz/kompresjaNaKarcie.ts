@@ -55,7 +55,7 @@ export function kartaKompresji(r: THREE.WebGLRenderer): void {
 }
 const umie = (r: THREE.WebGLRenderer): boolean => !wylaczona && !(globalThis as { __bezKompresji?: boolean }).__bezKompresji && urzadzenieMobilne() && !!r.getContext().getExtension("WEBGL_compressed_texture_astc");
 /** Podgląd dla narzędzi: ile obrazów, MB przed i po, wynik próby na tej karcie (różnica średnia i największa, bloki wzorca). */
-export const statKompresji = { skrot: skrotKodera(), obrazy: 0, przed: 0, po: 0, ms: 0, proba: null as null | { ok: boolean; srednia: number; najwieksza: number; /** średnia na poziomach: sRGB 0–2, liniowa 0–2 */ poziomy: number[]; ms: number; blad?: string; bloki?: Record<"srgb" | "liniowa", number[]> }, bledy: [] as string[], pominiete: [] as string[] }; if (typeof window !== "undefined") (window as unknown as { __kompresja: unknown }).__kompresja = statKompresji;
+export const statKompresji = { skrot: skrotKodera(), obrazy: 0, przed: 0, po: 0, ms: 0, proba: null as null | { ok: boolean; srednia: number; najwieksza: number; /** średnia na poziomach: sRGB 0–2, liniowa 0–2 */ poziomy: number[]; ms: number; blad?: string; bloki?: Record<"srgb" | "liniowa", number[]> }, bledy: [] as string[], pominiete: [] as string[], /** zdjęcie przed/po na tej samej klatce (narzedzia/kompresja-awarie.mjs) */ zrob: null as null | ((t: THREE.Texture) => Promise<boolean>) }; if (typeof window !== "undefined") (window as unknown as { __kompresja: unknown }).__kompresja = statKompresji;
 const zLimitem = <T,>(p: Promise<T>, ms: number): Promise<T> => new Promise((ok, zle) => { const z = setTimeout(() => zle(new Error("karta nie odpowiada")), ms); p.then((v) => { clearTimeout(z); ok(v); }, (e) => { clearTimeout(z); zle(e ?? new Error("odczyt z karty przerwany")); }); });
 
 type Plansza = { sc: THREE.Scene; kam: THREE.Camera; mat: THREE.RawShaderMaterial }; let koder: Plansza | null = null, roznica: Plansza | null = null;
@@ -100,6 +100,7 @@ let kolejka: Promise<unknown> = Promise.resolve();
 /** Zamienia zawartość tekstury na ASTC (ten sam obiekt, więc materiały zostają). `false` — karta tego nie umie albo coś poszło źle: obraz zostaje bez kompresji i trzeba go wysłać zwyczajnie (`needsUpdate`).
  *  Gdy nie ma jeszcze sceny, też `false`, a kompresja ruszy razem z nią. Wołać, gdy obraz już się nie zmieni (płótno po zamianie znika). Obrazy idą po kolei: na raz na karcie jest najwyżej jeden pełny. */
 export function skompresuj(t: THREE.Texture): Promise<boolean> { const k = kolejka.then(() => jeden(t), () => jeden(t)); kolejka = k; return k; }
+statKompresji.zrob = skompresuj;
 async function jeden(t: THREE.Texture): Promise<boolean> {
   const r = zywa(), im = t.image as (CanvasImageSource & { width: number; height: number; dataset?: DOMStringMap }) | undefined, W = im?.width ?? 0, H = im?.height ?? 0, srgb = t.colorSpace === THREE.SRGBColorSpace;
   if (!r) { if (!wylaczona && urzadzenieMobilne()) odlozone.push(new WeakRef(t)); return false; }
