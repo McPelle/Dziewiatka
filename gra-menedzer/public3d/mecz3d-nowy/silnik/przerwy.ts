@@ -10,7 +10,7 @@ import { dlKroku, zerujRuch } from "./gra/ruch";
 import { Krwawienie, type Krwawiacy } from "./krwawienie";
 import type { Czlowiek } from "./ludzie";
 import type { AkcjaObrazu, OdgrywaczGra } from "./odgrywaczGra";
-import { RYTM_GOLA } from "./rytmGola";
+import { POD_PLANSZA, RYTM_GOLA } from "./rytmGola";
 
 type V = [number, number, number];
 export interface KadrPrzerwy { poz: V; cel: V; fov: number; /** przechył obiektywu [rad] — kamera z ręki */ rol?: number }
@@ -56,7 +56,7 @@ export class Przerwy {
   czeka(id: string) { const Z = this.zmiana; return !!Z && (Z.wchodzi.some((z) => z.id === id) || (!Z.trwa && Z.schodzi.some((z) => z.id === id))); }
   /** Sędzia prowadzony przez scenkę: jego zamiar zamiast tego z SI. */
   zamiar(id: string): IntencjaSedziego | null { const q = this.sedzia.get(id); if (!q) return null; if (this.od.t > q.do) { this.sedzia.delete(id); return null; } return q.i; }
-  pomin() { const g = this.od.g; if (g.faza === "gol" && this.cieszynkaDo > this.od.t) { this.cieszynkaDo = this.od.t; this.ujecia = []; this.wyg = null; this.slizgK = null; this.od.cieszy = null; return; } if (this.cerem) { this.cerem.do = Math.min(this.cerem.do, this.od.t); this.napis = null; return; } if (this.koniecT >= 0) { this.koniecT = Math.min(this.koniecT, this.od.t); this.ujecia = []; return; } if (!this.ujecia.length) return; this.ujecia = []; this.wyg = null; if (this.poPiciu >= 0) this.wracajcie(); /* skrócona przerwa: wszyscy od razu na miejscach */ if (g.faza === "stop" && g.nast && !this.zmiana?.trwa) g.nast.czas = Math.min(g.nast.czas, g.tFazy + 0.3); }
+  pomin() { const g = this.od.g; if (g.faza === "gol" && this.cieszynkaDo > this.od.t) { const t = this.od.t, u = this.ujecia.find((q) => q.od <= t && q.do > t); this.cieszynkaDo = t; this.ujecia = u ? [{ ...u, do: t + POD_PLANSZA }] : []; if (!u) this.wyg = null; return; } if (this.cerem) { this.cerem.do = Math.min(this.cerem.do, this.od.t); this.napis = null; return; } if (this.koniecT >= 0) { this.koniecT = Math.min(this.koniecT, this.od.t); this.ujecia = []; return; } if (!this.ujecia.length) return; this.ujecia = []; this.wyg = null; if (this.poPiciu >= 0) this.wracajcie(); /* skrócona przerwa: wszyscy od razu na miejscach */ if (g.faza === "stop" && g.nast && !this.zmiana?.trwa) g.nast.czas = Math.min(g.nast.czas, g.tFazy + 0.3); }
 
   krok(dt: number) {
     const od = this.od, g = od.g, t = od.t; if (this.poMeczuT < 0 && od.nagrywaj && od.o.m.koniec && (od.koniecGotowy || od.o.m.karne)) this.poMeczu(); if (!this.ceremByla && od.nagrywaj && g.wzn?.typ === "srodek" && g.t < 2) { this.ceremByla = true; const q = od.o.m.min === 0 && this.wlaczone ? od.o.ceremonia?.() : null; if (q) this.ceremonia(q.typ, q.mistrz ?? 0); }
@@ -215,7 +215,7 @@ export class Przerwy {
     this.ujecia.push({ od: tB, do: tR, szyb: 6, reka: 0.7, wejscie: () => { this.mina("gol", z); od.cieszy = { kto: z.id, id3d: rodzaj, od: od.t, do: tC }; const a = g.aktorzy.get(z.id); if (a) a.patrz = [C[0] + u[0] * 6 + b[0] * 2, C[1] + u[1] * 6 + b[1] * 2]; },
       kadr: () => { const d = dal(3.5) + 0.22 * (od.t - tB); return { poz: [c.p[0] + u[0] * d + b[0] * 1.3, slizg ? 0.75 : 1.05, c.p[1] + u[1] * d + b[1] * 1.3], cel: [c.p[0], slizg ? 0.92 : 1.28, c.p[1]], fov: slizg ? 30 : 27 }; } });
     if (czwarte) { const T = od.ludzie.trener(z.sd)!, sx = z.sd ? 1 : -1; this.ujecia.push({ od: tR, do: tC, szyb: 4, reka: 0.6, wejscie: () => { T.po = "lawkaRadosc"; T.gest = null; T.patrz = [0, HZ - 12]; }, kadr: () => ({ poz: [(T.c.p[0] - sx * 2.1) * f, 1.5, (T.c.p[1] - 4.4) * f], cel: [T.c.p[0] * f, 1.36, (T.c.p[1] + 0.2) * f], fov: 25 }) }); }
-    this.ujecia.push({ od: tC, do: tK, szyb: 5, reka: 1, wejscie: () => { // kółko: dwaj obejmują strzelca, reszta dobiega z rękami w górze; kamera od środka boiska, za nimi trybuna
+    this.ujecia.push({ od: tC, do: tK + POD_PLANSZA, szyb: 5, reka: 1, wejscie: () => { // kółko: dwaj obejmują strzelca, reszta dobiega z rękami w górze; kamera od środka boiska, za nimi trybuna
       od.cieszy = null; this.slizgK = null; this.pozy.delete(z.id); this.mina("radosc", z, ...kol); const x = c.p[0], y = c.p[1]; this.przestawZ(z, [x, y], [x - u[0], y - u[1]]); kol.forEach((q, i) => { const a = Math.atan2(-u[1], -u[0]) + [-0.75, 0.8, 2.1, -2.2, 3.1][i], r = i < 2 ? 0.62 : 1.15 + (i % 2) * 0.25, p: P2 = [x + Math.cos(a) * r, y + Math.sin(a) * r]; this.przestawZ(q, [x + Math.cos(a) * (r + 0.7), y + Math.sin(a) * (r + 0.7)], [x, y], p, 1.6); if (i < 2) this.obejmij(q, z, od.t + 0.25, tK - od.t, i ? 1.3 : 1.42, i ? 1 : -1); else this.pozy.set(q.id, { poza: "radosc", od: od.t + 0.3 + i * 0.12, do: tK }); }); const q0 = kol[0]; if (q0) this.obejmij(z, q0, od.t + 0.3, tK - od.t, 1.25, 1); },
       kadr: () => { const a = 0.35 + 0.09 * (od.t - tC), d = dal(3.9), k: P2 = [-u[0] * Math.cos(a) + b[0] * Math.sin(a), -u[1] * Math.cos(a) + b[1] * Math.sin(a)]; return { poz: [c.p[0] + k[0] * d, 1.62, c.p[1] + k[1] * d], cel: [c.p[0], 1.36, c.p[1]], fov: 29 }; } });
   }
@@ -231,7 +231,7 @@ export class Przerwy {
       L.rezerwowi(z.sd).slice(0, 6).forEach((q, i) => { const a = (0.12 + 0.76 * (i / 5)) * Math.PI; L.ustaw(q, [q.c.p[0], HZ + 2.05], [X, HZ - 4]); q.v = 4.2; q.cele = [[X + Math.cos(a) * 1.25, HZ + 0.35 + Math.sin(a) * 0.95]]; q.patrz = [X, HZ + 0.1]; q.po = i % 3 === 1 ? "lawkaRadosc" : "radosc"; });
       g.na(z.sd).filter((q) => q !== z && !q.br).sort((p, q) => g.odl(p, z.c.p[0], z.c.p[1]) - g.odl(q, z.c.p[0], z.c.p[1])).slice(0, 4).forEach((q, i) => { this.przestawZ(q, B(X - sx * (3.5 + i * 1.7), HZ - 9.5 - (i % 2) * 2), B(X, HZ), B(X + (i - 1.5) * 0.95, HZ - 1.25 - (i % 2) * 0.35), 6.8); this.pozy.set(q.id, { poza: "radosc", od: this.od.t + 1.7 + i * 0.2, do: this.od.t + ile }); }); },
       kadr: () => ({ poz: [(X - sx * 5.6) * f, 1.6, (HZ - 5.4) * f], cel: [(X + (z.c.p[0] * f - X) * 0.35) * f, 1.3, (HZ + 0.1) * f], fov: 34 }) });
-    if (ile > 4) this.ujecia.push({ od: pol, do: t + za + ile + 2, szyb: 4, reka: 1, wejscie: () => this.mina("radosc", z, ...g.na(z.sd).filter((q) => q !== z && !q.br).slice(0, 6)), kadr: () => { const a = 0.08 * (od.t - pol); return { poz: [(X + sx * (2.6 + a)) * f, 1.58, (HZ - 3 - a) * f], cel: [X * f, 1.4, (HZ + 0.25) * f], fov: 28 }; } }); // z bliska, z ręki
+    if (ile > 4) this.ujecia.push({ od: pol, do: t + za + ile + 2 + POD_PLANSZA, szyb: 4, reka: 1, wejscie: () => this.mina("radosc", z, ...g.na(z.sd).filter((q) => q !== z && !q.br).slice(0, 6)), kadr: () => { const a = 0.08 * (od.t - pol); return { poz: [(X + sx * (2.6 + a)) * f, 1.58, (HZ - 3 - a) * f], cel: [X * f, 1.4, (HZ + 0.25) * f], fov: 28 }; } }); // z bliska, z ręki
   }
 
   // ——— po meczu ———

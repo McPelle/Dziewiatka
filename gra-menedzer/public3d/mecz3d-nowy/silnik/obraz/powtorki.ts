@@ -19,13 +19,13 @@ const UJ = { faul: "faulBlisko", spalony: "liniaSpalonego" } as const, FPS = 60;
 const gl = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); }, kl = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
 export class RealizacjaPowtorek {
-  private widok: Widok | null = null; private zl: ZleceniePowtorki | null = null; private f = 1; private iStrz = -1; private kmh = 0; /** odległość strzału od środka bramki */ private metry = 0; private iK = 0; private poz: [number, number, number] = [0, 0, 0]; private cel: [number, number, number] = [0, 0, 0];
+  private widok: Widok | null = null; private zl: ZleceniePowtorki | null = null; private f = 1; private iStrz = -1; private kmh = 0; /** odległość strzału od środka bramki */ private metry = 0; /** powtórka gola: linia bramki, miejsce strzału, klatka gola, kąt obiektywu */ private xB = HX; private strz: [number, number] = [0, 0]; private iGol = -1; private fovD = 20; private iK = 0; private poz: [number, number, number] = [0, 0, 0]; private cel: [number, number, number] = [0, 0, 0];
   private licznik: HTMLElement | null = null; private linie: { g: THREE.Group; szary: THREE.Mesh; lin: THREE.Mesh; nap: THREE.Mesh } | null = null; private poziom: "tv" | "lekka" | "gol";
   constructor(private s: StanGry, private m: MeczLive, private scena: THREE.Scene, private rodzic: HTMLElement | null) { let r = "telefon"; try { r = oprawaRozgrywek(s, m).realizacja; } catch { /* mecz spoza rozgrywek */ } this.poziom = r === "tv" ? "tv" : r === "tv_lekka" || r === "stream_zpn" ? "lekka" : "gol"; }
 
   /** Powtórka gola: dokłada widok sędziego i przygotowuje licznik prędkości strzału. */
   gol(plan: OdcinekUjecia[], w: Wejscie & { pierwszy: number; ostatni: number; strzal: number; gol: number; kmh?: number }) {
-    this.zl = null; this.f = w.f; this.iStrz = w.strzal; this.kmh = this.poziom === "gol" ? 0 : w.kmh ?? 0; { const a = nowaKlatka(w.bufor); w.bufor.odczyt(Math.min(w.bufor.licznik - 1, w.gol), a); const xB = Math.sign(a.pilka[0] || 1) * HX; w.bufor.odczyt(Math.max(w.bufor.pierwszy, w.strzal), a); this.metry = Math.hypot(xB - a.pilka[0], a.pilka[2]); } this.widok = widokSedziego(plan, { ...w, s: this.s, m: this.m, zawsze: !!(globalThis as { __widokSedziego?: boolean }).__widokSedziego });
+    this.zl = null; this.f = w.f; this.iStrz = w.strzal; this.kmh = this.poziom === "gol" ? 0 : w.kmh ?? 0; { const a = nowaKlatka(w.bufor); w.bufor.odczyt(Math.min(w.bufor.licznik - 1, w.gol), a); const xB = Math.sign(a.pilka[0] || 1) * HX; w.bufor.odczyt(Math.max(w.bufor.pierwszy, w.strzal), a); this.metry = Math.hypot(xB - a.pilka[0], a.pilka[2]); this.xB = xB; this.strz = [a.pilka[0], a.pilka[2]]; this.iGol = w.gol; } this.widok = widokSedziego(plan, { ...w, s: this.s, m: this.m, zawsze: !!(globalThis as { __widokSedziego?: boolean }).__widokSedziego });
   }
   /** Krótka powtórka ze zlecenia silnika. `null` — ta realizacja jej nie pokazuje albo brakuje nagrania. */
   krotka(zl: ZleceniePowtorki | null | undefined, w: Wejscie): { plan: OdcinekUjecia[]; xBramki: number; zGolu: number; ostatni: number } | null {
@@ -44,10 +44,18 @@ export class RealizacjaPowtorek {
   }
   /** Własny kadr ujęcia albo `null` — zwykła kamera powtórki (powtorkaKamery.ts). */
   kadr(uj: string, i: number, k: KlatkaPowtorki, bok: number, dt: number, ciecie: boolean): Kadr | null {
-    if (uj === UJECIE_SEDZIEGO) return this.widok?.kadr(i) ?? null; const z = this.zl; if (!z) return null;
+    if (uj === UJECIE_SEDZIEGO) return this.widok?.kadr(i) ?? null; const z = this.zl; if (!z) return uj === "wysokoZBoku" ? this.dzwig(i, k, bok, dt, ciecie) : null;
     if (uj === UJ.faul) { const a = k.cialo(z.ofiara ?? ""), b = k.cialo(z.kto), x = a && b ? (a[0] * 2 + b[0]) / 3 : a?.[0] ?? this.cel[0], y = a && b ? (a[2] * 2 + b[2]) / 3 : a?.[2] ?? this.cel[2], g = ciecie ? 1 : 1 - Math.exp(-dt * 4); this.cel[0] += (x - this.cel[0]) * g; this.cel[2] += (y - this.cel[2]) * g; return { poz: this.poz, cel: [this.cel[0], 0.75, this.cel[2]], fov: 27 }; }
     if (uj === UJ.spalony) { const x = (z.linia ?? z.x) * this.f, zn = z.z * this.f, y0 = kl(zn * 0.75, -26, 26); return { poz: [x, 10.5, y0 + (bok || 1) * 28], cel: [x + Math.sign(x) * 0.4, 0, y0 + (bok || 1) * 1.5], fov: 25 }; }
     return null;
+  }
+  /** Pierwsza powtórka gola z dźwigu z boku przy polu karnym: od strzelca do bramki. Kamera jedzie za akcją i opada, a kadr obejmuje piłkę i bramkę, więc zwęża się razem z lotem. Liczby: MODEL. */
+  private dzwig(i: number, k: KlatkaPowtorki, bok: number, dt: number, ciecie: boolean): Kadr {
+    const q = Math.max(0.42, HX / 52.5), sx = Math.sign(this.xB) || 1, p = k.pilka, w = gl(((i - this.iStrz) / Math.max(20, this.iGol - this.iStrz) + 0.5) / 1.8), d0 = Math.abs(this.xB - this.strz[0]), dX = kl(d0 * (0.75 - 0.4 * w) + 6 * q, 7 * q, 30 * q);
+    this.poz = [this.xB - sx * dX, (12.5 - 4.5 * w) * q, this.strz[1] * 0.5 * (1 - 0.6 * w) + (bok || 1) * 25 * q];
+    const g = 0.3 + 0.25 * w, c = [p[0] + (this.xB - sx * 1.5 - p[0]) * g, kl(p[1] * 0.6, 0.9, 2.4), p[2] * (1 - g)], a = ciecie ? 1 : 1 - Math.exp(-dt * 4); for (let j = 0; j < 3; j++) this.cel[j] += (c[j] - this.cel[j]) * a;
+    const W = kl(2 * Math.max(Math.abs(p[0] - this.cel[0]), Math.abs(this.xB + sx * 2 - this.cel[0])) + 6 * q, 13 * q, 36 * q), D = Math.hypot(this.poz[0] - this.cel[0], this.poz[1] - this.cel[1], this.poz[2] - this.cel[2]), asp = this.rodzic?.clientHeight ? this.rodzic.clientWidth / this.rodzic.clientHeight : 2.1, f = kl((360 / Math.PI) * Math.atan(W / (2 * Math.max(1, asp) * D)), 9, 34); this.fovD += (f - this.fovD) * (ciecie ? 1 : 1 - Math.exp(-dt * 3));
+    return { poz: [...this.poz], cel: [...this.cel], fov: this.fovD };
   }
   /** Ujęcie „na bramkarza”: kamera przed bramką stoi tam, skąd widać bramkę — nie za plecami obrońców. */
   naBramke(uj: string, i: number, w: { bufor: BuforPowtorki; xBramki: number; zGolu: number; pilka: readonly [number, number, number]; ciala: Iterable<string> }, dt: number, ciecie: boolean): Kadr | null {

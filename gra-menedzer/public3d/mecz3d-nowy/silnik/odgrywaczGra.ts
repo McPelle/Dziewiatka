@@ -24,6 +24,7 @@ import { ZapisSedziow } from "./obraz/widokSedziego";
 import { dodajKlip, nowyNumer, oknoKlipu, ZapisPozycji, type Klip } from "./obraz/klipy";
 import type { ZleceniePowtorki } from "./obraz/powtorki";
 import { Przerwy } from "./przerwy";
+import { ZAPIS_PO_GOLU } from "./rytmGola";
 import { Ludzie } from "./ludzie";
 import { BZ, HX, HZ, KARNY, kl, lin, type Styl, type Umiejetnosci } from "./gra/model";
 import { odlicza } from "./gra/odliczanie";
@@ -159,6 +160,7 @@ export class OdgrywaczGra implements Boisko {
   /** klipy goli i groźnych akcji (powtórka na żądanie, skrót) */ private zapisP: ZapisPozycji | null = null; private doKlipu: { id: number; typ: Klip["typ"]; kto: string; sd: Strona; x: number; z: number; tZd: number; po: number; zlec: ZleceniePowtorki | null; waga: number }[] = [];
   private klipuj(typ: Klip["typ"], kto: string, sd: Strona, x: number, z: number, po: number, zlec: ZleceniePowtorki | null, waga: number) { if (!this.nagrywaj) return; const id = nowyNumer(), p = this.tor[this.tor.length - 1] as (PunktAkcji & { klip?: number }) | undefined; if (p) p.klip = id; this.doKlipu.push({ id, typ, kto, sd, x, z, tZd: this.t, po, zlec, waga }); }
   private zapiszKlipy() { for (const q of this.doKlipu) { if (this.t < q.tZd + q.po) continue; q.po = -1; const [a, b] = oknoKlipu(q.tZd, this.t - q.tZd), w = this.zapisP?.wytnij(a, b - 0.02, this.zapis3d); if (!w) continue; const { t0, ...k } = w; dodajKlip(this.o.m, { ...k, id: q.id, typ: q.typ, f: this.f as 1 | -1, kto: q.kto, sd: q.sd, tZd: q.tZd - t0, x: q.x, z: q.z, id3d: this.cieszy?.id3d ?? 0, zlec: q.zlec && { ...q.zlec, t: q.zlec.t - t0, tS: (q.zlec.tS ?? q.zlec.t) - t0 }, ostStrzal: this.ostStrzal ? { ...this.ostStrzal, t: this.ostStrzal.t - t0 } : null, waga: q.waga }); } if (this.doKlipu.some((q) => q.po < 0)) this.doKlipu = this.doKlipu.filter((q) => q.po >= 0); }
+  /** po golu z cieszynką zapis ruchu do powtórek czeka do wznowienia (silnik/rytmGola) */ get nagranieStoi(): boolean { return this.g.faza === "gol" && this.g.tFazy > ZAPIS_PO_GOLU && this.przerwy.cieszynkaDo > this.t - this.g.tFazy; }
   private zapisS = new ZapisSedziow(); /** sędzia z chwili `t` (powtórka: bieg jak w grze, ujęcie z jego kamery) */ sedziaZapisany(id: string, t: number) { return this.zapisS.odczyt(id, t); }
   // ——— stałe fragmenty: ujęcie trzymane do kopnięcia, celownik, strona bramkarza ———
   private sfg: "karny" | "wolny" | "rozny" | null = null; private sfgDo = -1;
@@ -220,7 +222,7 @@ export class OdgrywaczGra implements Boisko {
     if (this.nagrywaj) for (const z of g.zaw) if (!z.poza || this.ciala.has(z.id)) this.zapis3d.zapisz(this.t, z.id, this.akcjaObrazu(z.id), this.obrazCiala(z.id)!);
     if (this.nagrywaj) { (this.zapisP ??= new ZapisPozycji()).zapisz(this.t, g, this.sedziowie); if (this.doKlipu.length) this.zapiszKlipy(); }
     if (this.o.aiSedziow && (this.sedT -= dt) <= 0) { this.sedT = 0.1; this.tickSedziow(); }
-    for (const [id, c] of this.sedziowie) { krokCiala(c, dt); const p = this.intencjeSedziow.get(id)?.ruch.patrz; if (p) { const x = p[0] - c.p[0], z = p[1] - c.p[1], n = Math.hypot(x, z); if (n > 0.5) obrocKu(c, x / n, z / n, Math.min(1, 6 * dt)); } if (this.nagrywaj) this.zapisS.zapisz(this.t, id, c); }
+    for (const [id, c] of this.sedziowie) { krokCiala(c, dt); const p = this.intencjeSedziow.get(id)?.ruch.patrz; if (p) { const x = p[0] - c.p[0], z = p[1] - c.p[1], n = Math.hypot(x, z); if (n > 0.5) obrocKu(c, x / n, z / n, Math.min(1, 6 * dt)); } if (this.nagrywaj && !this.nagranieStoi) this.zapisS.zapisz(this.t, id, c); }
     if (this.nagrywaj) this.krokStrojow();
     if (this.nagrywaj && g.n % 12 === 0) this.kontaktyCial(); this.przerwy.krok(dt); if (this.nagrywaj && !this.o.mala) this.ludzie.krok(dt); if (this.chceKoniec && !this.koniecGotowy) { const m = this.o.m, kon = (m.polowa === 2 || m.polowa === 4) && !(m.puchar && !m.puchar.remis && this.przewagaGoli() === 0); if (this.przerwy.koniecOkresu(kon)) this.koniecGotowy = true; }
   }

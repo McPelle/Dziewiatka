@@ -15,6 +15,8 @@ export class OdtwarzaczGola {
   get odcinek(): OdcinekUjecia | undefined { return this.plan[this.ujI]; }
   get pokazuje() { return (this.faza === "we" && this.tP >= WE + STOI * 0.5) || this.faza === "ujecie"; }
   get plansza(): number | null { if (this.faza !== "we") return null; const t = this.tP; return t < WE ? 1 - gladko(t / WE) : t < WE + STOI ? 0 : -gladko((t - WE - STOI) / WE); }
+  /** plansza dopiero wjeżdża: pod nią nadal trwa cieszynka (gra i kamera biegną) */ get nadJeszcze() { return this.faza === "we" && !this.pokazuje; }
+  /** zostało najwyżej kilka klatek ostatniego ujęcia: pora zachować obraz do przeniknięcia w ustawienie do wznowienia */ get zarazKoniec() { const o = this.odcinek; return !!o && this.faza === "ujecie" && this.ujI === this.plan.length - 1 && o.do - this.i < this.fps * 0.05; }
   get postep() { const o = this.odcinek; return o ? Math.max(0, Math.min(1, (this.i - o.od) / Math.max(1, o.do - o.od))) : 1; }
   get naZywo() { return this.faza === "koniec"; }
   get numerKlatki() { return Math.floor(Math.min(this.odcinek?.do ?? this.i, this.i)); }
