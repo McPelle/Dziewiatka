@@ -57,6 +57,8 @@ export interface UbiorStadionu {
   ledGola: (m: MeczLive, strona: "dom" | "gosc", strzelecId?: string, samoboj?: boolean) => void;
   /** para z ust przy chłodzie (temperatura dnia z planu pogody ≤ ~7 °C; inaczej brak): scena podaje co klatkę usta postaci */
   paraZUst?: (czas: number, glowy: GlowaOddechu[]) => void;
+  /** zamknięcie meczu: odpina słuchaczy zdarzeń 3D (bez tego trzymałyby stadion i stan gry każdego obejrzanego meczu) */
+  odlacz: () => void;
 }
 export interface PrzygotowanieUbioru {
   /** rodzaj tablicy wg szczebla meczu — do opcji zbudujStadion (`tablica`) */ tablica?: OprawaSzczebla["tablica"];
@@ -135,9 +137,10 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
         if (mur) { const m0 = mur as THREE.Object3D, prev = m0.onBeforeRender; m0.onBeforeRender = function (rr, sc, cam, g, mt, gr) { kamOp = cam; prev.call(this, rr, sc, cam, g, mt, gr); }; } }
       // pkt 30: ślady meczu na murawie ze zdarzeń szyny 3D (te same w meczu i w powtórce): faul — wślizg i upadek, obrona — odcisk
       // bramkarza, mocny strzał / wybicie — wyrwana darń przy nodze zakrocznej. Na sztucznej murawie shader i tak ślady tłumi (×0,25).
+      let odSladow: (() => void) | undefined;
       { const mats: THREE.Material[] = []; stad.grupa.traverse((x) => { const mt = (x as THREE.Mesh).material as THREE.Material | undefined; if (mt && !Array.isArray(mt) && mt.userData?.murawa && !mats.includes(mt)) mats.push(mt); });
         const slad = (x: number, z: number, r: Parameters<typeof malujSladMurawy>[3], kat?: number) => { if (uZywa.uNacP.value.z > 0.5 /* żywa nawierzchnia maluje ślady z obrazu: droga ciała, noga podporowa */ || Math.abs(x) > 56 || Math.abs(z) > 36) return; for (const mt of mats) malujSladMurawy(mt, x, z, r, kat); };
-        if (mats.length) sluchajZdarzen3D((z) => { try {
+        if (mats.length) odSladow = sluchajZdarzen3D((z) => { try {
           if (z.typ === "odcinek" && z.zd === "faul") { slad(z.x, z.z, "wslizg"); slad(z.x + 0.9, z.z + 0.4, "upadek"); }
           else if (z.typ === "odcinek" && z.zd === "obrona") slad(z.x, z.z, "bramkarz", Math.PI / 2);
           else if (z.typ === "kopniecie" && ((z.rodzaj === "strzal" && z.sila > 0.7) || z.rodzaj === "wybicie")) slad(z.x - 0.25, z.z + 0.2, "darn");
@@ -162,7 +165,7 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       let minBelki = -1, zegar: string | undefined, ledDolPol = 0;
       const skrot = (id: string, z: string) => s.kluby[id]?.skrot ?? z;
       return {
-        oprawa: oprR, oprawaStadionu: opSt, plansza,
+        oprawa: oprR, oprawaStadionu: opSt, plansza, odlacz: () => { odSladow?.(); tlumR.odlacz(); },
         ledGola: (mm, strona, strzelecId, samoboj) => { try {
           const led = trescLedGola(s, { klubStrzelcaId: strona === "dom" ? mm.dom.klubId : mm.gosc.klubId, gospodarzId: mm.dom.klubId, strzelecId, samoboj, czysty: stad.ledy?.czysty, paletaRozgrywek: oprR?.paleta });
           if (led) stad.ledy?.gol(led.tlo, led.akcent, led.napis); } catch { /* bez LED */ } }, ...(para ? { paraZUst: para.klatka } : {}),
