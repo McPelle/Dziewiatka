@@ -188,7 +188,7 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
   },
   "Radomiak Radom": {
     zrodla: [
-      "wartowiedziec.pl — Stadion Radomskiego Centrum Sportu: budynek główny z trybuną południową ma trzy kondygnacje, trybuny północna, wschodnia i zachodnia po dwie; całość oddana do użytku",
+      "wartowiedziec.pl — Stadion Radomskiego Centrum Sportu (odczytane raz 31.12.2026; robots strony wyklucza roboty AI, więc nie pobierać ponownie; do potwierdzenia innym źródłem): budynek główny z trybuną południową ma trzy kondygnacje, trybuny północna, wschodnia i zachodnia po dwie; całość oddana do użytku",
       "OpenStreetMap: obrys czterech trybun stykających się w narożnikach",
     ],
     // MODEL: barwa i materiał ścian, dach, krzesełka
@@ -208,9 +208,10 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
     dachPlaski: { kol: "#f0f1f1", dzwigar: "#8b9296", poliweglan: 0, wznos: 0.5, krok: 8 },
     gradientDol: [[0, "#1c4a9e"], [0.5, "#2a78c6"], [1.6, "#eef0f0"]],
   },
+  // MODEL do czasu potwierdzenia: barwy, napis i granatowy pas (źródło ze zdjęciami nie jest dostępne dla robotów)
   "Raków Częstochowa": {
     zrodla: [
-      "gol24.pl — Stadion Rakowa z drona (zdjęcia): trybuna naprzeciw głównej odkryta, czerwono-niebieska z białym napisem „RAKÓW”, za nią granatowy pas; niska trybuna główna pod szarym dachem; cztery maszty",
+      "gol24.pl — Stadion Rakowa z drona (obejrzane raz 31.12.2026; robots strony wyklucza roboty AI, więc nie pobierać ponownie; do potwierdzenia innym źródłem): trybuna naprzeciw głównej odkryta, czerwono-niebieska z białym napisem „RAKÓW”, za nią granatowy pas; niska trybuna główna pod szarym dachem; cztery maszty",
       "stadiony.net — opis (z wyniku wyszukiwania, strona niepobierana): zachodnia zadaszona 1056, wschodnia ok. 3000, północna dla gości ok. 300, południowa 1200",
       "OpenStreetMap: obrys czterech osobnych trybun",
     ],

@@ -19,8 +19,8 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 1 | Motor Lublin | Motor Lublin Arena | tak | porównany |
 | 1 | Piast Gliwice | Stadion Miejski w Gliwicach | tak | wnętrze porównane; MODEL: elewacja, brak obrysu misy |
 | 1 | Pogoń Szczecin | Stadion Miejski w Szczecinie | tak | opis i obrys; MODEL: ściany, dach |
-| 1 | Radomiak Radom | Stadion im. Braci Czachorów | tak | opis kondygnacji i obrys; MODEL: ściany, dach, krzesełka |
-| 1 | Raków Częstochowa | Miejski Stadion Piłkarski Raków w Częstochowie | tak | porównany; bez czerwonych wież kamer i granatowych banerów |
+| 1 | Radomiak Radom | Stadion im. Braci Czachorów | tak | obrys; kondygnacje do potwierdzenia innym źródłem; MODEL: ściany, dach, krzesełka |
+| 1 | Raków Częstochowa | Miejski Stadion Piłkarski Raków w Częstochowie | tak | wygląd do potwierdzenia innym źródłem (gol24.pl wyklucza roboty AI) |
 | 1 | Śląsk Wrocław | Stadion Miejski we Wrocławiu | tak | porównany |
 | 1 | Widzew Łódź | Stadion Widzewa Łódź | tak | porównany |
 | 1 | Wieczysta Kraków | Stadion Miejski w Krakowie | tak | gra na stadionie Wisły (jak wyżej) |
@@ -80,3 +80,4 @@ Mapa nie ma narysowanych trybun przy większości boisk; pełna lista z powodem:
 - Areny Ekstraklasy plażowej: 10, wszystkie MODEL.
 - Hale i areny kadr oraz obiekty turniejów hali i plaży: gra nie ma ich spisu — najpierw trzeba go założyć.
 - Verta Suwałki: boisko niepotwierdzone — otoczenie przybliżone w mieście klubu (MODEL).
+- Nie pobierać automatem: stadiumdb.com, stadiony.net, krakow.pl, gol24.pl, wartowiedziec.pl (odmowa albo zakaz w robots). Przed pierwszym pobraniem z nowej strony sprawdzić robots, także wpisy dla robotów AI.
