@@ -12,6 +12,7 @@ import { jestDerby, jestPrzyjazn } from "./derby";
 import { druzynaKibicow } from "./kibiceRelacje/druzyna";
 import { wyjazdKibicow } from "./generatorKibicow";
 import { Los } from "./generatorKibicow/los";
+import { napiecieMeczu } from "./generatorKibicow/napiecie";
 import { faktyRywala, pokazaneZaczepki, zaczepkaNaRywala, zapamietajZaczepke } from "./generatorKibicow/zaczepki";
 import { wMiejscowosci } from "./generatorKarier/miejsca";
 
@@ -98,6 +99,8 @@ export function akcjeKibicow(s: StanGry, kd: Klub, kg: Klub, derby: boolean, ryz
       out.push({ min, sektor, tekst: `😏 ${sektor === "gosci" ? "Klatka gości odpowiada transparentem" : `${kd0.mlyn}: nad głowami rozwija się transparent do rywala`}: „${z.tekst}”.${z.wulgarna ? " Delegat notuje treść — klubowi grozi kara." : ""}`, transparent: z.tekst.toUpperCase(), doping: 1, kara: z.wulgarna ? 2 : 0 }); };
     if (kd0.pirotechnika >= 0.3) { const m1 = LZ.int(6, 32); zacz("gospodarzy", LZ.pod("dom"), m1); if (goscie && !bezKlatki && !malaGrupa && kg0.pirotechnika >= 0.3) zacz("gosci", LZ.pod("gosc"), m1 + LZ.int(5, 24)); }
   }
+  // PK35: napięcie na derbach i przy kosie — parking gości przed meczem i sektor w trakcie; bez kar i szkód, własne ziarno (losowania pozostałych akcji bez zmian)
+  if (ryzyko && !amatorskie && goscie && !malaGrupa && !bezKlatki && !zgodaKibicow(s, kd, kg)) for (const [min, tekst] of napiecieMeczu(LZ.pod("napiecie"), { D: dopKlubu(kd.nazwa), G: dopKlubu(kg.nazwa), ilu: gosciWidzow }, swoj ? bylyD : undefined)) { if (swoj) zapamietajZaczepke(s, kd.nazwa, nrM, tekst); out.push({ min, sektor: "gosci", tekst, doping: 0 }); }
   for (const { wzor, min, sektor } of losujAkcje({ dom: Math.min(1, kd0.pirotechnika / 0.9), gosc: Math.min(1, kg0.pirotechnika / 0.9) }, derby, ryzyko, goscie, ctx)) {
     // bez ogrodzonego sektora albo z garstką gości: odpadają akcje „klatki” i sektora gości (sektorówka, krzesełka, siatka…)
     if ((bezKlatki || malaGrupa) && (wzor.miejsce === "klatka" || /klatk|sektor\S* gości/i.test(wzor.tekst(ctx)))) continue;

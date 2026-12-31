@@ -29,6 +29,7 @@ import { spodenkiSiedzacego } from "../strojGladki4k"; import { lodPostaci } fro
 import { nalozWierzch, rekawiczkiRezerwowego, strojUbioru, warunkiUbioru, zimaRezerwowego } from "../../ubior3d";
 import { budowaOsoby } from "../../../engine/budowa";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubierzSztab, ubiorSztabuKlubu } from "../../ubiorSztabu3d";
+import { hasz } from "../../../engine/generatorKibicow/los";
 import { animuj, stworzPostac, wDloni, wyglad3D, type Postac, gestZgiety, naGlowie } from "../zawodnik3d";
 import { parametryTwarzy } from "../twarzParametry";
 import { podobni, ulozParami } from "./ulozParami";
@@ -231,14 +232,17 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const o = dodaj({ x, z, ry, ...kolUbioru(otoP.sluzby.rodzaj, idS, wS) }, () => postacOsoby(otoP.sluzby.rodzaj, idS, wS, { dna: os.dna, budowa: os.budowa, seed: 300 + kolejnosc[i], lekka: lekki, lod: 2 } as never, false), { karta: (roz) => akredytacjaMediowSluzb(idS, "steward", roz) });
     stewardzi.push({ o, baza: new THREE.Vector3(x, 0, z), ry });
   }
+  // PK35: gdzie naprawdę siedzą goście (sektor w stadionie 3D) — tam stoi policja i prowadzący gości
+  const rzG = !pusto && d.sektorGosci && !m.zgodaMecz ? rzadSektora(stadion, true, DL, SZ) : null;
   const policja: { o: Osoba; baza: THREE.Vector3; ry: number }[] = [];
   for (let i = 0; i < otoP.policja.ile; i++) { // policjanci z komendy miasta gospodarza — stali, reszta oddziału — osoby tła
     const swP = postacSwiata(s, m.dom.klubId, "policjant", i, { rola: "policja", kontekst: idM, nr: i, osoba: `policja-${idM}-${i}` }), os = swP.trwala ? swP : postacMeczu(s, m.dom.klubId, "policjant", i); // LMC1: cały oddział z miasta gospodarza stały
-    const x = DL / 2 - 4 - (i % 6) * 1.1, z = -SZ / 2 - 5.2 - Math.floor(i / 6) * 1.1;
+    let x = DL / 2 - 4 - (i % 6) * 1.1, z = -SZ / 2 - 5.2 - Math.floor(i / 6) * 1.1, ryP = Math.PI;
+    if (rzG) { const wRzedzie = Math.max(2, Math.floor((rzG.do - rzG.od - 5) / 1.15)), q = i % wRzedzie, t = (rzG.od + rzG.do) / 2 + (q % 2 ? -1 : 1) * (2.4 + (q >> 1) * 1.15), wys = rzG.linia - 1.5 - Math.floor(i / wRzedzie) * 0.95; [x, z] = rzG.osX ? [rzG.zn * wys, t] : [t, rzG.zn * wys]; ryP = rzG.osX ? (rzG.zn * Math.PI) / 2 : rzG.zn > 0 ? 0 : Math.PI; } // szpaler wzdłuż płotu sektora gości, twarzą do niego, po obu stronach podestu
     const idP = os.osoba ?? `policja-${idM}-${i}`, wP = { ...wOs, tarcze: otoP.policja.tarcze } as WarunkiOsoby;
     // 2.2.0: z bliska postać w pełnym rynsztunku (rynsztunek3d), z daleka sylwetka
-    policja.push({ o: dodaj({ x, z, ry: Math.PI, ...kolUbioru("policjant", idP, wP) }, () => { const p = postacOsoby("policjant", idP, wP, { dna: os.dna, budowa: os.budowa, seed: 500 + i, lekka: lekki, lod: 2 } as never, false);
-      return p; }, { karta: (roz) => akredytacjaMediowSluzb(idP, "policja", roz) }), baza: new THREE.Vector3(x, 0, z), ry: Math.PI });
+    policja.push({ o: dodaj({ x, z, ry: ryP, ...kolUbioru("policjant", idP, wP) }, () => { const p = postacOsoby("policjant", idP, wP, { dna: os.dna, budowa: os.budowa, seed: 500 + i, lekka: lekki, lod: 2 } as never, false);
+      return p; }, { karta: (roz) => akredytacjaMediowSluzb(idP, "policja", roz) }), baza: new THREE.Vector3(x, 0, z), ry: ryP });
   }
   for (let i = 0; i < otoP.ratownicy; i++) { const x = (i % 2 ? 1 : -1) * (DL / 2 + 3.2), z = (i < 2 ? 1 : -1) * (SZ / 2 + 3.4); dodaj({ x, z, ry: Math.atan2(-x, -z), ...kolUbioru("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs) }, () => postacOsoby("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs, { dna: postacMeczu(s, m.dom.klubId, "ratownik", i).dna, seed: 600 + i, lekka: lekki, lod: 2 } as never, false), { karta: (roz) => akredytacjaMediowSluzb(`ratownik-${m.dom.klubId}-${i}`, "ratownik", roz) }); } // 2.2.0: z bliska postać
   // fotoreporterzy za bramkami (fotoreporter lokalnej gazety — ta sama osoba co sezon), podający piłki wg szczebla
@@ -280,20 +284,21 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   if (!lekki && !pusto && (m.kultura?.dom.gniazdowy || derby)) {
     const pod = podestGniazdowego(); pod.position.set(-DL / 2 - 5.2, 0, 0); root.add(pod);
     const gD = postacSwiata(s, m.dom.klubId, "gniazdowy", 0, { rola: "kibic", kontekst: m.dom.klubId, nr: 0, osoba: `gniazdowy-${m.dom.klubId}` }), idG = gD.osoba ?? `gniazdowy-${m.dom.klubId}`;
-    const wG = { ...wOs, barwy: barwyDom };
-    dodaj({ x: -DL / 2 - 5.2, y: 0.8, z: 0, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", idG, wG) }, () => postacOsoby("gniazdowy", idG, wG, { dna: gD.dna, budowa: gD.budowa, seed: 401, lekka: lekki, lod: 2 } as never), { prowadzi: true });
+    const wG = { ...wOs, barwy: barwyDom }, sprzet = sprzetProwadzacego(d.kd.poziom, m.dom.klubId);
+    dodaj({ x: -DL / 2 - 5.2, y: 0.8, z: 0, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", idG, wG) }, () => zeSprzetem(postacOsoby("gniazdowy", idG, wG, { dna: gD.dna, budowa: gD.budowa, seed: 401, lekka: lekki, lod: 2 } as never), sprzet), { prowadzi: true });
+    if (sprzet === "mikrofon") for (const sz of [-1, 1]) { const gl = kolumna(); gl.position.set(-DL / 2 - 5.3, 0, sz * 1.0); gl.rotation.y = -Math.PI / 2; root.add(gl); } // nagłośnienie młyna obok podestu
     // bębniarze po obu stronach podestu, przodem do młyna (2.2.0; bęben na pasie, pałki w dłoniach)
     for (const sz of [-1, 1]) { const idB = `bebniarz-${m.dom.klubId}-${sz}`; dodaj({ x: -DL / 2 - 5.1, z: sz * 2.1, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", idB, wG) }, () => { const p = postacOsoby("kibic", idB, wG, { dna: postacMeczu(s, m.dom.klubId, "bebniarz", sz > 0 ? 1 : 0).dna, seed: 410 + sz, lekka: lekki, lod: 2 } as never, false); const b = beben(barwyDom); b.position.set(0, 1.02, 0.36); p.g.add(b); return p; }, { bebni: true }); }
   }
   // mecz zgody: doping prowadzą dwaj prowadzący, każdy na swoim podeście (WZÓR: legionisci.com/news/106401, mecz przyjaźni Zagłębie Sosnowiec – Legia)
   if (!lekki && !pusto && m.zgodaMecz) { const pod = podestGniazdowego(); pod.position.set(-DL / 2 - 5.2, 0, 4.6); root.add(pod); const g2 = postacSwiata(s, m.gosc.klubId, "gniazdowy", 0, { rola: "kibic", kontekst: m.gosc.klubId, nr: 0, osoba: `gniazdowy-${m.gosc.klubId}` }), id2 = g2.osoba ?? `gniazdowy-${m.gosc.klubId}`, w2 = { ...wOs, barwy: barwyKlubu(s.kluby[m.gosc.klubId].nazwa) };
-    dodaj({ x: -DL / 2 - 5.2, y: 0.8, z: 4.6, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", id2, w2) }, () => postacOsoby("gniazdowy", id2, w2, { dna: g2.dna, budowa: g2.budowa, seed: 403, lekka: lekki, lod: 2 } as never), { prowadzi: true }); }
+    dodaj({ x: -DL / 2 - 5.2, y: 0.8, z: 4.6, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", id2, w2) }, () => zeSprzetem(postacOsoby("gniazdowy", id2, w2, { dna: g2.dna, budowa: g2.budowa, seed: 403, lekka: lekki, lod: 2 } as never), sprzetProwadzacego(Math.max(3, d.kg.poziom), m.gosc.klubId)), { prowadzi: true }); }
   if (!lekki && !pusto && d.sektorGosci && !m.zgodaMecz && m.kultura?.gosc.gniazdowy) { // gniazdowy gości przy klatce (jak Mecz3D), przodem do swoich
     const gG = postacSwiata(s, m.gosc.klubId, "gniazdowy", 0, { rola: "kibic", kontekst: m.gosc.klubId, nr: 0, osoba: `gniazdowy-${m.gosc.klubId}` }), idG = gG.osoba ?? `gniazdowy-${m.gosc.klubId}`, wG = { ...wOs, barwy: [kit("gosc").baza, kit("gosc").dodatek] as [string, string] };
     // stoi tam, gdzie naprawdę siedzą goście: na podeście przed środkiem ich płotu (dawniej zawsze przy trybunie bocznej)
-    const rz = rzadSektora(stadion, true, DL, SZ), sr = rz ? (rz.od + rz.do) / 2 : 0, od = rz ? rz.zn * (rz.linia - 1.9) : 0, gdzie = rz ? { x: rz.osX ? od : sr, y: 0.8, z: rz.osX ? sr : od, ry: rz.osX ? (rz.zn * Math.PI) / 2 : rz.zn > 0 ? 0 : Math.PI } : { x: DL / 2 - 7, z: -SZ / 2 - 4.4, ry: Math.PI };
+    const rz = rzG, sr = rz ? (rz.od + rz.do) / 2 : 0, od = rz ? rz.zn * (rz.linia - 1.9) : 0, gdzie = rz ? { x: rz.osX ? od : sr, y: 0.8, z: rz.osX ? sr : od, ry: rz.osX ? (rz.zn * Math.PI) / 2 : rz.zn > 0 ? 0 : Math.PI } : { x: DL / 2 - 7, z: -SZ / 2 - 4.4, ry: Math.PI };
     if (rz) { const pod = podestGniazdowego(); pod.position.set(gdzie.x, 0, gdzie.z); pod.rotation.y = gdzie.ry + Math.PI / 2; root.add(pod); }
-    dodaj({ ...gdzie, ...kolUbioru("gniazdowy", idG, wG) }, () => postacOsoby("gniazdowy", idG, wG, { dna: gG.dna, budowa: gG.budowa, seed: 402, lekka: lekki, lod: 2 } as never), { prowadziGosci: true });
+    dodaj({ ...gdzie, ...kolUbioru("gniazdowy", idG, wG) }, () => zeSprzetem(postacOsoby("gniazdowy", idG, wG, { dna: gG.dna, budowa: gG.budowa, seed: 402, lekka: lekki, lod: 2 } as never), sprzetProwadzacego(Math.max(3, d.kg.poziom), m.gosc.klubId)), { prowadziGosci: true }); // na wyjazd nagłośnienia nie zabierają
   }
   const sylw = sylwetkiOsob(wpisy); root.add(sylw.obiekt); // z bliska — postać (po zbudowaniu); sylwetka z daleka i do tego czasu
   sylw.odswiez();
@@ -382,11 +387,11 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       for (const o of fotoreporterzy) if (o.p!.g.visible) rekiFotoreportera(o.p!); // gest trwa jedną klatkę
       { // PK43: prowadzący doping — megafon przy ustach, wolna ręka w takt bębna; gdy intonuje: obie ręce w górę po golu, wskazanie sektora gości przy zaczepce, uspokojenie i zryw po stracie
         const pt = m.prowadzacyTeraz, kl = pt ? pt.tekst + pt.min : ""; if (kl !== ostProw) { ostProw = kl; prowT = kl ? 7 : 0; } prowT = Math.max(0, prowT - dt); const ptG = m.prowadzacyGosciTeraz, klG = ptG ? ptG.tekst + ptG.min : ""; if (klG !== ostProwG) { ostProwG = klG; prowTG = klG ? 7 : 0; } prowTG = Math.max(0, prowTG - dt); let t = 0; for (const o of postacie) if ((o.prowadzi || o.prowadziGosci) && o.p!.g.visible) { const p = o.p!, uT = uniformyTlumu(), w = Math.sin(6.28318 * uT.uTakt.value * uT.uCzas.value), ch = o.prowadziGosci ? (prowTG > 0 ? ptG!.chwila : "") : prowT > 0 ? pt!.chwila : ""; t = Math.max(0, w);
-          const megafon = () => gestZgiety(p, 0, [-0.45, -0.25, 0.85], [0.55, 0.75, 0.15]);
+          const megafon = () => (p.g.userData.sprzet === "mikrofon" ? gestZgiety(p, 0, [-0.12, -0.75, 0.65], [0.5, 0.85, -0.05]) : gestZgiety(p, 0, [-0.45, -0.25, 0.85], [0.55, 0.75, 0.15]));
           if (ch === "gol" || ch === "wysokie") { gestZgiety(p, 0, [-0.35, 0.85, 0.25], [-0.05 - t * 0.1, 1, 0.1]); gestZgiety(p, 1, [0.35, 0.85, 0.25], [0.05 + t * 0.1, 1, 0.1]); }
           else if (ch === "zaczepka" || ch === "czerwonaRywala") { megafon(); gestZgiety(p, 1, [0.85, 0.3 + t * 0.12, -0.35], [0.8, 0.35 + t * 0.12, -0.5]); } // za siebie, ku trybunie gości
-          else if (ch) { megafon(); gestZgiety(p, 1, [0.3, 0.2 + t * 0.6, 0.8], [0.05, 0.7 + t * 0.3, 0.6]); }
-          else { megafon(); gestZgiety(p, 1, [0.35, 0.05 + t * 0.55, 0.75], [0, 0.65 + t * 0.35, 0.55]); } } }
+          else if (ch) { megafon(); gestZgiety(p, 1, [0.75, 0.1 + t * 0.55, 0.55], [0.4, 0.75 + t * 0.25, 0.4]); }
+          else { megafon(); gestZgiety(p, 1, [0.8, -0.05 + t * 0.5, 0.5], [0.4, 0.65 + t * 0.35, 0.4]); /* wolna ręka z boku, twarz odsłonięta */ } } }
       if (operatorzy.length) { obrocKam ??= k.scena.getObjectByName("sprzetRealizacji")?.userData.obrocKamere as typeof obrocKam;
         for (const o of operatorzy) { if (pilka) { const cel = Math.atan2(o.x - pilka.x, o.z - pilka.z); let r = cel - o.rotY; r = Math.atan2(Math.sin(r), Math.cos(r)); r = o.rotY + Math.max(-1.05, Math.min(1.05, r)) - o.kat; if (Math.abs(r) > 0.004) { o.kat += Math.max(-1.1 * dt, Math.min(1.1 * dt, r * Math.min(1, dt * 3))); obrocKam?.(o.i, o.kat); } } // obiektyw ku −z; najwyżej 60° od ustawienia, płynnie
           const p = o.os.p; if (!p?.g.visible) continue; const od = o.nr === 1 ? BLIZEJ_KAMERY : ZA_KAMERA; p.g.position.x = o.x + Math.sin(o.kat) * od; p.g.position.z = o.z + Math.cos(o.kat) * od; p.g.rotation.y = o.kat + Math.PI; rekiOperatora(p, o.nr); } }
@@ -425,6 +430,25 @@ export function beben(barwy: [string, string]): THREE.Group {
   os.add(new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.36, 28, 1, true), m(barwy[0]))); for (const y of [-0.18, 0.18]) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.265, 0.008, 28), m("#efe9dc", 0.8)); f.position.y = y; os.add(f); const o = new THREE.Mesh(new THREE.TorusGeometry(0.272, 0.012, 8, 32).rotateX(Math.PI / 2), m(barwy[1])); o.position.y = y; os.add(o); }
   g.traverse((o) => { o.castShadow = false; o.userData.wszystkieLod = true; }); return g;
 }
+
+export type SprzetProwadzacego = "mikrofon" | "megafon" | null;
+/** PK43: czym prowadzący niesie głos. WZÓR: doping przez głośniki w Ekstraklasie (radiokrakow.pl o meczu Cracovii). MODEL szczebli: Ekstraklasa mikrofon i kolumny, I liga co drugi klub, do IV i V ligi megafon, klasa okręgowa i niżej sam głos. */
+export function sprzetProwadzacego(poziom: number, klubId: string): SprzetProwadzacego { return poziom <= 1 || (poziom === 2 && hasz(`sprzet|${klubId}`) % 2 === 0) ? "mikrofon" : poziom <= 6 ? "megafon" : null; }
+let _sprzet: { megafon: THREE.BufferGeometry; mikrofon: THREE.BufferGeometry; mat: THREE.Material } | null = null;
+function geoSprzetu() {
+  if (_sprzet) return _sprzet; const barwa = (g: THREE.BufferGeometry, k: string) => { const c = new THREE.Color(k), n = g.getAttribute("position").count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g.index ? g.toNonIndexed() : g; }, zloz = (l: THREE.BufferGeometry[]) => { const g = new THREE.BufferGeometry(); for (const n of ["position", "normal", "color"]) { const s = l.map((x) => x.getAttribute(n).array as Float32Array), a = new Float32Array(s.reduce((q, x) => q + x.length, 0)); let o = 0; for (const x of s) { a.set(x, o); o += x.length; } g.setAttribute(n, new THREE.BufferAttribute(a, 3)); } return g; }, L = (p: [number, number][], k: string) => barwa(new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 24).rotateX(Math.PI / 2), k);
+  // megafon: oś +z; tuba rozszerza się ku młynowi, z tyłu korpus z ustnikiem, uchwyt pistoletowy w dół
+  const megafon = zloz([L([[0.028, 0.02], [0.036, 0.09], [0.055, 0.16], [0.085, 0.22], [0.112, 0.255], [0.118, 0.26], [0.108, 0.257], [0.08, 0.222], [0.05, 0.162], [0.02, 0.1], [0.001, 0.098]], "#f2f2ef"), L([[0.001, -0.075], [0.044, -0.07], [0.05, -0.03], [0.05, 0.02], [0.03, 0.03]], "#c4161c"), barwa(new THREE.BoxGeometry(0.026, 0.1, 0.034).translate(0, -0.075, -0.015), "#1b1b1d")]);
+  const mikrofon = zloz([barwa(new THREE.SphereGeometry(0.024, 14, 10).translate(0, 0, -0.03), "#3a3b3e"), L([[0.001, -0.02], [0.016, -0.018], [0.013, 0.05], [0.011, 0.15], [0.001, 0.152]], "#141416")]);
+  return (_sprzet = { megafon, mikrofon, mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide }) }); }
+/** Megafon albo mikrofon w prawej dłoni; megafon zawsze celuje tam, gdzie patrzy prowadzący, mikrofon pionowo pod ustami. */
+function zeSprzetem(p: Postac, co: SprzetProwadzacego): Postac {
+  { const stare: THREE.Object3D[] = []; p.g.traverse((o) => { const g = (o as THREE.Mesh).geometry as THREE.ConeGeometry | undefined; if (g?.type === "ConeGeometry" && g.parameters.height === 0.32) stare.push(o); }); for (const o of stare) o.removeFromParent(); } // prosty stożek z osoby3d ustępuje temu sprzętowi
+  p.g.userData.sprzet = co; if (!co) return p; const G = geoSprzetu(), me = new THREE.Mesh(G[co], G.mat), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), pr = new THREE.Vector3(), q2 = new THREE.Quaternion().setFromEuler(co === "megafon" ? new THREE.Euler(-0.14, 0, 0) : new THREE.Euler(1.15, 0, 0)); me.name = `sprzet-${co}`; me.userData.wlasciciel = p.g; me.frustumCulled = false;
+  me.onBeforeRender = () => { const h = me.parent; if (!h) return; P.setFromMatrixPosition(h.matrixWorld); p.g.getWorldQuaternion(Q); pr.set(0, co === "megafon" ? 0.075 : 0.08, co === "megafon" ? 0.05 : -0.02).applyQuaternion(Q); me.matrixWorld.compose(P.add(pr), Q.multiply(q2), S); };
+  wDloni(p, 0, me, 0); return p; }
+/** Kolumna głośnikowa na ziemi przy podeście (dwa głośniki w skrzyni), przodem ku +z. */
+function kolumna(): THREE.Group { const g = new THREE.Group(), cz = new THREE.MeshLambertMaterial({ color: 0x17181a }), si = new THREE.MeshLambertMaterial({ color: 0x34363a }), sk = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.15, 0.4), cz); g.name = "kolumna-mlyna"; sk.position.y = 0.6; g.add(sk); for (const [y, r] of [[0.4, 0.16], [0.82, 0.13]]) { const gl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.02, 24).rotateX(Math.PI / 2), si); gl.position.set(0, y, 0.205); g.add(gl); } return g; }
 
 /** Podest gniazdowego za bramką: stalowa platforma na nogach z rusztowania (pomost ok. 0,8 m), barierka od strony trybuny
  *  (gniazdowy opiera się o nią, przodem do młyna) i schodki od strony boiska — jak podesty capo przed sektorem, nie skrzynia. */

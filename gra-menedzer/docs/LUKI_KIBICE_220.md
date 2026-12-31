@@ -109,3 +109,9 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 ## PK43 — prowadzący doping
 - MODEL: jak często intonuje, jak często gość odpowiada (ok. 60%) i jak często tekst jest wykropkowany (ok. 25% na derbach i przy kosie). W internecie nie znaleziono opisu pracy prowadzącego ani zasad układania przyśpiewek na poczekaniu.
 - Miejsce prowadzącego gości: na podeście przed środkiem ich płotu. MODEL — nie każdy stadion na to pozwala.
+- Sprzęt prowadzącego: źródło tylko na doping przez głośniki w Ekstraklasie (radiokrakow.pl, Cracovia). MODEL szczebli: Ekstraklasa mikrofon i kolumny, I liga co drugi klub, dalej do V ligi megafon, klasa okręgowa i niżej sam głos.
+
+## PK35 — sektor gości
+- Kordon stoi wzdłuż płotu sektora gości; liczba policjantów jak dotąd (plan otoczenia). MODEL: odstępy i miejsce.
+- Zdania o napięciu (parking i sektor) są opisem gry, bez kar i bez nazw grup. MODEL: jeden wpis z parkingu i jeden z trybuny na derby i mecz z kosą.
+- Szerokość pasa buforowego i wysokość ogrodzenia sektora w niższych ligach: nieznalezione.
