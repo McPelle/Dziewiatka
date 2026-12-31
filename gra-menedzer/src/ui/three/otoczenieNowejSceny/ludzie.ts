@@ -241,7 +241,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 10.5); // drugi za stojakiem z piłkami (z = 9) i za kamerą telewizyjną (z ≈ 12)
     // zawodowy fotoreporter siedzi na stołku za linią końcową z teleobiektywem na monopodzie (sceneria3d: stanowiskoFotoreportera);
     // amator (działacz z telefonem) stoi z telefonem w dłoni
-    const zaw = !otoP.foto.amator, st = rodzajStanowiska(i + (sx > 0 ? 2 : 0), Math.floor(haszOsoby(idM) * 4096)), skret = ((haszOsoby(`${id}|skret`) - 0.5) * 0.5); // każdy celuje trochę gdzie indziej
+    const zaw = !otoP.foto.amator, st = rodzajStanowiska(i + (sx > 0 ? 2 : 0), haszOsoby(idM)), skret = ((haszOsoby(`${id}|skret`) % 1000) / 1000 - 0.5) * 0.5; // 2.2.0: skrót to liczba całkowita — bez dzielenia fotoreporter patrzył w dowolną stronę, także w trybuny // każdy celuje trochę gdzie indziej
     dodaj({ x: sx * (DL / 2 + 2.4), z, ry: (sx > 0 ? -Math.PI / 2 : Math.PI / 2) + (zaw ? skret : 0), siedzi: zaw, ...kolUbioru("fotoreporter", id, wF) }, () => {
       const p = postacOsoby("fotoreporter", id, wF, { dna: fr?.dna ?? dnaTla("dziennikarz", idM, sx * 10 + i), seed: 1100 + i * 7 + sx, lekka: lekki, lod: 2 } as never, false);
       if (zaw) stanowiskoFotoreportera(p, st); else wDloni(p, 0, aparatFoto(true), 0.05); return p; }, { ...(zaw ? { siedzi: true, foto: true, ...(st === "kleczy" ? { y0: -OBNIZENIE_KLECZACEGO } : {}) } : {}), karta: (roz) => akredytacjaMediowSluzb(id, "fotoreporter", roz) });
