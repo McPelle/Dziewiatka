@@ -175,6 +175,10 @@ export const LATY = {
     { opis: "piasek zryty grą", szukaj: "    mat.map = ta; mat.color.set(0xffffff); mat.needsUpdate = true;\n  })().catch", zamien: "    mat.map = ta; mat.color.set(0xffffff); piasekZryty(mat, dl, sz, mokry); mat.needsUpdate = true; void skompresuj(ta);\n  })().catch" },
   ],
   // ——— hala i plaża: wszystkie rozgrywki (puchary, finały, turnieje, kadry, młodzież), dogrywka i karne ———
+  "src/ui/futsalPlaza/profilDyscypliny3d.ts": [ // zawodnik przy prawdziwych wymiarach miał w transmisji hali 15–17%, a na plaży 11% wysokości kadru: kamera niżej, bliżej i z węższym kątem daje ok. 20% (na środku boiska; bez skalowania postaci i piłki)
+    { opis: "kamera transmisji hali i plaży: bliżej, niżej, węższy kąt", szukaj: "kamera: { wys: tv.poz[1], odl: tv.poz[2], fovPoz: tv.fov, wysPrzyBramce: tv.poz[1], odlPrzyBramce: tv.poz[2], fovPrzyBramce: Math.round(fovB * 10) / 10 },", zamien: "kamera: fut ? { wys: 6.4, odl: ob.szer / 2 + 6.5, fovPoz: 26, wysPrzyBramce: 6.4, odlPrzyBramce: ob.szer / 2 + 6.5, fovPrzyBramce: 27 } : { wys: 7.4, odl: ob.szer / 2 + 9.5, fovPoz: 20.5, wysPrzyBramce: 7.4, odlPrzyBramce: ob.szer / 2 + 9.5, fovPrzyBramce: 21.5 }," },
+    { opis: "kamera transmisji hali i plaży: dawny kąt przy bramce", szukaj: "const tv = d.kamery.tv; const fovB = 30 + Math.min(12, (ob.dl / 2) * 0.12);", zamien: "" },
+  ],
   "src/ui/mecz3d/rdzen/rezyser.ts": [ // karny w hali (6 m, 10 m) i na plaży (9 m): kamera za punktem, z którego naprawdę się strzela
     { opis: "kamera transmisji: zawodnik 9–11% wysokości kadru, ok. 40 m szerokości, trochę wyżej", szukaj: "const H = 40 - 12 * b, D = HZ + 95 - 63 * b, FOV_H0 = 15.5 + 18.5 * b,", zamien: "const H = 44 - 16 * b, D = HZ + 95 - 63 * b, FOV_H0 = 15.9 + 16.4 * b," },
     { opis: "kamera transmisji: opóźnienie za piłką 0,3–0,6 s", szukaj: "[x[0] + (FF / OM_F) * v[0],", zamien: "[x[0] + (0.95 / OM_F) * v[0]," },

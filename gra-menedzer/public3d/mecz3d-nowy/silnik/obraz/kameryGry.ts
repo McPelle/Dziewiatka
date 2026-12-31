@@ -37,7 +37,7 @@ export class KameryGry {
   private nr = -9; private id = ""; private ax = new Spr(); private az = new Spr(); private ay = new Spr(); private zb = new Spr(); private kor = new Spr(); private kat = new Spr(); private px = new Spr(); private pz = new Spr(); private bok = new Spr(); private gora = new Spr(); private kto = "";
   constructor(readonly d: Dysc) { const q = wczytajKamery(d); this.g = q.g; this.z = q.z; }
   zapisz() { zapiszKamery(this.d, this.g, this.z); }
-  /** początek meczu: wybór mógł się zmienić na ekranie ustawień */ wczytaj() { const q = wczytajKamery(this.d); this.g = q.g; this.z = q.z; this.panel = false; return this; }
+  /** początek meczu: wybór mógł się zmienić na ekranie ustawień */ wczytaj() { if (typeof window !== "undefined") (window as unknown as { __kameryGry?: KameryGry }).__kameryGry = this; /* narzędzia: test-proporcji.mjs */ const q = wczytajKamery(this.d); this.g = q.g; this.z = q.z; this.panel = false; return this; }
   private fovPion(poziomy: number, aspekt: number) { return (2 * Math.atan(Math.tan((poziomy * RAD) / 2) / aspekt)) / RAD; }
 
   /** Kadr na tę klatkę albo null — obraz daje kamera transmisji. `nr` — numer klatki: po przerwie (powtórka, scenka) kamera staje od razu na miejscu. */
