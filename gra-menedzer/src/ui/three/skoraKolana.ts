@@ -26,8 +26,8 @@ export function zageszczSkoreKolana(korzen: THREE.Object3D): number {
   return g.getAttribute("position").count - start;
 }
 
-/** Dzieli krawędzie dłuższe niż `maks`, gdy oba końce leżą w obszarze (położenie spoczynkowe) — po krzywej PN, bez szczelin. */
-function zageszczObszar(g: THREE.BufferGeometry, wObszarze: (x: number, y: number, z: number) => boolean, maks: number, przebiegi: number): void {
+/** Dzieli krawędzie dłuższe niż `maks`, gdy oba końce leżą w obszarze (położenie spoczynkowe) — po krzywej PN, bez szczelin. Używa jej też twarz (usta i małżowiny: ksztaltTwarzy4k). */
+export function zageszczObszar(g: THREE.BufferGeometry, wObszarze: (x: number, y: number, z: number) => boolean, maks: number, przebiegi: number): void {
   for (let p = 0; p < przebiegi; p++) if (!przebieg(g, wObszarze, maks)) break;
 }
 

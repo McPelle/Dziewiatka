@@ -17,7 +17,7 @@ import { materialWlosow4k } from "./material4k"; // grafika 4K: pojedyncze pasma
 function odNasady(w: { nV: number; base: Float32Array; t?: Float32Array }): Float32Array {
   const o = new Float32Array(w.nV).fill(9), B = w.base, T = w.t; if (!T) return o;
   for (let s = 0; s + 3 < w.nV;) { let e = s + 2; while (e + 1 < w.nV && T[e] > 0) e += 2; if (T[s] === 0 && e > s + 2) { let L = 0; const d = [0]; for (let i = s + 2; i < e; i += 2) { L += 0.5 * Math.hypot(B[i * 3] + B[i * 3 + 3] - B[i * 3 - 6] - B[i * 3 - 3], B[i * 3 + 1] + B[i * 3 + 4] - B[i * 3 - 5] - B[i * 3 - 2], B[i * 3 + 2] + B[i * 3 + 5] - B[i * 3 - 4] - B[i * 3 - 1]); d.push(L); }
-      const st = Math.max(2e-4, Math.min(0.003, 0.3 * L)); for (let i = s; i < e; i++) o[i] = Math.min(9, d[(i - s) >> 1] / st); } s = e; } return o;
+      const st = Math.max(2e-4, Math.min(0.003, L * (0.08 + 0.22 * Math.min(1, Math.max(0, (L - 0.004) / 0.006))))); /* kilkumilimetrowe włosy prawie całe — z samych końcówek robiły się „ptaszki” */ for (let i = s; i < e; i++) o[i] = Math.min(9, d[(i - s) >> 1] / st); } s = e; } return o;
 }
 
 export const LOD_SCENY = 0.35;
