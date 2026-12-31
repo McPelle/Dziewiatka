@@ -127,6 +127,8 @@ Zdjęcia CC0 ze StockSnap (tylko do porównania, nie ma ich w repo): młody mę�
 - **Brew:** 0,19 ± 0,03 rozstawu źrenic nad powieką, na zewnątrz opada o 9,9 ± 2,7°.
 - **Linia włosów na czole:** nierówna, z pojedynczych włosów, które gęstnieją na ok. 1–1,5 cm; przy krótkich bokach długość rośnie płynnie ku czubkowi (ocena ze zdjęć „?”).
 - **W grze:** `obraz3d/portret.ts` (`DALEJ`, `Z_DOLU`), `ksztaltTwarzy4k.ts` (`LINIA_UST`, `POWIEKI`), `twarzParametry.ts` (`WYRAZ`, `SPOKOJ`), `wlosyModelu.ts` (`liniaF`), `karty.ts` (pas czoła).
+- Ucho na tych samych 28 portretach (0 — środek brwi, 1 — podstawa nosa; odczyt z linijki): góra 0,38 ± 0,15, dół 1,23 ± 0,19, czyli od wysokości oczu do połowy między nosem a ustami; oczy leżą na 0,30, linia ust na 1,34. Rozrzut jest duży, bo każdy trzyma głowę inaczej (od 0,12–1,00 do 0,67–1,55).
+- Usta z bliska: górna warga ma dwa szczyty ok. 6 mm od środka i opada prosto do kącików, linia ust jest prawie prosta, dolna warga jaśnieje ku dołowi bez ostrej granicy; kilka osób na 28 lekko się uśmiecha.
 
 ## Dziecko 7–14 lat: proporcje głowy (31.12.2026)
 

@@ -14,6 +14,7 @@
 import { DOMKNIECIE, domkniecieUst } from "./ksztaltTwarzy4k";
 import * as THREE from "three";
 import type { ParametryTwarzy } from "../twarzParametry";
+import { morfyMimiki } from "../twarzParametry";
 import type { Rig } from "../pilkarzModel";
 import {
   EMOCJE_MECZU, MORFY_MIMIKI_MODELU, krokMrugania, krokWzroku, nowyMruganie, nowyWzrok, oddechUst, pikseleGlowy, poziomLod, przesuniecieTeczowki, rzutMimiki,
@@ -204,6 +205,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
   // Deterministycznie z ziarna osoby (faza i tempo), bez Math.random.
   const fazaS = (p.ziarno * 7.31) % 1, tempoS = 0.22 + ((p.ziarno * 3.77) % 1) * 0.1, asymS = (((p.ziarno * 13.1) % 1) - 0.5) * 0.06;
   let tS = fazaS * 40, spokS = 1;
+  /** uśmiech tej osoby w spoczynku (DNA i rozluźnienie z minaSpoczynkowa): dla niego liczy się domknięcie warg */ const minaSp = (() => { const m = morfyMimiki(p.mimika, {}); return { e_usmL: (m.e_usmL ?? 0) + 0.1 + asymS, e_usmP: (m.e_usmP ?? 0) + 0.1 - asymS }; })(), usmSp = Math.max(minaSp.e_usmL, minaSp.e_usmP);
   const minaSpoczynkowa = (w: Record<string, number>, e: EmocjaZywa, dt: number) => {
     tS += dt;
     const sila = (e.radosc ?? 0) + (e.zlosc ?? 0) + (e.smutek ?? 0) + (e.krzyk ?? 0) + (e.bol ?? 0) + (e.zdziwienie ?? 0) + (e.skupienie ?? 0) * 0.6 + (e.zmeczenie ?? 0) * 0.5;
@@ -320,9 +322,9 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       // E5: postać 4K ma zęby i język — krzyk radości po golu z szeroko otwartymi ustami
       if (lod === 2) w.e_szczeka = Math.min(w.e_szczeka ?? 0, g4k ? 0.8 : 0.45);
       // grafika 4K: uśmiech bez krzyku — górna warga odsłania górne zęby, dolna zasłania dolne, szczęka zamknięta (liczone na siatce ust: 5–6 mm górnych, 0 dolnych)
-      if (g4k) { const us = Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0), ci = Math.max(0, Math.min(1, (us - 0.2) / 0.3)) * Math.max(0, Math.min(1, (0.45 - (w.e_szczeka ?? 0)) / 0.2)); if (ci > 0) { w.e_szczeka = (w.e_szczeka ?? 0) * (1 - 0.92 * ci); w.e_warDolDol = (w.e_warDolDol ?? 0) * (1 - ci); w.e_wargaGora = Math.max(w.e_wargaGora ?? 0, 0.57 * us * ci); } }
+      if (g4k) { const us = Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0), ci = Math.max(0, Math.min(1, (us - Math.max(0.2, usmSp + 0.05)) / 0.3)) /* zęby dopiero przy uśmiechu większym niż spokojna mina tej osoby */ * Math.max(0, Math.min(1, (0.45 - (w.e_szczeka ?? 0)) / 0.2)); if (ci > 0) { w.e_szczeka = (w.e_szczeka ?? 0) * (1 - 0.92 * ci); w.e_warDolDol = (w.e_warDolDol ?? 0) * (1 - ci); w.e_wargaGora = Math.max(w.e_wargaGora ?? 0, 0.57 * us * ci); } }
       // usta w spoczynku domknięte: na siatce zostawała między wargami szczelina 1–3 mm (pełna dolna warga, rysy) i słońce świeciło na wnętrze wargi jasnym paskiem — wargi schodzą się w trzech strefach (liczone na siatce)
-      if (g4k) { domkUst ??= domkniecieUst(sm); const zam = Math.max(0, 1 - Math.max(0, (w.e_szczeka ?? 0) - 0.012) / 0.05) * Math.max(0, 1 - Math.max(0, Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0) - 0.25) / 0.3) /* lekki uśmiech spoczynkowy nie rozchyla warg */ * Math.max(0, 1 - (w.e_wargaGora ?? 0) / 0.12); DOMKNIECIE.forEach((n, k) => { w[n] = domkUst![k] * zam; }); }
+      if (g4k) { domkUst ??= domkniecieUst(sm, undefined, minaSp); const zam = Math.max(0, 1 - Math.max(0, (w.e_szczeka ?? 0) - 0.012) / 0.05) * Math.max(0, 1 - Math.max(0, Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0) - Math.max(0.25, usmSp + 0.06)) / 0.3) /* lekki uśmiech spoczynkowy nie rozchyla warg */ * Math.max(0, 1 - (w.e_wargaGora ?? 0) / 0.12); DOMKNIECIE.forEach((n, k) => { w[n] = domkUst![k] * zam; }); }
       uni.uZUsta.value.x = w.e_szczeka ?? 0; uni.uZUsta.value.y = Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0) * 0.6 + Math.max(w.e_wargaGora ?? 0, w.e_warDolDol ?? 0) * 0.8; // światło w ustach (usta4k)
       statTwarzy.ms += performance.now() - t0; statTwarzy.klatki++;
     },
