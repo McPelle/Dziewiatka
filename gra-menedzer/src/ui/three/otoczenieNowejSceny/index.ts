@@ -63,6 +63,8 @@ function nadrukiKoszulek(k: KontekstOtoczenia): () => void {
   try { const o = { dom: opis(k.m.dom.klubId, 0), gosc: opis(k.m.gosc.klubId, 1) }; t = teksturaNadrukow(o); if (!k.hala) tt = teksturaTatuazy(o); /* KS5: w hali i na plaży nie ma postaci z tatuażami klubowymi */ } catch { return () => {}; }
   const ust = new Set<THREE.IUniform>(); k.stadion.traverse((o) => { const u = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData?.kibic3d?.barwy?.uNadr as THREE.IUniform | undefined; if (u && !ust.has(u)) { ust.add(u); u.value = t; const b = ((o as THREE.Mesh).material as THREE.Material).userData.kibic3d.barwy; if (b.uTatu && tt) b.uTatu.value = tt; } }); return () => { t?.dispose(); tt?.dispose(); };
 }
+/** Po meczu odpina uchwyt diagnostyki: jego domknięcia trzymały w pamięci całą scenę aż do następnego meczu. `swoj` — tylko gdy uchwyt nadal jest nasz. */
+const bezDiagnostyki = (n: string, swoj?: unknown) => { const g = globalThis as Record<string, unknown>; if (swoj === undefined || g[n] === swoj) g[n] = undefined; };
 /** 2.2.0: hala i plaża — najbliżsi kibice jako model zawodnika (jak na stadionie) */
 function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
   if (k.powtorkaAkcji) return null;
@@ -71,7 +73,8 @@ function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
   const bb = new THREE.Group(); k.scena.add(bb); // KS5: hala i plaża bez bębna, młyna, rac i opraw
   try { (globalThis as { __kibiceZBliska?: unknown }).__kibiceZBliska = kb.stan; } catch { /* diagnostyka */ }
   const obs = ludzieHali(k, bb); let j = 0; const krokO = () => { if (j < obs.kroki.length) obs.kroki[j++](); }; // stewardzi, fotoreporterzy i operator przy boisku (G137)
-  return { kroki: [...kb.kroki.map(() => krok), ...obs.kroki.map(() => krokO)], klatka(_t, dt, { kamera, pilka, powtorka }) { while (i < kb.kroki.length) krok(); while (j < obs.kroki.length) krokO(); obs.klatka(dt, kamera, powtorka ? undefined : pilka); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, zwolnij: () => { kb.zwolnij(); obs.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } } };
+  const kroki = [...kb.kroki.map(() => krok), ...obs.kroki.map(() => krokO)];
+  return { kroki, klatka(_t, dt, { kamera, pilka, powtorka }) { while (i < kb.kroki.length) krok(); while (j < obs.kroki.length) krokO(); obs.klatka(dt, kamera, powtorka ? undefined : pilka); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, zwolnij: () => { bezDiagnostyki("__kibiceZBliska", kb.stan); kb.zwolnij(); obs.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } bb.clear(); kroki.length = 0; } };
 }
 
 export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null {
@@ -181,8 +184,8 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
     zwolnij() {
       zwolnione = true;
       try { odpDzwiek(); } catch { /* — */ }
-      zdejmijNadruki(); kbl?.zwolnij(); akcje.zwolnij(); ludzie?.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
-      try { zwolnijScene(root); } catch { /* sprzątanie nie zatrzymuje zamknięcia sceny */ }
+      bezDiagnostyki("__otoczenieNowejSceny"); zdejmijNadruki(); kbl?.zwolnij(); akcje.zwolnij(); ludzie?.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
+      try { zwolnijScene(root); } catch { /* sprzątanie nie zatrzymuje zamknięcia sceny */ } root.clear(); wynik.kroki?.splice(0); /* kroki budowy trzymały w domknięciach całe otoczenie */
     },
   };
   return wynik;

@@ -57,7 +57,7 @@ async function start() {
     const tech: Record<number, Record<string, string>> = {}; for (let mm = 0; mm < sc.hala.zrodlo.dlugosc; mm++) { const w: any = sc.hala.zrodlo.minuta(mm); if (w.technika) tech[mm] = w.technika;
       const ost = w.sek[w.sek.length - 1]; if (ost?.zdarzenie === "obrona" && !(window as any).__obrona) (window as any).__obrona = { min: mm, kto: ost.nosnik }; }
     (window as any).__tech = tech; }
-  createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
+  const el = (<div style={{ position: "absolute", inset: 0 }}>
     <MeczGrany3D s={s} hala={sc.hala} szczebel={q.get("szczebel") ? +q.get("szczebel")! : undefined} regulatorStaly={!!q.get("szczebel")} {...(q.get("stare") ? {} : { stroje: sc.stroje })} dyscyplina={sc.dyscyplina} noc={q.get("noc") === "1"} data={q.get("stare") ? undefined : sc.termin?.data} godz={q.get("godz") ?? (q.get("stare") ? undefined : sc.termin?.godz)} temp={q.get("stare") ? undefined : sc.termin?.temp} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")}
       czasNaKlatke={() => (window as any).__klatka ?? 0.05} onGotowe={(u) => { (window as any).__rdzen = u; }} />
     {/* nakładka 2D oprawy TV jak w Mecz3DFP (tablica po całej relacji — zrzut belki) */}
@@ -71,5 +71,7 @@ async function start() {
         op = <PoGotowej>{(g) => <OprawaZdarzenFP s={s} o={o} prof={prof} tr={tr} powt={false} gotowa={pl === "sklady" && g} herb={(n, r) => <HerbFP nazwa={n} rozmiar={r} />} />}</PoGotowej>;
         if (pl === "koniec") { for (let k = 0; k < zr.dlugosc; k++) tr.minuta(k, zr.minuta(k)); const czekaj = () => (window as any).__rdzen ? setTimeout(() => tr.wyslij(tr.koniec().grafiki.filter((g) => "statystyki" in g)), 1500) : setTimeout(czekaj, 300); czekaj(); } }
       return <><MostOprawyFP o={oprawaRozgrywekFP(mo)} prof={profilOprawyFP(mo)} tablica={tb} herb={herbBelki(tb)} />{op}</>; })()}</div>);
+  // --pamiec: wejście do meczu i wyjście z niego jak w grze (odmontowanie sceny); #pamiec=1 startuje bez meczu
+  const root = createRoot(document.getElementById("root")!); (window as any).__mecz3d = (wl: boolean) => { if (!wl) (window as any).__rdzen = undefined; root.render(wl ? el : null); }; root.render(q.get("pamiec") ? null : el);
 }
 void wczytajDaneGry().then(start);
