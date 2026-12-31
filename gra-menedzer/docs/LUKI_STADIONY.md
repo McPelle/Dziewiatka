@@ -9,7 +9,7 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 
 | liga | klub | stadion | obrys z mapy | brak |
 |---|---|---|---|---|
-| 1 | Cracovia | Stadion Cracovii | tak | elewacja, kolor dachu |
+| 1 | Cracovia | Stadion Cracovii | tak | wnętrze porównane; MODEL: elewacja |
 | 1 | GKS Katowice | Arena Katowice | tak | porównany; układ hali obok uproszczony |
 | 1 | Górnik Zabrze | Stadion im. Ernesta Pohla | tak | opis i wnętrze; MODEL: rytm i barwa okładziny, stan czwartej trybuny niejasny w źródłach |
 | 1 | Jagiellonia Białystok | Stadion Miejski w Białymstoku | tak | wnętrze porównane; MODEL: elewacja, brak obrysu misy |
@@ -18,14 +18,14 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 1 | Legia Warszawa | Stadion Wojska Polskiego w Warszawie | tak | porównany; MODEL: wysokość starej fasady i układ okien |
 | 1 | Motor Lublin | Motor Lublin Arena | tak | porównany |
 | 1 | Piast Gliwice | Stadion Miejski w Gliwicach | tak | wnętrze porównane; MODEL: elewacja, brak obrysu misy |
-| 1 | Pogoń Szczecin | Stadion Miejski w Szczecinie | tak | kolor dachu |
-| 1 | Radomiak Radom | Stadion im. Braci Czachorów | tak | elewacja, kolor dachu |
+| 1 | Pogoń Szczecin | Stadion Miejski w Szczecinie | tak | gra wskazywała boczne boisko — poprawka czeka na dane z mapy; elewacja, kolor dachu |
+| 1 | Radomiak Radom | Stadion im. Braci Czachorów | tak | opis kondygnacji i obrys; MODEL: ściany, dach, krzesełka |
 | 1 | Raków Częstochowa | Miejski Stadion Piłkarski Raków w Częstochowie | tak | elewacja, kolor dachu |
 | 1 | Śląsk Wrocław | Stadion Miejski we Wrocławiu | tak | porównany |
 | 1 | Widzew Łódź | Stadion Widzewa Łódź | tak | porównany |
-| 1 | Wieczysta Kraków | Stadion Miejski w Krakowie | tak | elewacja, kolor dachu |
+| 1 | Wieczysta Kraków | Stadion Miejski w Krakowie | tak | gra na stadionie Wisły (jak wyżej) |
 | 1 | Wisła Kraków | Stadion Miejski w Krakowie | tak | wnętrze porównane; MODEL: elewacja po przebudowie z 2023 r. |
-| 1 | Wisła Płock | Stadion im. Kazimierza Górskiego w Płocku | tak | elewacja, kolor dachu |
+| 1 | Wisła Płock | Stadion im. Kazimierza Górskiego w Płocku | tak | tylko obrys; MODEL: elewacja, dach, krzesełka |
 | 1 | Zagłębie Lubin | Stadion w Lubinie | tak | wnętrze porównane; MODEL: elewacja |
 | 2 | Arka Gdynia | Stadion Miejski w Gdyni | nie: bez obrysu trybun | elewacja, kolor dachu |
 | 2 | Bruk-Bet Termalica Nieciecza | Stadion Sportowy Bruk-Bet Termalica | tak | kolory krzesełek, elewacja, kolor dachu |
@@ -55,7 +55,7 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 3 | Olimpia Grudziądz | Stadion Miejski w Grudziądzu | tak | kolory krzesełek, elewacja, kolor dachu |
 | 3 | Podhale Nowy Targ | Stadion Miejski im. Józefa Piłsudskiego | tak | elewacja, kolor dachu |
 | 3 | Rekord Bielsko-Biała | Centrum Sportu Rekord w Bielsku-Białej | nie: bez obrysu trybun | kolory krzesełek, elewacja, kolor dachu |
-| 3 | Resovia | Stadion Resovii | nie: bez obrysu trybun | elewacja, kolor dachu |
+| 3 | Resovia | Stadion Resovii | nie: bez obrysu trybun | gra na Stadionie Miejskim ze Stalą; Resovia II: miejsce meczów niepotwierdzone |
 | 3 | Sandecja Nowy Sącz | Stadion im. Ojca Władysława Augustynka | tak | elewacja, kolor dachu |
 | 3 | Sokół Kleczew | Stadion Miejski w Kleczewie | nie: niezgodne wymiary | kolory krzesełek, elewacja, kolor dachu |
 | 3 | Stal Stalowa Wola | Podkarpackie Centrum Piłki Nożnej | tak | elewacja, kolor dachu |

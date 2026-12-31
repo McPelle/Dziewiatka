@@ -19,7 +19,18 @@ export function obrysMisy(o: ObrysStadionu | undefined): P2[] | null {
     for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > 0) !== (p[j][1] > 0) && 0 < ((p[j][0] - p[i][0]) * -p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) w0 = !w0;
     if (w0) return p;
   }
-  return null;
+  // osobne dachy i trybuny dookoła boiska (np. Cracovia, Radom): obwiednia — najdalszy punkt w 72 kierunkach, gdy zasłaniają prawie cały obwód
+  const R: number[] = []; const N = 72;
+  for (let k = 0; k < N; k++) {
+    const dx = Math.cos((k / N) * 2 * Math.PI), dz = Math.sin((k / N) * 2 * Math.PI); let naj = 0;
+    for (const w of o?.t ?? []) for (let i = 0, j = w.p.length - 1; i < w.p.length; j = i++) {
+      const ex = w.p[i][0] - w.p[j][0], ez = w.p[i][1] - w.p[j][1], m = dx * ez - dz * ex; if (Math.abs(m) < 1e-9) continue;
+      const u = (w.p[j][0] * ez - w.p[j][1] * ex) / m, v = (w.p[j][0] * dz - w.p[j][1] * dx) / m; if (v >= 0 && v <= 1 && u > naj && u < 160) naj = u;
+    }
+    R.push(naj);
+  }
+  if (R.filter((x) => x > 40).length < N * 0.92) return null;
+  return R.map((x, k) => { const q = x > 40 ? x : Math.max(R[(k + 1) % N], R[(k + N - 1) % N]); return [q * Math.cos((k / N) * 2 * Math.PI), q * Math.sin((k / N) * 2 * Math.PI)] as P2; });
 }
 /** Odległość u obrysu od frontu trybuny w punkcie t (najdalsze przecięcie prostopadłej z wielokątem), co najmniej `min`. */
 export function uObrysu(s: SciezkaBryly, p: P2[], t: number, min: number): number {

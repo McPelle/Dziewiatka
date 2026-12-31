@@ -172,4 +172,32 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
     dachPlaski: { kol: "#c5ccd0", dzwigar: "#b9c0c4", poliweglan: 0.35, wznos: 1, krok: 8, maszty: { boki: ["S", "N"], n: 6, h: 9 } },
     napis: { bok: "N", tekst: "1906", gora: "WISŁA", kol: "#eef0ef", tlo: ["#28479c", "#b8263c"] },
   },
+  "Cracovia": {
+    zrodla: [
+      "stadiumguide.com — Stadion Cracovii (zdjęcie wnętrza): dachy dookoła boiska, na trybunie głównej gruby brzeg z żebrowanej blachy, spód dachu ciemny, krzesełka białe z czerwonymi sektorami",
+      "OpenStreetMap: obrys zadaszenia z narożnikami",
+    ],
+    // MODEL: elewacja z zewnątrz
+    sciany: "#a7abad",
+    powloka: { typ: "panele", kol: "#a7abad", od: 3.2, podzial: 8 },
+    dachPlaski: { kol: "#9ba1a5", dzwigar: "#4a4340", poliweglan: 0, wznos: 0.5, krok: 9 },
+  },
+  "Radomiak Radom": {
+    zrodla: [
+      "wartowiedziec.pl — Stadion Radomskiego Centrum Sportu: budynek główny z trybuną południową ma trzy kondygnacje, trybuny północna, wschodnia i zachodnia po dwie; całość oddana do użytku",
+      "OpenStreetMap: obrys czterech trybun stykających się w narożnikach",
+    ],
+    // MODEL: barwa i materiał ścian, dach, krzesełka
+    sciany: "#b4b7b6",
+    budynek: { bok: "S", h: 10, kol: "#b9bcbb", szklo: "#3a4a52" },
+    powloka: { typ: "panele", kol: "#b4b7b6", od: 0.1, podzial: 8 },
+    dachPlaski: { kol: "#a4aaad", dzwigar: "#70777b", poliweglan: 0.15, wznos: 1, krok: 8 },
+  },
+  "Wisła Płock": {
+    zrodla: ["OpenStreetMap: obrys zamkniętej misy"],
+    // MODEL: elewacja, dach i krzesełka (brak dostępnego opisu i zdjęcia)
+    sciany: "#aeb4b8",
+    powloka: { typ: "panele", kol: "#aeb4b8", od: 3.5, podzial: 8 },
+    dachPlaski: { kol: "#c3c9cc", dzwigar: "#7d868b", poliweglan: 0.2, wznos: 1, krok: 8 },
+  },
 };

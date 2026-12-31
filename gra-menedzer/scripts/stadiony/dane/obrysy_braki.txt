@@ -1,10 +1,10 @@
 bez boiska na mapie: 1762
 niepewne boisko: 105
-niezgodne wymiary: 502
+niezgodne wymiary: 503
 bez kierunku: 3
 otoczenie w innym układzie: 21
-bez obrysu trybun: 2218
-środek boiska przybliżony (do 12 m): 1743
+bez obrysu trybun: 2220
+środek boiska przybliżony (do 12 m): 1461
 bez boiska na mapie	AF Brzoza
 bez boiska na mapie	AKS II Strzegom
 bez boiska na mapie	AKS Strzegom
@@ -2221,6 +2221,7 @@ niezgodne wymiary	Radzynianka Radzyń Chełmiński
 niezgodne wymiary	Raniżovia Raniżów
 niezgodne wymiary	Rawia Rawicz
 niezgodne wymiary	Relax Księżpol
+niezgodne wymiary	Resovia
 niezgodne wymiary	Retman Ulanów
 niezgodne wymiary	Rotunda Krzeszów
 niezgodne wymiary	Rywal Kurza Góra
@@ -2462,6 +2463,7 @@ bez obrysu trybun	Babia Góra Sucha Beskidzka
 bez obrysu trybun	Bad Boys Zastawie
 bez obrysu trybun	Barca Bolszewo
 bez obrysu trybun	Barciczanka Barcice
+bez obrysu trybun	Barycz Milicz
 bez obrysu trybun	Bałtyk Gdynia
 bez obrysu trybun	Bałtyk Gostyń
 bez obrysu trybun	Bałtyk Sztutowo
@@ -3600,6 +3602,7 @@ bez obrysu trybun	Olimpia Lewin Brzeski
 bez obrysu trybun	Olimpia Olszanica
 bez obrysu trybun	Olimpia Osowa
 bez obrysu trybun	Olimpia Pisarzowa
+bez obrysu trybun	Olimpia Pogoń Staszów
 bez obrysu trybun	Olimpia Pławniowice
 bez obrysu trybun	Olimpia Truskolasy
 bez obrysu trybun	Olimpia Wtelno
@@ -3951,7 +3954,6 @@ bez obrysu trybun	Rekord III Bielsko-Biała
 bez obrysu trybun	Relaks Szklary Dolne
 bez obrysu trybun	Relax Czerniewice
 bez obrysu trybun	Remix Niebieszczany
-bez obrysu trybun	Resovia
 bez obrysu trybun	Rodło Granowice
 bez obrysu trybun	Rodło Górniki
 bez obrysu trybun	Rodło II Granowice
@@ -4289,6 +4291,7 @@ bez obrysu trybun	UKS Galewice
 bez obrysu trybun	UKS Gminy Miękinia
 bez obrysu trybun	UKS II Galewice
 bez obrysu trybun	UKS Klukowo
+bez obrysu trybun	UKS Rozwój Iława
 bez obrysu trybun	UKS Ruch Chorzów
 bez obrysu trybun	UKS SMS Łódź
 bez obrysu trybun	UKS Sygneczów

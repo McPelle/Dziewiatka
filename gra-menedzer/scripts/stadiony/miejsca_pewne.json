@@ -34,14 +34,14 @@
   "lon": 19.053768,
   "zrodlo": "Centrum Sportu Rekord, Startowa 13 (OSM, boisko 100 m od adresu)"
  },
- "Resovia": {
-  "lat": 50.03965,
-  "lon": 21.985155,
-  "zrodlo": "Stadion Resovii, Wyspiańskiego 22 (OSM, boisko przy przystanku Wyspiańskiego stadion)"
- },
  "Lech Poznań": {
   "lat": 52.397631,
   "lon": 16.857967,
   "zrodlo": "ENEA Stadion, Bułgarska 17 (OSM, boisko w obrysie stadionu)"
+ },
+ "Pogoń Szczecin": {
+  "lat": 53.436524,
+  "lon": 14.518399,
+  "zrodlo": "Stadion Miejski im. Floriana Krygiera, Karłowicza 28 (OSM, boisko w obrysie stadionu)"
  }
 }

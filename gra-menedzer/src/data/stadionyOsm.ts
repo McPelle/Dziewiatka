@@ -4477,7 +4477,7 @@ export const OBIEKTY_OSM: Record<string, { murawa?: 'naturalna' | 'sztuczna'; os
   "Relax Księżpol": {"boisko": [112, 73]},
   "Remix Niebieszczany": {"boisko": [95, 65]},
   "Remus Mirachowo": {"boisko": [105, 63]},
-  "Resovia": {"boisko": [103, 70]},
+  "Resovia": {"boisko": [149, 78]},
   "Resovia II": {"boisko": [46, 28]},
   "Retman Ulanów": {"boisko": [163, 63]},
   "Rodło Granowice": {"murawa": "naturalna", "boisko": [97, 66]},

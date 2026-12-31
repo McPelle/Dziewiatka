@@ -69,7 +69,7 @@ def main():
         else:
             if kand[0][0] > 60 or (len(kand) > 1 and kand[1][0] < kand[0][0] + 60): brak["niepewne boisko"].append(klub); continue
             i = kand[0][1]
-        q = srodki.get(b.get("osm")); dokl = q and math.hypot(m(q)[0] - m(B[i])[0], m(q)[1] - m(B[i])[1]) < 25
+        q = srodki.get(b.get("osm")); dokl = bool(q) and abs(q[2] - dl) < 4 and abs(q[3] - sz) < 4
         sx, sy = m(q if dokl else B[i]); dl, sz = q[2:4] if dokl else B[i][2]; kat = q[4] if dokl else kat; tr0 = [([m(q) for q in T[j][2]], T[j][3]) for j in blisko("t", la, lo)]; tr0 = [(p, g) for p, g in tr0 if min(math.hypot(x - sx, y - sy) for x, y in p) < 130]
         if not (85 <= dl <= 135 and 42 <= sz <= 92): brak["niezgodne wymiary"].append(klub); continue
         if kat is None:  # kierunek z największej bryły: oś, przy której trybuny nie wchodzą w boisko

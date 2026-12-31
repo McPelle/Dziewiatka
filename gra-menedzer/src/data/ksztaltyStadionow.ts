@@ -101,8 +101,8 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
   "Pogoń Szczecin": misa(1, ["#3a3d42", "#3a3d42", "#2a2c30", "#3a3d42", "#1b2a5c", "#7a1a2a"], "mozaika",
     "Stadion im. Floriana Krygiera (2022): jednopoziomowa zamknięta misa, pełny dach; dominują antracytowe krzesełka z akcentami granatu i bordo.",
     { elewacja: "#c9ccd0" }),
-  "Cracovia": czteryOsobne(["#c8102e", "#ffffff"], "pasy",
-    "Stadion Cracovii im. J. Piłsudskiego: cztery zadaszone trybuny, otwarte narożniki (?); krzesełka biało-czerwone („Pasy\")."),
+  "Cracovia": misa(1, ["#e9ebea", "#c8102e", "#e9ebea"], "sektory",
+    "Stadion Cracovii im. J. Piłsudskiego: jednopoziomowe trybuny pod dachem, zadaszone narożniki; krzesełka białe z czerwonymi sektorami („Pasy\").", { elewacja: "#a7abad" }),
   "Korona Kielce": misa(1, ["#f2c230", "#c8102e", "#f2c230"], "sektory",
     "Exbud Arena (Suzuki Arena): jednopoziomowa misa z pełnym dachem; trybuna główna z żółto-czerwonymi krzesełkami (od 2024), reszta mieszana (?).",
     { trybuny: { S: { u: 0.3, dach: true, k: ["#f2c230", "#c8102e"] }, N: { u: 0.28, dach: true }, W: { u: 0.21, dach: true }, E: { u: 0.21, dach: true } }, krzeselka: ["#b7b8b3", "#adaea9"], wzor: "mozaika", elewacja: "#b9bab4" }),
@@ -197,9 +197,10 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     wzor: "sektory", opis: "Stadion Miejski w Grudziądzu: bieżnia lekkoatletyczna, zadaszona trybuna główna (?).",
   },
   "Śląsk II Wrocław": {
-    trybuny: { S: { u: 0.45, dach: true, stara: true }, N: { u: 0.3, stara: true }, W: { u: 0.13, stara: true, d: 0.7 }, E: { u: 0.12, stara: true, d: 0.7 } },
+    // wroclaw.pl (29.09.2026): odkryta trybuna naprzeciw głównej wyburzona; stadiumdb.com: kryta 2784, północna 1104, gości 476; obrys OSM
+    trybuny: { S: { u: 0.64, dach: true, stara: true }, W: { u: 0.25, stara: true, d: 0.7 }, E: { u: 0.11, stara: true, d: 0.4 } },
     krzeselka: ["#1f7a3a", "#ffffff", "#c8102e"], wzor: "sektory",
-    opis: "Stadion Oporowska: dawny stadion Śląska, zadaszona trybuna główna, odkryte pozostałe (?).",
+    opis: "Stadion Oporowska: dawny stadion Śląska, zadaszona trybuna główna i niskie trybuny za bramkami; strona naprzeciw po rozbiórce pusta.",
   },
   "Sandecja Nowy Sącz": {
     trybuny: { S: { u: 0.5, dach: true }, N: { u: 0.3 }, W: { u: 0.2, d: 0.8 } },
@@ -220,11 +221,7 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     opis: "Stadion Suche Stawy: duży stary obiekt z bieżnią, użytkowana głównie zmodernizowana trybuna główna (?).",
   },
   "Świt Szczecin": glownaIOdkryta(["#1f7a3a", "#f2c230"], "Obiekt MOSRiR Skolwin: mała trybuna (?).", { otoczenie: "miasto" }, 0.4),
-  "Resovia": {
-    trybuny: { S: { u: 0.5, dach: true }, N: { u: 0.3 }, W: { u: 0.1, d: 0.6 }, E: { u: 0.1, d: 0.6 } }, bieznia: "lekkoatletyczna",
-    krzeselka: ["#c8102e", "#ffffff"], wzor: "sektory",
-    opis: "Stadion Resovii (Wyspiańskiego): owalny obiekt z bieżnią, zadaszona trybuna główna (?).",
-  },
+  // Resovia (2. Liga) gra na Stadionie Miejskim ze Stalą — WSPOLNE_STADIONY niżej
   "Sokół Kleczew": glownaIOdkryta(undefined, "Stadion Miejski w Kleczewie: mała zadaszona trybuna (?).", { otoczenie: "wies" }, 0.4),
   "Górnik Łęczna": {
     trybuny: { S: { u: 0.4, dach: true }, N: { u: 0.3 }, W: { u: 0.15 }, E: { u: 0.15 } },
@@ -473,7 +470,7 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
  *  Wieczysta Kraków („obiekt sportowy = Stadion Miejski”, artykuł Stadion Miejski w Krakowie: użytkownicy Wisła i Wieczysta),
  *  Pogoń Grodzisk Mazowiecki („obiekt sportowy = Stadion Znicza Pruszków”, własny nie spełnia wymogów licencji).
  *  Otoczenie OSM tych klubów buduje scripts/stadiony-dane/obiekty.py (WSPOLNE) — te same pary. */
-export const WSPOLNE_STADIONY: Record<string, string> = { "Wieczysta Kraków": "Wisła Kraków", "Pogoń Grodzisk Mazowiecki": "Znicz Pruszków" };
+export const WSPOLNE_STADIONY: Record<string, string> = { "Wieczysta Kraków": "Wisła Kraków", "Pogoń Grodzisk Mazowiecki": "Znicz Pruszków", "Resovia": "Stal Rzeszów" };
 for (const [k, g] of Object.entries(WSPOLNE_STADIONY)) if (KSZTALTY_STADIONOW[g] && !KSZTALTY_STADIONOW[k]) KSZTALTY_STADIONOW[k] = KSZTALTY_STADIONOW[g];
 
 /** Kształt stadionu klubu (rezerwy „X II" grające na stadionie pierwszego zespołu — bez dopasowania). */
