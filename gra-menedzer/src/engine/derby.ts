@@ -4,6 +4,7 @@ import { AFILIACJE, DERBY, PRZYJAZNIE, RYWALE_PATRONOW } from "../data/derby";
 import type { StanGry } from "./types";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { druzynaKibicowId } from "./kibiceRelacje/druzyna";
+import { paraBezZrodla } from "../data/paryNiepotwierdzone";
 import { AFILIACJE_DODATKOWE, WROGIE_OBOZY, ZGODNE_OBOZY } from "../data/obozy";
 // Wydajność (scripts/wydajnosc): jestDerby/jestPrzyjazn są wołane tysiące razy na kolejkę (kronika świata, rywalizacje,
 // frekwencja) — zamiast przeglądać za każdym razem całe listy relacji (~1000 par) i Object.values(AFILIACJE), trzymamy
@@ -89,6 +90,7 @@ export function jestPrzyjazn(s: StanGry, domId: string, goscId: string): string 
   if (ix.kosa.has(para) && !ix.zgoda.has(para)) return null; // ZG3: kosa tych dwóch klubów jest ważniejsza niż wspólny patronat i dawna lista meczów przyjaźni
   const p = ix.przyjaznie.get(para); if (p != null) return p;
   const z = ix.zgoda.get(para); if (z) return z.nazwa ?? (z.typ === "zgoda" ? `Zgoda kibicowska ${a} – ${b}` : `Układ kibicowski ${a} – ${b}`);
+  if (paraBezZrodla(a, b)) return null; // ZG3: zgoda bez źródła nie jest meczem przyjaźni
   // Patronat kibicowski: ten sam obóz (np. oba kluby kibicują Arce) = zgoda kibicowska.
   const pa = afil(a), pb = afil(b);
   if (pa && pb && pa === pb && a !== pb && b !== pa) return `Mecz przyjaźni (wspólny patronat: ${pa})`;

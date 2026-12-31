@@ -1,10 +1,10 @@
 # Pary przyjaciół bez źródła
 
-Zgody z listy meczów przyjaźni (`src/data/derby.ts`), zgodnych obozów (`src/data/obozy.ts`) i spisu grup (`src/data/grupyKibicow.ts`), których nie potwierdzają karty ekip ani sekcje Wikipedii zebrane w `scripts/kibice/dane`. W plikach nie zapisano, skąd się wzięły. Na trybunach się nie wspierają.
+Zgody z listy meczów przyjaźni (`src/data/derby.ts`), zgodnych obozów (`src/data/obozy.ts`) i spisu grup (`src/data/grupyKibicow.ts`), których nie potwierdzają karty ekip ani sekcje Wikipedii zebrane w `scripts/kibice/dane`. W plikach nie zapisano, skąd się wzięły. Gra ich nie używa: ani na trybunach, ani jako meczów przyjaźni. Dane i pole na źródło: `src/data/paryNiepotwierdzone.ts`.
 
 „Sympatia” — w danych gry kibice jednego klubu sympatyzują z drugim albo oba z tym samym.
 
-## Obie ekipy mają kartę z grudnia 2026, a żadna karta tej pary nie wymienia (najbardziej wątpliwe): 41
+## Obie ekipy mają kartę z grudnia 2026, a żadna karta tej pary nie wymienia (najbardziej wątpliwe): 40
 
 | Para | Skąd | Sympatia |
 |---|---|---|
@@ -46,7 +46,6 @@ Zgody z listy meczów przyjaźni (`src/data/derby.ts`), zgodnych obozów (`src/d
 | Sokół Ostróda – ŁKS Łomża | lista meczów przyjaźni |  |
 | Unia Gniewkowo – Unia Skierniewice | lista meczów przyjaźni |  |
 | Unia Gniewkowo – Unia Wąbrzeźno | lista meczów przyjaźni | oba: Elana Toruń |
-| Unia Oświęcim – Widzew Łódź | lista meczów przyjaźni |  |
 | Unia Oświęcim – Wisła Kraków | lista meczów przyjaźni |  |
 | Unia Skierniewice – Unia Wąbrzeźno | lista meczów przyjaźni |  |
 
@@ -315,3 +314,204 @@ Zgody z listy meczów przyjaźni (`src/data/derby.ts`), zgodnych obozów (`src/d
 | Zenit Łęczyce – KKS Koleczkowo | lista meczów przyjaźni |  |
 | Zenit Łęczyce – Orlik Przodkowo | lista meczów przyjaźni |  |
 | ŁTS Łabędy – ROW 1964 Rybnik | zgodne obozy |  |
+
+## Lokalna sympatia sprzeczna z mapą kibicowską: 31
+
+Wyłączona. Zgoda albo układ ze źródłem działa dalej.
+
+| Klub | Sympatia w danych | Miejscowość | Kluby na mapie | Relacja ze źródłem |
+|---|---|---|---|---|
+| Chojniczanka II Chojnice | Lechia Gdańsk | Chojnice | Chojniczanka Chojnice |  |
+| Chojniczanka III Chojnice | Lechia Gdańsk | Chojnice | Chojniczanka Chojnice |  |
+| Sandecja Nowy Sącz | Cracovia | Nowy Sącz | Sandecja Nowy Sącz | zgoda |
+| Tarnovia Tarnów | Cracovia | Tarnów | Unia Tarnów, Tarnovia Tarnów | zgoda |
+| Unia Tarnów | Wisła Kraków | Tarnów | Unia Tarnów, Tarnovia Tarnów | uklad |
+| Gwardia Koszalin | Arka Gdynia | Koszalin | Gwardia Koszalin | zgoda |
+| Moszczanka Moszczenica | Glinik Gorlice | Moszczenica | Widzew Łódź |  |
+| Fiorentina Nakło | Odra Opole | Nakło | Zawisza Bydgoszcz |  |
+| Orzeł Mysłakowice | Śląsk Wrocław | Mysłakowice | Karkonosze Jelenia Góra |  |
+| Unia Kalety | Ruch Chorzów | Kalety | Górnik Zabrze |  |
+| UKS Sławków | Zagłębie Sosnowiec | Sławków | GKS Katowice |  |
+| Granica Bogatynia | Nysa Zgorzelec | Bogatynia | Śląsk Wrocław |  |
+| Orzeł Lubawka | Górnik Wałbrzych | Lubawka | Widzew Łódź |  |
+| Sośnica Gliwice | Górnik Zabrze | Gliwice | Piast Gliwice |  |
+| Start Miastko | Lechia Gdańsk | Miastko | Start Miastko |  |
+| ŁTS Łabędy | Górnik Zabrze | Gliwice | Piast Gliwice |  |
+| Jeziorak Iława | Lechia Gdańsk | Iława | Jeziorak Iława |  |
+| Cresovia Siemiatycze | Jagiellonia Białystok | Siemiatycze | Legia Warszawa |  |
+| Bałtyk Gostyń | Pogoń Szczecin | Gostyń | Lech Poznań |  |
+| Orzeł Wałcz | Lech Poznań | Wałcz | Pogoń Szczecin, Widzew Łódź |  |
+| Lech Czaplinek | Wielim Szczecinek | Czaplinek | Lech Poznań |  |
+| Olimpia Osowa | Arka Gdynia | Gdańsk | Lechia Gdańsk |  |
+| Kolejarz Chojnice | Lechia Gdańsk | Chojnice | Chojniczanka Chojnice |  |
+| Kolejarz II Chojnice | Lechia Gdańsk | Chojnice | Chojniczanka Chojnice |  |
+| Notecianka Pakość | Lech Poznań | Pakość | Polonia Bydgoszcz |  |
+| Kujawiak Kowal | Włocłavia Włocławek | Kowal | Kujawiak Kowal | uklad |
+| Rega Trzebiatów | Kotwica Kołobrzeg | Trzebiatów | Pogoń Szczecin |  |
+| Sokół Karlino | Kotwica Kołobrzeg | Karlino | Sokół Karlino | zgoda |
+| Gwardia II Koszalin | Arka Gdynia | Koszalin | Gwardia Koszalin | zgoda |
+| Unia II Tarnów | Wisła Kraków | Tarnów | Unia Tarnów, Tarnovia Tarnów | uklad |
+| Naprzód Jędrzejów | Korona Kielce | Jędrzejów | Naprzód Jędrzejów | uklad |
+
+## Lokalna sympatia bez wiersza na mapie: 156
+
+Działa dalej (mapa jej nie potwierdza ani nie wyklucza).
+
+| Klub | Sympatia | Miejscowość |
+|---|---|---|
+| AKS Ujanowice | Wisła Kraków | Ujanowice |
+| Arka Babice | Unia Oświęcim | Babice |
+| Barycz Sułów | Śląsk Wrocław | Sułów |
+| Brda Rytel | Arka Gdynia | Rytel |
+| Budowlani Lubsko | Promień Żary | Lubsko |
+| Burza Gręboszów | MKS Kluczbork | Gręboszów |
+| Błyskawica Kończyce Wielkie | CKS Piast Cieszyn | Kończyce Wielkie |
+| Błękitni Koskowice | Miedź Legnica | Koskowice |
+| Błękitni Modlnica | Wisła Kraków | Modlnica |
+| Calisia Kalisz Pomorski | Pogoń Szczecin | Kalisz Pomorski |
+| Cukrownik Baborów | GLKS Kietrz | Baborów |
+| Cyklon Rogoźnik | Górnik Wojkowice | Rogoźnik |
+| Czarni Nakło nad Notecią | Zawisza Bydgoszcz | Nakło nad Notecią |
+| Czarni Piasek | GKS Tychy | Piasek |
+| Czarni Wierzchosławice | Goplania Inowrocław | Wierzchosławice |
+| Czcibor Cedynia | Pogoń Szczecin | Cedynia |
+| Dolpasz Skokowa | Śląsk Wrocław | Skokowa |
+| Dąb Dąbrowa Białostocka | Jagiellonia Białystok | Dąbrowa Białostocka |
+| Dąb Dębno | Pogoń Szczecin | Dębno |
+| Dąb II Dębno | Pogoń Szczecin | Dębno |
+| Dąb Potulice | Zawisza Bydgoszcz | Potulice |
+| Dąbrovia Stara Dąbrowa | Pogoń Szczecin | Stara Dąbrowa |
+| Dąbrovia Wielogłowy | Sandecja Nowy Sącz | Wielogłowy |
+| Ehrle Dobra Szczecińska | Pogoń Szczecin | Dobra Szczecińska |
+| FA Mezar Nakło n/ Notecią | Zawisza Bydgoszcz | Nakło n/ Notecią |
+| Fortuna Wyry | Ruch Chorzów | Wyry |
+| GKP Kłodawa | Stilon Gorzów Wielkopolski | Kłodawa |
+| GKS Bobowo | Lechia Gdańsk | Bobowo |
+| GKS Gromadka | Zagłębie Lubin | Gromadka |
+| GKS Kołbacz | Pogoń Szczecin | Kołbacz |
+| GKS Manowo | Gwardia Koszalin | Manowo |
+| GKS Stawiguda | Stomil Olsztyn | Stawiguda |
+| GLKS Gaworzyce | Chrobry Głogów | Gaworzyce |
+| GLKS Jonkowo | Stomil Olsztyn | Jonkowo |
+| GLKS Wilkowice | BKS Stal Bielsko-Biała | Wilkowice |
+| Granit Rogoźnica | Miedź Legnica | Rogoźnica |
+| Gryf Polanów | Gwardia Koszalin | Polanów |
+| Halniak Targanice | Beskid Andrychów | Targanice |
+| Huragan Nowe Polaszki | Arka Gdynia | Nowe Polaszki |
+| Huragan Waksmund | Podhale Nowy Targ | Waksmund |
+| Hutnik Pieńsk | Nysa Zgorzelec | Pieńsk |
+| Iskra Banie | Pogoń Szczecin | Banie |
+| Iskra Czułów | Cracovia | Czułów |
+| Iskra Głogoczów | Wisła Kraków | Głogoczów |
+| Jantar Pawłowo | Chojniczanka Chojnice | Pawłowo |
+| Jurand Barciany | Granica Kętrzyn | Barciany |
+| KP MCK Mieroszów | Górnik Wałbrzych | Mieroszów |
+| KPT Nawojowa | Sandecja Nowy Sącz | Nawojowa |
+| KS Damianowo | Miedź Legnica | Damianowo |
+| KS Ludwikowice | Piast Nowa Ruda | Ludwikowice |
+| KS Wasilków | Jagiellonia Białystok | Wasilków |
+| KS Żórawina | Śląsk Wrocław | Żórawina |
+| Kaczawa Bieniowice | Miedź Legnica | Bieniowice |
+| Kalwarianka II Kalwaria Zebrzydowska | Wisła Kraków | Zebrzydowska |
+| Karolina Jaworzyna Śląska | Górnik Wałbrzych | Jaworzyna Śląska |
+| Kasztelania Santok | Stilon Gorzów Wielkopolski | Santok |
+| Kolejarz Czeremcha | Jagiellonia Białystok | Czeremcha |
+| Kolejarz Miłkowice | Miedź Legnica | Miłkowice |
+| Kolejarz Stróże | Wisła Kraków | Stróże |
+| Kora Korycin | Jagiellonia Białystok | Korycin |
+| LKS 35 Gierałtowice | Górnik Zabrze | Gierałtowice |
+| LKS Gorzów | Unia Oświęcim | Gorzów |
+| LKS Kamienica Polska | Raków Częstochowa | Kamienica Polska |
+| LKS Szymbark | Glinik Gorlice | Szymbark |
+| LKS Łużna | Glinik Gorlice | Łużna |
+| LZS Karłowice Wielkie | Odra Opole | Karłowice Wielkie |
+| Latarnik Choczewo | Arka Gdynia | Choczewo |
+| Lot Konopiska | Raków Częstochowa | Konopiska |
+| Lotnik Kryspinów | Cracovia | Kryspinów |
+| Lotnik Twardogóra | Śląsk Wrocław | Twardogóra |
+| MKS Debrzno | Arka Gdynia | Debrzno |
+| MKS Wołczyn | MKS Kluczbork | Wołczyn |
+| Mewa Kunice | Miedź Legnica | Kunice |
+| Michałowianka II Michałowice | Wisła Kraków | Michałowice |
+| Michałowianka Michałowice | Wisła Kraków | Michałowice |
+| Mieszko Mieszkowice | Pogoń Szczecin | Mieszkowice |
+| Morzycko Moryń | Pogoń Szczecin | Moryń |
+| Myśliwiec Tuchomie | Arka Gdynia | Tuchomie |
+| Nadwiślanin Gromiec | Unia Oświęcim | Gromiec |
+| Naprzód Żernica | Górnik Zabrze | Żernica |
+| Odrzanka Radziszewo | Pogoń Szczecin | Radziszewo |
+| Ogień Sękowa | Glinik Gorlice | Sękowa |
+| Ogniwo Piwniczna-Zdrój | Sandecja Nowy Sącz | Piwniczna-Zdrój |
+| Orkan Szczedrzykowice | Miedź Legnica | Szczedrzykowice |
+| Orzeł Balin | GKS Katowice | Balin |
+| Orzeł Bierzwnik | Pogoń Szczecin | Bierzwnik |
+| Orzeł Dębno | Unia Tarnów | Dębno |
+| Orzeł Goczałków | Miedź Legnica | Goczałków |
+| Orzeł Gołubie | Arka Gdynia | Gołubie |
+| Orzeł Iwanowice | Wisła Kraków | Iwanowice |
+| Orzeł Małkocin | Pogoń Szczecin | Małkocin |
+| Orzeł Otyń | Dozamet Nowa Sól | Otyń |
+| Orzeł Ryczów | Wisła Kraków | Ryczów |
+| Orzeł Trąbki Wielkie | Lechia Gdańsk | Trąbki Wielkie |
+| Pałuczanka Żnin | Lech Poznań | Żnin |
+| Piast Iłowa | Czarni Żagań | Iłowa |
+| Piast Zawidów | Nysa Zgorzelec | Zawidów |
+| Piławianka Piława Górna | Śląsk Wrocław | Piława Górna |
+| Pniówek Pawłowice Śląskie | GKS 62 Jastrzębie | Pawłowice Śląskie |
+| Podhalanin Biecz | Glinik Gorlice | Biecz |
+| Pogoń Duszniki-Zdrój | Śląsk Wrocław | Duszniki-Zdrój |
+| Pogoń II Lębork | Zawisza Bydgoszcz | Lębork |
+| Pogoń Lębork | Zawisza Bydgoszcz | Lębork |
+| Pogoń Połczyn-Zdrój | Kotwica Kołobrzeg | Połczyn-Zdrój |
+| Pogoń Wleń | Karkonosze Jelenia Góra | Wleń |
+| Pojezierze Prostki | Jagiellonia Białystok | Prostki |
+| Polan Żabno | Bruk-Bet Termalica Nieciecza | Żabno |
+| Polonia Ernestynów | Miedź Legnica | Ernestynów |
+| Polonia Iłowo | Polonia Warszawa | Iłowo-Osada |
+| Pomorzanin Serock | Zawisza Bydgoszcz | Serock |
+| Przemsza Klucze | GKS Katowice | Klucze |
+| Radowia Radowo Małe | Pogoń Szczecin | Radowo Małe |
+| Radunia Stężyca | Lechia Gdańsk | Stężyca |
+| Rybak Trzebież | Pogoń Szczecin | Trzebież |
+| Rycerz Legnickie Pole | Miedź Legnica | Legnickie Pole |
+| SHR Wojcieszyce | Stilon Gorzów Wielkopolski | Wojcieszyce |
+| Sokół Bożepole Wielkie | Arka Gdynia | Bożepole Wielkie |
+| Sokół Orzech | Ruch Radzionków | Orzech |
+| Sokół Pyrzyce | Pogoń Szczecin | Pyrzyce |
+| Sokół Smolec | Śląsk Wrocław | Smolec |
+| Sokół Staszkówka | Glinik Gorlice | Staszkówka |
+| Sowianka Sowno | Pogoń Szczecin | Sowno |
+| Sparta Augustów | Legia Warszawa | Augustów |
+| Sparta Grębocice | Chrobry Głogów | Grębocice |
+| Spartak Charsznica | Wisła Kraków | Charsznica |
+| Spartan Sosny | Stilon Gorzów Wielkopolski | Sosny |
+| Start Pruszcz | Zawisza Bydgoszcz | Pruszcz |
+| Start Warlubie | Olimpia Grudziądz | Warlubie |
+| Strażak-Pajda Rączna | Cracovia | Rączna |
+| Supraślanka Supraśl | Jagiellonia Białystok | Supraśl |
+| Sztorm Kosakowo | Arka Gdynia | Kosakowo |
+| Tempo Rzeszotary | Wisła Kraków | Rzeszotary |
+| Tor Laskowice Pomorskie | Zawisza Bydgoszcz | Laskowice Pomorskie |
+| Turośnianka Turośń Kościelna | Jagiellonia Białystok | Turośń Kościelna |
+| Tłuchovia Tłuchowo | Włocłavia Włocławek | Tłuchowo |
+| Unia Ciechanowiec | Jagiellonia Białystok | Ciechanowiec |
+| Unia Rosochata | Miedź Legnica | Rosochata |
+| Victoria Sianów | Gwardia Koszalin | Sianów |
+| Victoria Zalas | Wisła Kraków | Zalas |
+| WKS Wilczyce | Miedź Legnica | Wilczyce |
+| Warta Mstów | Raków Częstochowa | Mstów |
+| Warta Słońsk | Celuloza Kostrzyn nad Odrą | Słońsk |
+| Wierzbianka Wierzbna | Polonia-Stal Świdnica | Wierzbna |
+| Wikęd Luzino | Arka Gdynia | Luzino |
+| Wisła Dobrzyń nad Wisłą | Wisła Płock | Dobrzyń nad Wisłą |
+| Wisła II Dobrzyń nad Wisłą | Wisła Płock | Dobrzyń nad Wisłą |
+| Wybrzeże Rewalskie Rewal | Kotwica Kołobrzeg | Rewal |
+| Włókniarz Głuszyca | Górnik Wałbrzych | Głuszyca |
+| Włókniarz Leśna | Śląsk Wrocław | Leśna |
+| Zamek Kamieniec Ząbkowicki | Śląsk Wrocław | Kamieniec Ząbkowicki |
+| Zieloni Zielin | Pogoń Szczecin | Zielin |
+| Znicz Kłobuck | Raków Częstochowa | Kłobuck |
+| Zorza Dobrzany | Pogoń Szczecin | Dobrzany |
+| Zyndram Łącko | Sandecja Nowy Sącz | Łącko |
+| Łazowianka Łazy | Zagłębie Sosnowiec | Łazy |
+| Łokietek Brześć Kujawski | Włocłavia Włocławek | Brześć Kujawski |

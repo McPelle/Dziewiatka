@@ -7,6 +7,7 @@ import { AFILIACJE } from "../../data/derby";
 import { RELACJE_ZAGRANICZNE, bylaRelacja } from "../../data/kibiceSiec";
 import { EKIPY_ZAGRANICZNE } from "../../data/ekipyZagraniczne";
 import { RELACJE_KIBICOW } from "../../data/relacjeKibicow";
+import { PARY_ZE_ZRODLEM } from "../../data/paryNiepotwierdzone";
 import { odlegloscDrogowa, wspolrzedneMiasta } from "../../data/miasta";
 import { AFILIACJE_DODATKOWE } from "../../data/obozy";
 import { jestDerby, jestPrzyjazn } from "../derby";
@@ -18,10 +19,9 @@ import { druzynaKibicow, klubyPoNazwie } from "./druzyna";
 import { paryDanych, relacjaDanych, relacjaKlubow, toRezerwy } from "./siec";
 import type { TypRelacji } from "./typy";
 
-/** Przyjaciele spoza sieci relacji, potwierdzeni kartami ekip (scripts/kibice/dane/so.json, odczyt 2026-12-03). Liczą się jak układ. Pary bez źródła (lista „meczów przyjaźni”, obozy) nie wspierają: docs/PARY_BEZ_ZRODLA.md. */
-export const PARY_Z_KART: readonly (readonly [string, string])[] = [["Polonia Bydgoszcz", "GKM Grudziądz"], ["Czarni Słupsk", "Bytovia Bytów"]];
+/** Przyjaciele spoza sieci relacji, potwierdzeni źródłem (data/paryNiepotwierdzone.ts). Liczą się jak układ. Pary bez źródła gra pomija. */
 let _dod: Set<string> | null = null;
-const paryDodatkowe = (): Set<string> => (_dod ??= new Set(PARY_Z_KART.filter(([a, b]) => !relacjaDanych(a, b) && !bylaRelacja(a, b)).flatMap(([a, b]) => [`${a}\n${b}`, `${b}\n${a}`])));
+const paryDodatkowe = (): Set<string> => (_dod ??= new Set(PARY_ZE_ZRODLEM.filter(([a, b]) => !relacjaDanych(a, b) && !bylaRelacja(a, b)).flatMap(([a, b]) => [`${a}\n${b}`, `${b}\n${a}`])));
 let _ix: { n: number; m: Map<string, string[]> } | null = null;
 /** nazwa klubu → kluby, z którymi ma w danych zgodę, układ albo wspólny obóz */
 function partnerzyDanych(): Map<string, string[]> {
