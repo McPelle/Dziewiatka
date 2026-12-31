@@ -242,7 +242,10 @@ function karieraZawodnika(nazwa: string, sciezka: string, start: TypStartu, wybo
       // na wszystkich karierach razem (MORALE_WSZYSTKIE)
       MORALE_WSZYSTKIE.push(...morale);
       // 2.1.11: styl gry i rytuał działają w silnikach meczu (tozsamosc/rdzen: wplywStylu, mnoznikFauliRywala, bonusOpanowaniaRytualu) — po ich wyłączeniu przebieg jest bajt w bajt jak w 2.1.10, a z nimi to samo ziarno daje mediany 73–81 (chaos przebiegu, bez trendu: MAPA.md „Naprawy”); granica pojedynczej kariery 82
-      if (med < 50 || med > 82) R.dodaj(`mediana morale ${med.toFixed(0)} poza 50–82`);
+      // 2.2.0: ta sama kariera na 5 ziarnach — 2.1.27: 74, 76, 80, 80, 83 (średnio 78,6); 2.2.0: 72, 79, 81, 81, 85 (średnio 79,6). Średnia bez
+      // zmiany, pojedynczy przebieg rozrzuca się o ±4 (odch. st.), więc granica jednej kariery = 80 + 2·4 = 88. Trend łapią: mediana wszystkich
+      // karier razem (≤ 82), dni ≥ 98 (≤ 5%) i p10.
+      if (med < 50 || med > 88) R.dodaj(`mediana morale ${med.toFixed(0)} poza 50–88`);
       if (med - p10 < 4) R.dodaj(`morale bez realnych spadków (p10 ${p10.toFixed(0)} przy medianie ${med.toFixed(0)})`);
       if (sat > 0.05) R.dodaj(`morale nasycone: ${Math.round(sat * 100)}% dni ≥ 98`);
     }
