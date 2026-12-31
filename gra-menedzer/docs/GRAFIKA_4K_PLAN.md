@@ -133,6 +133,10 @@ Przebudowa siatek: `node scripts/postac4k/lod_zdejmij.mjs` (model bez dalszych p
 
 **Noga bez śladu getra (31.12.2026, KS1a).** Jasny i ciemny zawodnik w getrach do kolana, opuszczonych i za kolano, ta sama kamera i światło: łydka różni się od przedramienia o 0,8–1,0 ΔE (oko widzi od ok. 2), udo o 1,1–1,5, największy skok barwy na nodze 2,3. Pomiar: `arkusz3d.mjs kolorSkory plik.jpg --getry 1`, zdjęcie `27-getry-odcien-skory.jpg`.
 
+**Białka oczu, kark, czarne włosy (31.12.2026, 6.2c, T4).** Obraz oka trzyma w kanale A maskę tęczówki, a białko ma A = 0. Pomniejszanie na płótnie 2D (`pamiecKarty.mniejszeObrazyModelu`) kasowało mu kolor i po scaleniu wszyscy mieli czarne białka. Obraz jest teraz mniejszy od razu w modelu (2048 → 1024 px, 21 → 5,6 MB na karcie: `scripts/postac4k/oko_mniejsze.py`). Kark: włosy zaczynają się tam, gdzie kończy się farba (`fryzKrotka.liniaKarku`), i wydłużają się w górę — wcześniej pojedyncze strąki wisiały 3 cm na gołej szyi; skóra bez plam ze skanów i bez kanciastej krawędzi światła (`skoraKolana.wygladzNormalne`). Podkład pod jasnymi włosami ma w cieniu to samo światło co pasma. Czarne włosy odbijają 2–3% światła (L* ok. 17), nie zero. Zdjęcie `28-oczy-i-kark-przed-po.jpg`.
+
+**Kciuk na boku, spodenki w siadzie (31.12.2026, G40).** Przy szerszym tułowiu czubek kciuka wchodził 2–4,5 cm w koszulkę: kciuk obraca się w nasadzie o tyle, ile trzeba tej osobie (`receNaBiodrach.kciukNaBoku`). Spodenki siedzącego nigdzie nie schodzą pod skórę uda. Tester ubioru: 0 błędów.
+
 **WebGPU.** Twarz i włosy 4K celowo nie mają portu: scena z taką postacią zostaje na WebGL i wygląda wszędzie tak samo (`renderer/zgodnosc.ts`).
 
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
