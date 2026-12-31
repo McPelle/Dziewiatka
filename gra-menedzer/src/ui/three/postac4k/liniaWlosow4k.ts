@@ -34,7 +34,7 @@ export function kanalFryzury(p: Pick<ParametryTwarzy, "fryzura3d" | "fryzura" | 
 export function maskaLiniiWlosow(p: Pick<ParametryTwarzy, "fryzura3d" | "fryzura" | "dlugosc" | "ziarno">): MaskaLiniiWlosow | null {
   const kf = kanalFryzury(p); if (!kf || typeof document === "undefined" || typeof Image === "undefined") return null;
   const kanal = new THREE.Vector4(0, 0, 0, 0); kanal.setComponent(kf.k, kf.waga); // (Vector4() ma w = 1 — kanał maszynki dodawał się do każdej fryzury)
-  const fk = jestKrotka(p.fryzura3d) ? progiGory(fryzKrotka(p.fryzura3d!, p.ziarno, dlugoscKrotkiej(p))) : null; // krótkie i średnie: ciemniejsza farba tylko pod długą górą (te same progi co długość włosa)
+  const F = jestKrotka(p.fryzura3d) ? fryzKrotka(p.fryzura3d!, p.ziarno, dlugoscKrotkiej(p)) : null, fk = F ? (F.bok > 0.009 ? ([F.cien - 0.27, F.cien + 0.05, 2, 3] as const) /* boki dłuższe niż 9 mm też zasłaniają skórę: farba pod nimi jak głąb włosów, nie szary prześwit */ : progiGory(F)) : null; // krótkie i średnie: ciemniejsza farba tylko pod długą górą (te same progi co długość włosa)
   const kart = fk ? new THREE.Vector4(fk[0] * 57.3 + 4, fk[1] * 57.3, fk[2], fk[3]) : kf.kart ? new THREE.Vector4(...kf.kart) : new THREE.Vector4(200, 201, 2, 3); // bez kart: strefa poza mapą
   if (!wspolna) {
     const tex = new THREE.DataTexture(new Uint8Array(SZ * WYS * 4), SZ, WYS, THREE.RGBAFormat, THREE.UnsignedByteType);

@@ -76,7 +76,7 @@ const krotko = (t: WpisTrofeum) => `${t.kod === "pp-zdobywca" ? "Puchar Polski" 
 function startSceny(el: HTMLElement, nazwa: string, klucz: string, buduj: (scena: THREE.Scene, cam: THREE.PerspectiveCamera) => (t: number, dt: number) => void, bloom: number, naBrak: () => void, obraz: { prog: number; ekspozycja: number } = { prog: 0.92, ekspozycja: 1 }): () => void {
   const lekka = lekkaGrafika(), zBloomem = !lekka && bloom > 0;
   // P9: renderer z fabryki (WebGPU/WebGL) + prerender kadru + bateria; bloom (EffectComposer) = scena tylko WebGL
-  return startujScene(el, { nazwa, kadr: klucz, antialias: !lekka, tylkoWebGL: zBloomem || lekka }, (sz) => {
+  return startujScene(el, { nazwa, kadr: klucz, antialias: !lekka && !zBloomem, tylkoWebGL: zBloomem || lekka }, (sz) => {
     const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H()); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = obraz.ekspozycja;

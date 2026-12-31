@@ -94,6 +94,14 @@ function okolicaMiasta(miasto: string): string[] {
   return o;
 }
 
+/** Na płot mieści się 46 płócien. Klub, który ma ich więcej (Wisła Kraków, Ruch, Lechia, Stomil, Arka), wiesza zawsze główne,
+ *  a reszta zmienia się z kolejki na kolejkę — dawniej nadmiar nie wisiał nigdy. */
+const PLOT = 46, GLOWNE = 16;
+function naMecz(l: Flaga[], klucz: string): Flaga[] {
+  if (l.length <= PLOT) return l; const wolne = l.map((f, i) => ({ f, i })).filter((x) => x.i >= GLOWNE).map((x) => ({ ...x, w: rng(`naMecz|${klucz}|${x.f.tekst}|${x.i}`)() })).sort((a, b) => a.w - b.w), zdejmij = new Set(wolne.slice(0, l.length - PLOT).map((x) => x.i));
+  return l.filter((_, i) => !zdejmij.has(i)).slice(0, PLOT);
+}
+
 /** Ile flag / jak „mocna" scena kibicowska wg szczebla i renomy. */
 function sila(k: Klub) { return Math.max(0.05, (k.poziom <= 1 ? 1 : k.poziom <= 2 ? 0.75 : k.poziom <= 3 ? 0.55 : k.poziom <= 4 ? 0.4 : k.poziom <= 5 ? 0.25 : k.poziom <= 6 ? 0.15 : 0.07) * (0.6 + (k.renoma ?? 0.5) * 0.8)); }
 
@@ -149,7 +157,7 @@ function kulturaTrybunSurowa(s: StanGry, k: Klub, kolory: [string, string]): Kul
     for (const f of [...wg("grupa"), ...wg("haslo"), ...wg("dzielnica")]) dodaj(f);
     for (const f of wg("fanklub")) dodaj(f);
     const gr = [...(real?.ultras ?? []), ...(real?.chuligani ?? []), ...wszystkie!.filter((f) => f.typ === "ekipa" || f.typ === "grupa").map((f) => f.t)];
-    return { mlyn: real?.trybuna?.[0] ? `Młyn — ${real.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? [...new Set(gr)] : grupy, flagi: [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46), pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real?.zgody, realne: true };
+    return { mlyn: real?.trybuna?.[0] ? `Młyn — ${real.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? [...new Set(gr)] : grupy, flagi: naMecz([...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)], `${k.nazwa}|${s.sezon}|${s.kolejka}`), pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real?.zgody, realne: true };
   }
   if (real || wszystkie?.length) {
     // nazwy grup są znane, ale żadnego płótna nie potwierdzono zdjęciem — wiszą płótna klubu

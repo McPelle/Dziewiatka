@@ -6,6 +6,7 @@
 // Koszt: obliczenia na postać przy tworzeniu (bez pracy co klatkę); warunki i organizator raz na mecz (pamięć WeakMap po meczu).
 // Hala i plaża: strój dyscypliny ze sceny wygrywa (plaża boso, podeszwa halowa) — scena scala opcje po haku.
 // Hak nie woła rnd() silnika (generator ubioru jest deterministyczny z id osoby i klucza meczu); błąd nie zatrzymuje meczu.
+import { skompresuj } from "../jakosc4k/kompresjaNaKarcie";
 import { dnaOsoby } from "../../engine/dna";
 import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
 import { budowaSedziego } from "../../engine/budowaGra";
@@ -169,7 +170,7 @@ function projektKompletu(k: KontekstPostaci): { pt: ProjektTekstura; rekawy: THR
         bramkarz: k.bramkarz, sponsorzy: sponsorzyNaMecz(k.s, k.m, k.sd, sm), naszywki: (kl.endsWith("|deb") && naszywkiDebiutu(sm)) || sm.projekt, edycja: k.bramkarz ? undefined : sm.edycjaProjektu, herb: sm.herb ?? herbDruzyny(k) ?? null });
       pt.napisy = napisyProjektu(pr); pr.nazwisko = " "; // 2.3.0: numer i nazwisko maluje tkanina każdego zawodnika (nadrukKoszulki); sponsor nad nazwiskiem zostawia na nie miejsce
       void Promise.all([malujProjekt(pr, Rp, c, { rekawy: "osobno" }), malujRekawy(pr, Rr, cR, { opaska3d: true, opaskiDrugie3d: true })])
-        .then(() => { tex.needsUpdate = true; texR.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
+        .then(async () => { for (const t of [tex, texR]) if (!(await skompresuj(t))) t.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
       wynik = { pt, rekawy: texR };
     }
   } catch (e) { console.warn("[postac] projekt kompletu:", e); wynik = null; }

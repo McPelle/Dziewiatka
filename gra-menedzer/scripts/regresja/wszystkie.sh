@@ -20,10 +20,14 @@ LISTA=$(cat <<'L'
 kariera-zawodnika/test_starzenie.ts
 kariera-zawodnika/test_kadraPrzelom.ts
 kibice/wulgarne.ts
+kibice/wsparcieZgod.ts
 latka204/tester.ts
 mecz3d/laboratorium.ts --mecze 40
 mecz3d/obrotPilki.ts
 mecz3d/kontrole.ts
+jakosc4k/morfy.test.ts
+grafika4k/bialka.mjs
+jakosc4k/astc.test.ts
 latka166/test_unikalnosc_swiata.ts
 kariera-zawodnika/test_rozwoj_juniorow.ts
 latka201/tester.ts
