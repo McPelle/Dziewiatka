@@ -117,12 +117,12 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - Szerokość pasa buforowego i wysokość ogrodzenia sektora w niższych ligach: nieznalezione.
 
 ## SW1 — potężni kibice w młynie i w sektorze gości
-- MODEL, bez źródła liczb: ilu ich jest (najwyżej 70 w młynie, 5% gości i najwyżej 45, w hali i na plaży co piąty z grupy dopingującej, najwyżej 10), 60% ciężkich i 40% suchych, wiek 26–47, połowa w czarnej czapce z daszkiem, bez koszulki 34% u siebie i 52% na wyjeździe, tylko gdy jest ciepło.
+- MODEL, bez źródła liczb: ilu ich jest (najwyżej 70 w młynie, 5% gości i najwyżej 45, w hali i na plaży co piąty z grupy dopingującej, najwyżej 10), 60% ciężkich, wiek 25–50, połowa w czarnej czapce z daszkiem, bez koszulki 34% u siebie i 52% na wyjeździe, tylko gdy jest ciepło.
 - Szczebel ligi działa przez wielkość młyna i sektora: im mniejsza ekipa, tym mniej takich osób. Osobnych danych o niższych ligach brak.
-- Zdejmowanie koszulek po golu: nie ma. Tłum ma stały ubiór na cały mecz, a nagła zmiana wyglądałaby jak przeskok.
-- Oparcie łokciami o płot i koszulka za paskiem albo na siatce: nie ma. Są ręce skrzyżowane, opuszczone i uniesione.
-- Złamany nos i „kalafiorowe” ucho: nie ma, twarze należą do modelu grafiki.
-- Tatuaże to własny ornament (rozety, pióra, wachlarze). Bez herbów, liter i liczb.
+- Po golu swojej drużyny koszulki zdejmuje jeszcze ok. 46% (goście ok. 40%), każdy w innej chwili (1–8 s), po ok. 1,5 minuty zakładają je z powrotem. MODEL.
+- Pierwszy rząd: ok. 58% opiera się łokciami o płot. Koszulka za paskiem u ok. 60% osób bez koszulki, kilka wisi na poręczy. MODEL.
+- Złamany nos ok. 30%, zgrubiałe ucho ok. 22%. MODEL.
+- Tatuaże: własny ornament oraz herb swojego klubu na sercu, ramieniu albo plecach (czarno-szary, z lekką barwą). Bez wzorów prawdziwych osób.
 - Kamizelka FOTO: źródło mówi, że wydaje ją klub i trzeba ją mieć na sobie przez cały mecz (lechpoznan.pl „Wytyczne dla fotoreporterów”, stalmielec.com „Regulamin medialny”). Kolor i numer to MODEL.
 
 ## Barwy widowni z daleka

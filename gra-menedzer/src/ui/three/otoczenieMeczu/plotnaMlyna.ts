@@ -3,6 +3,7 @@
 // transparent z hasłem podnoszony nad płótnami oraz flagi na kijach w rękach prawdziwych kibiców z tłumu (tkanina z bezwładnością).
 // Napisy tylko z danych gry (engine/flagi: KulturaTrybun.flagi); płótno dopełniające ścianę jest bez napisu albo z nazwą klubu / miasta.
 // Wszystko w jednym atlasie na mecz: ściany = 1 rysowanie, flagi na kijach = 1 rysowanie. Wygląd i rozmiary — MODEL (własny rysunek).
+import { U_UBIOR } from "../zasoby/ubiorKibicow";
 import { GODLO_RP_URI } from "../../../data/godloRpDane";
 import * as THREE from "three";
 import type { Flaga, WygladFlagi } from "../../../engine/flagi";
@@ -164,6 +165,11 @@ export function plotnaMlyna(cel: THREE.Object3D, o: OpcjePlocien, barierka?: Rza
   for (const { r, q, s } of hasla) plotno(r, q, s, r.podloga + 1.06 + q.h, -0.1, q.p.ziarno, 1);
   // poręcz, do której wiążą sznurki
   for (const r of new Set(sciany.map((x) => x.r))) { const L = r.do - r.od, y = r.podloga + 1.1, n = pos.length / 3; for (const s of [0, L]) for (const [dy, dz] of [[0.025, 0.02], [-0.025, 0.02], [-0.025, -0.03], [0.025, -0.03]]) { pos.push(...pkt(r, s, y + dy, dz)); uv.push(...BIALY); ruch.push(0, 0, 0, 0); } for (let i = 0; i < 4; i++) { const a = n + i, b2 = n + ((i + 1) % 4); idx.push(a, b2, a + 4, a + 4, b2, b2 + 4); } }
+  // SW1: koszulki przewieszone przez poręcz naprzeciw środka młyna i sektora gości — gdy jest ciepło, część potężnych kibiców stoi bez nich
+  if (!o.las && U_UBIOR.uZima.value < 0.25) { const pk: number[] = [], ik: number[] = [], NX = 10, NY = 12; for (const r of new Set(sciany.map((x) => x.r))) { const l = losP(Math.round(r.linia * 97) + (r.zn > 0 ? 31 : 7)), y0 = r.podloga + 1.13, sr = (r.od + r.do) / 2 - r.od, ile = Math.min(o.lekki ? 3 : 6, Math.floor((r.do - r.od) / 3)); for (let n = 0; n < ile; n++) { const s0 = sr + (n - (ile - 1) / 2) * 2.1 + (l() - 0.5) * 1.3, szer = 0.5 + l() * 0.12, przodD = 0.34 + l() * 0.12, tylD = 0.22 + l() * 0.12, f = l() * 9, b = pk.length / 3;
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const u = i / NX - 0.5, v = j / NY, d = -tylD + v * (tylD + przodD), nad = Math.abs(d) < 0.05, y = nad ? y0 + 0.012 * Math.cos((d / 0.05) * 1.57) : y0 - (Math.abs(d) - 0.05) * (1 - 0.06 * Math.sin(u * 9 + f)), glab = nad ? (d / 0.05) * 0.045 : (d > 0 ? 2.6 : -1) * (0.045 + 0.018 * (Math.sin(u * 21 + f) + 1) * Math.min(1, Math.abs(d) * 4)); pk.push(...pkt(r, s0 + u * szer * (1 - 0.1 * Math.min(1, Math.abs(d) * 3)), y, 0.005 + glab)); }
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const p = b + j * (NX + 1) + i; ik.push(p, p + NX + 1, p + 1, p + 1, p + NX + 1, p + NX + 2); } } }
+    if (pk.length) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pk, 3)); g.setIndex(ik); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x141417, side: THREE.DoubleSide })); m.name = "koszulkiNaPoreczy"; cel.add(m); obiekty.push(m); } }
   const material = () => new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.22, side: THREE.DoubleSide });
   if (pos.length) { const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); ge.setAttribute("aRuch", new THREE.Float32BufferAttribute(ruch, 4)); ge.setAttribute("aLustro", new THREE.Float32BufferAttribute(Float32Array.from({ length: pos.length / 3 }, (_, i) => lus[i] ?? 1), 1)); ge.setIndex(idx); ge.computeVertexNormals(); const m = material();
     m.onBeforeCompile = (sh) => { sh.uniforms.uCzasP = o.uCzas; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aRuch; uniform float uCzasP;").replace("#include <begin_vertex>", `#include <begin_vertex>
