@@ -1,4 +1,4 @@
-# Kroki z `docs/PLAN_MECZ3D.md` w nowym silniku: działa / część / brak (30.12.2026)
+# Kroki z `docs/PLAN_MECZ3D.md` w nowym silniku: działa / część / brak (31.12.2026)
 
 „Dowód” to plik, który to robi, i miejsce, gdzie to widać: zdjęcie z `docs/zrzuty/mecz3d-silnik2/` albo narzędzie, które to sprawdza.
 Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: nie zrobione.**
@@ -13,11 +13,11 @@ Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: n
 | 6 karty nad murawą | działa | 11 kart w ustawieniu i ramka trenera, obie drużyny | `silnik/obraz/KartySkladu.tsx` |
 | 7 gwizdek i pominięcie | działa | dotknięcie pomija przelot, tunel i karty | `narzedzia/przebieg.mjs` |
 | 8 race i oprawa | działa | z danych gry o kibicach klubu | `cieszynka-lawka.jpg` |
-| 9 kamera TV | działa | | `kamera-tv-postacie-przed-po.jpg` |
+| 9 kamera TV | działa | obok transmisji 11 widoków do wyboru i kamera zawodnika za plecami, osobno dla boiska, hali i plaży; wysokość i zbliżenie na suwakach | `silnik/obraz/kameryGry.ts`, `kamery-boisko-4k.jpg`, `kamery-hala-4k.jpg`, `kamery-plaza-4k.jpg` |
 | 10 tabelka wyniku | działa | oprawa TV gry, doliczony czas, napisy pod wynikiem | `film_57s.mp4` |
 | 11 sterowanie dotykowe | działa | gałka i przyciski zależne od sytuacji, dwa palce naraz; prawdziwy dotyk sprawdzony też w hali | `silnik/gra/gracz.ts`, `narzedzia/palec.mjs` |
-| 12 znacznik zawodnika | działa | | `film_57s.mp4` |
-| 13 mini-mapa | działa | | `film_57s.mp4` |
+| 12 znacznik zawodnika | działa | pierścień w barwie drużyny, strzałka, nazwisko i pasek kondycji; czytelny na trawie, parkiecie i piasku, nie chowa się pod wynikiem | `silnik/obraz/znacznik.ts`, `kamery-plaza-4k.jpg` |
+| 13 mini-mapa | działa | blednie, gdy ktoś jest pod nią | `silnik/obraz/znacznik.ts` |
 | 14 murawa | działa | pasy, zużycie, mokra, śnieg, boisko odśnieżone i zimowa piłka | `ruch-stroju-i-slady.jpg` |
 | 15 bandy LED | działa | „GOL!” z nazwiskiem | `gol-radosc.jpg` |
 | 16 małe okienka | działa | porównanie zawodników, komunikaty taktyczne | `silnik/obraz/Okienka.tsx` |
@@ -33,13 +33,13 @@ Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: n
 | 27 krótkie powtórki | działa | spalony, faul, obrona, pudło | `silnik/obraz/powtorki.ts` |
 | 28 po celnym strzale | działa | zbliżenie i belka ze statystyką | `silnik/przerwy.ts` |
 | 29–31 faul, kartki, gra w dziesięciu | działa | sędzia z kartką, ostrzeżenie, zejście z boiska | `zolta-kartka.jpg` |
-| 32 zmiana | działa | tablica, karty obu zawodników, owacja | `zmiana-trener.jpg`, `zmiana-owacja.jpg` |
+| 32 zmiana | działa | tablica z dwiema dużymi liczbami, uścisk schodzącego z wchodzącym przy linii, karty obu zawodników, owacja | `tablica-zmian-przed-po.jpg`, `uscisk-sceny-4k.jpg`, `zmiana-owacja.jpg` |
 | 33, 34b przerwa i zejście | działa | gwizdek i napis od razu, trener z ręką na ramieniu zawodnika | `przerwa-trener.jpg` |
 | 34 ekran przerwy i pauzy | działa | wynik, strzelcy, statystyki, najlepsi, przyciski, pasek kolejki | `silnik/obraz/PlanszaPrzerwy.tsx`, `ekran-przerwy-i-konca.jpg` |
 | 34a skład w pauzie | działa | menu gry: boisko z kartami, ławka, formacje, zmiany | `src/ui/mecz/MenuPauzy.tsx` |
 | 35 bez reklam | działa | | |
 | 36 końcowy gwizdek | działa | trzy gwizdki i napis od razu | `silnik/przerwy.ts` |
-| 37 reakcje po meczu | działa | radość, rozczarowanie, podanie rąk, trenerzy | `po-meczu-trenerzy.jpg`, `po-meczu-kibice.jpg` |
+| 37 reakcje po meczu | działa | radość, rozczarowanie, prawdziwe uściski dłoni (zwykły i na kciuk), trenerzy, wymiana koszulek na boisku, w hali i na plaży | `uscisk-dloni-zblizenie-4k.jpg`, `uscisk-sceny-4k.jpg`, `po-meczu-kibice.jpg` |
 | 38 zawodnik meczu | część | ogłasza go spiker i jest na ekranie końca; nie ma osobnej planszy na tle drużyny | `silnik/obraz/PlanszaPrzerwy.tsx` |
 | 39 wywiad pomeczowy | część | scena wywiadu jest w grze (panel mediów), nie otwiera się prosto z meczu | `src/ui/rozglos/Wywiad3D.tsx` |
 | 40 ekran po meczu | działa | statystyki, najlepszy z każdej drużyny, „Skrót meczu”, „Dalej” | `ekran-przerwy-i-konca.jpg` |
