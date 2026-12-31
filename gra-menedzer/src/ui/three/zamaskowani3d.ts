@@ -37,11 +37,18 @@ function komin(kolor: string): THREE.Mesh {
 export type Maska = 0 | 1 | 2 | 3 | 4;
 const BLUZY = ["#17181b", "#22252b", "#2b2f38", "#1a2130", "#4b4f56", "#24291f", "#5a5f52", "#3b2226", "#6b6f75", "#2f3f5c"], SPODNIE = ["#1b1d22", "#2c3a52", "#55708f", "#7a7362", "#3a3d43", "#25304a", "#8a8d91", "#17181b"], BUTY = ["#e9e7e2", "#1a1c20", "#c9ccd1", "#2b2f36"], PELERYNY = ["#20242b", "#e4e6e8", "#28313f", "#2d3b33"];
 
+/** rysunek mankietu rękawiczek zależy tylko od ich koloru: jeden na kolor, nie osobny dla każdej osoby w grupie (po 2,6 MB pamięci karty) */
+const MANKIETY = new Map<string, { map: THREE.Texture | null; bumpMap: THREE.Texture | null }>();
+function wspolnyMankiet(p: Postac, kolor: string): void {
+  p.g.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "MankietRekawic") return; const k = m.material as THREE.MeshStandardMaterial; if (!k.map) return;
+    const j = MANKIETY.get(kolor); if (!j) { MANKIETY.set(kolor, { map: k.map, bumpMap: k.bumpMap ?? null }); return; } if (j.map === k.map) return; k.map.dispose(); k.bumpMap?.dispose(); k.map = j.map; if (k.bumpMap) k.bumpMap = j.bumpMap; });
+}
 /** Zamaskowany człowiek. `nr` — numer w grupie (wariant i kolory), `ziarno` — wspólne dla grupy (kolor peleryn). */
 export function zamaskowany(id: string, nr: number, ziarno: number, w: WarunkiOsoby, o: { dna?: number; budowa?: OpcjeOsoby3D["budowa"]; seed?: number; lekka?: boolean; maska?: Maska; /** kolor kombinezonu grupy (pod oprawę) */ kombinezon?: string }): Postac {
   const maska = o.maska ?? (wys(nr, ziarno % 89 + 2) < 0.27 ? 4 : (nr + (ziarno % 3)) % 3) as Maska, bluza = maska === 4 ? (o.kombinezon ?? "#e9ebec") : maska === 3 ? PELERYNY[ziarno % PELERYNY.length] : BLUZY[Math.floor(wys(nr, ziarno % 97) * BLUZY.length)], u = ubiorOsoby("pirotechnik", id, w);
   Object.assign(u, { koszulka: bluza, dodatek: bluza, spodnie: maska === 4 ? bluza : SPODNIE[Math.floor(wys(nr, 5) * SPODNIE.length)], buty: BUTY[Math.floor(wys(nr, 9) * BUTY.length)], dlugiRekaw: true, szalik: false, czapka: maska === 2 ? "z daszkiem" : maska === 1 ? null : "kominiarka", kolorCzapki: ["#121214", "#1d2026", "#2a2d33"][nr % 3] });
-  const p = postacZUbioru(u, { dna: o.dna, budowa: o.budowa, osoba: id, seed: o.seed ?? 700 + nr, lekka: o.lekka, lod: 0, rekawiczki: ["#111214", "#8a6a3a", "#2a3550", "#33363b", "#5b6066"][Math.floor(wys(nr, 11) * 5)] /* cienkie czarne, robocze, zimowe */ } as never, false);
+  const rek = ["#111214", "#8a6a3a", "#2a3550", "#33363b", "#5b6066"][Math.floor(wys(nr, 11) * 5)];
+  const p = postacZUbioru(u, { dna: o.dna, budowa: o.budowa, osoba: id, seed: o.seed ?? 700 + nr, lekka: o.lekka, lod: 0, rekawiczki: rek } as never, false); wspolnyMankiet(p, `${rek}|${o.lekka ? 1 : 0}`);
   // ubranie jako bryła (odziez3d — wspólny moduł sesji strojów): bluza albo kurtka z kapturem, dżinsy / dres; kombinezon — kurtka i spodnie z tego samego materiału
   const kurtka = maska === 4 || (maska !== 3 && wys(nr, 21) < 0.45), jeden = maska === 4 ? [bluza, bluza, "#c9ced2", "#dfe3e5"] : koloryOdziezy(bluza, bluza);
   if (maska === 3) { luzneCzesci(p, "peleryna"); dolLuzny(p, bluza, { dol: 0.7, luz: 0.045, rough: 0.35 }); } else zalozOdziez(p.rig, kurtka ? "kurtka" : "bluza", jeden, !!o.lekka);
