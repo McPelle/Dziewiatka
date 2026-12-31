@@ -45,7 +45,7 @@ export function siatkaOpaskiModelu(rodzaj: "frotka" | "opaska", kolor: string, l
 }
 const geometrie = new Map<string, THREE.BufferGeometry>();
 /** 2.3.0 (pamięć): po meczu znikają fryzury i kopie głów jego uczestników — bez tego każdy mecz zostawiał ok. 50 MB. Następna scena policzy tylko swoje. */
-export function zwolnijFryzury(): void { for (const g of geometrie.values()) g.dispose(); geometrie.clear(); pamiec4k.clear(); glowy4kM.clear(); doObrazka.clear(); zapomnijKarty(); }
+export function zwolnijFryzury(): void { for (const g of geometrie.values()) g.dispose(); geometrie.clear(); glowy4kM.clear(); doObrazka.clear(); zapomnijKarty(); }
 // 2.3.0 (pamięć telefonu): włosy rosną na czaszce konkretnej osoby, więc każda ma własną siatkę (1–8 MB) i własną głowę (0,6 MB). Limit 80 sztuk nic nie dawał — lista zawodników w menu zostawiała setki MB.
 // Obrazek z menu (awatar, zdjęcie stroju) jest zapisany na stałe, a jego włosy po narysowaniu nikomu nie są potrzebne: `wlosyDoObrazka` znaczy je w chwili liczenia, `zapomnijWlosyObrazkow` oddaje.
 // Włosy, po które w międzyczasie sięgnęła inna scena (mecz, okno 360°), tracą znak i zostają.
