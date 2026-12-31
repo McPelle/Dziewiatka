@@ -109,13 +109,22 @@ export function teksturaNadrukow(o: { dom: { tekst: string; herb?: string; barwy
   return t;
 }
 
+/** SW1: wzory tatuaży klubowych: herb z danych gry, rok założenia (gdy znany) i nazwa klubu albo miasto; górny pas — gospodarze, dolny — goście. Pola: 0–256 herb, 256–512 rok, 512–1024 napis. Bez herbu w danych pole zostaje puste. */
+export function teksturaTatuazy(o: Record<"dom" | "gosc", { nazwa: string; miasto?: string; rok?: number; herb?: string }>): THREE.Texture {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 512; const x = c.getContext("2d")!, t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; x.textAlign = "center"; x.textBaseline = "middle";
+  const napis = (s: string, cx: number, cy: number, szer: number, wys: number) => { let px = wys; const f = () => { x.font = `italic 700 ${px}px "Old English Text MT", Georgia, "Times New Roman", serif`; }; f(); const m = x.measureText(s).width; if (m > szer) { px = Math.max(40, (px * szer) / m); f(); } x.lineJoin = "round"; x.strokeStyle = "#0d0f12"; x.lineWidth = Math.max(3, px * 0.06); x.strokeText(s, cx, cy, szer); const g = x.createLinearGradient(0, cy - px * 0.5, 0, cy + px * 0.5); g.addColorStop(0, "#0d0f12"); g.addColorStop(1, "#3a3d42"); x.fillStyle = g; x.fillText(s, cx, cy, szer); };
+  ([o.dom, o.gosc] as const).forEach((q, w) => { const Y = w * 256; if (q.rok) napis(String(q.rok), 384, Y + 128, 236, 118); const n = q.nazwa.length <= 16 || !q.miasto ? q.nazwa : q.miasto; if (n) napis(n, 768, Y + 122, 490, 150); x.strokeStyle = "#1a1c20"; x.lineWidth = 5; x.beginPath(); x.moveTo(560, Y + 206); x.quadraticCurveTo(768, Y + 236, 976, Y + 206); x.stroke();
+    if (q.herb) { const im = new Image(); im.onload = () => { const s = 244 / Math.max(im.width, im.height, 1); x.drawImage(im, 128 - (im.width * s) / 2, Y + 128 - (im.height * s) / 2, im.width * s, im.height * s); t.needsUpdate = true; }; im.src = q.herb; } });
+  return t;
+}
+
 /** Kibice reprezentacji (ui/kibice/ubiorKadry): dwie barwy kompletu, trzecia na szaliki i czapki; wzór koszulki: 1 gładka, 2 pasy, 3 szachownica. */
 export interface BarwyKadryKibicow { k: [string, string]; trzecia?: string; wzor: 1 | 2 | 3 }
 /** Uniformy barw materiału kibiców (per stadion): uKlub1/2 — gospodarze, uGosc1/2 — sektor gości; `kadry` — mecz reprezentacji (bez wzorów koszulek klubowych). */
 export function uniformyBarw(k1: string, k2: string, g?: [string, string], kadry?: [BarwyKadryKibicow | undefined, BarwyKadryKibicow | undefined], /** barwy przyjaciół: gospodarzy i gości (szaliki pół na pół) */ zgody?: [[string, string] | undefined, [string, string] | undefined]): Record<string, THREE.IUniform> {
   const trz = (b?: BarwyKadryKibicow) => { const c = new THREE.Color(); return b ? c.set(b.trzecia ?? b.k[1]) : c.setRGB(-1, 0, 0); }; // −1: klub, bez trzeciej barwy
   const zg = (b: [string, string] | undefined, swoj: string) => { if (!b) return new THREE.Vector4(0, 0, 0, 0); const c = new THREE.Color(b[0].toLowerCase() === swoj.toLowerCase() ? b[1] : b[0]); return new THREE.Vector4(c.r, c.g, c.b, 1); };
-  return { uWzorK: { value: new THREE.Vector2(kadry?.[0]?.wzor ?? 0, kadry?.[1]?.wzor ?? 0) }, uTrz1: { value: trz(kadry?.[0]) }, uTrz2: { value: trz(kadry?.[1]) }, /* 2.4.0, KZG: barwa zaprzyjaźnionego klubu na szalikach pół na pół (gospodarze, goście); w = włączone */ uZgD: { value: zg(zgody?.[0], k1) }, uZgG: { value: zg(zgody?.[1], g?.[0] ?? k2) }, uKlub1: { value: new THREE.Color(k1) }, uKlub2: { value: new THREE.Color(k2) }, uGosc1: { value: new THREE.Color(g?.[0] ?? k2) }, uGosc2: { value: new THREE.Color(g?.[1] ?? k1) }, uNadr: { value: pustyNadruk() } };
+  return { uWzorK: { value: new THREE.Vector2(kadry?.[0]?.wzor ?? 0, kadry?.[1]?.wzor ?? 0) }, uTrz1: { value: trz(kadry?.[0]) }, uTrz2: { value: trz(kadry?.[1]) }, /* 2.4.0, KZG: barwa zaprzyjaźnionego klubu na szalikach pół na pół (gospodarze, goście); w = włączone */ uZgD: { value: zg(zgody?.[0], k1) }, uZgG: { value: zg(zgody?.[1], g?.[0] ?? k2) }, uKlub1: { value: new THREE.Color(k1) }, uKlub2: { value: new THREE.Color(k2) }, uGosc1: { value: new THREE.Color(g?.[0] ?? k2) }, uGosc2: { value: new THREE.Color(g?.[1] ?? k1) }, uNadr: { value: pustyNadruk() }, /** SW1: herb, rok i nazwa do tatuaży */ uTatu: { value: pustyNadruk() } };
 }
 
 /** Deklaracje GLSL fragmentu (uniformy ubioru i barw). */

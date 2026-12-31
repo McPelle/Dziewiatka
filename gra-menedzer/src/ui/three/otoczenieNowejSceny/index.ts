@@ -15,6 +15,7 @@
 // — bliżej) sylwetki, a schowana postać odpięta od sceny (bez macierzy szkieletu co klatkę); poza — po kolei kilka na klatkę.
 // Profil „lekki”: wszyscy jako sylwetki, mniej flag, race w wersji lekkiej (bez światła, mniej dymu); spadek jakości w grze do
 // najniższej — flagi do limitu, bez radiowozów i stojaków. Hala / plaża: nic (null). Bez rnd() silnika — warianty z ziarna id.
+import { rokZalozeniaKlubu } from "../../../engine/generatorBrandinguLig/edycje";
 import { ludzieHali } from "./ludzieHali";
 import * as THREE from "three";
 import { zarejestrujHakOtoczenia, type KontekstOtoczenia, type OtoczenieSceny } from "../../mecz3d/haki";
@@ -35,7 +36,7 @@ import { pozycjeRac, stworzRace, type Race } from "../zasoby/race";
 import { fajerwerki, pulapDachu, sektorZObrysu, zaslonaDymu, type Sektor3D } from "../fajerwerki3d";
 import type { PirotechnikaOprawy } from "../../../engine/generatorKibicow/typy";
 import { zwolnijScene } from "../sprzatanie";
-import { teksturaNadrukow } from "../zasoby/ubiorKibicow";
+import { teksturaNadrukow, teksturaTatuazy } from "../zasoby/ubiorKibicow";
 import { krotka } from "../../../engine/generatorKibicow/tekst";
 import type { Klub } from "../../../engine/types";
 import { listyZOdleglosci } from "../lzejszaOdziez";
@@ -57,10 +58,10 @@ const wysKadru = () => (typeof window === "undefined" ? 700 : window.innerHeight
 /** nazwa klubu i herb na koszulkach kibiców (tłum i kibice z bliska — wspólny uniform materiału) */
 function nadrukiKoszulek(k: KontekstOtoczenia): () => void {
   if (typeof document === "undefined") return () => {};
-  const opis = (id: string, i: 0 | 1) => { const q = k.s.kluby[id] as Klub | undefined, f = k.druzyny?.[i]; if (q) return { tekst: krotka(q), herb: herbKlubu(q), barwy: barwyKlubu(q.nazwa) as [string, string] };
-    return { tekst: f ? krotka({ nazwa: f.nazwa.replace(/\b(futsal|beach|soccer|team|sekcja|plaża|plażowa|BSC?|FS)\b/gi, " ").replace(/\s+/g, " ").trim() || f.nazwa, miasto: f.miasto ?? "" }) : "", herb: f?.herb ?? undefined, barwy: (f ? barwyKlubu(f.nazwa) : ["#ffffff", "#222222"]) as [string, string] }; }; let t: THREE.Texture | null = null;
-  try { t = teksturaNadrukow({ dom: opis(k.m.dom.klubId, 0), gosc: opis(k.m.gosc.klubId, 1) }); } catch { return () => {}; }
-  const ust = new Set<THREE.IUniform>(); k.stadion.traverse((o) => { const u = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData?.kibic3d?.barwy?.uNadr as THREE.IUniform | undefined; if (u && !ust.has(u)) { ust.add(u); u.value = t; } }); return () => t?.dispose();
+  const opis = (id: string, i: 0 | 1) => { const q = k.s.kluby[id] as Klub | undefined, f = k.druzyny?.[i]; if (q) return { tekst: krotka(q), nazwa: krotka(q), miasto: q.miasto, rok: rokZalozeniaKlubu(q), herb: herbKlubu(q), barwy: barwyKlubu(q.nazwa) as [string, string] };
+    return { tekst: f ? krotka({ nazwa: f.nazwa.replace(/\b(futsal|beach|soccer|team|sekcja|plaża|plażowa|BSC?|FS)\b/gi, " ").replace(/\s+/g, " ").trim() || f.nazwa, miasto: f.miasto ?? "" }) : "", nazwa: f?.nazwa ?? "", miasto: f?.miasto ?? undefined, rok: f ? rokZalozeniaKlubu({ nazwa: f.nazwa } as Klub) : undefined, herb: f?.herb ?? undefined, barwy: (f ? barwyKlubu(f.nazwa) : ["#ffffff", "#222222"]) as [string, string] }; }; let t: THREE.Texture | null = null, tt: THREE.Texture | null = null;
+  try { const o = { dom: opis(k.m.dom.klubId, 0), gosc: opis(k.m.gosc.klubId, 1) }; t = teksturaNadrukow(o); tt = teksturaTatuazy(o); } catch { return () => {}; }
+  const ust = new Set<THREE.IUniform>(); k.stadion.traverse((o) => { const u = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData?.kibic3d?.barwy?.uNadr as THREE.IUniform | undefined; if (u && !ust.has(u)) { ust.add(u); u.value = t; const b = ((o as THREE.Mesh).material as THREE.Material).userData.kibic3d.barwy; if (b.uTatu && tt) b.uTatu.value = tt; } }); return () => { t?.dispose(); tt?.dispose(); };
 }
 /** 2.2.0: hala i plaża — najbliżsi kibice jako model zawodnika (jak na stadionie) */
 function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
