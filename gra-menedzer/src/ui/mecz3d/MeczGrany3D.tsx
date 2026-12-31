@@ -106,6 +106,7 @@ import { odlegloscWolnego, ZASIEG_WOLNEGO, type Odgrywacz } from "./rdzen/odgryw
 import { KLIP_GLOWKI, lotKlipuGlowki, przesuniecieGlowki } from "./rdzen/glowka"; // pojedynek główkowy: klip z wyskokiem w czasie lotu piłki
 import { bokMapyCieni, obnizkaPoAwariach, probkiMsaaEkranu, PROFILE, profilPoAwariach, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc";
 import { historiaRestartow } from "../stabilnosc/czarnaSkrzynka";
+import { miejsceNaScene3D } from "../obraz3d/renderer";
 import { MiniMapa, Tabelka, Znacznik, skrotKlubu, type StanTabelki } from "./hud/Hud";
 import { Galka, PrzyciskiMeczu, type Akcja } from "./hud/Sterowanie";
 import { PowlokaPozioma } from "./PowlokaPozioma";
@@ -285,7 +286,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // Safari na iPhonie: główna ścieżka WebGL2 (decyzja: gracz gra w przeglądarce/PWA); WebGPU tam, gdzie stabilne (Chrome)
       const ios = /iPhone|iPad/.test(navigator.userAgent);
       try { void (navigator as Navigator & { storage?: { persist?: () => Promise<boolean> } }).storage?.persist?.(); } catch { /* bez trwałej pamięci */ }
-      fz("d_przedRendererem"); u = await utworzRenderer({ nazwa: "mecz-grany", antialias: reg.jakosc.cienie > 0 && !reg.jakosc.bloom /* z kompozytorem płótno dostaje gotowy obraz: jego wygładzanie nic nie daje, a na iPhonie bierze ok. 100 MB */, tylkoWebGL: true }); fz("d_rendererUtworzony");
+      fz("d_przedRendererem"); miejsceNaScene3D("mecz"); u = await utworzRenderer({ nazwa: "mecz-grany", antialias: reg.jakosc.cienie > 0 && !reg.jakosc.bloom /* z kompozytorem płótno dostaje gotowy obraz: jego wygładzanie nic nie daje, a na iPhonie bierze ok. 100 MB */, tylkoWebGL: true }); fz("d_rendererUtworzony");
       if (anul) { u.zwolnij(); return; }
       const W = () => el.clientWidth || 390, H = () => el.clientHeight || 700;
       const dopasuj = () => { const r = reg.rozmiar(W(), H(), devicePixelRatio); u!.setPixelRatio(r.ratio); u!.setSize(W(), H()); };

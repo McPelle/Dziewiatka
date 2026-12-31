@@ -1017,7 +1017,8 @@ const oczekujace = new Map<string, Promise<string | null>>();
 const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void; proby?: number; /** awatar chwilowo się nie udał — dawny portret bez zapisu na dysk */ zapas?: boolean; bezAwatara?: boolean }[] = [];
 // AW1: awatar = postać z boiska. Trzy porażki z rzędu (brak modelu, pamięci GPU) — do końca sesji dawny portret; najsłabsze telefony zawsze dawny.
 let bledyAwatara = 0;
-const awatarMozliwy = (o: OsobaTwarzy) => bledyAwatara < 3 && profilAktywny().profil !== "slaby" && !(o.popiersie && wstrzymane()) /* karta strzelca w trakcie meczu: drugi kontekst z pełną postacią zaciąłby grę */;
+// 2.2.1: iPhone/iPad — na razie lżejszy portret (pełna postać do każdego awatara zostawiała setki MB i telefon zamykał grę)
+const awatarMozliwy = (o: OsobaTwarzy) => !IOS_PORTRETY && bledyAwatara < 3 && profilAktywny().profil !== "slaby" && !(o.popiersie && wstrzymane()) /* karta strzelca w trakcie meczu: drugi kontekst z pełną postacią zaciąłby grę */;
 async function awatar(o: OsobaTwarzy): Promise<string | null> { try { const u = await Promise.race([(await import("../obraz3d/portret")).awatarZPostaci(norm(o)), new Promise<null>((ok) => setTimeout(() => ok(null), 45000))]) /* zawieszona praca nie zatrzymuje kolejki */; bledyAwatara = u ? 0 : bledyAwatara + 1; return u; } catch (e) { console.warn("[awatar] z postaci się nie udał — dawny portret", e); bledyAwatara++; return null; } }
 /** Tekstury, fryzura i strój dawnego portretu (zapas) — wczytywane dopiero, gdy są potrzebne. */
 const dawnyGotowy = (o: OsobaTwarzy): Promise<unknown> => laduj().then(ladujFryzury).then(() => przygotujStroj(o).catch(() => undefined)).then(() => przygotujLogoOpaski(o)).catch(() => undefined);
