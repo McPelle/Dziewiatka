@@ -109,6 +109,8 @@ const ROLA_DNA: Record<RolaOsobyTla, RolaOsoby> = {
 };
 
 /** Napis kamizelki fotoreportera wg rozgrywek (UEFA/kadra: PHOTO — akredytacja międzynarodowa). */
+/** ten sam odcień co barwa klubu (kamizelka mediów nie może wyglądać jak koszulka gospodarzy); szare i białe barwy się nie liczą */
+const bliskoBarwy = (a: string, b: string): boolean => { const o = (h: string) => { const [r, g, q] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), M = Math.max(r, g, q), d = M - Math.min(r, g, q); return d < 0.15 ? null : (((M === r ? (g - q) / d : M === g ? (q - r) / d + 2 : (r - g) / d + 4) * 60) + 360) % 360; }, x = o(a), y = o(b); if (x === null || y === null) return false; const d = Math.abs(x - y); return Math.min(d, 360 - d) < 40; };
 const napisFoto = (g: GrupaRozgrywek) => (g === "uefa" || g === "kadra" ? "PHOTO" : "FOTO"); // plastron fotoreportera: krajowe rozgrywki FOTO, UEFA/kadra PHOTO
 
 /**
@@ -157,7 +159,7 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
     case "fotoreporter":
       cywilnaKurtka(); if (!u.kurtka && !u.dlugiRekaw) u.koszulka = wyb(SWETRY, id, "foto");
       u.spodnie = wyb(["#22252b", "#2d3b55", "#3b3e44", "#4a3f35"], id, "spF"); u.buty = wyb(["#16181c", "#3a2a1e", "#2b2f36"], id, "butyF");
-      if (!w.amator && grupa !== "amatorska" && grupa !== "junior") { u.napis = napisFoto(grupa); u.napisKolor = "#ffd400"; u.wzor = "rekaw"; u.dodatek = u.koszulka; u.koszulka = grupa === "uefa" || grupa === "kadra" ? "#4a4f57" : "#1f56a8"; } // kamizelka MEDIA/PHOTO na ubraniu; kolor inny niż u służb (MODEL)
+      if (!w.amator && grupa !== "amatorska" && grupa !== "junior") { u.napis = napisFoto(grupa); u.napisKolor = "#ffd400"; u.wzor = "rekaw"; u.dodatek = u.koszulka; u.koszulka = grupa === "uefa" || grupa === "kadra" ? "#4a4f57" : ["#1f56a8", "#2e8b57", "#8e3a86"].find((k) => !barwy?.some((b) => /^#[0-9a-f]{6}$/i.test(b) && bliskoBarwy(k, b))) ?? "#6b7280"; u.numerKamizelki = String(1 + (h32(id + ":nrFoto") % 60)); } // WZÓR: kamizelkę FOTO wydaje klub i trzeba ją mieć stale na sobie (lechpoznan.pl „Wytyczne dla fotoreporterów”, stalmielec.com „Regulamin medialny”); numer i kolor inny niż barwy gospodarzy: MODEL // kamizelka MEDIA/PHOTO na ubraniu; kolor inny niż u służb (MODEL)
       u.akcesoria.push(w.amator || grupa === "amatorska" || grupa === "junior" ? "telefon" : "aparat"); break;
     case "dziennikarz": case "prowadzacy": case "rzecznik":
       if (rola === "prowadzacy" || h32(id + ":styl") % 3 === 0) garnitur();
