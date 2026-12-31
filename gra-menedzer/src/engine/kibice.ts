@@ -165,11 +165,6 @@ export function tydzienZgod(s: StanGry, mojKlub: Klub): string | null {
   return null;
 }
 
-/** Liczebność delegacji zgody (wg źródeł: derby/mecz z wrogiem 50–300, mecz przyjaźni 800–1300, zwykły mecz 20–80). */
-export function liczbaDelegacji(rodzaj: "derby" | "przyjazn" | "zwykly", silaKlubu: number): number {
-  const [a, b] = rodzaj === "przyjazn" ? [800, 1300] : rodzaj === "derby" ? [50, 300] : [20, 80];
-  return Math.round((a + Math.random() * (b - a)) * Math.max(0.15, Math.min(1, silaKlubu)));
-}
 /** Pozdrowienia dla zgód grających w tym samym czasie (młyn pozdrawia przyjaciół). */
 export function pozdrowieniaZgod(s: StanGry, klub: Klub, kolejka: number): string | null {
   const zg = RELACJE_KIBICOW.filter((r) => r.typ === "zgoda" && (r.a === klub.nazwa || r.b === klub.nazwa)).map((r) => (r.a === klub.nazwa ? r.b : r.a));

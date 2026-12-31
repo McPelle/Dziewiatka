@@ -94,3 +94,8 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - 32 miejscowości bez punktu na mapie: kilka o tej samej nazwie w województwie albo nazwa nieznana OpenStreetMap. Są na liście i w wyszukiwarce.
 - Miejscowość bez wiersza ma „brak danych” i nie ma kółka.
 - Flaga miejscowości wisi tylko wtedy, gdy wiersz ma pole `flaga` (istnieje naprawdę); jej wygląd w barwach klubu to MODEL. MODEL: 60 km jako „blisko stadionu” i najwyżej +20% osób na wyjeździe.
+### Delegacje zgód i układów (ZG1, ZG2)
+- Wielkość i częstość wsparcia gości dopasowane do 1320 meczów Ekstraklasy (podsumowania kolejek, widzewtomy.net): ok. 1/3 meczów, mediana 12 osób. MODEL: przeliczniki odległości i rangi, wsparcie gospodarzy i niższe ligi.
+- Górnik Zabrze – GKS Katowice i Górnik Zabrze – ROW Rybnik są w danych gry dawnymi zgodami, a w podsumowaniach występuje wsparcie; bez dat meczów nie zmieniono.
+- Hala i plaża: delegacji zgód nie ma, brak źródła.
+

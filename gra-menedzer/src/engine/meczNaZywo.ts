@@ -200,7 +200,7 @@ export interface MeczLive {
   przerwaRac?: number;
   /** 2.4.0: grę zatrzymał dym z oprawy (nie raca na murawie) — ile minut razem */ przerwaDymu?: number;
   zgodaMecz?: boolean; // mecz zgody/układu — kibice obu klubów razem na jednej trybunie
-  wsparcie?: { dom: { nazwa: string; kolory: [string, string] }[]; gosc: { nazwa: string; kolory: [string, string] }[] }; // zgody/układy/obóz na trybunach
+  wsparcie?: { dom: { nazwa: string; kolory: [string, string]; osob?: number }[]; gosc: { nazwa: string; kolory: [string, string]; osob?: number }[] }; // zgody/układy/obóz na trybunach
   kultura?: { dom: import("./flagi").KulturaTrybun; gosc: import("./flagi").KulturaTrybun };
   transparentTeraz?: { tekst: string; sektor: "gospodarzy" | "gosci"; min: number };
   /** kolejne chwile, w których młyn albo goście znów rozwijają swój transparent */ transparentPowroty?: { tekst: string; sektor: "gospodarzy" | "gosci"; min: number }[];

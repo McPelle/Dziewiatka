@@ -9,6 +9,7 @@ export interface MeczRelacji {
   wsparcie: string[];
   /** mnożnik liczby kibiców gości (wsparcie zgody) */
   mnoznikGosci: number;
+  /** ilu przyjechało z każdej ekipy (kolejność jak `wsparcie`) */ osob: number[];
   /** wspólny doping zgód w sektorze gości */
   wspolnyDopingWyjazd: boolean;
 }
@@ -16,7 +17,7 @@ export interface MeczRelacji {
 /** Relacje na meczu gospodarz–gość: kto wspiera gości (ta sama lista co w 3D i w komunikatach — kibiceRelacje/wsparcie.ts) i o ile więcej ich przez to jest. */
 export function meczRelacji(s: StanGry, kd: Klub, kg: Klub, derby = false): MeczRelacji {
   const wyb = ekipyWsparcia(s, kg, kd, kd.miasto, derby).filter((x) => x.typ !== "oboz").slice(0, 3);
-  return { wsparcie: wyb.map((x) => x.klub.nazwa), mnoznikGosci: 1 + wyb.reduce((a, x) => a + (x.typ === "zgoda" ? 0.12 : 0.06), 0), wspolnyDopingWyjazd: wyb.some((x) => x.typ === "zgoda") };
+  return { wsparcie: wyb.map((x) => x.klub.nazwa), osob: wyb.map((x) => x.osob), mnoznikGosci: 1 + Math.min(0.4, wyb.reduce((a, x) => a + 0.01 + x.osob / 600, 0)), wspolnyDopingWyjazd: wyb.some((x) => x.typ === "zgoda") };
 }
 
 /** Wpis dla klubu gracza (oba tryby): wsparcie zgody na wyjeździe, wspólny doping. */
