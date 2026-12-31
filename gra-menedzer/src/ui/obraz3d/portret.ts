@@ -62,7 +62,7 @@ export async function awatarZPostaci(o: OsobaTwarzy, widok: WidokGlowy = {}): Pr
     const scena = new THREE.Scene(), mat = new Set<object>(); let post: ReturnType<typeof stworzPostac> | null = null;
     try {
       const dna = dnaTwarzy(o), seed = hasz(o.seed || String(dna)) % 997, projekt = pl && pl.p.width > 1 ? { tex: (pl.tp ??= tekstura(pl.p)), gotowe: { value: 1 } } : undefined;
-      post = wlosyDoObrazka(() => stworzPostac({ model: true, rola: o.rola, seed, dna, osoba: o.seed, twarzOs: { ...o, dna }, koszulka: st.baza, dodatek: st.dodatek, spodenki: st.baza, getry: st.baza, nr: 0, projekt })); odc("postac"); const osoba = post;
+      post = wlosyDoObrazka(() => stworzPostac({ model: true, rola: o.rola, seed, dna, osoba: o.seed, twarzOs: { ...o, dna }, koszulka: st.baza, dodatek: st.dodatek, spodenki: st.baza, getry: st.baza, nr: 0, projekt, boso: true /* butów nie widać — ich model i podeszwa liczyły się dla każdej osoby */ }), 1); odc("postac"); const osoba = post;
       if (!post.twarzM) return null; await oddechPracy();
       const kosz = post.rig?.stroj?.kosz; if (kosz && pl?.r) wlaczRekawy(kosz, (pl.tr ??= tekstura(pl.r)), { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
       try { ustawPozeZdjecia(post, "stoi", 0.35); } catch { /* postać bez szkieletu */ }

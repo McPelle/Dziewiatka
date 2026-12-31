@@ -46,9 +46,9 @@ const geometrie = new Map<string, THREE.BufferGeometry>();
 // 2.3.0 (pamięć telefonu): włosy rosną na czaszce konkretnej osoby, więc każda ma własną siatkę (1–8 MB) i własną głowę (0,6 MB). Limit 80 sztuk nic nie dawał — lista zawodników w menu zostawiała setki MB.
 // Obrazek z menu (awatar, zdjęcie stroju) jest zapisany na stałe, a jego włosy po narysowaniu nikomu nie są potrzebne: `wlosyDoObrazka` znaczy je w chwili liczenia, `zapomnijWlosyObrazkow` oddaje.
 // Włosy, po które w międzyczasie sięgnęła inna scena (mecz, okno 360°), tracą znak i zostają.
-const doObrazka = new Set<string>(); let liczyObrazek = false;
-/** Kod `f` (bez czekania) liczy osobę do obrazka z menu. */
-export function wlosyDoObrazka<T>(f: () => T): T { const p = liczyObrazek; liczyObrazek = true; try { return f(); } finally { liczyObrazek = p; } }
+const doObrazka = new Set<string>(); let liczyObrazek = false, gestoscObrazka = 0;
+/** Kod `f` (bez czekania) liczy osobę do obrazka z menu. `gestosc` — znana z góry gęstość włosów (zbliżenie: 1), żeby nie liczyć najpierw rzadkich włosów z planu ogólnego. */
+export function wlosyDoObrazka<T>(f: () => T, gestosc = 0): T { const p = liczyObrazek, g = gestoscObrazka; liczyObrazek = true; gestoscObrazka = gestosc; try { return f(); } finally { liczyObrazek = p; gestoscObrazka = g; } }
 /** Oddaje włosy i głowy policzone do obrazków; `zostaw` — ile ostatnich wpisów poczeka (kolejne stroje tej samej osoby). */
 export function zapomnijWlosyObrazkow(zostaw = 0): void { for (const k of [...doObrazka].slice(0, Math.max(0, doObrazka.size - zostaw))) { doObrazka.delete(k); const g = geometrie.get(k); if (g) { geometrie.delete(k); g.dispose(); } glowy4kM.delete(k); } }
 const oznacz = (k: string, nowy: boolean): void => { if (!liczyObrazek) doObrazka.delete(k); else if (nowy || doObrazka.has(k)) { doObrazka.delete(k); doObrazka.add(k); } };
@@ -174,7 +174,7 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
   const krotkie4k = !!g4k && p.fryzura3d === "krotkie";
   if (!maKartyWScenie(p) && !krotkie4k) return null;
   const tex = g4k ? teksturaWlosowModelu4k() : teksturaWlosowModelu(); if (!tex) return null;
-  const geo = geometriaWlosow(p, LOD_SCENY, g4k); if (!geo) return null;
+  const geo = geometriaWlosow(p, gestoscObrazka || LOD_SCENY, g4k); if (!geo) return null;
   // grafika 4K: głowa 4K — materiał włókien (material4k: atlas pasm, dwa połyski, siwizna włos po włosie); dawny model — jak dotąd
   const w4 = !!g4k && !!geo.getAttribute("tangent");
   const mat = w4 ? materialWlosow4k(new THREE.Color().setRGB(...barwaWlosow3D(p.wlosy), THREE.SRGBColorSpace), p.siwizna, tex, !!geo.getAttribute("color"), masaLokowStylu(p.fryzura3d))

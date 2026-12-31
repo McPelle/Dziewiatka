@@ -64,7 +64,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       const ub = ubiorPodgladu({ pogoda: o.pogoda ?? "lato", zawodnik: o.zawodnik, osoba: o.osoba, poziom: o.poziom }, p);
       const { nazwisko: _bezN, ...warstwy } = opcjeModeluUbioru(ub);
       post = wlosyDoObrazka(() => stworzPostac({ ...w, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
-        projekt: { tex, gotowe: { value: 1 } }, ...warstwy }));
+        projekt: { tex, gotowe: { value: 1 } }, ...warstwy }), slaby ? 0 : 1);
       await oddechPracy(); // 2.1.23: oddech między krokami (budowa postaci, warstwy, kadr) — ten sam obraz, krótsze zadania
       const kosz = post.rig?.stroj?.kosz;
       if (kosz) wlaczRekawy(kosz, texR, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
