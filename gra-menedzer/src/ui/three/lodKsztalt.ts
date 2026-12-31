@@ -43,7 +43,7 @@ function wypalKsztalt(g: THREE.Object3D, czesc: (cz: string) => boolean): number
     const obie = (["geoBaza", "geoHD"] as const).filter((k) => (m.userData[k] as THREE.BufferGeometry | undefined)?.morphAttributes.position?.length);
     let nowa: THREE.BufferGeometry | null = null;
     for (const k of obie) { const z = m.userData[k] as THREE.BufferGeometry, w = wypalona(z, z.morphAttributes.position, wagi); if (z === geo) nowa = w; m.userData[k] = w; }
-    m.geometry = nowa ?? wypalona(geo, mp, wagi); if (cz === "SkoraLod") { const N = normalneOsoby(geo, wagi); if (N) m.geometry.setAttribute("normal", new THREE.BufferAttribute(N, 3)); } /* światło z kształtu osoby także z daleka */ m.morphTargetDictionary = {}; m.morphTargetInfluences = []; ile++;
+    m.geometry = nowa ?? wypalona(geo, mp, wagi); if (cz === "SkoraLod") { const N = normalneOsoby(geo, wagi); if (N) m.geometry.setAttribute("normal", new THREE.BufferAttribute(N, 3)); } /* światło z kształtu osoby także z daleka */ if (cz === "Koszulka") m.userData.wagiKsztaltu = { d: m.morphTargetDictionary, w: [...wagi] }; /* sylwetka osoby dla torsu i kamizelki pod zdjętą koszulką */ m.morphTargetDictionary = {}; m.morphTargetInfluences = []; ile++;
   });
   return ile;
 }

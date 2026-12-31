@@ -11,10 +11,11 @@
 // lajkry_masywny,lajkry_br (README).
 //   npx tsx scripts/latka166/test_lajkry.ts
 import { PILKARZ_GLB } from "../../src/ui/three/modelPilkarza";
-import { BRZEG_NOGAWKI, BRZEG_SPODENEK, CIECIE_LAJKR, ODSTEP_NOGAWKI, ODSTEP_REKAWA, ciecieLajkr, ciecieWPunkcie, brzegRekawa } from "../../src/ui/three/bielizna3d";
+import { BRZEG_NOGAWKI, LAJKRY_NAD_BRZEGIEM, BRZEG_SPODENEK, CIECIE_LAJKR, ODSTEP_NOGAWKI, ODSTEP_REKAWA, ciecieLajkr, ciecieWPunkcie, brzegRekawa } from "../../src/ui/three/bielizna3d";
 import { ubiorZawodnika } from "../../src/engine/generatorUbioru";
 import { POGODY_360 } from "../../src/ui/stroj360/typy";
-import { krojSpodenekPunkt } from "../../src/ui/three/krojStroju"; // 2.1.11: współczesny krój spodenek — siatka po wydłużeniu (jak w grze)
+import { dluzszaNogawkaPunkt, krojSpodenekPunkt } from "../../src/ui/three/krojStroju"; // 2.1.11: współczesny krój spodenek — siatka po wydłużeniu (jak w grze)
+const kroj4k = (v: V): V => { const q = { x: v[0], y: v[1], z: v[2] }; dluzszaNogawkaPunkt(q); return [q.x, q.y, q.z]; }; // 2.3.0: model 4K wydłużony do KROJ_SPODENEK.brzeg
 const kroj = (v: V): V => { const q = { x: v[0], y: v[1], z: v[2] }; krojSpodenekPunkt(q); return [q.x, q.y, q.z]; };
 
 let bledy = 0, testy = 0;
@@ -45,7 +46,7 @@ function siatki(): Record<string, V[]> {
   for (const n of js.nodes) { if (n.mesh == null) continue; for (const p of js.meshes[n.mesh].primitives) {
     const a = js.accessors[p.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0);
     const nazwa = p.material != null ? js.materials[p.material].name : n.name; const lista = (out[nazwa] ??= []);
-    for (let i = 0; i < a.count; i++) { const v: V = [bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]; lista.push(nazwa === "Spodenki" && !p.extras?.kroj2111 ? kroj(v) : v); }
+    for (let i = 0; i < a.count; i++) { const v: V = [bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]; lista.push(nazwa === "Spodenki" ? (p.extras?.kroj2111 ? kroj4k(v) : kroj(v)) : v); }
   } }
   return out;
 }
@@ -84,14 +85,14 @@ const wys = (g: Geo, war: (v: V) => boolean): number[] => { const P = g.getAttri
   for (const o of OSOBY) {
     const L = wys(o.udo, () => true), maxLj = Math.max(...L), minLj = Math.min(...L), maxSk = Math.max(...wys(o.skora, (v) => Math.abs(v[0]) > 0.05 && Math.abs(v[0]) < 0.3 && v[1] < 0.8)), dol = Math.max(...brzegGry(o.spod[1][1]).map((v) => v[1]));
     ok(maxLj > dol + 0.01 && minLj <= maxSk + 0.002, `${o.opis}: pod nogawką bez przerwy — skóra uda do ${maxSk.toFixed(3)} m, pas „Lajkry” ${minLj.toFixed(3)}–${maxLj.toFixed(3)} m, brzeg nogawki ${dol.toFixed(3)} m`);
-    // brzeg nogawki równy (≤ 1 mm) i lajkry RÓWNO z nim albo do 1 cm wyżej, nigdy niżej — cały obwód, obie nogi, obie siatki; pierwsza osoba o krawędzi z zapasem 0 (bielizna3d)
+    // brzeg nogawki równy (≤ 1 mm) i lajkry o LAJKRY_NAD_BRZEGIEM (2.3.0: 20 mm ± 3: długość nogawki idzie co 3 mm) wyżej, nigdy niżej — cały obwód, obie nogi, obie siatki; pierwsza osoba o krawędzi z zapasem 0 (bielizna3d)
     for (const [siatka, g] of o.spod) for (const strona of [1, -1]) {
       const cale = brzegGry(g).filter((v) => v[0] * strona > 0.02), { zew: pk, wew } = rzedy(cale, strona), hy = pk.map((v) => v[1]), r = pk.map((v) => ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]) + o.nog - v[1]), mn = Math.min(...r), mx = Math.max(...r), fala = Math.max(...hy) - Math.min(...hy);
-      ok(pk.length > 150 && fala <= 0.001 && mn >= 0 && mx <= 0.01, `${o.opis}, ${strona > 0 ? "lewa" : "prawa"} nogawka (${siatka}): brzeg ${Math.min(...hy).toFixed(4)}–${Math.max(...hy).toFixed(4)} m, lajkry ${(mn * 1000).toFixed(2)}…${(mx * 1000).toFixed(2)} mm nad nim (${pk.length} punktów)`);
+      ok(pk.length > 150 && fala <= 0.001 && mn >= LAJKRY_NAD_BRZEGIEM - 0.003 && mx <= LAJKRY_NAD_BRZEGIEM + 0.003, `${o.opis}, ${strona > 0 ? "lewa" : "prawa"} nogawka (${siatka}): brzeg ${Math.min(...hy).toFixed(4)}–${Math.max(...hy).toFixed(4)} m, lajkry ${(mn * 1000).toFixed(2)}…${(mx * 1000).toFixed(2)} mm nad nim (${pk.length} punktów)`);
       ok(wew.every((v) => v[1] >= Math.min(...hy) - 1e-4 && v[1] <= Math.max(...hy) + 0.002), `${o.opis}, ${strona > 0 ? "lewa" : "prawa"} nogawka (${siatka}): podwinięcie od środka nie niżej niż brzeg i do 2 mm wyżej (${wew.length} punktów)`);
     }
   }
-  ok(BRZEG_NOGAWKI.zapas >= 0, `krój: lajkry ${BRZEG_NOGAWKI.zapas * 1000} mm względem brzegu — nigdy niżej`);
+  ok(BRZEG_NOGAWKI.zapas >= 0 && LAJKRY_NAD_BRZEGIEM >= 0.015, `krój: lajkry ${BRZEG_NOGAWKI.zapas * 1000} mm względem brzegu — nigdy niżej`);
   // odstęp nogawki od uda w 24 kierunkach: luźny otwór od 8 mm, średnio do 32 mm (dawniej mierzone 8 z 24 kierunków; z boku uda krój odstaje do 42 mm); z przodu i z boku (φ = +0,04 rad z góry) lajkr nie widać spod brzegu
   for (const o of OSOBY.filter((x) => /777|5$/.test(x.opis))) for (const strona of [1, -1]) {
     const pk = brzegGry(o.spod[1][1]).filter((v) => v[0] * strona > 0.02), cx = pk.reduce((a, v) => a + v[0], 0) / pk.length, cz = pk.reduce((a, v) => a + v[2], 0) / pk.length, N = 24, h = pk[0][1];

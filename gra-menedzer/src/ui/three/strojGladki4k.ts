@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { krokSpodenek } from "./krokSpodenek4k";
 import { RABEK_KOSZULKI } from "./rabekKoszulki";
-import { BIODRO, DLUGOSC_UDA, KOLANO, KROJ_SPODENEK } from "./krojStroju";
+import { BIODRO, DLUGOSC_UDA, KOLANO, KROJ_SPODENEK, wydluzNogawki } from "./krojStroju";
 import { koszulkaHD } from "./koszulkaHD";
 
 type Atr = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
@@ -57,6 +57,7 @@ function atrybutBrzegu(g: THREE.BufferGeometry, d: (i: number, y: number, x: num
 
 /** Raz na model: gładkie morfy stroju, gładka pierś i prosty brzeg koszulki, atrybut brzegu, udo pod nogawką, przesunięcia nogawki. */
 export function gladkiStroj(scena: THREE.Object3D): void {
+  wydluzNogawki(scena); // 2.3.0
   const cz: Record<string, THREE.SkinnedMesh[]> = {}; scena.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isMesh) return; const n = nazwaCzesci(m); if (n) (cz[n] ??= []).push(m); });
   const bud = (m: THREE.Mesh) => new Set(Object.entries(m.morphTargetDictionary ?? {}).filter(([k]) => /^(c_|afryka|azja|stary|kobieta|tusza)/.test(k)).map(([, i]) => i)); // morfy budowy ciała (twarz i szyja stroju nie ruszają)
   const tors = (x: number, y: number) => ss(0.225, 0.185, Math.abs(x)) * ss(1.53, 1.45, y), dekolt = (x: number, y: number, z: number) => ss(0.095, 0.15, Math.hypot(x, (z - 0.03) * 1.1, Math.max(0, 1.585 - y) * 1.2)), sKosz = (x: number, y: number) => 0.019 + 0.027 * tors(x, y), sNog = () => 0.034;
@@ -68,7 +69,7 @@ export function gladkiStroj(scena: THREE.Object3D): void {
         for (let i = 0; i < P.count; i++) { const v = b.id[i], q = v * 3, r = sr.get(v); if (r) { P.setXYZ(i, r[0] / r[3], r[1] / r[3], r[2] / r[3]); continue; } const x = b.P[q], y = b.P[q + 1], z = b.P[q + 2], nx = b.N[q], ny = b.N[q + 1], nz = b.N[q + 2], w = (o[q] - x) * nx + (o[q + 1] - y) * ny + (o[q + 2] - z) * nz; let Y = y + ny * w; if (b.brzeg[v] && y < 1.05) Y = BRZEG_KOSZULKI; P.setXYZ(i, x + nx * w, Y, z + nz * w); } }
       ko.setAttribute("position", P); }
     atrybutBrzegu(ko, (_, y, x) => (y < 1.3 && Math.abs(x) < 0.26 ? Math.max(0, y - BRZEG_KOSZULKI) : 1)); if (s) { rantKoszulki(ko, s); rantRekawow(ko, s); } }
-  const mS = cz.Spodenki?.[0], sp = mS?.geometry; if (sp && !sp.userData.gladka4k) { sp.userData.gladka4k = true; krokSpodenek(sp, mS!.skeleton, () => true); const s = siec(sp, () => true, sNog); if (s) gladkieMorfy(sp, s, () => 1, bud(mS)); rownyBrzegNogawki(sp, -1); plaskiTyl(sp); plaskiPrzod(sp); szewTylu(sp); wagiSzwu(mS!); klinKroku(sp); atrybutBrzegu(sp, (_, y) => Math.max(0, y - KROJ_SPODENEK.brzeg)); }
+  const mS = cz.Spodenki?.[0], sp = mS?.geometry; if (sp && !sp.userData.gladka4k) { sp.userData.gladka4k = true; krokSpodenek(sp, mS!.skeleton, () => true); const s = siec(sp, () => true, sNog); if (s) gladkieMorfy(sp, s, () => 1, bud(mS)); rownyBrzegNogawki(sp, -1); plaskiTyl(sp); plaskiPrzod(sp); szewTylu(sp); wagiSzwu(mS!); klinKroku(sp); zszyjSrodek(sp); atrybutBrzegu(sp, (_, y) => Math.max(0, y - KROJ_SPODENEK.brzeg)); }
   for (const m of cz.StrojLod ?? []) { const g = m.geometry, C = g.getAttribute("_czesc") as Atr | undefined; if (!C || g.userData.gladka4k) continue; g.userData.gladka4k = true; const P = g.getAttribute("position") as Atr;
     krokSpodenek(g, m.skeleton, (i) => Math.round(C.getX(i)) === 5); for (const [nr, sg] of [[4, sKosz], [5, sNog]] as const) { const s = siec(g, (i) => Math.round(C.getX(i)) === nr, sg); if (s) gladkieMorfy(g, s, nr === 4 ? dekolt : () => 1, bud(m)); }
     for (let i = 0; i < P.count; i++) if (Math.round(C.getX(i)) === 4 && P.getY(i) < BRZEG_KOSZULKI) P.setY(i, BRZEG_KOSZULKI); P.needsUpdate = true; } // ząbki uproszczonej siatki poniżej brzegu
@@ -213,7 +214,7 @@ export function klinKroku(g: THREE.BufferGeometry): number {
     for (const i of L) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (x < 0.004 || y >= P.getY(gora)) continue; let b = -1, bd = 0.006; for (const j of L) { const d = Math.hypot(P.getX(j) + x, P.getY(j) - y, P.getZ(j) - z); if (P.getX(j) < 0 && d < bd) { bd = d; b = j; } } if (b >= 0 && !A.some(([q]) => Math.abs(P.getY(q) - y) < 0.0025)) A.push([i, b]); }
     A.sort((p, q) => P.getY(q[0]) - P.getY(p[0])); if (!A.length) continue;
 
-    { const bl = (i: number, j: number) => Math.abs(P.getX(i) - P.getX(j)) + Math.abs(P.getY(i) - P.getY(j)) + Math.abs(P.getZ(i) - P.getZ(j)) < 1e-4, brzeg = [gora, ...A.flat()], M = new Map<number, number>(); for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) < 0.05 && brzeg.some((q) => bl(i, q))) M.set(i, -1);
+    { const bl = (i: number, j: number) => Math.abs(P.getX(i) - P.getX(j)) + Math.abs(P.getY(i) - P.getY(j)) + Math.abs(P.getZ(i) - P.getZ(j)) < 1e-4, brzeg = A.slice(1).flat() /* 2.3.0: szczyt klina bez kopii — przesunięty zostawiał nad klinem szparę */, M = new Map<number, number>(); for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) < 0.05 && brzeg.some((q) => bl(i, q))) M.set(i, -1);
       // ściany szpary dostają własne punkty 1,5 mm za klinem — wspólne normalne ściągały światło w dół i na szwie zostawała ciemna kreska
       const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); for (let t = 0; t < n0; t += 3) { const q = [tr[t], tr[t + 1], tr[t + 2]]; if (!q.some((i) => M.has(i)) || q.some((i) => i >= P.count)) continue; a.fromBufferAttribute(P, q[0]); b.fromBufferAttribute(P, q[1]).sub(a); c.fromBufferAttribute(P, q[2]).sub(a); b.cross(c).normalize(); if (b.z * st >= 0.3) continue;
         for (let e = 0; e < 3; e++) { const v = M.get(q[e]); if (v == null) continue; let n = v; if (n < 0) { n = P.count + kopie.length; kopie.push({ i: q[e], dz: -0.0015 * st }); M.set(q[e], n); } tr[t + e] = n; } } }
@@ -224,6 +225,20 @@ export function klinKroku(g: THREE.BufferGeometry): number {
   const nV = P.count + kopie.length, dluzszy = (a: Atr, przesun: boolean): Atr => { const k = a.itemSize, d = new (a.array.constructor as new (n: number) => Float32Array)(nV * k), w = new THREE.BufferAttribute(d, k, a.normalized); for (let i = 0; i < nV; i++) { const q = i < P.count ? null : kopie[i - P.count], z = q ? q.i : i; for (let c = 0; c < k; c++) w.setComponent(i, c, a.getComponent(z, c)); if (q && przesun) w.setZ(i, a.getZ(z) + q.dz); } return w as Atr; };
   if (kopie.length) { const m = g.morphAttributes; for (const n of Object.keys(m) as (keyof typeof m)[]) m[n] = (m[n] as Atr[]).map((a) => dluzszy(a, false)) as never; for (const n of Object.keys(g.attributes)) g.setAttribute(n, dluzszy(g.getAttribute(n) as Atr, n === "position")); }
   g.setIndex(new THREE.BufferAttribute(nV > 65535 ? Uint32Array.from(tr) : Uint16Array.from(tr), 1)); return (tr.length - n0) / 3;
+}
+/** 2.3.0: szew z przodu na środku spodenek. Punkty obu połówek leżą w jednym miejscu, ale miały różne wagi kości i morfy — w pozie i u innej budowy szew się rozchodził i zostawała czarna kreska.
+ *  Punkty z tego samego miejsca dostają wspólne wagi i morfy. Zwraca liczbę zszytych miejsc. */
+export function zszyjSrodek(g: THREE.BufferGeometry): number {
+  if (g.userData.zszytySrodek) return 0; g.userData.zszytySrodek = true; const P = g.getAttribute("position") as Atr, J = g.getAttribute("skinIndex") as Atr | undefined, W = g.getAttribute("skinWeight") as Atr | undefined, M = (g.morphAttributes.position ?? []) as Atr[], G: number[][] = []; if (!J || !W) return 0;
+  for (let i = 0; i < P.count; i++) { if (Math.abs(P.getX(i)) > 0.05 || P.getY(i) < 0.84 || P.getZ(i) < 0.03) continue; /* tył ma wagi z wagiSzwu */ const q = G.find(([j]) => Math.abs(P.getX(i) - P.getX(j)) < 0.0005 && Math.abs(P.getY(i) - P.getY(j)) < 0.0014 && Math.abs(P.getZ(i) - P.getZ(j)) < 0.0009); /* w pionie szerzej: rzędy zachodziły na siebie o 1 mm i odwrócony skrawek był czarny */ if (q) q.push(i); else G.push([i]); }
+  { const sam0 = G.filter((q) => Math.abs(P.getX(q[0])) < 0.0025 && P.getZ(q[0]) > 0.05).sort((a, b) => Math.sign(P.getZ(a[0])) - Math.sign(P.getZ(b[0])) || P.getY(a[0]) - P.getY(b[0])), ix = g.getIndex()!, kr = new Map<string, [number, number, number]>(), gr = new Map<number, number[]>(); for (const q of G) for (const i of q) gr.set(i, q);
+    for (let t = 0; t < ix.count; t += 3) for (let e = 0; e < 3; e++) { const a = gr.get(ix.getX(t + e)), b = gr.get(ix.getX(t + ((e + 1) % 3))); if (!a || !b || a === b) continue; const k = a[0] < b[0] ? `${a[0]},${b[0]}` : `${b[0]},${a[0]}`, w = kr.get(k); if (w) w[2]++; else kr.set(k, [a[0], b[0], 1]); }
+    const otw = new Set<number>(); for (const [a, b, n] of kr.values()) if (n === 1) { otw.add(a); otw.add(b); } // na szwie połówki mają punkty na różnych wysokościach — łączą się po dwa w połowie drogi
+    const sam = sam0.filter((q) => otw.has(q[0])); for (let i = 0; i + 1 < sam.length; i++) { const a = sam[i], b = sam[i + 1]; if (kr.has(a[0] < b[0] ? `${a[0]},${b[0]}` : `${b[0]},${a[0]}`) || Math.hypot(P.getY(a[0]) - P.getY(b[0]), P.getZ(a[0]) - P.getZ(b[0])) > 0.012) continue; a.push(...b.splice(0)); i++; } }
+  const N = g.getAttribute("normal") as Atr; for (const q of G) for (const st of [1, -1]) { const l = q.filter((i) => N.getZ(i) * st > 0.15); if (l.length < 2) continue; let x = 0, y = 0, z = 0; for (const i of l) { x += N.getX(i); y += N.getY(i); z += N.getZ(i); } const d = Math.hypot(x, y, z) || 1; for (const i of l) N.setXYZ(i, x / d, y / d, z / d); } N.needsUpdate = true; // jedno światło na szwie — gęsta siatka odsuwa środki boków wzdłuż normalnych i różne normalne rozrywały szew
+  let ile = 0; const bajty = !(W.array instanceof Float32Array); for (const q of G) { if (q.length < 2) continue; ile++; for (const A of [P, ...M]) for (let c = 0; c < 3; c++) { let v = 0; for (const i of q) v += A.getComponent(i, c); for (const i of q) A.setComponent(i, c, v / q.length); }
+    const m = new Map<number, number>(); for (const i of q) for (let c = 0; c < 4; c++) m.set(J.getComponent(i, c), (m.get(J.getComponent(i, c)) ?? 0) + W.getComponent(i, c)); const Z = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), r = Z.reduce((a, b) => a + b[1], 0) || 1, w = [0, 1, 2, 3].map((c) => (Z[c]?.[1] ?? 0) / r); if (bajty) { for (let c = 0; c < 4; c++) w[c] = Math.round(w[c] * 255) / 255; w[0] += 1 - w[0] - w[1] - w[2] - w[3]; } /* bajty razem 255 — inaczej punkt ucieka o milimetry */ for (const i of q) for (let c = 0; c < 4; c++) { J.setComponent(i, c, Z[c]?.[0] ?? 0); W.setComponent(i, c, w[c]); } }
+  P.needsUpdate = J.needsUpdate = W.needsUpdate = true; for (const m of M) m.needsUpdate = true; return ile;
 }
 /** LJ1: dół nogawki w modelu falował o 3–8 mm (najniżej od środka uda, najwyżej z boku), a lajkry kończą się na stałej wysokości — miejscami wychodziły spod brzegu. Cały rząd brzegu
  *  schodzi na KROJ_SPODENEK.brzeg; następny rząd siatki jest dopiero 14 mm wyżej. `czesc` ≥ 0 — scalona siatka planu dalszego. */
@@ -297,7 +312,7 @@ function gesteSpodenki(g: THREE.BufferGeometry): void {
 /** Podział wypycha środki boków wzdłuż normalnej, a na podwinięciu (dwie warstwy co 2 mm) robił z tego ząbki — widać je od spodu, przy zgiętej nodze i we wślizgu. Punkty podwinięcia
  *  leżą więc na łuku wokół uda dokładnie między sąsiadami: ta sama wysokość, promień i przesunięcia morfów co średnia z końców boku. */
 function rownaNogawka(g: THREE.BufferGeometry, h: THREE.BufferGeometry): void {
-  const P0 = g.getAttribute("position") as Atr, N0 = g.getAttribute("normal") as Atr, P = h.getAttribute("position") as Atr, N = h.getAttribute("normal") as Atr, I = h.getIndex()!.array, n0 = P0.count, rod = new Int32Array((P.count - n0) * 2).fill(-1), M = (h.morphAttributes.position ?? []) as Atr[], G = 0.67 + 0.0058;
+  const P0 = g.getAttribute("position") as Atr, N0 = g.getAttribute("normal") as Atr, P = h.getAttribute("position") as Atr, N = h.getAttribute("normal") as Atr, I = h.getIndex()!.array, n0 = P0.count, rod = new Int32Array((P.count - n0) * 2).fill(-1), M = (h.morphAttributes.position ?? []) as Atr[], G = KROJ_SPODENEK.brzeg + 0.0058;
   for (let t = 0; t + 11 < I.length; t += 12) { const a = I[t], ab = I[t + 1], ca = I[t + 2], b = I[t + 4], bc = I[t + 5], c = I[t + 8]; for (const [v, p, q] of [[ab, a, b], [bc, b, c], [ca, c, a]]) if (v >= n0) { rod[(v - n0) * 2] = p; rod[(v - n0) * 2 + 1] = q; } }
   for (let v = n0; v < P.count; v++) { const a = rod[(v - n0) * 2], b = rod[(v - n0) * 2 + 1]; if (a < 0 || a >= n0 || b >= n0 || P0.getY(a) > G || P0.getY(b) > G) continue; const y = (P0.getY(a) + P0.getY(b)) / 2, zn = P0.getX(a) < 0 ? -1 : 1, os = (i: number) => { const t = BIODRO.y - P0.getY(i), x = P0.getX(i) * zn - BIODRO.x - OX * t, z = P0.getZ(i) - BIODRO.z - OZ * t; return [Math.atan2(z, x), Math.hypot(x, z)]; }, [ka, ra] = os(a), [kb, rb] = os(b), k = ka + Math.atan2(Math.sin(kb - ka), Math.cos(kb - ka)) / 2, r = (ra + rb) / 2, t = BIODRO.y - y;
     P.setXYZ(v, zn * (BIODRO.x + OX * t + Math.cos(k) * r), y, BIODRO.z + OZ * t + Math.sin(k) * r); const nx = N0.getX(a) + N0.getX(b), ny = N0.getY(a) + N0.getY(b), nz = N0.getZ(a) + N0.getZ(b), l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(v, nx / l, ny / l, nz / l);
@@ -335,12 +350,14 @@ export function spodenkiWPozie(korzen: THREE.Object3D, siedzi: boolean): void {
   if (siedzi) return spodenkiSiedzacego(korzen); const wstan = (g: THREE.BufferGeometry) => { const s = g.userData.stojace as THREE.BufferGeometry | undefined; return s && !s.morphAttributes.position?.length === !g.morphAttributes.position?.length ? s : g; }; /* budowa osoby wpisana w siatkę już w siadzie (lodKsztalt.wypalona): zostaje ta z budową */
   korzen.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry?.userData.siedzace) return; for (const k of ["geoBaza", "geoHD"]) { const g = m.userData[k] as THREE.BufferGeometry | undefined; if (g) m.userData[k] = wstan(g); } m.geometry = wstan(m.geometry); });
 }
-/** PK127: pomiar na zdjęciach (finał LM 2020, Bayern — Thiago, Alaba, Coutinho; nbcsports.com): dół spodenek na 0,63–0,67 m przy wzroście 1,80 m; boisko obniżone z średnio 0,70 do 0,688 m (najniżej 0,67 — krój siatki).
- *  Wysokość brzegu nogawki osoby (m): zakrycie uda 2/3 na boisku, w hali i na plaży 1/2–2/3; różni się krojem kompletu i osobą (podwinięty pas, wzrost, przyzwyczajenie).
+/** PK127: pomiar na zdjęciach (finał LM 2020, Bayern — Thiago, Alaba, Coutinho; nbcsports.com): dół spodenek na 0,63–0,67 m przy wzroście 1,80 m; 2.3.0: siatka jest dłuższa, więc boisko schodzi do średnio 0,65 m (ok. 7 cm nad środkiem rzepki).
+ *  Hala: jak boisko — Futsal EURO 2026, Włochy–Węgry (uefa.com): nogawka tuż nad kolanem u obu drużyn i bramkarza. Plaża: MŚ 2025, Senegal po ćwierćfinale (inside.fifa.com), trzech
+ *  stojących: odstęp nogawka–rzepka do odległości rzepka–kostka 0,12 / 0,29 / 0,30, czyli 0,635 / 0,718 / 0,72 m modelu, średnio 0,69 (zdjęcie z góry: ± 2 cm). Długości nie reguluje żaden przepis.
+ *  Wysokość brzegu nogawki osoby (m) różni się krojem kompletu i osobą (podwinięty pas, wzrost, przyzwyczajenie).
  *  X86: futsal i plaża mają ten sam krój koszulki co 11 — Beach Soccer Laws of the Game 2024/25, Przepis 4: „a shirt with sleeves”, spodenki „may not be rolled up”, obuwie zakazane; zdjęcia: UEFA U19 Futsal EURO 2025
- *  (Słowenia–Hiszpania, uefa.com) i mecz o 3. miejsce MŚ plażowych 2025 (Senegal–Portugalia, inside.fifa.com): luźna koszulka z krótkim rękawem, spodenki nad kolano. Różni je tylko wyżej kończąca się nogawka (MODEL ze zdjęć). */
+ *  (Słowenia–Hiszpania, uefa.com) i mecz o 3. miejsce MŚ plażowych 2025 (Senegal–Portugalia, inside.fifa.com): luźna koszulka z krótkim rękawem, spodenki nad kolano. Plażę różni tylko trochę krótsza nogawka. */
 export function brzegNogawkiOsoby(h: number, dyscyplina: "boisko" | "hala" | "plaza", kroj = 0): number {
-  const u = (((h ^ (h >>> 13)) * 2654435761) >>> 0) / 4294967296, v = (((kroj ^ (kroj >>> 11)) * 2246822519) >>> 0) / 4294967296, o = (u + (((h >>> 7) * 40503) % 1000) / 1000) / 2, B = dyscyplina === "boisko" ? { s: 0.688, o: 0.02, k: 0.01, a: 0.67, b: 0.718 } : { s: 0.742, o: 0.026, k: 0.012, a: 0.714, b: 0.782 };
+  const u = (((h ^ (h >>> 13)) * 2654435761) >>> 0) / 4294967296, v = (((kroj ^ (kroj >>> 11)) * 2246822519) >>> 0) / 4294967296, o = (u + (((h >>> 7) * 40503) % 1000) / 1000) / 2, B = dyscyplina === "plaza" ? { s: 0.69, o: 0.024, k: 0.012, a: 0.652, b: 0.722 } : { s: 0.65, o: 0.014, k: 0.006, a: 0.638, b: 0.67 };
   return Math.min(B.b, Math.max(B.a, B.s + (o - 0.5) * 2 * B.o + (v - 0.5) * 2 * B.k));
 }
 
@@ -358,8 +375,7 @@ export const GLSL_SPLOT_NORMALNA_4K = /* glsl */ `
 #ifdef USE_NORMALMAP
   if (tkBlisko > 0.001) { vec2 a = (textureGrad(normalMap, tkP.xy, tkDx.xy, tkDy.xy).xy * 2.0 - 1.0) * (1.0 - tkBok), b = (textureGrad(normalMap, tkP.zy, tkDx.zy, tkDy.zy).xy * 2.0 - 1.0) * tkBok; sl += vec3(a.x, a.y + b.y, b.x) * normalScale.x * tkBlisko * (1.0 - max(tkNadr * 0.85, tkBl * 0.7)); }
 #endif
-  vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition), a = cross(q1, normal), b = cross(normal, q0), s0 = dFdx(vTkPoz), s1 = dFdy(vTkPoz); mat3 tM = mat3(a * s0.x + b * s1.x, a * s0.y + b * s1.y, a * s0.z + b * s1.z); vec3 lM = vec3(dot(tM[0], tM[0]), dot(tM[1], tM[1]), dot(tM[2], tM[2])) + 1e-20;
-  normal = normalize(normal + tM[0] * inversesqrt(lM.x) * sl.x + tM[1] * inversesqrt(lM.y) * sl.y + tM[2] * inversesqrt(lM.z) * sl.z); }`;
+  vec3 gS = vTkOx * sl.x + vTkOy * sl.y + cross(vTkOx, vTkOy) * sl.z; normal = normalize(normal + gS - normal * dot(normal, gS)); }`; // osie modelu z wierzchołków (strojFaldy4k.OSIE_TKANINY_VERT) — bez skoków między trójkątami
 /** Podwinięty brzeg koszulki i nogawki: pas grubszy o drugą warstwę, szew podwójną igłą (koszulka: 17 i 23 mm od brzegu, nogawka: 23 mm — niżej ma lamówkę z bielizna3d), brzeg zawinięty
  *  do środka, drobne ściągnięcia przy nitce. Odległość od brzegu z atrybutu `aBrzeg`; wynik: `tkBrzS` (nachylenie w górę), `tkBrzC` (przyciemnienie). */
 export const GLSL_BRZEG_4K = (koszulka: boolean) => /* glsl */ `float tkBrzS = 0.0; { float od = vTkBrz > 0.5 ? max(vTkBrz - 1.0, 0.0) : 9.0, wz = ${koszulka ? "atan(vTkPoz.x, vTkPoz.z - 0.022) * 0.19" : "atan(vTkPoz.z - 0.024, abs(vTkPoz.x) - 0.146) * 0.105"}, e = max(fwidth(od), 1e-5); if (od < 0.034 + e && e < 0.02) {

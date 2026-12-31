@@ -2436,5 +2436,19 @@ export function barwyKlubu(nazwa: string): [string, string] {
 }
 uzupelnij(BARWY_KLUBOW, BARWY_GEN); Object.assign(BARWY_KLUBOW, KOREKTY_BARW); // korekty potwierdzone herbem (scripts/stroje-audyt)
 uzupelnij(BARWY_KLUBOW, BARWY_ZE_ZRODEL); Object.assign(BARWY_KLUBOW, KOREKTY_ZE_ZRODEL); // barwy z opisów w źródłach (scripts/stroje-audyt/barwy_scal.py)
+/** 2.3.0: prawdziwe kluby hali i plaży 2026 (engine/futsalPlaza/kluby2026) — dawniej barwy zgadywane z nazwy. Hala: kolory herbu klubu z plików ligi
+ *  (assets/herby/futsal; BSF Bochnia „biało-niebieskie” także pl.wikipedia). Plaża: KP Łódź — zdjęcie drużyny (lodzkips.pl 2.06.2025), Termy Poddębice — zdjęcie
+ *  medalowe 2026 (bscpoddebice.pl), Hemako — komplet w en.wikipedia, Red Devils — „red and white” (en.wikipedia), Laktoza — barwy klubu 11 × 11 z tej samej
+ *  miejscowości. LUKA (brak źródła, barwy z nazwy jak dotąd): Włókniarz MUKS, Zgoda Chodecz, 13F Kostrzyn, Currenda Sopot, Gubernatorzy Zgierz. */
+export const BARWY_HALI_I_PLAZY: Record<string, [string, string]> = {
+  "AZS UŚ Katowice": ["#489c30", "#ffffff"], "BSF ABJ Bochnia": ["#ffffff", "#0c486c"], "Constract Olsztyn": ["#e41824", "#ffffff"], "ENEA Red Dragons Pniewy": ["#e01824", "#181818"],
+  "FC Reiter Toruń": ["#f07818", "#181818"], "Futsal Wiara Lecha": ["#18489c", "#ffffff"], "Futsal Świecie": ["#fce400", "#303030"], "GI Malepszy Leszno": ["#d81824", "#ffffff"],
+  "Jaxan Śląsk Wrocław": ["#00843c", "#ffffff"], "KKF Motus Kazimierza Wielka": ["#242424", "#d81824"], "TEXOM EUROBUS PRZEMYŚL": ["#cc000c", "#ffffff"], "We-Met Futsal Club Gmina Sierakowice": ["#186024", "#e48400"],
+  // 1. i 2. liga futsalu: tylko pewne — sekcje AZS (zielono-biały znak AZS), Dragon Bojano (klub 11 × 11 wyżej), Red Devils; pozostałe ok. 85 klubów niższych lig — LUKA
+  "AZS UG Gdańsk": ["#489c30", "#ffffff"], "AZS UW Warszawa": ["#489c30", "#ffffff"], "AZS AWF Wrocław": ["#489c30", "#ffffff"], "AZS AWF Warszawa": ["#489c30", "#ffffff"], "AZS UE Kraków": ["#489c30", "#ffffff"],
+  "Dragon Bojano": ["#0c6cb4", "#ffffff"], "Red Devils Chojnice": ["#d4142a", "#ffffff"],
+  "KP Łódź": ["#21d4e6", "#14245c"], "BSC Laktoza Łyszkowice": ["#ffffff", "#0057b8"], "BSC Hemako Sztutowo": ["#0a32d2", "#ffffff"], "BSC Termy Poddębice": ["#f07a1e", "#14284c"], "Red Devils Dragon Chojnice/Bojano": ["#d4142a", "#ffffff"],
+};
+uzupelnij(BARWY_KLUBOW, BARWY_HALI_I_PLAZY);
 for (const [rez, pierwsza] of Object.entries(REZERWY_O_INNEJ_NAZWIE)) if (!BARWY_KLUBOW[rez] && BARWY_KLUBOW[pierwsza]) BARWY_KLUBOW[rez] = BARWY_KLUBOW[pierwsza]; // rezerwy o innej nazwie
  // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

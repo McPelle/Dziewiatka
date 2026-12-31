@@ -19,7 +19,7 @@
 //
 // Geometria (model w pozie spoczynkowej, m): oś prawego ramienia z PCA siatki „Przedramie” (lewe — lustro x), brzeg rękawa
 // koszulki dopasowany do siatki (t od −0,149 do −0,218 wokół osi) minus 8 mm, szyja: środek z = 0,025, promień ≈ 5,5 cm;
-// koszulka przy szyi: przód 1,598, tył 1,629; spodenki od 0,705 (2.1.11, krojStroju; siatka z modelu od 0,774); skóra uda do ~0,74
+// koszulka przy szyi: przód 1,598, tył 1,629; spodenki od 0,638 (2.3.0, krojStroju; siatka z modelu od 0,774); skóra uda do ~0,74
 // (wyżej siatka „Lajkry” 0,726–0,795 — dziś cała pod nogawką).
 // Pomiar i test: scripts/stroje3d/termo360.mjs (README), kolory: generatorUbioru.kolorBielizny (Przepis 4 IFAB).
 import * as THREE from "three";
@@ -49,6 +49,8 @@ export function ciecieLajkr(dlugosc: "krotkie" | "udo" | "kolano" | "lydka" | "s
   if (dlugosc !== "spodnie") return BRZEG_SPODENEK;
   return CIECIE_LAJKR[dlugosc] - ((h >>> 5) % 7) * 0.003;
 }
+/** 2.3.0: krótkie lajkry kończą się tyle nad brzegiem nogawki (m) — przy uniesionym udzie rąbek nie wychyla się spod przodu nogawki (było 8 mm). Z bliska i z daleka. */
+export const LAJKRY_NAD_BRZEGIEM = 0.02;
 /** 1.6.6: dół nogawki jest SKOŚNY — 0,774 m od wewnątrz-tyłu uda, 0,794 m z boku-przodu (siatka „Spodenki”). Szereg Fouriera
  *  (4 harmoniczne) po kącie θ wokół osi uda (|x| − cx, z − cz), osobno lewa (x > 0) i prawa noga, dopasowany do krawędzi
  *  brzegowej siatki (błąd ≤ 0,3 mm). Krótkie lajkry (cięcie = BRZEG_SPODENEK) kończą się z tym brzegiem: `zapas` 0 —

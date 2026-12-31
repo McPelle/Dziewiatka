@@ -591,16 +591,16 @@ export function pierscienNadgarstka(rig: Rig, strony: (1 | -1)[], kolor: string,
 export const ZAKRES_BANDAZA_T = { nadgarstek: [0.128, 0.24] as const, polowa: [0.04, 0.24] as const, dlon: [0.17, 0.32] as const };
 /** 2.1.14: frotka założona na bandaż — o tyle wyżej (m), żeby leżała na taśmie, a nie w niej. */
 export const ZAPAS_FROTKI_NA_BANDAZU = 0.0028; // 2.1.12: bandaż dociśnięty (1,8 mm) — frotka leży tuż na nim
-export function bandazNaRekach(rig: Rig, strony: (1 | -1)[], z: { reka: "nadgarstek" | "polowa" | null; dlon: boolean }, kolor: string, lekka: boolean) {
+export function bandazNaRekach(rig: Rig, strony: (1 | -1)[], z: { reka: "nadgarstek" | "polowa" | null; dlon: boolean }, kolor: string, lekka: boolean, /** 2.3.0: opaska na nadgarstku — bandaż samej dłoni zaczyna się pod jej brzegiem, nie wchodzi w nią */ podOpaska = false) {
   for (const sm of czesciSiatki(rig, ["Przedramie", "Dlonie"])) for (const st of sm.children.filter((c) => c.name.startsWith("bandaz2114"))) sm.remove(st);
   // 2.1.12: bandaż OWINIĘTY i DOCIŚNIĘTY — JEDNA ciągła warstwa na przedramieniu i dłoni (obłożenie skóry obu części, szew siatek
   // zszyty wspólną normalną — bez szczelin), te same kości co skóra (przylega 1:1, skóra nigdzie nie prześwituje); dłoń do samych
   // kostek (koniec śródręcza), nasada kciuka owinięta i ucięta równo w poprzek kciuka, palce wolne
-  const dl = czesciSiatki(rig, ["Dlonie"])[0], pr = czesciSiatki(rig, ["Przedramie"])[0];
+  const dl = czesciSiatki(rig, ["Dlonie"])[0], pr = czesciSiatki(rig, ["Przedramie"])[0], nd = czesciSiatki(rig, ["NadgarstekRekawic"])[0]; // 2.3.0: siatki dłoni i przedramienia stykają się zębami — bandaż samej dłoni i ten pod mankietem też bierze nadgarstek (była dziura ze skórą)
   if (!dl?.isSkinnedMesh || !dl.skeleton) return;
   // 2.2.0: przy długim rękawie bandaż zaczyna się pod mankietem — nie wychodzi na niego
-  let rek = false; rig.korzen.traverse((o) => { if (o.name === "mankietRekawic") rek = true; }); const t0 = rek ? 0.224 : z.reka ? ZAKRES_BANDAZA_T[z.reka][0] : ZAKRES_BANDAZA_T.dlon[0], t1 = z.dlon ? ZAKRES_BANDAZA_T.dlon[1] : ZAKRES_BANDAZA_T.nadgarstek[1];
-  const g = oblozenieReki([dl, ...(pr?.isSkinnedMesh && z.reka ? [pr] : [])], t0, t1, strony, GRUBOSC_BANDAZA, z.dlon ? KCIUK_BANDAZA : 0); if (!g) return;
+  let rek = false; rig.korzen.traverse((o) => { if (o.name === "mankietRekawic") rek = true; }); const t0 = rek ? 0.2315 /* 2.3.0: 2,5 mm pod brzegiem mankietu; głębiej wystawał przez niego */ : podOpaska && !z.reka ? 0.186 : z.reka ? ZAKRES_BANDAZA_T[z.reka][0] : ZAKRES_BANDAZA_T.dlon[0], t1 = z.dlon ? ZAKRES_BANDAZA_T.dlon[1] : ZAKRES_BANDAZA_T.nadgarstek[1];
+  const g = oblozenieReki([dl, ...(rek && nd?.isSkinnedMesh ? [nd] : pr?.isSkinnedMesh ? [pr] : [])], t0, t1, strony, GRUBOSC_BANDAZA, z.dlon ? KCIUK_BANDAZA : 0, undefined, true); if (!g) return;
   const zw = Math.max(2, Math.round((t1 - t0) / 0.02)); // zwój co ~2 cm
   skorowany(rig, "Dlonie", g, materialPierscienia(uniformyPasaRamienia(kolor, null, t0, t1, 2, zw, (g.getAttribute("aOp") as THREE.BufferAttribute).getZ(0) % 1 || 0.03), lekka), "bandaz2114");
 }
@@ -613,10 +613,11 @@ const oblozenia = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGeom
  *  przycięte DOKŁADNIE do t0/t1 (równe brzegi), wierzchołki odsunięte o `grubosc` wzdłuż normalnej uśrednionej w tym samym punkcie
  *  (szwy siatek zszyte), wagi kości ze skóry (kości innych części mapowane po nazwie). Kciuk: trójkąty kciuka przycięte prostopadle
  *  do jego osi na `kciuk` długości pierwszego członu (0 — kciuk wolny). Atrybut aOp jak w pierścieniu (rysunek zwojów). */
-export function oblozenieReki(czesci: THREE.SkinnedMesh[], t0: number, t1: number, strony: (1 | -1)[], grubosc: number, kciuk: number, os?: OsRamienia): THREE.BufferGeometry | null {
+export function oblozenieReki(czesci: THREE.SkinnedMesh[], t0: number, t1: number, strony: (1 | -1)[], grubosc: number, kciuk: number, os?: OsRamienia, /** kształt osoby wpisany od razu (bandaż); opaska kapitana dokłada go sama */ osoby = false): THREE.BufferGeometry | null {
   const { O, A, X1, X2 } = os ?? OS_RAMIENIA;
   const wl0 = czesci[0], geo0 = wl0.geometry, klucz = `${czesci.map((c) => c.geometry.uuid).join("+")}|${t0}|${t1}|${strony.join(",")}|${grubosc}|${kciuk}|${os?.klucz ?? ""}`;
-  let mm = oblozenia.get(geo0); if (!mm) { mm = new Map(); oblozenia.set(geo0, mm); } if (mm.has(klucz)) return mm.get(klucz)!;
+  let mm = oblozenia.get(geo0); if (!mm) { mm = new Map(); oblozenia.set(geo0, mm); } const wlasny = osoby && czesci.some((c) => (c.geometry.morphAttributes.position?.length ?? 0) > 0 && c.morphTargetInfluences?.some((w) => Math.abs(w) > 1e-3)); // 2.3.0: kształt ręki TEJ osoby (do 5 mm) — bez niego skóra wychodziła przez bandaż przy kciuku; taka siatka jest własna, bez pamięci wspólnej
+  if (!wlasny && mm.has(klucz)) return mm.get(klucz)!;
   const kosc = new Map<string, number>(); wl0.skeleton.bones.forEach((k, i) => kosc.set(k.name, i));
   const bindPoz = (nazwa: string) => { const i = kosc.get(nazwa); if (i == null) return null; return new THREE.Vector3().setFromMatrixPosition(wl0.skeleton.boneInverses[i].clone().invert()); };
   // oś kciuka każdej strony (pozycja spoczynkowa kości): od thumb_01 do thumb_02
@@ -634,10 +635,11 @@ export function oblozenieReki(czesci: THREE.SkinnedMesh[], t0: number, t1: numbe
     const g = cz.geometry, P = g.getAttribute("position"), N = g.getAttribute("normal"), SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight"), I = g.getIndex();
     if (!P || !N || !SI || !SW) continue;
     const mapK = cz.skeleton.bones.map((k) => kosc.get(k.name) ?? -1);
+    const rel = g.morphTargetsRelative, morfy = wlasny ? (cz.morphTargetInfluences ?? []).map((w, j) => [g.morphAttributes.position?.[j], w] as const).filter((q): q is readonly [THREE.BufferAttribute, number] => !!q[0] && Math.abs(q[1]) > 1e-3) : [];
     const wz = (i: number): W => { const x = P.getX(i), zn = x >= 0 ? 1 : -1; d.set(Math.abs(x), P.getY(i), P.getZ(i)).sub(O);
       const k = new Map<number, number>(); let kc = 0;
       for (let c = 0; c < 4; c++) { const w = SW.getComponent(i, c); if (w <= 0) continue; const kk = mapK[SI.getComponent(i, c)]; if (kk < 0) continue; k.set(kk, (k.get(kk) ?? 0) + w); if (/^thumb_/i.test(wl0.skeleton.bones[kk].name)) kc += w; }
-      const p = new THREE.Vector3(x, P.getY(i), P.getZ(i)), ok = osKciuka.get(zn);
+      const p = new THREE.Vector3(x, P.getY(i), P.getZ(i)), ok = osKciuka.get(zn); for (const [a, w] of morfy) { p.x += w * (a.getX(i) - (rel ? 0 : x)); p.y += w * (a.getY(i) - (rel ? 0 : P.getY(i))); p.z += w * (a.getZ(i) - (rel ? 0 : P.getZ(i))); }
       return { p, n: new THREE.Vector3(N.getX(i), N.getY(i), N.getZ(i)).normalize(), t: d.dot(A), s: ok ? p.clone().sub(ok.p).dot(ok.u) : 0, zn, k, kc }; };
     const nT = I ? I.count : P.count;
     for (let q = 0; q + 2 < nT; q += 3) {
@@ -655,7 +657,7 @@ export function oblozenieReki(czesci: THREE.SkinnedMesh[], t0: number, t1: numbe
       for (let i = 1; i + 1 < wl.length; i++) tri.push([wl[0], wl[i], wl[i + 1]]);
     }
   }
-  if (!tri.length) { mm.set(klucz, null); return null; }
+  if (!tri.length) { if (!wlasny) mm.set(klucz, null); return null; }
   // wspólna normalna w tym samym punkcie (szwy siatek i podziały) — warstwa ciągła, bez szczelin
   const kl = (p: THREE.Vector3) => `${Math.round(p.x * 2000)},${Math.round(p.y * 2000)},${Math.round(p.z * 2000)}`, nSr = new Map<string, THREE.Vector3>();
   for (const t of tri) for (const w of t) { const k = kl(w.p), v = nSr.get(k); if (v) v.add(w.n); else nSr.set(k, w.n.clone()); }
@@ -673,7 +675,7 @@ export function oblozenieReki(czesci: THREE.SkinnedMesh[], t0: number, t1: numbe
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute("skinIndex", new THREE.Float32BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setAttribute("aOp", new THREE.Float32BufferAttribute(aop, 4));
-  g.computeBoundingSphere(); g.name = "oblozenieReki2112"; mm.set(klucz, g); return g;
+  g.computeBoundingSphere(); g.name = "oblozenieReki2112"; if (!wlasny) mm.set(klucz, g); return g;
 }
 /** Opaska na ramię (na rękawie koszulki, prawe ramię — drugie niż opaska kapitana), gdy scena nie ma tekstury projektu. */
 export function opaskaNaRamieGeo(rig: Rig, kolor: string, lekka: boolean) {

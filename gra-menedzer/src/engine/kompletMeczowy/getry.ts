@@ -15,9 +15,9 @@ import { wyborSprzetu, KOLORY_OPASKI_WLOSOW } from "../wygladOsoby"; // P21: wyb
 export * from "./ochraniacze";
 
 export type WariantGetrow = "zrolowane" | "doKolana" | "nadKolano";
-/** 2.1.11: wysokości górnej krawędzi getra (m modelu 3D; kolano — staw 0,544, rzepka ≈ 0,52–0,60, dół spodenek 0,705): siatka getra
- *  kończy się na 0,506 — wyżej kolor getra rysuje skóra (bielizna3d) / rękaw getra (wyglad3d2110). nadKolano: od tej wysokości +0–2 cm. */
-export const WYSOKOSC_GETRA = { siatka: 0.506, doKolana: 0.53, nadKolano: 0.62, zrolowaneOd: 0.34, zrolowaneDo: 0.42 } as const; // 2.2.0: opuszczone wyraźnie niżej niż „do kolana” (brzeg 0,48 m; dawniej 0,36–0,47 — różnica bywała 1 cm) // 2.1.20: nad kolano 0,62–0,64 m — ≥ 3 cm pod dłuższymi spodenkami (brzeg 0,67 m, krojStroju)
+/** 2.1.11: wysokości górnej krawędzi getra (m modelu 3D; kolano — staw 0,544, rzepka ≈ 0,52–0,60, dół spodenek od 0,638): siatka getra
+ *  kończy się na 0,506 — wyżej kolor getra rysuje skóra (bielizna3d) / rękaw getra (wyglad3d2110). nadKolano: od tej wysokości +0–8 mm. */
+export const WYSOKOSC_GETRA = { siatka: 0.506, doKolana: 0.53, nadKolano: 0.6, zrolowaneOd: 0.34, zrolowaneDo: 0.42 } as const; // 2.2.0: opuszczone wyraźnie niżej niż „do kolana” (brzeg 0,48 m; dawniej 0,36–0,47 — różnica bywała 1 cm) // 2.3.0: nad kolano 0,600–0,608 m — nad rzepką i ≥ 3 cm pod dłuższymi spodenkami (brzeg od 0,638 m, krojStroju)
 export type Korki = "FG" | "SG" | "AG" | "MG" | "TF" | "IC";
 export interface NogiZawodnika {
   getry: { wariant: WariantGetrow; /** wysokość górnej krawędzi getra w metrach modelu 3D (kolano ≈ 0,50) */ gora: number };
@@ -149,8 +149,8 @@ export function wariantGetrow(id: string, dna: number | undefined, w: Pick<Warun
  *  opuszczone — wałek na wysokości łydki z DNA (jak nawyk). Jedno źródło wysokości dla silnika i podglądu. */
 export function wymuszonyWariant(id: string, dna: number | undefined, wariant: WariantGetrow): { wariant: WariantGetrow; gora: number } {
   // 2.1.11 (zgłoszenie gracza): trzy wyraźnie różne wysokości z jednego źródła (WYSOKOSC_GETRA) — nad kolano: nad rzepką, kilka cm
-  // pod nogawką spodenek (współczesny krój, dół 0,705 m); do kolana: tuż pod rzepką; zrolowane: wałek na łydce
-  if (wariant === "nadKolano") return { wariant, gora: WYSOKOSC_GETRA.nadKolano + u(id, dna, "nadKolanoWys") * 0.02 };
+  // pod nogawką spodenek (współczesny krój, dół od 0,638 m); do kolana: tuż pod rzepką; zrolowane: wałek na łydce
+  if (wariant === "nadKolano") return { wariant, gora: WYSOKOSC_GETRA.nadKolano + u(id, dna, "nadKolanoWys") * 0.008 };
   if (wariant === "zrolowane") return { wariant, gora: WYSOKOSC_GETRA.zrolowaneOd + u(id, dna, "getryWys") * (WYSOKOSC_GETRA.zrolowaneDo - WYSOKOSC_GETRA.zrolowaneOd) };
   return { wariant: "doKolana", gora: WYSOKOSC_GETRA.doKolana };
 }
