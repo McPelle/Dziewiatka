@@ -17,7 +17,7 @@ import { kompletSceny } from "../ubior3d";
 import { ladujModele } from "./pilkarzModel";
 import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import { ladujZasobyOtoczenia } from "./zasobyBlender";
-import { cieszSie, konfettiPaski, medalNaSzyi, miejscaFety, trzymajPuchar, WSTEGA_MEDALU, WYS_STOPNI } from "./pucharWDloniach";
+import { cieszSie, konfettiPaski, medalNaSzyi, miejscaFety, rozstawBramkarzy, trzymajPuchar, WSTEGA_MEDALU, WYS_STOPNI } from "./pucharWDloniach";
 import { strojeSceny } from "./strojSceny";
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
 import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
@@ -84,7 +84,7 @@ function startSceny(el: HTMLElement, nazwa: string, klucz: string, buduj: (scena
     const scena = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(42, W() / H(), 0.1, 900);
     const krok = buduj(scena, cam);
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
-    const composer = zBloomem ? new EffectComposer(renderer) : null;
+    const composer = zBloomem ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(W() * renderer.getPixelRatio(), H() * renderer.getPixelRatio(), { type: THREE.HalfFloatType, samples: 4 })) : null; // 2.2.0: wygładzanie krawędzi także pod poświatą (bez niego czarne kropki na getrach, sznurówkach i nogawkach)
     if (composer) { composer.addPass(new RenderPass(scena, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), bloom, 0.4, obraz.prog)); /* P9 r2: próg 0,92 — świecą reflektory i fajerwerki, nie białe stroje */ composer.addPass(new OutputPass()); }
     let raf = 0, t = 0, ost = performance.now(), stop = false;
     const petla = () => {
@@ -183,7 +183,7 @@ export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytu
         const rodz = /polski/i.test(tytul) ? rodzajTrofeum(lg, "glowny") : /^puchar/i.test(tytul) ? rodzajTrofeum(lg, "region", wojKlubu(klub)) : rodzajTrofeum(lg, /awans/i.test(tytul) ? "awans" : "mistrz", wojKlubu(klub));
         const cup = (model ? zBlendera(model, 1.6) : null) ?? zBlendera(rodz, 1.6) ?? puchar(0xd4af37, 2.2);
         // 2.2.0: zwarta grupa na dwóch stopniach za kapitanem (jak na prawdziwej dekoracji), medale na szyi
-        const Z0 = 2.4, koledzy = gracze.filter((p) => p !== kapitan), miejsca = miejscaFety(koledzy.length), matS = new THREE.MeshStandardMaterial({ color: 0x8d939b, roughness: 0.8 }), matP = new THREE.MeshStandardMaterial({ color: kit.baza, roughness: 0.75 });
+        const Z0 = 2.4, koledzy = rozstawBramkarzy(gracze.filter((p) => p !== kapitan), (p) => s.zawodnicy[zbudowani[gracze.indexOf(p)]]?.poz === "BR"), miejsca = miejscaFety(koledzy.length), matS = new THREE.MeshStandardMaterial({ color: 0x8d939b, roughness: 0.8 }), matP = new THREE.MeshStandardMaterial({ color: kit.baza, roughness: 0.75 });
         for (const [sz2, y, gl, zs] of [[4.6, WYS_STOPNI[0], 2.3, -0.35], [4.2, WYS_STOPNI[1], 1.2, -0.95]] as const) { const st = new THREE.Mesh(new THREE.BoxGeometry(sz2, y, gl), matS); st.position.set(0, y / 2, Z0 + zs); st.receiveShadow = true; const pas = new THREE.Mesh(new THREE.BoxGeometry(sz2 + 0.01, 0.05, 0.01), matP); pas.position.set(0, y - 0.05, Z0 + zs + gl / 2 + 0.004); scena.add(st, pas); }
         koledzy.forEach((p, i) => { const q = miejsca[i]; p.g.position.set(q.x, q.y, Z0 + q.z); p.g.rotation.y = q.obrot; });
         if (kapitan) { kapitan.g.position.set(0, WYS_STOPNI[0], Z0 + 0.35); if (!kapitan.rig) { cup.position.set(0, 1.25, 0.1); kapitan.tulow.add(cup); } }

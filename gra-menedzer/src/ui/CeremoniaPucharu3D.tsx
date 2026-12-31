@@ -20,7 +20,7 @@ import { kompletSceny } from "./ubior3d";
 import { ladujModele } from "./three/pilkarzModel";
 import { strojeSceny } from "./three/strojSceny";
 import { producentKlubu } from "../engine/generatorReklamStroju/sponsorzyKlubu";
-import { cieszSie, jasnyMetal, konfettiPaski, medalNaSzyi, miejscaFety, trzymajPuchar, WSTEGA_MEDALU } from "./three/pucharWDloniach";
+import { cieszSie, jasnyMetal, konfettiPaski, medalNaSzyi, miejscaFety, rozstawBramkarzy, trzymajPuchar, WSTEGA_MEDALU } from "./three/pucharWDloniach";
 import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./three/zawodnik3d";
 import { ladujZasobyOtoczenia, medal, trofeum } from "./three/zasobyBlender";
 import { reakcjaTrybun, startDzwieku } from "./three/dzwiek";
@@ -65,7 +65,7 @@ function plansza(tekst: string, pod: string, w = 1024, h = 192): THREE.Mesh {
   return new THREE.Mesh(new THREE.PlaneGeometry(9, 9 * h / w), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0x330000, emissiveIntensity: 0.25 }));
 }
 
-interface Uczestnik { p: Postac; holder: THREE.Group; start: THREE.Vector3; meta: THREE.Vector3; t0: number; medal: "zloty" | "srebrny"; maMedal: boolean; obrot?: number; zszedl?: boolean; druz: "Z" | "F" }
+interface Uczestnik { p: Postac; holder: THREE.Group; start: THREE.Vector3; meta: THREE.Vector3; t0: number; medal: "zloty" | "srebrny"; maMedal: boolean; obrot?: number; zszedl?: boolean; br?: boolean; druz: "Z" | "F" }
 
 export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZamknij, obiektNazwa, przewin = 0 }: PropsCeremonii & { /** podgląd: ile sekund ceremonii pominąć na starcie */ przewin?: number }) {
   const host = useRef<any>(null);
@@ -126,7 +126,7 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
           const start = new THREE.Vector3(strona * (4 + i * 0.75), 0, 1.5 + (i % 2) * 0.9);
           const meta = new THREE.Vector3(strona * (1.2 + (i % 8) * 0.42), H_PODEST, -6.6 + Math.floor(i / 8) * 0.9 - 0.4);
           holder.position.copy(start); holder.rotation.y = Math.PI;
-          uczestnicy.push({ p, holder, start, meta, t0: medale ? t0 + i * SLOT : 0, medal: kod === "Z" ? "zloty" : "srebrny", maMedal: false, druz: kod });
+          uczestnicy.push({ p, holder, start, meta, t0: medale ? t0 + i * SLOT : 0, medal: kod === "Z" ? "zloty" : "srebrny", maMedal: false, br: z.poz === "BR", druz: kod });
         });
         if (medale) t0 += ids.length * SLOT + 1.2;
       };
@@ -175,7 +175,7 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
         oficjel.poza = t > tWzniesienie - 1.5 && !wzniesiony ? "klaszcze" : "stoi"; oficjel.pozaT = 0.3; animuj(oficjel, 0, dt);
         // wzniesienie trofeum
         if (!wzniesiony && t >= tWzniesienie && kapitan) {
-          wzniesiony = true; konfetti.siatka.visible = true; /* 2.2.0: zwycięzcy ustawiają się w zwartej grupie za kapitanem */ const koledzy = zwyc.filter((u) => u !== kapitan), mi = miejscaFety(koledzy.length); kapitan.meta.set(0, H_PODEST, -4.85); koledzy.forEach((u, i) => { u.meta.set(mi[i].x, H_PODEST, -5.2 + mi[i].z); u.obrot = mi[i].obrot; });
+          wzniesiony = true; konfetti.siatka.visible = true; /* 2.2.0: zwycięzcy ustawiają się w zwartej grupie za kapitanem */ const koledzy = rozstawBramkarzy(zwyc.filter((u) => u !== kapitan), (u) => !!u.br), mi = miejscaFety(koledzy.length); kapitan.meta.set(0, H_PODEST, -4.85); koledzy.forEach((u, i) => { u.meta.set(mi[i].x, H_PODEST, -5.2 + mi[i].z); u.obrot = mi[i].obrot; });
           if (!cup) { cup = trofeum(model); if (cup) cup.scale.setScalar(1.6); }
           naStole.clear(); const c = cup ?? pucharZapasowy(); c.position.set(0, 1.25, 0.1); kapitan.p.tulow.add(c); wRekach = c;
           reakcjaTrybun("gol", true);

@@ -26,7 +26,7 @@ import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
 import { lekkaGrafika } from "../leniwe/grafika";
 import { utworzHerb3D } from "./herb3d";
 import { strojeSceny } from "./strojSceny";
-import { cieszSie, jasnyMetal, konfettiPaski, medalNaSzyi, miejscaFety, trzymajPuchar, WSTEGA_MEDALU } from "./pucharWDloniach";
+import { cieszSie, jasnyMetal, konfettiPaski, medalNaSzyi, miejscaFety, rozstawBramkarzy, trzymajPuchar, WSTEGA_MEDALU } from "./pucharWDloniach";
 import { ladujZasobyOtoczenia, rodzajTrofeum, trofeum } from "./zasobyBlender";
 import { wojKlubu } from "../../engine/regiony";
 
@@ -106,9 +106,9 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
     // 2.2.0: ludzie stoją NA podeście (animuj/grajPoze ustawiają wysokość 0 — bez tej grupy cała drużyna była po kolana w podeście)
     const naPodescie = new THREE.Group(); naPodescie.position.y = 0.3; scena.add(naPodescie);
     // drużyna: 11 zawodników z największą liczbą meczów, kapitan w środku
-    const kadra = klub.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => (b.mecze ?? 0) - (a.mecze ?? 0) || b.umiej - a.umiej).slice(0, 11);
+    const kadra = klub.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => (b.mecze ?? 0) - (a.mecze ?? 0) || b.umiej - a.umiej).filter((z, _i, L) => z.poz !== "BR" || z === L.find((x) => x.poz === "BR")).sort((a, b) => +(b.poz === "BR") - +(a.poz === "BR")).slice(0, 11); // pierwszy bramkarz zawsze w grupie, w swoim stroju
     const kapId = klub.id === s.mojKlub && s.kapitan && kadra.some((z) => z.id === s.kapitan) ? s.kapitan : [...kadra].sort((a, b) => b.wiek - a.wiek)[0]?.id;
-    const ustawieni = [...kadra].sort((a, b) => (a.id === kapId ? -1 : b.id === kapId ? 1 : 0));
+    const kapitanZ = kadra.find((z) => z.id === kapId), ustawieni = [...(kapitanZ ? [kapitanZ] : []), ...rozstawBramkarzy(kadra.filter((z) => z.id !== kapId), (z) => z.poz === "BR")];
     const zaw: { p: Postac; id: string; x: number }[] = [];
     ustawieni.forEach((z, i) => {
       const x = i === 0 ? 0 : (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.62;

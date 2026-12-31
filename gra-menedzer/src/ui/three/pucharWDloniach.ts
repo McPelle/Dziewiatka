@@ -33,8 +33,9 @@ export function trzymajPuchar(p: Postac, cup: THREE.Object3D, scena: THREE.Objec
   if (cup.userData.wDloniach !== p) { cup.userData.wDloniach = p; scena.add(cup); cup.rotation.set(0, 0, 0); const h = new THREE.Box3().setFromObject(cup).getSize(vA), k = Math.min(1, WYS_PUCHARU / h.y, 0.46 / h.x); cup.scale.multiplyScalar(k); /* patera jest niska i szeroka */
     if (!cup.userData.jasny) { cup.userData.jasny = true; jasnyMetal(cup); }
     const o = obrysPucharu(cup), s = cup.scale.x, W = (w: THREE.Object3D) => p.g.worldToLocal(w.getWorldPosition(new THREE.Vector3())).multiplyScalar(sk), B = W(ra), zasieg = ra.getWorldPosition(vA).distanceTo(pr.getWorldPosition(vB)) + pr.getWorldPosition(vA).distanceTo(dl.getWorldPosition(vB)) + 0.07;
-    const spod = W(glowa).y + 0.13, z = 0.18, H = (i: number) => (o.y0 + ((i + 0.5) / 24) * (o.y1 - o.y0) - o.y0) * s; // spód trofeum na wysokości czoła, przed głową — uszy w zasięgu prawie wyprostowanych rąk
+    let spod = W(glowa).y + 0.13; const z = 0.18, H = (i: number) => (o.y0 + ((i + 0.5) / 24) * (o.y1 - o.y0) - o.y0) * s; // spód trofeum na wysokości czoła, przed głową — uszy w zasięgu prawie wyprostowanych rąk
     let naj = 0; for (let i = 0; i < 24; i++) { const x = o.bok[i] * s, d = Math.hypot(x - Math.abs(B.x), spod + H(i) - B.y, z - B.z); if (d < zasieg * 0.985 && (o.bok[i] >= o.bok[naj] * 1.02 || i < 3)) naj = i; }
+    const xN = o.bok[naj] * s - Math.abs(B.x), wyzej = B.y + Math.sqrt(Math.max(0, (zasieg * 0.965) ** 2 - xN * xN - (z - B.z) ** 2)) - H(naj); spod = Math.max(spod, wyzej); // trofeum bez uszu trzymane za podstawę idzie wyżej — łokcie prawie proste jak na zdjęciach
     const y = o.y0 + ((naj + 0.5) / 24) * (o.y1 - o.y0), x = Math.max(0.02 / s, o.bok[naj] - 0.012 / s); cup.userData.chwyt = { spod: spod - o.y0 * s, z };
     r.trzyma = { ob: cup, r: new THREE.Vector3(-x, y, 0), l: new THREE.Vector3(x, y, 0), lokR: new THREE.Vector3(-1, -0.2, 0.35), lokL: new THREE.Vector3(1, -0.2, 0.35) }; if (!r.korzen.userData.dlonieFety) { r.korzen.userData.dlonieFety = true; zacisnijDlon(p, 0, 1.05); zacisnijDlon(p, 1, 1.05); } }
   const c = cup.userData.chwyt as { spod: number; z: number }; cup.position.copy(p.g.localToWorld(vA.set(0, (c.spod - 0.02 + Math.sin(t * 5) * 0.02) / sk, c.z / sk))); cup.quaternion.copy(p.g.getWorldQuaternion(new THREE.Quaternion())); return true;
@@ -72,6 +73,11 @@ function medalPoPozie(p: Postac, dt: number): void {
 export const WYS_STOPNI = [0.18, 0.42] as const;
 export function miejscaFety(ile: number): { x: number; y: number; z: number; obrot: number }[] {
   const przod = Math.min(6, Math.ceil(ile / 2)); return Array.from({ length: ile }, (_, i) => { const tyl = i >= przod, n = tyl ? ile - przod : przod, j = tyl ? i - przod : i, x = tyl ? (j - (n - 1) / 2) * 0.6 : (j < n / 2 ? -1 : 1) * (0.6 + (j < n / 2 ? Math.ceil(n / 2) - 1 - j : j - Math.ceil(n / 2)) * 0.58); return { x, y: WYS_STOPNI[tyl ? 1 : 0], z: (tyl ? -0.95 : -0.3) + Math.abs(x) * 0.12, obrot: -x * 0.14 }; });
+}
+/** Bramkarze rozdzieleni po grupie (indeksy miejscaFety): pierwszy w tylnym rzędzie z boku, drugi na przeciwnym końcu przodu — nie obok siebie i nie tuż przy kapitanie. */
+export function rozstawBramkarzy<T>(L: T[], czyBr: (x: T) => boolean): T[] {
+  const br = L.filter(czyBr), pole = L.filter((x) => !czyBr(x)), przod = Math.min(6, Math.ceil(L.length / 2)), miejsca = [...new Set([przod + 1, przod - 1, przod + Math.floor((L.length - przod) / 2), 0, L.length - 1])].filter((i) => i >= 0 && i < L.length), out: T[] = []; let b = 0, p = 0;
+  const dla = new Set(miejsca.slice(0, br.length)); for (let i = 0; i < L.length; i++) out.push((dla.has(i) && b < br.length) || p >= pole.length ? br[b++] : pole[p++]); return out;
 }
 /** Konfetti: wąskie paski folii (12 × 45 mm) spadające i obracające się w locie. Zwraca krok klatki. */
 export function konfettiPaski(scena: THREE.Object3D, barwy: THREE.ColorRepresentation[], n: number, o: { x: number; y: number; z: number; srodek?: [number, number] }): { siatka: THREE.InstancedMesh; krok: (t: number, dt: number) => void } {

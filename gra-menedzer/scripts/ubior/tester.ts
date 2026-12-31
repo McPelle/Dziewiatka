@@ -32,6 +32,7 @@ import { sprawdzOdziez } from "./test_odziez";
 import { sprawdzBrud } from "./test_brud";
 import { sprawdzRece } from "./test_rece";
 import { sprawdzFete } from "./test_feta";
+import { sprawdzDopasowanie } from "./test_dopasowanie";
 import { sprawdzSponsorow } from "./test_sponsorzy";
 import { sprawdzSedziegoINapisy } from "./test_sedziaINapisy";
 import { sprawdzPrzodStroju } from "./test_przodStroju";
@@ -245,6 +246,7 @@ async function stroj3d() {
   if (tryb === "wszystko" || tryb === "odziez") console.log(`════════ ${await sprawdzOdziez(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "brud") console.log(`════════ ${await sprawdzBrud(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "feta") console.log(`════════ ${await sprawdzFete(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "dopasowanie") console.log(`════════ ${await sprawdzDopasowanie(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "rece") console.log(`════════ ${await sprawdzRece(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "przodStroju") console.log(`════════ ${await sprawdzPrzodStroju(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "sedziaNapisy") console.log(`════════ ${await sprawdzSedziegoINapisy(ok)} ════════`);
