@@ -695,17 +695,21 @@ const opKolorT = (tex: W, P: W, K: W, zw: W, y: W, a: W, base: W, logo: W, r: W,
   const kr: W = sub(1.0, smoothstep(0.0005, e.add(0.0005), dz)).mul(step(0.5, sT));
   const pod: W = sub(1.0, smoothstep(0.0005, e.add(0.0005), hz.sub(dz))).mul(step(sT, zw.sub(0.5)));
   t = t.mul(sub(1.0, max(kr, pod.mul(0.5)).mul(0.24)));
+  const mk: W = step(5.0, P.w); // miękka taśma na ręce (OPASKA_GLSL)
+  t = t.mul(sub(1.0, mk.mul(pow(sub(1.0, smoothstep(0.0, 0.007, hz.sub(dz))), 1.6).mul(0.15).mul(step(sT, zw.sub(0.5))).add(drob.mul(0.035).mul(sin(y.sub(P.x).mul(5200.0)).mul(0.5).add(0.5))))));
   t = t.mul(add(1.0, smoothstep(0.0005, 0.0014, dz).mul(sub(1.0, smoothstep(0.0014, 0.003, dz))).mul(step(0.5, sT)).mul(0.06)));
   const dE: W = wrapT(a.sub(P.w)).mul(r), ost: W = step(zw.sub(1.0), sT);
   const kon: W = ost.mul(sub(1.0, smoothstep(0.00035, e.add(0.00035), abs(dE))));
   t = t.mul(sub(1.0, kon.mul(0.45)).sub(ost.mul(step(0.0, dE)).mul(sub(1.0, smoothstep(0.0, 0.0025, dE))).mul(0.15)));
   return select(P.z.lessThan(0.5), base, mix(b, select(P.z.lessThan(1.5).or(P.z.greaterThan(2.5)), cOp, t), m));
 };
+/** opBarwa z OPASKA_GLSL: połysk krawędzi w barwie opaski, na szarej i czarnej biały. */
+const opBarwaT = (K: W): W => { const mx: W = max(K.r, max(K.g, K.b)), mn: W = min(K.r, min(K.g, K.b)), nas: W = mx.sub(mn).div(max(mx, 0.01)); return mix(vec3(1.0), K.div(max(mx, 0.01)).mul(0.75), smoothstep(0.15, 0.6, nas)); };
 const opBlaskT = (P: W, K: W, zw: W, y: W, e: W): W => {
   const m: W = opMaskaT(P, y, e), ciem: W = sub(1.0, smoothstep(0.12, 0.55, lum3(K)));
   const brzeg: W = sub(1.0, smoothstep(0.0, 0.0018, min(y.sub(P.x), P.y.sub(y))));
   const hz: W = P.y.sub(P.x).div(max(zw, 1.0)), dz: W = fract(y.sub(P.x).div(hz)).mul(hz);
-  return m.mul(ciem).mul(select(P.z.lessThan(1.5).or(P.z.greaterThan(2.5)), brzeg.mul(0.05), sub(1.0, smoothstep(0.0006, 0.002, dz)).mul(0.04).add(brzeg.mul(0.05)).add(0.012)));
+  return m.mul(ciem).mul(select(P.w.greaterThanEqual(5.0).and(P.z.greaterThan(1.5)).and(P.z.lessThan(2.5)), float(0), float(1))).mul(select(P.z.lessThan(1.5).or(P.z.greaterThan(2.5)), brzeg.mul(0.05), sub(1.0, smoothstep(0.0006, 0.002, dz)).mul(0.04).add(brzeg.mul(0.05)).add(0.012)));
 };
 
 // 2.1.20 (sesja 5): kolor materiału zawsze jako vec4(materialColor) — typ znany od razu. Surowy materialColor w select/If
@@ -768,7 +772,7 @@ function getry(dane: unknown, m: THREE.Material): THREE.Material {
       return positionLocal.add(normalLocal.mul(d));
     })();
   }
-  if (kit) n.emissiveNode = FnL(() => { const e: W = max(fwidth(y), 0.00025); return vec3(opBlaskT(kit.uOpN, kit.uOpNK, kit.uOpZ.x, y, e).add(opBlaskT(kit.uOpK, kit.uOpKK, kit.uOpZ.y, y, e))); })();
+  if (kit) n.emissiveNode = FnL(() => { const e: W = max(fwidth(y), 0.00025); return opBarwaT(kit.uOpNK).mul(opBlaskT(kit.uOpN, kit.uOpNK, kit.uOpZ.x, y, e)).add(opBarwaT(kit.uOpKK).mul(opBlaskT(kit.uOpK, kit.uOpKK, kit.uOpZ.y, y, e))); })();
   if (maSzorstkosc(n)) n.roughnessNode = FnL(() => {
     let r: W = select(y.greaterThan(uProg), select(y.greaterThan(uLajG.w), 0.42, float(0.75)), materialRoughness);
     if (kit) { // P20: tkana gumka opaski półmatowa, taśma (winyl) z połyskiem
@@ -795,8 +799,8 @@ function opaska(dane: unknown, m: THREE.Material): THREE.Material {
     return [P, select(kol, uOpNK, uOpKK), select(kol, uOpZ.x, uOpZ.y), select(kol, uOpM.x, uOpM.y).mul(sub(1.0, step(1.5, P.z).mul(step(P.z, 2.5)))), clamp(a4.x, P.x.add(0.0003), P.y.sub(0.0003))]; };
   n.colorNode = FnL(() => { const [P, K, zw, logo, y] = pas(); const e: W = max(fwidth(y), 0.00025);
     return vec4(opKolorT(tex, P, K, zw, y, a4.y, K, logo, fract(a4.z), e).mul(a4.w), 1.0); })();
-  n.emissiveNode = FnL(() => { const [P, K, zw, , y] = pas(); return vec3(opBlaskT(P, K, zw, y, max(fwidth(y), 0.00025))); })();
-  if (maSzorstkosc(n)) n.roughnessNode = FnL(() => { const [P] = pas(); return select(P.z.lessThan(1.5).or(P.z.greaterThan(2.5)), float(0.62), float(0.5)); })();
+  n.emissiveNode = FnL(() => { const [P, K, zw, , y] = pas(); return opBarwaT(K).mul(opBlaskT(P, K, zw, y, max(fwidth(y), 0.00025))); })();
+  if (maSzorstkosc(n)) n.roughnessNode = FnL(() => { const [P] = pas(); return select(P.z.lessThan(1.5).or(P.z.greaterThan(2.5)), float(0.62), select(P.w.greaterThanEqual(5.0), float(0.95), float(0.5))); })();
   return n;
 }
 

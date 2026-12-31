@@ -342,7 +342,7 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
     opaskaRamie: w.organizator === "UEFA" ? null : wyb.opaskaRamie ?? null,
     tejpy: wyb.tejpy ?? null, tejpyWidoczne: wyb.tejpy === "kostki" ? true : wyb.tejpy === "nadgarstki" ? rekaw !== "dlugi" : wyb.tejpy === "palce" ? !rekawiczki : wyb.tejpy === "udo" ? !lajkry || lajkry.dlugosc === "krotkie" : wyb.tejpy === "lydka", termo: termo && { ...termo, marka: producentOdziezy(st) }, lajkry: lajkry && { ...lajkry, marka: producentOdziezy(st) }, spodnieBramkarza: spodnieBramkarza && { ...spodnieBramkarza, marka: producentOdziezy(st) }, rekawiczki, czapka,
     getry: { kolor: st.getry, bezStopy: sz.styl === "ciete", tasma }, skarpety: { kolor: sz.kolor, antyposlizgowe: true, widoczne: sz.styl === "ciete", zasada: sk.zasada, styl: sz.styl, wlasny: sz.wlasny, tasma: sz.tasma, marka: nogi.buty.marka },
-    bandaz: (() => { const b = bandazOsoby({ id: osoba.id, dna: osoba.dna, bramkarz: br }); return b ? { ...b, kolor: kolorBielizny(st).termo, marka: null, widoczny: !!zakresBandaza(b, { dlugiRekaw: rekaw === "dlugi", rekawiczki: !!rekawiczki }) } : null; })(),
+    bandaz: (() => { const b = bandazOsoby({ id: osoba.id, dna: osoba.dna, bramkarz: br }); return b ? { ...b, kolor: b.kolor ?? kolorBielizny(st).termo, marka: null, widoczny: !!zakresBandaza(b, { dlugiRekaw: rekaw === "dlugi", rekawiczki: !!rekawiczki }) } : null; })(),
     komin: false, kominNaLawce: (rola === "rezerwowy" || rola === "rezerwowyBramkarz") && T < 3 && u(osoba, "komin") < 0.45, wierzch, akcesoria, typ, nawyk, nawykiZimowe: nz, uwagi,
     nogi, nadruki: nadrukiZawodnika(osoba.id),
   };

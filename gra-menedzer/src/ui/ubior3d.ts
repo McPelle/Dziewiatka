@@ -381,7 +381,7 @@ function getryWMaterial(mat: THREE.Material): UniformyGetrow {
  }
  diffuseColor.rgb = opKolor(uOpN, uOpNK, uOpZ.x, vYg, opA, opKolor(uOpK, uOpKK, uOpZ.y, vYg, opA, diffuseColor.rgb, uOpM.y, uOpM.w), uOpM.x, uOpM.z); // 1.6.3: opaski / taśma na getrze
 #include <emissivemap_fragment>
- totalEmissiveRadiance += vec3(opBlask(uOpN, uOpNK, uOpZ.x, vYg, opA) + opBlask(uOpK, uOpKK, uOpZ.y, vYg, opA));`);
+ totalEmissiveRadiance += opBarwa(uOpNK) * opBlask(uOpN, uOpNK, uOpZ.x, vYg, opA) + opBarwa(uOpKK) * opBlask(uOpK, uOpKK, uOpZ.y, vYg, opA);`);
     if (!lekka) sh.fragmentShader = sh.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
  { float oA = atan(vNx, vNz); float g = (uOpN.z > 0.5 && uOpN.z < 1.5 ? opMaska(uOpN, vYg, oA) : 0.0) + (uOpK.z > 0.5 && uOpK.z < 1.5 ? opMaska(uOpK, vYg, oA) : 0.0);
    float t = (uOpN.z > 1.5 ? opMaska(uOpN, vYg, oA) : 0.0) + (uOpK.z > 1.5 ? opMaska(uOpK, vYg, oA) : 0.0);

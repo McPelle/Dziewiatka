@@ -171,7 +171,7 @@ export function EdytorWygladu(p: PropsEdytora) {
         </View>
       ) : null}
       {zak === "sprzet" && p.setNapis ? <KartaNapisu napis={p.napis} setNapis={p.setNapis} ocena={ocena} /> : null}
-      {zak === "sprzet" ? <KartaWplywu tytul="Bandaż na rękach" linie={[(() => { try { return opisBandaza(bandazOsoby({ id: zawodnik3d.id, dna: p.dna, bramkarz })); } catch { return "brak"; } })()]} stopka="Taśma elastyczna bez marki, w kolorze koszulki termo. Bramkarz — pod rękawicą." /> : null}
+      {zak === "sprzet" ? <KartaWplywu tytul="Bandaż na rękach" linie={[(() => { try { return opisBandaza(bandazOsoby({ id: zawodnik3d.id, dna: p.dna, bramkarz })); } catch { return "brak"; } })()]} stopka="Taśma elastyczna bez marki: z nawyku biała, cielista albo czarna, wybrana tutaj — w kolorze koszulki termo. Bramkarz — pod rękawicą." /> : null}
       {zak === "sprzet" ? <KartaWplywu tytul="Umowa na buty" linie={umowa?.linie ?? []} stopka="Jedna osobista umowa: buty, skarpety antypoślizgowe, frotki i opaska na włosy noszą tę samą markę — nie markę producenta strojów klubu. Zmiana butów zmienia markę wszystkich." /> : null}
       <SekcjePol pola={bramkarz ? POLA_WYGLADU : POLA_BEZ_BRAMKARZA} zak={zak as ZakladkaWygladu} v={v} baza={p.baza} ustaw={ustaw} tekst={(pole, x) => wartoscTekst(pole as PoleWygladu, x)} />
       {zak === "cialo" ? (

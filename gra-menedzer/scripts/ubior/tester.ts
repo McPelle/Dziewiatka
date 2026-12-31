@@ -44,6 +44,7 @@ import { sprawdzPrzyleganie } from "./test_przyleganie";
 import { sprawdzPasKoszulki } from "./test_pasKoszulki";
 import { sprawdzBielizneFP } from "./test_bieliznaFP";
 import { sprawdzKontrast } from "./test_kontrast";
+import { sprawdzZnaki } from "./test_znaki"; // BL4
 import { przepisKoloruSkarpet } from "../../src/engine/kompletMeczowy/getry";
 
 const arg = process.argv.slice(2), tryb = arg.find((a) => !a.startsWith("--")) ?? "wszystko";
@@ -241,6 +242,7 @@ function rozklad(K: Kompl[]) {
 const K = komplety();
 const T: Record<string, (k: Kompl[]) => void> = { zawodnicy, progi, determinizm, lawka, kolory, rozklad };
 if (tryb === "wszystko" || tryb === "kontrast") { const w = sprawdzKontrast(); console.log(`════════ KONTRAST KOMPLETÓW (3 dyscypliny): ${w.linia} ════════`); ok(w.bledy.length === 0, `kontrast: ${w.bledy.slice(0, 5).join("; ")}`); }
+if (tryb === "wszystko" || tryb === "znaki") console.log(`════════ ${sprawdzZnaki(ok)} ════════`);
 if (tryb === "wszystko" || tryb === "lotny") { const n = testy; testLotny(ok); console.log(`════════ LOTNY BRAMKARZ (hala): ${testy - n} sprawdzeń ════════`); }
 if (tryb === "wszystko" || tryb === "rekawice") console.log(`════════ ${sprawdzRekawice(ok)} ════════`);
 if (tryb === "wszystko" || tryb === "sponsorzy") console.log(`════════ ${sprawdzSponsorow(ok)} ════════`);
