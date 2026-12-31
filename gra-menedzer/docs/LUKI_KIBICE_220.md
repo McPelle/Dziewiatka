@@ -80,7 +80,7 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - Sklepy bez maskotki w wynikach wyszukiwania: Jagiellonia, Śląsk, Zagłębie Lubin, Korona, Cracovia, GKS Tychy; Raków sprzedaje zwykłego misia bez imienia. Odmówiły: Widzew, Piast, Motor, GKS Katowice, Ruch, Arka, trojmiasto.pl; Pogoń Szczecin: brak połączenia.
 ### Oprawy, pokaz, krzesełka (OP1, G38, G46, ST2)
 - Style rysunku (malowaneStyle): portret, komiks, drzeworyt, witraż, plakat filmowy, sylwetki, panorama, napis z cieniem 3D, wielkie zwierzę, graffiti i gromada postaci. Ulubione style klubu to MODEL; twarze są wymyślone, nikogo nie przedstawiają.
-- Postacie i miejsca z miasta tylko tam, gdzie skojarzenie jest prawdziwe (tabela MIASTA_SCENY); reszta miast ma obsadę ogólną. Kamienice i dachy w panoramie są umowne, nie są widokiem konkretnej ulicy.
+- Postacie i miejsca z miasta tylko tam, gdzie skojarzenie jest prawdziwe (tabela MIASTA_SCENY); reszta miast ma obsadę ogólną. Okolica w panoramie zależy od miasta (data/krajobrazMiast): Gdańsk, porty, stare miasta, kopalnie, włókiennictwo, huty i zakłady, góry, bloki, wieś. Rysunek budynków jest umowny.
 - Kadra: te same sceny i style w bieli i czerwieni (wzoryKadry, scenaKadry); pierwsza oprawa zawsze „Do boju Polsko”.
 - Pokaz: kolejność, przerwa w grze i kary mają źródła; styl pokazu klubu, liczba wystrzałów i długość przerwy to MODEL.
 - Napisy z krzesełek ze źródłem: Lech, Widzew, Jagiellonia, Korona, Motor, Lechia, ŁKS, Śląsk, Legia. Strona trybuny Lechii, Śląska i Motoru to MODEL.
