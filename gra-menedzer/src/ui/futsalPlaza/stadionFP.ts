@@ -15,6 +15,7 @@ export interface StadionFP {
    *  `karne` — wynik serii rzutów karnych zamiast zegara, `okres` — połowa / tercja (domyślnie z minuty) */ tablica: (dom: string, gosc: string, gd: number, gg: number, min: number, karne?: string, oprawa?: unknown, okres?: number) => void;
   /** mgiełka areny (scene.fog) i cienie słońca — do ustawienia przez scenę meczu */ mgla?: { kolor: number; blisko: number; daleko: number }; cienie: boolean;
   /** 2.1.27: krok efektów obiektu w czasie sceny [s] (plaża — rozprysk piasku); scena meczu woła co klatkę obok bandy LED */ krokEfektow?: (dt: number) => void;
+  /** zamknięcie sceny: odpina słuchaczy zdarzeń 3D od razu (sami odpinali się dopiero przy następnym zdarzeniu po 30–60 s) */ odlacz?: () => void;
   /** wymiary pola gry (Przepis 1) */ boisko: { dl: number; szer: number; dysc: "futsal" | "plaza" };
   /** 2.1.20: futsal — opcje startZHali (sesja 7: pogłos Sabine z prawdziwej hali): wymiary wnętrza, pojemność, nazwa; plaża — brak (plener, startZMeczu z pogodą) */ akustyka?: { hala?: { dl: number; sz: number; wys: number; sufitAkustyczny?: boolean }; plaza?: { morze: boolean }; pojemnosc: number; nazwaHali: string };
   /** futsal: klip gestu sędziego dla wpisu relacji (sesja 4: gestStudia(p, klip)) — odliczanie 4 s przy wznowieniu, time-out „T” */ gestSedziego: (wpis: string) => "futsalOdliczanie" | "futsalCzas" | undefined;
@@ -30,13 +31,14 @@ export function stadionFP(o: Obiekt, lekka: boolean): StadionFP {
   const ledy = sub?.userData.ledy as Ledy | undefined; let tPop = -1; // bandy LED (sesja 7) — rotacja reklam
   // 2.1.26: reakcja trybun hali / areny na zdarzenia sceny (szyna zdarzeń 3D — ta sama co dźwięk i komentarz): gol — pełna, okazja,
   // obrona i słupek — połowa; słuchacz odpina się sam, gdy tłum tej sceny przestał być rysowany (zamknięta scena) — bez rnd()
+  const odpiecia: (() => void)[] = [];
   if (kibice) { let gole = 0; const od = sluchajZdarzen3D((z) => {
     const ost = kibice.userData.ostRender as number | undefined; if (ost !== undefined && (typeof performance !== "undefined" ? performance.now() : 0) - ost > 30000) { od(); return; }
-    if (z.typ === "gol") { if (z.gd + z.gg > gole) { gole = z.gd + z.gg; emocje(1); } } else if (z.typ === "okazja") emocje(0.5); else if (z.typ === "odcinek" && (z.zd === "obrona" || z.zd === "slupek")) emocje(0.6); }); }
+    if (z.typ === "gol") { if (z.gd + z.gg > gole) { gole = z.gd + z.gg; emocje(1); } } else if (z.typ === "okazja") emocje(0.5); else if (z.typ === "odcinek" && (z.zd === "obrona" || z.zd === "slupek")) emocje(0.6); }); odpiecia.push(od); }
   // 2.1.27 (nagrania MŚ): plaża — rozprysk piasku przy strzale, upadku i paradzie (rozpryskPiasku: szyna zdarzeń 3D, bez losowania)
   let krokEfektow: ((dt: number) => void) | undefined;
-  if (o.dysc === "plaza") { const rp = rozpryskPiasku((x, z) => wysPiasku(x, z, o.dl, o.szer), lekka); scena.add(rp.obiekt); podepnijRozprysk(rp); krokEfektow = rp.krok; }
-  return { krokEfektow, grupa: scena, kibice, kibiceBaza: new Float32Array(0), reflektory, siatki, ledy, aktualizuj: (t, e) => { emocje(e); if (tPop >= 0) ledy?.aktualizuj(Math.min(0.1, Math.max(0, t - tPop))); tPop = t; },
+  if (o.dysc === "plaza") { const rp = rozpryskPiasku((x, z) => wysPiasku(x, z, o.dl, o.szer), lekka); scena.add(rp.obiekt); odpiecia.push(podepnijRozprysk(rp)); krokEfektow = rp.krok; }
+  return { krokEfektow, odlacz: () => { for (const f of odpiecia) f(); }, grupa: scena, kibice, kibiceBaza: new Float32Array(0), reflektory, siatki, ledy, aktualizuj: (t, e) => { emocje(e); if (tPop >= 0) ledy?.aktualizuj(Math.min(0.1, Math.max(0, t - tPop))); tPop = t; },
     tablica: (d, g, a, b, min, karne, _op, k) => { const pozost = Math.max(0, lim - (min % lim)); rysuj?.(d, g, a, b, karne ?? `${String(Math.floor(pozost)).padStart(2, "0")}:00`, k ?? Math.min(o.dysc === "futsal" ? 2 : 3, 1 + Math.floor(min / lim))); },
     mgla: scena.userData.mgla, cienie: !!scena.userData.cienie, boisko: { dl: o.dl, szer: o.szer, dysc: o.dysc }, akustyka: sub?.userData.akustyka,
     gestSedziego: (wpis) => { if (o.dysc !== "futsal") return undefined; const z = zdarzenieSedziegoFP(wpis); return z ? GESTY_SEDZIEGO_FP[z] : undefined; } };
