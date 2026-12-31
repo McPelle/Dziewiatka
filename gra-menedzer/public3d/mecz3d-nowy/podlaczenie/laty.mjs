@@ -408,7 +408,12 @@ export const LATY = {
   "src/ui/komentarz3d/komentator.ts": [ // „Taktyczna gra w środku pola. Spokojnie.” w trakcie serii rzutów karnych
     { opis: "komentarz: w serii karnych bez zdań na ciszę w grze", szukaj: "    if (t - this.ostT < 20000 || t - this.ruszyl < 12000) return;", zamien: "    if (t - this.ostT < 20000 || t - this.ruszyl < 12000 || (globalThis as unknown as { __boisko?: { g?: { seria?: unknown } } }).__boisko?.g?.seria) return;" },
   ],
+  "src/ui/mecz3d/rekwizytySedziow.ts": [ // także w wydanej grze: napis „10 ↑  5 ↓” był szerszy niż ekran tablicy i ucinało numer oraz strzałkę
+    { opis: "tablica zmian: dwie duże liczby, czerwona schodzi, zielona wchodzi", szukaj: "const [a, b] = tekst.split(/[\\/↔-]/).map((s) => s.trim());", zamien: "const zmN = /^(\\S+)\\s*↑\\s*(\\S*)\\s*↓/.exec(tekst), [a, b] = zmN ? [zmN[2] || \"–\", zmN[1]] : tekst.split(/[\\/↔-]/).map((s) => s.trim());" },
+    { opis: "tablica zmian: krój cyfr", szukaj: 'x.font = "bold 72px monospace";', zamien: 'x.font = zmN ? "bold 104px Arial, sans-serif" : "bold 72px monospace";' },
+  ],
   "src/ui/three/podKoszulka3d.ts": [
+    { opis: "zdjęcie koszulki: policzone wcześniej, w dniu wymiany tylko pokazane (p.g.userData.zdejmowanie)", szukaj: '  zaslonCzesci(p.rig, ["Koszulka", "LacznikRekawa", "KolnierzSzyi"], KLUCZ); for (const m of L) ko.parent.add(m); ustawLod(p.g, (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0); return true;', zamien: '  const pokaz = (): void => { if (!p.rig || !ko.parent) return; zaslonCzesci(p.rig, ["Koszulka", "LacznikRekawa", "KolnierzSzyi"], KLUCZ); for (const m of L) ko.parent.add(m); ustawLod(p.g, (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0); }, naPotem = p.g.userData.zdejmowanie as { siatki?: THREE.Object3D[]; pokaz?: () => void } | undefined; if (naPotem) { naPotem.siatki = L; naPotem.pokaz = pokaz; } else pokaz(); return true;' },
     { opis: "tors w budowie osoby także wtedy, gdy jej kształt jest już wpisany w siatkę koszulki", szukaj: "const i = wz.morphTargetDictionary?.[k], w = i === undefined ? 0 : wz.morphTargetInfluences?.[i] ?? 0;", zamien: "const WK = wz.userData.wagiKsztaltu as { d?: Record<string, number>; w: number[] } | undefined, i = (WK?.d ?? wz.morphTargetDictionary)?.[k], w = i === undefined ? 0 : (WK?.w ?? wz.morphTargetInfluences)?.[i] ?? 0;" },
   ],
   "src/ui/three/twarzParametry.ts": [ // mimika wg mięśni twarzy (FACS): radość 6 + 12 (szczera także 7), złość 4 + 5 + 7 + 23, smutek 1 + 4 + 15; siła i charakter mimiki dalej z DNA osoby

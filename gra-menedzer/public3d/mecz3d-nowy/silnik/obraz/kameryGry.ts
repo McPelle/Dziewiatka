@@ -59,7 +59,7 @@ export class KameryGry {
     // niski dach hali: kamera niżej, więc szerszy kąt; piłka przy bliższej linii: kadr nie zwęża się poniżej kilkunastu metrów boiska
     const nis = Math.min(1.5, Math.pow((q.H * mWys(this.g.wys)) / H, 0.75)), tan = Math.max(Math.tan((q.fov * RAD) / 2) * z * this.zb.x * nis, q.gl === 1 ? 0 : (MIN_SZER[this.d] * z) / 2 / Math.hypot(H, D - this.az.x)), pol = tan * odl;
     // za linią bramkową widać tylko tyle, żeby bramka nie weszła pod gałkę ani przyciski
-    const lim = Math.max(0, HX - 0.42 * pol), jazda = q.jazda ?? 1, cx = kl(this.ax.x, -lim, lim), kx = jazda ? cx - s.kier * (q.skos ?? 0) : 0, celX = jazda ? cx + s.kier * (q.skos ?? 0) * 0.45 : kl(this.ax.x, -HX * 0.94, HX * 0.94);
+    const lim = Math.max(0, HX - 0.42 * pol), jazda = q.jazda ?? 1, cx = kl(this.ax.x, -lim, lim), kx = jazda ? cx - s.kier * (q.skos ?? 0) : 0, celX = jazda ? cx + s.kier * (q.skos ?? 0) * 0.08 : /* prowadzony nie chowa się pod gałką */ kl(this.ax.x, -HX * 0.94, HX * 0.94);
     return this.naPilke({ rodzaj: "tv", poz: [kx, H, D], cel: [celX, this.ay.x * 0.5, cz0], fov: this.fovPion((2 * Math.atan(tan)) / RAD, s.aspekt) }, s, dt, ciecie);
   }
   private wzdluz(s: StanKamer, dt: number, ciecie: boolean): Ujecie {

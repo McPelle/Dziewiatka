@@ -55,8 +55,8 @@ function uloz(r: Rig, o: DaneUscisku | null, rek: number): void {
   // nadgarstek: rozwidlenie kciuka w punkcie spotkania; przed stykiem dłoń idzie z tyłu i trochę z boku, żeby palce minęły dłoń drugiej osoby
   T.set(o.c[0], o.c[1], o.c[2]).sub(X.copy(ROZW).multiply(sk).applyQuaternion(qC)).addScaledVector(N, -(mie(U0.s, U1.s) + 0.024 * (1 - u)) * m).addScaledVector(D, mie(U0.g, U1.g) * m).addScaledVector(E, -0.075 * (1 - u));
   // tułów: prawy bark do przodu i lekki skłon; gdy ręka nie sięga — trochę głębszy
-  ra.getWorldPosition(S); pr.getWorldPosition(K); dl.getWorldPosition(A); const l1 = K.distanceTo(S), l2 = A.distanceTo(K), brak = Math.max(0, T.distanceTo(S) - (l1 + l2) * 0.955), obr = (0.1 + Math.min(0.16, brak * 1.4)) * w, sklon = (0.035 + Math.min(0.2, brak * 1.5)) * w; X.crossVectors(GORA, E.set(o.e[0], 0, o.e[1]).normalize());
-  obrocSwiat(k.spine_02, X, sklon); obrocSwiat(k.spine_03, GORA, obr); obrocSwiat(k.neck_01, GORA, -obr * 0.9); obrocSwiat(k.neck_01, X, -sklon * 0.8);
+  ra.getWorldPosition(S); pr.getWorldPosition(K); dl.getWorldPosition(A); const l1 = K.distanceTo(S), l2 = A.distanceTo(K), brak = Math.max(0, T.distanceTo(S) - (l1 + l2) * 0.955), obr = (0.1 + Math.min(0.16, brak * 1.4)) * w, sklon = (0.085 + Math.min(0.2, brak * 1.5)) * w; X.crossVectors(GORA, E.set(o.e[0], 0, o.e[1]).normalize());
+  obrocSwiat(k.spine_01, X, sklon * 0.65); obrocSwiat(k.spine_02, X, sklon * 0.35); /* zgina się w pasie, więc plecy nie są wklęsłe */ obrocSwiat(k.spine_03, GORA, obr); obrocSwiat(k.neck_01, GORA, -obr * 0.9); obrocSwiat(k.neck_01, X, -sklon * 0.8);
   // ramię: bark — łokieć — nadgarstek, łokieć w dół i trochę na zewnątrz
   ra.getWorldPosition(S); dl.getWorldPosition(A); dl.getWorldQuaternion(qR); T.lerpVectors(A, T, w); K.subVectors(T, S); let d = K.length(); if (d < 0.05) return; K.divideScalar(d); d = Math.min(d, (l1 + l2) * 0.997); T.copy(S).addScaledVector(K, d);
   P.set(0, -1, 0).addScaledVector(X, -0.34).addScaledVector(E, -0.18); P.addScaledVector(K, -P.dot(K)).normalize(); const co = Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))), si = Math.sqrt(1 - co * co);
