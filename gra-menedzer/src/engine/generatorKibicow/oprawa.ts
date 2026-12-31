@@ -33,6 +33,8 @@ export interface OpcjeOprawy {
   sektor: "gospodarzy" | "gosci"; kibice: number; /* ilu kibiców w sektorze */ pogoda?: string; rywal: Klub; okazja: Okazja; tenSamOsrodek?: boolean; licznik?: number; budzet?: number /* 0–1 */; /** RV1: mniejszy klub gości w pucharze rywala z wyższej ligi — całe miasto pomaga przy oprawie */ swieto?: boolean;
 }
 
+/** Finał: pokaz prawie zawsze (G38). Ta sama reguła w meczu gracza i w meczach świata. */
+const szansaFinalu = (tz: TozsamoscKlubu, okazja: Pick<Okazja, "opis">): number => (/^finał/i.test(okazja.opis ?? "") ? tz.sila * 0.8 : 0);
 /** Szansa pirotechniki w oprawie danego rodzaju (race, stroboskopy, dym) — jedna reguła dla projektu oprawy i dla kar. */
 export function szansaPirotechnikiRodzaju(rodzaj: RodzajOprawy, tz: TozsamoscKlubu, okazja: Okazja["typ"]): number {
   return rodzaj === "pirotechniczna" ? 1 : tz.sila * (okazja === "derby" ? 0.55 : okazja === "jubileusz" || okazja === "awans" || okazja === "mistrzostwo" ? 0.45 : okazja === "pamiec" ? 0.05 : 0.2);
@@ -42,7 +44,7 @@ export function szansaPirotechnikiRodzaju(rodzaj: RodzajOprawy, tz: TozsamoscKlu
 export function szansaPirotechnikiOprawy(s: StanGry, k: Klub, o: OpcjeOprawy): number {
   const tz = tozsamosc(s, k); const w = wagiRodzajow(tz, o); const suma = w.reduce((a, [, x]) => a + Math.max(0, x), 0);
   if (suma <= 0) return 0;
-  return w.reduce((a, [r, x]) => a + Math.max(0, x) / suma * szansaPirotechnikiRodzaju(r, tz, o.okazja.typ), 0);
+  return w.reduce((a, [r, x]) => a + Math.max(0, x) / suma * Math.max(szansaPirotechnikiRodzaju(r, tz, o.okazja.typ), szansaFinalu(tz, o.okazja)), 0);
 }
 /** Ile „stać” scenę na daną formę oprawy (wagi rodzajów). */
 function wagiRodzajow(tz: TozsamoscKlubu, o: OpcjeOprawy): [RodzajOprawy, number][] {
@@ -208,8 +210,8 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
     const grupaFl = nazwaGrupyNaFlage(k.nazwa);
     if (!h.glowne && !["sektorowka", "kartoniada", "dwupoziomowa"].includes(rodzaj)) continue; // transparent bez słów nie ma sensu
     if (grupaFl && !czlony.has(grupaFl) && !h.pas && ["sektorowka", "kartoniada", "dwupoziomowa", "flagi_na_kijach"].includes(rodzaj) && L.pod("grupa").szansa(0.4)) { h.pas = grupaFl.toUpperCase(); (h.czlony ??= []).push(grupaFl); }
-    const pirSzansa = Math.max(szansaPirotechnikiRodzaju(rodzaj, tz, o.okazja.typ), /^finał/i.test(o.okazja.opis) ? tz.sila * 0.8 : 0); // finał: pokaz prawie zawsze
-    const pir0: OprawaRender["pirotechnika"] = L.szansa(pirSzansa) ? { race: bezLiczbZnakow(Math.max(4, Math.round(Math.min(o.kibice, 6000) / L.int(25, 60)))), stroboskopy: tz.sila > 0.4 && L.szansa(0.5), dym: L.szansa(0.5) ? kolorM(kol[0]) : undefined, moment: rodzaj === "pirotechniczna" ? "start" : "koniec", czas: L.int(25, 70) } : undefined;
+    const pirSzansa = szansaPirotechnikiRodzaju(rodzaj, tz, o.okazja.typ);
+    const pir0: OprawaRender["pirotechnika"] = L.szansa(Math.max(pirSzansa, szansaFinalu(tz, o.okazja))) ? { race: bezLiczbZnakow(Math.max(4, Math.round(Math.min(o.kibice, 6000) / L.int(25, 60)))), stroboskopy: tz.sila > 0.4 && L.szansa(0.5), dym: L.szansa(0.5) ? kolorM(kol[0]) : undefined, moment: rodzaj === "pirotechniczna" ? "start" : "koniec", czas: L.int(25, 70) } : undefined;
     const pir = pir0 && ulozPokaz(L.pod("pokaz"), pir0, { klub: k.nazwa, ranga: rangaMeczu(o.okazja.typ, o.okazja.opis, k.poziom), kibice: o.kibice, sila: tz.sila, barwa: kolorM(kol[0]), gosc: o.sektor === "gosci" }); // G38: styl klubu, ranga meczu, kolejność i przerwa
     const { w, animacja } = warstwy(L, rodzaj, uklad, kol, motyw, h.glowne, tz, o.okazja, o.kibice);
     // OP1 / OD51: sektorówka to najczęściej jedna duża scena z wielu postaci, dobrana do okazji (scena.ts); reszta: jeden wielki obraz albo herb
