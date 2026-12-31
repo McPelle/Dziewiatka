@@ -19,22 +19,28 @@ function podepnij(): void {
 const stale = new WeakSet<object>();
 export function zostajeNaKarcie(...o: (object | null | undefined)[]): void { for (const x of o) if (x) stale.add(x); }
 
+/** Tyle programów shaderów najwyżej zostaje na karcie między obrazkami. */
+const PROGRAMY_MAX = 120;
+
 export class ZasobyKarty {
-  private m = new Map<object, Set<Nasluch>>();
+  private m = new Map<object, Set<Nasluch>>(); private r: THREE.WebGLRenderer | null = null; private programy = new WeakSet<object>(); private ileProgramow = 0;
   constructor() { podepnij(); rejestry.add(this.m); }
   get ile(): number { return this.m.size; }
   /** Wszystko, co `f` (bez czekania) wyśle na kartę, zapisuje się tutaj. */
   licz<T>(f: () => T): T { const p = zapis; zapis = this.m; try { return f(); } finally { zapis = p; } }
   /** Metody renderera, które wysyłają dane na kartę, zapisują je odtąd tutaj. */
-  podlacz(r: THREE.WebGLRenderer): this { const o = r as unknown as Record<string, (...a: unknown[]) => unknown>; for (const n of ["render", "compile", "initTexture", "initRenderTarget", "setRenderTarget"]) { const f = o[n]; if (typeof f === "function") o[n] = (...a: unknown[]) => this.licz(() => f.apply(r, a)); } return this; }
+  podlacz(r: THREE.WebGLRenderer): this { this.r = r; const o = r as unknown as Record<string, (...a: unknown[]) => unknown>; for (const n of ["render", "compile", "initTexture", "initRenderTarget", "setRenderTarget"]) { const f = o[n]; if (typeof f === "function") o[n] = (...a: unknown[]) => this.licz(() => f.apply(r, a)); } return this; }
+  /** Programy shaderów zostają (ważą tyle co nic, a kompilacja to na telefonie dziesiątki ms): three.js kasuje program razem z ostatnim materiałem, który go używał — następna osoba kompilowała go od nowa.
+   *  Tu program dostaje jedno użycie „od nas”, więc materiały i ich tekstury odchodzą, a on czeka na kolejne. */
+  private trzymajProgramy(): void { for (const p of (this.r?.info?.programs ?? []) as unknown as { usedTimes: number }[]) if (this.ileProgramow < PROGRAMY_MAX && !this.programy.has(p)) { this.programy.add(p); this.ileProgramow++; p.usedTimes++; } }
   /** Oddaje karcie wszystko poza tym, co `zostaw` wskaże (i mapą otoczenia). Obiekty zostają — przy następnym użyciu three.js wyśle je od nowa. Zwraca liczbę oddanych.
    *  Tekstura kształtów (morfów) nie ma drugiej kopii w JS i należy do swojej siatki: znika tylko razem z nią. */
   oddaj(zostaw?: (o: object) => boolean): number {
-    let n = 0; for (const [o, s] of [...this.m]) { if (stale.has(o) || (o as THREE.DataArrayTexture).isDataArrayTexture || zostaw?.(o)) continue; this.m.delete(o); n++; for (const f of [...s]) { try { f.call(o, { type: "dispose", target: o }); } catch { /* już oddane */ } (o as Zdarzenia).removeEventListener("dispose", f); } }
+    this.trzymajProgramy(); let n = 0; for (const [o, s] of [...this.m]) { if (stale.has(o) || (o as THREE.DataArrayTexture).isDataArrayTexture || zostaw?.(o)) continue; this.m.delete(o); n++; for (const f of [...s]) { try { f.call(o, { type: "dispose", target: o }); } catch { /* już oddane */ } (o as Zdarzenia).removeEventListener("dispose", f); } }
     return n;
   }
   /** Kontekst przepada: nasłuchy schodzą ze wspólnych obiektów (inaczej trzymają w pamięci cały stary renderer z kopiami tekstur). */
-  koniec(): void { for (const [o, s] of [...this.m]) for (const f of [...s]) (o as Zdarzenia).removeEventListener("dispose", f); this.m.clear(); rejestry.delete(this.m); }
+  koniec(): void { for (const [o, s] of [...this.m]) for (const f of [...s]) (o as Zdarzenia).removeEventListener("dispose", f); this.m.clear(); rejestry.delete(this.m); this.r = null; }
 }
 
 /** Wszystko, czego używają podane sceny: siatki, materiały, tekstury (także schowane w userData i w uniformach skompilowanych shaderów), kości i mapy cieni — do `oddaj((o) => zbior.has(o))`. */
