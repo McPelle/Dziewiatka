@@ -22,6 +22,7 @@ kariera-zawodnika/test_kadraPrzelom.ts
 kibice/wulgarne.ts
 kibice/wsparcieZgod.ts
 pamiec-kariery/tester.ts
+kibice/flagi/test.ts
 latka204/tester.ts
 mecz3d/laboratorium.ts --mecze 40
 mecz3d/obrotPilki.ts
