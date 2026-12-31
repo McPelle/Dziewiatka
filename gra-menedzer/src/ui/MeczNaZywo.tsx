@@ -46,6 +46,7 @@ import { barwyKlubu } from "../data/barwy";
 import { NowyMecz3D, nowyMecz3DMozliwy } from "./NowyMecz3D"; // nowy mecz 3D do grania (public3d/mecz3d-nowy)
 import { nazwaWyswietlana, tekstZAliasami } from "../data/aliasyNazwKlubow"; // aliasy nazw: tylko ekran i głos (m.komentarz, m.transmisja w zapisie — z kluczem)
 import { kulturaTrybun } from "../engine/flagi";
+import { kontekstReprezentacji } from "../engine/generatorNaszywek/reprezentacje"; import { druzynaKibicow } from "../engine/kibiceRelacje/druzyna"; import { flagiMiejscowosci, flagiNaWyjazd } from "../engine/mapaKibicow";
 import { PlotFlag2D, PlotFlag2DGosci } from "./FlagaSvg";
 import { doGlosu } from "../engine/przyspiewki";
 import { pogodaWDniuMeczu } from "../engine/pogoda";
@@ -207,6 +208,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       const sg = sektorGosci(s, kd0, !!u.derby);
       const gosci = u.widzowie > 0 && !sg.zamkniety ? Math.min(sg.miejsca, Math.round(sg.miejsca * (u.derby ? 0.95 : 0.35 + kg0.renoma * 0.5))) : 0;
       nm.kultura = { dom: kulturaTrybun(s, kd0), gosc: kulturaTrybun(s, kg0) };
+      if (!kontekstReprezentacji(s)) { const zi = `${s.sezon}|${s.kolejka}`, D = druzynaKibicow(s, kd0).nazwa, G = druzynaKibicow(s, kg0).nazwa, kd1 = nm.kultura.dom, kg1 = nm.kultura.gosc; kg1.flagi = flagiNaWyjazd(kg1.flagi, kd0.miasto, kd0.woj); kd1.flagi = [...kd1.flagi, ...flagiMiejscowosci(D, kd1.flagi, kd0.miasto, kd0.woj, zi)]; kg1.flagi = [...kg1.flagi.slice(0, 2), ...flagiMiejscowosci(G, kg1.flagi, kd0.miasto, kd0.woj, zi, 4), ...kg1.flagi.slice(2)]; } // KM1
       { const nf = u.widzowie > 0 ? nm.kultura.dom.flagi.filter((f) => f.nowa) : []; if (nf.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🚩 Na płocie młyna nowa flaga: ${nf.map((f) => `„${f.tekst}”`).join(", ")}.` }); }
       nm.akcjeKibicow = akcjeKibicow(s, kd0, kg0, !!u.derby, pr, gosci); nm.akcjeIdx = 0; { const gr = nm.akcjeKibicow.find((x) => x.graffiti); if (gr) nm.graffitiSektora = gr.graffiti; }
       for (const a of nm.akcjeKibicow.filter((x) => x.min === 0)) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: a.tekst });

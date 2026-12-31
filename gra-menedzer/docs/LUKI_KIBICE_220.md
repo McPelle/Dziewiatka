@@ -89,3 +89,7 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - Puchar mniejszego klubu (RV1): dostawianej trybuny stojącej (Siarka – Lech, 650 osób) nie ma w grze.
 ### Puchar mniejszego klubu (RV1) — zrobione
 - Mecz Pucharu Polski mniejszego klubu z rywalem z wyższej ligi: komplet widzów (był już wcześniej w obu karierach), większy młyn, co najmniej dwie oprawy i większy sektor gości. Wielkość tych zmian to MODEL.
+### Mapa kibicowska (KM1)
+- Dane w `src/data/mapaKibicow.ts`; na razie cztery miejscowości na próbę. Po dopisaniu wierszy uruchomić `scripts/kibice/mapaKibicow.ts`: wypisze nieznane kluby, błędne wiersze i liczbę miejsc bez położenia (`--bez-gps` daje listę).
+- Miejscowość bez wiersza ma „brak danych”. Miejsce bez współrzędnych jest na liście i w wyszukiwarce, ale bez punktu na mapie (np. Chałupy).
+- Flaga miejscowości wisi tylko wtedy, gdy wiersz ma pole `flaga` (istnieje naprawdę); jej wygląd w barwach klubu to MODEL. MODEL: 60 km jako „blisko stadionu” i najwyżej +20% osób na wyjeździe.

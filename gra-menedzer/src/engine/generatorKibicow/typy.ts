@@ -64,6 +64,6 @@ export interface Atmosfera {
 }
 export interface Wyjazd {
   liczba: number; odleglosc: number; transport: "pieszo" | "auta" | "busy" | "autokary" | "pociag_specjalny" | "pociag_rejsowy";
-  eskorta: boolean; zakaz?: string; wsparcieZgody?: string[]; opis: string; czynniki: string[];
+  eskorta: boolean; zakaz?: string; /** KM1: miejscowości, z których jadą kibice */ skad?: string[]; wsparcieZgody?: string[]; opis: string; czynniki: string[];
 }
 export interface WpisKibicow { min: number; sektor: "gospodarzy" | "gosci" | "oba"; tekst: string; rodzaj: "oprawa" | "doping" | "przyspiewka" | "atmosfera" | "wyjazd" | "pogoda" | "relacja" | "po_meczu" | "reakcja"; transparent?: string }

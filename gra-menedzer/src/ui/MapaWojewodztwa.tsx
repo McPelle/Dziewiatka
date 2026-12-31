@@ -24,6 +24,7 @@ import { AUTOSTRADY, GRANICE_PANSTW_D, JEZIORA, KRAINY, KRAJE, LAD_D, MIASTA_MAP
 import { RELIEF } from "./zasoby/mapaRelief";
 import { KATEGORIE, KOLOR_KAT, NAZWA_KAT, RANGA_KAT, WSP_DROGI, klastruj, km, klubyMapy, polozenie, rzut, wojMapy, wojZDanymi, type Kat, type Klaster, type PunktKlubu } from "./mapaKlubow";
 import { uklad } from "./ds/responsywnosc";
+import { MapaKibicow } from "./kibice/MapaKibicow";
 
 type Widok = { vx: number; vy: number; z: number }; // lewy górny róg (km) i skala (px na km)
 const WEB = Platform.OS === "web";
@@ -178,6 +179,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   const aktywne = filtr ?? new Set<Kat>(woj === "polska" ? (["E", "1", "2", "3"] as Kat[]) : katObecne.map((x) => x.k));
   const [wyb, setWyb] = useState<string | null>(null);
   const [podglad, setPodglad] = useState<string | null>(null);
+  const [kibice, setKibice] = useState(false); // KM1: mapa kibicowska zamiast klubów
   const [tryb3d, setTryb3d] = useState(false); // makieta 3D (src/ui/menu/Mapa3D.tsx), ładowana leniwie
   const moze3d = WEB && grafika3D();
   const widoczne = useMemo(() => punkty.filter((p) => p.id === s.mojKlub || p.id === wyb || rywale.has(p.id) || (!tylkoLiga && aktywne.has(p.kat))), [punkty, wyb, rywale, tylkoLiga, [...aktywne].join()]);
@@ -448,9 +450,18 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
       <Text style={{ color: K.tekst, fontSize: t.length > 1 ? 15 : 20, fontWeight: "800", lineHeight: 22 }}>{t}</Text>
     </Pressable>);
 
+  const przelacznik = <View style={{ flexDirection: "row", marginBottom: 8 }}>{chip(!kibice, "Kluby", () => setKibice(false), undefined, "tkl")}{chip(kibice, "Kibice", () => setKibice(true), undefined, "tki")}</View>;
+  if (kibice) return (
+    <View style={[st.karta, { marginTop: 10, padding: 12 }]}>
+      <Text style={st.naglowek}>🗺 Mapa kibicowska</Text>
+      {przelacznik}
+      <MapaKibicow s={s} woj={woj} zmienWoj={setWoj} pokazKlub={setPodglad} />
+      <WidokKlubu s={s} klubId={podglad} onClose={() => setPodglad(null)} odswiez={odswiez ?? (() => {})} />
+    </View>);
   return (
     <View style={[st.karta, { marginTop: 10, padding: 12 }]}>
       <Text style={st.naglowek}>🗺 Mapa {woj === "polska" ? "Polski" : "województwa"}</Text>
+      {przelacznik}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 6 }} contentContainerStyle={{ paddingRight: 8 }}>
         {chip(woj === "polska", "🇵🇱 Polska", () => zmienWoj("polska"), undefined, "pl")}
         {listaWoj.map((w) => chip(woj === w, WIELKA(w), () => zmienWoj(w), undefined, w))}

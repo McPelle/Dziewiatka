@@ -138,6 +138,7 @@ import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { AFILIACJE_DODATKOWE, ZGODNE_OBOZY } from "../data/obozy";
 import { AFILIACJE } from "../data/derby";
 import { odlegloscDrogowa } from "../data/miasta";
+import { najblizejStadionu } from "./mapaKibicow";
 /** Kto przyjedzie wesprzeć daną drużynę: zgody/układy (bliskie lub na derby z daleka) i lokalne kluby z obozu (na derby). */
 export function wsparcieKibicow(s: StanGry, klub0: Klub, miastoMeczu: string, derby: boolean, rywal0?: Klub): Klub[] {
   const poNazwie = new Map(Object.values(s.kluby).map((k) => [k.nazwa, k]));
@@ -152,6 +153,7 @@ export function wsparcieKibicow(s: StanGry, klub0: Klub, miastoMeczu: string, de
     // „rywal przyjaciela jest rywalem" — zgoda przyjeżdża z daleka, gdy partner gra z jej wrogiem
     const wrogPartnera = !!rywal && RELACJE_KIBICOW.some((x) => x.typ === "kosa" && ((x.a === inny.nazwa && x.b === rywal.nazwa) || (x.b === inny.nazwa && x.a === rywal.nazwa)));
     if (d <= (derby || wrogPartnera ? 500 : r.typ === "zgoda" ? 320 : 160) || (r.typ === "zgoda" && (derby || wrogPartnera))) dodaj(inny.nazwa); // zgody jeżdżą daleko
+    else { const bl = najblizejStadionu(inny.nazwa, miastoMeczu); if (bl && bl.km <= 60) dodaj(inny.nazwa); } // KM1: klub jest daleko, ale jego kibice mieszkają pod stadionem
   }
   // zgodne obozy (np. Arka–Lech–Cracovia)
   for (const [a, b] of ZGODNE_OBOZY) if (a === klub.nazwa || b === klub.nazwa) { const inny = poNazwie.get(a === klub.nazwa ? b : a); if (inny && (derby || odlegloscDrogowa(inny.miasto, miastoMeczu) <= 160)) dodaj(inny.nazwa); }

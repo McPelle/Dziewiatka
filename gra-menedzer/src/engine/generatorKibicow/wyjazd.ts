@@ -3,6 +3,8 @@
 // czy po drodze dosiada się zgoda. Wszystko deterministyczne z ziarna meczu.
 import { odlegloscDrogowa } from "../../data/miasta";
 import { dopKlubu } from "../odmiana";
+import { druzynaKibicow } from "../kibiceRelacje/druzyna";
+import { mnoznikWyjazdu, skadJada } from "../mapaKibicow";
 import type { Klub, StanGry } from "../types";
 import { Los } from "./los";
 import { relacjaMeczu, zgodyKlubu } from "./relacje";
@@ -30,6 +32,7 @@ export function wyjazdKibicow(s: StanGry, gosc: Klub, gospodarz: Klub, o: OpcjeW
   const fp = o.pogoda === "snieg" || o.pogoda === "sztorm" ? 0.7 : o.pogoda === "deszcz" || o.pogoda === "mroz" ? 0.85 : 1;
   if (fp < 1) { n *= fp; czynniki.push(`pogoda (×${fp})`); }
   n *= L.zakres(0.8, 1.2);
+  const kib = druzynaKibicow(s, gosc).nazwa, fm = mnoznikWyjazdu(kib, gospodarz.miasto, gospodarz.woj); if (fm > 1) { n *= fm; czynniki.push(`kibice mieszkający blisko (×${fm.toFixed(2)})`); } // KM1
   // zakaz wyjazdowy (decyzja administracyjna przy meczu podwyższonego ryzyka) — rzadko, tylko szczebel centralny
   let zakaz: string | undefined;
   if (o.liczba == null && rel.typ === "kosa" && gospodarz.poziom <= 3 && L.szansa(0.12)) zakaz = L.jeden(["wojewoda wydał zakaz wyjazdowy (decyzja administracyjna na wniosek policji)", "gospodarz nie udostępnił sektora gości po opinii policji", "sektor gości zamknięty decyzją służb — mecz podwyższonego ryzyka"]);
@@ -42,9 +45,12 @@ export function wyjazdKibicow(s: StanGry, gosc: Klub, gospodarz: Klub, o: OpcjeW
   const transport: Wyjazd["transport"] = d < 4 ? "pieszo" : liczba < 15 ? "auta" : liczba < 70 ? "busy" : liczba >= 900 && d > 150 && gosc.poziom <= 2 ? (L.szansa(0.6) ? "pociag_specjalny" : "pociag_rejsowy") : "autokary";
   const eskorta = liczba > 0 && gosc.poziom <= 4 && (rel.typ === "kosa" || rel.typ === "derby" || liczba >= 300);
   const wsparcie = liczba > 0 ? zgodyKlubu(s, gosc).filter((n2) => { const k2 = Object.values(s.kluby).find((x) => x.nazwa === n2); return !!k2 && odlegloscDrogowa(k2.miasto, gospodarz.miasto, k2.woj, gospodarz.woj) < Math.max(80, d * 0.8); }).slice(0, 3) : [];
-  return { liczba, odleglosc: d, transport, eskorta, zakaz, wsparcieZgody: wsparcie.length ? wsparcie : undefined, czynniki, opis: opisWyjazdu(L, gosc, gospodarz, liczba, d, transport, eskorta, zakaz, wsparcie, rel.typ) };
+  const skad = liczba > 0 ? skadJada(kib, gospodarz.miasto, gospodarz.woj, `${s.sezon}|${s.kolejka}|${gosc.id}`) : [];
+  return { liczba, odleglosc: d, ...(skad.length ? { skad: skad.map((x) => x.miejsce) } : {}), transport, eskorta, zakaz, wsparcieZgody: wsparcie.length ? wsparcie : undefined, czynniki, opis: opisWyjazdu(L, gosc, gospodarz, liczba, d, transport, eskorta, zakaz, wsparcie, rel.typ) + zMiejsc(skad) };
 }
 
+/** KM1: „Jadą też kibice z miejscowości: Bytów, Kościerzyna.” */
+const zMiejsc = (l: { miejsce: string; km?: number; blisko: boolean }[]) => { if (!l.length) return ""; const b = l.filter((x) => x.blisko), r = l.filter((x) => !x.blisko), n = (q: typeof l) => q.map((x) => x.miejsce).join(", "); return `${b.length ? ` Blisko mieli kibice z miejscowości: ${n(b)}.` : ""}${r.length ? ` ${b.length ? "Dojechali też" : "Jadą też"} kibice z miejscowości: ${n(r)}.` : ""}`; };
 function opisWyjazdu(L: Los, gosc: Klub, gosp: Klub, n: number, d: number, tr: Wyjazd["transport"], eskorta: boolean, zakaz: string | undefined, zgody: string[], rel: string): string {
   const KD = D(gosc);
   if (zakaz) return czysc(`🚫 Bez kibiców ${KD} — ${zakaz}. ${L.jeden(["Kilkunastu najwierniejszych ogląda mecz w pubie w swoim mieście.", "W klatce gości tylko pusty płot.", "Goście wywieszają w swoim mieście transparent z pozdrowieniami dla drużyny."])}`);
