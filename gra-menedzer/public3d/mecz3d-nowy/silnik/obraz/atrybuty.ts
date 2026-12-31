@@ -22,6 +22,7 @@ const CZESCI = /^(Skora|Getry|Koszulka|Spodenki|Spodnie|Dlonie|Buty|Stopy|Korki|
 function lzejszy(n: string, a: THREE.BufferAttribute): Atrybut | null {
   const T = a.array; if (n === "skinIndex") { if (!(T instanceof Uint16Array) || zakres(T)[1] > 255) return null; return new THREE.BufferAttribute(Uint8Array.from(T), 4); } if (!(T instanceof Float32Array)) return null;
   if (n === "skinWeight") return wagi16(T); if (n === "normal" && a.itemSize === 3) return nor16(T); const [mi, ma] = zakres(T); if (n === "tangent" && a.itemSize === 4 && mi >= -1.001 && ma <= 1.001) { const q = new Int8Array(T.length); for (let i = 0; i < q.length; i++) q[i] = ogr(Math.round(T[i] * 127), -127, 127); return new THREE.BufferAttribute(q, 4, true); }
+  if (n === "tangent" && a.itemSize === 4 && mi > -60 && ma < 60) { const q = new Uint16Array(T.length); for (let i = 0; i < q.length; i++) q[i] = THREE.DataUtils.toHalfFloat(T[i]); return new THREE.Float16BufferAttribute(q as unknown as number[], 4); } /* włosy: w czwartej liczbie odległość od nasady (1–2) */
   if (n === "color" && a.itemSize === 3 && mi >= 0 && ma <= 1.0001) return barwa8(T); if (/^uv\d?$/.test(n) && a.itemSize === 2 && mi >= 0 && ma <= 1) return uv16(T);
   if (/^a[A-Z]/.test(n) && a.itemSize % 2 === 0 && mi >= -1 && ma <= 1) { const q = new Int16Array(T.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(T[i] * 32767); return new THREE.BufferAttribute(q, a.itemSize, true); } return null;
 }

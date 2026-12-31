@@ -3,6 +3,7 @@
 //  • druga mapa cienia rysowana dwa razy z tymi samymi zawodnikami (cień bohaterów kadru i tak bierze się z mapy bliskiej), a daleka odświeżana co klatkę;
 //  • pytania do karty graficznej o jej ustawienia (getParameter) przy każdym skrawku śladów na murawie — każde czeka na odpowiedź karty.
 import * as THREE from "three";
+import { ksztaltyBezKopii } from "./szybkieWczytanie";
 
 // ——— macierze tylko przy zmianie ———
 interface Zapamietane { px: number; py: number; pz: number; qx: number; qy: number; qz: number; qw: number; sx: number; sy: number; sz: number }
@@ -23,6 +24,7 @@ export function tanieMacierze(): void {
 /** Ustawienia wczytywania tekstur, które three przywraca zawsze na zero: odpowiedź znana z góry. */
 const ZERA = new Set([0x0cf2 /* UNPACK_ROW_LENGTH */, 0x0cf3 /* SKIP_ROWS */, 0x0cf4 /* SKIP_PIXELS */, 0x806d /* SKIP_IMAGES */, 0x806e /* IMAGE_HEIGHT */]);
 export function bezPytanDoKarty(r: { getContext?: () => unknown }): void {
+  ksztaltyBezKopii(r);
   try { const gl = r.getContext?.() as (WebGL2RenderingContext & { __bezPytan?: boolean }) | undefined; if (!gl || gl.__bezPytan || typeof gl.getParameter !== "function") return; gl.__bezPytan = true; const stare = gl.getParameter.bind(gl); gl.getParameter = ((p: number) => (ZERA.has(p) ? 0 : stare(p))) as typeof gl.getParameter; } catch { /* zostaje jak było */ }
 }
 

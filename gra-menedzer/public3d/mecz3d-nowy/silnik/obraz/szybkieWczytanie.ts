@@ -16,16 +16,59 @@ export function widok(a: Atr): Widok {
 const wersja = (a: Atr): number => ((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as THREE.InterleavedBufferAttribute).data.version : (a as THREE.BufferAttribute).version);
 
 /** Morf zapisany rzadko: numery wierzchołków z przesunięciem i ich surowe wartości (dzielone przez `dz` przy użyciu); `min`/`max` — jak Box3.setFromBufferAttribute. */
-export interface Rzadki { w: number; src: Tab; nr: Uint32Array; d: Float32Array | Int16Array | Int8Array | Float64Array; dz: number; min: THREE.Vector3; max: THREE.Vector3 }
+export interface Rzadki { w: number; /** tablica, z której powstał; null — pełnej już nie ma */ src: Tab | null; nr: Uint16Array | Uint32Array; d: Int16Array | Int8Array | Float64Array; dz: number; min: THREE.Vector3; max: THREE.Vector3; /** ułamki zapisane w 16 bitach: pełna tablica = d / dz */ ulamki: boolean }
 const RZ = new WeakMap<object, Rzadki>();
-export function rzadki(a: Atr): Rzadki {
-  const v = widok(a), w = wersja(a), z = RZ.get(a); if (z && z.w === w && z.src === v.D) return z;
-  const { D, s, o, dz, n } = v; let ile = 0; for (let i = 0, k = o; i < n; i++, k += s) if (D[k] !== 0 || D[k + 1] !== 0 || D[k + 2] !== 0) ile++;
-  const nr = new Uint32Array(ile), d = D instanceof Float32Array ? new Float32Array(ile * 3) : D instanceof Int16Array ? new Int16Array(ile * 3) : D instanceof Int8Array ? new Int8Array(ile * 3) : new Float64Array(ile * 3), dol = dz > 1 && !(D instanceof Uint8Array || D instanceof Uint16Array || D instanceof Uint32Array) ? -dz : -Infinity;
+function policz(v: Widok, w: number): Rzadki {
+  const { D, s, o, n } = v; let { dz } = v, ile = 0, mx = 0; const ulamki = D instanceof Float32Array || D instanceof Float64Array;
+  for (let i = 0, k = o; i < n; i++, k += s) { const x = D[k], y = D[k + 1], z = D[k + 2]; if (x === 0 && y === 0 && z === 0) continue; ile++; if (ulamki) { const a = Math.max(x < 0 ? -x : x, y < 0 ? -y : y, z < 0 ? -z : z); if (a > mx) mx = a; } }
+  const dobre = ulamki && mx > 0 && mx < 1e6, razy = dobre ? 32767 / mx : 1, nr = n > 65535 ? new Uint32Array(ile) : new Uint16Array(ile), d = dobre || D instanceof Int16Array ? new Int16Array(ile * 3) : D instanceof Int8Array ? new Int8Array(ile * 3) : new Float64Array(ile * 3), dol = dz > 1 && !(D instanceof Uint8Array || D instanceof Uint16Array || D instanceof Uint32Array) ? -dz : -Infinity; if (dobre) dz = razy;
   const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity); let q = 0;
-  for (let i = 0, k = o; i < n; i++, k += s) { const x = D[k], y = D[k + 1], zz = D[k + 2]; if (x === 0 && y === 0 && zz === 0) continue; nr[q] = i; const a0 = x < dol ? dol : x, a1 = y < dol ? dol : y, a2 = zz < dol ? dol : zz; d[q * 3] = a0; d[q * 3 + 1] = a1; d[q * 3 + 2] = a2; q++;
+  for (let i = 0, k = o; i < n; i++, k += s) { const x = D[k], y = D[k + 1], zz = D[k + 2]; if (x === 0 && y === 0 && zz === 0) continue; nr[q] = i; const a0 = dobre ? Math.round(x * razy) : x < dol ? dol : x, a1 = dobre ? Math.round(y * razy) : y < dol ? dol : y, a2 = dobre ? Math.round(zz * razy) : zz < dol ? dol : zz; d[q * 3] = a0; d[q * 3 + 1] = a1; d[q * 3 + 2] = a2; q++;
     const X = a0 / dz, Y = a1 / dz, Z = a2 / dz; if (X < min.x) min.x = X; if (Y < min.y) min.y = Y; if (Z < min.z) min.z = Z; if (X > max.x) max.x = X; if (Y > max.y) max.y = Y; if (Z > max.z) max.z = Z; }
-  if (ile < n) { min.min(ZERO); max.max(ZERO); } const r: Rzadki = { w, src: D, nr, d, dz, min, max }; RZ.set(a, r); return r;
+  if (ile < n) { min.min(ZERO); max.max(ZERO); } return { w, src: D, nr, d, dz, min, max, ulamki: dobre };
+}
+export function rzadki(a: Atr): Rzadki {
+  const w = wersja(a), c = CHUDE.get(a); if (c && c.r.w === w) return c.r; const v = widok(a), z = RZ.get(a); if (z && z.w === w && z.src === v.D) return z;
+  const r = policz(v, w); RZ.set(a, r); doOdchudzenia(a); return r;
+}
+
+// ——— kształty osób w pamięci tylko raz ———
+// Każda część ciała ma 81–105 kształtów po 12 B na wierzchołek, a przesunięty jest mniej niż co czwarty punkt; obok leżała skrócona kopia do szybkiego liczenia i trzecia, wysłana już na kartę. Pomiar (11 na 11,
+// iPhone Pro Max): 325 MB z 846 MB danych meczu. Zostaje sama skrócona: numer punktu i przesunięcie w 16 bitach (10 cm z dokładnością 1,5 µm). Pełna tablica powstaje na chwilę, gdy ktoś jej zażąda (wysłanie
+// kształtów na kartę, pętle po getX), i znika po tym zadaniu.
+interface Chudy { r: Rzadki; D: Tab | null; T: new (n: number) => Tab; ile: number }
+const CHUDE = new WeakMap<object, Chudy>(), KOLEJKA = new Set<THREE.BufferAttribute>(), PELNE = new Set<THREE.BufferAttribute>(); let zegar = false;
+/** po ok. 10 ms pracy naraz, żeby nie zatrzymać obrazu */ const zaplanuj = (): void => { if (zegar) return; zegar = true; setTimeout(() => { zegar = false; const t0 = performance.now(); for (const Z of [PELNE, KOLEJKA]) for (const a of Z) { if (performance.now() - t0 > 10) { zaplanuj(); return; } Z.delete(a); if (Z === PELNE) zwin(a); else odchudz(a); } }, 0); };
+const doOdchudzenia = (a: Atr): void => { if ((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || CHUDE.has(a)) return; KOLEJKA.add(a as THREE.BufferAttribute); zaplanuj(); };
+function rozwin(a: THREE.BufferAttribute, c: Chudy): Tab {
+  if (c.D) return c.D; const { nr, d, dz, ulamki } = c.r, w = new c.T(c.ile) as Float32Array; for (let q = 0, k = 0; q < nr.length; q++, k += 3) { const i = nr[q] * 3; if (ulamki) { w[i] = d[k] / dz; w[i + 1] = d[k + 1] / dz; w[i + 2] = d[k + 2] / dz; } else { w[i] = d[k]; w[i + 1] = d[k + 1]; w[i + 2] = d[k + 2]; } }
+  c.D = w; PELNE.add(a); zaplanuj(); return w;
+}
+/** Pełna tablica znika; zmieniona w międzyczasie zapisuje się od nowa. */
+function zwin(a: THREE.BufferAttribute): void {
+  const c = CHUDE.get(a), D = c?.D; if (!c || !D) return; const { nr, d, dz, ulamki } = c.r, n = c.ile / 3; let q = 0, te = a.version === c.r.w; const T = ulamki ? new (c.T as unknown as Float32ArrayConstructor)(1) : null, w = (x: number) => { if (!T) return x; T[0] = x / dz; return T[0]; };
+  for (let i = 0, k = 0; te && i < n; i++, k += 3) if (q < nr.length && nr[q] === i) { const e = q++ * 3; te = D[k] === w(d[e]) && D[k + 1] === w(d[e + 1]) && D[k + 2] === w(d[e + 2]); } else te = D[k] === 0 && D[k + 1] === 0 && D[k + 2] === 0;
+  if (!te) { c.r = policz({ D, s: 3, o: 0, dz: a.normalized ? DZIELNIK(D) : 1, n }, a.version); c.r.src = null; } c.D = null;
+}
+/** Atrybut kształtu bez pełnej tablicy; `array` (i getX, getY, getZ) działa jak dotąd. */
+export function odchudz(a: THREE.BufferAttribute): void {
+  if (CHUDE.has(a) || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.itemSize !== 3) return; const D = a.array as unknown as Tab; if (!(D instanceof Float32Array || D instanceof Int16Array || D instanceof Int8Array)) return; const c: Chudy = { r: policz(widok(a), a.version), D: null, T: D.constructor as Chudy["T"], ile: D.length }; c.r.src = null; RZ.delete(a); CHUDE.set(a, c);
+  Object.defineProperty(a, "array", { configurable: true, enumerable: true, get: () => rozwin(a, c), set: (v: unknown) => { CHUDE.delete(a); PELNE.delete(a); Object.defineProperty(a, "array", { configurable: true, enumerable: true, writable: true, value: v }); } });
+}
+/** Kształty wszystkich części wczytanego modelu (także tych, których teraz nikt nie rysuje: inne wzory butów). */
+export const odchudzModel = (o: THREE.Object3D): void => o.traverse((x) => { const g = (x as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (g?.morphAttributes) for (const l of Object.values(g.morphAttributes)) for (const a of l ?? []) doOdchudzenia(a as Atr); });
+/** Każda geometria z kształtami, która pierwszy raz idzie na kartę: jej kształty chudną zaraz po tej klatce (three.js zgłasza ją nasłuchem „dispose”). */
+{ const P = THREE.BufferGeometry.prototype as unknown as { addEventListener: (this: THREE.BufferGeometry, t: string, f: unknown) => void; __chude?: boolean }, stare = P.addEventListener;
+  if (!P.__chude) { P.__chude = true; P.addEventListener = function (t, f) { if (t === "dispose") for (const l of Object.values(this.morphAttributes)) for (const a of l ?? []) doOdchudzenia(a as Atr); return stare.call(this, t, f); }; } }
+/** Tekstura kształtów leżała po wysłaniu na kartę drugi raz w pamięci gry (4 ułamki na punkt i kształt: głowa 41 MB). Po stracie karty three.js i tak układa ją od nowa z atrybutów. */
+export function ksztaltyBezKopii(r: { getContext?: () => unknown }): void {
+  const gl = r.getContext?.() as (WebGL2RenderingContext & { __bezKopii?: boolean }) | undefined; if (!gl || gl.__bezKopii || typeof gl.texSubImage3D !== "function") return; gl.__bezKopii = true; const s = gl.texSubImage3D.bind(gl) as (...a: unknown[]) => void;
+  (gl as unknown as { texSubImage3D: (...a: unknown[]) => void }).texSubImage3D = (...a) => { s(...a); const d = a[10]; if (a[0] === 0x8c1a /* TEXTURE_2D_ARRAY */ && a[9] === 0x1406 /* FLOAT */ && d instanceof Float32Array && !d.byteOffset && d.byteLength === d.buffer.byteLength) try { const b = d.buffer as ArrayBuffer & { transfer?: (n?: number) => ArrayBuffer }; if (b.transfer) b.transfer(0); else structuredClone(b, { transfer: [b] }); } catch { /* starsza przeglądarka: zwolni je sama po meczu */ } };
+}
+/** Plik modelu po wczytaniu nie jest już potrzebny (siatki i obrazy mają własne tablice). */
+export function oddajPlik(g: { parser?: unknown } | null | undefined): void {
+  const p = g?.parser as (Record<string, unknown> & { extensions?: Record<string, { body?: unknown } | undefined>; cache?: { removeAll?: () => void } }) | undefined; if (!g || !p) return; const e = p.extensions?.KHR_binary_glTF; if (e) e.body = null;
+  try { p.cache?.removeAll?.(); p.associations = new Map(); for (const k of ["primitiveCache", "nodeCache", "meshCache", "cameraCache", "lightCache", "sourceCache", "textureCache"]) if (p[k]) p[k] = {}; } catch { /* zostaje */ } (g as { parser?: unknown }).parser = undefined;
 }
 const ZERO = new THREE.Vector3();
 
@@ -158,15 +201,23 @@ function czescGlowy(g: THREE.BufferGeometry, T: THREE.Vector3, S: number): Czesc
   const nor = new Float64Array(v.length * 3), baza = new Float64Array(v.length * 3); v.forEach((q, i) => { for (let c = 0; c < 3; c++) { nor[i * 3 + c] = n.D[n.o + q * n.s + c] / n.dz; baza[i * 3 + c] = X(q, c); } });
   const w: CzescGlowy = { I, w: wersja(P), v: Uint32Array.from(v), lok, ind: Uint32Array.from(ind), nor, baza }; GLOWA.set(P, w); return w;
 }
+// Punkty głowy (ok. 210 KB na osobę) są potrzebne tylko przy układaniu włosów: po paru sekundach zostaje słaby uchwyt, a przy następnym układaniu liczą się od nowa (1–2 ms).
+interface Baza { mocna: Float32Array | null; slaba: WeakRef<Float32Array> | null; ost: number } const BAZY = new Set<Baza>(); let zegarBaz = false;
+const pilnujBaz = (): void => { if (zegarBaz) return; zegarBaz = true; setTimeout(() => { zegarBaz = false; const t = performance.now(); for (const b of BAZY) if (t - b.ost > 2500) { b.mocna = null; BAZY.delete(b); } if (BAZY.size) pilnujBaz(); }, 1500); };
+function bazaNaZadanie(policz: () => Float32Array): () => Float32Array {
+  const b: Baza = { mocna: null, slaba: null, ost: 0 }; return () => { b.ost = performance.now(); let w = b.mocna ?? b.slaba?.deref(); if (!w) { w = policz(); b.slaba = typeof WeakRef === "undefined" ? null : new WeakRef(w); } if (!b.mocna) { b.mocna = w; if (b.slaba) { BAZY.add(b); pilnujBaz(); } } return w; };
+}
 export function glowaKartSzybko(skora: THREE.Mesh, kosz: THREE.Mesh | undefined, wagi: readonly number[] | undefined, T: THREE.Vector3, S: number): GlowaKart | null {
   const a = czescGlowy(skora.geometry, T, S), b = kosz ? czescGlowy(kosz.geometry, T, S) : null, nA = a ? a.v.length : 0, nB = b ? b.v.length : 0, ile = (a ? a.ind.length : 0) + (b ? b.ind.length : 0); if (!ile || nA + nB > 65535) return null;
-  const base = new Float32Array((nA + nB) * 3), M = wagi ? (skora.geometry.morphAttributes.position as Atr[] | undefined) : undefined;
-  if (a) { const X = a.baza.slice(), { lok } = a; if (M && wagi) for (let j = 0; j < M.length; j++) { const f = wagi[j]; if (!f) continue; const { nr, d, dz } = rzadki(M[j]); for (let q = 0; q < nr.length; q++) { const l = lok[nr[q]]; if (l < 0) continue; const k = l * 3; X[k] += (d[q * 3] / dz) * f; X[k + 1] += (d[q * 3 + 1] / dz) * f; X[k + 2] += (d[q * 3 + 2] / dz) * f; } }
-    for (let i = 0; i < nA; i++) { base[i * 3] = (X[i * 3] - T.x) * S; base[i * 3 + 1] = (X[i * 3 + 1] - T.y) * S; base[i * 3 + 2] = (X[i * 3 + 2] - T.z) * S; } }
-  if (b) for (let i = 0; i < nB; i++) { const k = (nA + i) * 3; base[k] = (b.baza[i * 3] - T.x) * S; base[k + 1] = (b.baza[i * 3 + 1] - T.y) * S; base[k + 2] = (b.baza[i * 3 + 2] - T.z) * S; }
+  const M = wagi ? (skora.geometry.morphAttributes.position as Atr[] | undefined) : undefined, waga = wagi ? Array.from(wagi) : undefined, [Tx, Ty, Tz] = [T.x, T.y, T.z];
+  const baza = bazaNaZadanie(() => { const base = new Float32Array((nA + nB) * 3);
+  if (a) { const X = a.baza.slice(), { lok } = a; if (M && waga) for (let j = 0; j < M.length; j++) { const f = waga[j]; if (!f) continue; const { nr, d, dz } = rzadki(M[j]); for (let q = 0; q < nr.length; q++) { const l = lok[nr[q]]; if (l < 0) continue; const k = l * 3; X[k] += (d[q * 3] / dz) * f; X[k + 1] += (d[q * 3 + 1] / dz) * f; X[k + 2] += (d[q * 3 + 2] / dz) * f; } }
+    for (let i = 0; i < nA; i++) { base[i * 3] = (X[i * 3] - Tx) * S; base[i * 3 + 1] = (X[i * 3 + 1] - Ty) * S; base[i * 3 + 2] = (X[i * 3 + 2] - Tz) * S; } }
+  if (b) for (let i = 0; i < nB; i++) { const k = (nA + i) * 3; base[k] = (b.baza[i * 3] - Tx) * S; base[k + 1] = (b.baza[i * 3 + 1] - Ty) * S; base[k + 2] = (b.baza[i * 3 + 2] - Tz) * S; }
+  return base; });
   let m = RAZEM.get(a ?? BEZ); if (!m) RAZEM.set(a ?? BEZ, (m = new WeakMap())); let r = m.get(b ?? BEZ);
   if (!r) { const nBaza = new Float32Array((nA + nB) * 3), idx = new Uint16Array(ile); if (a) { nBaza.set(a.nor, 0); idx.set(a.ind, 0); } if (b) { nBaza.set(b.nor, nA * 3); const o = a ? a.ind.length : 0; for (let i = 0; i < b.ind.length; i++) idx[o + i] = nA + b.ind[i]; } r = { nBaza, idx }; m.set(b ?? BEZ, r); }
-  return { base, nBaza: r.nBaza, idx: r.idx, nSk: ile, poKolei: true };
+  return { get base() { return baza(); }, nBaza: r.nBaza, idx: r.idx, nSk: ile, poKolei: true };
 }
 
 // ——— 6. bryły odzieży w kształcie osoby (odziez3d.geometriaOdziezy): przesunięcie wierzchołka ciała liczone raz, a nie dla każdego przyszytego punktu osobno ———

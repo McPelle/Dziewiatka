@@ -19,6 +19,15 @@ export function plamyLezacego(im: THREE.InstancedMesh, n: number, szk: THREE.Ske
     if (kr > 0.55 && n < maks) elipsa(im, n++, P, K, szer * 1.5 * sk * kr, (szer * 0.7 + 0.06) * sk * kr); // ciemniejszy środek tam, gdzie ciało dotyka podłoża
   } return n;
 }
+/** Cień styku pod butem: w kształcie podeszwy i w jej kierunku. Dotąd było to koło pod kostką — czubek buta ustawionego bokiem nie miał cienia, za piętą wystawała plama i but wyglądał, jakby wisiał nad parkietem.
+ *  Dwie warstwy: miękka pod całą podeszwą i ciemna tylko pod tą częścią, która dotyka podłoża (pięta w górze — sam przód stopy). */
+export function plamyStop(im: THREE.InstancedMesh, n: number, stopy: readonly (readonly [THREE.Object3D | undefined, THREE.Object3D | undefined])[], sk: number, maks: number): number {
+  for (const [st, pal] of stopy) {
+    if (!st || n > maks - 2) continue; st.getWorldPosition(A); if (pal) pal.getWorldPosition(B); else B.copy(A); const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz); if (d < 1e-3) continue; const px = dx / d, pz = dz / d, hP = Math.max(0, A.y - 0.083 * sk), hC = Math.max(0, B.y - 0.022 * sk), h = Math.min(hP, hC), k = 1 - h * 5; if (k <= 0.05) continue;
+    const x0 = A.x - px * 0.05 * sk, z0 = A.z - pz * 0.05 * sk, x1 = B.x + px * 0.085 * sk, z1 = B.z + pz * 0.085 * sk, kat = Math.atan2(dx, dz), dl = Math.hypot(x1 - x0, z1 - z0), wpisz = (t0: number, t1: number, szer: number, zapas: number) => { Q.setFromAxisAngle(OSY, kat); S.set(szer, 1, dl * (t1 - t0) + zapas); const t = (t0 + t1) / 2; im.setMatrixAt(n++, M.compose(A.set(x0 + (x1 - x0) * t, 0.013, z0 + (z1 - z0) * t), Q, S)); };
+    wpisz(0, 1, 0.27 * sk * (0.6 + 0.4 * k), 0.15 * sk * k); if (h < 0.035) { const r = hP - hC, t0 = hP < 0.03 ? 0 : Math.min(0.75, (hP - 0.03) / Math.max(1e-3, r)), t1 = hC < 0.03 ? 1 : Math.max(0.25, 1 - (hC - 0.03) / Math.max(1e-3, -r)); wpisz(t0, t1, 0.165 * sk, 0.07 * sk); }
+  } return n;
+}
 const haki = new WeakMap<THREE.Scene, (r: THREE.WebGLRenderer) => void>();
 /** Plamy liczone przed rysowaniem sceny (macierze kości są już policzone, a bufor trafia do karty w tej samej klatce). */
 export function przedScena(sc: THREE.Scene, f: (r: THREE.WebGLRenderer) => void) { const byl = haki.has(sc); haki.set(sc, f); if (byl) return; const prev = sc.onBeforeRender; sc.onBeforeRender = function (this: THREE.Scene, ...a: Parameters<typeof prev>) { prev.apply(this, a); haki.get(sc)?.(a[0]); }; }

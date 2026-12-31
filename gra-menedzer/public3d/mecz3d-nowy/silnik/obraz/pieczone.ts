@@ -116,7 +116,7 @@ export interface Podajacy3D { trzyma: Upieczona; rzuca: Upieczona; stoi: Upieczo
 export class OsobyPieczone implements SylwetkiOsob {
   /** do prób: porównanie planów szczegółu obok siebie */ static readonly narzedzia = { upiecz: (p: Postac, a: 0 | 1 | 2, b: 0 | 1 | 2) => upiecz(p, [a, b]), Figura: (u: Upieczona) => new Figura(u) };
   readonly obiekt = new THREE.Group(); readonly n: number; readonly bledy: string[] = []; /** podający piłki (warianty × pozy) — rysuje ich ludzie3d.ts */ readonly podajacy: Podajacy3D[] = [];
-  private st: { x: number; y: number; z: number; ry: number; widoczna: boolean; siedzi: boolean; f: Figura | null; r: Rodzaj; id?: string }[]; private kolejka: (DoPieczenia & { nr: number })[] = []; private t = 0; private msPieczenia = 0; private msModelu = 0; private sztuk = 0;
+  private st: { x: number; y: number; z: number; ry: number; widoczna: boolean; siedzi: boolean; f: Figura | null; r: Rodzaj; id?: string; /** wysokość na ekranie w tej klatce [px], 0 — poza kadrem */ px?: number; odl?: number }[]; private kolejka: (DoPieczenia & { nr: number })[] = []; private t = 0; private msPieczenia = 0; private msModelu = 0; private sztuk = 0;
   /** ilu podających przewiduje plan stadionu (mała liga: jeden działacz) */ readonly ilePodajacych: number;
   /** Każda osoba jest inna (własne DNA, twarz, budowa, poza) — żadnych powtórzonych wariantów. `dzieci` — podający piłki: skąd ich ubiór. */
   constructor(wpisy: WpisSylwetki[], lista: DoPieczenia[], o: { lekki: boolean; podajacy: number; dzieci?: { kto: string; skala: number; klucz: string; warunki: WarunkiOsoby } }) {
@@ -154,8 +154,10 @@ export class OsobyPieczone implements SylwetkiOsob {
   klatka(dt: number, kam: THREE.Vector3, kamera?: THREE.Camera) {
     this.t += dt; const fov = (kamera as THREE.PerspectiveCamera | undefined)?.fov ?? 31, skala = ((typeof innerHeight === "number" ? innerHeight : 900) * 1.8) / (2 * Math.tan((fov * Math.PI) / 360));
     if (kamera) { PM.multiplyMatrices((kamera as THREE.PerspectiveCamera).projectionMatrix, kamera.matrixWorldInverse); FR.setFromProjectionMatrix(PM); } // osoba poza kadrem: jedno sprawdzenie zamiast czterech siatek (co klatkę ok. 80 osób)
-    for (const s of this.st) { if (!s.f) continue; KU.center.set(s.x, s.y + 0.9, s.z); const w = s.widoczna && !(s.r === "lawka" && s.id && zywi.rysuje?.(s.id)) && (!kamera || FR.intersectsSphere(KU)); s.f.g.visible = w; if (w) s.f.klatka(s.x, s.y, s.z, s.ry, this.t, kam, skala, s.siedzi); }
+    for (const s of this.st) { if (!s.f) continue; KU.center.set(s.x, s.y + 0.9, s.z); const w = s.widoczna && !(s.r === "lawka" && s.id && zywi.rysuje?.(s.id)) && (!kamera || FR.intersectsSphere(KU)); s.f.g.visible = w; if (w) { s.f.klatka(s.x, s.y, s.z, s.ry, this.t, kam, skala, s.siedzi); s.odl = Math.max(0.5, Math.hypot(s.x - kam.x, s.y + 0.9 - kam.y, s.z - kam.z)); s.px = skala / s.odl; } else s.px = 0; }
   }
+  /** Kto z listy zajmuje teraz w kadrze najwięcej miejsca (co najmniej 16% wysokości ekranu, bliżej niż `odl` m) — z bliska należy mu się prawdziwa postać zamiast upieczonej; −1: nikt. */
+  najwiekszy(l: readonly number[], odl: number): number { let naj = -1, m = 0.16 * (typeof innerHeight === "number" ? innerHeight : 900); for (const i of l) { const s = this.st[i]; if (s?.px && s.px > m && s.odl! < odl) { m = s.px; naj = i; } } return naj; }
   /** pomiar i próby */ stan() { return { osoby: this.n, figury: this.st.filter((s) => s.f).length, widoczne: this.st.filter((s) => s.f?.g.visible).length, sztuk: this.sztuk, ms: Math.round(this.msPieczenia), msModelu: Math.round(this.msModelu), czeka: this.kolejka.length, podajacy: this.podajacy.length, bledy: this.bledy }; }
   zwolnij() { this.obiekt.removeFromParent(); wspolne.clear(); }
 }
