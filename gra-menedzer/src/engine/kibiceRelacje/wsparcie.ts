@@ -64,7 +64,7 @@ export function delegacja(s: StanGry, e: Omit<EkipaWsparcia, "osob">, klub: Klub
   const z = `delegacja|${s.sezon}|${s.kolejka}|${miasto}|${klub.nazwa}|${rywal?.nazwa ?? ""}|${e.klub.nazwa}`, u = (i: number) => (hasz(`${z}|${i}`) % 99991 + 0.5) / 99991, pewna = !e.zagranica && e.typ === "zgoda" && (e.wrog || (derby && e.km <= 100)); // zgoda na wspólnego wroga jedzie zawsze
   // zagranica: 12 meczów w 2026 r. u najlepiej opisanej pary (80 km od stadionu), zwykle 1–25 osób, raz 50; dalsze MODEL
   if (e.zagranica) { if (u(1) >= (e.km <= 150 ? 0.33 : e.km <= 450 ? 0.1 : e.km <= 900 ? 0.04 : 0.015) + (e.wrog || derby ? 0.15 : 0) - (e.typ === "zgoda" ? 0 : 0.02)) return 0; return Math.max(1, Math.min(60, Math.round(Math.exp(1.95 + 0.85 * Math.sqrt(-2 * Math.log(u(2))) * Math.cos(6.28318 * u(3)))))); }
-  const p = (e.typ === "zgoda" ? 0.1 : e.typ === "uklad" ? 0.06 : 0.3) + (e.km <= 60 ? 0.14 : e.km <= 150 ? 0.04 : e.km > 300 ? -0.06 : 0) + (e.wrog ? 0.28 : 0) + (derby ? 0.3 : 0); if (!pewna && u(1) >= p) return 0;
+  const p = (e.typ === "zgoda" ? 0.1 : e.typ === "uklad" ? 0.03 : 0.3) + (e.km <= 60 ? 0.14 : e.km <= 150 ? 0.04 : e.km > 300 ? -0.06 : 0) + (e.wrog ? 0.12 : 0) + (derby ? 0.25 : 0); if (!pewna && u(1) >= p) return 0;
   const mu = 1.74 + (e.wrog ? 0.7 : 0) + (derby ? 0.6 : 0) - Math.max(0, e.km - 120) / 400 + (e.typ === "zgoda" ? 0.1 : -0.2) + (e.klub.poziom <= 2 ? 0.35 : e.klub.poziom <= 4 ? 0 : -0.3) - (klub.poziom >= 5 ? 0.7 : 0), n = Math.sqrt(-2 * Math.log(u(2))) * Math.cos(6.28318 * u(3));
   return Math.max(2, Math.min(klub.poziom <= 4 ? 1000 : 60, Math.round(Math.exp(mu + 1.45 * n)))); }
 let _obozy: Map<string, string[]> | null = null;
