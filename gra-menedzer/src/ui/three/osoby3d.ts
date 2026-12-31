@@ -117,7 +117,7 @@ export interface OpcjeOsoby3D { dna?: number; budowa?: BudowaCiala; osoba?: stri
 /** Postać osoby z gotowego ubioru (komplet, skala, nakrycie głowy, szalik, rekwizyty w dłoniach). */
 export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = true): Postac {
   if (u.rola === "eskorta") return postacDziecka(u, o);
-  const szafa = ubranieOsoby(u), sluzby = !szafa && (u.rola === "steward" || u.rola === "ochrona" || u.rola === "porzadkowy") && !!u.napis, podKam = u.dlugiRekaw ? u.dodatek : "#20252e";
+  const foto = u.rola === "fotoreporter" && !!u.napis /* 2.2.0: plastron FOTO jako kamizelka na ubraniu, jak u służb */, szafa = foto ? undefined : ubranieOsoby(u), sluzby = !szafa && (u.rola === "steward" || u.rola === "ochrona" || u.rola === "porzadkowy" || foto) && !!u.napis, podKam = u.dlugiRekaw || foto ? u.dodatek : "#20252e";
   const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), ubranie: szafa, ...(sluzby ? { koszulka: podKam, dodatek: podKam, wzor: "jednolity" } : {}), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
   if (u.skala !== 1) p.g.scale.multiplyScalar(u.skala);
   p.g.userData.ubiorOsoby = u;
@@ -132,7 +132,7 @@ export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = t
   if (!szafa) { luzneCzesci(p, "spodnie"); if (u.kurtka) luzneCzesci(p, "bluza"); } // 2.2.0: luźne spodnie zamiast obcisłych, kurtka odstaje od ciała
   if (u.napis) napisNaMateriale(p);
   // 2.2.0: służby — kamizelka jako osobna warstwa NA bluzie, kurtce albo ciemnej koszulce, luźne spodnie (odziez3d); dotąd obcisła żółta koszulka
-  const bryly = sluzby && zalozOdziez(p.rig, "znacznik", koloryOdziezy(u.koszulka, "#dfe3e6"), !!o.lekka); if (bryly) { if (u.dlugiRekaw) zalozOdziez(p.rig, "bluza", koloryOdziezy(u.dodatek, u.dodatek), !!o.lekka) /* także pod kurtkę: grubszy krój „kurtka” przebijał kamizelkę w pasie */; zalozOdziez(p.rig, "spodnie", koloryOdziezy(u.spodnie, odcienSpodni(u.spodnie)), !!o.lekka); }
+  const bryly = sluzby && zalozOdziez(p.rig, "znacznik", koloryOdziezy(u.koszulka, "#dfe3e6"), !!o.lekka); if (bryly) { if (u.dlugiRekaw) zalozOdziez(p.rig, "bluza", koloryOdziezy(u.dodatek, u.dodatek), !!o.lekka) /* także pod kurtkę: grubszy krój „kurtka” przebijał kamizelkę w pasie */; if (!foto) zalozOdziez(p.rig, "spodnie", koloryOdziezy(u.spodnie, odcienSpodni(u.spodnie)), !!o.lekka); /* fotoreporter: zwykłe dżinsy i spodnie robocze (luzneCzesci), nie dres z lampasem */ }
   if (bryly) p.rig?.korzen.traverse((o) => { const cz = o.name === "odziez-bluza" ? 0 : o.name === "odziez-spodnie" ? 1 : o.name === "odziez-znacznik" ? 2 : -1; if (cz < 0) return; const m = o as THREE.Mesh, z = m.material as THREE.Material; if (Array.isArray(z)) return;
     // kamizelka leży na ciele: dół przylega (3 cm do środka), a to, co pod nią (bluza, pas spodni), ma samą głębię cofniętą — nie przebija jej w pasie
     m.material = mat(`podKam${cz}|${z.uuid}`, () => { const k = z.clone(), pop = z.onBeforeCompile, kl = z.customProgramCacheKey(); k.onBeforeCompile = (h, r) => { pop.call(z, h, r); if (cz === 2) h.vertexShader = h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed -= normalize(vec3(normal.x, 0.0, normal.z) + 1e-4) * 0.03 * smoothstep(1.3, 1.08, position.y);");

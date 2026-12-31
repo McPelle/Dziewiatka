@@ -905,7 +905,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         stad.ledy?.aktualizuj(dt);
         (stad as { krokEfektow?: (dt: number) => void }).krokEfektow?.(dt); // hala / plaża (sesja 3): rozprysk piasku w czasie sceny (pauza, zwolnienie)
         ubior.klatka(teraz / 1000, 0, dt, m, wynik);
-        otoczenie.klatka(teraz / 1000, dt, { m, powtorka: !!powt, kamera });
+        otoczenie.klatka(teraz / 1000, dt, { m, powtorka: !!powt, kamera, pilka: pilka.position });
         { // fazy meczu dla haków (sesja 5: dresy zdjęte najpóźniej przy pierwszej minucie gry); przedmecz (sesja 3) nadaje „wyjscie” i „hymn”
           const fz: FazaMeczu | null = m.koniec ? "koniec" : m.min <= 0 ? null : przerwaMeczu(m) ? "przerwa" : m.polowa === 2 ? "drugaPolowa" : "start";
           if (fz && !fazyNadane.has(fz)) { fazyNadane.add(fz); wywolajHakiFazy(fz, m); } }

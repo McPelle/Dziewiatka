@@ -14,6 +14,9 @@ import { kity } from "../strojeDane";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
 import { kompletSceny } from "../ubior3d";
+import { ladujModele } from "./pilkarzModel";
+import { ladujZasobyOtoczenia } from "./zasobyBlender";
+import { trzymajPuchar } from "./pucharWDloniach";
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
 import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { reakcjaTrybun, startDzwieku } from "./dzwiek";
@@ -149,8 +152,11 @@ export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytu
   const host = useRef<any>(null);
   const [brak3D, setBrak3D] = useState(false);
   const klKadru = kluczKadruSceny("feta", klub.id);
+  // 2.2.0: najpierw modele postaci i trofea (jak szatnia i ceremonia mistrzostwa) — feta otwarta bez wcześniejszego meczu 3D budowała się z kukiełek i zapasowego pucharu
+  const [gotowe, setGotowe] = useState(false);
+  useEffect(() => { let ok = true; const t = setTimeout(() => ok && setGotowe(true), 8000); void Promise.allSettled([ladujModele(), ladujZasobyOtoczenia()]).then(() => { if (ok) setGotowe(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
-    const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined") return;
+    const el = host.current as HTMLElement | null; if (!gotowe || !el || typeof document === "undefined") return;
     startDzwieku(1); setTimeout(() => reakcjaTrybun("gol", true), 400); setTimeout(() => mow(`${tytul}! ${klub.nazwa}!`, "spiker", { kto: `spiker-${klub.nazwa}`, plec: "M" }), 1200);
     {
       return startSceny(el, "feta", klKadru, (scena, cam) => {
@@ -193,7 +199,7 @@ export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytu
         cam.position.set(0, 4, 13); cam.lookAt(0, 1.5, 0);
         let doStrzalu = 0;
         return (t, dt) => {
-          gracze.forEach((p, i) => { if (p === kapitan) { p.poza = "radosc"; p.pozaT = 0.2; animuj(p, 0, dt); p.ramiona[0].rotation.x = p.ramiona[1].rotation.x = -3.0; } else { p.poza = "radosc"; p.pozaT = 0.2; animuj(p, 0, dt); p.g.position.y = Math.abs(Math.sin(t * 6 + i)) * 0.35; } minka(p, 1, t + i); });
+          gracze.forEach((p, i) => { if (p === kapitan && trzymajPuchar(p, cup, scena, dt)) { /* puchar w dłoniach */ } else if (p === kapitan) { p.poza = "radosc"; p.pozaT = 0.2; animuj(p, 0, dt); p.ramiona[0].rotation.x = p.ramiona[1].rotation.x = -3.0; } else { p.poza = "radosc"; p.pozaT = 0.2; animuj(p, 0, dt); p.g.position.y = Math.abs(Math.sin(t * 6 + i)) * 0.35; } minka(p, 1, t + i); });
           const a = gm.getAttribute("position") as THREE.BufferAttribute;
           for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (1.5 + (i % 5) * 0.3); if (y < 0) y = 20; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * 2 + i) * dt * 0.6); } a.needsUpdate = true;
           doStrzalu -= dt; if (doStrzalu <= 0) { wystrzel(); doStrzalu = 0.6 + Math.random() * 0.8; }
@@ -208,7 +214,7 @@ export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytu
         };
       }, 0.45, () => setBrak3D(true)); // P9 r2: słabsza poświata — przy 0,9 biel strojów zlewała się w plamy (Android, pełna grafika)
     }
-  }, [klub.id]);
+  }, [klub.id, gotowe]);
   if (brak3D) return <KadrSceny klucz={klKadru} proporcja={9 / 12} statyczny />;
   return <View ref={host} style={{ width: "100%", aspectRatio: 9 / 12, backgroundColor: "#0b1226", borderRadius: 12, overflow: "hidden" }} />;
 }

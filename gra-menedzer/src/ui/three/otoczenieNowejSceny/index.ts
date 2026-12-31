@@ -128,7 +128,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   const wynik: OtoczenieSceny & { kroki: (() => void)[] } = {
     // kroki budowy dla sceny (S4: wykonywane między await porcja()); każdy wywołany raz, w kolejności — tu przez krok()
     kroki: kroki.map(() => () => { krok(); }),
-    klatka(t, dt, { m: mm, kamera, powtorka }) {
+    klatka(t, dt, { m: mm, kamera, powtorka, pilka }) {
       while (krok()); // scena nie wykonała kroków — dokończ przed pierwszą klatką
       if (!ludzie) return;
       const mL = mm as MeczLive;
@@ -136,7 +136,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       if (rezTryb && trybuny) { const r = rezTryb.krok(dt, mL, { gra: !powtorka && !mL.koniec && mL.min > 0 && !przerwaMeczu(mL), wieczor: k.noc });
         if (++nrKlatki % 10 === 0) { trybuny.fala?.(r.fala); trybuny.latarki?.(r.latarki); trybuny.kibiceWychodza?.(r.wychodza); } rezTryb.dzwieki(); }
       kamera.getWorldPosition(kam);
-      ludzie.klatka(dt, kam, kamera);
+      ludzie.klatka(dt, kam, kamera, powtorka ? undefined : pilka);
       if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(scena); // odzież i stopy: krótsze listy trójkątów z daleka i w cieniu
       kbl?.klatka(kamera, dt, wysKadru());
       // gol gospodarzy — race w młynie (jak Mecz3D); incydenty i zadyma — race, kordon policji / stewardów przy sektorze

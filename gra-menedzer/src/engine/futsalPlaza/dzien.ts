@@ -367,7 +367,7 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           if (g.o.turnieje.length > 20) g.o.turnieje.length = 20;
         }
         // 2.1.15: nagrody indywidualne po sezonie (te same w obu trybach)
-        const nag = nagrodySezonuFP(L, g.u, dzienB(s), sezonTxt, udzialLideraFP(s, L));
+        const nag = nagrodySezonuFP(L, g.u, dzienB(s), sezonTxt, udzialLideraFP(s, L), g.z.poz === "BR");
         if (nag.length) {
           g.o.nagrody = [...nag, ...(g.o.nagrody ?? [])].slice(0, 30);
           for (const x of nag) logB(s, osobaB(s, g.z.id), 31, "🏅", tekstFP(s, "nagroda", `nag|${g.z.id}|${L.key}|${x.nazwa}`, { imie: pelne(g.z), nagroda: x.nazwa, liga: `${L.nazwa} ${sezonTxt}`, wart: x.wart ?? "" }), 3);

@@ -110,7 +110,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Czarni Lubanowo": { stadion: "Boisko KS Czarni", adres: "Lubanowo, 74-111" },
   "Czarni Marianowo": { stadion: "Boisko LKS Czarni", adres: "Jeziorna 16/1, 73-121 Marianowo" },
   "Czarni Piece": { stadion: "Boisko sportowe w Piecach", adres: "Wschodnia 10, Piece" },
-  "Czarni Połaniec": { adres: "Sportowa 1, 28-230 Połaniec" },
+  "Czarni Połaniec": { stadion: "Stadion MKS Czarni Połaniec", adres: "Sportowa 1, 28-230 Połaniec" }, // stadion: https://sporteden.com/en-US/football/venue/3853/stadion-mks-czarni-polaniec/fixtures ; https://footballgroundmap.com/ground/stadion-mks-czarni-polaniec/czarni-polaniec
   "Czarni Przemysław": { stadion: "Boisko Czarni", adres: "Przemysław 52, 82-103" }, // stadion: https://regiowyniki.pl/mecz/305503/Pilka_Nozna/Pomorskie/Klasa_A/
   "Czarni Smęgorzów": { stadion: "Stadion Czarni Smęgorzów", adres: "Smęgorzów 13" },
   "Czarni Szczecin": { stadion: "Stadion na", adres: "ul. Hoża 6 Szczecin" },
