@@ -27,7 +27,7 @@ Wszystko robi jedno polecenie. Stary mecz zostaje w całości, nowy włącza gra
 
 **Wycofanie:** `git revert <commit podłączenia>`.
 
-**Aktualizacja** (np. gdy dojdą kamery do wyboru): `git revert --no-edit <commit podłączenia>`, scalić nową wersję gałęzi, uruchomić polecenie z punktu 5, zapisać jako nowy commit. Gdyby ktoś w międzyczasie zmienił te same linie, pokaże to `git`. Uruchomione na podłączonych już źródłach polecenie zatrzyma się i nic nie zmieni.
+**Aktualizacja** (gdy dojdzie nowa wersja tej gałęzi): `git revert --no-edit <commit podłączenia>`, scalić nową wersję gałęzi, uruchomić polecenie z punktu 5, zapisać jako nowy commit. Gdyby ktoś w międzyczasie zmienił te same linie, pokaże to `git`. Uruchomione na podłączonych już źródłach polecenie zatrzyma się i nic nie zmieni.
 
 Rozmiar: w kodzie startowym gry nowych plików jest 0. Po włączeniu przeglądarka dobiera silnik i kopie ekranów (wielkość podaje punkt 4).
 
@@ -285,10 +285,30 @@ Pamięć JS po wymuszonym sprzątaniu stoi w miejscu przez cały mecz (143 → 1
 to śmieci czekające na sprzątanie, a nie wyciek. Bufory rosną o ok. 26 MB przy 10 zmianach (postacie nowych zawodników).
 Pomiar: `narzedzia/pamiec.mjs`.
 
+### Kamery do wyboru i kamera zawodnika
+
+| Plik | Co robi |
+|---|---|
+| `silnik/obraz/kameryWybor.ts` | lista 11 widoków (Transmisja, Meczowa, Bliska, Daleka, Szeroka, Klasyczna, Dynamiczna, Taktyczna, Ze środka, Wzdłuż boiska, Z lotu ptaka) i kamera zawodnika; zapis wyboru osobno dla boiska 11, hali i plaży (`localStorage`, klucz `dziewiatka:kamery`). Bez biblioteki 3D, więc ekran ustawień jej nie pobiera |
+| `silnik/obraz/kameryGry.ts` | liczy kadr co klatkę: piłka zawsze w obrazie, żadna kamera w ścianie hali, trybunie ani ławce; kamera zawodnika stoi za plecami, widzi piłkę i bramkę rywala, unosi się, gdy ktoś zasłania, a gałka działa względem obrazu także po zmianie stron |
+| `silnik/obraz/PanelKamer.tsx` | mały przycisk w meczu i panel: „Widok drużyny” (wysokość, zbliżenie) i „Kamera zawodnika” (wysokość, zbliżenie, szybkość obrotu, kołysanie; menedżer wskazuje jednego zawodnika). Gra w tym czasie zwalnia |
+| `silnik/obraz/znacznik.ts` | pierścień w barwie drużyny pod prowadzonym, strzałka, nazwisko i pasek kondycji nad nim; mini-mapa blednie, gdy ktoś pod nią wejdzie |
+
+Transmisja to dotychczasowa kamera i jest domyślna; powtórki, scenki i zbliżenia zostają takie same we wszystkich widokach.
+
+### Uściski dłoni
+
+| Plik | Co robi |
+|---|---|
+| `silnik/podanieReki.ts` | kto, z kim i kiedy: podejście na odległość ręki, 1–3 ruchy, spojrzenie w oczy, czasem druga ręka na ramieniu; różnice biorą się z nazw osób, nie z losowania |
+| `silnik/obraz/uscisk3d.ts`, `usciskDane.ts` | dłonie trafiają w siebie przy każdym wzroście; zgięcia palców policzone raz na siatce naszej dłoni, osobno dla gołych rąk i rękawic. Dwa rodzaje: zwykły i na kciuk |
+| `silnik/obraz/usciskiPrzedmeczu.ts` | drużyny przed meczem, sędzia i kapitanowie na losowaniu |
+| `silnik/przerwy.ts` | po meczu, sędzia, zmiana przy linii (czeka, aż zmiennik stoi), trenerzy, podanie koszulki |
+
 ## 5. Ustawienia gry
 
-`ustawieniaGry` w `most2.ts`: `minuty` (prawdziwe minuty na połowę, teraz 3), `poziom` rywala (0–3), `nowySilnik`.
-Potrzebny wybór w ustawieniach meczu.
+Gotowe: `podlaczenie/ustawieniaGry.ts` (zapis, `localStorage`, klucz `dziewiatka:nowyMecz3D:gra`) i `podlaczenie/PanelUstawienMeczu.tsx` (panel pod przełącznikiem nowego meczu w Ustawieniach → Grafika):
+minuty na połowę, poziom rywala, pomoc przy podaniach, kamera osobno dla boiska 11, hali i plaży oraz kamera zawodnika. `most2.ts` czyta te wartości przy starcie meczu.
 
 ## 6. `src/ui/NowyMecz3D.tsx`: wiadomości `dz3d:*`
 
