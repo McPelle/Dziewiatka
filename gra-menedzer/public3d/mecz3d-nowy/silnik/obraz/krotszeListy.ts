@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import type { Postac } from "../../../../src/ui/three/zawodnik3d";
 import { lzejszaPostac } from "./atrybuty";
+import { przygotujStopy } from "./stopyNaPodlozu";
 
 /** części, które się skracają, i oczko siatki [m] */
 const CZESCI: Record<string, number> = { Skora: 0.009, Getry: 0.009, Koszulka: 0.01, Spodenki: 0.01, Dlonie: 0.006, Buty: 0.007, Stopy: 0.007, KolnierzSzyi: 0.005, Oczy: 0.004 };
@@ -28,10 +29,15 @@ function para(g: THREE.BufferGeometry, oczko: number): Para | null {
 /** Zakłada krótsze listy na siatki postaci (raz). Zwraca, ile siatek je dostało. */
 export function krotszeListy(p: Postac): number {
   const ud = p.g.userData as { krotsze?: number; malyWKadrze?: boolean }; if (ud.krotsze !== undefined) return ud.krotsze; let ile = 0;
-  p.g.traverse((o) => { const m = o as THREE.SkinnedMesh, cz = String(m.userData.czesc ?? ""), oczko = CZESCI[cz], g = m.geometry; if (!oczko || !m.isMesh || m.userData.lod !== undefined || Array.isArray(m.material) || !g?.index || g.groups.length > 1 || g.index.count < 2400 || g.drawRange.start !== 0 || g.drawRange.count !== Infinity && g.drawRange.count < g.index.count) return;
-    const q = para(g, oczko); if (!q) return; if (g.index !== q.i) g.setIndex(q.i); g.setDrawRange(0, q.pelna); ile++; const br = m.onBeforeRender, bs = m.onBeforeShadow;
-    m.onBeforeRender = function (...a) { if (ud.malyWKadrze && !PROBA.__pelneListy) g.setDrawRange(q.pelna, q.krotka); else g.setDrawRange(0, q.pelna); br.apply(this, a); }; m.onBeforeShadow = function (...a) { g.setDrawRange(q.pelna, q.krotka); bs.apply(this, a); }; });
-  ud.krotsze = ile; lzejszaPostac(p); return ile;
+  p.g.traverse((o) => { const m = o as THREE.SkinnedMesh, oczko = CZESCI[String(m.userData.czesc ?? "")], g = m.geometry; if (!oczko || !m.isMesh || m.userData.lod !== undefined || Array.isArray(m.material) || !g?.index) return;
+    // skóra to jedna siatka wspólna dla wszystkich ludzi na scenie: druga i następne osoby zastają ją już z obiema listami i też muszą mieć własny wybór. Bez niego w zbliżeniu rysowała się lista
+    // zostawiona przez kogoś dalekiego albo przez cień: kanciaste kąciki ust i dziurka przy skrzydełku nosa
+    let q = gotowe.get(g.index) ?? null; if (!q) { if (g.groups.length > 1 || g.index.count < 2400 || g.drawRange.start !== 0 || (g.drawRange.count !== Infinity && g.drawRange.count < g.index.count)) return; q = para(g, oczko); if (!q) return; }
+    const { i, pelna, krotka } = q; if (g.index !== i) { g.setIndex(i); g.setDrawRange(0, pelna); } ile++; const br = m.onBeforeRender, ar = m.onAfterRender, bs = m.onBeforeShadow, as = m.onAfterShadow;
+    /* po narysowaniu zawsze wraca pełna lista: ta sama siatka należy też do osób bez skrótu */ const lista = (k: boolean) => { const s = m.geometry; if (s.index === i) k ? s.setDrawRange(pelna, krotka) : s.setDrawRange(0, pelna); };
+    m.onBeforeRender = function (...a) { lista(!!ud.malyWKadrze && !PROBA.__pelneListy); br.apply(this, a); }; m.onAfterRender = function (...a) { lista(false); ar.apply(this, a); };
+    m.onBeforeShadow = function (...a) { lista(true); bs.apply(this, a); }; m.onAfterShadow = function (...a) { lista(false); as.apply(this, a); }; });
+  ud.krotsze = ile; lzejszaPostac(p); przygotujStopy(p); /* punkty podeszwy: przed meczem, nie w pierwszej klatce */ return ile;
 }
 /** Kroki do wykonania przed meczem: po jednej osobie (pierwsza liczy listy, następne biorą gotowe). */
 export const krokiList = (ludzie: () => Iterable<Postac>): (() => void)[] => [() => { let i = 0; for (const p of ludzie()) if (i++ < 1) krotszeListy(p); }, () => { let i = 0; for (const p of ludzie()) if (i++ < 12) krotszeListy(p); }, () => { for (const p of ludzie()) krotszeListy(p); }];
