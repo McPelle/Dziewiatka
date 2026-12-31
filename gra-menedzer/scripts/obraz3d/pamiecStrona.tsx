@@ -10,6 +10,7 @@ import { StrojObraz3D } from "../../src/ui/obraz3d/StrojObraz3D";
 import { portret3d } from "../../src/ui/three/twarz3d";
 import { stroj3dTeraz } from "../../src/ui/three/stroj3d";
 import { diagAwatarow } from "../../src/ui/obraz3d/portret";
+import { zwolnijFryzury } from "../../src/ui/three/wlosy/wlosyModelu";
 import { ladujModelPilkarza } from "../../src/ui/three/pilkarzModel";
 import { ScenaNaglowka } from "../../src/ui/tlo3d/ScenaNaglowka";
 import { ZdjecieDruzyny } from "../../src/ui/ZdjecieDruzyny";
@@ -46,6 +47,8 @@ W.pam = {
   okno: async () => { (document.querySelector('[aria-label*="obrócić o 360"]') as HTMLElement).click(); const t0 = performance.now(); while (performance.now() - t0 < 120000) { await czekaj(100); if (W.__stroj360?.staty?.gotowy && W.__stroj360.staty.widoki > 0) return Math.round(performance.now() - t0); } return -1; },
   zamknijOkno: () => { const p = [...document.querySelectorAll('[role="button"],button')].find((b) => /Zamknij/.test(b.textContent ?? "") || /Zamknij/.test(b.getAttribute("aria-label") ?? "")) as HTMLElement | undefined; p?.click(); return !!p; },
   awatary: async (ile: number, od = 0) => { let ok = 0; const czasy: number[] = [], t0 = performance.now(); await Promise.all(Array.from({ length: ile }, (_x, i) => portret3d({ seed: `pam${od + i}`, dna: Math.imul(od + i + 1, 2654435761) >>> 0, rola: "zawodnik", wiek: 18 + ((i * 7) % 16), kraj: ["Polska", "Polska", "Brazylia", "Nigeria"][i % 4], stroj: { baza: BARWY[Math.floor((od + i) / 20) % 8][0], dodatek: BARWY[Math.floor((od + i) / 20) % 8][1] } } as any).then((u) => { if (u) { ok++; czasy.push(Math.round(performance.now() - t0)); if (od + i < 16) W.pam.obrazki[od + i] = u; } }))); return { ok, pierwszy: czasy[0], ostatni: czasy[czasy.length - 1], osiemnasty: czasy[17] }; },
+  /** jak wyjście z meczu w chwili, gdy menu liczy awatary: co `ms` znikają fryzury i kopie głów */
+  przeszkadzaj: (ms: number) => { const t = setInterval(zwolnijFryzury, ms); W.pam.spokoj = () => clearInterval(t); },
   model: () => ladujModelPilkarza().then(() => new Promise((ok) => setTimeout(ok, 1500))),
   czasyAwatara: () => ({ ile: diagAwatarow.ile, sredniaMs: Math.round(diagAwatarow.ms / Math.max(1, diagAwatarow.ile)), ostatni: diagAwatarow.ostatni }),
   prace: () => W.__dzObraz3d?.stan?.() ?? null,
