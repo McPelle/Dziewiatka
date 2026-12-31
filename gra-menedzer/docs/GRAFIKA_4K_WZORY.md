@@ -169,3 +169,12 @@ Zdjęcia tylko obejrzane: [FashionBeans](https://www.fashionbeans.com/article/ma
 - Na grzbiecie nie ma jednej linii, tylko krótkie, płytkie zmarszczki w poprzek „?”. Z wiekiem bruzdy są głębsze „?”.
 - Przy ciemnej skórze wnętrze dłoni jest wyraźnie jaśniejsze, a przejście zaczyna się przy bruździe i trwa kilka centymetrów „?” — ostra granica wygląda jak rękawiczka.
 - Zdjęć w wolnych zbiorach nie udało się tym razem obejrzeć (limit zapytań), dlatego szczegóły bez źródła mają „?”.
+
+## Wejście do gry: ekran tytułowy i menu główne (EW1, 2.4.0, 31.12.2026)
+Zrzuty tylko obejrzane; niczego nie kopiujemy, wspólny jest sam układ.
+- EA FC 26: menu gry to zakładki na górze i mała siatka kafli pod każdą; pierwsza zakładka wraca do ostatniej gry („Continue Playing”). Ciemnogranatowe, rozmyte tło, duże białe nagłówki. Źródła: [RealSport101](https://realsport101.com/article/fc-26s-new-ui-a-deep-dive-into-the-redesigned-ultimate-team-menu), [FIFAUTeam](https://fifauteam.com/fc-26-screenshots/).
+- EA FC 27: do gry dochodzi otwarty świat The Grounds jako miejsce spotkań; czy zastąpi ekran startowy, nie wiadomo „?”. Źródło: [Dexerto](https://www.dexerto.com/ea-sports-fc/ea-fc-27-revealed-with-new-open-world-mode-the-grounds-thats-full-of-minigames-3390449/).
+- UFL: menu opisywane jako czyste i oszczędne; kadry promocyjne mają niską kamerę przy trawie, jednego bohatera i mocno rozmyty stadion. Źródła: [Pure Xbox](https://purexbox.com/features/ufl-open-beta-review-xbox-a-surprisingly-fun-football-game-with-a-lot-of-potential), [Gematsu](https://www.gematsu.com/gallery/ufl/august-6-2024/).
+- Football Manager 26: ekrany z kafli i kart, sześć działów na górze. Źródło: [footballmanager.com](https://www.footballmanager.com/fm26/features/fm26s-reimagined-user-interface).
+- Zrzutów samego ekranu tytułowego EA FC 27, eFootball i FC Mobile nie udało się znaleźć „?”.
+- Wniosek dla nas: jeden bohater i ciemne tło zamiast wielu małych obrazków, „Kontynuuj” jako pierwszy i największy kafel, najwyżej pięć głównych kafli, reszta mniejsza pod spodem.
