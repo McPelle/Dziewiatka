@@ -531,7 +531,7 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
       for (const w of warianty) { if (w.n) { w.macierze.needsUpdate = true; w.morfy.needsUpdate = true; w.os.needsUpdate = true; for (const a of Object.values(w.barwy)) a.needsUpdate = true; } for (const c2 of w.czesci) { c2.im.count = w.n; c2.im.visible = w.n > 0; } }
     },
     stan: () => ({ zrodel: zrodla.length, wariantow: warianty.length, trojkaty: warianty.map((w) => w.czesci.map((c) => `${c.im.name.slice(14)}:${(c.im.geometry.index?.count ?? 0) / 3}`).join(" ")), osob, wlosy: [...wlosy], zepsute, miary, bezListy: [...bezListy], promien: +promien.toFixed(1), ...(blad ? { blad } : {}) }),
-    zwolnij() { for (const z of zrodla) z.d.uBlisko.value = 0; grupa.removeFromParent(); for (const w of warianty) { w.morfy.dispose(); for (const c of w.czesci) { c.im.geometry.dispose(); (c.im.material as THREE.Material).dispose(); c.im.dispose(); } } warianty.length = 0; zrodla.length = 0; },
+    zwolnij() { for (const z of zrodla) z.d.uBlisko.value = 0; grupa.removeFromParent(); for (const w of warianty) { w.morfy.dispose(); for (const c of w.czesci) { c.im.geometry.dispose(); (c.im.material as THREE.Material).dispose(); c.im.dispose(); } } warianty.length = 0; zrodla.length = 0; grupa.clear(); kroki.length = 0; },
   };
 }
 const czesciMa = (p: Postac, n: string) => { let j = false; p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh && x.visible && x.userData.czesc === n) j = true; }); return j; };
