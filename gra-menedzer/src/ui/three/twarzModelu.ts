@@ -638,7 +638,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // kąt żuchwy). Waga z DNA (kości policzkowe osoby), dorośli mężczyźni ~1, kobiety ~0,35, dzieci słabiej — deterministycznie
   if (slownik.rzezba != null) {
     const dor = Math.max(0, Math.min(1, (p.wiek - 13) / 9)), kp = Math.max(0, Math.min(1, ((p.morfy.kosci_pol ?? 0) + 0.5) / 1.4));
-    baza[KOREKTA] = 1; baza[RZESY_KR] = p.plec === "M" ? 1 : 0.2; baza.rzezba = (p.plec === "M" ? 0.42 : 0.18) /* było 1 / 0,35 — dopóki światło nie szło za kształtem, rzeźby prawie nie było widać */ * (0.75 + 0.5 * kp) * (0.25 + 0.75 * dor) * (p.dziecko ? 1 - silaDziecka(p.dziecko) : 1);
+    baza[KOREKTA] = 1; baza[RZESY_KR] = p.plec === "M" ? 1 : p.dziecko ? 0.7 : 0.2; baza.rzezba = (p.plec === "M" ? 0.42 : 0.18) /* było 1 / 0,35 — dopóki światło nie szło za kształtem, rzeźby prawie nie było widać */ * (0.75 + 0.5 * kp) * (0.25 + 0.75 * dor) * (p.dziecko ? 1 - silaDziecka(p.dziecko) : 1);
   }
   if (skoraM && slownik[OKO] != null) baza[OKO] = zapasOka(skoraM, (n) => baza[n] ?? 0); // gałka nie przebija skóry wokół oka przy żadnym kształcie oczu
   let kosz4k: THREE.Mesh | undefined; if (skoraM?.geometry.userData.postac4k) root.traverse((o) => { const m = o as THREE.Mesh; if (!kosz4k && m.isMesh && czesc(m) === "Koszulka") kosz4k = m; });
