@@ -222,7 +222,7 @@ export const LATY = {
   "src/ui/futsalPlaza/lawkaFP.ts": [ // trener hali i plaży stał jak posąg: scena musi mieć do niego dostęp, żeby mówił i reagował
     { opis: "ławka hali i plaży: kształt osoby wpisany w siatki jak u zawodników (81 kształtów na każdą z 20 osób zajmowało ok. 100 MB pamięci karty): sztab", szukaj: "ustawLod(p.g, 1); out.push(p.g);", zamien: "wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); ustawLod(p.g, 1); out.push(p.g);" },
     { opis: "ławka hali i plaży: kształt osoby wpisany w siatki: rezerwowi", szukaj: "ustawLod(p.g, 1); g.add(p.g);", zamien: "wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); ustawLod(p.g, 1); g.add(p.g);" },
-    { opis: "ławka hali i plaży: import", szukaj: "function sztabFP(d: DaneLawkiFP,", zamien: `import { wypalKsztaltBlisko, wypalKsztaltLod } from "../three/lodKsztalt";\nimport { krokObiektu } from ${JSON.stringify(DOBUDOWA)};\nfunction sztabFP(d: DaneLawkiFP,` },
+    { opis: "ławka hali i plaży: import", szukaj: "function sztabFP(d: DaneLawkiFP,", zamien: `import { krokObiektu } from ${JSON.stringify(DOBUDOWA)};\nfunction sztabFP(d: DaneLawkiFP,` },
     { opis: "ławka hali i plaży: sztab w kolejce pod kurtyną (dotąd ok. 20 osób jednym ciągiem)", szukaj: "    { const kr = sd ? x0 + ile * ROZ : x0 - ROZ,", zamien: "    krokObiektu(() => { const kr = sd ? x0 + ile * ROZ : x0 - ROZ," },
     { opis: "ławka hali i plaży: sztab w kolejce, koniec", szukaj: "koniec: w(2), z: m.z }, lekka)) g.add(o); }", zamien: "koniec: w(2), z: m.z }, lekka)) g.add(o); });" },
     { opis: "ławka hali i plaży: rezerwowi po jednym", szukaj: "    d.lawka[sd].slice(0, ile).forEach((id, i) => { try {", zamien: "    d.lawka[sd].slice(0, ile).forEach((id, i) => krokObiektu(() => { try {" },
@@ -460,6 +460,12 @@ export const LATY = {
     { opis: "hala i plaża: koniec sceny", szukaj: "zwolnij: () => { kb.zwolnij(); obs.zwolnij();", zamien: "zwolnij: () => { dob.stop(); kb.zwolnij(); obs.zwolnij();" },
   ],
   "src/ui/three/trybuny3d.ts": [ // dach narożnika kończył się 1,8 m bliżej boiska niż dach trybun (głębokich > 20 m): ząbki w rogu i schodkowy cień na murawie
+    { zawsze: true, opis: "koniec głębszej trybuny przy płytszym narożniku ma ścianę (z powietrza było widać spód krzesełek i wiszącą blachę)", szukaj: "    let yDachF = 0;\n    if (b.t.dach) {", zamien: `    if (!b.s.luk) for (const r of rogi) { // narożnik ma tyle rzędów, co płytsza z sąsiednich trybun
+      const wz = b.st === "S" || b.st === "N", przy = b.st === "S" ? r.sz > 0 : b.st === "N" ? r.sz < 0 : b.st === "E" ? r.sx > 0 : r.sx < 0; if (!przy || b.prz.uTyl < r.prz.uTyl + 0.4) continue;
+      const q = b.s.map(b.s.t1, 0, 0), t = Math.sign(wz ? q[0] : q[2]) === (wz ? r.sx : r.sz) ? b.s.t1 : b.s.t0; zaslepka(gD, b.s, t, b.prz.zarys, c.beton); if (zamknieta) zaslepka(gG, b.s, t, [[r.prz.uTyl - 0.1, 0], [b.prz.uTyl + 0.6, 0], [b.prz.uTyl + 0.6, b.yDach - 1.2], [r.prz.uTyl - 0.1, b.yDach - 1.2]], c.elew);
+    }
+    let yDachF = 0;
+    if (b.t.dach) {` },
     { opis: "dach narożnika: ta sama krawędź co dach trybun", szukaj: "const ds = dachSegi(otok && tylOtoku > 20 ? 2 : 0.2, (otok", zamien: "const ds = dachSegi((otok ? tylOtoku : r.prz.uTyl) > 20 ? 2 : 0.2, (otok" },
     { opis: "światło pod dachem narożnika: ta sama krawędź", szukaj: "const zacR = widocznoscNieba(r.prz, r.dach ? { uF: 0.2,", zamien: "const zacR = widocznoscNieba(r.prz, r.dach ? { uF: r.prz.uTyl > 20 ? 2 : 0.2," },
   ],
