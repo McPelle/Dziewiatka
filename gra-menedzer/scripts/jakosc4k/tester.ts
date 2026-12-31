@@ -143,6 +143,8 @@ export function sprawdzenieJakosci4k(): [boolean, string][] {
     const CZ = new Czekajacy(); let patrzy = true; CZ.dodaj("a", () => patrzy); CZ.dodaj("b", () => false); CZ.dodaj("b", () => true); CZ.dodaj("c", () => false); CZ.dodaj("c"); const otwarty = CZ.potrzebny("a"); patrzy = false; const zamkniety = CZ.potrzebny("a"); CZ.koniec("a");
     ok(otwarty && !zamkniety && CZ.potrzebny("b") && CZ.potrzebny("c") && CZ.potrzebny("a") && ["obrazPostaci.ts", "obrazPrzedmiotu.ts", "../three/stroj3d.ts"].every((f) => /if \(!czekajacy\.potrzebny\(k0?\)\)/.test(fs.readFileSync("src/ui/obraz3d/" + f, "utf8"))) && /wyrzucNiepotrzebne\(\); if/.test(TW),
       "zdjęcia strojów, miniatury, przedmioty i awatary zamkniętego ekranu schodzą z kolejki; zlecone na zapas albo z innego ekranu zostają");
+    const ZS = fs.readFileSync("src/ui/zdjecie/scena3d.ts", "utf8"), ZD = fs.readFileSync("src/ui/zdjecie/zdjecie3d.ts", "utf8");
+    ok(/zamrozKsztalty\(renderer, scena, cam, q\.g\)/.test(ZS) && /oddajZasoby\(\); ustawRozmiar\(renderer, 2, 2\)/.test(ZS) && /potrzebne: \(\) => czekajacy\.potrzebny\(k\)/.test(ZD), "zdjęcie drużyny: każda osoba z jednym złożonym kształtem, karta wolna po zdjęciu, zamknięte okno przerywa pracę");
     ok(/odEkranu\(z\.k\) === 0/.test(TW) && /rola === "trener" \? 0\.5/.test(TW), "awatary: najpierw to, co na ekranie, trener pierwszy, lekki portret na czas czekania");
   }
   return w;
