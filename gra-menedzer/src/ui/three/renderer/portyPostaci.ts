@@ -631,7 +631,7 @@ function stroj(dane: unknown, m: THREE.Material): THREE.Material {
       c.assign(mix(c, uSk, sub(1.0, smoothstep(-0.0008, 0.0008, dist)))); // otwór — skóra postaci
     });
     // wnętrze koszulki (tylne ściany) ciemne
-    return vec4(select(frontFacing, c, select(p.y.greaterThan(1.5).and(abs(p.x).lessThan(0.115)), uKolC, c).mul(select(abs(p.x).lessThan(0.3), mix(0.7, 0.3, smoothstep(0.996, 1.012, p.y)), 0.3))), c0.a);
+    return vec4(select(frontFacing, c, select(p.y.greaterThan(1.555).and(abs(p.x).lessThan(0.1)), uKolC, c).mul(select(abs(p.x).lessThan(0.3), mix(0.7, 0.3, smoothstep(0.996, 1.012, p.y)), 0.3))), c0.a);
   })();
   return n;
 }

@@ -7,7 +7,11 @@ import * as THREE from "three";
 import type { Postac } from "./zawodnik3d";
 import { h32 } from "../../engine/generatorUbioru/wspolne";
 import { odslonCzesci, zalozOdziez, zaslonCzesci, zdejmijOdziez } from "./odziez3d";
+import { podKoszulka, type PodKoszulka } from "../../engine/generatorUbioru/podKoszulka";
+import { KLUCZ_POD, ubierzPodKoszulke } from "./podKoszulka3d";
+import { koszulkaPodWierzchem } from "./sprzet3d";
 import { materialWarstwySpodniej } from "./warstwaSpodnia";
+export { przygotujTors } from "./podKoszulka3d";
 import { zacisnijDlon } from "./srodkiPirotechniczne3d";
 
 type Atr = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
@@ -56,7 +60,7 @@ const _qo = new THREE.Quaternion();
 const siatkaKoszulki = (m: THREE.Mesh): THREE.BufferGeometry => (m.userData.geoBaza as THREE.BufferGeometry | undefined) ?? m.geometry;
 /** Koszulka zawodnika `czyja` przewieszona przez bark `p` (0 — prawy, 1 — lewy): złożona wzdłuż w pas, przodem opada na pierś, tyłem na plecy, po powierzchni ciała TEJ osoby. MODEL: nie znaleziono zdjęcia z podpisem. */
 export function koszulkaNaRamie(p: Postac, czyja: Postac, bark: 0 | 1 = 1, ziarno?: number): THREE.Mesh | null {
-  odlozKoszulke(p); const zr = kosz(czyja), wl = kosz(p); if (!zr || !wl?.parent) return null; const pod = p.rig!.korzen.getObjectByName("odziez-podkoszulek") as THREE.Mesh | undefined, kosc = wl.skeleton.bones.findIndex((b) => b.name === "spine_03"); if (kosc < 0) return null;
+  odlozKoszulke(p); const zr = kosz(czyja), wl = kosz(p); if (!zr || !wl?.parent) return null; const pod = p.rig!.korzen.getObjectByName("odziez-podkoszulek") as THREE.Mesh | undefined ?? p.rig!.korzen.getObjectByName(`odziez-${KLUCZ_POD}`) as THREE.Mesh | undefined, kosc = wl.skeleton.bones.findIndex((b) => b.name === "spine_03"); if (kosc < 0) return null;
   const zn = bark ? 1 : -1, X0 = zn * 0.145, Zm = zmiecieOsoby(ziarno ?? h32(p.g.uuid)), [a, b, c, e] = Zm.f, P = (pod ?? wl).geometry.getAttribute("position"), KR = 24, Y0 = 1.02, DY = 0.025, prz = new Float32Array(KR).fill(-9), tyl = new Float32Array(KR).fill(9), gora = new Float32Array(28); let szczyt = 0;
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const gx = Math.floor(x * zn / 0.01); if (gx >= 0 && gx < 28 && Math.abs(z - 0.01) < 0.06) gora[gx] = Math.max(gora[gx], y); if (Math.abs(x - X0) > 0.05) continue; const q = Math.floor((y - Y0) / DY); if (q >= 0 && q < KR) { prz[q] = Math.max(prz[q], z); tyl[q] = Math.min(tyl[q], z); } if (Math.abs(x - X0) < 0.02) szczyt = Math.max(szczyt, y); }
   // tor po ciele: od przodu w górę, przez bark, w dół po plecach; niżej tkanina wisi pionowo (nie wraca pod wypukłość)
@@ -72,23 +76,30 @@ export function koszulkaNaRamie(p: Postac, czyja: Postac, bark: 0 | 1 = 1, ziarn
 }
 /** Zakłada koszulkę rywala na siebie (WZÓR: Mbappé w koszulce Hakimiego po półfinale MŚ 2022, fot. M. Regan/FIFA — si.com): jego wzór, numer i kołnierz na sylwetce `p`, na każdym planie. */
 export function zalozKoszulkeRywala(p: Postac, czyja: Postac): boolean {
-  zalozKoszulke(p); const zr = kosz(czyja), wl = kosz(p); if (!zr || !wl?.parent || !p.rig) return false; const L: THREE.SkinnedMesh[] = [], dod = (od: THREE.SkinnedMesh, g: THREE.BufferGeometry, wplyw: number[] | undefined) => { const m = new THREE.SkinnedMesh(g, od.material); m.name = "odziez-koszulkaRywala"; m.userData.czesc = "Odziez"; m.userData.wszystkieLod = true; m.userData.wspolnaSiatka = true; m.castShadow = od.castShadow; m.frustumCulled = false; m.bind(wl.skeleton, wl.bindMatrix); m.bindMode = wl.bindMode; m.position.copy(wl.position); m.quaternion.copy(wl.quaternion); m.scale.copy(wl.scale); if (wplyw) m.morphTargetInfluences = wplyw; L.push(m); };
+  zalozKoszulke(p); if (p.rig) koszulkaPodWierzchem(p.rig, true); /* po meczu na wierzchu, nie wpuszczona w spodenki */ const zr = kosz(czyja), wl = kosz(p); if (!zr || !wl?.parent || !p.rig) return false; const L: THREE.SkinnedMesh[] = [], dod = (od: THREE.SkinnedMesh, g: THREE.BufferGeometry, wplyw: number[] | undefined) => { const m = new THREE.SkinnedMesh(g, od.material); m.name = "odziez-koszulkaRywala"; m.userData.czesc = "Odziez"; m.userData.wszystkieLod = true; m.userData.wspolnaSiatka = true; m.castShadow = od.castShadow; m.frustumCulled = false; m.bind(wl.skeleton, wl.bindMatrix); m.bindMode = wl.bindMode; m.position.copy(wl.position); m.quaternion.copy(wl.quaternion); m.scale.copy(wl.scale); if (wplyw) m.morphTargetInfluences = wplyw; L.push(m); };
   dod(zr, wl.geometry, wl.morphTargetInfluences); czyja.rig!.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.userData.czesc === "KolnierzSzyi") dod(m, m.geometry, m.morphTargetInfluences && wl.morphTargetInfluences && m.morphTargetInfluences.length === wl.morphTargetInfluences.length ? wl.morphTargetInfluences : m.morphTargetInfluences); });
   zaslonCzesci(p.rig, ["Koszulka", "LacznikRekawa", "KolnierzSzyi"], "koszulkaRywala"); for (const m of L) wl.parent.add(m); return true;
 }
 /** Zabiera koszulkę z dłoni albo z ramienia (materiał należy do zawodnika — nie zwalniać). */
 export function odlozKoszulke(p: Postac): void { const L: THREE.Mesh[] = []; p.rig?.korzen.traverse((o) => { if (o.name === NAZWA) L.push(o as THREE.Mesh); }); for (const o of L) { o.removeFromParent(); if (o.userData.wlasnaSiatka) o.geometry.dispose(); } }
-/** Zdejmuje koszulkę: zostaje obcisła warstwa spodnia (kolor i marka: pilkarzModel → `podKoszulka`, `podMarka`). */
-export function zdejmijKoszulke(p: Postac, lekka = false): boolean { const k = (p.g.userData.podKoszulka as string | undefined) ?? "#15181e"; if (!zalozOdziez(p.rig, "podkoszulek", [k, k, k, k], lekka)) return false; const m = p.rig!.korzen.getObjectByName("odziez-podkoszulek") as THREE.Mesh | undefined; if (m) m.material = materialWarstwySpodniej(p.g.userData.podMarka as string | undefined, k, lekka); return true; }
+/** Szczebel i pogoda meczu — od nich zależy, co kto ma pod koszulką (generatorUbioru/podKoszulka). */
+export interface WarunkiWymiany { poziom?: number; temp?: number; lekka?: boolean; /** podgląd i testy: narzucony wariant */ pod?: PodKoszulka }
+/** Co ta osoba ma pod koszulką. */
+export function podKoszulkaOsoby(p: Postac, w: WarunkiWymiany = {}): PodKoszulka { const o = p.g.userData.podOsoba as Omit<Parameters<typeof podKoszulka>[0], "poziom" | "temp"> | undefined; return w.pod ?? (o ? podKoszulka({ ...o, poziom: w.poziom, temp: w.temp }) : { rodzaj: "kompresyjna", kolor: "#15181e" }); }
+/** Zdejmuje koszulkę i pokazuje to, co było pod nią: termo z meczu, koszulkę kompresyjną, bez rękawów, kamizelkę GPS, zwykły podkoszulek albo goły tors. Marka: producent strojów klubu (`podMarka`). */
+export function zdejmijKoszulke(p: Postac, w: WarunkiWymiany = {}): boolean {
+  const o = podKoszulkaOsoby(p, w), marka = p.g.userData.podMarka as string | undefined, lekka = !!w.lekka; p.g.userData.podKoszulka = o; if (p.rig) koszulkaPodWierzchem(p.rig, true); /* pas spodenek na zwykłej wysokości */ if (o.rodzaj !== "termo" && o.rodzaj !== "kompresyjna" && ubierzPodKoszulke(p, o, marka, lekka)) return true;
+  const k = o.kolor || "#15181e"; if (!zalozOdziez(p.rig, "podkoszulek", [k, k, k, k], lekka)) return false; const m = p.rig!.korzen.getObjectByName("odziez-podkoszulek") as THREE.Mesh | undefined; if (m) m.material = materialWarstwySpodniej(marka, k, lekka); return true;
+}
 /** Zakłada własną koszulkę z powrotem i chowa tę po rywalu. */
-export function zalozKoszulke(p: Postac): void { odlozKoszulke(p); zdejmijOdziez(p.rig, "podkoszulek"); if (p.rig) odslonCzesci(p.rig, "koszulkaRywala"); }
+export function zalozKoszulke(p: Postac): void { odlozKoszulke(p); zdejmijOdziez(p.rig, "podkoszulek"); if (p.rig) { odslonCzesci(p.rig, "koszulkaRywala"); odslonCzesci(p.rig, KLUCZ_POD); if (p.rig.korzen.userData.wierzchNaKoszulce) koszulkaPodWierzchem(p.rig, false); } }
 export type SposobWymiany = "wDloni" | "naRamieniu" | "zalozona";
 /** Co zawodnik robi z koszulką rywala — stałe dla osoby. MODEL: połowa niesie w dłoni, co czwarty przewiesza przez ramię, co czwarty od razu zakłada. */
 export function sposobWymiany(ziarno: number): SposobWymiany { const u = (Math.imul(ziarno ^ 0x5bd1e995, 0x9e3779b1) >>> 0) % 100; return u < 50 ? "wDloni" : u < 75 ? "naRamieniu" : "zalozona"; }
 /** Wymiana: każdy dostaje koszulkę rywala — w dłoni, przez ramię albo na sobie (domyślnie wg `sposobWymiany`). Wołać tylko po końcowym gwizdku. Ręka z koszulką (REKA_Z_KOSZULKA) dotyczy tylko `wDloni`. */
-export function wymienKoszulki(a: Postac, b: Postac, rekaA: 0 | 1 = 1, rekaB: 0 | 1 = 0, sposoby?: [SposobWymiany, SposobWymiany], ziarna?: [number, number]): boolean {
+export function wymienKoszulki(a: Postac, b: Postac, rekaA: 0 | 1 = 1, rekaB: 0 | 1 = 0, sposoby?: [SposobWymiany, SposobWymiany], ziarna?: [number, number], war: WarunkiWymiany | [WarunkiWymiany, WarunkiWymiany] = {}): boolean {
   if (!kosz(a) || !kosz(b)) return false; let ok = true;
-  ([[a, b, rekaA], [b, a, rekaB]] as const).forEach(([p, r, reka], i) => { const zi = ziarna?.[i] ?? h32(p.g.uuid), sp = sposoby?.[i] ?? sposobWymiany(zi); p.g.userData.wymiana = sp; if (sp === "zalozona") { ok = zalozKoszulkeRywala(p, r) && ok; return; } zalozKoszulke(p); ok = zdejmijKoszulke(p) && ok; ok = !!(sp === "naRamieniu" ? koszulkaNaRamie(p, r, reka, zi) : koszulkaDoReki(p, r, reka, zi)) && ok; }); return ok;
+  ([[a, b, rekaA], [b, a, rekaB]] as const).forEach(([p, r, reka], i) => { const zi = ziarna?.[i] ?? h32(p.g.uuid), sp = sposoby?.[i] ?? sposobWymiany(zi); p.g.userData.wymiana = sp; if (sp === "zalozona") { ok = zalozKoszulkeRywala(p, r) && ok; return; } zalozKoszulke(p); ok = zdejmijKoszulke(p, Array.isArray(war) ? war[i] : war) && ok; ok = !!(sp === "naRamieniu" ? koszulkaNaRamie(p, r, reka, zi) : koszulkaDoReki(p, r, reka, zi)) && ok; }); return ok;
 }
 /** Kierunki ręki z koszulką (ramię, przedramię) dla gestZgiety — wołać co klatkę, w staniu i w chodzie: ramię odwiedzione, koszulka nie wisi w nodze. */
 export const REKA_Z_KOSZULKA: Record<0 | 1, [[number, number, number], [number, number, number]]> = { 0: [[-0.42, -0.9, -0.02], [-0.5, -0.8, 0.3]], 1: [[0.42, -0.9, -0.02], [0.5, -0.8, 0.3]] };

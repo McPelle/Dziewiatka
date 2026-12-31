@@ -74,9 +74,9 @@ export class Ludzie3D {
   private bidon: THREE.InstancedMesh | null = null;
   /** Bidony w prawych dłoniach w czasie przerwy na nawodnienie. */
   private bidony(P: Przerwy | undefined, postac: (id: string) => Postac | undefined) { const n = P?.bidony.size ?? 0; if (!this.bidon) { if (!n) return; const g = new THREE.CylinderGeometry(0.034, 0.036, 0.19, 10).translate(0, 0.05, 0); this.bidon = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: "#e8eef4", roughness: 0.4 }), 24); this.bidon.frustumCulled = false; this.scena.add(this.bidon); } const B = this.bidon; B.visible = n > 0; if (!n) return; let i = 0; this.J.setScalar(1); for (const id of P!.bidony) { const h = postac(id)?.rig?.kosci.hand_r; if (!h || i >= 24) continue; h.getWorldPosition(this.V); this.V.y += 0.03; B.setMatrixAt(i++, this.M.compose(this.V, this.Q, this.J)); } while (i < 24) B.setMatrixAt(i++, this.M.compose(ZIEMIA, this.Q, this.J)); B.instanceMatrix.needsUpdate = true; }
-  /** Wymiana koszulek po końcowym gwizdku (koszulki3d.ts). */ private zamiana: WymianaKoszulek | null = null; /** shadery nowych siatek z wyprzedzeniem (ustawia scena: ma kartę) */ skompiluj?: (o: THREE.Object3D) => Promise<unknown>;
+  /** Wymiana koszulek po końcowym gwizdku (koszulki3d.ts). */ private zamiana: WymianaKoszulek | null = null; /** temperatura dnia meczu [°C]: od niej zależy, co kto ma pod koszulką */ temp?: number; /** shadery nowych siatek z wyprzedzeniem (ustawia scena: ma kartę) */ skompiluj?: (o: THREE.Object3D) => Promise<unknown>;
   private wymiana(od: OdLudzi, postac: (id: string) => Postac | undefined) {
-    const P = od.przerwy; if (!P || (!P.koszulki.length && (this.zamiana || od.t < 25))) return; const nowa = !this.zamiana, W = (this.zamiana ??= new WymianaKoszulek(this.lekka, (o) => this.skompiluj?.(o)));
+    const P = od.przerwy; if (!P || (!P.koszulki.length && (this.zamiana || od.t < 25))) return; const nowa = !this.zamiana, W = (this.zamiana ??= new WymianaKoszulek({ poziom: this.m.poziom, temp: this.temp, lekka: this.lekka }, (o) => this.skompiluj?.(o)));
     if (nowa && od.o?.wymiana?.()) { const z = od.g?.zaw.find((q) => !q.br && !q.poza); W.zapas(z && postac(z.id)); } if (P.koszulki.length) W.klatka(P.koszulki, od.t, postac, (id) => P.dlonie(id));
   }
   private readonly powstaje = new Set<string>();
