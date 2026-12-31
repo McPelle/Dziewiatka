@@ -47,7 +47,7 @@ const obrocSwiat = (k: THREE.Object3D | undefined, os: THREE.Vector3, kat: numbe
 
 function uloz(r: Rig, o: DaneUscisku | null, rek: number): void {
   const k = r.kosci, ra = k.upperarm_r, pr = k.lowerarm_r, dl = k.hand_r, pal = r.dlonie; if (!o || o.u <= 0.001 || !r.g || !ra || !pr || !dl?.parent || !pal) return;
-  const w = gladko(o.u), u = gladko(o.styk), z = STYLE[o.styl]; r.g.updateMatrixWorld(true);
+  const w = gladko(o.u), u = gladko(o.styk), z = STYLE[o.styl === "kciuk" && rek > 0.0058 ? "zwykly" : o.styl] /* dwie rękawice bramkarskie są za grube na uścisk na kciuk */; r.g.updateMatrixWorld(true);
   // układ uścisku: E — do drugiej osoby (z ukosem), N — wnętrze dłoni (w lewo od siebie), D — wzdłuż palców, W — kciuk
   E.set(o.e[0], 0, o.e[1]).normalize(); L.crossVectors(GORA, E); E.multiplyScalar(Math.cos(UKOS)).addScaledVector(L, Math.sin(UKOS)); N.crossVectors(GORA, E); const c = Math.cos(z.tau), s = Math.sin(z.tau);
   D.copy(E).multiplyScalar(c).addScaledVector(GORA, -s); W.copy(GORA).multiplyScalar(c).addScaledVector(E, s); qC.setFromRotationMatrix(M.makeBasis(W, D, N)).multiply(DLON);
