@@ -32,6 +32,8 @@ grafika4k/bialka.mjs
 obraz3d/pamiec.mjs --scen awatary --profil ultra --ile 40 --test
 obraz3d/pamiec.mjs --scen stroje --profil slaby --razy 2 --test
 obraz3d/pamiec.mjs --scen naglowek --profil ultra --razy 4 --test
+obraz3d/pamiec.mjs --scen druzyna --profil slaby --test
+obraz3d/pamiec.mjs --scen miniatury --profil ultra --telefon komputer --test
 jakosc4k/astc.test.ts
 latka166/test_unikalnosc_swiata.ts
 kariera-zawodnika/test_rozwoj_juniorow.ts

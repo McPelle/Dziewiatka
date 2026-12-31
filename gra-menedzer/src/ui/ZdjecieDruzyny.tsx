@@ -152,7 +152,7 @@ export function ZdjecieDruzyny({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie:
     if (z) return;
     let zyje = true;
     const odepnij = sluchajPodgladu(we, (u) => { if (zyje) setPodglad(u); });
-    zdjecie3D(we).then((u) => { if (!zyje) return; if (u) setObraz(u); else setPorazka(true); }).catch(() => zyje && setPorazka(true)).finally(odepnij);
+    zdjecie3D(we, () => zyje).then((u) => { if (!zyje) return; if (u) setObraz(u); else setPorazka(true); }).catch(() => zyje && setPorazka(true)).finally(odepnij);
     return () => { zyje = false; odepnij(); };
   }, [we, klucz]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!we || porazka) return <ZdjecieDruzyny2D s={s} zdjecie={zdjecie} szerokosc={szerokosc} />; // bez WebGL — zapas 2D
