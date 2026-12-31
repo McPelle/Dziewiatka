@@ -25,7 +25,7 @@ const WARGI_PROFIL = [[1.6655, 0], [1.67, 0.0009], [1.6751, 0.0022], [1.6783, 0.
 /** Linia ust [odległość od środka, przesunięcie w pionie]: guzek górnej wargi opada pośrodku, obok linia się podnosi i schodzi do kącików — w modelu była prosta jak od linijki. */
 const LINIA_UST = [[0, -0.0002], [0.0056, 0.0002], [0.0089, 0.0005], [0.0116, 0.0006], [0.0144, 0.0006], [0.0172, 0.0005], [0.02, 0.0004], [0.023, 0.0003], [0.026, 0.0002], [0.029, 0]] as const;
 /** Dolny brzeg dolnej wargi: łagodny łuk zwężony ku kącikom — siatka ma tu cztery kolumny punktów i między nimi rysowała u każdego szpic „V”. */
-const BRZEG_DOLNEJ = [[0, 0.0009], [0.0072, 0.0006], [0.0141, 0.0021], [0.0197, 0.003], [0.024, 0.0029], [0.028, 0.0012], [0.033, 0]] as const;
+const BRZEG_DOLNEJ = [[0, 0.0014], [0.0036, 0.0010], [0.0072, 0.0002], [0.0105, 0.0003], [0.0141, 0.0014], [0.0197, 0.003], [0.024, 0.0029], [0.028, 0.0012], [0.033, 0]] as const;
 /** Obrys twarzy z przodu: zmiana połowy szerokości (ułamek) na każdej wysokości; oczy, nos, uszy i tył głowy zostają. */
 const obrys = (x: number, y: number, z: number, o: Przes, P: readonly (readonly [number, number])[]) => {
   const v = prof(y, P), a = Math.abs(x), g = ss(1.722, 1.742, y); if (v) o[0] += x * v * (ss(0.014, 0.046, a) * (1 - g) + ss(0.048, 0.067, a) * g) * (ss(0.004, 0.05, z) * (1 - g) + ss(0.05, 0.085, z) * g);
@@ -216,9 +216,9 @@ function dodajDomkniecie(m: THREE.Mesh, g: THREE.BufferGeometry, d: Record<strin
     if (a < 0.0275 && y > 1.6885 && y < 1.6972) kosze.forEach(([G, D], q) => { const r = Math.abs(a - q * 0.003); if (j < 0.009 && r < 0.002) G.push(i); else if (j > 0.018 && r < 0.0034) D.push(i); /* dolna warga ma rzadsze punkty */ }); }
   DOMKNIECIE.forEach((n, q) => { d[n] = M.length; const a = new THREE.BufferAttribute(T[q], 3); a.name = n; M.push(a); m.morphTargetInfluences?.push(0); }); WARGI.set(g, { kosze });
 }
-/** Wagi domknięcia ust tej osoby w spoczynku: szpara policzona z siatki z jej kształtem, nie ze wzoru (razem z zakładką 0,75 mm: wargi dociśnięte, bez jasnych kresek zębów przy kącikach). */
+/** Wagi domknięcia ust tej osoby w spoczynku: szpara policzona z siatki z jej kształtem, nie ze wzoru (razem z zakładką 0,75–1,2 mm, najwięcej przy kącikach: wargi dociśnięte, bez jasnych kresek zębów). */
 export function domkniecieUst(m: THREE.Mesh, wagi: readonly number[] = m.morphTargetInfluences ?? []): [number, number, number] {
   const g = m.geometry, d = m.morphTargetDictionary, M = g.morphAttributes.position as Atr[] | undefined, W = WARGI.get(g), P = g.getAttribute("position") as Atr, o: [number, number, number] = [0, 0, 0]; if (!d || !M || !W) return o;
   const akt = Object.entries(d).filter(([n]) => !n.startsWith("e_") && !n.startsWith("domk_")).map(([, j]) => [M[j], wagi[j] ?? 0] as const).filter(([, w]) => Math.abs(w) > 1e-4), Y = (i: number) => { let y = P.getY(i); for (const [a, w] of akt) y += w * a.getY(i); return y; };
-  W.kosze.forEach(([G, D], k) => { if (!G.length || !D.length) return; const szpara = Math.min(...G.map(Y)) - Math.max(...D.map(Y)), st = strefy(k * 0.003); st.forEach((v, q) => { if (v > 0.45) o[q] = Math.max(o[q], Math.min(4.8, szpara * 1e3 + 0.75)); }); }); return o;
+  W.kosze.forEach(([G, D], k) => { if (!G.length || !D.length) return; const szpara = Math.min(...G.map(Y)) - Math.max(...D.map(Y)), st = strefy(k * 0.003); st.forEach((v, q) => { if (v > 0.45) o[q] = Math.max(o[q], Math.min(4.8, szpara * 1e3 + [0.75, 0.95, 1.2][q])); }); }); return o;
 }
