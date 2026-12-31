@@ -115,7 +115,7 @@ function zwolnij() {
 }
 /** Oddaje kontekst offscreen od razu, jeśli nie rysuje (otwiera się pełna scena 3D — telefon nie trzyma obu naraz). */
 export function zwolnijObrazy3D() { zwolnij(); }
-const TELEFON_APPLE = typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent ?? "") || (/Macintosh/.test(navigator.userAgent ?? "") && (navigator.maxTouchPoints ?? 0) > 1));
+export const TELEFON_APPLE = typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent ?? "") || (/Macintosh/.test(navigator.userAgent ?? "") && (navigator.maxTouchPoints ?? 0) > 1));
 /** 2.2.1: iPhone/iPad zamyka grę po przekroczeniu limitu pamięci — przed ciężką sceną (stadion, mecz, strój 360°) oddajemy kontekst
  *  miniatur i ich pamięci podręczne. Gotowe obrazki zostają (dataURL), więc nic nie znika z ekranu. */
 export function miejsceNaScene3D(nazwa: string) { if (!TELEFON_APPLE) return; zwolnij(); zwolnijPamieci3D("scena: " + nazwa); }
