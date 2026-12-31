@@ -21,7 +21,7 @@ const useCwiczenie = (co: RodzajTreningu) => useEffect(() => { ustawieniaGry.tre
 
 function Boisko({ s, klub, rywal, co, ...reszta }: { s: StanGry; klub: string; rywal: string; co: RodzajTreningu } & Reszta) {
   const [gra] = useState(() => { ustawieniaGry.trening = co; const m = rozpocznijMeczNaZywo(s, klub, rywal, { ziarno: 1 }); m.min = 1; return { m, stroje: zKompletemSedziow(dobierzStroje(s.kluby[klub], s.kluby[rywal], "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom) }; }); useCwiczenie(co);
-  return <MeczGrany3D s={s} m={gra.m} stroje={gra.stroje} widzowie={0} bezPowloki tempo={1} {...reszta} />;
+  return <MeczGrany3D s={s} m={gra.m} stroje={gra.stroje} widzowie={0} godz="11:00" noc={false} pogoda="slonce" bezPowloki tempo={1} {...reszta} />;
 }
 /** Hala i plaża: drużyny z najwyższej ligi tej dyscypliny (sekcja klubu gracza, gdy w niej gra), ta sama scena i ten sam silnik co w meczu, bez wyjścia drużyn. */
 function MaleBoisko({ s, klub, dysc, co, ...reszta }: { s: StanGry; klub: string; dysc: "futsal" | "plaza"; co: RodzajTreningu } & Reszta) {

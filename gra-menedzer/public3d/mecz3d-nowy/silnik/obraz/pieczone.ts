@@ -87,7 +87,7 @@ export class Figura {
 }
 
 /** Co rysuje silnik meczu sam (silnik/obraz/ludzie3d.ts): kto z ławki jest teraz prawdziwą, ruszającą się postacią. */
-export const zywi: { rysuje: ((id: string) => boolean) | null } = { rysuje: null };
+export const zywi: { rysuje: ((id: string) => boolean) | null; /** scena, której to dotyczy (jedna na raz) */ scena: THREE.Object3D | null } = { rysuje: null, scena: null };
 export interface DoPieczenia { i: number; w: WpisSylwetki; p: () => Postac | undefined; o: { siedzi?: boolean; foto?: boolean; idZaw?: string; sd?: "dom" | "gosc"; /** wysokość stóp: fotoreporter na klęczkach siedzi niżej niż na stołku */ y0?: number } }
 type Rodzaj = "lawka" | "grzeje" | "trener" | "podajacy" | "inny";
 const rodzajOsoby = (q: DoPieczenia): Rodzaj => (q.o.idZaw ? (q.w.siedzi ? "lawka" : "grzeje") : q.w.skala !== undefined ? "podajacy" : q.o.sd && !q.w.siedzi && Math.abs(q.w.x) === 9 ? "trener" : "inny");

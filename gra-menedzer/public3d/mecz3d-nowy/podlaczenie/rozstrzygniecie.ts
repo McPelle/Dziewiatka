@@ -13,6 +13,7 @@ import { protokolMeczuFP } from "../../../src/engine/futsalPlaza/skladyFP";
 import { ocenaDyscypliny } from "../../../src/engine/futsalPlaza/kategorieMMP";
 import type { HalaSceny } from "../../../src/ui/mecz3d/mostFP";
 import type { LosKarnego } from "../silnik/gra/stan";
+import { poOstatniejScenie } from "../silnik/obraz/koniecSceny";
 
 export interface RzutSerii { sd: 0 | 1; los: LosKarnego; kto?: string }
 export interface Rozstrzygniecie {
@@ -105,6 +106,7 @@ export function napisPoOkresie(m: MeczFP, okres: number): string | null {
 /** Liczby z boiska trwającego meczu; `s` — czysty czas gry [s] (null — nie ma meczu na nowym silniku). Belka i plansza statystyk pokazują to, co było widać. */
 export interface StatyBoiska { strz: [number, number]; cel: [number, number]; rozne: [number, number]; faule: [number, number]; bloki: [number, number]; slupki: [number, number]; zolte: [number, number]; czerwone: [number, number]; /** posiadanie gospodarzy 0..1 */ pos: number }
 export const zegarBoiska: { s: (() => number) | null; /** faule akumulowane w tym okresie (hala) */ akum?: () => [number, number]; staty?: () => StatyBoiska } = { s: null };
+poOstatniejScenie(() => { zegarBoiska.s = null; zegarBoiska.akum = zegarBoiska.staty = undefined; seriaNaZywo.trwa = false; }); // po meczu belka i lista wyników nie czytają zamkniętego boiska
 /** Wiersze planszy statystyk z boiska (etykieta, gospodarze, goście, udział gospodarzy na pasku); null — mecz na dotychczasowym silniku. */
 export function statystykiZBoiska(dysc: Dyscyplina, etap: "przerwa" | "koniec", okres: number): { naglowek: string; wiersze: { etykieta: string; dom: string; gosc: string; udzial: number }[] } | null {
   const S = zegarBoiska.s && zegarBoiska.staty?.(); if (!S) return null; const w = (etykieta: string, [a, b]: [number, number]) => ({ etykieta, dom: String(a), gosc: String(b), udzial: a + b > 0 ? a / (a + b) : 0.5 }), p = Math.round(S.pos * 100);
