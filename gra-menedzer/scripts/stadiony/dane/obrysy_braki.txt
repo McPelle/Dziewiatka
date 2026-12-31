@@ -2,9 +2,9 @@ bez boiska na mapie: 1762
 niepewne boisko: 105
 niezgodne wymiary: 502
 bez kierunku: 3
-otoczenie w innym układzie: 19
-bez obrysu trybun: 2219
-środek boiska przybliżony (do 12 m): 1828
+otoczenie w innym układzie: 21
+bez obrysu trybun: 2218
+środek boiska przybliżony (do 12 m): 1743
 bez boiska na mapie	AF Brzoza
 bez boiska na mapie	AKS II Strzegom
 bez boiska na mapie	AKS Strzegom
@@ -2388,9 +2388,11 @@ otoczenie w innym układzie	Gryf Tczew KP
 otoczenie w innym układzie	KS Łozina
 otoczenie w innym układzie	LZS Kębłowo
 otoczenie w innym układzie	Legion II Pilzno
+otoczenie w innym układzie	MKS Korsze
 otoczenie w innym układzie	Orkan Rumia MKS
 otoczenie w innym układzie	POM/Iskra Piotrowice
 otoczenie w innym układzie	Polonia II Bielany Wrocławskie
+otoczenie w innym układzie	Pomarańcze Korsze
 otoczenie w innym układzie	Płudy Warszawa
 otoczenie w innym układzie	Sadownik Waganiec
 otoczenie w innym układzie	Sokół II Serock
@@ -2456,6 +2458,7 @@ bez obrysu trybun	BKS Bogucin
 bez obrysu trybun	BKS Stal Bielsko-Biała
 bez obrysu trybun	Babia Góra II Lipnica Wielka
 bez obrysu trybun	Babia Góra Lipnica Wielka
+bez obrysu trybun	Babia Góra Sucha Beskidzka
 bez obrysu trybun	Bad Boys Zastawie
 bez obrysu trybun	Barca Bolszewo
 bez obrysu trybun	Barciczanka Barcice
@@ -3423,7 +3426,6 @@ bez obrysu trybun	MKS Działdowo
 bez obrysu trybun	MKS II Przasnysz
 bez obrysu trybun	MKS II Trzebinia
 bez obrysu trybun	MKS Jeziorany
-bez obrysu trybun	MKS Korsze
 bez obrysu trybun	MKS Mazur Ełk
 bez obrysu trybun	MKS Mazur II Ełk
 bez obrysu trybun	MKS Mianów
@@ -3856,7 +3858,6 @@ bez obrysu trybun	Polonia Łaziska Rybnickie
 bez obrysu trybun	Polonia Ściborzyce Wielkie
 bez obrysu trybun	Polonia Środa Wielkopolska
 bez obrysu trybun	Polonia-Unia Widzów
-bez obrysu trybun	Pomarańcze Korsze
 bez obrysu trybun	Pomorzanin Cychry
 bez obrysu trybun	Pomorzanin Zamęcin
 bez obrysu trybun	Pomorzanka Skórcz

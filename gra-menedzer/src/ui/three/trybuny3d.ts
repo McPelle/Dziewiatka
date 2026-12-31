@@ -907,7 +907,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     const zaslania = (n: number, y: number) => n > nTyl && y < 80 && (y * (nTyl - nLinii)) / (n - nLinii) < hTyl + 0.5;
     // prawdziwa bryła: kamera za obrysem budynku i nisko (z ulicy) widzi elewację, nie wnętrze
     const zaObrysem = obrys && misa ? Math.max(front + uTyl + 3, ...obrys.map(([x, z]) => (st === "S" ? z : st === "N" ? -z : st === "E" ? x : -x))) : Infinity;
-    const ukryjGorne = (cam: THREE.Camera) => { const [n, s] = wspol(cam); if (n > zaObrysem && cam.position.y < 40) return false; return (n > front - 2 && (n < front + uTyl + 35 || zaslania(n, cam.position.y))) && Math.abs(s) < (luk2 ? 1e9 : L / 2 + 25) && cam.position.y < 80; };
+    const ukryjGorne = (cam: THREE.Camera) => { const [n, s] = wspol(cam); if (n > zaObrysem && cam.position.y < 12) return false; return (n > front - 2 && (n < front + uTyl + 35 || zaslania(n, cam.position.y))) && Math.abs(s) < (luk2 ? 1e9 : L / 2 + 25) && cam.position.y < 80; };
     // miejsca kibiców, krzesełka i wyposażenie (przejścia, vomitoria, szprosy) — siatki gD/gG budowane poniżej
     const wy = wyposaz(b.s, b.prz, c, gD, gG, true, !b.t.stara, 0, zacB, profil.detaleSiedzen);
     const { dolne, gorne } = wy;

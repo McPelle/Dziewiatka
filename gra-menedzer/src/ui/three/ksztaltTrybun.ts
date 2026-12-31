@@ -42,7 +42,7 @@ export function ksztaltZDachami(ks: KsztaltStadionu, klub: Klub): KsztaltStadion
   // Mozaika Gdyni wyłączona w 2.1.23 (z kamery TV sektory wychodziły brunatne zamiast żółto-niebieskich); wraca w 2.1.24,
   // gdy z daleka średni kolor sektora zgodzi się z dawnym układem (uśredniać gotowy kolor sektora, nie mieszać barw).
   const mozaikaGdyni = MOZAIKA_GDYNI && gdynia;
-  const profil = { ...ks, trybuny, bryla: BRYLY_STADIONOW[klub.nazwa], obrysMisy: BRYLY_STADIONOW[klub.nazwa] ? obrysMisy(OBRYSY[klub.nazwa]) ?? undefined : undefined, bursztyn: gdansk, detaleSiedzen: gdansk || mozaikaGdyni };
+  const profil = { ...ks, trybuny, bryla: BRYLY_STADIONOW[klub.nazwa], obrysMisy: BRYLY_STADIONOW[klub.nazwa] ? obrysMisy(OBRYSY[klub.nazwa]) ?? undefined : undefined, bursztyn: gdansk, detaleSiedzen: gdansk || mozaikaGdyni || klub.nazwa === "Górnik Zabrze" };
   if (mozaikaGdyni) profil.wzor = "mozaika";
   return profil;
 }
