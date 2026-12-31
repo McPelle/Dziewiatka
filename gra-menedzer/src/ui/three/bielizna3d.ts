@@ -397,7 +397,7 @@ export function materialTermo(kolor: string, lekka: boolean, marka?: string): TH
 export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color, nogawka = 0) {
   if (m.userData.bzSpod) { (m.userData.bzSpod as U<THREE.Color>).value.copy(lamowka); return; }
   const uL = { value: lamowka.clone() }; m.userData.bzSpod = uL; m.side = THREE.DoubleSide; // 2.2.0: przy uniesionym udzie patrzy się w głąb nogawki — bez wewnętrznej strony było widać na wylot, a z brzegu zostawała cienka nitka w powietrzu
-  lancuch(m, "bzSpod7", (sh) => {
+  lancuch(m, "bzSpod8", (sh) => {
     sh.uniforms.uBzLS = uL; sh.uniforms.uBzNog = { value: nogawka };
     vert(sh, "vBzS", `\nif (position.y < ${(BRZEG_SPODENEK + 0.056).toFixed(3)} + uBzNog && length(normal.xz) > 0.05) { float tN = ${BIODRO.y.toFixed(4)} - position.y, zN = position.x < 0.0 ? -1.0 : 1.0; vec2 oN = vec2(abs(position.x) - ${BIODRO.x.toFixed(4)} - ${((KOLANO.x - BIODRO.x) / DLUGOSC_UDA).toFixed(5)} * tN, position.z - ${BIODRO.z.toFixed(4)} - ${((KOLANO.z - BIODRO.z) / DLUGOSC_UDA).toFixed(5)} * tN), kN = vec2(normal.x * zN, normal.z); /* spód podwinięcia ma normalną do środka — odsuwa się w tę samą stronę co wierzch, inaczej na boku nogawki robiły się ząbki */ if (dot(kN, oN) < 0.0 || normal.y < -0.3) kN = oN; kN = normalize(kN);
       transformed += vec3(kN.x * zN, 0.0, kN.y) * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.05, position.y)); }`); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwęża się w 5 cm, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)
@@ -410,7 +410,7 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color, nogawka = 0
     diffuseColor.rgb *= 1.0 - 0.25 * smoothstep(0.0088, 0.0096, d) * (1.0 - smoothstep(0.0102, 0.0112, d));
     diffuseColor.rgb *= mix(0.6, 1.0, smoothstep(0.0, 0.0016, d));
   }
-  if (!gl_FrontFacing) diffuseColor.rgb = mix(uBzLS * 0.36, diffuseColor.rgb * mix(0.72, 0.35, smoothstep(0.021, 0.032, d)), smoothstep(0.0075, 0.0088, d)); /* podwinięcie od środka z tej samej tkaniny i lamówki — ciemny spód dawał na brzegu nogawki szare ząbki */ }`)
+  if (!gl_FrontFacing) diffuseColor.rgb = mix(uBzLS * 0.36, diffuseColor.rgb * mix(0.72, mix(0.35, 1.0, smoothstep(0.86, 0.9, vBzS.y)) /* w biodrach wnętrza nie widać — ciemne przeświecało włosowatymi kropkami na szwach siatki */, smoothstep(0.021, 0.032, d)), smoothstep(0.0075, 0.0088, d)); /* podwinięcie od środka z tej samej tkaniny i lamówki — ciemny spód dawał na brzegu nogawki szare ząbki */ }`)
       .replace("#include <opaque_fragment>", "if (!gl_FrontFacing && vBzOdl < 0.0088) outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse; // 2.2.0: lewa strona lamówki bez odblasku — świeciła jasnymi łatami\n#include <opaque_fragment>");
   });
 }
