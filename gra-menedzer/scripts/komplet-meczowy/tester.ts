@@ -46,7 +46,11 @@ function sprawdzNaszywki(s: StanGry, etap: string) {
     for (const [et, m, marka] of MECZE) {
       if (et !== "liga" && l.poziom > 5 && et !== "PP ZPN") continue; // niższe ligi: liga + PP ZPN wystarczą (szybkość)
       const sm = strojMeczu(s, m, id, { bezEdycji: true });
-      const ma = !!sm.projekt.sliniak;
+      // PK101 (2.2.0): Ekstraklasa — partner główny LOTTO na środku piersi w meczach ligi (zdjęcia koszulek 2026/27); w tym samym polu projektu co śliniak, ale to nie śliniak
+      const lotto = sm.projekt.sliniak?.id === "partnerLigi:LOTTO";
+      ok(lotto ? marka === "Betclic" && k.poziom === 1 : !(marka === "Betclic" && k.poziom === 1 && s.sezon === 2026), "A-lotto", `${etap}: ${k.nazwa} (poziom ${k.poziom}, ${et}) znak LOTTO ${lotto ? "JEST" : "brak"}`);
+      if (lotto) { const w = sm.projekt.sliniak!; ok(/^data:image\/svg\+xml/.test(w.uri) && (w.warianty?.length ?? 0) >= 2, "B-lotto", `${k.nazwa}: LOTTO bez wektora albo bez wersji na jasną i ciemną koszulkę`); }
+      const ma = !!sm.projekt.sliniak && !lotto;
       const powinien = marka === "STS" || (marka === "Betclic" && k.poziom >= 2 && k.poziom <= 4);
       ok(ma === powinien, "A-śliniak", `${etap}: ${k.nazwa} (poziom ${k.poziom}, ${et}) śliniak ${ma ? "JEST" : "brak"}, oczekiwano ${powinien ? "jest" : "brak"}`);
       ok(sm.sliniak.jest === ma, "A-opis", `${k.nazwa}: opis śliniaka niespójny`);
