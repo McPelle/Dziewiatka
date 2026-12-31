@@ -25,6 +25,10 @@ import { teksturaKola } from "../zasoby/race";
 import { blyskiSektora, dymSektora, pozaTrzymania, raca as srodekRaca, raceWsrodKibicow, stroboskop, swiecaDymna, wDlonZacisnieta, type SrodekWDloni } from "../srodkiPirotechniczne3d";
 import { kombinezonGrupy, zamaskowany } from "../zamaskowani3d";
 import { zbudujMaskotke, type Maskotka3D } from "../maskotka3d";
+import { MASKOTKI_KLUBOW } from "../../../data/maskotkiKlubow";
+import { strojMeczu } from "../../naszywkiObraz";
+import { derbyMeczu, sponsorzyNaMecz } from "../../mecz3d/realiaMeczu";
+import { malujProjekt, projektZOpcji } from "../wzorStroju";
 import { maskotkaKlubu } from "../../../engine/sklepKibica/rdzen";
 import { lozaVip } from "./lozaVip";
 import { policjaKonna } from "./policjaKonna";
@@ -220,8 +224,13 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
   const vip = !pusto && widzowie > 0 && d.kd.poziom <= 6 ? lozaVip({ s, klubId: m.dom.klubId, stadion: k.stadion, wOs, lekki }) : null; if (vip) grupa.add(vip.g);
   // —— MAS1: maskotka gospodarzy (tylko klub, który ją ma: sklep kibica albo tożsamość klubu) przy linii od strony trybuny, nigdy na polu gry; cieszy się z goli swoich ——
   let maskotka: Maskotka3D | null = null, golM = m.gd;
-  const zbudujMaskotkeKlubu = () => { const nazwa = (s.mojKlub === m.dom.klubId ? maskotkaKlubu(s) : null) ?? d.kd.tozsamosc?.maskotka; if (!nazwa) return; const dna = postacMeczu(s, m.dom.klubId, "maskotka", 0).dna, kl = kit("gospodarzy");
-    maskotka = zbudujMaskotke(nazwa, [kl.baza, kl.dodatek], { energia: 8 + (dna % 11), humor: 6 + ((dna >>> 5) % 13), ultra: !lekki, ziarno: dna % 97 }); maskotka.g.position.set(-(DL / 2 - 12), 0, SZ / 2 + 2.3); maskotka.g.rotation.y = 0; grupa.add(maskotka.g); };
+  // wybór gracza w sklepie kibica → prawdziwa maskotka klubu (data/maskotkiKlubow) → tożsamość klubu założonego przez gracza
+  const zbudujMaskotkeKlubu = () => { const wz = MASKOTKI_KLUBOW[d.kd.nazwa], moja = s.mojKlub === m.dom.klubId ? s.sklepKibica?.maskotka : undefined, nazwa = moja ? `${moja.zwierze} ${moja.imie}` : wz?.nazwa ?? (s.mojKlub === m.dom.klubId ? maskotkaKlubu(s) : null) ?? d.kd.tozsamosc?.maskotka; if (!nazwa) return;
+    const dna = postacMeczu(s, m.dom.klubId, "maskotka", 0).dna, kl = stroje?.dom.pole, b: [string, string] = [kl?.baza ?? domKit.baza, kl?.dodatek ?? domKit.dodatek], ziarno = [...`${m.dom.klubId}|${nazwa}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const c = typeof document === "undefined" ? null : document.createElement("canvas"), t = c && new THREE.CanvasTexture(c); if (c && t) { c.width = 1024; c.height = 512; const g = c.getContext("2d"); if (g) { g.fillStyle = b[0]; g.fillRect(0, 0, 1024, 512); } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      // koszulka z tego meczu: krój, herb, sponsorzy i duży numer na plecach (12 — „dwunasty zawodnik”: MODEL)
+      void (async () => { try { const sm = strojMeczu(s, m as never, m.dom.klubId, { uSiebie: true, data: k.data, derby: derbyMeczu(s, m) }), p = projektZOpcji({ baza: b[0], dodatek: b[1], wzor: (kl?.wzorSvg ?? kl?.wzor ?? "jednolity") as string, spodenki: kl?.spodenki, kolnierz: kl?.kolnierz, herb: sm.herb ?? d.herbDom ?? null, sponsorzy: sponsorzyNaMecz(s, m, 0, sm), numer: 12 }), z = await malujProjekt(p, 512, undefined, { staly: true }); g?.drawImage(z, 0, 0, 1024, 512, 0, 0, 1024, 512); z.width = z.height = 1; t.needsUpdate = true; } catch { /* zostaje gładka koszulka w barwach */ } })(); }
+    maskotka = zbudujMaskotke(nazwa, b, { energia: 8 + (dna % 11), humor: 6 + ((dna >>> 5) % 13), ultra: !lekki, ziarno, ...(wz && !moja ? { cechy: wz.cechy, kolory: wz } : {}), ...(t ? { koszulka: { tekstura: t } } : {}), spodenki: kl?.spodenki }); maskotka.g.position.set(-(DL / 2 - 12), 0, SZ / 2 + 2.3); maskotka.g.rotation.y = 0; grupa.add(maskotka.g); };
 
   // —— PK35: napis sprayem na ścianie sektora gości, namalowany przed meczem derbowym albo podwyższonego ryzyka ——
   const zbudujGraffiti = () => { const tekst = m.graffitiSektora; if (!tekst || pusto) return;

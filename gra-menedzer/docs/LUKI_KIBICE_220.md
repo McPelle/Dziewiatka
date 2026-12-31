@@ -74,3 +74,9 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - Dodane ze śpiewników: KSZO, ŁKS Łomża, Wisła Płock, Stal Stalowa Wola.
 - Śpiewnik jest, ale strona odmawia albo nie działa: Resovia, Stal Rzeszów, Siarka Tarnobrzeg, Warta Poznań. Radomiak: strona działa, tekstów na niej nie ma.
 - Wyszukiwarka nic nie dała: Pogoń Siedlce, Unia Skierniewice, Podhale, Olimpia Grudziądz, Avia, Hutnik Kraków, Elana, Karkonosze, Flota, Znicz, Górnik Łęczna, Wieczysta, Lechia Zielona Góra, Puszcza, Świt Szczecin, Rekord, Pogoń Grodzisk Mazowiecki, Bruk-Bet Termalica.
+### Maskotki klubów (MAS1)
+- Prawdziwe, ze źródłem (src/data/maskotkiKlubow.ts): Legia (Miś Kazek), Lech (Miś Leszek), Lechia (Lew) — wygląd ze zdjęć w sklepach klubów; Wisła Kraków (Smok Henio), Arka (Śledzik), Ruch (Orzeł Adlerek) — potwierdzone zwierzę i imię, wygląd stroju to MODEL.
+- Górnik Zabrze ma maskotkę o imieniu Żabolek (national-geographic.pl), ale źródło nie mówi, jakie to zwierzę: nie wpisana.
+- Sklepy bez maskotki w wynikach wyszukiwania: Jagiellonia, Śląsk, Zagłębie Lubin, Korona, Cracovia, GKS Tychy; Raków sprzedaje zwykłego misia bez imienia. Odmówiły: Widzew, Piast, Motor, GKS Katowice, Ruch, Arka, trojmiasto.pl; Pogoń Szczecin: brak połączenia.
+### Do łatki 2.5.0
+- RV1: mecz Pucharu Polski mniejszego klubu z rywalem z wyższej ligi: komplet widzów i większa oprawa niż w lidze. Najpierw sprawdzić frekwencję i oprawy w grze, potem prawdziwe mecze.

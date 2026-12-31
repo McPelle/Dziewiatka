@@ -28,6 +28,8 @@ import { nalozWierzch, rekawiczkiRezerwowego, strojUbioru, warunkiUbioru, zimaRe
 import { budowaOsoby } from "../../../engine/budowa";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubierzSztab, ubiorSztabuKlubu } from "../../ubiorSztabu3d";
 import { animuj, stworzPostac, wDloni, wyglad3D, type Postac, gestZgiety, naGlowie } from "../zawodnik3d";
+import { parametryTwarzy } from "../twarzParametry";
+import { podobni, ulozParami } from "./ulozParami";
 import { haszOsoby, klatkaRig } from "../pilkarzModel";
 import { ustawLodSceny, wypalKsztaltLod } from "../lodKsztalt";
 import { postacOsoby, postacZUbioru } from "../osoby3d";
@@ -226,14 +228,16 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   // służby: stewardzi parami wzdłuż czterech stron boiska (kierownik ochrony i stewardzi z etatu klubu — trwałe osoby)
   const stewardzi: { o: Osoba; baza: THREE.Vector3; ry: number }[] = [];
   const ileSt = otoP.sluzby.ile;
+  const obsada = Array.from({ length: ileSt }, (_, i) => postacSwiata(s, m.dom.klubId, i === 0 ? "kierownikOchrony" : "steward", i === 0 ? 0 : i - 1, { rola: "porzadkowy", kontekst: m.dom.klubId, nr: i, osoba: `steward-${m.dom.klubId}-${i}` }));
+  const kolejnosc = (() => { try { const t = obsada.map((o) => parametryTwarzy({ dna: o.dna, seed: o.osoba, rola: "steward" })); return ulozParami(ileSt, (a, b) => podobni(t[a], t[b])); } catch { return obsada.map((_, i) => i); } })(); // para obok siebie nie wygląda jak bliźniacy
   for (let i = 0; i < ileSt; i++) {
-    const os = postacSwiata(s, m.dom.klubId, i === 0 ? "kierownikOchrony" : "steward", i === 0 ? 0 : i - 1, { rola: "porzadkowy", kontekst: m.dom.klubId, nr: i, osoba: `steward-${m.dom.klubId}-${i}` });
+    const os = obsada[kolejnosc[i]];
     const para = i >> 1, strona = para % 4, nPar = Math.max(1, Math.ceil(ileSt / 2) / 4), obok = (i & 1) * 1.2; let x = 0, z = 0, ry = 0;
     if (strona < 2) { x = -DL / 2 + 6 + ((para >> 2) / nPar) * (DL - 12) + obok; z = (strona ? -1 : 1) * (SZ / 2 + 5.2); ry = strona ? Math.PI : 0; }
     else { z = -SZ / 2 + 6 + ((para >> 2) / nPar) * (SZ - 12) + obok; x = (strona === 2 ? -1 : 1) * (DL / 2 + 5.5); ry = strona === 2 ? -Math.PI / 2 : Math.PI / 2; }
     const idS = os.osoba ?? `steward-${m.dom.klubId}-${i}`, wS = { ...wOs, kamizelka: otoP.sluzby.kolory[i % 2] } as WarunkiOsoby;
     // pełny profil: z bliska postać (głowa, twarz, kamizelka z ubioru osoby — jak Mecz3D), z daleka sylwetka; lekki — sama sylwetka
-    const o = dodaj({ x, z, ry, ...kolUbioru(otoP.sluzby.rodzaj, idS, wS) }, () => postacOsoby(otoP.sluzby.rodzaj, idS, wS, { dna: os.dna, budowa: os.budowa, seed: 300 + i, lekka: lekki, lod: 2 } as never, false), { karta: (roz) => akredytacjaMediowSluzb(idS, "steward", roz) });
+    const o = dodaj({ x, z, ry, ...kolUbioru(otoP.sluzby.rodzaj, idS, wS) }, () => postacOsoby(otoP.sluzby.rodzaj, idS, wS, { dna: os.dna, budowa: os.budowa, seed: 300 + kolejnosc[i], lekka: lekki, lod: 2 } as never, false), { karta: (roz) => akredytacjaMediowSluzb(idS, "steward", roz) });
     stewardzi.push({ o, baza: new THREE.Vector3(x, 0, z), ry });
   }
   const policja: { o: Osoba; baza: THREE.Vector3; ry: number }[] = [];
