@@ -9,6 +9,8 @@ const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.le
 /** Pliki, których łatki zmieniają sam przebieg meczu: dostają kopię dla nowego meczu. Reszta łatek to poprawki wspólne (bez nowego silnika nic nie zmieniają albo naprawiają obraz). */
 const KOPIE = ["src/ui/MeczNaZywo.tsx", "src/ui/mecz3d/MeczGrany3D.tsx", "src/ui/realizm/oprawaTV/SekwencjaPrzedmeczowaTV.tsx", "src/ui/mecz3d/hud/Sterowanie.tsx", "src/ui/three/otoczenieNowejSceny/ludzie.ts", "src/ui/mecz3d/ubiorPostaci.ts", "src/ui/futsalPlaza/Mecz3DFP.tsx"], WEJSCIA = [["src/ui/MeczNaZywo.tsx", "MeczNaZywo"], ["src/ui/futsalPlaza/Mecz3DFP.tsx", "Mecz3DFP"]]; // 11 na 11 oraz hala i plaża
 const opcje = { bundle: true, splitting: true, format: "esm", outdir: "/tmp/nic", write: false, metafile: true, logLevel: "error", nodePaths: [GRA + "/node_modules"], loader: Object.fromEntries([".png", ".webp", ".jpg", ".ttf", ".glb", ".mp3", ".ogg"].map((q) => [q, "file"])), define: { "process.env.NODE_ENV": '"production"', __DEV__: "false", global: "window" }, minify: true, jsx: "automatic", resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"] };
+// źródła są już podłączone → drugie nałożenie łatek zepsułoby pliki; najpierw cofnięcie tamtego commita (git sam pokaże, gdyby ktoś zmienił te same linie)
+if (fs.readFileSync(path.join(GRA, "src/ui/MeczNaZywo.tsx"), "utf8").includes("mecz2/przelacznik")) { console.log("✗ nowy mecz jest już podłączony w src/. Aktualizacja: git revert --no-edit <commit podłączenia>, scal nową wersję, uruchom to polecenie jeszcze raz i zapisz jako nowy commit."); process.exit(1); }
 let CEL = arg("do") ? path.resolve(arg("do")) : GRA;
 if (PROBA) { CEL = fs.mkdtempSync(path.join(os.tmpdir(), "gra-z-meczem-")); for (const q of fs.readdirSync(GRA)) if (q === "src") fs.cpSync(path.join(GRA, q), path.join(CEL, q), { recursive: true }); else if (fs.statSync(path.join(GRA, q)).isFile()) fs.copyFileSync(path.join(GRA, q), path.join(CEL, q)); else if (!["public3d", "docs", "scripts"].includes(q)) fs.symlinkSync(path.join(GRA, q), path.join(CEL, q)); }
 const NOWY = path.join(CEL, "src/ui/mecz2"), ZR = path.join(GRA, "src"); fs.rmSync(NOWY, { recursive: true, force: true });
@@ -39,7 +41,8 @@ import type { TreningSfg3D } from "./silnik/obraz/TreningSfg3D";
 import { leniwy } from "../leniwe/leniwy";
 
 const KLUCZ = "dziewiatka:nowyMecz3D";
-export function nowyMeczWlaczony(): boolean { try { return typeof window !== "undefined" && window.localStorage?.getItem(KLUCZ) === "1"; } catch { return false; } }
+/** Co ma gracz, który jeszcze nic nie wybrał w ustawieniach: false — dotychczasowy mecz, true — nowy. To jedyne miejsce tej decyzji. */ const DOMYSLNIE = false;
+export function nowyMeczWlaczony(): boolean { try { const v = typeof window !== "undefined" ? window.localStorage?.getItem(KLUCZ) : null; return typeof document !== "undefined" && (v == null ? DOMYSLNIE : v === "1"); } catch { return false; } }
 export function wlaczNowyMecz(tak: boolean): void { try { window.localStorage?.setItem(KLUCZ, tak ? "1" : "0"); } catch { /* prywatna karta */ } }
 /** Ten sam ekran i te same właściwości co MeczNaZywo; kawałek kodu pobiera się przy pierwszym meczu. */
 export const MeczNaZywoNowy = leniwy<ComponentProps<typeof MeczNaZywo>>(() => import("./wejscie").then((m) => m.MeczNaZywo));
@@ -50,6 +53,31 @@ export const TreningSfgNowy = leniwy<ComponentProps<typeof TreningSfg3D>>(() => 
 /** Pobranie w tle zaraz po włączeniu przełącznika — pierwszy mecz startuje bez czekania. */
 export const pobierzNowyMecz = (): Promise<unknown> => import("./wejscie");
 `);
+zapisz(path.join(NOWY, "UstawieniaNowegoMeczu.tsx"), `// Ustawienia → Grafika: przełącznik „Nowy mecz 3D”. Dotychczasowy mecz zostaje, wybór działa od następnego meczu. Bez three.js i bez silnika w tym pliku.
+import { useEffect, useState } from "react";
+import { Platform, Pressable, Text, View } from "react-native";
+import { K, st } from "../styl";
+import { nowyMeczWlaczony, pobierzNowyMecz, wlaczNowyMecz } from "./przelacznik";
+
+export function UstawieniaNowegoMeczu() {
+  const [tak, setTak] = useState(nowyMeczWlaczony), [stan, setStan] = useState<"" | "pobiera" | "gotowe" | "brak">("");
+  const pobierz = () => { setStan("pobiera"); pobierzNowyMecz().then(() => setStan("gotowe")).catch(() => setStan("brak")); };
+  useEffect(() => { if (tak) pobierz(); /* włączony wcześniej: kod jest gotowy, zanim zacznie się mecz */ }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (Platform.OS !== "web") return null;
+  const zmien = () => { const n = !tak; wlaczNowyMecz(n); setTak(n); if (n) pobierz(); else setStan(""); };
+  return (
+    <Pressable testID="nowy-mecz-3d" accessibilityRole="switch" accessibilityState={{ checked: tak }} accessibilityLabel="Nowy mecz 3D" onPress={zmien} style={[st.wiersz, { paddingVertical: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia }]}>
+      <View style={{ flex: 1 }}>
+        <Text style={st.tekst}>Nowy mecz 3D</Text>
+        <Text style={st.maly}>Nowa gra na boisku, w hali i na plaży. Wyłącz, by wrócić do dotychczasowego meczu. Zmiana działa od następnego meczu, a zapis kariery zostaje bez zmian.</Text>
+        {stan === "pobiera" ? <Text style={st.maly}>Pobieram nowy mecz…</Text> : stan === "gotowe" ? <Text style={st.maly}>Gotowy do gry.</Text> : stan === "brak" ? <Text style={[st.maly, { color: "#ff9d8a" }]}>Nie udało się pobrać. Sprawdź internet, wyłącz i włącz jeszcze raz.</Text> : null}
+      </View>
+      <View style={{ width: 44, height: 26, borderRadius: 13, backgroundColor: tak ? K.zielony : K.karta2, justifyContent: "center", padding: 3 }}><View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff", alignSelf: tak ? "flex-end" : "flex-start" }} /></View>
+    </Pressable>
+  );
+}
+`);
+{ const pU = path.join(CEL, "src/ui/Wiecej.tsx"); let u = fs.readFileSync(pU, "utf8"); if (!u.includes("mecz2/UstawieniaNowegoMeczu")) { const gdzie = "      <UstawieniaProfilu poZmianie="; if (u.split(gdzie).length !== 2) throw new Error("ustawienia: nie znaleziono miejsca na przełącznik w src/ui/Wiecej.tsx"); u = u.replace(gdzie, `      <UstawieniaNowegoMeczu />\n${gdzie}`); const i = u.indexOf("import "); zapisz(pU, `${u.slice(0, i)}import { UstawieniaNowegoMeczu } from "./mecz2/UstawieniaNowegoMeczu"; // 2.3.0: nowy mecz 3D do włączenia\n${u.slice(i)}`); } }
 // jedno miejsce wpięcia: dotychczasowy ekran meczu oddaje pałeczkę nowemu, gdy przełącznik jest włączony (kariera, puchary, kadra, kariera zawodnika — wszystkie wołają MeczNaZywo)
 for (const [plik, N] of WEJSCIA) { const pE = path.join(CEL, plik); let ek = fs.readFileSync(pE, "utf8"); if (ek.includes("mecz2/przelacznik")) continue; const m = ek.match(new RegExp(`export function ${N}\\(.*?\\)(?:: [A-Za-z.| ]+)? \\{\\n`, "s")); if (!m) throw new Error(`nie znaleziono ekranu ${N}`);
   ek = ek.replace(m[0], () => `/** Nowy albo dotychczasowy mecz — wg przełącznika w ustawieniach (decyzja zapada przy otwarciu meczu i nie zmienia się w trakcie). */\nexport function ${N}(p: Parameters<typeof ${N}Dotad>[0]) { const [nowy] = useState(nowyMeczWlaczony); return nowy ? <${N}Nowy {...p} /> : <${N}Dotad {...p} />; }\n${m[0].replace(`export function ${N}(`, `function ${N}Dotad(`)}`); const i = ek.indexOf("import "); let w = path.relative(path.dirname(pE), path.join(NOWY, "przelacznik")); if (!w.startsWith(".")) w = `./${w}`; ek = `${ek.slice(0, i)}import { ${N}Nowy, nowyMeczWlaczony } from "${w}";\n${ek.slice(i)}`; zapisz(pE, ek); }

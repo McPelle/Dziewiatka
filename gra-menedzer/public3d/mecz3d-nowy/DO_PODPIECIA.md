@@ -4,21 +4,32 @@ Pliki w `src/` nie są tu zmieniane. Wszystko poniżej jest już sprawdzone: prz
 te same zmiany nakłada `podlaczenie/laty.mjs`. Każda łatka ma tam dokładny fragment „przed → po”, więc przeniesienie do gry
 to wklejenie tych fragmentów. Gdy źródło się zmieni, budowanie zatrzyma się z nazwą łatki, która już nie pasuje.
 
-## 0. Jedno polecenie: nowy mecz jako osobny kawałek kodu
+## 0. Podłączenie krok po kroku
 
-```
-node public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs --sprawdz   # na kopii źródeł: budowa, typy, wielkość; repo bez zmian
-node public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs             # zapisuje do src/
-```
+Wszystko robi jedno polecenie. Stary mecz zostaje w całości, nowy włącza gracz w ustawieniach.
 
-Po każdej zmianie w `src/` najpierw `node public3d/mecz3d-nowy/narzedzia/test-latek.mjs` (5 sekund): wypisuje wszystkie łatki, które nie trafiają w obecne pliki, i te, które są już zbędne. Potem `node public3d/mecz3d-nowy/narzedzia/typy-latek.mjs` (45 sekund): kontrola typów plików gry po nałożeniu łatek (literówka w łatce nie przejdzie po cichu).
+1. Wziąć z tej gałęzi folder `public3d/mecz3d-nowy` oraz dwa scalone pliki `src/ui/three/pilkarzModel.ts` i `src/ui/three/strojGladki4k.ts` (najprościej: scalić gałąź).
+2. `node public3d/mecz3d-nowy/narzedzia/test-latek.mjs` (5 sekund). Ma być „chybione 0”. Jeśli coś chybia, wypisze plik i nazwę łatki; resztę można podłączać dopiero po poprawce.
+3. `node public3d/mecz3d-nowy/narzedzia/typy-latek.mjs` (45 sekund). Ma być „nowe błędy typów 0”.
+4. `node public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs --sprawdz` (ok. 2 minut). Robi wszystko na kopii w katalogu tymczasowym, repo zostaje bez zmian. Ma być: „✓ w kodzie startowym gry plików nowego meczu: 0” i „✓ typy”.
+5. `node public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs`. Zapisuje do `src/`:
+   - `src/ui/mecz2/silnik`: silnik i obraz, `src/ui/mecz2/ekrany`: własne kopie ekranów, które nowy mecz zmienia (stare zostają, jak były), `src/ui/mecz2/wejscie.tsx`: wejście pobierane dopiero po włączeniu;
+   - `src/ui/mecz2/przelacznik.tsx`: `nowyMeczWlaczony()`, `wlaczNowyMecz(tak)`, `pobierzNowyMecz()`;
+   - `src/ui/mecz2/UstawieniaNowegoMeczu.tsx` i jedna linia w `src/ui/Wiecej.tsx`: **przełącznik „Nowy mecz 3D” w Ustawieniach → Grafika**;
+   - `src/ui/MeczNaZywo.tsx` i `src/ui/futsalPlaza/Mecz3DFP.tsx`: przy otwarciu meczu wybór nowy albo dotychczasowy (kariera, puchary, kadra, kariera zawodnika i sekcje działają bez zmian w swoich ekranach);
+   - łatki wspólne w plikach z listy `podlaczenie/laty.mjs`. Bez nowego silnika nie zmieniają przebiegu starego meczu, tylko naprawiają obraz.
+6. Budowa i testy gry jak zawsze. Próba ręczna: Więcej → Ustawienia → Grafika → „Nowy mecz 3D” → dowolny mecz ligowy, mecz hali, mecz plaży; potem wyłączyć i zagrać starym.
+7. Podłączenie zapisać jako **osobny commit**, bez innych zmian. Dzięki temu da się je cofnąć i zaktualizować bez ręcznej pracy.
 
-Co robi: silnik trafia do `src/ui/mecz2/silnik`, ekrany meczu, które nowy mecz zmienia, dostają własne kopie w `src/ui/mecz2/ekrany`
-(stary ekran i stara scena zostają, jak były), a łatki wspólne wchodzą w swoje pliki. `src/ui/mecz2/przelacznik.tsx` ma
-`nowyMeczWlaczony()`, `wlaczNowyMecz(tak)` i `pobierzNowyMecz()` dla przełącznika w ustawieniach. Jedyna zmiana w starym ekranie:
-`MeczNaZywo` i `Mecz3DFP` (hala i plaża) przy otwarciu meczu wybierają nowy albo dotychczasowy, więc kariera, puchary, kadra, kariera zawodnika i sekcje działają bez zmian w swoich ekranach.
+**Kto ma nowy mecz bez wybierania w ustawieniach:** nikt. Jedna stała, `DOMYSLNIE` w `przelacznik.tsx` (powstaje z `narzedzia/wloz-do-gry.mjs`), zmienia to dla wszystkich, którzy sami nie wybrali. Wybór gracza jest w `localStorage` pod kluczem `dziewiatka:nowyMecz3D`; zapisu kariery nie dotyka.
 
-Sprawdzone na kopii: w kodzie startowym gry nowych plików jest 0, po włączeniu dochodzi 0,60 MB (silnik 0,40, kopie ekranów 0,20), typy bez błędów.
+**`NOWY_MECZ_3D_WLACZONY`** w `src/ui/NowyMecz3D.tsx` zostaje `false`: to dawna próba w ramce, której ten przełącznik nie używa. Można ją usunąć razem z importem i dwoma miejscami w `src/ui/MeczNaZywo.tsx` (`nowy3D`, `nowyMecz3DMozliwy`).
+
+**Wycofanie:** `git revert <commit podłączenia>`.
+
+**Aktualizacja** (np. gdy dojdą kamery do wyboru): `git revert --no-edit <commit podłączenia>`, scalić nową wersję gałęzi, uruchomić polecenie z punktu 5, zapisać jako nowy commit. Gdyby ktoś w międzyczasie zmienił te same linie, pokaże to `git`. Uruchomione na podłączonych już źródłach polecenie zatrzyma się i nic nie zmieni.
+
+Rozmiar: w kodzie startowym gry nowych plików jest 0. Po włączeniu przeglądarka dobiera silnik i kopie ekranów (wielkość podaje punkt 4).
 
 ## 1. Pliki do przeniesienia
 
