@@ -5,7 +5,7 @@
 // Podpięcie: pilkarzModel (gladkiStroj — po luznyStroj, przed gęstą siatką koszulki; nogawkaOsoby — na klonie osoby), zasoby/tkaniny (GLSL_BRZEG_4K), bielizna3d (uBzNog).
 import * as THREE from "three";
 import { RABEK_KOSZULKI } from "./rabekKoszulki";
-import { BIODRO, DLUGOSC_UDA, KOLANO, KROJ_SPODENEK } from "./krojStroju";
+import { BIODRO, DLUGOSC_UDA, KOLANO, KROJ_SPODENEK, wydluzNogawki } from "./krojStroju";
 import { koszulkaHD } from "./koszulkaHD";
 
 type Atr = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
@@ -56,6 +56,7 @@ function atrybutBrzegu(g: THREE.BufferGeometry, d: (i: number, y: number, x: num
 
 /** Raz na model: gładkie morfy stroju, gładka pierś i prosty brzeg koszulki, atrybut brzegu, udo pod nogawką, przesunięcia nogawki. */
 export function gladkiStroj(scena: THREE.Object3D): void {
+  wydluzNogawki(scena); // 2.3.0
   const cz: Record<string, THREE.SkinnedMesh[]> = {}; scena.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isMesh) return; const n = nazwaCzesci(m); if (n) (cz[n] ??= []).push(m); });
   const bud = (m: THREE.Mesh) => new Set(Object.entries(m.morphTargetDictionary ?? {}).filter(([k]) => /^(c_|afryka|azja|stary|kobieta|tusza)/.test(k)).map(([, i]) => i)); // morfy budowy ciała (twarz i szyja stroju nie ruszają)
   const tors = (x: number, y: number) => ss(0.225, 0.185, Math.abs(x)) * ss(1.53, 1.45, y), dekolt = (x: number, y: number, z: number) => ss(0.095, 0.15, Math.hypot(x, (z - 0.03) * 1.1, Math.max(0, 1.585 - y) * 1.2)), sKosz = (x: number, y: number) => 0.019 + 0.027 * tors(x, y), sNog = () => 0.034;
@@ -295,7 +296,7 @@ function gesteSpodenki(g: THREE.BufferGeometry): void {
 /** Podział wypycha środki boków wzdłuż normalnej, a na podwinięciu (dwie warstwy co 2 mm) robił z tego ząbki — widać je od spodu, przy zgiętej nodze i we wślizgu. Punkty podwinięcia
  *  leżą więc na łuku wokół uda dokładnie między sąsiadami: ta sama wysokość, promień i przesunięcia morfów co średnia z końców boku. */
 function rownaNogawka(g: THREE.BufferGeometry, h: THREE.BufferGeometry): void {
-  const P0 = g.getAttribute("position") as Atr, N0 = g.getAttribute("normal") as Atr, P = h.getAttribute("position") as Atr, N = h.getAttribute("normal") as Atr, I = h.getIndex()!.array, n0 = P0.count, rod = new Int32Array((P.count - n0) * 2).fill(-1), M = (h.morphAttributes.position ?? []) as Atr[], G = 0.67 + 0.0058;
+  const P0 = g.getAttribute("position") as Atr, N0 = g.getAttribute("normal") as Atr, P = h.getAttribute("position") as Atr, N = h.getAttribute("normal") as Atr, I = h.getIndex()!.array, n0 = P0.count, rod = new Int32Array((P.count - n0) * 2).fill(-1), M = (h.morphAttributes.position ?? []) as Atr[], G = KROJ_SPODENEK.brzeg + 0.0058;
   for (let t = 0; t + 11 < I.length; t += 12) { const a = I[t], ab = I[t + 1], ca = I[t + 2], b = I[t + 4], bc = I[t + 5], c = I[t + 8]; for (const [v, p, q] of [[ab, a, b], [bc, b, c], [ca, c, a]]) if (v >= n0) { rod[(v - n0) * 2] = p; rod[(v - n0) * 2 + 1] = q; } }
   for (let v = n0; v < P.count; v++) { const a = rod[(v - n0) * 2], b = rod[(v - n0) * 2 + 1]; if (a < 0 || a >= n0 || b >= n0 || P0.getY(a) > G || P0.getY(b) > G) continue; const y = (P0.getY(a) + P0.getY(b)) / 2, zn = P0.getX(a) < 0 ? -1 : 1, os = (i: number) => { const t = BIODRO.y - P0.getY(i), x = P0.getX(i) * zn - BIODRO.x - OX * t, z = P0.getZ(i) - BIODRO.z - OZ * t; return [Math.atan2(z, x), Math.hypot(x, z)]; }, [ka, ra] = os(a), [kb, rb] = os(b), k = ka + Math.atan2(Math.sin(kb - ka), Math.cos(kb - ka)) / 2, r = (ra + rb) / 2, t = BIODRO.y - y;
     P.setXYZ(v, zn * (BIODRO.x + OX * t + Math.cos(k) * r), y, BIODRO.z + OZ * t + Math.sin(k) * r); const nx = N0.getX(a) + N0.getX(b), ny = N0.getY(a) + N0.getY(b), nz = N0.getZ(a) + N0.getZ(b), l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(v, nx / l, ny / l, nz / l);
@@ -328,12 +329,14 @@ function spodenkiNaUdzie(g: THREE.BufferGeometry): THREE.BufferGeometry {
 export function spodenkiSiedzacego(korzen: THREE.Object3D | undefined): void {
   korzen?.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry?.userData.promUda) return; for (const k of ["geoBaza", "geoHD"]) { const g = m.userData[k] as THREE.BufferGeometry | undefined; if (g) m.userData[k] = spodenkiNaUdzie(g); } m.geometry = spodenkiNaUdzie(m.geometry); });
 }
-/** PK127: pomiar na zdjęciach (finał LM 2020, Bayern — Thiago, Alaba, Coutinho; nbcsports.com): dół spodenek na 0,63–0,67 m przy wzroście 1,80 m; boisko obniżone z średnio 0,70 do 0,688 m (najniżej 0,67 — krój siatki).
- *  Wysokość brzegu nogawki osoby (m): zakrycie uda 2/3 na boisku, w hali i na plaży 1/2–2/3; różni się krojem kompletu i osobą (podwinięty pas, wzrost, przyzwyczajenie).
+/** PK127: pomiar na zdjęciach (finał LM 2020, Bayern — Thiago, Alaba, Coutinho; nbcsports.com): dół spodenek na 0,63–0,67 m przy wzroście 1,80 m; 2.3.0: siatka jest dłuższa, więc boisko schodzi do średnio 0,65 m (ok. 7 cm nad środkiem rzepki).
+ *  Hala: jak boisko — Futsal EURO 2026, Włochy–Węgry (uefa.com): nogawka tuż nad kolanem u obu drużyn i bramkarza. Plaża: MŚ 2025, Senegal po ćwierćfinale (inside.fifa.com), trzech
+ *  stojących: odstęp nogawka–rzepka do odległości rzepka–kostka 0,12 / 0,29 / 0,30, czyli 0,635 / 0,718 / 0,72 m modelu, średnio 0,69 (zdjęcie z góry: ± 2 cm). Długości nie reguluje żaden przepis.
+ *  Wysokość brzegu nogawki osoby (m) różni się krojem kompletu i osobą (podwinięty pas, wzrost, przyzwyczajenie).
  *  X86: futsal i plaża mają ten sam krój koszulki co 11 — Beach Soccer Laws of the Game 2024/25, Przepis 4: „a shirt with sleeves”, spodenki „may not be rolled up”, obuwie zakazane; zdjęcia: UEFA U19 Futsal EURO 2025
- *  (Słowenia–Hiszpania, uefa.com) i mecz o 3. miejsce MŚ plażowych 2025 (Senegal–Portugalia, inside.fifa.com): luźna koszulka z krótkim rękawem, spodenki nad kolano. Różni je tylko wyżej kończąca się nogawka (MODEL ze zdjęć). */
+ *  (Słowenia–Hiszpania, uefa.com) i mecz o 3. miejsce MŚ plażowych 2025 (Senegal–Portugalia, inside.fifa.com): luźna koszulka z krótkim rękawem, spodenki nad kolano. Plażę różni tylko trochę krótsza nogawka. */
 export function brzegNogawkiOsoby(h: number, dyscyplina: "boisko" | "hala" | "plaza", kroj = 0): number {
-  const u = (((h ^ (h >>> 13)) * 2654435761) >>> 0) / 4294967296, v = (((kroj ^ (kroj >>> 11)) * 2246822519) >>> 0) / 4294967296, o = (u + (((h >>> 7) * 40503) % 1000) / 1000) / 2, B = dyscyplina === "boisko" ? { s: 0.688, o: 0.02, k: 0.01, a: 0.67, b: 0.718 } : { s: 0.742, o: 0.026, k: 0.012, a: 0.714, b: 0.782 };
+  const u = (((h ^ (h >>> 13)) * 2654435761) >>> 0) / 4294967296, v = (((kroj ^ (kroj >>> 11)) * 2246822519) >>> 0) / 4294967296, o = (u + (((h >>> 7) * 40503) % 1000) / 1000) / 2, B = dyscyplina === "plaza" ? { s: 0.69, o: 0.024, k: 0.012, a: 0.652, b: 0.722 } : { s: 0.65, o: 0.014, k: 0.006, a: 0.638, b: 0.67 };
   return Math.min(B.b, Math.max(B.a, B.s + (o - 0.5) * 2 * B.o + (v - 0.5) * 2 * B.k));
 }
 

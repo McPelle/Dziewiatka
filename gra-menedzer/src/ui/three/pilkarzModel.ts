@@ -23,7 +23,7 @@ import { nalozMikrostruktureSkory, rozgrzejMapySkory } from "./postac4k/skora4k"
 import { PAS_NOGI, PAS_RAK, SZORSTKOSC_SKORY, sredniaTekstury, sredniaTeksturySkory } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
 import { wzorZPolem } from "./numerPlecow";
 import { szczegolyStrojuLod } from "./strojDaleki3d";
-import { celBioder, plaskoNaBiodrze } from "./receNaBiodrach";
+import { celBioder, plaskoNaBiodrze, celKieszeni, maKieszenie } from "./receNaBiodrach";
 import { celLawki, rozstawKolan, type ReceLawki } from "./receNaLawce"; import { receOdStroju } from "./receOdStroju"; // 2.2.0 (KB5): ręce poza strojem w każdej pozie
 import { RZUT } from "./wzorStroju";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
@@ -44,7 +44,7 @@ import { podeszwaDomyslna } from "./podeszwy4k";
 import { ksztaltLodOdziezy, maKolnierz, materialLodOdziezy, napisUbrania, ubierz4k, type OdziezOsoby } from "./odziez4k"; // grafika 4K
 import { koloryButow, korkiDlaRoli, materialButa, materialyPodeszwy, przebudujButy, type RodzajKorkow } from "./korki3d"; // prawdziwe korki: cholewka, podeszwa z kołkami, getr na bucie
 import { materialSkarpety, kolorSkarpety3d, skarpetyDomyslne, OBREB_GETRA_GLSL, OBREB_GETRA_VERT } from "./skarpety3d"; // łatka 1.4: getry cięte nad kostką + skarpety antypoślizgowe
-import { BRZEG_SPODENEK, GLSL_OPASKA_MASKA, uniformOpaski, hakKoszulki, ramieRekawa, type RamieRekawa, hakSpodenek, materialTermo, materialRekawic, ciecieLajkr, kolorLamowki, type BieliznaPostaci } from "./bielizna3d"; // łatka 1.6.2: brzegi rękawa/nogawki, termo, lajkry, golf
+import { BRZEG_SPODENEK, LAJKRY_NAD_BRZEGIEM, GLSL_OPASKA_MASKA, uniformOpaski, hakKoszulki, ramieRekawa, type RamieRekawa, hakSpodenek, materialTermo, materialRekawic, ciecieLajkr, kolorLamowki, type BieliznaPostaci } from "./bielizna3d"; // łatka 1.6.2: brzegi rękawa/nogawki, termo, lajkry, golf
 import { klipStudia, kontaktKlipu } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
 import { lustrzanyKlip, ustawSzkieletWzorcowy } from "./ruch3d/lustroKlipow";
 import { cechyRigu, najlepszaChwila, wybierzWariant } from "./ruch3d/dopasowanieRuchu"; // łatka 1.7: dopasowanie ruchu przy wejściu w akcję i powrocie do biegu // łatka 1.7: lustrzane klipy (lewonożni) zamiast odbicia postaci
@@ -174,7 +174,7 @@ export interface Rig {
   /** Stałe ułożenie rąk w staniu (zdjęcie drużyny, sceny): ręce splecione za plecami / na biodrach — co klatkę, bez ponawiania przez scenę. */
   /** plan 9.6: rekwizyt trzymany oburącz (np. aparat) — punkty chwytu w układzie przedmiotu; dłonie dochodzą do nich co klatkę, gdy scena nie ustawia gestu */
   trzyma?: { ob: THREE.Object3D; r?: THREE.Vector3; l?: THREE.Vector3; /** ku czemu uchodzą łokcie (układ postaci) */ lokR: THREE.Vector3; lokL: THREE.Vector3 };
-  rece?: "zaPlecami" | "biodra" | "luzno"; /** 2.2.0: w tej klatce dłonie leżą na biodrach — palce płasko (receNaBiodrach) */ naBiodrach?: boolean; /** 2.2.0: siedzący rezerwowy — gdzie trzyma dłonie (receNaLawce) */ receLawki?: ReceLawki; /** o ile wyżej leżą dłonie siedzącego (m): grubość spodni dresowych */ receLawkiWyzej?: number;
+  rece?: "zaPlecami" | "biodra" | "luzno" | "kieszenie"; /** 2.2.0: w tej klatce dłonie leżą na biodrach — palce płasko (receNaBiodrach) */ naBiodrach?: boolean; /** 2.2.0: siedzący rezerwowy — gdzie trzyma dłonie (receNaLawce) */ receLawki?: ReceLawki; /** o ile wyżej leżą dłonie siedzącego (m): grubość spodni dresowych */ receLawkiWyzej?: number;
   /** IK stóp: stopa na murawie trzymana w miejscu (bez ślizgania) w staniu i wolnym ruchu; ustawiane przez scenę meczu */
   /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material; /** skarpeta antypoślizgowa (getr cięty) */ skarpety?: THREE.Material; skarpetyWKolorGetra?: boolean; /** numer i nazwisko w tkaninie (nadrukKoszulki) */ nr?: { nadruk: NadrukKoszulki; nr: number; nazwisko?: string; kolor: string; kroj?: KrojNapisu; obwodka?: string | null; /** jednolite pole na wzorach (kolor) */ pole?: string | null } };
   stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
@@ -489,7 +489,7 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   statRigow.ms += performance.now() - t0; if (statRigow.n === n0) statRigow.pominiete++;
 }
 function klatkaRigW(r: Rig, cam?: THREE.Camera) {
-  let biodra = false;
+  let biodra = false, kieszenie = false;
   const t = performance.now() / 1000, dtR = Math.min(0.1, Math.max(0, t - (r.ost || t))); r.ost = t;
   r.dtZal = (r.dtZal ?? 0) + dtR * (r.skalaCzasu ?? 1);
   if (cam && r.g) {
@@ -549,13 +549,14 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
         c0.l = new THREE.Vector3(Math.sin(a), -Math.cos(a), 0.04); c0.lp = new THREE.Vector3(Math.sin(b), -Math.cos(b), 0.26); c0.wr = c0.wl = 1;
       }
       else if (r.rece === "biodra") { biodra = true; c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = 1; }
+      else if (maKieszenie(r) && (r.rece === "kieszenie" || st.maniera === 3)) { kieszenie = true; c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = 1; } // 2.3.0 (KS3): dłonie w kieszeniach kurtki
       else if (st.maniera === 1) { c0.r = new THREE.Vector3(-0.2, -1, -0.4); c0.rp = new THREE.Vector3(0.42, -0.8, -0.42); c0.l = new THREE.Vector3(0.2, -1, -0.4); c0.lp = new THREE.Vector3(-0.42, -0.8, -0.42); c0.wr = c0.wl = 0.9; } // dłonie splecione za plecami
       else if (st.maniera === 2) { biodra = true; c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = 1; }
       else if (st.maniera === 3) { c0.r = new THREE.Vector3(-0.17, -1, -0.05); c0.rp = new THREE.Vector3(-0.08, -1, 0.16); c0.l = new THREE.Vector3(0.17, -1, -0.05); c0.lp = new THREE.Vector3(0.08, -1, 0.16); c0.wr = c0.wl = 0.85; } // przy udach
     }
   }
   const wLaw = r.receLawki && (!r.jednorazowa || r.jednorazowa === "siedzi") ? r.akcje.siedzi?.getEffectiveWeight() ?? 0 : 0, lawka = wLaw > 0.05 && !r.cele?.r && !r.cele?.l ? r.receLawki : undefined; if (lawka) { const c0 = (r.cele ??= {}); c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = wLaw; }
-  r.pochylenie = 0; r.naBiodrach = biodra || !!lawka;
+  r.pochylenie = 0; r.naBiodrach = biodra || kieszenie || !!lawka;
   ruchWtorny(r, dt, r.jednorazowa ? 0 : r.akcje.stoi?.getEffectiveWeight() ?? 0);
   for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa (korekty sceny, np. skręt głowy)
   stopyIK(r);
@@ -566,7 +567,7 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
   for (const st of ["r", "l"] as const) {
     const kier = c[st]; if (!kier) continue;
     const w = (st === "r" ? c.wr : c.wl) ?? 1;
-    const law = lawka ? celLawki(r, st, lawka) : null, bi = law ?? (biodra ? celBioder(r, st) : null); if (bi) { kier.copy(bi.ramie); c[st === "r" ? "rp" : "lp"] = bi.przed; } // 2.2.0: dłonie na biodrach tej osoby, nie w brzuchu
+    const law = lawka ? celLawki(r, st, lawka) : null, bi = law ?? (biodra ? celBioder(r, st) : kieszenie ? celKieszeni(r, st) : null); if (bi) { kier.copy(bi.ramie); c[st === "r" ? "rp" : "lp"] = bi.przed; } // 2.2.0: dłonie na biodrach tej osoby, nie w brzuchu
     _vc.copy(kier).normalize().applyQuaternion(_qGr);
     const ram = r.kosci["upperarm_" + st], przed = r.kosci["lowerarm_" + st], dl = r.kosci["hand_" + st];
     celujKosc(ram, przed, _vc, w);
@@ -575,7 +576,7 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
     celujKosc(przed, dl, _vc, kp ? w : w * 0.92);
     if (bi && dl) { const pal = dl.children.find((x) => /middle_01/.test(x.name)), kd = bi.dlon.applyQuaternion(_qGr), celuj = () => celujKosc(dl, pal, _vc.copy(kd), 1); celuj(); plaskoNaBiodrze(przed, dl, kd, celuj, law?.palce.applyQuaternion(_qGr)); }
   }
-  if (!(c.rp && Math.abs(c.rp.x) > 0.5) && !r.trzyma && !lawka) odsunDlonie(r); // poza „ręce na biodrach” zostaje przy ciele
+  if (!(c.rp && Math.abs(c.rp.x) > 0.5) && !r.trzyma && !lawka && !kieszenie) odsunDlonie(r); // poza „ręce na biodrach” zostaje przy ciele
   c.r = c.l = c.rp = c.lp = undefined; // gest trwa jedną klatkę — scena ustawia go ponownie
   ograniczKorekty(r, dt);
 }
@@ -948,10 +949,10 @@ function tkaninaNaSkorzeLod(m: THREE.Material, mankiet: THREE.Color | null, lajk
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aTkan; varying vec4 vTkan; varying vec3 vTkPozL;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkan = aTkan; vTkPozL = position;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vTkan; varying vec3 vTkPozL; uniform float uLajL; uniform vec3 uMankL;").replace("#include <color_fragment>", `vec3 skL = diffuseColor.rgb;\n#include <color_fragment>
 if (vTkan.w > 0.5) { diffuseColor.rgb = vTkan.rgb / vTkan.w; float axL = abs(vTkPozL.x);
-  if (axL < 0.3 && vTkPozL.y < uLajL) diffuseColor.rgb = skL; // krótkie lajkry kończą się z nogawką także z daleka
-  else if (uMankL.x >= 0.0 && axL > 0.4 && (axL - 0.417) * 0.587 - (vTkPozL.y - 1.278) * 0.567 + (vTkPozL.z - 0.088) * 0.578 > 0.182) diffuseColor.rgb = uMankL; } // mankiet długiego rękawa (rekawDlugi3d)`);
+  if (uMankL.x >= 0.0 && axL > 0.4 && (axL - 0.417) * 0.587 - (vTkPozL.y - 1.278) * 0.567 + (vTkPozL.z - 0.088) * 0.578 > 0.182) diffuseColor.rgb = uMankL; } // mankiet długiego rękawa (rekawDlugi3d)
+if (vTkan.w > 0.001 && abs(vTkPozL.x) < 0.3 && vTkPozL.y < uLajL) diffuseColor.rgb = skL; // krótkie lajkry kończą się z nogawką także z daleka; 2.3.0: bez smugi z barwienia między rzędami siatki`);
   };
-  m.customProgramCacheKey = () => "tkaninaSkoraLod4";
+  m.customProgramCacheKey = () => "tkaninaSkoraLod5";
 }
 /** 2.2.0: szew rękawa we wzorze „rekaw” (|x| w spoczynku) — lekko pochylony, przy pasze dalej od tułowia: pionowa granica 0,21 m szła tam po boku tułowia, styczna do siatki, i na rzadkiej siatce
  *  dalszego planu wychodziły zęby. Ta sama linia z bliska, z daleka i w porcie WebGPU (portyPostaci). */
@@ -1138,11 +1139,11 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       kol[i * 3] = c.r; kol[i * 3 + 1] = c.g; kol[i * 3 + 2] = c.b;
     }
     geo.setAttribute("color", new THREE.BufferAttribute(kol, 3)); if (tk) geo.setAttribute("aTkan", new THREE.BufferAttribute(tk, 4)); if (zWzorem) geo.setAttribute("aWzorL", new THREE.BufferAttribute(cechaWzoruLod(src, !!nadr && !c4k), 1)); sm.geometry = geo;
-    if (grupa === "SkoraLod") { const m = (skora() as THREE.MeshStandardMaterial).clone(); m.vertexColors = true; m.userData = { ...m.userData, skoraPostaci: true, lodScalony: true }; tkaninaNaSkorzeLod(m, dlugi && !o.cywil && !o.rekawiceBr && !o.rekawiczki ? kolorLamowki(o.koszulka, dod) : null, o.cywil ? 0 : BRZEG_SPODENEK + nogaDy - 0.003); sm.material = m; sm.userData.czesc = "SkoraLod"; }
-    else { const m = new M({ vertexColors: true }); if ("roughness" in m) { (m as THREE.MeshStandardMaterial).roughness = 0.75; (m as THREE.MeshStandardMaterial).metalness = 0; } m.userData.lodScalony = true; if (zWzorem) { if (odz?.gora) materialLodOdziezy(m, odz, lekka); else wzorStrojuLod(m, o, dod, projL, o.cywil ? kKosz : kKol, dlugi ? null : kLam, nadr); if (!o.boso && !o.cywil) szczegolyStrojuLod(m, matGetry); /* fałdy i opuszczone getry także z daleka */ } sm.material = m; sm.userData.czesc = "StrojLod"; }
+    if (grupa === "SkoraLod") { const m = (skora() as THREE.MeshStandardMaterial).clone(); m.vertexColors = true; m.userData = { ...m.userData, skoraPostaci: true, lodScalony: true }; tkaninaNaSkorzeLod(m, dlugi && !o.cywil && !o.rekawiceBr && !o.rekawiczki ? kolorLamowki(o.koszulka, dod) : null, o.cywil ? 0 : BRZEG_SPODENEK + nogaDy + LAJKRY_NAD_BRZEGIEM); sm.material = m; sm.userData.czesc = "SkoraLod"; }
+    else { const m = new M({ vertexColors: true }); if ("roughness" in m) { (m as THREE.MeshStandardMaterial).roughness = 0.75; (m as THREE.MeshStandardMaterial).metalness = 0; } m.userData.lodScalony = true; if (grupa === "StrojLod") { m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; } /* 2.3.0: z daleka też widać wnętrze nogawki — bez niego brzeg wyglądał na postrzępiony */ if (zWzorem) { if (odz?.gora) materialLodOdziezy(m, odz, lekka); else wzorStrojuLod(m, o, dod, projL, o.cywil ? kKosz : kKol, dlugi ? null : kLam, nadr); if (!o.boso && !o.cywil) szczegolyStrojuLod(m, matGetry); /* fałdy i opuszczone getry także z daleka */ } sm.material = m; sm.userData.czesc = "StrojLod"; }
     sm.userData.lod = geo.userData.lod; sm.castShadow = !lekka; sm.receiveShadow = false; sm.frustumCulled = true; sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2);
   }
-  if (odz) ubierz4k(korzen, odz, lekka); // prawdziwe ubranie (przed napisami — te liczą położenie z siatki)
+  if (odz) { ubierz4k(korzen, odz, lekka); korzen.userData.kieszen4k = odz.gora ?? undefined; } // prawdziwe ubranie (przed napisami — te liczą położenie z siatki)
   if (nadr && matSpod && !c4k) nadrukNaSpodenkach(matSpod, nadr);
   if (o.cywil && !c4k && !o.rekawiczki) mankietCywila(korzen, o.koszulka, skora() as THREE.MeshStandardMaterial);
   // 1.6.4: płaskie naszywki na piersi koszulki — odległość od osi z siatki „Koszulka” (najdalej wysunięty punkt pod całą naszywką
@@ -1301,7 +1302,8 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       if (ko && sk && (dodajKolnierzSzyi(g, ko, sk, kc, lekka) !== null || g.getObjectByName("kolnierzSzyi2118"))) { // 2.1.18: kołnierz już dodany wcześniej (postać 4K) — też bez malowanego kołnierza 2D (prostokątne łaty w kolorze ściągacza pod prążkiem)
         const u3 = (ko.material as THREE.Material).userData.uKol3d as { value: number } | undefined; if (u3) u3.value = 1; } }
     if (matSpod) hakSpodenek(matSpod, kolorLamowki(o.spodenki, o.dodatek, o.koszulka), nogaDy);
-    g.userData.bielizna = { lajkry: o.lajkry, lajkryMarka: o.lajkry ? o.lajkryMarka : undefined, ciecie: ciecieLajkr("krotkie", h0) /* 2.1.18: lajkry (też sędziego) nigdy spod spodenek — WSPOLNE_ZASADY §2 */, nogawka: nogaDy + 0.008 /* lajkry kończą się 8 mm nad brzegiem nogawki — nie wystają także w ujęciu z dołu */, termo: o.termo, termoTyp, rekawice: !!o.rekawiczki } satisfies BieliznaPostaci;
+    g.userData.podKoszulka = o.termo ?? (dlugi ? o.koszulka : "#15181e"); // 2.3.0 (G123): warstwa pod zdjętą koszulką — termo, przy długim rękawie barwa koszulki (przedramię zostaje), inaczej czarna
+    g.userData.bielizna = { lajkry: o.lajkry, lajkryMarka: o.lajkry ? o.lajkryMarka : undefined, ciecie: ciecieLajkr("krotkie", h0) /* 2.1.18: lajkry (też sędziego) nigdy spod spodenek — WSPOLNE_ZASADY §2 */, nogawka: nogaDy + LAJKRY_NAD_BRZEGIEM /* nie wystają także w ujęciu z dołu */, termo: o.termo, termoTyp, rekawice: !!o.rekawiczki } satisfies BieliznaPostaci;
     // P6: akcesoria 3D — nacięte getry od razu (materiał getrów), opaska i taśma na skórze po twarzy (nalozAkcesoriaPostaci)
     if (o.akcesoria) { g.userData.akcesoria3d = o.akcesoria; if (o.akcesoria.getryNaciete && matGetry && skarp.styl === "ciete") nacieciaGetrow(matGetry); }
   }

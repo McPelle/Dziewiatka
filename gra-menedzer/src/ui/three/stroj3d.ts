@@ -11,7 +11,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { przebudujButy } from "./korki3d";
-import { dopasujKrojStroju } from "./krojStroju";
+import { dopasujKrojStroju, wydluzNogawki } from "./krojStroju";
 import { przygotujKoszulke } from "./koszulkaHD";
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import { nalozTkanine } from "./zasoby/tkaniny";
@@ -60,7 +60,7 @@ function ladujCzesci(): Promise<Model | null> {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => { void (async () => { try { // 2.1.23: kroki w osobnych zadaniach — ekran (Album kart) nie stoi na czas przygotowania modelu
         try { przebudujButy(g.scene); } catch { /* dawne buty */ } // korki3d: cholewka bez palców, podeszwa z kołkami (jak w meczu)
-        await nowyTakt(); dopasujKrojStroju(g.scene); await nowyTakt(); przygotujKoszulke(g.scene); await nowyTakt(); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju); 2.1.18: barki koszulki wygładzone
+        await nowyTakt(); dopasujKrojStroju(g.scene); wydluzNogawki(g.scene); await nowyTakt(); przygotujKoszulke(g.scene); await nowyTakt(); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju); 2.1.18: barki koszulki wygładzone
         const lista: Czesc[] = []; const kosci: Record<string, THREE.Bone> = {}; g.scene.updateMatrixWorld(true);
         g.scene.traverse((x) => {
           if ((x as THREE.Bone).isBone) kosci[x.name] = x as THREE.Bone;

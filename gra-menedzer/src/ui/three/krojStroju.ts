@@ -30,10 +30,10 @@ export const BIODRO = { x: 0.1185, y: 1.0225, z: -0.004 }, KOLANO = { x: 0.1575,
 /** Długość uda (biodro → kolano) w modelu (m). */
 export const DLUGOSC_UDA = BIODRO.y - KOLANO.y;
 /** Krój spodenek: prosty brzeg nogawki (m), górna granica wydłużenia (pas/krok bez zmian), poszerzenie otworu nogawki (m). */
-export const KROJ_SPODENEK = { brzeg: 0.67, pas: 0.92, poszerzenie: 0.003 } as const; // 2.1.20 (sesja 5 — właściciel dopasowania stroju): dół ~9 cm nad środkiem rzepki (FILMY_ANALIZA §10, K11: 6–12 cm)
+export const KROJ_SPODENEK = { brzeg: 0.638, pas: 0.92, poszerzenie: 0.003 } as const; // 2.3.0: najdłuższa nogawka 6 cm nad środkiem rzepki (było 9 cm; zdjęcia — brzegNogawkiOsoby)
 /** Środek rzepki (m) — ok. 2 cm nad osią stawu kolanowego. */
 export const RZEPKA_Y = KOLANO.y + 0.02;
-/** Zakrycie uda przez spodenki (0..1, od stawu biodrowego) — współczesny krój (ujęcia wzorcowe: ~3/4 uda). */
+/** Zakrycie uda przez spodenki (0..1, od stawu biodrowego) — współczesny krój (ujęcia wzorcowe: ponad 3/4 uda). */
 export const ZAKRYCIE_UDA = (BIODRO.y - KROJ_SPODENEK.brzeg) / DLUGOSC_UDA;
 
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -66,5 +66,28 @@ export function dopasujKrojStroju(scena: THREE.Object3D): void {
     pa.needsUpdate = true; m.geometry.computeBoundingBox(); // normalne z modelu (przesunięcie prawie sztywne — bez szwów UV)
      m.geometry.computeBoundingSphere();
     m.geometry.userData.kroj2111 = true;
+  });
+}
+
+/** Dół nogawki w siatce z modelu 4K (generuj.py, BRZEG_SPODENEK) — już po kroju 2.1.11. */
+export const BRZEG_MODELU_4K = 0.67;
+/** O tyle węższy promień otworu przedłużonej nogawki (m). */
+const ZWEZENIE_NOGAWKI = 0.01;
+/** 2.3.0: punkt spodenek modelu 4K po wydłużeniu do KROJ_SPODENEK.brzeg — wzdłuż osi uda; ostatnie 2 cm (brzeg z podwinięciem) jadą w całości, wyżej tkanina rozciąga się łagodnie do kroku. */
+export function dluzszaNogawkaPunkt(p: { x: number; y: number; z: number }): void {
+  if (p.y >= KROJ_SPODENEK.pas) return; const dy = (BRZEG_MODELU_4K - KROJ_SPODENEK.brzeg) * (1 - ss(BRZEG_MODELU_4K + 0.02, KROJ_SPODENEK.pas, p.y)), s = Math.max(-1, Math.min(1, p.x / 0.03));
+  const y0 = p.y; p.x += s * dy * OS_X; p.z += dy * OS_Z; p.y -= dy;
+  // udo zwęża się ku kolanu, więc nogawka też — bez tego otwór odstawał jak dzwon (do 49 mm od skóry)
+  const wr = (1 - ss(0.7, 0.81, y0)) * Math.abs(s), zn = p.x > 0 ? 1 : -1, t = BIODRO.y - p.y, cx = zn * (BIODRO.x + OS_X * t), cz = BIODRO.z + OS_Z * t, dx = p.x - cx, dz = p.z - cz, r = Math.hypot(dx, dz);
+  if (wr > 0 && r > 0.03) { const k = (r - ZWEZENIE_NOGAWKI * wr * Math.max(ss(-1, -0.6, (dx * zn) / r), ss(0, 0.35, dz / r))) / r; /* wewnętrzna strona od tyłu bez zwężenia — szersze uda są tam najbliżej materiału */ p.x = cx + dx * k; p.z = cz + dz * k; }
+}
+/** 2.3.0: dłuższa nogawka na wczytanym modelu 4K — spodenki z bliska i część „spodenki” (_czesc = 5) scalonych siatek dalszych planów. Raz na geometrię; w meczu po luznyStroj (dopasowuje
+ *  plany dalsze do bliskiego po położeniu), na miniaturach od razu po dopasujKrojStroju. */
+export function wydluzNogawki(scena: THREE.Object3D): void {
+  scena.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return; const n = (Array.isArray(m.material) ? m.material[0] : m.material)?.name, g = m.geometry, C = g.getAttribute("_czesc"); if ((n !== "Spodenki" && n !== "StrojLod") || g.userData.nogawka230 || (n === "StrojLod" && !C)) return;
+    g.userData.nogawka230 = true; const P = g.getAttribute("position"), v = { x: 0, y: 0, z: 0 };
+    for (let i = 0; i < P.count; i++) { if (n === "StrojLod" && Math.round(C.getX(i)) !== 5) continue; v.x = P.getX(i); v.y = P.getY(i); v.z = P.getZ(i); dluzszaNogawkaPunkt(v); P.setXYZ(i, v.x, v.y, v.z); }
+    P.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere();
   });
 }

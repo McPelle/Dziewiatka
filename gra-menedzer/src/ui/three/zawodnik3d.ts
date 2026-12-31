@@ -243,16 +243,16 @@ export function grajPoze(p: Postac, poza: Postac["poza"], dt: number, faza = 0) 
   p.g.userData.klip = r.jednorazowa; const a = r.akcje[r.jednorazowa]; if (a) a.time = (faza % 1) * a.getClip().duration;
 }
 /** Poza do zdjęcia (zdjęcie drużyny, plakat, okładka) — także do pojedynczego renderu bez pętli animacji. */
-export type PozaZdjecia = "stoi" | "rekeZaPlecami" | "rekeNaBiodrach" | "rekeSkrzyz" | "siedzi" | "siedziRekeSkrzyz" | "trzymaSzal";
+export type PozaZdjecia = "stoi" | "rekeZaPlecami" | "rekeNaBiodrach" | "rekeWKieszeniach" | "rekeSkrzyz" | "siedzi" | "siedziRekeSkrzyz" | "trzymaSzal";
 /** Ustawia pozę NATYCHMIAST (wagi klipów bez przenikania + przeliczenie szkieletu): postać nie stoi w pozie T/A nawet wtedy,
  *  gdy scena renderuje jedną klatkę zaraz po stworzPostac. `faza` (0–1) — przesunięcie klipu, żeby sąsiedzi nie byli identyczni.
  *  Siedzenie: siedzisko na wysokości WYS_SIEDZISKA × skala postaci (p.g.scale.y), jak w Rozmowa3D/Konferencja3D.
  *  Kolejne klatki (onBeforeRender → klatkaRig) animują dalej spokojne oddychanie i mikroruchy tej pozy. */
 export function ustawPozeZdjecia(p: Postac, poza: PozaZdjecia, faza = 0) {
   const r = p.rig, y0 = p.g.position.y; // animuj() zeruje wysokość — postać na podeście/ławce zostaje na swoim miejscu
-  const klip = poza === "rekeZaPlecami" || poza === "rekeNaBiodrach" ? "stoi" : poza;
+  const klip = poza === "rekeZaPlecami" || poza === "rekeNaBiodrach" || poza === "rekeWKieszeniach" ? "stoi" : poza;
   if (!r) { if (klip === "stoi") { p.poza = "stoi"; p.pozaT = 0; animuj(p, 0, 0); } else grajPoze(p, klip, 0, faza); p.g.position.y = y0; return; }
-  r.rece = poza === "rekeZaPlecami" ? "zaPlecami" : poza === "rekeNaBiodrach" ? "biodra" : undefined;
+  r.rece = poza === "rekeZaPlecami" ? "zaPlecami" : poza === "rekeNaBiodrach" ? "biodra" : poza === "rekeWKieszeniach" ? "kieszenie" : undefined;
   if (klip === "stoi") idzModel(p, 0, 0.016); else grajPoze(p, klip, 0.016, faza);
   // bez przenikania: docelowy klip z wagą 1, pozostałe wyłączone — pierwsza klatka już w pozie
   const cel = r.akcje[klip];
