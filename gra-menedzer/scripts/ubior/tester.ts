@@ -41,6 +41,7 @@ import { sprawdzSponsorow } from "./test_sponsorzy";
 import { sprawdzSedziegoINapisy } from "./test_sedziaINapisy";
 import { sprawdzPrzodStroju } from "./test_przodStroju";
 import { sprawdzPrzyleganie } from "./test_przyleganie";
+import { sprawdzPasKoszulki } from "./test_pasKoszulki";
 import { sprawdzBielizneFP } from "./test_bieliznaFP";
 import { sprawdzKontrast } from "./test_kontrast";
 import { przepisKoloruSkarpet } from "../../src/engine/kompletMeczowy/getry";
@@ -258,6 +259,7 @@ async function stroj3d() {
   if (tryb === "wszystko" || tryb === "rece") console.log(`════════ ${await sprawdzRece(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "przodStroju") console.log(`════════ ${await sprawdzPrzodStroju(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "sedziaNapisy") console.log(`════════ ${await sprawdzSedziegoINapisy(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "pas") console.log(`════════ ${await sprawdzPasKoszulki(ok, tryb === "pas" ? 200 : 60)} ════════`); // BL2
   if (tryb === "wszystko" || tryb === "przyleganie") console.log(`════════ ${await sprawdzPrzyleganie(ok)} ════════`);
   if (tryb !== "wszystko" && tryb !== "maska") return;
   console.log(`════════ ${await sprawdzMaske(ok)} ════════`);
