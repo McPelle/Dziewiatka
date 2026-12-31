@@ -196,8 +196,8 @@ export class Zapis {
  if (!bezPoz) { g.morphTargetsRelative = true; g.morphAttributes.position = this.dp.map((x) => new THREE.BufferAttribute(x, 3)); g.morphAttributes.normal = this.dn.map((x) => new THREE.BufferAttribute(x, 3)); } g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3); return g; }
 }
 /** Materiał sztywnych włosów: wagi póz z tej samej tekstury co reszta osoby, ułożenie z macierzy. */
-function materialSztywny(m: THREE.Material, s: { poz: THREE.Matrix4[]; nor: THREE.Matrix3[] }, wagi: THREE.Texture): THREE.Material {
-  const k = klonMaterialu(m), pop = k.onBeforeCompile, kl = k.customProgramCacheKey(); k.onBeforeCompile = (h, r) => { pop.call(k, h, r); h.uniforms.uSztP = { value: s.poz }; h.uniforms.uSztN = { value: s.nor }; h.uniforms.uSztW = { value: wagi };
+export function materialSztywny(m: THREE.Material, s: { poz: THREE.Matrix4[]; nor: THREE.Matrix3[] }, wagi: THREE.Texture): THREE.Material {
+  const k = klonMaterialu(m), pop = m.onBeforeCompile, kl = m.customProgramCacheKey(); /* z oryginału: kopia three nie przenosi programu — włosy traciły pasma, a dane wierzchołków szły jako kolor (plamy) */ k.onBeforeCompile = (h, r) => { pop.call(k, h, r); h.uniforms.uSztP = { value: s.poz }; h.uniforms.uSztN = { value: s.nor }; h.uniforms.uSztW = { value: wagi };
     h.vertexShader = h.vertexShader.replace("#include <common>", `#include <common>\nuniform mat4 uSztP[${POZY}]; uniform mat3 uSztN[${POZY}]; uniform highp sampler2D uSztW;`)
       .replace("#include <morphnormal_vertex>", `{ vec3 n0 = objectNormal; for (int i = 0; i < ${POZY}; i++) objectNormal += texelFetch(uSztW, ivec2(i + 1, gl_InstanceID), 0).r * (uSztN[i] * n0); }`)
       .replace("#include <morphtarget_vertex>", `{ vec4 p0 = vec4(transformed, 1.0); for (int i = 0; i < ${POZY}; i++) transformed += texelFetch(uSztW, ivec2(i + 1, gl_InstanceID), 0).r * (uSztP[i] * p0).xyz; }`); };
