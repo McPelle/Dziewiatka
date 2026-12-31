@@ -27,7 +27,7 @@ const mWys = (w: number) => (w < 10 ? 0.62 + 0.038 * w : 1 + 0.05 * (w - 10)), m
 const RAD = Math.PI / 180, zawin = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), gladko = (x: number) => { const t = kl(x, 0, 1); return t * t * (3 - 2 * t); };
 /** sprężyna bez przeregulowania */ class Spr { x = 0; v = 0; ustaw(x: number) { this.x = x; this.v = 0; } krok(c: number, om: number, dt: number): number { const e = Math.exp(-om * dt), d = this.x - c, t = (this.v + om * d) * dt; this.x = c + (d + t) * e; this.v = (this.v - om * t) * e; return this.x; } }
 
-export interface StanKamer { /** kamera transmisji z reżysera (już wygładzona) */ uj: Ujecie; pilka: V3; vPilki: V3; /** w którą stronę obrazu atakuje moja drużyna */ kier: 1 | -1; /** prowadzony zawodnik: miejsce, kierunek ciała, prędkość, czy ma piłkę */ ster: { id: string; x: number; z: number; hx: number; hz: number; vx: number; vz: number; mam: boolean } | null; /** pozostali na boisku (x, z) — kamera zawodnika unosi się, gdy ktoś zasłania */ inni?: Iterable<readonly [number, number]>; aspekt: number }
+export interface StanKamer { /** kamera transmisji z reżysera (już wygładzona) */ uj: Ujecie; pilka: V3; vPilki: V3; /** w którą stronę obrazu atakuje moja drużyna */ kier: 1 | -1; /** prowadzony zawodnik: miejsce, kierunek ciała, prędkość, czy ma piłkę */ ster: { id: string; x: number; z: number; hx: number; hz: number; vx: number; vz: number; mam: boolean } | null; /** pozostali na boisku (x, z) — kamera zawodnika unosi się, gdy ktoś zasłania */ inni?: Iterable<readonly [number, number]>; aspekt: number; /** mały ekran */ telefon?: boolean }
 
 export class KameryGry {
   g: UstawieniaKamery; z: UstawieniaZawodnika; /** panel wyboru otwarty: gra biegnie wolno, żeby było widać podgląd */ panel = false;
@@ -54,10 +54,10 @@ export class KameryGry {
     if (ciecie) { this.ax.ustaw(tx); this.az.ustaw(tz); this.ay.ustaw(ty); this.kor.ustaw(0); } else { this.ax.krok(tx, omX, dt); this.az.krok(tz, omZ, dt); this.ay.krok(ty, 3, dt); }
   }
   private boczna(s: StanKamer, q: Boczna, dt: number, ciecie: boolean): Ujecie {
-    this.kotwica(s, dt, ciecie, 0.32); const H = this.pulap(q.H * mWys(this.g.wys)), wolno = q.drybling ? 1 - gladko((Math.hypot(s.vPilki[0], s.vPilki[2]) - 3) / 6) : 0, tz = q.drybling ? 1 + (q.drybling - 1) * wolno : 1; if (ciecie) this.zb.ustaw(tz); else this.zb.krok(tz, 1.4, dt);
+    this.kotwica(s, dt, ciecie, 0.32); const H1 = q.H * mWys(this.g.wys) * (s.telefon && this.d === "11" && q.H > 60 ? 0.82 : 1) /* na telefonie widoki z góry niżej: zawodnicy większi */, H = this.pulap(H1), wolno = q.drybling ? 1 - gladko((Math.hypot(s.vPilki[0], s.vPilki[2]) - 3) / 6) : 0, tz = q.drybling ? 1 + (q.drybling - 1) * wolno : 1; if (ciecie) this.zb.ustaw(tz); else this.zb.krok(tz, 1.4, dt);
     const D = this.sciana(HZ + q.za + (q.gl ?? 0) * (this.az.x - (q.gl === 1 ? HZ : 0))), cz0 = q.c0 + this.az.x * q.kz, odl = Math.hypot(H, D - cz0), z = mZoom(this.g.zoom);
     // niski dach hali: kamera niżej, więc szerszy kąt; piłka przy bliższej linii: kadr nie zwęża się poniżej kilkunastu metrów boiska
-    const nis = Math.min(1.5, Math.pow((q.H * mWys(this.g.wys)) / H, 0.75)), tan = Math.max(Math.tan((q.fov * RAD) / 2) * z * this.zb.x * nis, q.gl === 1 ? 0 : (MIN_SZER[this.d] * z) / 2 / Math.hypot(H, D - this.az.x)), pol = tan * odl;
+    const nis = Math.min(1.5, Math.pow(H1 / H, 0.75)), tan = Math.max(Math.tan((q.fov * RAD) / 2) * z * this.zb.x * nis, q.gl === 1 ? 0 : (MIN_SZER[this.d] * z) / 2 / Math.hypot(H, D - this.az.x)), pol = tan * odl;
     // za linią bramkową widać tylko tyle, żeby bramka nie weszła pod gałkę ani przyciski
     const lim = Math.max(0, HX - 0.42 * pol), jazda = q.jazda ?? 1, przy = tan * Math.hypot(H, D - this.az.x), cx = Math.min(kl(this.ax.x, -lim, lim), Math.max(s.pilka[0], -lim) + 0.07 * przy) /* w biegu w prawo prowadzony nie wjeżdża pod gałkę (lewa jedna trzecia ekranu) */, kx = jazda ? cx - s.kier * (q.skos ?? 0) : 0, celX = jazda ? cx + (s.kier > 0 ? -0.22 : -0.08) * (q.skos ?? 0) : /* prowadzony stoi prawie na środku i nie chowa się pod gałką */ kl(this.ax.x, -HX * 0.94, HX * 0.94);
     return this.naPilke({ rodzaj: "tv", poz: [kx, H, D], cel: [celX, this.ay.x * 0.5, cz0], fov: this.fovPion((2 * Math.atan(tan)) / RAD, s.aspekt) }, s, dt, ciecie);

@@ -1,5 +1,5 @@
 // Ustawienia meczu granego palcem. Osobny mały plik (bez silnika i bez three.js): czyta go ekran ustawień gry i silnik.
-export interface UstawieniaGry { /** prawdziwe minuty na połowę */ minuty: number; /** rywal: 0 łatwy … 3 mistrz */ poziom: number; /** pomoc przy podaniach: 0 pełna, 1 częściowa, 2 ręczna */ pomoc: 0 | 1 | 2; nowySilnik: boolean; /** zamiast meczu trening rzutów wolnych, rożnych albo karnych */ trening?: "wolny" | "rozny" | "karny" | null }
+export interface UstawieniaGry { /** prawdziwe minuty na połowę */ minuty: number; /** rywal: 0 łatwy … 3 mistrz */ poziom: number; /** pomoc przy podaniach: 0 pełna, 1 częściowa, 2 ręczna */ pomoc: 0 | 1 | 2; nowySilnik: boolean; /** zamiast meczu trening rzutów wolnych, rożnych albo karnych */ trening?: "wolny" | "rozny" | "karny" | "przedluzony" | null }
 const KLUCZ = "dziewiatka:nowyMecz3D:gra", w = (x: unknown, a: number, b: number, z: number) => (typeof x === "number" && x >= a && x <= b ? x : z);
 const zapisane = (): Partial<UstawieniaGry> => { try { return JSON.parse(window.localStorage.getItem(KLUCZ) ?? "{}") as Partial<UstawieniaGry>; } catch { return {}; } };
 const z = zapisane();

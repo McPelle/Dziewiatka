@@ -16,12 +16,15 @@ Wszystko robi jedno polecenie. Stary mecz zostaje w całości, nowy włącza gra
    - `src/ui/mecz2/silnik`: silnik i obraz, `src/ui/mecz2/ekrany`: własne kopie ekranów, które nowy mecz zmienia (stare zostają, jak były), `src/ui/mecz2/wejscie.tsx`: wejście pobierane dopiero po włączeniu;
    - `src/ui/mecz2/przelacznik.tsx`: `nowyMeczWlaczony()`, `wlaczNowyMecz(tak)`, `pobierzNowyMecz()`;
    - `src/ui/mecz2/UstawieniaNowegoMeczu.tsx` i jedna linia w `src/ui/Wiecej.tsx`: **przełącznik „Nowy mecz 3D” w Ustawieniach → Grafika**;
+   - `src/ui/mecz2/EkranTreningu.tsx` oraz krótkie wstawki w `App.tsx` (ekran „trening”) i `src/ui/MenuGlowne.tsx` (przycisk **„Trening”** pod „Szybkim meczem”). Przycisk widać tylko przy włączonym nowym meczu;
    - `src/ui/MeczNaZywo.tsx` i `src/ui/futsalPlaza/Mecz3DFP.tsx`: przy otwarciu meczu wybór nowy albo dotychczasowy (kariera, puchary, kadra, kariera zawodnika i sekcje działają bez zmian w swoich ekranach);
    - łatki wspólne w plikach z listy `podlaczenie/laty.mjs`. Bez nowego silnika nie zmieniają przebiegu starego meczu, tylko naprawiają obraz.
-6. Budowa i testy gry jak zawsze. Próba ręczna: Więcej → Ustawienia → Grafika → „Nowy mecz 3D” → dowolny mecz ligowy, mecz hali, mecz plaży; potem wyłączyć i zagrać starym.
+6. Budowa i testy gry jak zawsze. Próba ręczna: Więcej → Ustawienia → Grafika → „Nowy mecz 3D” → dowolny mecz ligowy, mecz hali, mecz plaży, Trening w menu głównym; potem wyłączyć i zagrać starym. Próba treningu sama: `node public3d/mecz3d-nowy/narzedzia/trening-z-menu.mjs` (ok. 15 minut, na kopii gry).
 7. Podłączenie zapisać jako **osobny commit**, bez innych zmian. Dzięki temu da się je cofnąć i zaktualizować bez ręcznej pracy.
 
 **Kto ma nowy mecz bez wybierania w ustawieniach:** nikt. Jedna stała, `DOMYSLNIE` w `przelacznik.tsx` (powstaje z `narzedzia/wloz-do-gry.mjs`), zmienia to dla wszystkich, którzy sami nie wybrali. Wybór gracza jest w `localStorage` pod kluczem `dziewiatka:nowyMecz3D`; zapisu kariery nie dotyka.
+
+**Trening** (menu główne): boisko (rzuty wolne, karne, rożne), hala (karne z 6 m, rzuty z 10 m), plaża (karne z 9 m, wolne bez muru). Ćwiczy kopia kariery trzymana w pamięci, więc gracz ma swoją drużynę, a kariera, zapis i pamięć modułów silnika zostają nietknięte (celowo bez `nowaGra`, które czyści pamięć modułów wczytanej kariery). Bez kariery powstaje nowy świat gry, też tylko w pamięci. Reguły: `silnik/trening.ts`, scena: `silnik/obraz/TreningSfg3D.tsx`.
 
 **`NOWY_MECZ_3D_WLACZONY`** w `src/ui/NowyMecz3D.tsx` zostaje `false`: to dawna próba w ramce, której ten przełącznik nie używa. Można ją usunąć razem z importem i dwoma miejscami w `src/ui/MeczNaZywo.tsx` (`nowy3D`, `nowyMecz3DMozliwy`).
 
