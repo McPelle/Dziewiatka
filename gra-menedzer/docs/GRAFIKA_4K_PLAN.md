@@ -137,6 +137,10 @@ Przebudowa siatek: `node scripts/postac4k/lod_zdejmij.mjs` (model bez dalszych p
 
 **Kciuk na boku, spodenki w siadzie (31.12.2026, G40).** Przy szerszym tułowiu czubek kciuka wchodził 2–4,5 cm w koszulkę: kciuk obraca się w nasadzie o tyle, ile trzeba tej osobie (`receNaBiodrach.kciukNaBoku`). Spodenki siedzącego nigdzie nie schodzą pod skórę uda. Tester ubioru: 0 błędów.
 
+**Twarze według oficjalnych portretów (31.12.2026, uwagi do arkusza roboczego: 1.7b, G50, 2.10, 6.2c, AW1).** Punkty twarzy zmierzone tym samym programem na 28 prawdziwych portretach i na naszych awatarach (miary we WZORACH). Wydęte usta i spojrzenie „spode łba” robiła głównie kamera: awatar fotografuje teraz jak na sesji klubowej — z ok. 3 m, dłuższym obiektywem, z wysokości piersi, ze światłem także z przodu (`obraz3d/portret.ts`). W bryle: kąciki ust niżej niż środek linii, powieki otwarte jak u ludzi, większe różnice w pełności warg, bez połączenia wąskich ust z grubymi wargami (`ksztaltTwarzy4k`, `twarzParametry`). Barwa warg z pomiaru gotowego obrazu (`twarzSkora4k`). Linia włosów: karty idą za tą samą nierówną linią co farba i rzedną na ok. 14 mm do pojedynczych włosów (`karty.ts`, `wlosyModelu.liniaF`); przy lokach boki rosną płynnie ku czuprynie. Po poprawkach wszystkie zmierzone cechy awatarów leżą w granicach jednego odchylenia od portretów. Zdjęcia: `13-22-zawodnikow.jpg`, `19-szesc-twarzy.jpg`, `29-twarze-przed-po.jpg`.
+
+**Test białek (31.12.2026).** `node scripts/grafika4k/bialka.mjs`: jasność białka w obrazie oka i na gotowej gałce po wczytaniu modelu, na komputerze i na telefonie; w pełnej regresji. Zdrowe 217, po przerysowaniu na płótno 0.
+
 **WebGPU.** Twarz i włosy 4K celowo nie mają portu: scena z taką postacią zostaje na WebGL i wygląda wszędzie tak samo (`renderer/zgodnosc.ts`).
 
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
