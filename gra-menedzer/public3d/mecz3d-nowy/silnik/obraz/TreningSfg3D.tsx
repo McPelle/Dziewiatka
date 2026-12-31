@@ -1,6 +1,6 @@
 // Ekran treningu stałych fragmentów: scena meczu bez widowni i bez wyniku, na górze pasek z rodzajem ćwiczenia i wynikami (reguły: silnik/trening.ts).
 import React, { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { ligaFP, symulujMecz } from "../../../../src/engine/futsalPlaza/liga";
 import { obiektDruzyny } from "../../../../src/engine/futsalPlaza/obiekty";
 import { rozpocznijMeczNaZywo } from "../../../../src/engine/meczNaZywo";
@@ -8,12 +8,12 @@ import type { StanGry } from "../../../../src/engine/types";
 import { zrodloHerbuFP } from "../../../../src/ui/futsalPlaza/herbKlubuFP";
 import { scenaMeczuFP } from "../../../../src/ui/futsalPlaza/scenaMeczuFP";
 import { MeczGrany3D } from "../../../../src/ui/mecz3d/MeczGrany3D";
-import { useUkladPoziomy } from "../../../../src/ui/mecz3d/PowlokaPozioma";
 import { dobierzStroje } from "../../../../src/ui/strojeDane";
 import { zKompletemSedziow } from "../../../../src/ui/three/strojSedziego3d";
 import { uriZasobu } from "../../../../src/ui/uriZasobu";
 import { ustawieniaGry } from "../../podlaczenie/most2";
 import type { RodzajTreningu } from "../trening";
+import { PrzyciskEkranu } from "./PrzyciskEkranu";
 
 type Reszta = Partial<React.ComponentProps<typeof MeczGrany3D>>;
 /** Ćwiczenia żyją w ustawieniach silnika tylko tak długo, jak ekran. */
@@ -32,7 +32,6 @@ function MaleBoisko({ s, klub, dysc, co, ...reszta }: { s: StanGry; klub: string
 
 /** `klub` — ćwicząca drużyna, `rywal` — kto stoi w murze i w bramce (hala i plaża: drużyny z ich lig); zapisu gry nie zmienia (nowy mecz tylko w pamięci). */
 export function TreningSfg3D({ s, klub, rywal, co = "wolny", dysc = "11", onKoniec, ...reszta }: { s: StanGry; klub: string; rywal: string; co?: RodzajTreningu; dysc?: "11" | "futsal" | "plaza"; onKoniec?: () => void } & Reszta) {
-  const { strefy } = useUkladPoziomy(); // wycięcie telefonu po lewej
   return <View style={StyleSheet.absoluteFill}>{dysc === "11" ? <Boisko s={s} klub={klub} rywal={rywal} co={co} {...reszta} /> : <MaleBoisko s={s} klub={klub} dysc={dysc} co={co} {...reszta} />}
-    {onKoniec ? <Pressable testID="trening-koniec" accessibilityRole="button" accessibilityLabel="Zakończ trening" onPress={onKoniec} hitSlop={6} style={{ position: "absolute", left: Math.max(14, strefy.l), top: 8, minWidth: 44, minHeight: 36, paddingHorizontal: 11, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(9,18,32,0.86)", zIndex: 60 }}><Text style={{ color: "#fff", fontWeight: "800", fontSize: 13 }}>✕ Koniec</Text></Pressable> : null}</View>;
+    {onKoniec ? <PrzyciskEkranu id="trening-koniec" opis="Zakończ trening" znak="zamknij" onPress={onKoniec} /> : null}</View>;
 }

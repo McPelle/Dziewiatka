@@ -4,8 +4,10 @@ import React, { useEffect, useReducer, useRef, useState } from "react";
 import { useUkladPoziomy } from "../../../../src/ui/mecz3d/PowlokaPozioma";
 import { kameryMeczu } from "./kameryGry";
 import { DOMYSLNA, DOMYSLNY_ZAWODNIK, KAMERY, type Dysc } from "./kameryWybor";
+import { PrzyciskEkranu } from "./PrzyciskEkranu";
+import { AKCENT } from "./rysunekSterowania";
 
-const F = "system-ui, -apple-system, 'Segoe UI', sans-serif", ZLOTY = "#f4c430";
+const F = "system-ui, -apple-system, 'Segoe UI', sans-serif", ZLOTY = AKCENT;
 /** Suwak 0–20: dotknięcie paska, przeciąganie i przyciski − / + (działa też w widoku obróconym o 90°, bo liczy miejsce w układzie samego paska). */
 function Suwak({ nazwa, v, zmien, id }: { nazwa: string; v: number; zmien: (v: number) => void; id: string }) {
   const pas = useRef<HTMLDivElement>(null), trzyma = useRef(false), z = (e: React.PointerEvent) => { const w = pas.current?.clientWidth ?? 1; zmien(Math.round(Math.min(1, Math.max(0, e.nativeEvent.offsetX / w)) * 20)); };
@@ -15,7 +17,6 @@ function Suwak({ nazwa, v, zmien, id }: { nazwa: string; v: number; zmien: (v: n
       <div style={{ position: "absolute", left: 0, right: 0, top: 14, height: 6, borderRadius: 3, background: "rgba(255,255,255,.18)", pointerEvents: "none" }} /><div style={{ position: "absolute", left: 0, width: `${v * 5}%`, top: 14, height: 6, borderRadius: 3, background: ZLOTY, pointerEvents: "none" }} /><div style={{ position: "absolute", left: `calc(${v * 5}% - 9px)`, top: 8, width: 18, height: 18, borderRadius: 9, background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,.5)", pointerEvents: "none" }} /></div>
     {guz(1, "+")}<div style={{ width: 20, font: `800 12px ${F}`, color: "#fff", textAlign: "right" }}>{v}</div></div>;
 }
-const Ikona = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round"><rect x="2.5" y="7" width="13" height="10.5" rx="2" /><path d="M15.5 11.2 21.5 8v8.5l-6-3.2z" /><circle cx="7" cy="4.6" r="1.7" /><circle cx="12" cy="4.6" r="1.7" /></svg>;
 
 export interface ZawodnikDoWyboru { id: string; nazwisko: string; numer?: number | string }
 export function PanelKamer({ dysc, kogo, wybrany, jeden, wybierz }: { dysc: Dysc; /** z kim można grać kamerą zawodnika (menedżer: jedenastka); w karierze zawodnika — nikt do wyboru */ kogo: ZawodnikDoWyboru[]; wybrany?: string; /** gracz prowadzi zawsze tego samego (kariera zawodnika) */ jeden: boolean; /** prowadź tylko tego zawodnika; null — znowu najbliższy piłki */ wybierz: (id: string | null) => void }) {
@@ -27,7 +28,7 @@ export function PanelKamer({ dysc, kogo, wybrany, jeden, wybierz }: { dysc: Dysc
   const zakladka = (z: "druzyna" | "zawodnik", t: string) => <button type="button" data-testid={`kamery-${z}`} aria-pressed={zakl === z} onClick={() => { setZakl(z); if (z === "zawodnik" && !k.z.wl) wlacz(true); if (z === "druzyna" && k.z.wl) wlacz(false); }} style={{ flex: 1, height: 34, borderRadius: 8, border: 0, background: zakl === z ? ZLOTY : "rgba(255,255,255,.09)", color: zakl === z ? "#171003" : "#fff", font: `800 13px ${F}` }}>{t}</button>;
   const opis = KAMERY.find((c) => c.id === k.g.id)?.opis, gora = Math.max(8, uk.strefy.t + 6), prawo = uk.strefy.r + 10, strzalka = (d: number, t: string) => <button type="button" aria-label={d > 0 ? "następny zawodnik" : "poprzedni zawodnik"} onClick={() => inny(d)} style={{ width: 40, height: 34, borderRadius: 8, border: "1px solid rgba(255,255,255,.22)", background: "rgba(255,255,255,.07)", color: "#fff", font: `800 16px ${F}`, padding: 0 }}>{t}</button>;
   return <>
-    <button type="button" data-testid="przycisk-kamery" aria-label="Kamera" aria-expanded={otw} onClick={() => setOtw(!otw)} style={{ position: "absolute", right: prawo, top: gora, width: 40, height: 40, borderRadius: 10, border: `1px solid ${otw ? ZLOTY : "rgba(255,255,255,.35)"}`, background: "rgba(9,18,32,.66)", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, zIndex: 6 }}><Ikona /></button>
+    <PrzyciskEkranu id="przycisk-kamery" opis="Kamera" znak="kamera" prawy wlaczony={otw} onPress={() => setOtw((x) => !x)} />
     {otw ? <div data-testid="panel-kamer" style={{ position: "absolute", right: prawo, top: gora + 46, width: 392, maxHeight: Math.max(200, (uk.H || 420) - gora - 54), overflowY: "auto", boxSizing: "border-box", padding: 10, borderRadius: 12, background: "rgba(9,18,32,.9)", border: "1px solid rgba(255,255,255,.18)", color: "#fff", zIndex: 6 }}>
       <div style={{ display: "flex", gap: 6 }}>{zakladka("druzyna", "Widok drużyny")}{zakladka("zawodnik", "Kamera zawodnika")}</div>
       {zakl === "druzyna" ? <>

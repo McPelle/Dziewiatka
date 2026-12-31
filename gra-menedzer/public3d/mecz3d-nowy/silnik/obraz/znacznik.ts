@@ -10,8 +10,8 @@ export function pierscienSterowanego(kolor: string): THREE.Group {
 }
 
 const V = new THREE.Vector3();
-/** Kondycja 0..1 na pasku nad głową: zielony, żółty, czerwony. */
-export function kondycjaZnacznika(el: HTMLElement, k: number): void { const s = el.style, v = Math.round(Math.min(1, Math.max(0, k)) * 50) / 50; if (el.dataset.kond === String(v)) return; el.dataset.kond = String(v); s.setProperty("--kond", `${v * 100}%`); s.setProperty("--kond-kolor", v > 0.6 ? "#39d353" : v > 0.35 ? "#f4c430" : "#ff4d3d"); }
+/** Kondycja 0..1 na pasku nad głową: biały, przy zmęczeniu żółty, na końcu sił czerwony. */
+export function kondycjaZnacznika(el: HTMLElement, k: number): void { const s = el.style, v = Math.round(Math.min(1, Math.max(0, k)) * 50) / 50; if (el.dataset.kond === String(v)) return; el.dataset.kond = String(v); s.setProperty("--kond", `${v * 100}%`); s.setProperty("--kond-kolor", v > 0.45 ? "#ffffff" : v > 0.25 ? "#ffc53d" : "#ff4b4b"); }
 
 /** Wysokość głowy prowadzonego [m]: znacznik wisi tuż nad nią, w stałym odstępie na ekranie, więc z bliska nie trafia na zawodnika z tyłu. */
 export const nadGlowa = (od: unknown, id: string, y: number): number => ((od as { g?: { po?: Map<string, { wzrost?: number }> } }).g?.po?.get(id)?.wzrost ?? 182) / 100 + Math.max(0, y) + 0.03;
