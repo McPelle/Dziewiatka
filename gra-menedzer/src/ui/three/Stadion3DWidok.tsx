@@ -1,6 +1,7 @@
 // Stadion 3D do oglądania: w zakładce klubu (zwiedzanie: obracanie, przybliżanie, przesuwanie, gotowe ujęcia, spacer,
 // pora dnia — zwiedzanie/; widać trwające budowy) i jako tło menu
 // (wolno krążąca kamera, pora dnia wg zegara w telefonie, lekki ruch obrazu przy przechylaniu telefonu).
+import { EKSPOZYCJA_PODGLADU, powietrzePodgladu } from "./powietrzePodgladu";
 import { useEffect, useRef, useState } from "react";
 import { warunkiWidokuStadionu } from "./warunkiWidoku";
 import { TloStadion } from "../TloStadion";
@@ -116,6 +117,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     const jestNoc = war.noc, jestWieczor = war.wieczor;
     const scena = new THREE.Scene();
     const swiatlaS = swiatla(scena, jestNoc, false, lekka, jestWieczor);
+    powietrzePodgladu(scena, swiatlaS, jestNoc ? "noc" : jestWieczor ? "wieczor" : "dzien"); renderer.toneMappingExposure = EKSPOZYCJA_PODGLADU;
     czesciowe.push(() => zwolnijRaz(scena));
     await oddech(); if (przerwane) return; // zadanie 2: stadion
     etap.current = "budowa stadionu";

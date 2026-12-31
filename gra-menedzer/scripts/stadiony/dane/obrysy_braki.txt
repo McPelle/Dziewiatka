@@ -1,10 +1,10 @@
 bez boiska na mapie: 1762
 niepewne boisko: 105
-niezgodne wymiary: 503
+niezgodne wymiary: 505
 bez kierunku: 3
 otoczenie w innym układzie: 21
-bez obrysu trybun: 2220
-środek boiska przybliżony (do 12 m): 1461
+bez obrysu trybun: 2219
+środek boiska przybliżony (do 12 m): 1273
 bez boiska na mapie	AF Brzoza
 bez boiska na mapie	AKS II Strzegom
 bez boiska na mapie	AKS Strzegom
@@ -2138,6 +2138,8 @@ niezgodne wymiary	Olimpia II Pysznica
 niezgodne wymiary	Olimpia Pysznica
 niezgodne wymiary	Olimpia Sztum
 niezgodne wymiary	Olimpia Warszawa
+niezgodne wymiary	Olsza II Olszyna Lubańska
+niezgodne wymiary	Olsza Olszyna Lubańska
 niezgodne wymiary	Olszynka Olza
 niezgodne wymiary	Olympique Poznań
 niezgodne wymiary	Orion Niedrzwica Duża
@@ -3609,8 +3611,6 @@ bez obrysu trybun	Olimpia Wtelno
 bez obrysu trybun	Olimpia Zambrów
 bez obrysu trybun	Olimpia Zebrzydowice
 bez obrysu trybun	Olimpiakos Tarnogród
-bez obrysu trybun	Olsza II Olszyna Lubańska
-bez obrysu trybun	Olsza Olszyna Lubańska
 bez obrysu trybun	Olszynka Ołpiny
 bez obrysu trybun	Olympic Słupia
 bez obrysu trybun	Olza II Pogwizdów
@@ -4336,6 +4336,7 @@ bez obrysu trybun	Urania Ruda Śląska
 bez obrysu trybun	Urzecze Gassy
 bez obrysu trybun	VIS Gidle
 bez obrysu trybun	Vamos II Wrocław
+bez obrysu trybun	Verta Suwałki
 bez obrysu trybun	Victoria Bartoszyce
 bez obrysu trybun	Victoria Bielawy
 bez obrysu trybun	Victoria Bielcza

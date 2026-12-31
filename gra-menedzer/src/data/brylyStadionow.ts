@@ -11,11 +11,13 @@ export interface BrylaStadionu {
   /** dach z membrany rozpiętej na wspornikach: grzbiet nad każdym dźwigarem, dolina między nimi; pas przy boisku z poliwęglanu */
   membrana?: { kol: string; dzwigar: string; /** dźwigary na bok (w każdym narożniku jeden) */ n: Record<BokTrybuny, number>; /** część głębokości z poliwęglanu 0…1 */ poliweglan: number };
   /** dach płaski do obrysu na wspornikach: pas z poliwęglanu przy boisku, blacha za nim; `wznos` — o ile tył wyżej od przodu (m) */
-  dachPlaski?: { kol: string; dzwigar: string; poliweglan: number; wznos: number; krok: number; /** wsporniki wystają nad dach (trójnogi z odciągami) */ nadDachem?: boolean; /** lampy na krótkich masztach nad krawędzią */ maszty?: { boki: BokTrybuny[]; n: number; h: number } };
+  dachPlaski?: { kol: string; dzwigar: string; poliweglan: number; wznos: number; krok: number; /** zaplecze lub hala pod tym samym obrysem: od ilu m za trybuną, o ile niżej, barwa dachu */ zaplecze?: { od: number; nizej: number; kol: string }; /** wsporniki wystają nad dach (trójnogi z odciągami) */ nadDachem?: boolean; /** lampy na krótkich masztach nad krawędzią */ maszty?: { boki: BokTrybuny[]; n: number; h: number } };
   /** powłoka elewacji wzdłuż obrysu od wysokości `od` do dachu; `profil` — [część wysokości, wychylenie na zewnątrz w m] */
   powloka?: { typ: "lamele" | "siatka" | "panele" | "szklo" | "stelaz"; kol: string; od: number; profil?: [number, number][]; /** poziome pierścienie i pionowe podziały */ pierscienie?: number; podzial?: number };
   /** odległość elewacji od tyłu trybuny (m), gdy mapa nie ma obrysu całej misy */
   zapas?: number;
+  /** najdalej tyle metrów za ostatnim rzędem stoi elewacja — gdy obrys na mapie obejmuje też taras albo place */
+  maks?: number;
   /** boki z otwartym tyłem: pod górnym poziomem promenada na wysokości `podest` m, słupy i ukośne belki z betonu */
   otwartyTyl?: { boki: BokTrybuny[]; podest: number };
   /** podstawa od promenady do obrysu: trawiasty nasyp w tarasach ze schodami */
@@ -107,7 +109,7 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
   "Jagiellonia Białystok": {
     zrodla: [
       "stadiumguide.com — Stadion Miejski w Białymstoku (zdjęcia wnętrza): dach na gęstych stalowych kratownicach z obłym otworem, krzesełka żółte, ku dołowi coraz więcej czerwonych; dwa poziomy przy dłuższych bokach",
-      "stadiumdb.com — opis projektu: dwa poziomy przy dłuższych bokach, za bramkami połączone w jeden",
+      "stadiumdb.com — opis projektu (z wyniku wyszukiwania, strona niepobierana): dwa poziomy przy dłuższych bokach, za bramkami połączone w jeden",
       "en.wikipedia.org — Białystok Municipal Stadium: projekt APA Kuryłowicz, z trzech stron wysokie tereny zielone",
     ],
     // MODEL: elewacja zewnętrzna i odległość dachu od trybun (brak obrysu na mapie)
@@ -119,12 +121,12 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
   "GKS Katowice": {
     zrodla: [
       "arena-katowice.pl — strona obiektu (zdjęcia z lotu ptaka i wnętrza): płaski jasny dach sięgający daleko poza trybuny, oparty na wysokich smukłych słupach, za nimi czarne ściany i szkło; lampy na masztach nad oboma długimi bokami; krzesełka żółte z czarnym napisem „KATOWICE”",
-      "stadiumdb.com — opis projektu: kryta kolumnada ze słupów 50 × 50 cm wokół całego obiektu, na niej stalowa konstrukcja dachu",
+      "stadiumdb.com — opis projektu (z wyniku wyszukiwania, strona niepobierana): kryta kolumnada ze słupów 50 × 50 cm wokół całego obiektu, na niej stalowa konstrukcja dachu",
       "OpenStreetMap: obrys",
     ],
     sciany: "#26282b",
     powloka: { typ: "stelaz", kol: "#c9ccce", od: 0.1, podzial: 8 },
-    dachPlaski: { kol: "#cfd4d8", dzwigar: "#3b4045", poliweglan: 0.12, wznos: 0.5, krok: 8, maszty: { boki: ["S", "N"], n: 11, h: 6 } },
+    dachPlaski: { kol: "#cfd4d8", dzwigar: "#3b4045", poliweglan: 0.12, wznos: 0.5, krok: 8, zaplecze: { od: 19, nizej: 1.6, kol: "#6d747a" }, maszty: { boki: ["S", "N"], n: 11, h: 6 } },
     napis: { bok: "N", tekst: "KATOWICE", kol: "#1d1e20", tlo: "#f0c51c" },
   },
   "Widzew Łódź": {
@@ -152,11 +154,12 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
   },
   "Górnik Zabrze": {
     zrodla: [
-      "stadiumdb.com — Arena Zabrze: dwupoziomowa żelbetowa misa, z zewnątrz lekka metalowa okładzina, dach częściowo przeszklony, najwyższy punkt 31,5 m",
+      "stadiumdb.com — Arena Zabrze (z wyniku wyszukiwania, strona niepobierana): dwupoziomowa żelbetowa misa, z zewnątrz lekka metalowa okładzina, dach częściowo przeszklony, najwyższy punkt 31,5 m",
       "stadiumguide.com — Arena Zabrze (zdjęcia wnętrza): dwa poziomy z pasem przeszkleń między nimi, światła pod krawędzią dachu",
       "OpenStreetMap: obrys",
     ],
-    // MODEL: rytm i barwa okładziny
+    // MODEL: rytm i barwa okładziny, odległość elewacji od trybun (obrys obejmuje też place od strony północnej)
+    maks: 16,
     powloka: { typ: "lamele", kol: "#6f7478", od: 4, podzial: 9 },
     dachPlaski: { kol: "#8d9397", dzwigar: "#5b6064", poliweglan: 0.3, wznos: 1, krok: 9 },
   },
@@ -166,7 +169,8 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
       "radiokrakow.pl — remont przed igrzyskami europejskimi: nowe poszycie dachów trybun północnej i południowej z aluminium komorowego",
       "OpenStreetMap: obrys i zadaszone narożniki",
     ],
-    // MODEL: elewacja po przebudowie z 2023 r. (brak opisu i zdjęcia)
+    // MODEL: elewacja po przebudowie z 2023 r. (brak opisu i zdjęcia), jej odległość od trybun
+    maks: 16,
     sciany: "#b9bdc0",
     powloka: { typ: "panele", kol: "#b9bdc0", od: 4, podzial: 8 },
     dachPlaski: { kol: "#c5ccd0", dzwigar: "#b9c0c4", poliweglan: 0.35, wznos: 1, krok: 8, maszty: { boki: ["S", "N"], n: 6, h: 9 } },
@@ -199,5 +203,15 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
     sciany: "#aeb4b8",
     powloka: { typ: "panele", kol: "#aeb4b8", od: 3.5, podzial: 8 },
     dachPlaski: { kol: "#c3c9cc", dzwigar: "#7d868b", poliweglan: 0.2, wznos: 1, krok: 8 },
+  },
+  "Pogoń Szczecin": {
+    zrodla: [
+      "rmf24.pl — zakończenie przebudowy: cztery trybuny połączone w zamknięty obiekt, trybuna północna to pięciokondygnacyjny budynek z szatniami, biurami i częścią dla gości",
+      "OpenStreetMap: obrys trybun i budynku z pięcioma kondygnacjami",
+    ],
+    // MODEL: materiał elewacji i dach (wzmianka o czarnej siatce z projektu nie jest potwierdzona na gotowym obiekcie)
+    sciany: "#9da2a6",
+    powloka: { typ: "panele", kol: "#a9aeb2", od: 0.1, podzial: 7 },
+    dachPlaski: { kol: "#a3a9ad", dzwigar: "#60676c", poliweglan: 0.15, wznos: 1, krok: 8 },
   },
 };

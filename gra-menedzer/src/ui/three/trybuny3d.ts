@@ -847,11 +847,11 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   /** podstawa i dach prawdziwej bryły na ścieżce boku albo narożnika */
   const bryla = (g: Geo, gP: Geo, s: Sciezka, prz: Przekroj, n: number, st?: Strona) => {
     if (!br || !obrys || !misa) return;
-    const uF = prz.uTyl > 20 ? 2 : 0.2, zapas = br.zapas ?? 4;
+    const uF = prz.uTyl > 20 ? 2 : 0.2, zapas = br.zapas ?? 4, maks = br.maks ?? Infinity;
     if (br.membrana) dachMembrany(g, matPrzezr ? gP : null, s, n, uF, prz.uTyl + 0.6, yMisa, prz.gora, br.membrana, o.snieg, o.lekka);
-    if (br.dachPlaski) dachPlaski(g, matPrzezr ? gP : null, s, obrys, uF, prz.uTyl, zapas, br.powloka?.profil?.at(-1)?.[1] ?? 0, yMisa, !!st && !!br.dachPlaski.maszty?.boki.includes(st), br.dachPlaski, o.snieg, o.lekka);
+    if (br.dachPlaski) dachPlaski(g, matPrzezr ? gP : null, s, obrys, uF, prz.uTyl, zapas, maks, br.powloka?.profil?.at(-1)?.[1] ?? 0, yMisa, !!st && !!br.dachPlaski.maszty?.boki.includes(st), br.dachPlaski, o.snieg, o.lekka);
     const bud = !!br.budynek && br.budynek.bok === st;
-    if (br.powloka && !bud) powloka(g, s, obrys, prz.uTyl, zapas, yMisa + (br.dachPlaski?.wznos ?? 0) + 0.3, br.powloka, o.lekka);
+    if (br.powloka && !bud) powloka(g, s, obrys, prz.uTyl, zapas, maks, yMisa + (br.dachPlaski?.wznos ?? 0) + 0.3, br.powloka, o.lekka);
     if (prz.tylDolny) { const ost = prz.rzedy[prz.rzedy.length - 1]; podstawaOtwarta(g, s, obrys, prz.tylDolny[0], prz.uTyl - 0.8, ost.y - 1.5, prz.tylDolny[1], br.otwartyTyl!.podest, br.nasyp?.tarasy ?? 0, o.snieg, o.lekka); }
     else if (br.budynek && bud) budynekTrybuny(g, s, obrys, prz.uTyl, br.budynek, (x) => (br.budynek!.bok === "N" ? -x : x), o.lekka);
   };

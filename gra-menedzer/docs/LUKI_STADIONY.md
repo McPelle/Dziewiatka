@@ -18,7 +18,7 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 1 | Legia Warszawa | Stadion Wojska Polskiego w Warszawie | tak | porównany; MODEL: wysokość starej fasady i układ okien |
 | 1 | Motor Lublin | Motor Lublin Arena | tak | porównany |
 | 1 | Piast Gliwice | Stadion Miejski w Gliwicach | tak | wnętrze porównane; MODEL: elewacja, brak obrysu misy |
-| 1 | Pogoń Szczecin | Stadion Miejski w Szczecinie | tak | gra wskazywała boczne boisko — poprawka czeka na dane z mapy; elewacja, kolor dachu |
+| 1 | Pogoń Szczecin | Stadion Miejski w Szczecinie | tak | opis i obrys; MODEL: ściany, dach |
 | 1 | Radomiak Radom | Stadion im. Braci Czachorów | tak | opis kondygnacji i obrys; MODEL: ściany, dach, krzesełka |
 | 1 | Raków Częstochowa | Miejski Stadion Piłkarski Raków w Częstochowie | tak | elewacja, kolor dachu |
 | 1 | Śląsk Wrocław | Stadion Miejski we Wrocławiu | tak | porównany |
@@ -79,3 +79,4 @@ Mapa nie ma narysowanych trybun przy większości boisk; pełna lista z powodem:
 - Hale Futsal Ekstraklasy: 15 z 16 ma źródło nazwy hali (Dane: `src/data/haleFutsalu.ts`), bryły to MODEL.
 - Areny Ekstraklasy plażowej: 10, wszystkie MODEL.
 - Hale i areny kadr oraz obiekty turniejów hali i plaży: gra nie ma ich spisu — najpierw trzeba go założyć.
+- Verta Suwałki: boisko niepotwierdzone — otoczenie przybliżone w mieście klubu (MODEL).

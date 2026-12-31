@@ -91,13 +91,20 @@ export function dachMembrany(g: Geo, gP: Geo | null, s: SciezkaBryly, n: number,
 }
 
 /** Dach płaski od krawędzi trybuny do elewacji: poliwęglan przy boisku, dalej blacha; pod spodem wsporniki kratowe. */
-export function dachPlaski(g: Geo, gP: Geo | null, s: SciezkaBryly, obrys: P2[], uF: number, uT: number, zapas: number, wych: number, yF: number, maszty: boolean, d: NonNullable<BrylaStadionu["dachPlaski"]>, snieg: boolean, lekka: boolean) {
-  const K = kolor(snieg ? "#f1f4f7" : d.kol), S = kolor(d.kol).multiplyScalar(0.86), D = kolor(d.dzwigar), P = kolor(snieg ? "#eef2f5" : "#cfd9de"), ts = podzial(s, 6), ob = (t: number) => Math.max(uT + 1, uObrysu(s, obrys, t, uT + zapas) + wych), uZ = ts.map(ob);
+export function dachPlaski(g: Geo, gP: Geo | null, s: SciezkaBryly, obrys: P2[], uF: number, uT: number, zapas: number, maks: number, wych: number, yF: number, maszty: boolean, d: NonNullable<BrylaStadionu["dachPlaski"]>, snieg: boolean, lekka: boolean) {
+  const K = kolor(snieg ? "#f1f4f7" : d.kol), S = kolor(d.kol).multiplyScalar(0.86), D = kolor(d.dzwigar), P = kolor(snieg ? "#eef2f5" : "#cfd9de"), ts = podzial(s, 6), ob = (t: number) => Math.max(uT + 1, Math.min(uT + maks, uObrysu(s, obrys, t, uT + zapas)) + wych), uZ = ts.map(ob);
   const y = (u: number, z: number) => yF + (d.wznos * (u - uF)) / Math.max(1, z - uF), uM = uF + (uT - uF) * d.poliweglan;
   for (let i = 0; i < ts.length - 1; i++) {
     const a = ts[i], b = ts[i + 1], za = uZ[i], zb = uZ[i + 1], p = (t: number, u: number, z: number, o = 0) => s.map(t, u, y(u, z) + o);
     if (uM > uF + 0.1) (gP ?? g).quad(p(a, uF, za), p(b, uF, zb), p(b, uM, zb), p(a, uM, za), P);
-    g.rodzaj = 1; g.quad(p(a, uM, za), p(b, uM, zb), p(b, zb, zb), p(a, za, za), K); g.quad(p(a, za, za, -0.5), p(b, zb, zb, -0.5), p(b, uM, zb, -0.5), p(a, uM, za, -0.5), S); g.rodzaj = 0;
+    // połać z płyt: pasy w poprzek o lekko różnych odcieniach, rynna przy elewacji i przy pasie przezroczystym; zaplecze — osobny, niższy dach
+    const gz = d.zaplecze ? uT + d.zaplecze.od : Infinity, ka = Math.min(za, gz), kb = Math.min(zb, gz), PAS = lekka ? 2 : 4; g.rodzaj = 1;
+    for (let q = 0; q < PAS; q++) { const f0 = q / PAS, f1 = (q + 1) / PAS, ton = K.clone().multiplyScalar(0.93 + 0.07 * (((i * 7 + q * 3) % 5) / 4)); g.quad(p(a, uM + (ka - uM) * f0, za), p(b, uM + (kb - uM) * f0, zb), p(b, uM + (kb - uM) * f1, zb), p(a, uM + (ka - uM) * f1, za), ton); }
+    if (za > gz || zb > gz) {
+      const Z = kolor(snieg ? "#eef1f4" : d.zaplecze!.kol), n = d.zaplecze!.nizej; g.quad(p(a, ka, za, -n), p(b, kb, zb, -n), p(b, zb, zb, -n), p(a, za, za, -n), Z); g.rodzaj = 0; g.quad(p(a, ka, za, -n), p(b, kb, zb, -n), p(b, kb, zb), p(a, ka, za), K);
+    } else if (!lekka) { g.rodzaj = 0; const R = K.clone().multiplyScalar(0.55); g.quad(p(a, za - 1, za, 0.03), p(b, zb - 1, zb, 0.03), p(b, zb - 0.4, zb, 0.03), p(a, za - 0.4, za, 0.03), R); }
+    if (!lekka) { g.rodzaj = 0; belka(g, p(a, uM, za, 0.05), p(a, ka, za, 0.05), 0.14, K.clone().multiplyScalar(0.72)); }
+    g.rodzaj = 1; g.quad(p(a, za, za, -0.5), p(b, zb, zb, -0.5), p(b, uM, zb, -0.5), p(a, uM, za, -0.5), S); g.rodzaj = 0;
     g.quad(p(a, uF, za, -0.55), p(b, uF, zb, -0.55), p(b, uF, zb, 0.15), p(a, uF, za, 0.15), K); g.quad(p(a, za, za, -0.55), p(b, zb, zb, -0.55), p(b, zb, zb, 0.3), p(a, za, za, 0.3), K);
     belka(g, p(a, uM, za, -0.3), p(b, uM, zb, -0.3), 0.3, D);
     if (!lekka) for (const f of [0.3, 0.6]) { const u = uF + (uT - uF) * f; belka(g, p(a, u, za, -0.65), p(b, u, zb, -0.65), 0.2, D); }
@@ -105,7 +112,7 @@ export function dachPlaski(g: Geo, gP: Geo | null, s: SciezkaBryly, obrys: P2[],
   // wsporniki: pas dolny schodzi ku słupowi za ostatnim rzędem
   const krok = s.luk ? Math.max(0.2, d.krok / Math.max(12, s.r0 + uT)) : d.krok; g.rodzaj = 1;
   for (let t = s.t0 + krok / 2; t < s.t1; t += krok) {
-    const z = ob(t), seg = lekka ? 3 : 7, u = (f: number) => uF + 0.4 + (uT - uF) * f, go = (f: number) => s.map(t, u(f), y(u(f), z) - 0.55), dol = (f: number) => s.map(t, u(f), y(u(f), z) - 0.9 - 2.6 * f);
+    const z = Math.min(ob(t), d.zaplecze ? uT + d.zaplecze.od : Infinity), seg = lekka ? 3 : 7, u = (f: number) => uF + 0.4 + (uT - uF) * f, go = (f: number) => s.map(t, u(f), y(u(f), z) - 0.55), dol = (f: number) => s.map(t, u(f), y(u(f), z) - 0.9 - 2.6 * f);
     belka(g, go(0), go(1), 0.26, D); belka(g, dol(0), dol(1), 0.28, D);
     for (let k = 1; k <= seg; k++) { belka(g, go(k / seg), dol(k / seg), 0.13, D); belka(g, go((k - 1) / seg), dol(k / seg), 0.13, D); }
     if (d.nadDachem) { // trójnóg nad dachem: szczyt nad ostatnim rzędem, zastrzały do krawędzi, ku elewacji i na boki
@@ -121,8 +128,8 @@ export function dachPlaski(g: Geo, gP: Geo | null, s: SciezkaBryly, obrys: P2[],
   }
 }
 /** Elewacja wzdłuż obrysu: lamele, siatka z membrany, panele albo szkło; pod nią słupy, gdy zaczyna się nad ziemią. */
-export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas: number, yG: number, w: NonNullable<BrylaStadionu["powloka"]>, lekka: boolean) {
-  const K = kolor(w.kol), ciemny = K.clone().multiplyScalar(0.7), beton = kolor("#9b9c98"), ts = podzial(s, 5, 0.08), uZ = ts.map((t) => uObrysu(s, obrys, t, uT + zapas));
+export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas: number, maks: number, yG: number, w: NonNullable<BrylaStadionu["powloka"]>, lekka: boolean) {
+  const K = kolor(w.kol), ciemny = K.clone().multiplyScalar(0.7), beton = kolor("#9b9c98"), SZKLO = kolor("#2f4250"), ts = podzial(s, 5, 0.08), ob = (t: number) => Math.min(uT + maks, uObrysu(s, obrys, t, uT + zapas)), uZ = ts.map(ob);
   const pr = w.profil ?? [[0, 0], [1, 0]], wych = (f: number) => { let i = 0; while (i < pr.length - 2 && f > pr[i + 1][0]) i++; const [a, x] = pr[i], [b, y] = pr[i + 1]; return x + ((y - x) * (f - a)) / (b - a); };
   const H = yG - w.od, p = (i: number, f: number, o = 0) => s.map(ts[i], uZ[i] + wych(f) + o, w.od + H * f), n = w.typ === "lamele" ? Math.round(H / (lekka ? 1.8 : 0.9)) : Math.max(pr.length - 1, w.profil ? 10 : 1);
   for (let i = 0; i < ts.length - 1; i++) {
@@ -136,7 +143,17 @@ export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas:
   }
   const dl = Math.abs(s.t1 - s.t0) * (s.luk ? Math.max(12, s.r0 + uT) : 1), m = Math.max(1, Math.round(dl / (w.podzial ?? 8)));
   for (let q = 0; q < m; q++) {
-    const t = s.t0 + ((s.t1 - s.t0) * (q + 0.5)) / m, z = uObrysu(s, obrys, t, uT + zapas), P = (f: number, o: number) => s.map(t, z + wych(f) + o, w.od + H * f);
+    const t = s.t0 + ((s.t1 - s.t0) * (q + 0.5)) / m, z = ob(t), P = (f: number, o: number) => s.map(t, z + wych(f) + o, w.od + H * f);
+    const hb = ((s.t1 - s.t0) / m) * 0.5, sc = (k: number, f: number, y: number, o: number) => s.map(t + k * hb, z + wych(f) + o, y); // przęsło elewacji: k −1…1
+    if (w.od > 2) { // cofnięty przeszklony parter z drzwiami
+      g.quad(sc(-1, 0, 0, -3), sc(1, 0, 0, -3), sc(1, 0, w.od, -3), sc(-1, 0, w.od, -3), q % 3 === 1 ? kolor("#d9b45a").multiplyScalar(0.55) : SZKLO);
+      if (!lekka) { belka(g, sc(0, 0, 0, -2.95), sc(0, 0, w.od, -2.95), 0.14, ciemny); belka(g, sc(-1, 0, 2.6, -2.95), sc(1, 0, 2.6, -2.95), 0.16, ciemny); }
+    } else if (w.typ === "panele" && q % 4 === 2) { // wejście: portal z daszkiem
+      g.quad(sc(-0.6, 0, 0, 0.12), sc(0.6, 0, 0, 0.12), sc(0.6, 0, 3.4, 0.12), sc(-0.6, 0, 3.4, 0.12), SZKLO); g.quad(sc(-0.75, 0, 3.6, 0), sc(0.75, 0, 3.6, 0), sc(0.75, 0, 3.6, 2.4), sc(-0.75, 0, 3.6, 2.4), ciemny); belka(g, sc(-0.75, 0, 3.5, 2.4), sc(0.75, 0, 3.5, 2.4), 0.25, ciemny);
+    }
+    if (w.typ === "panele") for (let y = Math.max(w.od, 3.2) + 1.2, n = 0; y + 1.7 < yG - 1; y += 3.6, n++) if ((q + n) % 5) { // pasy okien na piętrach
+      const f = (y - w.od) / H; g.quad(sc(-0.86, f, y, 0.06), sc(0.86, f, y, 0.06), sc(0.86, f, y + 1.7, 0.06), sc(-0.86, f, y + 1.7, 0.06), SZKLO); if (!lekka) for (const k of [-0.43, 0, 0.43]) belka(g, sc(k, f, y, 0.09), sc(k, f, y + 1.7, 0.09), 0.1, K);
+    }
     if (w.od > 0.5) belka(g, s.map(t, z - 0.6, 0), s.map(t, z - 0.6, w.od), 0.6, beton);
     if (w.podzial && !(lekka && w.typ === "lamele")) for (let k = 0, c = w.profil ? 8 : 1; k < c; k++) belka(g, P(k / c, w.typ === "lamele" ? -0.25 : 0.06), P((k + 1) / c, w.typ === "lamele" ? -0.25 : 0.06), w.typ === "stelaz" ? 0.35 : 0.16, w.typ === "siatka" || w.typ === "stelaz" ? K : ciemny);
   }
