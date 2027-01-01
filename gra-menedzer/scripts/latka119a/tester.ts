@@ -6,7 +6,7 @@
 //     (przeładowanie dostaje NOWY index.html), porządki usuwają tylko zbędne pliki, strona wysyła PORZADKI po starcie.
 //  B. (36) Kalendarz: przewijanie na kolejne lata (‹ › o miesiąc, « » o rok, bez granicy) i wpisy w kolejnych latach
 //     (planowe kolejki sezonów +1…+3, święta) — kariera menedżera i zawodnika (ta sama funkcja zdarzeniaKalendarza).
-//  C. (33) Ikona Androida z aluminiową ramką: pliki warstw (rozmiar, przezroczystość, strefa bezpieczna), app.json, manifest PWA.
+//  C. (33) Ikona Androida: pliki warstw (rozmiar, przezroczystość, strefa bezpieczna), app.json, manifest PWA.
 //  D. (35) Start aplikacji: leniwe ekrany i odroczona praca przy starcie (statycznie: App.tsx).
 //  E. (38) Testery „przepisy r9b” i „trener-kariera” w repozytorium (scripts/), z jasnym komunikatem o brakującym module.
 //   npx tsx scripts/latka119a/tester.ts
@@ -144,10 +144,10 @@ function czescB() {
 // ───────────────────────── C. ikona Androida ─────────────────────────
 function pngInfo(p: string) { const b = fs.readFileSync(path.join(GRA, p)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), typ: b[25], rozm: b.length }; }
 function czescC() {
-  console.log("\nC. (33) Ikona Androida z aluminiową ramką");
+  console.log("\nC. (33) Ikona Androida");
   const app = JSON.parse(czytaj("app.json")).expo.android.adaptiveIcon;
   for (const k of ["foregroundImage", "backgroundImage", "monochromeImage"]) ok(app[k] && fs.existsSync(path.join(GRA, app[k])), `app.json adaptiveIcon.${k} → ${app[k]}`);
-  const fg = pngInfo("assets/android-icon-foreground.png"), bg = pngInfo("assets/android-icon-background.png"), mo = pngInfo("assets/android-icon-monochrome.png"), pwa = pngInfo("assets/ikona/ikona9-android-512.png");
+  const fg = pngInfo(app.foregroundImage), bg = pngInfo(app.backgroundImage), mo = pngInfo(app.monochromeImage), pwa = pngInfo("assets/ikona/swiaty-maska-512.png");
   ok(fg.w === 1024 && fg.h === 1024 && fg.typ === 6, `pierwszy plan 1024×1024 z przezroczystością (${fg.w}×${fg.h}, typ ${fg.typ})`);
   ok(bg.w === 1024 && bg.h === 1024, `tło 1024×1024 (${bg.w}×${bg.h})`);
   ok(mo.typ === 6, "monochrom z kanałem alfa");
@@ -155,7 +155,7 @@ function czescC() {
   ok(fg.rozm > 100_000, `pierwszy plan nie jest pusty (${Math.round(fg.rozm / 1024)} kB — dawniej przezroczysty kwadrat)`);
   ok(/ramkaAndroid\.py/.test(czytaj("scripts/studio-grafiki/generatory/logoGry/README.md")), "README generatora: przepis ramki (Blender) i składania");
   const bs = czytaj("scripts/build-strona.mjs");
-  ok(/ikona9-android-512\.png[\s\S]{0,200}maskable/.test(bs), "manifest PWA: ikona z ramką jako „maskable”");
+  ok(/swiaty-maska-512\.png/.test(bs) && /ikona-android-\$\{b\}\.png[\s\S]{0,120}maskable/.test(bs), "manifest PWA: wersja z bezpiecznym kołem jako „maskable”");
   const kod = czytaj("scripts/studio-grafiki/generatory/logoGry/ikonaAndroid.py") + czytaj("scripts/studio-grafiki/generatory/logoGry/ramkaAndroid.py");
   ok(!/https?:\/\//.test(kod), "generator bez pobierania cudzych grafik (brak adresów URL)");
 }

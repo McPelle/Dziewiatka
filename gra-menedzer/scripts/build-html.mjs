@@ -65,7 +65,7 @@ catch(e){setTimeout(function(){throw e;});if(n.onerror)n.onerror({type:"error",t
 
 // 5) Ikona aplikacji (apple-touch-icon + favicon) jako data URI — „Dodaj do ekranu początkowego".
 let ikonaTagi = "";
-const p180 = join(IKONY, "ikona9-180.png"), p512 = join(IKONY, "ikona9-512.png");
+const p180 = join(IKONY, "swiaty-180.png"), p512 = join(IKONY, "swiaty-512.png");
 if (existsSync(p180)) {
   const b180 = readFileSync(p180).toString("base64");
   const b512 = existsSync(p512) ? readFileSync(p512).toString("base64") : b180;
@@ -75,7 +75,7 @@ if (existsSync(p180)) {
     `<link rel="icon" type="image/png" sizes="180x180" href="data:image/png;base64,${b180}">`;
   console.error("Ikona wstrzyknięta (apple-touch-icon).");
 } else {
-  console.error("UWAGA: brak assets/ikona/ikona9-180.png — plik bez ikony.");
+  console.error("UWAGA: brak assets/ikona/swiaty-180.png — plik bez ikony.");
 }
 
 // 6) Złóż finalny, pojedynczy HTML.

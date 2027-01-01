@@ -4,7 +4,7 @@
     "slug": "gra-menedzer",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/ikona/swiaty-1024.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
@@ -12,16 +12,16 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#A7ABB1",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#0b1626",
+        "foregroundImage": "./assets/ikona/swiaty-android-przod.png",
+        "backgroundImage": "./assets/ikona/swiaty-android-tlo.png",
+        "monochromeImage": "./assets/ikona/swiaty-android-mono.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "pl.menedzer.gra"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/ikona/swiaty-favicon.png"
     },
     "backgroundColor": "#0d1f17",
     "primaryColor": "#f2c230",

@@ -31,6 +31,7 @@ export function kodIndexHtml({ wIk, ikonaStartu, skrypty, hash, numer, wersjaSw,
 <title>Dziewiątka: Piłkarski Świat</title>
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./ikona-180.png?v=${wIk}" />
+<link rel="icon" type="image/png" sizes="48x48" href="./ikona-48.png?v=${wIk}" />
 <link rel="icon" type="image/png" sizes="512x512" href="./ikona-512.png?v=${wIk}" />
 <style id="expo-reset">
   html, body { height: 100%; background: #070c14; overscroll-behavior: none; } /* iOS/Android: bez „gumki” całego dokumentu — gest zostaje w liście, którą przewija palec */

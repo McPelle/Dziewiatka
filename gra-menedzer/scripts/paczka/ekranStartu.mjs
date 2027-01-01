@@ -134,7 +134,7 @@ export function cssEkranu() {
   #nowa-wersja.blokada { pointer-events: none; }
   #nowa-wersja.blokada button { opacity: .55; }
   #nowa-wersja .nw-glowa { display: flex; align-items: center; gap: 11px; }
-  /* P10 („stary herb” u samej góry): w pasku nowej wersji obecny herb gry (ikona aplikacji z tarczą „9”, --dz-logo-gry z index.html),
+  /* P10 („stary herb” u samej góry): w pasku nowej wersji obecny znak gry (ikona aplikacji: „9” na tle trzech światów, --dz-logo-gry z index.html),
      a nie dawny emblemat z piłką w złotym kółku; piłka toczy się tylko w trakcie pobierania */
   #nowa-wersja .nw-ikona { position: relative; flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--dz-logo-gry, var(--dz-pilka)) center / cover no-repeat; box-shadow: 0 2px 6px rgba(0,0,0,.45); }
   #nowa-wersja.pobieranie .nw-ikona { border-radius: 50%; box-shadow: none; background: var(--dz-pilka) center / 26px no-repeat, radial-gradient(circle, ${A("akcent", 0.22)} 0%, transparent 70%); }

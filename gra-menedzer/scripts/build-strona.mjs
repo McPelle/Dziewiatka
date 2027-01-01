@@ -128,19 +128,20 @@ const hash = sha(startoweN.join("|") + leniweN.join("|"), 10);
 console.error(`JS: startowe ${startoweN.length} (${(startoweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB), części leniwe ${leniweN.length} (${(leniweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB); obrazy wyjęte z JS: ${osadzone} (${(osadzoneB / 1048576).toFixed(1)} MB base64); moduły obrazów zebrane w tablice: ${modulyObrazow}`);
 
 // 4) Ikony + manifest.
-for (const [z, d] of [["ikona9-180.png", "ikona-180.png"], ["ikona9-512.png", "ikona-512.png"], ["ikona9-android-512.png", "ikona-android-512.png"]]) if (existsSync(join(IKONY, z))) cpSync(join(IKONY, z), join(OUT, d));
+// wybór gracza 1.01.2027: biała „9” w złocie na tle trzech światów (assets/ikona/swiaty-*, generator scripts/studio-grafiki/generatory/logoGry/ikonaEw1Komplet.py)
+for (const [z, d] of [["swiaty-180.png", "ikona-180.png"], ["swiaty-192.png", "ikona-192.png"], ["swiaty-512.png", "ikona-512.png"], ["swiaty-maska-192.png", "ikona-android-192.png"], ["swiaty-maska-512.png", "ikona-android-512.png"], ["swiaty-favicon.png", "ikona-48.png"]]) cpSync(join(IKONY, z), join(OUT, d));
 // ikona ekranu ładowania wpisana w index.html (data URI) — bez osobnego zapytania, więc nie „dochodzi” po napisie
-const ikonaStartu = existsSync(join(IKONY, "ikona9-180.png")) ? "data:image/png;base64," + readFileSync(join(IKONY, "ikona9-180.png")).toString("base64") : "./ikona-180.png";
+const ikonaStartu = "data:image/png;base64," + readFileSync(join(IKONY, "swiaty-180.png")).toString("base64");
 // wersja ikon = skrót zawartości — po zmianie logo telefony i przeglądarki pobierają nową ikonę (inne adresy)
-const wIk = existsSync(join(IKONY, "ikona9-512.png")) ? sha(readFileSync(join(IKONY, "ikona9-512.png")), 8) : "0";
+const wIk = sha(Buffer.concat(["swiaty-512.png", "swiaty-maska-512.png"].map((f) => readFileSync(join(IKONY, f)))), 8);
 writeFileSync(join(OUT, "manifest.webmanifest"), JSON.stringify({
   name: "Dziewiątka: Piłkarski Świat", short_name: "Dziewiątka: Piłkarski Świat", lang: "pl", // nazwa gry od 2.0.0 (decyzja gracza 15.12)
   description: "Polska gra piłkarska: kariera menedżera i kariera zawodnika w jednym świecie — od klasy C po Ekstraklasę.",
   start_url: "./", scope: "./", display: "standalone", orientation: "portrait",
   background_color: "#0b1626", theme_color: "#0e1a2e",
-  icons: [{ src: `./ikona-180.png?v=${wIk}`, sizes: "180x180", type: "image/png" }, { src: `./ikona-512.png?v=${wIk}`, sizes: "512x512", type: "image/png", purpose: "any" },
-    // Android sam przycina ikonę (koło, zaokrąglony kwadrat…): osobna wersja z okrągłą tablicą w aluminiowej ramie — brzeg zawsze szary
-    ...(existsSync(join(IKONY, "ikona9-android-512.png")) ? [{ src: `./ikona-android-512.png?v=${wIk}`, sizes: "512x512", type: "image/png", purpose: "maskable" }] : [])],
+  icons: [...[["180", 180], ["192", 192], ["512", 512]].map(([n, b]) => ({ src: `./ikona-${n}.png?v=${wIk}`, sizes: `${b}x${b}`, type: "image/png", purpose: "any" })),
+    // Android sam przycina ikonę (koło, zaokrąglony kwadrat…): w tych „9” jest mniejsza i mieści się w bezpiecznym kole, tło sięga brzegów
+    ...[192, 512].map((b) => ({ src: `./ikona-android-${b}.png?v=${wIk}`, sizes: `${b}x${b}`, type: "image/png", purpose: "maskable" }))],
 }, null, 2));
 
 // 5) index.html — szablon w scripts/paczka/indexHtml.mjs (pasek „Nowa wersja”, sprawdzanie wersji przy starcie, ładowanie z postępem).

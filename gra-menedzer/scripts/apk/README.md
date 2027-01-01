@@ -30,4 +30,4 @@ przeglądarki, przeniesienie byłoby osobnym projektem.
 - W APK pominąć rejestrację `sw.js` i sprawdzanie `wersja-gry.json` (`wAplikacji()`): pliki są w APK, aktualizacja = nowy APK; inaczej
   service worker skopiowałby ~300 MB drugi raz do pamięci podręcznej.
 - Rozmiar: `glosy/` (31 MB) i `skaner/` (8 MB) można pobierać na żądanie zamiast pakować.
-- Ikona: domyślna Capacitora — do podmiany na ikonę gry (generator ikony Androida jest w gałęzi studia grafiki).
+- Ikona gry: `assets/ikona/android-res` (gotowe zasoby `mipmap-*`), `buduj-apk.sh` kopiuje je do powłoki przy każdym budowaniu.

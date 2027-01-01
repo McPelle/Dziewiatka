@@ -17,7 +17,7 @@ const spij = (ms) => new Promise((r) => setTimeout(r, ms));
 let bledy = 0, testow = 0; const zrzuty = [];
 const ok = (w, t) => { testow++; if (w) console.log(`  ✓ ${t}`); else { bledy++; console.log(`  ✗ ${t}`); } };
 
-const IKONA = fs.readFileSync(path.join(GRA, "assets/ikona/ikona9-180.png"));
+const IKONA = fs.readFileSync(path.join(GRA, "assets/ikona/swiaty-180.png"));
 const CO = ["Nowy ekran aktualizacji w stylu gry: noc meczowa, murawa i piłka tocząca się po pasku postępu",
   "Pasek nowej wersji w trakcie gry wygląda jak menu gry — procenty, megabajty i jeden przycisk",
   "Przy wolnym łączu widać szacowany czas, a gra może wystartować w obecnej wersji"];

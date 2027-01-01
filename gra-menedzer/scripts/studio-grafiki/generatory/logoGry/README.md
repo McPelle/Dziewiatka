@@ -85,13 +85,14 @@ Zapisuje `assets/android-icon-foreground.png` (pierścień ≈ 60% kadru — str
 (ikona „maskable” manifestu PWA, pierścień ≈ 80% kadru). `app.json` → `android.adaptiveIcon` wskazuje te pliki.
 `wepnij-ramke` nie nadpisuje już ikon Androida.
 
-## Ikona w stylu wejścia do gry EW1 (2.4.0, IKO1 — propozycje do wyboru)
+## Ikona „Trzy światy” w stylu wejścia do gry EW1 (2.4.0; IKO1 — cztery propozycje, IKO2 — komplet po wyborze gracza)
 
-Cztery propozycje w barwach, świetle i złocie ekranu startowego „Trzy światy” i menu „Noc meczowa”: A — zawodnik tyłem z menu, B — nasza tarcza, C — biała „9” w złocie na tle trzech światów, D — złota „9”, której oczko jest piłką. Arkusz: `docs/zrzuty/grafika-240/18-ikona-cztery-propozycje.jpg`. W grze nic jeszcze nie jest podmienione.
+Cztery propozycje w barwach, świetle i złocie ekranu startowego „Trzy światy” i menu „Noc meczowa”: A — zawodnik tyłem z menu, B — nasza tarcza, C — biała „9” w złocie na tle trzech światów, D — złota „9”, której oczko jest piłką. Arkusz: `docs/zrzuty/grafika-240/18-ikona-cztery-propozycje.jpg`. Gracz wybrał C (1.01.2027).
 
 1. Bryły B, C, D (Cycles, ok. 2–3 min każda): `python3.13 ikonaEw1.py <B|C|D> <katalog>/<B|C|D>.png --probki 192 --px 1400` (moduł `bpy`) albo `blender -b --factory-startup -P ikonaEw1.py -- …`. Światło otoczenia to `studio.exr` z Blendera — tylko przy renderze, pliku nie ma w repo.
 2. Zawodnik A z silnika gry: polecenia w nagłówku `ikonaEw1Sklad.py` (`scripts/obraz3d/pamiec.mjs --scen dziewiatka`, raz z numerem, raz bez, `--dna 90902`).
 3. `python3 ikonaEw1Sklad.py <katalog> <wyniki>` — tła z `assets/wejscie`, osobno iOS (pełny kwadrat 1024 bez przezroczystości), przód i tło Androida (1024 = 108 dp) oraz jednobarwna sylwetka. Skrypt przerywa pracę, jeśli znak wychodzi poza bezpieczne koło Androida (promień 33 dp).
 4. `node ikonaEw1Arkusz.mjs <wyniki> <arkusz.jpg> --ekrany <katalog>` — arkusz i cztery ekrany telefonu w prawdziwej wielkości.
 
-Po wyborze gracza zostaje zapisanie kompletu: iOS 180, PWA 192 i 512 (zwykłe i maskowalne), Android (przód, tło, jednobarwna), favicon i ekran wczytywania.
+5. `python3 ikonaEw1Komplet.py <wyniki> <katalog>/C.png` — komplet wybranej ikony, ten sam obraz w każdym pliku: `assets/ikona/swiaty-*.png` (1024, 512, 192, 180; maskowalne 192 i 512; Android przód, tło, jednobarwna; favicon; kafel startowy), `assets/ikona/android-res` (gotowe zasoby dla `scripts/apk`), `assets/wejscie/znak.webp` (sama „9” bez tła) i kafel w `src/ui/zasoby/logo.ts`. Podbija `assets/ikona/wersja.txt`; adresy ikon na stronie mają skrót zawartości, więc przeglądarka nie trzyma starych.
+6. `npx tsx scripts/grafika4k/znakGry.ts` — sprawdza pliki, podpięcie (app.json, manifest, strona, powłoka Androida) i to, że żaden moduł gry nie wczytuje dawnej tarczy. Dawne pliki (`ikona9-*`, `android-icon-*`, `icon.png`, `favicon.png`, `splash-icon.png`, `src/ui/zasoby/logoDawne.ts`) zostają w repo, ale nic ich nie używa.

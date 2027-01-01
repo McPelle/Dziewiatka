@@ -22,7 +22,7 @@ let bledy = 0, testow = 0; const zrzuty = [];
 const ok = (w, t) => { testow++; if (w) console.log(`  ✓ ${t}`); else { bledy++; console.log(`  ✗ ${t}`); } };
 
 // ───── sztuczne wydania ─────
-const IKONA = fs.readFileSync(path.join(GRA, "assets/ikona/ikona9-180.png"));
+const IKONA = fs.readFileSync(path.join(GRA, "assets/ikona/swiaty-180.png"));
 const ikonaStartu = "data:image/png;base64," + IKONA.toString("base64");
 const wyd = new Map();
 function wydanie(k) {

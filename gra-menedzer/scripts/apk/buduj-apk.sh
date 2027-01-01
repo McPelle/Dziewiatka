@@ -41,6 +41,8 @@ if [ ! -d "$W/cap/android" ]; then
   sed -i 's/<activity /<activity android:screenOrientation="portrait" /' android/app/src/main/AndroidManifest.xml
 fi
 cd "$W/cap" && npx cap sync android
+# ikona gry w miejsce domyślnej Capacitora: przód, tło i wersja jednobarwna (Android 8+), kafel i koło (starsze)
+cp -r "$REPO/assets/ikona/android-res/." android/app/src/main/res/
 
 # 4) Wydanie + podpis lokalnym kluczem (keytool z JDK)
 [ -f "$KS" ] || { mkdir -p "$(dirname "$KS")"; chmod 700 "$(dirname "$KS")"; keytool -genkeypair -keystore "$KS" -alias dziewiatka -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Dziewiatka, C=PL"; }

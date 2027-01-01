@@ -98,8 +98,8 @@ async function main() {
   const html = kodIndexHtml({ wIk: "test123", ikonaStartu: "data:x", skrypty: [], hash: "h", numer: "2.1.7", wersjaSw: "w" });
   ok(/--dz-logo-gry: url\("\.\/ikona-180\.png\?v=test123"\)/.test(html) && /\.nw-ikona \{[^}]*var\(--dz-logo-gry/.test(html), "pasek „Nowa wersja” (u samej góry): herb gry z ikony aplikacji zamiast piłki w złotym kółku");
   ok(/\.pobieranie \.nw-ikona \{[^}]*--dz-pilka/.test(html), "w trakcie pobierania aktualizacji toczy się piłka (postęp), po pobraniu — herb gry");
-  const ik = fs.readdirSync(path.join(GRA, "assets/ikona")).filter((f) => f.endsWith(".png"));
-  ok(ik.every((f) => f.startsWith("ikona9-")), "ikony aplikacji tylko z nowym herbem (ikona9-*)");
+  const uzyte = [czytaj("app.json"), czytaj("scripts/build-strona.mjs"), czytaj("scripts/build-html.mjs")].join("\n");
+  ok(!/ikona9-|android-icon-|assets\/icon\.png|assets\/favicon\.png/.test(uzyte) && /swiaty-180\.png/.test(uzyte), "ikony aplikacji tylko z nowym znakiem (assets/ikona/swiaty-*)");
 
   // ——— 5. 3D i ruch ———
   console.log("60.5 Tła 3D na żywo i przejścia");
