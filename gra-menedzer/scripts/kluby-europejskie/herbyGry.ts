@@ -99,7 +99,7 @@ export function audytHerbow(): WynikAudytu {
   for (const t of Object.values(TRENERZY)) for (const h of t.historia ?? []) licz("6c. historia trenerów", h.klub);
   for (const z of KLUBY_ZAGR) licz("6d. sparingi z rywalami zagranicznymi", z.n);
   // poprawność: ta sama nazwa → różne herby; dwa kluby pucharowe z jednym herbem
-  const ROWNE = new Set(["obcy-uefa-59340|obcy-logo-hapoel-positive"]); // ten sam klub, dwie prawdziwe wersje herbu (sprawdzone)
+  const ROWNE = new Set(["obcy-uefa-59340|obcy-logo-hapoel-positive", "obcy-uefa-2607480|obcy-zira-fk-logo", "obcy-uefa-64374|obcy-fc-dynamo-brest-logo", "obcy-uefa-2602858|obcy-fk-iskra-danilovgrad-logo"]); // ten sam klub, dwie prawdziwe wersje herbu (sprawdzone)
   for (const [n, k] of Object.entries(HERBY_EURO_NAZWY)) { const o = HERB_OBCE_NAZWY[n]; if (o && o !== k && !ROWNE.has(`${k}|${o}`) && !ROWNE.has(`${o}|${k}`)) bledy.push(`„${n}”: kluby europejskie → ${k}, herby obce → ${o}`); }
   const wg = new Map<string, string[]>();
   for (const kl of klubyEuropejskie()) if (kl.herb) wg.set(kl.herb, [...(wg.get(kl.herb) ?? []), `${kl.id}`]);
