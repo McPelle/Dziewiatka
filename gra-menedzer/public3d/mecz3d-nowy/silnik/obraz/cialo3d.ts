@@ -125,7 +125,7 @@ const boli = (r: Rig | undefined) => { const a = r?.jednorazowa && /^lezyBol/.te
 /** Cały ruch postaci na tę klatkę z danych silnika (na żywo albo z zapisu powtórki). Zwraca lot zawarty w klipie główki — do odjęcia od wysokości. */
 export function ruchZSilnika(p: Postac, ak: AkcjaObrazu | null, ob: ObrazCiala | null, v: number, dt: number, f: number, pilka: THREE.Vector3): number {
   const cie = !!ob && ciecie(p, v, ob.nrC ?? 0);
-  if (ruchZPoz(p, ak?.ruch ?? null, f, dt, pilka) && ak) { ak = null; if (ob) ob = { ...ob, akcja: true, kontakty: [] }; } // ciało prowadzi ruch złożony na żywo: bez klipu
+  if (ruchZPoz(p, ak?.ruch ?? null, f, dt, pilka) && ak) { ak = null; if (ob) ob = { ...ob, akcja: true, kontakty: [] }; } else if (ak?.poza === "zongl") ak = null; /* żonglerka nie ma klipu: gdy warstwa jej nie rysuje, zostaje bieg */ // ciało prowadzi ruch złożony na żywo: bez klipu
   czekaZPoz(p, ob?.stoi && !ak && !ob.gest && !ob.rece && !ob.trzyma && !ob.wRekach && !(ob.czujny && v < 0.45) ? ob.stoi : null, f, v, dt, pilka);
   ustawStyl(p, v, dt, !!ak || !!ob?.gest || !!ob?.wRekach, ob?.zmecz ?? 0);
   const sl = !!ak && czySlizg(ak.poza); ustawSlizg(p.rig, sl ? ak!.poza : null, ak?.noga, ak?.t); if (ak) { p.poza = (sl ? "wslizg" : ak.poza) as Postac["poza"]; p.pozaT = Math.max(p.pozaT, Math.min(ak.zostalo, 0.6)); if (ak.kier) p.kierParady = ak.kier; if (ak.typStrzalu) p.g.userData.typStrzalu = ak.typStrzalu; if (ak.wysoka !== undefined) p.g.userData.paradaWysoka = ak.wysoka; if (ak.parada) p.g.userData.parada = ak.parada; }
