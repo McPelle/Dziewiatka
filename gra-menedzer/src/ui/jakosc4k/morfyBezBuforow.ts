@@ -5,7 +5,6 @@
 // 2.3.0 (3) Na karcie to samo: tekstura miała warstwę na każdy kształt, także pusty (koszulka 81 warstw, 19 używanych — 10 MB zamiast 2,5). Idą tylko warstwy z treścią, a spis „kształt → warstwa”
 // leży w nieużywanym kanale A pierwszej warstwy; cieniowanie czyta spis tylko dla kształtów, które w danej chwili coś ruszają. Numery i nazwy kształtów w grze się nie zmieniają.
 import * as THREE from "three";
-import { wspolneZera as pilnujZer } from "../mecz2/silnik/obraz/leniwaTablica";
 
 const morfy = new WeakSet<object>(); let nasluch = false;
 /** Tablica kształtów: na karcie ma pusty bufor, więc nie da się jej stamtąd odczytać. */ export const jestKsztaltem = (T: object): boolean => morfy.has(T);
@@ -33,8 +32,10 @@ export function wspolneZera(g: THREE.BufferGeometry | undefined): number { let b
 export const zeraCzyste = (): boolean => [...widoki.values()].every((t) => !(t as Float32Array).some((v) => v !== 0));
 if (typeof window !== "undefined") (window as unknown as { __zeraCzyste?: () => boolean }).__zeraCzyste = zeraCzyste;
 /** Osobno, żeby domknięcia nie trzymały w pamięci oddanej tablicy. */
-const wlasnaKopia = (a: THREE.BufferAttribute): void => { if (pustyMorf(a)) a.array = new (a.array.constructor as unknown as Klasa)(a.array.length); sprawdzone.delete(a); };
-function kopiaPrzyZapisie(a: THREE.BufferAttribute): void { void ZAPIS; pilnujZer(a, wlasnaKopia); }
+function kopiaPrzyZapisie(a: THREE.BufferAttribute): void {
+  const o = a as unknown as Record<string, unknown>, P = THREE.BufferAttribute.prototype as unknown as Record<string, (...x: unknown[]) => unknown>;
+  for (const m of ZAPIS) if (typeof P[m] === "function") o[m] = function (...x: unknown[]) { if (pustyMorf(a)) a.array = new (a.array.constructor as unknown as Klasa)(a.array.length); for (const k of ZAPIS) delete o[k]; sprawdzone.delete(a); return P[m].apply(a, x); };
+}
 /** To samo dla całej postaci albo modelu: także części schowane i siatki zapasowe (przed zagęszczeniem, wygładzeniem, z krótszą nogawką), które na kartę nie idą. */
 export function zeraWPostaci(korzen: THREE.Object3D): void {
   const byly = new Set<unknown>(), idz = (g: unknown) => { const q = g as THREE.BufferGeometry | null; if (!q?.isBufferGeometry || byly.has(q)) return; byly.add(q); wspolneZera(q); for (const v of Object.values(q.userData ?? {})) idz(v); };
@@ -52,7 +53,7 @@ export function wspolneKsztalty(korzen: THREE.Object3D, ms = Infinity): boolean 
 /** Geometria zgłasza się w three.js (nasłuch „dispose”) tuż przed pierwszym wysłaniem — wtedy znane są jej morfy. Tablica używana też jako zwykły atrybut tej geometrii zostaje. */
 function sluchaj(): void {
   if (nasluch) return; nasluch = true; const P = THREE.BufferGeometry.prototype as unknown as { addEventListener: (this: THREE.BufferGeometry, t: string, f: unknown) => void }, stare = P.addEventListener;
-  P.addEventListener = function (t, f) { if (t === "dispose") { wspolneZera(this); let zwykle: Set<object | undefined> | null = null; for (const l of Object.values(this.morphAttributes)) for (const a of l ?? []) { const T = tablica(a); if (!T || morfy.has(T)) continue; zwykle ??= new Set(Object.values(this.attributes).filter((q) => (((q as unknown as { data?: object }).data ?? q) as { _t?: unknown })._t !== null).map(tablica)); if (!zwykle.has(T)) morfy.add(T); } } return stare.call(this, t, f); };
+  P.addEventListener = function (t, f) { if (t === "dispose") { wspolneZera(this); let zwykle: Set<object | undefined> | null = null; for (const l of Object.values(this.morphAttributes)) for (const a of l ?? []) { const T = tablica(a); if (!T || morfy.has(T)) continue; zwykle ??= new Set(Object.values(this.attributes).map(tablica)); if (!zwykle.has(T)) morfy.add(T); } } return stare.call(this, t, f); };
   // tekstura kształtów powstaje w three.js (jedyna DataArrayTexture z liczbami Float32 w grze) i jest wysyłana raz; po utracie kontekstu buduje się od nowa z geometrii
   const oddaj = (t: THREE.Texture) => { const o = t.image as { data?: unknown } | null; if (o?.data instanceof Float32Array) o.data = null; };
   Object.defineProperty(THREE.DataArrayTexture.prototype, "onUpdate", { configurable: true, get(this: THREE.DataArrayTexture & { _poWyslaniu?: unknown }) { return this._poWyslaniu ?? (this.type === THREE.FloatType ? oddaj : null); }, set(this: { _poWyslaniu?: unknown }, f: unknown) { this._poWyslaniu = f; } });

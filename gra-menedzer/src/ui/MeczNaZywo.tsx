@@ -1,4 +1,3 @@
-import { MeczNaZywoNowy, nowyMeczWlaczony } from "./mecz2/przelacznik";
 import { wycisz as wyciszMuzyke } from "./muzyka";
 import { koloryDruzyn, przeczytajKomentarz } from "./dostepnosc"; // P118: tryb dla daltonistów i czytnik komentarza
 import { oznaczEkran } from "./stabilnosc/czarnaSkrzynka";
@@ -174,9 +173,7 @@ function zapiszPrzedWyjsciem(s: StanGry, para: [string, string], m: MeczLive) {
  *  komplet sędziów UEFA/FIFA. Opcjonalne — bez tego ekran zakłada mecz klubowy. */
 export interface MeczZewn extends MeczZewn3D { ust?: Partial<Ustawienia3D>; kitSedziow?: "uefa" | "fifa" }
 
-/** Nowy albo dotychczasowy mecz — wg przełącznika w ustawieniach (decyzja zapada przy otwarciu meczu i nie zmienia się w trakcie). */
-export function MeczNaZywo(p: Parameters<typeof MeczNaZywoDotad>[0]) { const [nowy] = useState(nowyMeczWlaczony); return nowy ? <MeczNaZywoNowy {...p} /> : <MeczNaZywoDotad {...p} />; }
-function MeczNaZywoDotad({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnikId, opcje: opcjeStartu }: { /** 2.0.3: kariera zawodnika — mecz z oczu tego zawodnika (gracz jest piłkarzem: bez taktyki i zmian menedżera) */ zawodnikId?: string;
+export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnikId, opcje: opcjeStartu }: { /** 2.0.3: kariera zawodnika — mecz z oczu tego zawodnika (gracz jest piłkarzem: bez taktyki i zmian menedżera) */ zawodnikId?: string;
   /** składy podane z góry (kariera zawodnika: mecz juniorów — kadry akademii obu klubów) */ opcje?: OpcjeStartu; s: StanGry; para: [string, string]; puchar?: { nazwa: string; dogrywka: boolean; neutralny: boolean; remis?: boolean; bilans?: { d: number; g: number }; oprawa?: OprawaMeczu }; zewn?: MeczZewn; onKoniec: (m: MeczLive) => void; onAnuluj: () => void }) {
   useEffect(() => oznaczEkran("mecz"), []); // czarna skrzynka + pasek nowej wersji czeka
   useEffect(() => { wyciszMuzyke(true); return () => wyciszMuzyke(false); }, []); // soundtrack cichnie na czas transmisji

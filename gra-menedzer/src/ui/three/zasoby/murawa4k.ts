@@ -85,10 +85,10 @@ if (uSztuczna > 0.5) { // sztuczna: równy odcień, rolki 4 m z włóknem w prze
 vec3 kierV = normalize(-vViewPosition); vec2 vh = vec2(dot(kierV, vMT), dot(kierV, vMB)); vh /= max(1e-4, length(vh)); float skos = 1.0 - abs(dot(kierV, normalize(cross(vMT, vMB))));
 float sheen = ko.x * dot(ko.yz, vh) + 0.35 * ko.x; if (dwa) sheen = 0.62 * sheen + 0.36 * (s2 * dot(d2, vh) + 0.35 * s2); // krata: pasy wzdłuż boiska słabsze od poprzecznych (razem spokojna różnica jasności)
 if (uLogo > 0.5) { float rr = length(pp), aa = atan(pp.y, pp.x), ksz = 1.0 - smoothstep(-0.12, 0.12, rr - (3.4 + 1.5 * cos(5.0 * aa))), obr = 1.0 - smoothstep(0.25, 0.4, abs(rr - 6.2)); sheen = mix(sheen, -(dot(vec2(0.0, 1.0), vh) + 0.35) * 1.1, max(ksz, obr) * (1.0 - smoothstep(7.0, 7.2, rr))); }
-sheen = 0.46 * sheen * (1.0 - 0.55 * nac.w) + 1.15 * dot(nac.xy, vh); // przygnieciona trawa kładzie się w stronę nacisku: od widza jaśniejsza, do widza ciemniejsza
+sheen = sheen * (1.0 - 0.55 * nac.w) + 1.15 * dot(nac.xy, vh); // przygnieciona trawa kładzie się w stronę nacisku: od widza jaśniejsza, do widza ciemniejsza
 float wysF = clamp(0.38 + uWys / 45.0, 0.6, 1.6); kol *= 1.0 - clamp((uWys - 28.0) * 0.004, -0.04, 0.12);
 float niereg = uKrzywe > 0.0 ? 0.6 + 0.8 * mSzum(pp * 0.15) : 1.0;
-kol *= 1.0 + 1.3 * uSheen * wysF * sheen * (0.55 + 0.45 * skos) * niereg * (uSztuczna > 0.5 ? 0.0 : 1.0); if (uSztuczna > 0.5) kol *= 1.0 + 0.1 * dot(nac.xy, vh) - 0.12 * nac.w;
+kol *= 1.0 + uSheen * wysF * sheen * (0.55 + 0.45 * skos) * niereg * (uSztuczna > 0.5 ? 0.0 : 1.0); if (uSztuczna > 0.5) kol *= 1.0 + 0.1 * dot(nac.xy, vh) - 0.12 * nac.w;
 // —— zużycie: mapa boiska, ślady meczu, łysiny z glebą ——
 vec2 mu = vec2(pp.x / uZasieg.x, pp.y / uZasieg.y) * 0.5 + 0.5; vec4 zm = texture2D(uMapa, mu); { vec2 poza = smoothstep(0.49, 0.5, abs(mu - 0.5)); zm = mix(zm, vec4(0.0, 0.0, 0.0, 0.5), max(poza.x, poza.y)); }
 float zuz = zm.r * uZuz * uLys * 1.25 + zm.g * min(1.0, uZuz * 1.6) * 0.85 + max(0.0, zm.a - 0.5) * 2.0 * uPlamy * (0.5 + uZuz);
@@ -106,9 +106,7 @@ float woda = uKaluze * uMokro <= 0.0 ? 0.0 : uKaluze * uMokro * smoothstep(0.64,
 float farba = 0.0;
 if (uLinie > 0.5) {
   vec2 pl = pp + uKrzywe * 0.18 * vec2(mSzum(pp.yx * 0.09) - 0.5, mSzum(pp * 0.09 + 5.0) - 0.5);
-  float dL = sdLinie(pl), hw = ${GLSL_POL_LINII} + uKrzywe * 0.03, aa = max(fwidth(dL), 1e-4), aP = 0.5 * length(fwidth(pl)); vec2 lX = dFdx(pl), lY = dFdy(pl);
-  if (aP > 0.1 && dL < 3.0 * aP + 0.2) { vec2 nL = vec2(sdLinie(pl + vec2(0.03, 0.0)) - sdLinie(pl - vec2(0.03, 0.0)), sdLinie(pl + vec2(0.0, 0.03)) - sdLinie(pl - vec2(0.0, 0.03))); float nD = length(nL); if (nD > 1e-5) aP = min(aP, 0.7 * (abs(dot(lX, nL)) + abs(dot(lY, nL))) / nD); }
-  aa = max(aa, aP); float hwE = max(hw, aa * 0.75), pokr = sqrt(hw / hwE);
+  float dL = sdLinie(pl), hw = ${GLSL_POL_LINII} + uKrzywe * 0.03, aa = max(max(fwidth(dL), 0.5 * length(fwidth(pl))), 1e-4); float hwE = max(hw, aa * 0.75), pokr = sqrt(hw / hwE);
   float dF = dL - (tA.b - 0.638) * 0.034 * bl; farba = (1.0 - smoothstep(hwE - aa, hwE + aa, dF)) * pokr; // brzeg po źdźbłach
   if (uFarba > 0.0 && farba > 0.0) farba *= 1.0 - uFarba * smoothstep(0.35, 0.75, mFbm(pp * 2.7) + (0.6 - tA.b) * 0.5);
   farba *= mix(1.0, 0.2 + 0.8 * smoothstep(0.12, 0.5, tA.b), bl); farba *= mix(1.0, 0.75 + 0.25 * tA.b, lysa) * (1.0 - woda * 0.7);

@@ -113,7 +113,7 @@ function zbuduj(): THREE.WebGLRenderer | null {
     const canvas = document.createElement("canvas"); canvas.width = 2; canvas.height = 2;
     const nowy = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false, powerPreference: "low-power" });
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (wlasneZwolnienie) return; diagRenderera.utraty++; if (r === nowy) { r = null; diagRenderera.zywy = false; sprzataj(); } });
-    (globalThis as { __sluchaczeKarty?: (r: object) => void }).__sluchaczeKarty?.(nowy); morfyBezBuforow(nowy); zasoby = new ZasobyKarty().podlacz(nowy); // 2.3.0: kształty osób tylko jako tekstura; spis wszystkiego, co ten kontekst wysłał na kartę
+    morfyBezBuforow(nowy); zasoby = new ZasobyKarty().podlacz(nowy); // 2.3.0: kształty osób tylko jako tekstura; spis wszystkiego, co ten kontekst wysłał na kartę
     const render0 = nowy.render.bind(nowy); // 2.1.25 (G24): geometrie z morfami rysowane przez ten renderer (limit MB tekstur morfów)
     nowy.render = (s: THREE.Object3D, k: THREE.Camera) => { try { notujMorfy(nowy, s); } catch { /* */ } render0(s, k); };
     r = nowy; bledy = 0; diagRenderera.utworzone++; diagRenderera.zywy = true;

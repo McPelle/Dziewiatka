@@ -8,8 +8,6 @@
 //
 // Jedno miejsce dla scen poza meczem (szatnia, konferencja, zdjęcie drużyny); Mecz3D woła to samo przez hak (patrz raport/README).
 // Materiały i geometrie współdzielone (pamięć podręczna wg koloru) — zero alokacji na klatkę.
-import { pora, oddechKroku, poraP, miejsce, KROKOWE } from "./mecz2/silnik/obraz/szybkieWczytanie";
-const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce();
 import { lodowka3d, torbaMedyczna3d } from "./three/rzeczyLawki3d";
 import { szafa4k, ubranieSztabu } from "./ubranieOsob"; // plan 9.6: prawdziwe ubrania sztabu
 import * as THREE from "three";
@@ -20,7 +18,7 @@ import { szczebelPoziomu } from "../engine/obsadaSedziowska";
 import { dataGry } from "../engine/extranet";
 import { czapkaZimowa3d, znakiWierzchu, warunkiUbioru } from "./ubior3d";
 import { czapkaDaszek4k } from "./three/odziez4k";
-import { koloryOdziezy, odcienSpodni, zalozOdziez, zalozOdziezKroki } from "./three/odziez3d";
+import { koloryOdziezy, odcienSpodni, zalozOdziez } from "./three/odziez3d";
 import { pogodaUbioruMeczu } from "./three/pogodaSwiatlo";
 import { barwyKlubu } from "./barwy";
 import { kity } from "./strojeDane";
@@ -110,7 +108,6 @@ function teksturaEkranu(): THREE.Texture {
   g.fillStyle = "#ffd54f"; for (const [x, y] of [[20, 20], [20, 44], [34, 32], [60, 18], [62, 46], [76, 32]]) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-import { torbaMedyka } from "./mecz2/silnik/obraz/torbaMedyka";
 function przedmiot(rodzaj: UbiorSztabu["akcesoria"][number]): THREE.Object3D | null {
   const g = new THREE.Group(); g.name = `akcesorium-${rodzaj}`;
   if (rodzaj === "torbaMedyczna") {
@@ -136,7 +133,6 @@ export function dodajAkcesoriaSztabu(p: Postac, ub: UbiorSztabu): THREE.Object3D
   p.g.updateMatrixWorld(true);
   const ws = new THREE.Vector3();
   for (const a of ub.akcesoria) {
-    if ((a as string) === "torbaMedyczna") { const t = torbaMedyka(); t.scale.setScalar(1 / (p.g.scale.x || 1)); t.position.set(-0.5, 0, 0.36); p.g.add(t); out.push(t); continue; }
     const o = przedmiot(a); if (!o) continue;
     const prawa = a === "torbaMedyczna" || a === "bidony";
     const kosc = p.rig?.kosci[prawa ? "hand_r" : "hand_l"];
@@ -205,19 +201,6 @@ export function ubierzSztab(p: Postac, ub: UbiorSztabu, o: { marka?: string; her
   if (o.koc) zalozOdziez(r, "koc", koloryOdziezy(ub.kolor, ub.dodatek));
   return true;
 }
-/** ubierzSztab w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function ubierzSztabKroki(p: Postac, ub: UbiorSztabu, o: { marka?: string; herb?: string; lekka?: boolean; mroz?: boolean; koc?: boolean; krotkie?: boolean; /** kolor spodni / spodenek inny niż odcień góry */ spodnie?: string } = {}): Promise<boolean> {
-  const r = p.rig; if (pora()) await oddechKroku(); if (!r || szafa4k() /* ubranie z szafy odziez4k jest już częścią postaci */ || o.lekka || (ub.gora === "garnitur" && !o.krotkie)) return false;
-  if (pora()) await oddechKroku(); if (o.krotkie) { if (pora()) await oddechKroku(); (await zalozOdziezKroki(r, "spodenki", koloryOdziezy(o.spodnie ?? odcienSpodni(ub.kolor), ub.dodatek))); if (pora()) await oddechKroku(); return (await zalozOdziezKroki(r, "polo", koloryOdziezy(ub.kolor, ub.dodatek))); } // plaża: polo i krótkie spodenki
-  if (pora()) await oddechKroku(); const kr = ub.gora === "plaszcz" ? "palto" as const : ub.gora === "kurtkaSztabu" || ub.gora === "kurtkaMedyczna" ? (o.mroz ? "plaszcz" as const : "kurtka" as const) : ub.gora === "dres" || ub.gora === "bluzaSztabu" ? "bluza" as const : ub.gora === "kamizelkaMedyczna" ? "bezrekawnik" as const : ub.gora === "polo" ? "polo" as const : null;
-  if (pora()) await oddechKroku(); if (ub.gora !== "plaszcz") (await zalozOdziezKroki(r, "spodnie", koloryOdziezy(o.spodnie ?? odcienSpodni(ub.kolor), ub.dodatek)));
-  if (pora()) await oddechKroku(); if (!kr || !(await zalozOdziezKroki(r, kr, koloryOdziezy(ub.kolor, ub.gora === "plaszcz" ? ub.kolor : ub.dodatek)))) return false;
-  if (pora()) await oddechKroku(); if (ub.gora !== "plaszcz") znakiWierzchu(r, { rodzaj: "kurtka", kolor: ub.kolor, dodatek: ub.dodatek, herb: ub.herb || ub.gora === "dres", dlugi: false, rekaw: "dlugi", ...(o.marka ? { marka: o.marka } : {}) }, o.herb);
-  if (pora()) await oddechKroku(); const s = new THREE.Vector3(); if (pora()) await oddechKroku(); r.korzen.updateMatrixWorld(true); // napis LEKARZ / FIZJOTERAPEUTA z koszulki na kurtkę
-  if (pora()) await oddechKroku(); for (const n of ["napisRoliPlecy", "napisRoliPrzod"]) { if (poraP(kL2_)) await oddechKroku();  const m = r.korzen.getObjectByName(n); if (poraP(kL1_)) await oddechKroku(); if (m?.parent) { m.parent.getWorldScale(s); if (poraP(kL0_)) await oddechKroku(); if (n === "napisRoliPrzod") m.visible = false; else m.translateZ(((kr === "plaszcz" ? 0.055 : 0.04) * (p.g.scale.y || 1)) / (s.y || 1)); } }
-  if (pora()) await oddechKroku(); if (o.koc) (await zalozOdziezKroki(r, "koc", koloryOdziezy(ub.kolor, ub.dodatek)));
-  if (pora()) await oddechKroku(); return true;
-}
 
 /** Ławka wg wyposażenia (wyposazenieLawki): fotele kubełkowe w barwie sztabu (podgrzewane — czerwony pasek grzałki), wiata
  *  (zadaszona), koce złożone na co drugim fotelu, skrzynka bidonów. Grupa o szerokości ~0,55 m na miejsce, oś x wzdłuż ławki. */
@@ -249,5 +232,3 @@ export function lawka3d(wyp: WyposazenieLawki, kolor: string, miejsc = Math.min(
   }
   return g;
 }
-
-KROKOWE.ubierzSztab = ubierzSztabKroki as never;

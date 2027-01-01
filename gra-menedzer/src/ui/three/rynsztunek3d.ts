@@ -1,9 +1,7 @@
 // 2.2.0: RYNSZTUNEK ODDZIAŁU PREWENCJI — kask z przyłbicą i osłoną karku, kamizelka, naramienniki, ochraniacze przedramion, kolan i goleni, pałka przy
 // pasie i tarcza z napisem. Bryły przypięte do kości modelu zawodnika. Ubiór i kto stoi w szeregu — ui/ubiorOsob i plan meczu; tu tylko wygląd (MODEL).
-import { pora, oddechKroku, poraP, miejsce } from "../mecz2/silnik/obraz/szybkieWczytanie";
-const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce();
 import * as THREE from "three";
-import { zalozOdziez, zalozOdziezKroki } from "./odziez3d";
+import { zalozOdziez } from "./odziez3d";
 import { naGlowie, wDloni, type Postac } from "./zawodnik3d";
 
 const _g = new Map<string, THREE.BufferGeometry>(), _m = new Map<string, THREE.Material>();
@@ -61,19 +59,6 @@ export function rynsztunek(p: Postac, kolor: string, tarcza: boolean, lekka = fa
   const palka = new THREE.Mesh(geo("palka", () => new THREE.CylinderGeometry(0.014, 0.017, 0.56, 10)), mat("palka", { color: "#0c0d10", roughness: 0.5 })); if (tarcza) { palkaWGarsci(p, palka); trzymajTarcze(p, tarczaPrewencji()); }
   p.g.traverse((o) => { if (o.name === "kaskPrewencji" || o.name === "tarczaPrewencji" || o === palka) o.traverse((x) => { x.userData.wszystkieLod = true; x.castShadow = false; }); });
   p.g.userData.rynsztunek = true;
-}
-/** rynsztunek w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function rynsztunekKroki(p: Postac, kolor: string, tarcza: boolean, lekka = false, kamizelka = true): Promise<void> {
-  const cz = mat("ochr", { color: "#15181e", roughness: 0.62, side: THREE.DoubleSide }), k = p.rig?.korzen; if (pora()) await oddechKroku(); if (!k) return; if (pora()) await oddechKroku(); if (kamizelka) (await zalozOdziezKroki(p.rig, "bezrekawnik", ["#1a2030", "#141923", "#0c0e12", "#10131a"], lekka)); /* z szafy 4K: krój „kamizelka” na rękawach munduru (ubranieOsob) — druga warstwa przecinała się z mundurem */ if (pora()) await oddechKroku(); naGlowie(p, kaskPrewencji(kolor)); if (pora()) await oddechKroku(); p.g.updateMatrixWorld(true);
-  // ochraniacze: położenie z kości w spoczynku — oś kończyny między stawami, przód wg postaci
-  if (pora()) await oddechKroku(); const w = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Quaternion(), qk = new THREE.Quaternion(), M = new THREE.Matrix4(), przod = new THREE.Vector3(0, 0, 1).applyQuaternion(p.g.getWorldQuaternion(new THREE.Quaternion()));
-  if (pora()) await oddechKroku(); const naKosci = (kosc: string, do_: string, t: number, g: THREE.BufferGeometry, wprz: number, kier?: THREE.Vector3) => { const o = k.getObjectByName(kosc), d = k.getObjectByName(do_); if (!o || !d) return; o.getWorldPosition(a); d.getWorldPosition(b); const os = b.clone().sub(a).normalize().negate(), pr = (kier ?? przod).clone().addScaledVector(os, -(kier ?? przod).dot(os)).normalize(), bok = os.clone().cross(pr).normalize();
-    M.makeBasis(bok, os, pr); q.setFromRotationMatrix(M); w.copy(a).lerp(b, t).addScaledVector(pr, wprz); const m = new THREE.Mesh(g, cz); o.getWorldQuaternion(qk); m.quaternion.copy(qk.invert().multiply(q)); m.position.copy(o.worldToLocal(w)); const sk = o.getWorldScale(new THREE.Vector3()); m.scale.setScalar(1 / Math.max(1e-6, sk.x)); m.userData.czesc = "Ochraniacz"; /* widoczny tylko na planie bliskim — dalej kask, tarcza i scalona postać */ o.add(m); };
-  if (pora()) await oddechKroku(); for (const s of ["l", "r"]) { if (poraP(kL5_)) await oddechKroku();  const zew = new THREE.Vector3(s === "l" ? 1 : -1, 0.25, 0.15).normalize().applyQuaternion(p.g.getWorldQuaternion(new THREE.Quaternion()));
-    if (poraP(kL0_)) await oddechKroku(); naKosci(`calf_${s}`, `foot_${s}`, 0.5, plyta("golen", 0.078, 0.27, 2.7), 0.008); if (poraP(kL1_)) await oddechKroku(); naKosci(`calf_${s}`, `foot_${s}`, 0.0, plyta("kolano", 0.088, 0.17, 2.6), 0.012); if (poraP(kL2_)) await oddechKroku(); naKosci(`lowerarm_${s}`, `hand_${s}`, 0.45, plyta("przedr", 0.06, 0.2, 3), 0.002, zew); if (poraP(kL3_)) await oddechKroku(); naKosci(`upperarm_${s}`, `lowerarm_${s}`, 0.1, czasza("bark", 0.086, 0.15, 3.3, 0.62), 0.004, zew); if (poraP(kL4_)) await oddechKroku(); naKosci(`upperarm_${s}`, `lowerarm_${s}`, 0.43, czasza("ramieP", 0.073, 0.095, 2.9, 0.08), 0.003, zew); }
-  if (pora()) await oddechKroku(); const palka = new THREE.Mesh(geo("palka", () => new THREE.CylinderGeometry(0.014, 0.017, 0.56, 10)), mat("palka", { color: "#0c0d10", roughness: 0.5 })); if (pora()) await oddechKroku(); if (tarcza) { if (pora()) await oddechKroku(); palkaWGarsci(p, palka); if (pora()) await oddechKroku(); trzymajTarcze(p, tarczaPrewencji()); }
-  if (pora()) await oddechKroku(); p.g.traverse((o) => { if (o.name === "kaskPrewencji" || o.name === "tarczaPrewencji" || o === palka) o.traverse((x) => { x.userData.wszystkieLod = true; x.castShadow = false; }); });
-  if (pora()) await oddechKroku(); p.g.userData.rynsztunek = true;
 }
 /** Pałka leży w poprzek dłoni (oś od małego palca do wskazującego), chwyt przy końcu — dawniej tkwiła w dłoni środkiem. */
 function palkaWGarsci(p: Postac, palka: THREE.Mesh): void {

@@ -15,7 +15,6 @@
 // gol albo obrona kończąca sekwencję minuty; faule w połowach — jak plansza końcowa transmisji FE z nagrań gracza).
 // Czysty moduł (bez Reacta) — tester parytetu sekcja 100.
 import type { StanGry } from "../../engine/types";
-import { belkaTV, napisPoOkresie, statystykiZBoiska, wSerii } from "../mecz2/rozstrzygniecie";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
 import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
 import { RE_PRZERWY_NA_ZADANIE, type WpisRelacji } from "../../engine/futsalPlaza/relacja";
@@ -135,11 +134,10 @@ export class TransmisjaFP {
   private strona(id?: string): 0 | 1 | undefined { if (!id) return undefined; const t = this.t;
     return t.sklady[0].includes(id) || t.lawka?.[0].includes(id) ? 0 : t.sklady[1].includes(id) || t.lawka?.[1].includes(id) ? 1 : undefined; }
   /** Napis pod belką po okresie: futsal „PRZERWA”, plaża „KONIEC 1. TERCJI” (Przepis 7). */
-  napisOkresu(okres: number) { return napisPoOkresie(this.t.m, okres) ?? this.t.L.dysc === "futsal" ? "PRZERWA" : `KONIEC ${okres}. TERCJI`; }
+  napisOkresu(okres: number) { return this.t.L.dysc === "futsal" ? "PRZERWA" : `KONIEC ${okres}. TERCJI`; }
 
   /** Gol w 3D (szyna): wynik na belce rośnie dopiero teraz (jak odsłonięcie wyniku w 11 × 11) — i belka strzelca. */
   gol(z: Extract<Zdarzenie3D, { typ: "gol" }>): WpisOprawyFP | null {
-    if (wSerii(this.t.m, this.min)) return null;
     const j = z.strona === "dom" ? 0 : 1; this.wynik[j] = Math.min(this.wynik[j] + 1, this.przed[j]); // nie więcej niż silnik hali po tej minucie
     this.synchronizuj();
     if (this.p.gol === "brak") return null;
@@ -158,13 +156,13 @@ export class TransmisjaFP {
    *  ten sam zegar co HUD sceny), faule akumulowane z minuty silnika (futsal); time-outy z relacji (tablicaTV). Bez doliczonego czasu. */
   tablica(baza: TablicaTV): TablicaTV {
     const fut = this.t.L.dysc === "futsal", m = Math.max(0, this.min); const zost = Math.max(0, Math.min(this.dl, this.dl - (m - (this.okres - 1) * this.dl)));
-    return belkaTV(this.t.L.dysc, this.t.m, this.min, { ...baza, ga: this.wynik[0], gb: this.wynik[1], okres: fut ? `${this.okres}. połowa` : `${this.okres}. tercja`, czas: `${zost}:00`, ...(fut ? { faule: [...this.fauleAkum] as [number, number] } : {}) });
+    return { ...baza, ga: this.wynik[0], gb: this.wynik[1], okres: fut ? `${this.okres}. połowa` : `${this.okres}. tercja`, czas: `${zost}:00`, ...(fut ? { faule: [...this.fauleAkum] as [number, number] } : {}) };
   }
 
   /** Statystyki w przerwie / po meczu (wiersze jak statystykiTV 11 × 11, bez posiadania, rożnych i spalonych — silnik hali ich nie liczy,
    *  spalonego w hali i na plaży nie ma). Brak w profilu realizacji → null. */
   statystyki(etap: "przerwa" | "koniec"): StatystykiTV | null {
-    if (this.p.statystyki === "brak") return null; const zywe = statystykiZBoiska(this.t.L.dysc, etap, this.okres); if (zywe) return zywe;
+    if (this.p.statystyki === "brak") return null;
     const w = (etykieta: string, a: number, b: number): WierszStatystykTV => ({ etykieta, dom: String(a), gosc: String(b), udzial: a + b > 0 ? a / (a + b) : 0.5 });
     const S = this.staty, fut = this.t.L.dysc === "futsal", wiersze = [w("STRZAŁY", S.strz[0], S.strz[1]), w("STRZAŁY CELNE", S.celne[0], S.celne[1]), w("FAULE", S.faule[0], S.faule[1])];
     if (fut && etap === "przerwa") wiersze.push(w("FAULE AKUMULOWANE", this.fauleAkum[0], this.fauleAkum[1]));
