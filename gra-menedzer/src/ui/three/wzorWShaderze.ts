@@ -1,7 +1,7 @@
 // Wzór koszulki liczony w shaderze, bez tekstury: słabszy telefon (profil „słaby”) nie dostaje malowanego projektu kompletu i obręcze, szachownica, szarfa czy połówki wychodziły tam gładkie.
 // Te same wymiary co malarz projektu (wzorStroju.wzorKoszulki), metry w pozie spoczynkowej modelu; x rośnie w lewą stronę zawodnika, przód ma z > 0. Pas przez pierś: 1,335 ± 0,05 m (ukladPiersi). Herb i sponsor zostają tylko w projekcie.
 
-const KODY: Record<string, number> = { pasy: 1, rekaw: 2, poziome: 3, polowki: 4, szarfa: 5, szachownica: 6, prazki: 7, pasPiers: 8, pasSrodek: 9, gradient: 10 };
+const KODY: Record<string, number> = { pasy: 1, rekaw: 2, poziome: 3, polowki: 4, szarfa: 5, szachownica: 6, prazki: 7, pasPiers: 8, pasSrodek: 9, gradient: 10, pasSzeroki: 11 };
 /** Numer wzoru dla uniformu uWzor: 0 — gładka (także nadruk tonalny, z daleka niewidoczny). */
 export const kodWzoru = (wzor: string | undefined): number => KODY[wzor ?? ""] ?? 0;
 
@@ -17,6 +17,7 @@ float wzorStroju(float w, vec3 p, float x) {
   if (w < 7.5) { float q = abs(fract(x / 0.04 + 0.5) - 0.5) * 0.04, s = max(fwidth(x), 1e-4); return abs(p.x) > 0.25 ? 0.0 : mix(1.0 - smoothstep(0.004 - s * 0.5, 0.004 + s * 0.5, q), 0.2, smoothstep(0.012, 0.03, s)); }
   if (w < 8.5) return p.z > 0.02 && abs(p.x) < 0.23 ? pasStroju(1.285, 1.385, p.y) : 0.0;
   if (w < 9.5) return p.z > 0.02 ? pasStroju(-0.042, 0.042, x) : 0.0;
+  if (w > 10.5) return p.z > 0.02 ? pasStroju(-0.085, 0.085, x) : 0.0;
   return 1.0 - clamp((p.y - 0.95) / 0.35, 0.0, 1.0);
 }
 `;

@@ -79,7 +79,7 @@ export const historiaZWierszy = (h: WpisKarieryEuro[]): NonNullable<ZawodnikKlub
 
 // ——— stroje → słownik strojów gry (data/stroje.ts, data/strojeBramkarzy.ts; czytane przez ui/strojeDane.kity po nazwie) ———
 const WZOR: Record<NonNullable<KompletEuro["wzor"]>, [StrojPole["wzor"], string?]> = {
-  gladki: ["jednolity"], pasy: ["pasy"], rekawy: ["rekaw"], pasyPoziome: ["jednolity", "poziome"], szarfa: ["jednolity", "szarfa"], polowki: ["jednolity", "polowki"], kratka: ["jednolity", "szachownica"],
+  gladki: ["jednolity"], pasy: ["pasy"], rekawy: ["rekaw"], pasyPoziome: ["jednolity", "poziome"], szarfa: ["jednolity", "szarfa"], polowki: ["jednolity", "polowki"], kratka: ["jednolity", "szachownica"], pasSzeroki: ["jednolity", "pasSzeroki"],
 };
 const ciemny = (h: string) => { const x = parseInt(h.slice(1), 16); return ((x >> 16) & 255) * 0.299 + ((x >> 8) & 255) * 0.587 + (x & 255) * 0.114 < 128; };
 function kitZKompletu(c: KompletEuro, nazwa: string): StrojPole & { wzorSvg?: string; kolnierz?: string } {
