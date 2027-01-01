@@ -50,7 +50,8 @@ export function ciecieLajkr(dlugosc: "krotkie" | "udo" | "kolano" | "lydka" | "s
   return CIECIE_LAJKR[dlugosc] - ((h >>> 5) % 7) * 0.003;
 }
 /** 2.3.0: krótkie lajkry sięgają brzegu nogawki (2 mm nad nim) — w staniu nigdy dłuższe niż spodenki, widać je w szczelinie luźnej nogawki i spod niej w ruchu. Z bliska i z daleka. */
-export const LAJKRY_NAD_BRZEGIEM = 0.002;
+export const LAJKRY_WYSTAJA_W_STANIU = 0; // m — ile lajkrów widać spod nogawki stojącego zawodnika; JEDNA liczba dla 11, hali i plaży, wszystkich drużyn i planów (decyzja gracza: 0)
+export const LAJKRY_NAD_BRZEGIEM = 0.002 - LAJKRY_WYSTAJA_W_STANIU;
 /** 2.3.0: nogawka podjeżdża po udzie, gdy biodro się zgina (sprint, strzał, wślizg, siad) — najwyżej o tyle (m); 0 w staniu i chodzie, całość od ok. 60°. Lycra trzyma się uda, luźna tkanina nie —
  *  spod brzegu wychodzi kilka centymetrów lajkr. Wielkość: MODEL (brak pomiaru w źródłach). Barwa bez zmian: Przepis 4 — jak główna barwa spodenek (thefa.com, Laws of the Game 2026/27, Law 4: „Undershorts/tights
  *  must be the same colour as the main colour of the shorts or the lowest part of the shorts”). */
@@ -459,8 +460,8 @@ ${GLSL_PODJAZD}`); wstawPodciag(sh); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwę
 const GLSL_LAJKRY = (y: string, x: string, z: string) => `
   bzR = bzC < 0.5 ? 0.8 : 0.34; // lycra: gładka, z połyskiem (spodenki 0,75); 2.2.0: długie do kostki — matowa dzianina termiczna (w śniegu czarne świeciły jak folia)
   diffuseColor.rgb = uLajk * 0.93; // lycra o odcień głębsza od tkaniny spodenek i z połyskiem — widać drugą warstwę także przy tym samym kolorze
-  float dB = ${y} - bzBrzegNog(vec3(${x}, ${y}, ${z})) - vBzPod, kr = step(0.5, bzC), jL = dot(uLajk, vec3(0.3, 0.59, 0.11)); // dB — nad brzegiem nogawki (podniesionym w ruchu); kr — krótkie
-  diffuseColor.rgb = mix(diffuseColor.rgb, jL > 0.5 ? uLajk * vec3(0.66, 0.68, 0.71) : uLajk * 0.82 + 0.016, kr); // białe: o ton chłodniejsze i ciemniejsze od tkaniny, czarne: odcień jaśniejsze — ta sama barwa, inny materiał
+  float dB = ${y} - bzBrzegNog(vec3(${x}, ${y}, ${z})) - vBzPod - ${LAJKRY_WYSTAJA_W_STANIU.toFixed(4)}, kr = step(0.5, bzC), jL = dot(uLajk, vec3(0.3, 0.59, 0.11)); // dB — nad brzegiem nogawki (podniesionym w ruchu); kr — krótkie
+  diffuseColor.rgb = mix(diffuseColor.rgb, jL > 0.5 ? uLajk * vec3(0.66, 0.68, 0.71) : uLajk * 0.82 + mix(0.034, 0.014, smoothstep(0.02, 0.2, jL)), kr); bzR = mix(bzR, 0.26, kr * (1.0 - smoothstep(0.02, 0.2, jL))); // białe: o ton chłodniejsze i ciemniejsze od tkaniny, czarne: odcień jaśniejsze — ta sama barwa, inny materiał
   if (dB > 0.004) { bzR = 1.0; } // w głębi nogawki cień tkaniny, nie błyszczący pas
   diffuseColor.rgb *= dB > 0.0 ? mix(1.0, mix(0.45, 0.33, 1.0 - kr), smoothstep(0.0, mix(0.014, 0.03, kr), dB)) : (bzC < 0.5 ? (1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.005, -dB))) : mix(0.7, 1.0, smoothstep(0.0, 0.006, -dB))); // cień nogawki na udzie: wąski pod brzegiem, narasta w głąb
   float sci = 1.0 - smoothstep(bzC + 0.014, bzC + 0.016, ${y}); // elastyczny ściągacz 1,5 cm: prążki pionowe, szew u góry
@@ -492,7 +493,7 @@ export function bieliznaWSkorze(mat: THREE.Material): UniformyBielizny {
   const ud = mat.userData as { lajkryU?: UniformyBielizny };
   if (ud.lajkryU) return ud.lajkryU;
   const U: UniformyBielizny = { uLajk: { value: new THREE.Color() }, uCut: { value: -1 }, uLjL: { value: teksturaLogo(undefined) }, uLjLK: { value: new THREE.Color() }, uLjLN: { value: 0 }, uGetK: { value: new THREE.Color() }, uGetOd: { value: 9 }, uGetDo: { value: 9 }, uGetUkryj: { value: 0 }, uTermo: { value: new THREE.Color() }, uTermoTyp: { value: 0 }, uBzNog: { value: 0 }, uPiasek: { value: 0 }, uOpStop: { value: new THREE.Vector4(1, 1, 1, 0) } };
-  lancuch(mat, "bielizna15", (sh) => {
+  lancuch(mat, "bielizna17", (sh) => {
     Object.assign(sh.uniforms, U);
     // golf: kołnierz odsunięty od szyi o 3 mm (grubość dzianiny), przy górnym brzegu wraca do skóry — bez przenikania przez brodę
     vert(sh, "vBzK", `\nvBzPod = abs(position.x) < 0.3 && position.y > 0.55 && position.y < 0.98 ? bzPodciag(position.x) : 0.0; // o tyle wyżej jest teraz brzeg nogawki

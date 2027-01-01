@@ -26,6 +26,11 @@ export async function sprawdzLajkryRuch(ok: (w: boolean, opis: string) => void):
     }
     p.usun?.();
   }
+  // kod grafiki stroju po złożeniu wszystkich dodatków: nawiasy zamknięte i bez niepodstawionych wstawek — jeden brakujący nawias wyłączał całą siatkę (nogi znikały), a testy liczbowe tego nie widzą
+  { let shaderow = 0; for (const lekka of [false, true]) { const p = Z.stworzPostac({ osoba: "sh1", rola: "zawodnik", koszulka: "#1746a2", dodatek: "#ffffff", wzor: "pasy", spodenki: "#111111", getry: "#1746a2", nr: 9, seed: 7, model: true, dna: 777, lajkry: "#111111", lajkryMarka: "Vortex", termo: "#1746a2", lekka } as never), byly = new Set<THREE.Material>();
+      p.g.traverse((x) => { for (const m of [(x as THREE.Mesh).material].flat() as THREE.Material[]) { if (!m?.onBeforeCompile || byly.has(m)) continue; byly.add(m); const L = m.type === "MeshStandardMaterial" ? THREE.ShaderLib.standard : m.type === "MeshPhysicalMaterial" ? THREE.ShaderLib.physical : m.type === "MeshLambertMaterial" ? THREE.ShaderLib.lambert : null; if (!L) continue; const sh = { uniforms: THREE.UniformsUtils.clone(L.uniforms), vertexShader: L.vertexShader, fragmentShader: L.fragmentShader, defines: {} };
+        m.onBeforeCompile(sh as never, { capabilities: { isWebGL2: true }, extensions: {} } as never); shaderow++; for (const k of ["vertexShader", "fragmentShader"] as const) { const t = sh[k].replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, ""); for (const [o, z] of ["()", "[]"]) /* klamry bywają w dwóch gałęziach #if */ { const a = t.split(o).length, b = t.split(z).length; if (a !== b) ok(false, `${(x as THREE.Mesh).userData.czesc ?? x.name} ${k}: nawiasy ${o} ${a - 1} / ${z} ${b - 1}`); } if (/undefined|NaN|\$\{/.test(t)) ok(false, `${(x as THREE.Mesh).userData.czesc ?? x.name} ${k}: niepodstawiona wstawka`); } } }); p.usun?.(); }
+    ok(shaderow > 20, `złożonych shaderów stroju: ${shaderow}`); }
   const mm = (x?: number) => ((x ?? 0) * 1000).toFixed(0);
   ok((odsl.stoi ?? 1) < 0.001 && (odsl.chod ?? 1) < 0.022, `w staniu lajkry nie wystają (stoi ${mm(odsl.stoi)} mm, chód ${mm(odsl.chod)} mm)`);
   ok(["sprint", "wslizg", "siedzi"].every((k) => odsl[k] >= 0.02) && odsl.strzal >= 0.015, `w ruchu nogawka odsłania lajkry: sprint ${mm(odsl.sprint)}, strzał ${mm(odsl.strzal)}, wślizg ${mm(odsl.wslizg)}, siad ${mm(odsl.siedzi)} mm`);
