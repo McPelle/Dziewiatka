@@ -37,7 +37,7 @@ import { dodajSponsorowStadionu, ledBand, planBand, rotacjaBand, sponsorzyBand }
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
-import { GLSL_RUCH, U_CIEN, U_LATA, geometriaKibica3D, kibicElity, wybierzListe, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
+import { GLSL_RUCH, GLSL_UKLAD_DEKL, U_UKLAD, U_CIEN, U_LATA, geometriaKibica3D, kibicElity, wybierzListe, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
 import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, rozroznijSasiadow, ubiorKibica, uniformyBarw, wielkoscMlyna, zimaZDaty, type BarwyKadryKibicow, type TypKibica } from "./zasoby/ubiorKibicow";
 import { kulturaTrybun } from "../../engine/flagi";
 import { dataGry } from "../../engine/extranet";
@@ -387,10 +387,10 @@ function materialKibica(lodS: { value: number } = U_LOD_SPRITE, barwy: Record<st
   const [mapa, maska] = _texKib;
   const m = new THREE.MeshLambertMaterial({ map: mapa, alphaTest: 0.5, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uMaska = { value: maska }; sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uFala = U_KIB.uFala; sh.uniforms.uLatarki = U_KIB.uLatarki;
+    sh.uniforms.uMaska = { value: maska }; sh.uniforms.uUklad = U_UKLAD; sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uFala = U_KIB.uFala; sh.uniforms.uLatarki = U_KIB.uLatarki;
     for (const k of ["uEmocjeG", "uDoping", "uDopingG", "uTakt", "uOch", "uGwizdy", "uSzal"] as const) sh.uniforms[k] = U_KIB[k];
     sh.uniforms.uLodS = lodS; sh.uniforms.uCienK = U_CIEN; sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uRozbl = U_ROZBLASK; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; Object.assign(sh.uniforms, barwy);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYk;\nattribute float aKafel; attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aKurtka; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; uniform float uSzal; uniform float uLodS; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;")
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYk;\nattribute float aKafel; attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aKurtka; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; uniform float uSzal; " + GLSL_UKLAD_DEKL + " uniform float uLodS; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 // ruch z DNA kibica (wspólny z kibicem 3D: zasoby/kibic3d.ts) — siedzi / wstaje, skacze, kołysze się, doping, „och”, gwizdy
 ${GLSL_RUCH}
