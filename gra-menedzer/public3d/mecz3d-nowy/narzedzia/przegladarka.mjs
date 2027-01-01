@@ -20,7 +20,9 @@ export async function otworz({ hash = "", okno = { width: 956, height: 440 }, dp
   const c = await b.newContext({ viewport: okno, deviceScaleFactor: dpr, userAgent: ua, hasTouch: true }), p = await c.newPage(), bledy = [];
   if (ua === UA.iphone) { const cdp = await c.newCDPSession(p), strefy = (q) => cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: strefyIphone(q.width, q.height) ?? { left: 0, right: 0, top: 0, bottom: 0 } }), okna = p.setViewportSize.bind(p); await strefy(okno); /* zdjęcia zmieniają okno w trakcie */ p.setViewportSize = async (q) => { await strefy(q); await okna(q); await strefy(q); await p.evaluate(() => { window.dispatchEvent(new Event("orientationchange")); }).catch(() => undefined); }; }
   p.on("pageerror", (e) => bledy.push("wyjątek: " + (e.stack ?? String(e)).slice(0, 500))); p.on("console", (m) => { if (m.type() === "error" && !/404|Failed to load resource/.test(m.text())) bledy.push(m.text().slice(0, 300)); });
-  await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); }); await wybierzJakosc(p, profil ?? /(?:^|&)profil=([a-z0-9]+)/.exec(hash)?.[1]); if (przed) await (przed.f ? p.addInitScript(przed.f, przed.a) : p.addInitScript(przed)); if (start) await start(p, c);
+  await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); });
+  /* numer klatki strony: próby, które przewijają mecz z `__czasNaKlatke`, robią kroki silnika najwyżej raz na klatkę, na jej początku. Ten sam zegar czyta też `odRazu()` w trakcie rysowania, a krok silnika w środku rysowania zostawiałby niedokończoną klatkę */
+  await p.addInitScript(() => { let n = 0; const f = () => { n++; requestAnimationFrame(f); }; requestAnimationFrame(f); window.__nrKlatki = () => n; }); await wybierzJakosc(p, profil ?? /(?:^|&)profil=([a-z0-9]+)/.exec(hash)?.[1]); if (przed) await (przed.f ? p.addInitScript(przed.f, przed.a) : p.addInitScript(przed)); if (start) await start(p, c);
   await p.goto(adres ?? srv.url + "nowa.html#" + hash);
   return { p, c, b, bledy, zamknij: async () => { await b.close(); srv.zamknij(); } };
 }
