@@ -26,6 +26,7 @@ import { obsadaSezonu, klubPoId, type PolskiKandydat } from "./obsada";
 import { doszedl, lambdy, przetworzDo, utworzSezon, ROZG, rywaleLP, tabelaLP, tekstWyniku, wspSezonuKraju, wynikPary, type Kontekst, type Silnik, type WynikU, type ZawodnikSkladu } from "./symulacja";
 import { ALIASY_DANYCH } from "../../data/kluby-europejskie";
 import { kadraZastepcza, puleZKadr, type Pule } from "./skladyZastepcze";
+import { kadryBezPowtorzen, klubTwarzyUefa, nazwyKlubuUefa, wypozyczonyZUefa } from "../klubyUefa/przynaleznosc";
 import { karieraEuroDoGry, pozSzczEuro, wybierzZgloszenieEuro, zarejestrujStrojeEuro } from "../klubyEuropejskieRealne/gosc";
 import { idOsobyEuro } from "../klubyEuropejskieRealne";
 import { odeszliZKlubowUefa } from "../klubyUefa/rynek";
@@ -205,7 +206,7 @@ function kadraDoSkladu(s: StanGry, sz: SezonUefa, k: string): ZawodnikSkladu[] |
 let kadryWszystkie: Record<string, import("../../data/kluby-europejskie/typyRealne").WierszKadryEuro[]> | null = null;
 let kadryObietnica: Promise<unknown> | null = null;
 export function wczytajKadryEuro(): Promise<unknown> {
-  return (kadryObietnica ??= import("../../data/kluby-europejskie/kadry").then((m) => { kadryWszystkie = m.KADRY; }, () => { kadryObietnica = null; }));
+  return (kadryObietnica ??= import("../../data/kluby-europejskie/kadry").then((m) => { kadryWszystkie = kadryBezPowtorzen(m.KADRY); }, () => { kadryObietnica = null; }));
 }
 const nazwaDlaSedziow = (r: Rozg, m: MeczU) => (m.e === "F" ? "Finał" : m.e === "LP" ? "Faza ligowa" : m.e === "POM" || m.e === "POL" ? "Runda play-off eliminacji" : m.e.startsWith("Q") ? `${m.e[1]}. runda eliminacji` : nazwaEtapu(r, m.e));
 function sedziaUefa(sz: SezonUefa, m: MeczU) {
@@ -278,8 +279,8 @@ export function klubGoscia(s: StanGry, sz: SezonUefa, k: string): string {
       // siła: MODEL (źródła nie podają ocen) — współczynnik klubu, rola w zgłoszeniu (podstawowy / rotacja / rezerwowy, lista B)
       const L = (p as { ovr?: number }).ovr ?? Math.max(35, Math.min(94, u.sila + (rola === 0 ? 1.5 : rola === 1 ? -2 : -7) + (R() - 0.5) * 6));
       z.atrybuty = generujAtrybuty(p.pozycja, L, z.wiek); z.umiej = overall(p.pozycja, z.atrybuty); z.potencjal = Math.max(z.potencjal, z.umiej);
-      z.numer = p.numer ?? 0; z.kariera = karieraEuroDoGry(p.historia, u.nazwa, sz.rok, [kl?.nazwaUefa, kl?.nazwa]);
-      z.dna = dnaOsoby(p.pozycja === "BR" ? "bramkarz" : "zawodnik", idOsobyEuro(ALIASY_DANYCH[k] ?? k, p)); // ta sama twarz co w podglądzie klubu
+      z.numer = p.numer ?? 0; z.kariera = karieraEuroDoGry(p.historia, u.nazwa, sz.rok, [kl?.nazwaUefa, kl?.nazwa, ...nazwyKlubuUefa(ALIASY_DANYCH[k] ?? k)], wypozyczonyZUefa(ALIASY_DANYCH[k] ?? k, p) !== undefined);
+      z.dna = dnaOsoby(p.pozycja === "BR" ? "bramkarz" : "zawodnik", idOsobyEuro(klubTwarzyUefa(ALIASY_DANYCH[k] ?? k, p), p)); // ta sama twarz co w podglądzie klubu
       if (lista === "B") (z as { listaUefa?: string }).listaUefa = "B";
       z.klubId = id; (klub.zawodnicy as string[]).push(z.id); nowi.push(z);
     }
