@@ -31,8 +31,10 @@ const MODEL: Record<"udo" | "udoGora" | "lydka" | "kostka" | "ramie" | "przedram
   barki: [61.9, 0.018, -0.025, -0.002, -0.028, 0], klatkaS: [37.5, 0.066, 0.024, -0.01, 0.015, 0], klatkaG: [24.2, 0.022, -0.032, -0.022, 0.157, 0], pasS: [31.8, 0.116, -0.076, 0.025, 0.092, 0.001], pasG: [20.5, 0.086, -0.092, -0.036, 0.336, 0.145],
   biodraS: [40.2, 0.051, -0.081, -0.009, 0.045, 0], biodraG: [22, 0.031, -0.062, -0.091, 0.263, 0.017], glowaS: [15.8, 0, 0, 0, 0.005, 0], glowaD: [21.9, 0, 0, 0, 0.002, 0], glowaW: [24.6, 0, 0, 0, 0, 0],
 };
+/** Kobieta: o ile kość głowy idzie w dół i do tyłu względem szyi [m, układ kości szyi: y — oś szyi, z — przód]. Morf płci cofa skórę tułowia i szyi o 17–23 mm, a kości zostają — bez tego głowa wystawała 2 cm za daleko przed klatkę. */
+const GLOWA_KOBIETY = [-0.0157, -0.0148] as const;
 /** Kobieta: miary modelu z pełnym morfem „kobieta” wobec bazy. */
-const MODEL_K: Partial<Record<keyof typeof MODEL, number>> = { udo: 0.82 /* nowy pas uda (skoraUda) jest o 4% smuklejszy, a uda kobiet i tak wychodziły o 9% za chude */, udoGora: 0.98, lydka: 0.93, kostka: 0.93, ramie: 0.96, przedramie: 0.98, nadgarstek: 0.9, szyja: 0.79, klatkaS: 0.87, klatkaG: 0.88, pasG: 0.97, biodraS: 1.02, biodraG: 0.96, glowaS: 0.95, glowaD: 0.93, glowaW: 0.965 };
+const MODEL_K: Partial<Record<keyof typeof MODEL, number>> = { udo: 0.82 /* nowy pas uda (skoraUda) jest o 4% smuklejszy, a uda kobiet i tak wychodziły o 9% za chude */, udoGora: 0.98, lydka: 0.93, kostka: 0.93, ramie: 0.96, przedramie: 0.98, nadgarstek: 0.9, szyja: 0.79, klatkaS: 0.87, klatkaG: 0.88, pasG: 0.97, biodraS: 1.02, biodraG: 0.96, glowaS: 0.968, glowaD: 0.955, glowaW: 0.977 /* na głowie zostają ok. dwie trzecie morfu (ksztaltTwarzy4k.PLEC_GLOWA) */ };
 /** Model przy skali 1 [cm]: początek obojczyka i staw barkowy od osi, mięsień naramienny poza stawem, staw biodrowy od osi, promień uda na zewnątrz stawu. */
 const GLOWA_WYS = 1, OBOJCZYK_X = 2.49, STAW_BARKU_X = 23.23, NARAMIENNY = 7.7, STAW_BIODRA_X = 11.84, UDO_POZA_STAWEM = 8.26;
 /** Rozrzut osobniczy miar przy tym samym wzroście i wadze (odchylenie w danych) i wpływ typu budowy [mezomorfik, endomorfik, ektomorfik]. */
@@ -145,11 +147,12 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
     }
     if (kob) for (const s of ["l", "r"]) { const d = cel["hand_" + s], f = cel["foot_" + s]; cel["hand_" + s] = [d[0] * 0.92, 0.95, d[2] * 0.92]; cel["foot_" + s] = [f[0] * 0.93, 0.95, 0.94]; }
     nalozSkale(korzen, cel, { thigh_l: staw, thigh_r: staw });
+    if (kob) { const gk = korzen.getObjectByName("head"); if (gk) { const p0 = (gk.userData.glowa0 as V3 | undefined) ?? (gk.userData.glowa0 = gk.position.toArray() as V3); gk.position.set(p0[0], p0[1] + GLOWA_KOBIETY[0], p0[2] + GLOWA_KOBIETY[1] / Math.max(0.6, sSz)); } }
     // zmierz czubek głowy przy skali 1 i dobierz długość tułowia tak, by wzrost był co do centymetra
     const sk0 = g.scale.clone(); g.scale.set(1, 1, 1); g.updateMatrixWorld(true);
     const kosc = korzen.getObjectByName("head");
     let korona = KORONA_MODELU;
-    if (kosc) { kosc.getWorldPosition(_v); g.worldToLocal(_v); korona = _v.y + GLOWA_NAD_KOSCIA * (kob ? MODEL_K.glowaW! : 1) * sk("glowaW") * GLOWA_WYS; }
+    if (kosc) { kosc.getWorldPosition(_v); g.worldToLocal(_v); korona = _v.y + GLOWA_NAD_KOSCIA * sk("glowaW") * GLOWA_WYS; }
     g.scale.copy(sk0);
     if (it < 4) tulY = Math.max(0.82, Math.min(1.18, tulY * (H / k - BIODRO) / Math.max(0.3, korona - BIODRO)));
   }

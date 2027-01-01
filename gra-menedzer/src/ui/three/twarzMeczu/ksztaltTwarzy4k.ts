@@ -55,7 +55,7 @@ const poKorekcie = (x: number, y: number, z: number, nz: number): Przes => { con
 const wargiKobiety = (x: number, y: number, z: number, o: Przes, nz: number) => { const a = Math.abs(x); if (a > 0.034 || z < 0.13 || y < 1.662 || y > 1.716) return; const [, yy] = poKorekcie(x, y, z, nz), w = ss(0.0335, 0.0265, a) * ss(1.664, 1.674, yy) * ss(1.7125, 1.7035, yy) * ss(0.132, 0.148, z); if (!w) return;
   const ys = stykWarg(a); let dy = 0, dzz = 0; if (nz >= 0.02) { if (yy > ys - 0.0002) { const yb = brzegGornej(a), H = Math.max(0.0006, yb - ys), t = Math.max(0, Math.min(1, (yy - ys) / H)); dy = 0.0009 * Math.min(1, H / 0.0067) * ss(0.0305, 0.022, a) * (yy >= yb ? dz(yy - yb, 0.0044) : t); dzz = 0.0004 * (yy > yb ? dz(yy - yb, 0.0068) : t) * ss(0.03, 0.016, a) + (0.8 * dy * (przekrojGornej(a, yy + 0.0003) - przekrojGornej(a, yy - 0.0003))) / 0.0006; }
     else { const yb = brzegDolnej(a), t = Math.max(0, Math.min(1, (yy - yb) / Math.max(0.003, ys - yb))); dy = -0.0004 * ss(0.0305, 0.012, a) * (yy < yb ? dz(yb - yy, 0.005) : 1 - t); dzz = 0.0006 * ss(0.0305, 0.012, a) * dz(yy - 1.6856, yy > 1.6856 ? 0.0046 : 0.0082) + (0.8 * dy * (przekrojDolnej(a, yy + 0.0003) - przekrojDolnej(a, yy - 0.0003))) / 0.0006; } }
-  o[0] += (-0.05 * x - o[0]) * w; o[1] += (dy - 0.00035 - o[1]) * w; o[2] += (dzz - 0.0106 - 0.14 * (1 - ss(0.01, 0.032, a)) * Math.max(0, 1.694 - yy) - o[2]) * w; };
+  o[0] += (-0.05 * PLEC_GLOWA * x - o[0]) * w; o[1] += (dy + PLEC_GLOWA * (-0.00035 - PLEC_PRZESUW[1]) - o[1]) * w; o[2] += (dzz + PLEC_GLOWA * (-0.0106 - PLEC_PRZESUW[2] - 0.14 * (1 - ss(0.01, 0.032, a)) * Math.max(0, 1.694 - yy)) - o[2]) * w; };
 /** Obrys twarzy z przodu: zmiana połowy szerokości (ułamek) na każdej wysokości; oczy, nos, uszy i tył głowy zostają. */
 const obrys = (x: number, y: number, z: number, o: Przes, P: readonly (readonly [number, number])[]) => {
   const v = prof(y, P), a = Math.abs(x), g = ss(1.722, 1.742, y); if (v) o[0] += x * v * (ss(0.014, 0.046, a) * (1 - g) + ss(0.048, 0.067, a) * g) * (ss(0.004, 0.05, z) * (1 - g) + ss(0.05, 0.085, z) * g);
@@ -91,7 +91,7 @@ const glowaDziecka = (x: number, y: number, z: number, o: Przes) => { const a = 
   o[2] -= 0.0017 * dz(y - 1.69, 0.0115) * ss(0.036, 0.012, a) * ss(0.13, 0.15, z); }; // wargi mniej wysunięte
 /** Górny brzeg czerwieni górnej wargi i skóra tuż nad nim (0–1). */
 const czerwien = (x: number, y: number, z: number) => ss(1.6942, 1.6992, y) * ss(1.712, 1.7025, y) * ss(0.031, 0.018, Math.abs(x)) * ss(0.13, 0.15, z);
-/** Zwężenie dołu twarzy sprzed 2.3.0 — zostaje u kobiet i dzieci. Sięgało szyi za kątem żuchwy (112 mm między bokami) i u mężczyzn żuchwa miała dokładnie szerokość szyi: jedno zlewało się z drugim. */
+/** Zwężenie dołu twarzy sprzed 2.3.0 — zostaje u dzieci (u kobiet twarz na wysokości ust miała 70% szerokości policzków zamiast ok. 85%). Sięgało szyi za kątem żuchwy (112 mm między bokami) i u mężczyzn żuchwa miała dokładnie szerokość szyi: jedno zlewało się z drugim. */
 const zwezStare = (x: number, y: number, z: number) => x * (0.13 * ss(1.722, 1.68, y) + 0.005 * ss(1.68, 1.655, y)) * zuchwa(x, y, z);
 /** Zwężenie samej żuchwy [wysokość, ułamek], szyja bez zmian. POMIAR (28 oficjalnych portretów, szerokość twarzy = 1): linia żuchwy 0,90 na wysokości ust i 0,815 / 0,656 / 0,355 na 30 / 60 / 90% drogi do brody,
  *  a obrys szyi za nią 0,86 aż do brody. U nas było 0,865, 0,76 / 0,59 / 0,32 i szyja 0,78. */
@@ -107,6 +107,9 @@ const liniaZuchwy = (x: number, y: number, z: number, o: Przes, k: number) => { 
 const nos = (x: number, y: number, o: Przes) => { const a = Math.abs(x), zn = Math.sign(x), dx = a - 0.0152, dy = y - 1.7262, r = Math.hypot(dx, dy), kat = Math.atan2(dy, -dx); /* 0 — ku czubkowi, π/2 — w górę, π — ku policzkowi */
   const luk = dz(r - 0.0078, 0.0022) * ss(-0.2, 0.75, kat) * ss(3.1, 2.3, kat), platek = dz(r, 0.0052), kula = dz(a, 0.0066) * dz(y - 1.7305, 0.0062), bok = ss(1.733, 1.743, y) * ss(1.768, 1.752, y) * dz(a - 0.0088, 0.0042);
   o[2] += 0.0009 * kula + 0.0007 * platek - 0.0012 * luk + 0.0009 * bok; o[0] += zn * (0.0007 * platek - 0.0005 * luk + 0.0012 * bok); };
+/** Obrys twarzy kobiety wobec męskiej [wysokość, ułamek połowy szerokości]: policzki o 1,5% węższe (135 mm), żuchwa wąska (105 mm, norma 104 ± 7,5: PMC6714104), broda zaokrąglona, nie spiczasta. Miary trafione idealnie w środek norm, ale z szerszą
+ *  żuchwą i płaskimi brwiami, dawały twarze męskie — wygląd sprawdzony na arkuszu sześciu kobiet w trzech wersjach. */
+const OBRYS_KOBIETY = [[1.6, 0], [1.645, 0], [1.657, -0.008], [1.67, -0.02], [1.685, -0.018], [1.6935, -0.012], [1.705, -0.004], [1.72, 0], [1.735, -0.01], [1.765, -0.015], [1.8, -0.008], [1.84, 0]] as const;
 /** Dodatki do przesunięć morfów na jednostkę wagi. Nazwy, których model nie ma, stają się nowymi morfami (wagi: twarzParametry.cechyBryly). */
 const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes, /** zwrot skóry modelu do przodu (ujemny: wnętrze ust) */ nz: number) => void> = {
   [KOREKTA]: (x, y, z, o, nz) => { o[0] -= zwezMez(x, y, z); liniaZuchwy(x, y, z, o, 1); o[1] -= 0.0022 * ss(1.7125, 1.7025, y) * ss(0.1, 0.13, z) * ss(0.062, 0.036, Math.abs(x)) * ss(1.6, 1.64, y);
@@ -119,7 +122,7 @@ const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes, /** zw
     { const a = Math.abs(x); if (a > 0.074 && y > 1.704 && y < 1.734 && z > 0.012 && z < 0.078) { const w = ss(1.733, 1.718, y); o[1] += 0.0027 * ss(0.0775, 0.0865, a) * w; o[0] -= Math.sign(x) * 0.0022 * ss(0.08, 0.087, a) * w; } else if (a > 0.083 && y > 1.784 && z > 0.02 && z < 0.08) o[1] -= 0.0022 * ss(0.085, 0.0935, a) * ss(1.784, 1.7915, y); } // płatek ucha obły (z przodu był uciętym prostokątem), czubek małżowiny bez rogu
     const c = 0.21 * ss(1.861, 1.888, y); o[0] -= x * c; o[2] -= (z - 0.052) * c * 0.8; /* czubek czaszki modelu był płaski (6 mm pod szczytem 91 mm szerokości, u człowieka ok. 65) — łysi wyglądali jak ścięci */ },
   [POWIEKI]: (x, y, z, o) => powieki(x, y, z, o, 0.0029, -0.0012), // POMIAR na portretach: górna powieka 0,68 promienia tęczówki nad jej środkiem, dolna 0,87 pod nim (u nas było 0,63 i 0,70 — wzrok przymknięty)
-  [DZIECKO]: (x, y, z, o) => { glowaDziecka(x, y, z, o); o[0] -= zwezStare(x, y, z) - zwezMez(x, y, z); liniaZuchwy(x, y, z, o, -1); }, kobieta: (x, y, z, o, nz) => { o[0] -= zwezStare(x, y, z) - zwezMez(x, y, z); liniaZuchwy(x, y, z, o, -0.6); wargiKobiety(x, y, z, o, nz); }, // żuchwa i szyja kobiet i dzieci jak przed 2.3.0 (ich miary się zgadzały)
+  [DZIECKO]: (x, y, z, o) => { glowaDziecka(x, y, z, o); o[0] -= zwezStare(x, y, z) - zwezMez(x, y, z); liniaZuchwy(x, y, z, o, -1); }, kobieta: (x, y, z, o, nz) => { o[0] -= 0.5 * (zwezStare(x, y, z) - zwezMez(x, y, z)); liniaZuchwy(x, y, z, o, -0.45); obrys(x, y, z, o, OBRYS_KOBIETY); wargiKobiety(x, y, z, o, nz); }, // żuchwa i szyja dzieci jak przed 2.3.0 (ich miary się zgadzały); kobiety: zwężenie jak u mężczyzn i obrys niżej
   // fałd skóry nad powieką: dodatni zachodzi na powiekę (głębiej na zewnątrz), ujemny odsłania całą powiekę
   powieka_fald: (x, y, z, o) => { const a = Math.abs(x), w = dz(y - 1.7795, 0.0048) * ss(0.02, 0.03, a) * ss(0.054, 0.046, a) * ss(0.142, 0.15, z) * (0.65 + 0.35 * ss(0.03, 0.044, a)); o[1] -= 0.003 * w; o[2] += 0.0011 * w; },
   // typy twarzy (obrys i broda; waga 1 — wyraźny, ale ludzki: żuchwa do 2 odchyleń od średniej)
@@ -209,7 +212,20 @@ const UCHO_GESTE = (x: number, y: number, z: number) => (Math.abs(x) > 0.079 || 
 /** Broda i dolny brzeg żuchwy: krawędzie 8–20 mm na tak ciasnym łuku dawały w zbliżeniu obrys z odcinków. */
 const BRODA = (x: number, y: number, z: number) => y > 1.598 && y < 1.675 && Math.abs(x) < 0.07 && z > 0.07;
 /** Raz po wczytaniu modelu, na wspólnych geometriach skóry (plan bliski i dalsze). */
+/** Ile z morfu „kobieta” (MakeHuman) zostaje na głowie. Pełny zniekształcał głowę 4K: oczy 11 mm niżej, broda 4 mm wyżej, czaszka spłaszczona — wielkie czoło, opuchnięte policzki i mała, ostra broda.
+ *  Kobiece proporcje dają miary (twarzParametry.KOBIECE) i kształt `kobieta` w DODATKI; ciało i szyja bez zmian. Samo przesunięcie głowy (w dół i do tyłu, razem z szyją) robi kość głowy (sylwetka3d.GLOWA_KOBIETY):
+ *  włosy, farba i linia włosów liczą się w układzie głowy i przesunięta skóra rozjeżdżała się z nimi. */
+export const PLEC_GLOWA = 0.65;
+/** Średnie przesunięcie głowy w morfie modelu (oczy i czaszka) [m]. */
+const PLEC_PRZESUW = [0, -0.0105, -0.0115] as const;
+function oslabPlec(scena: THREE.Object3D): void {
+  scena.traverse((ob) => { const m = ob as THREE.SkinnedMesh; if (!m.isMesh) return; const g = m.geometry, i = m.morphTargetDictionary?.kobieta, M = g.morphAttributes.position as Atr[] | undefined, SI = g.getAttribute("skinIndex") as Atr | undefined, SW = g.getAttribute("skinWeight") as Atr | undefined; if (i == null || !M?.[i] || !SI || !SW || !m.skeleton || g.userData.plec4k) return; g.userData.plec4k = true;
+    const glowa = new Set<number>(); m.skeleton.bones.forEach((b, k) => { for (let o: THREE.Object3D | null = b; o; o = o.parent) if (o.name === "head") { glowa.add(k); break; } });
+    const A = M[i], ile = A.count, T = new Float32Array(ile * 3); let sa = false; for (let v = 0; v < ile; v++) { let h = 0; for (let c = 0; c < 4; c++) if (glowa.has(SI.getComponent(v, c))) h += SW.getComponent(v, c); if (h > 0) sa = true; for (let c = 0; c < 3; c++) { const d = A.getComponent(v, c); T[v * 3 + c] = d * (1 - h) + PLEC_GLOWA * (d - PLEC_PRZESUW[c]) * h; } }
+    if (!sa) return; const a = new THREE.BufferAttribute(T, 3); a.name = A.name; M[i] = a; });
+}
 export function poprawMorfyTwarzy(scena: THREE.Object3D): void {
+  oslabPlec(scena); // przed pomiarem gałki oka
   scena.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "SkoraLod") naprawUvPoUproszczeniu(m.geometry); }); // dalsze plany bez smug z niewłaściwego kawałka mapy skóry
   poprawMorfyKonczyn(scena); // zanim siatki się zagęszczą: kształty budowy bez przesuwania skóry wzdłuż kości
   zageszczSkoreKolana(scena); // najpierw kolano, czaszka i palce (stała numeracja punktów), usta i uszy dochodzą na końcu

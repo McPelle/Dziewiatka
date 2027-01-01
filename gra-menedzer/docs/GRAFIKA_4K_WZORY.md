@@ -195,3 +195,13 @@ Zrzuty tylko obejrzane; niczego nie kopiujemy, wspólny jest sam układ.
 - Włosy na bokach leżą pod kątem ok. 25°, na czubku stoją ukośnie (30–45°). Prostopadłe włoski w konturze wyglądają jak szczotka.
 - Przy uszach i na karku włosy robią się stopniowo krótsze i rzadsze na 2–3 cm; u brunetów prześwituje tam skóra, więc dół jest brązowawy, nie czarny.
 - Bok ma tę samą barwę co góra, tylko trochę ciemniejszą. Czarny, gładki bok przy brązowej górze wygląda jak czapka.
+
+## Długie i upięte włosy kobiet (2.4.0, 1.01.2027)
+
+- Brzeg fryzury przylega do twarzy: ok. 6,8 cm od osi twarzy na wysokości oczu, 5,8 cm przy ustach, 5,2 cm przy brodzie, 3–4,7 cm na szyi. Zewnętrzny obrys: 8 cm przy linii włosów, 10,5 cm przy oczach, 11,5 cm przy ustach. Pomiar z jednego zdjęcia CC0 ([StockSnap](https://stocksnap.io)), więc jako norma „?”.
+- Między twarzą a zewnętrznym obrysem jest pełna masa włosów, bez prześwitów. Uszy są zakryte albo całe odsłonięte (włosy za uchem), nie wystają w połowie.
+- Łuk nad czołem jest zaokrąglony: od przedziałka skosem przez skroń. Przedziałek to jasna linia ok. 1–2 mm.
+- Włosy do ramion rozdzielają się na barku: bliższe twarzy spadają do przodu, dalsze na plecy (ocena ze zdjęć „?”).
+- Fala: sąsiednie pasma wyginają się razem co 6–8 cm. Losowe wygięcia każdego pasma wyglądają jak słoma.
+- Upięte włosy kobiet na boisku to najczęściej niski kok, kucyk albo warkocz z przedziałkiem (ocena „?”).
+- Kobieca twarz to mała żuchwa, mniejszy nos i łuk brwi; same średnie miary bez tych trzech cech dają twarz męską (porównanie trzech wersji tych samych sześciu kobiet).

@@ -888,7 +888,7 @@ interface FryzuraSiatka { nV: number; base: Float32Array; pos: Float32Array; sk:
 const pamiecKart = new Map<string, KartyWlosow>(); /** po meczu: karty włosów kilkudziesięciu osób nie czekają w pamięci */ export const zapomnijKarty = (): void => pamiecKart.clear();
 /** Klucz siatki kart: styl + to, co zmienia korzenie (linia włosów, zakola, łysina, gęstość, długość) + ziarno osoby. */
 export function kluczKart(p: ParametryTwarzy, lod = 1): string {
-  return `${p.fryzura3d}|${p.linia.toFixed(3)}|${p.zakola.toFixed(2)}|${p.lysina.toFixed(2)}|${p.gestosc.toFixed(2)}|${p.dlugosc.toFixed(2)}|${p.ziarno.toFixed(4)}|${lod}|${p.opaska > 0 ? "op" : ""}`;
+  return `${p.fryzura3d}|${p.linia.toFixed(3)}|${p.zakola.toFixed(2)}|${p.lysina.toFixed(2)}|${p.gestosc.toFixed(2)}|${p.dlugosc.toFixed(2)}|${p.ziarno.toFixed(4)}|${lod}|${p.opaska > 0 ? "op" : ""}${p.szalik ? "sz" : ""}${p.kibic ? "k" : ""}`;
 }
 /** Karty fryzury osoby (pamięć podręczna) — portret i modele w scenach 3D (wlosyModelu.ts). null — fryzura malowana. */
 export function kartyOsoby(p: ParametryTwarzy, lod = 1): KartyWlosow | null {
