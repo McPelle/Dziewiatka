@@ -45,7 +45,7 @@ export function naszywkiFP(s: StanGry, L: LigaFP, nazwa: string) {
   const i = L.druzyny.findIndex((d) => d.nazwa === nazwa);
   // nazwaLigi — wewnętrzny klucz ligi hali (nie nazwa handlowa: „Futsal Ekstraklasa” dopasowałaby logo Ekstraklasy 11 × 11); liga regionalna
   // (woj) → znak wojewódzkiego ZPN, centralna → znak PZPN (organizator rozgrywek w Polsce) — naszywkiObraz.obrazNaszywki
-  const r = naszywkiDlaRozgrywek(s as never, { rodzaj: "liga", nazwa: L.nazwa, poziom: 4 + Math.max(1, L.poziom ?? 1), nazwaLigi: `${L.dysc}:${L.key}`, organizator: "PZPN", sezon: s.sezon }, `fp:${L.key}:${i}`);
+  const r = naszywkiDlaRozgrywek(s as never, { rodzaj: /towarzysk|sparing/i.test(L.nazwa) ? "sparing" : "liga", nazwa: L.nazwa, poziom: 4 + Math.max(1, L.poziom ?? 1), nazwaLigi: `${L.dysc}:${L.key}`, organizator: "PZPN", sezon: s.sezon }, `fp:${L.key}:${i}`);
   const woj = (L as { woj?: string }).woj;
   if (woj) for (const n of r.naszywki) if (n.emblemat.typ === "liga") n.emblemat = { ...n.emblemat, woj };
   return r;

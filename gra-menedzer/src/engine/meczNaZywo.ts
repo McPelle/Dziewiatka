@@ -156,6 +156,8 @@ export interface Wazne { typ: "gol" | "czerwona" | "uraz" | "karny" | "var" | "p
 export interface MeczLive {
   /** P43: stan generatora losowości meczu (pole opcjonalne zapisu; brak — stary zapis, Math.random) */
   los?: { ziarno: number };
+  /** szybki mecz towarzyski: naszywki jak w sparingu (pole opcjonalne zapisu) */
+  towarzyski?: boolean;
   /** 2.1.19: styl meczu w posiadaniu (rozrzut z ziarna; pole opcjonalne zapisu) */
   posStyl?: number;
   dom: ZespolLive; gosc: ZespolLive; moja: "dom" | "gosc";
@@ -298,6 +300,8 @@ export interface OpcjeStartu {
   dom?: { sklad: string[]; formacja: string; nastawienie: Nastawienie; lawka?: string[] }; gosc?: { sklad: string[]; formacja: string; nastawienie: Nastawienie; lawka?: string[] };
   /** atut gospodarza z kolejki (frekwencja, derby, sektor gości) — gdy brak, 1,12 */
   atut?: number; pogoda?: number; derby?: boolean;
+  /** szybki mecz „towarzyski”: koszulki bez naszywek ligi i partnera ligi (PK101); zasady, oprawa i przebieg jak dotąd */
+  towarzyski?: boolean;
   /** łatka 1.13: mecz reprezentacji na żywo (kariera zawodnika) — strona drużyny zawodnika i przepisy meczu (zmiany, ławka) */
   moja?: "dom" | "gosc"; zasady?: ZasadyZmian;
 }
@@ -331,6 +335,7 @@ function rozpocznijMeczNaZywoWew(s: StanGry, domId: string, goscId: string, opc?
   }
   if (opc?.atut) m.atut = opc.atut;
   if (opc?.derby) m.derby = true;
+  if (opc?.towarzyski) m.towarzyski = true;
   if (opc?.tlo) { // mecz tła: ten sam model gry, bez otoczki (losowanie monetą zamiast ceremonii kapitanów)
     m.tlo = true; m.pilka.strona = rnd() < 0.5 ? "dom" : "gosc";
     m.komentarz.unshift({ min: "1'", typ: "info", tekst: `${s.kluby[domId].nazwa} – ${s.kluby[goscId].nazwa}: ${m.dom.formacja} kontra ${m.gosc.formacja}.` });

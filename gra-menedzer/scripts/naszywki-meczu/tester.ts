@@ -18,6 +18,7 @@ import { meczUefaDnia, zaladujUefa } from "../../src/engine/generatorPucharowEur
 import { dataGry } from "../../src/engine/extranet";
 import { strojMeczu } from "../../src/ui/naszywkiObraz";
 import type { StanGry } from "../../src/engine/types";
+import { sprawdzSzybkiMecz } from "./szybkiMecz";
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : undefined; };
 const SZCZ = process.argv.includes("--szczegoly");
@@ -52,6 +53,7 @@ function stan(nazwa: string): StanGry | null {
 }
 
 (async () => {
+  log0(sprawdzSzybkiMecz(ok));
   await zaladujUefa().catch(() => null);
   const t0 = performance.now();
   for (const nazwa of KLUBY) {

@@ -193,7 +193,9 @@ export function naszywkaMeczu(s: StanNaszywek, mecz: MeczOpis, klubId: string, o
   const kd = m.dom?.klubId ? s.kluby[m.dom.klubId] : undefined, kg = m.gosc?.klubId ? s.kluby[m.gosc.klubId] : undefined;
   const druzyny: [string, string] | undefined = o.druzynyFinalu ?? (kd && kg ? [(kd.skrot || kd.nazwa).toUpperCase(), (kg.skrot || kg.nazwa).toUpperCase()] : undefined);
   const data = o.data ?? (typeof m.data === "string" && /^\d{4}-\d{2}-\d{2}/.test(m.data) ? new Date(`${m.data.slice(0, 10)}T12:00:00`) : undefined);
-  return naszywkiDlaRozgrywek(s, rozgrywkiMeczu(s, mecz, klubId), klubId, { ...o, ...(miasto ? { miastoFinalu: miasto } : {}), ...(data ? { data } : {}), ...(druzyny ? { druzynyFinalu: druzyny } : {}) });
+  const r = rozgrywkiMeczu(s, mecz, klubId), opc = { ...o, ...(miasto ? { miastoFinalu: miasto } : {}), ...(data ? { data } : {}), ...(druzyny ? { druzynyFinalu: druzyny } : {}) };
+  // szybki mecz towarzyski: naszywki i znak partnera ligi tylko w meczach ligi (PK101) — sam strój jak w sparingu, opaska i reszta oprawy dalej z rozgrywek meczu
+  return (m as { towarzyski?: boolean }).towarzyski && r.rodzaj === "liga" ? { ...naszywkiDlaRozgrywek(s, { ...r, rodzaj: "sparing" }, klubId, opc), rozgrywki: r } : naszywkiDlaRozgrywek(s, r, klubId, opc);
 }
 
 /** Naszywka główna (prawy rękaw) — skrót dla list i podglądów. */

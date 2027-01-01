@@ -105,7 +105,7 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
           </Pressable>); })}
         </>}
       </ScrollView>
-      {gram && gra && <MeczNaZywo s={gra} para={gram} opcje={{ ziarno: ziarnoQ.current }} puchar={puchar ? { nazwa: "Szybki mecz — puchar", dogrywka: true, neutralny: false } : undefined}
+      {gram && gra && <MeczNaZywo s={gra} para={gram} opcje={{ ziarno: ziarnoQ.current, towarzyski: !puchar }} puchar={puchar ? { nazwa: "Szybki mecz — puchar", dogrywka: true, neutralny: false } : undefined}
         onAnuluj={() => setGram(null)} onKoniec={(m) => { setGram(null); setWynik(m); }} />}
       <Modal visible={!!wynik} transparent animationType="fade" onRequestClose={() => setWynik(null)}>
         <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 24 }}>

@@ -112,6 +112,7 @@ export type MeczOpis =
       fazaUefa?: FazaUefa;
       repr?: Rozgrywki["repr"];
       cwiercfinalPlus?: boolean;
+      /** mecz towarzyski bez nazwy rozgrywek (szybki mecz): strój bez naszywek ligi */ towarzyski?: boolean;
       /** reprezentacja: kod FIFA, kategoria, rok turnieju, skrót i konfederacja rozgrywek kontynentalnych */
       kraj?: string; kat?: string; rok?: number; skrot?: string; konf?: string;
     };
