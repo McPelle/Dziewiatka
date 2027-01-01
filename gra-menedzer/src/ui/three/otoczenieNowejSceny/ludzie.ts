@@ -57,6 +57,8 @@ import { BLIZEJ_KAMERY, planSprzetuRealizacji, ZA_KAMERA } from "../sprzetRealiz
 type Sd = "dom" | "gosc";
 /** 2.1.26 [stroje]: komplet rezerwowego na ławce — ten sam komplet z doboru co zawodnik tej drużyny na boisku (wzór z danych klubu:
  *  pasy, połówki, obręcze…), bramkarz w komplecie bramkarskim; spodenki i getry jak w 2D. Tester: scripts/osoby-stadion (G). */
+/** kąciki ust o `u` wyżej niż w spoczynku tej osoby; `smutek` (gość honorowy) — dodany do spoczynkowego, a przy uśmiechu spoczynkowy znika */
+export const lekkiUsmiech = (p: Postac, u: number, smutek = 0): void => { if (p.twarzM) { p.twarzM.ustawEmocje(u > 0.02 ? { radosc: Math.min(1, u * 1.6) } : smutek > 0.02 ? { smutek } : {}, 0.8); return; } /* twarz sama pilnuje swoich mięśni: wagi wpisane wprost nadpisywała co klatkę */ p.g.traverse((x) => { const m = x as THREE.Mesh, d = m.morphTargetDictionary, w = m.morphTargetInfluences; if (!d || !w) return; const b = (m.userData.ustaSpocz ??= {}) as Record<string, number>; for (const n of ["e_usmL", "e_usmP", "e_smutek"]) if (d[n] !== undefined) { b[n] ??= w[d[n]]; w[d[n]] = n === "e_smutek" ? b[n] * (1 - Math.min(1, u * 2)) + smutek : b[n] + u; } }); };
 export function kompletRezerwowego(stroje: { dom: { pole: KitLawki; br: KitLawki }; gosc: { pole: KitLawki; br: KitLawki } } | undefined, sd: Sd, br: boolean, zapas: KitLawki) {
   const kz = (br ? stroje?.[sd].br : stroje?.[sd].pole) ?? zapas;
   return { baza: kz.baza, dodatek: kz.dodatek, wzor: kz.wzor, spodenki: kz.spodenki ?? (br ? kz.baza : kz.dodatek), getry: kz.getry ?? kz.baza, ...(kz.kolnierz ? { kolnierz: kz.kolnierz } : {}) }; // 2.2.0: ławka maluje komplet pierwsza — bez kodu cała drużyna traciła swój kołnierz
@@ -225,7 +227,6 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   }
 
   // służby: stewardzi parami wzdłuż czterech stron boiska (kierownik ochrony i stewardzi z etatu klubu — trwałe osoby)
-  const lekkiUsmiech = (p: Postac, u: number): void => { p.g.traverse((x) => { const m = x as THREE.Mesh, d = m.morphTargetDictionary, w = m.morphTargetInfluences; if (!d || !w) return; const b = (m.userData.ustaSpocz ??= {}) as Record<string, number>; for (const n of ["e_usmL", "e_usmP"]) if (d[n] !== undefined) { b[n] ??= w[d[n]]; w[d[n]] = b[n] + u; } }); }; /* kąciki ust o `u` wyżej niż w spoczynku tej osoby */
   const stewardzi: { o: Osoba; baza: THREE.Vector3; ry: number }[] = [];
   const ileSt = otoP.sluzby.ile;
   const obsada = Array.from({ length: ileSt }, (_, i) => postacSwiata(s, m.dom.klubId, i === 0 ? "kierownikOchrony" : "steward", i === 0 ? 0 : i - 1, { rola: "porzadkowy", kontekst: m.dom.klubId, nr: i, osoba: `steward-${m.dom.klubId}-${i}` }));
