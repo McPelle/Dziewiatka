@@ -27,8 +27,12 @@ export const STROJE_HALI: Record<string, { pole: readonly StrojHali[]; bramkarz:
   // I i II liga, drugi komplet Leszna (odczyt 1.01.2027, jedno źródło każdy): futsalkoscian.pl (galeria i zawodnicy, cała sylwetka), futsalswiecie.pl (Puchar Polski 15.11.2026, rywal w niebieskim),
   // bsfbochnia.pl/posts/galleries — drużyny U-19 w Centralnej Lidze Juniorów (Warriors Słomniki, FC Tarnów): strój klubu na zdjęciu drużyny młodzieżowej, pierwszy zespół może grać w innym.
   // gksfutsaltychy.pl (mecze sezonu 2026/27 w Tychach: Rekord 16.11, Moravia 23.11, Busko-Zdrój 1.12 — gospodarze, bramkarz i rywale w całej sylwetce), heirorzeszow.pl (zawodnicy 12. i 18.11, drużyna z bramkarzem 18.12.2026).
-  // Nie znaleziono (1.01.2027): Ruch Chorzów (na zdjęciu ze sparingu koszulka treningowa), Futsal Piła i Jaguar Gdańsk (strony klubów bez zdjęć z meczów), pozostałe kluby I i II ligi — brak wyniku w wyszukiwarce.
+  // lodzkifutbol.pl (regionalny serwis, zdjęcia z meczów sezonu 2026/27): Widzew 26.10, 6.12 i 13.12 (czerwony, czarny i zielony bramkarski), Bedlno 29.10 – 6.12, Ruch — prezentacja drużyn w hali w Chorzowie (zapowiedź 23.12, zdjęcie bez daty).
+  // Nie znaleziono (1.01.2027): Futsal Piła i Jaguar Gdańsk (strony klubów bez zdjęć z meczów), pozostałe kluby I i II ligi — brak wyniku w wyszukiwarce.
   "Futsal Kościan": { pole: [j("#1a1a1c", "#d0a44c", "pasy")], bramkarz: [j("#2fa84a", "#1a1a1c")] },
+  "Widzew Łódź": { pole: [j("#c81f2c", "#f2f2f4"), ["#1b1b1e", "#c81f2c", "#1b1b1e", "#1b1b1e", "rekaw"]], bramkarz: [j("#45cc6c", "#1b1b1e")] },
+  "Ruch Chorzów": { pole: [["#5f8ad0", "#1f4fc0", "#1f4fc0", "#1f4fc0", "rekaw"]], bramkarz: [j("#8a2f96", "#f2f2f4")] },
+  "GKS Bedlno": { pole: [["#e0c020", "#1a1a1c", "#1a1a1c", "#1a1a1c", "rekaw"]], bramkarz: [["#c8202c", "#1a1a1c", "#1a1a1c", "#c8202c"], j("#1a1a1c", "#e0c020")] },
   "Futbalo Białystok": { pole: [j("#1f7a4a", "#f2f2f4")], bramkarz: [] }, // futbalobialystok.pl, strona główna (zawodnicy na planszy partnera tytularnego; zdjęcie bez daty)
   "GKS Tychy": { pole: [j("#19191b", "#f0f0f2"), ["#f2f2f4", "#1a1a1c", "#1a1a1c", "#f2f2f4"]], bramkarz: [["#1f8f58", "#f2f2f4", "#1a1a1c", "#f2f2f4"]] },
   "Futsal Team Busko Zdrój": { pole: [["#f2f2f4", "#1a1a1c", "#f2f2f4", "#f2f2f4", "rekaw"]], bramkarz: [j("#cc2430", "#1a1a1c")] },
@@ -39,10 +43,13 @@ export const STROJE_HALI: Record<string, { pole: readonly StrojHali[]; bramkarz:
 };
 /** Ekstraklasa piłki plażowej 2026. ŹRÓDŁA (odczyt 1.01.2027): bscpoddebice.pl (zdjęcia drużyny z medalem MP 2026, zawodników i zdjęcia z meczów na grafikach wyników MP, 6–9.08.2026),
  *  kpzpn.pl, 18.08.2026 (Zgoda Chodecz z medalem MP 2026). Rywale na grafikach przypisani po napisach na koszulkach, nie po podpisie grafiki (zdjęcia bywają z innego meczu): Hemako („HEMAKO” na plecach),
- *  Currenda (napis na piersi). Jedno źródło; rola (domowy / wyjazdowy) = MODEL. Nie znaleziono (1.01.2027): KP Łódź (na zdjęciu koszulki mistrzowskie, nie meczowe), Laktoza, Red Devils Dragon, Włókniarz, 13F, Gubernatorzy. */
+ *  Currenda (napis na piersi). Jedno źródło; rola (domowy / wyjazdowy) = MODEL. lodzkifutbol.pl:
+ *  KP Łódź (drużyna z bramkarzami 5.06.2026, mecz z Currendą 20.05.2026 — to też drugie źródło stroju Currendy), Laktoza (kadra na mistrzostwa U-21, 6.07.2026: pole i bramkarz). Nie znaleziono (1.01.2027): Red Devils Dragon, Włókniarz, 13F, Gubernatorzy. */
 export const STROJE_PLAZY: typeof STROJE_HALI = {
   "BSC Termy Poddębice": { pole: [j("#ee6a1c", "#1a1a1a"), ["#f3f6f8", "#5bb8e4", "#1f3a66", "#1f3a66", "pasy"], j("#5cc4b0", "#e6f6f2")], bramkarz: [["#8fc6ea", "#f5f5f5", "#8fc6ea", "#8fc6ea", "pasy"], ["#1f4f9c", "#5bb8e4", "#5bb8e4", "#1f4f9c"]] },
   "Zgoda Chodecz BST": { pole: [j("#f4f4f5", "#c8202c")], bramkarz: [j("#c8202c", "#f4f4f5")] },
   "BSC Hemako Sztutowo": { pole: [["#1b3c62", "#f5f5f5", "#1c1e22", "#1b3c62"]], bramkarz: [] },
+  "KP Łódź": { pole: [j("#e0301c", "#1c2450"), j("#7ad6d2", "#1c2450")], bramkarz: [j("#3f9a3a", "#1c2450")] },
+  "BSC Laktoza Łyszkowice": { pole: [j("#8a1c34", "#c8a04c")], bramkarz: [j("#1c6a5c", "#c8a04c")] },
   "BS Currenda Sopot": { pole: [j("#e9501f", "#f7f5f3")], bramkarz: [] },
 };

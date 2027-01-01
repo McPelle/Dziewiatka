@@ -11,5 +11,5 @@ Liczone z danych: `npx tsx scripts/stroje-komplet/licznik.ts --zapisz`. „Zdję
 | Kluby Europy | 433 | 514 | 611 | 174 | 172 | 20 | 1107 | 29 |
 | Kadry A (rywale) | 211 | 211 | 261 | 161 | 55 | 18 | 560 | 0 |
 | Futsal Ekstraklasa | 16 | 25 | 0 | 23 | 20 | 0 | 28 | 0 |
-| I i II liga futsalu | 53 | 9 | 0 | 150 | 5 | 0 | 154 | 0 |
-| Ekstraklasa plażowa | 10 | 6 | 0 | 24 | 3 | 0 | 27 | 0 |
+| I i II liga futsalu | 53 | 13 | 0 | 146 | 9 | 0 | 150 | 0 |
+| Ekstraklasa plażowa | 10 | 9 | 0 | 21 | 5 | 0 | 25 | 0 |
