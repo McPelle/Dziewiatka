@@ -7,9 +7,12 @@ import { AKCJE } from "../silnik/ruch/akcjeStudia";
 import { kroki, lustro, poza, ulozRuch, type Ruch } from "../silnik/ruch/pozy";
 import { BezPowtorek, cechy, zloz } from "../silnik/ruch/skladacz";
 import { CZEKANIE, GRUPY, type Sytuacja } from "../silnik/ruch/czekanie";
+import { pilkaWzoru, ulozUderzenie, WZORY } from "../silnik/ruch/uderzenia";
+import { Los } from "../silnik/ruch/skladacz";
+import { ulozWstawanie } from "../silnik/ruch/wstawanie";
 
 const bajty = (b: string) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
-export interface Obraz { nazwa: string; ruch: Ruch; /** piłka [m, układ modelu] w chwili t; null — bez piłki */ pilka?(t: number): [number, number, number] | null; gdzie?: Record<string, [number, number, number]>; /** miejsce postaci w chwili t */ droga?(t: number): { x: number; z: number; kat: number } | null }
+export interface Obraz { nazwa: string; ruch: Ruch; /** piłka [m, układ modelu] w chwili t; null — bez piłki */ pilka?(t: number): [number, number, number] | null; gdzie?: Record<string, [number, number, number]>; /** raz, gdy jest już postać: dosunięcie do piłki; zwraca opis */ przygotuj?(c: CialoPoz): string; /** miejsce postaci w chwili t */ droga?(t: number): { x: number; z: number; kat: number } | null }
 const W: Record<string, (arg: string) => Obraz> = {};
 export const dodaj = (n: string, f: (arg: string) => Obraz) => { W[n] = f; };
 dodaj("studio", (a) => { const p = a.endsWith("P") && AKCJE[a.slice(0, -1)]?.lustro, q = AKCJE[a] ?? AKCJE[a.slice(0, -1)]; const K = kroki(q.p); return { nazwa: a, ruch: ulozRuch(p ? lustro(K) : K, q.k / 30, { lot: q.lot, lezy: !!q.lezy }) }; });
@@ -17,6 +20,11 @@ const SYT: Sytuacja = { rola: "zawodnik", zmecz: 0.3, zimno: 0, goraco: 0, deszc
 /** czekanie:rola:ziarno[:cecha=liczba…] — całe ułożone czekanie; czesc:id[:ziarno] — jedna część na stojącym */
 dodaj("czekanie", (a) => { const [rola, z, ...o] = a.split(":"), s = { ...SYT, rola: (rola || "zawodnik") as Sytuacja["rola"] }; for (const q of o) { const [k, v] = q.split("="); (s as unknown as Record<string, number>)[k] = Number(v); } const w = new BezPowtorek().nowy("x", (i) => zloz(`${z}|${i}`, 12, CZEKANIE, GRUPY, cechy({ id: `os${z}` }), s)); return { nazwa: `${rola} ${z}`, ruch: w.ruch, gdzie: GDZIE }; });
 dodaj("czesc", (a) => { const [id, z] = a.split(":"), q = CZEKANIE.find((c) => c.id === id)!, s = { ...SYT, zimno: 0.5, zmecz: 0.5 }; const w = zloz(`cz|${id}|${z ?? 1}`, Math.min(q.czas[1], 4), [{ ...q, kiedy: undefined, czas: [Math.min(q.czas[0], 3.5), Math.min(q.czas[1], 4)] }, ...CZEKANIE.filter((c) => c.id === "rowno" && q.grupa !== "nogi")], q.grupa === "nogi" ? ["nogi"] : ["nogi", q.grupa], cechy({ id: `os${z ?? 1}` }), s); return { nazwa: id, ruch: w.ruch, gdzie: GDZIE }; });
+/** uderz:rodzaj:ziarno[:noga[:v[:sila]]] — jedno uderzenie z piłką: nadlatuje, kontakt, odlot */
+dodaj("uderz", (a) => { const [rodzaj, zi, noga = "r", v = "0.6", sila = "0.7"] = a.split(":"), W = WZORY[rodzaj], n = noga as "l" | "r", p = pilkaWzoru(rodzaj, n), tyl = rodzaj === "przewrotka" || rodzaj === "pieta", zn = n === "l" ? -1 : 1, wys = p[2] > 0.3 ? (W.czym === "glowa" ? -0.25 : rodzaj === "przewrotka" ? 0.05 : -0.05) : 0.25, K: [number, number, number] = tyl ? [0.05 * zn, 1, wys] : rodzaj === "krzyzak" ? [-0.5 * zn, -0.9, 0.15] : rodzaj.startsWith("nozyce") ? [0.25 * zn, -1, wys] : [0.1 * zn, -1, wys], m = Math.hypot(...K), kier = K.map((x) => x / m) as [number, number, number], tc = W.przed[1], u = ulozUderzenie({ rodzaj, noga: n, t: tc, pilka: p, kier, sila: Number(sila), v: Number(v) }, new Los(`u|${zi}`), cechy({ id: `os${zi}` })); let brak = -1; const V0 = p[2] > 0.3 ? 15 : 17;
+  return { nazwa: rodzaj, ruch: u.ruch, gdzie: { ...GDZIE, cel: [kier[0] * 20, 1, -kier[1] * 20] }, przygotuj: (C) => { brak = C.dopasuj(u.ruch, u.dotyk, new THREE.Vector3(u.cel[0], u.cel[2], -u.cel[1])); return `${u.uklad} brak ${(brak * 100).toFixed(1)} cm`; }, pilka: (t) => { const d = t - tc; if (d <= 0) return p[2] > 0.3 ? [p[0], p[2] - 4.9 * d * d - 2.2 * d * (p[2] > 1.2 ? 1 : 1.4), -p[1] - d * 3.2 * (tyl ? 1 : 1) * (W.czym === "glowa" || p[2] > 0.3 ? 1 : 0)] : [p[0], p[2], -p[1] - d * 0.8]; return [p[0] + kier[0] * V0 * d, Math.max(0.1, p[2] + kier[2] * V0 * d - 4.9 * d * d), -(p[1] + kier[1] * V0 * d)]; } }; });
+/** wstaje:plecy|brzuch|bok:ziarno[:T] */
+dodaj("wstaje", (a) => { const [z, zi, T = "1.7"] = a.split(":"), w = ulozWstawanie(z as "plecy", Number(T), new Los(`w|${zi}`), cechy({ id: `os${zi}` }), {}); return { nazwa: w.uklad, ruch: w.ruch, gdzie: GDZIE, przygotuj: () => w.uklad }; });
 const GDZIE: Record<string, [number, number, number]> = { pilka: [-4, 0.1, 9], kolega: [7, 1.2, 8], trybuny: [3, 6, -30], rywal: [-3, 1.2, 5], lawka: [20, 1, 4], tablica: [-20, 12, 30], sedzia: [5, 1.4, 12] };
 
 let scena: THREE.Scene, kam: THREE.PerspectiveCamera, rys: THREE.WebGLRenderer, korzen: THREE.Object3D, cialo: CialoPoz, kula: THREE.Mesh, rig: { korzen: THREE.Object3D; kosci: Record<string, THREE.Bone> }, klipy: THREE.AnimationClip[];
@@ -27,7 +35,7 @@ export async function start(w: number, h: number, skala: number): Promise<string
 }
 const w0 = pustaPoza(), obrazy = new Map<string, Obraz>();
 export const obraz = (co: string): Obraz => { let o = obrazy.get(co); if (!o) { const i = co.indexOf(":"); o = W[co.slice(0, i)](co.slice(i + 1)); obrazy.set(co, o); } return o; };
-export const dlugosc = (co: string): number => obraz(co).ruch.T;
+export const dlugosc = (co: string): number => obraz(co).ruch.T; export const przygotuj = (co: string): string => { korzen.position.set(0, 0, 0); korzen.rotation.y = 0; korzen.updateMatrixWorld(true); return obraz(co).przygotuj?.(cialo) ?? ""; };
 /** Jedna klatka: ruch, chwila [s], kamera (kąt wokół [°], wysokość, odległość). */
 export function klatka(co: string, t: number, kat: number, wys: number, odl: number): string {
   const o = obraz(co), d = o.droga?.(t) ?? null, r = o.ruch; korzen.position.set(d?.x ?? 0, 0, d?.z ?? 0); korzen.rotation.y = d?.kat ?? 0; korzen.updateMatrixWorld(true); const C = Math.cos(d?.kat ?? 0), S = Math.sin(d?.kat ?? 0); cialo.uloz(poza(r, t, w0), { ruch: r, t, gdzie: (n, out) => { const p = n === "pilka" && o.pilka?.(t) ? o.pilka(t)! : o.gdzie?.[n]; return p ? out.set(p[0], p[1], p[2]) : null; }, miejsce: d ? { x: -(d.x * C - d.z * S), z: -(d.x * S + d.z * C), kat: -d.kat } : undefined }); korzen.updateMatrixWorld(true);
@@ -35,4 +43,4 @@ export function klatka(co: string, t: number, kat: number, wys: number, odl: num
 }
 export const czesciModelu = () => { const L: string[] = []; korzen.traverse((o) => { if ((o as THREE.Mesh).isMesh) L.push(o.name); }); return L; };
 export const ukryj = (wzor: string) => { const R = new RegExp(wzor); korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && R.test(`${m.name}/${(m.material as THREE.Material).name}`)) m.visible = false; }); };
-Object.assign(window as never, { __r: { start, klatka, dlugosc, obraz, czesciModelu, ukryj } });
+Object.assign(window as never, { __r: { start, klatka, dlugosc, obraz, czesciModelu, ukryj, przygotuj } });

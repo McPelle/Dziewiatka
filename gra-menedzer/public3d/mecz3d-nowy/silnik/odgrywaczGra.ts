@@ -1,6 +1,7 @@
 // Nowy silnik (gra/gra.ts) pod naszą sceną: ten sam zestaw pól i metod, który MeczGrany3D czyta z rdzen/odgrywacz — ciała, piłka,
 // zdarzenia, sędziowie, cieszynka, sterowanie. Układ rdzenia: gospodarze zawsze atakują ku +x (stronę w 2. połowie odbija scena).
 // Zapis do meczu (gole, kartki, strzały, posiadanie…) idzie przez podlaczenie/hakBoiska.ts.
+import { zlecRuchu, type ZlecRuchu } from "./ruch/zlecenie";
 import type { CzescBrudu } from "../../../src/ui/zabrudzenia3d";
 import type { MeczLive, PunktAkcji, ScenGol } from "../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../src/engine/types";
@@ -46,7 +47,7 @@ export interface OpcjeGry {
 /** Ile goli na drużynę daje sam silnik przy równych siłach (mecz 2×3 min) i jak rosną z różnicą umiejętności — zmierzone: test-silnika.mjs --sila. */
 const BAZA_GOLI = 0.78, WPLYW_SIL = 2.4, /** poprawka z regresji „gole na boisku kontra model” (test-silnika.mjs --model) */ KOR_POZIOM = 1.27, KOR_NACHYLENIE = 0.9;
 /** Klip prowadzony przez silnik: `za` — sekundy do kontaktu z piłką (ujemne po kontakcie) albo `t` — chwila klipu. */
-export interface AkcjaObrazu { poza: string; /** noga kopiąca */ noga?: "l" | "r"; za?: number; t?: number; zostalo: number; kier?: 1 | -1; /** piłka jest w dłoniach tej osoby */ wReku?: boolean; /** podnosi leżącą piłkę: dłonie pod nią, a jej miejsce wyznaczają dłonie */ zDolu?: boolean; wysoka?: boolean; /** wysoka parada: z upadkiem na bok albo przerzucenie nad poprzeczką */ parada?: "bok" | "przerzut"; typStrzalu?: string }
+export interface AkcjaObrazu { poza: string; /** noga kopiąca */ noga?: "l" | "r"; za?: number; t?: number; zostalo: number; kier?: 1 | -1; /** piłka jest w dłoniach tej osoby */ wReku?: boolean; /** podnosi leżącą piłkę: dłonie pod nią, a jej miejsce wyznaczają dłonie */ zDolu?: boolean; wysoka?: boolean; /** wysoka parada: z upadkiem na bok albo przerzucenie nad poprzeczką */ parada?: "bok" | "przerzut"; typStrzalu?: string; /** ruch złożony na żywo zamiast klipu (silnik/ruch) */ ruch?: ZlecRuchu }
 
 /** Minuty, po których kończy się okres: połowy albo tercje i części dogrywki (Futsal Laws 7, 10; Beach Soccer Laws 7, 10). */
 const KONCE_OKRESOW: Record<MalaGra, number[]> = { futsal: [20, 40, 45, 50], plaza: [12, 24, 36, 39] };
@@ -128,7 +129,7 @@ export class OdgrywaczGra implements Boisko {
   /** scenka po ostatnim gwizdku połowy albo meczu już była (scena czeka na nią, zanim weźmie następną minutę) */ koniecGotowy = false; /** kto wygrał rzuty karne (gdy były) */ wygralSerie: Strona | null = null;
   pilne(): boolean { return this.pilneT >= 0 && !this.o.mala; }
   /** Klip zawodnika prowadzony przez silnik (kopnięcie, główka, parada, wślizg, przyjęcie, upadek) albo null — zwykła lokomocja. */
-  akcjaObrazu(id: string): AkcjaObrazu | null { const w = this.akcja0(id); if (w && this.wDloniach === id) w.wReku = true; return w; }
+  akcjaObrazu(id: string): AkcjaObrazu | null { const w = this.akcja0(id); if (w && this.wDloniach === id) w.wReku = true; if (w && !w.wReku) { const z = this.g.po.get(id), q = z?.a && !this.przerwy.poza(id) ? zlecRuchu(this.g, z) : null; if (q) w.ruch = q; } return w; }
   private akcja0(id: string): AkcjaObrazu | null {
     const pz = this.przerwy.poza(id); if (pz) return pz; const z = this.g.po.get(id), a = z?.a, w = this.g.wzn; if (z && !a && w?.typ === "aut" && w.kto === z && w.gotowy) return { poza: "aut", za: 0.42, zostalo: 0.2 }; /* trzyma piłkę nad głową, czeka */ if (!z || !a) return null; const zostalo = Math.max(0.05, a.koniec - a.t);
     switch (a.r) {
