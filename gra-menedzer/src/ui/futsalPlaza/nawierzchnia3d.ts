@@ -8,6 +8,9 @@ import * as THREE from "three";
 import { PAR_DREWNO_A, PAR_DREWNO_N, PIA_A, PIA_N } from "./nawierzchnieDane";
 import { zrodlo4k, dostosujTeksture, ustawLekkaFP } from "./tekstury4kFP";
 import type { PodlogaHali, PiasekAreny } from "./generatorObiektow";
+import { skompresuj } from "../jakosc4k/kompresjaNaKarcie";
+/** Gotowy obraz nawierzchni już się nie zmienia: ASTC na karcie (parkiet 2865×2897: 42 → 11 MB, piasek 4096×3328: 69 → 18 MB); gdzie karta nie umie, zostaje zwykły. */
+const scisnij = (t: THREE.Texture): void => { if ((t as THREE.CanvasTexture).isCanvasTexture) void skompresuj(t); };
 
 export const PARKIET = { deska: [0.129, 3.7] as [number, number], rzedyKlepek: 2, dlKlepki: [0.4, 1.4] as [number, number], kolor: [0.9, 0.76, 0.56] as [number, number, number] }; // deska — Junckers; klepki i barwa — model
 export const PIASEK = { kolor: [0.86, 0.76, 0.58] as [number, number, number], kafelM: 2 };
@@ -48,7 +51,7 @@ export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: nu
       const cn = document.createElement("canvas"); cn.width = cn.height = 256; const xn = cn.getContext("2d")!; const d = xn.createImageData(256, 256);
       for (let i = 0; i < d.data.length; i += 4) { d.data[i] = 128 + (r() - 0.5) * 40; d.data[i + 1] = 128 + (r() - 0.5) * 40; d.data[i + 2] = 255; d.data[i + 3] = 255; } xn.putImageData(d, 0, 0);
       const tn = new THREE.CanvasTexture(cn); tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(dl / 0.25, sz / 0.25); dostosujTeksture(tn, undefined, { nazwa: "pu-normalne", scena: "halaFP" });
-      mat.map = ta; mat.normalMap = tn; mat.normalScale.set(0.25, 0.25); mat.color.set(0xffffff); mat.needsUpdate = true; return;
+      mat.map = ta; scisnij(ta); mat.normalMap = tn; mat.normalScale.set(0.25, 0.25); mat.color.set(0xffffff); mat.needsUpdate = true; return;
     }
     const [ia, inn] = await Promise.all([obraz(fut ? PAR_DREWNO_A : PIA_A), obraz(fut ? PAR_DREWNO_N : PIA_N)]);
     const kafel = kolorujKafel(ia, fut ? "drewno" : "piasek", fut ? kolDrewna : kolPiasku);
@@ -86,7 +89,7 @@ export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: nu
       const ta = new THREE.CanvasTexture(ca); ta.colorSpace = THREE.SRGBColorSpace; ta.wrapS = ta.wrapT = THREE.RepeatWrapping; ta.repeat.set(dl / TW, sz / TH); ta.anisotropy = 16;
       const tr = new THREE.CanvasTexture(cr); tr.wrapS = tr.wrapT = THREE.RepeatWrapping; tr.repeat.set(dl / TW, sz / TH); dostosujTeksture(tr, undefined, { nazwa: "parkiet-chropowatosc", scena: "halaFP" }); mat.roughnessMap = tr; mat.roughness = 1;
       dostosujTeksture(tn, undefined, { nazwa: "parkiet-normalne", scena: "halaFP" }); dostosujTeksture(ta, undefined, { nazwa: "parkiet-albedo", scena: "halaFP" });
-      mat.map = ta; mat.color.set(0xffffff); mat.needsUpdate = true; return;
+      mat.map = ta; scisnij(ta); mat.color.set(0xffffff); mat.needsUpdate = true; return;
     }
     ca = document.createElement("canvas"); ca.width = W; ca.height = H; ga = ca.getContext("2d")!; pxM = W / dl;
     {
@@ -106,7 +109,7 @@ export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: nu
     }
     if (mokry) { ga.globalCompositeOperation = "multiply"; ga.fillStyle = "rgb(178,168,155)"; ga.fillRect(0, 0, W, H); ga.globalCompositeOperation = "source-over"; mat.roughness = 0.6; }
     const ta = new THREE.CanvasTexture(ca); ta.colorSpace = THREE.SRGBColorSpace; dostosujTeksture(ta, undefined, { nazwa: "piasek-albedo", scena: "plazaFP" });
-    mat.map = ta; mat.color.set(0xffffff); mat.needsUpdate = true;
+    mat.map = ta; scisnij(ta); mat.color.set(0xffffff); mat.needsUpdate = true;
   })().catch(() => undefined);
   return mat;
 }
