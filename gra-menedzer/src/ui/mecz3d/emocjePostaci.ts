@@ -6,7 +6,6 @@
 // zdarzeniu (kilkanaście postaci), nic co klatkę — przebieg i wygaszenie robi twarz.
 import { zarejestrujHakPostaci, zarejestrujHakZdarzen, type ZdarzenieHaka } from "./haki";
 import { emocja, type Postac } from "../three/zawodnik3d";
-import { oddajPoMeczu } from "../mecz2/silnik/obraz/koniecSceny";
 
 interface Uczestnik { p: Postac; sd: 0 | 1; bramkarz: boolean }
 const postacieMeczu = new WeakMap<object, Map<string, Uczestnik>>();
@@ -51,7 +50,7 @@ export function zarejestrujEmocjePostaci(): void {
   if (zarejestrowane) return; zarejestrowane = true;
   zarejestrujHakPostaci((p, k) => {
     let mapa = postacieMeczu.get(k.m); if (!mapa) { mapa = new Map(); postacieMeczu.set(k.m, mapa); }
-    oddajPoMeczu(mapa); mapa.set(k.id, { p, sd: k.sd, bramkarz: k.bramkarz }); // wchodzący z ławki — nowa postać pod tym samym id zastępuje starą
+    mapa.set(k.id, { p, sd: k.sd, bramkarz: k.bramkarz }); // wchodzący z ławki — nowa postać pod tym samym id zastępuje starą
   });
   zarejestrujHakZdarzen((z) => { if (z.powtorka) return; /* powtórka gola — bez drugiej reakcji twarzy (pole S4 cd7a47eac) */ const mapa = postacieMeczu.get(z.m); if (mapa) emocjaZdarzenia(z, mapa); });
 }

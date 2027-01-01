@@ -7,7 +7,6 @@
 // Wybór wariantu jest deterministyczny z DNA osoby (StylOsoby z profilWygladu) i licznika akcji tej postaci; sceny mogą wymusić
 // typ przez g.userData (typStrzalu, przyjecie, parada) albo podać nazwę klipu studia wprost jako pozę (np. "sedziaKartka").
 import * as THREE from "three";
-import { oddajPlik } from "../mecz2/silnik/obraz/szybkieWczytanie";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Rig } from "./pilkarzModel";
 
@@ -46,7 +45,7 @@ export function ladujRuchStudio(dane?: ArrayBuffer): Promise<boolean> {
       new GLTFLoader().parse(buf, "", (g) => {
         const mapa = new Map<string, THREE.AnimationClip>();
         for (const c of g.animations) { c.tracks = c.tracks.filter((t) => !t.name.endsWith(".scale") && (!t.name.endsWith(".position") || /^(Root|pelvis)\./.test(t.name))); mapa.set(c.name, c); }
-        oddajPlik(g); klipy = mapa; petle = new Set(m.RUCH_STUDIO_PETLE); kontakt = m.RUCH_STUDIO_KONTAKT; ok(true);
+        klipy = mapa; petle = new Set(m.RUCH_STUDIO_PETLE); kontakt = m.RUCH_STUDIO_KONTAKT; ok(true);
       }, () => ok(false));
     } catch { ok(false); }
   })).catch(() => false);
@@ -77,7 +76,7 @@ function sufiks(r: Rig): string {
 }
 
 /** Dokłada akcję klipu studia do rigu (raz) i zwraca jej nazwę; undefined — brak klipu albo paczka jeszcze się ładuje. */
-export function akcja(r: Rig, baza: string): string | undefined {
+function akcja(r: Rig, baza: string): string | undefined {
   if (!klipy) return undefined;
   const nazwa = klipy.has(baza + sufiks(r)) ? baza + sufiks(r) : klipy.has(baza) ? baza : undefined;
   if (!nazwa) return undefined;
@@ -135,7 +134,7 @@ export function klipStudia(r: Rig, poza: string, klip: string | undefined, lustr
     // lewonożny atakuje lewą — ślizg na prawym boku); klipy studia kończą się wstaniem przez kolano (bez „teleportu” do biegu)
     case "wslizg": baza = ud.slizgRadosc ? "radoscSlizgKolana" : ud.wslizgBlok ? "wslizgBlok" : `wslizgBok${r.styl?.lewonozny ? "P" : "L"}`; break;
     case "bramkarzNoga": baza = `bramkarzNoga${lustro ? "P" : "L"}`; break; // obrona nogą w stronę piłki
-    case "rzut": if (ud.paradaWysoka && (ud.parada === "przerzut" || (ud.parada !== "bok" && los(3, 5) === 0))) baza = `paradaPrzerzut${klip?.endsWith("P") ? "P" : "L"}`; break;
+    case "rzut": if (ud.paradaWysoka && (ud.parada === "przerzut" || los(3, 5) === 0)) baza = `paradaPrzerzut${klip?.endsWith("P") ? "P" : "L"}`; break;
     case "radosc": {
       if (poprzedni === "siedzi" || r.jednorazowa === "siedzi") { baza = "lawkaRadosc"; break; }
       const c = ["radoscUcho", "radoscNiebo", "radoscHerb", "radoscSalut", "radoscKolyska", "radoscTaniec", "radoscNaKolana", "radoscGwiazda"];

@@ -3,7 +3,6 @@
 // układu kości tułowia albo uda, a gdy leżą pod powierzchnią stroju, nadgarstek i łokieć przesuwają się o brakującą odległość (dwa stawy: bark i łokieć). MODEL: grubość ręki, liczba powtórzeń.
 import * as THREE from "three";
 import type { Rig } from "./pilkarzModel";
-import { przesuniecieOsoby, widok } from "../mecz2/silnik/obraz/szybkieWczytanie";
 
 const KATY = 32, Y0 = 0.64, DY = 0.02, WYS = 40, OS_Z = 0.022;
 /** Kości tułowia z zakresem wysokości w spoczynku (m), w którym prowadzą tkaninę. */
@@ -22,7 +21,7 @@ function promienie(P: (i: number, o: THREE.Vector3) => boolean, n: number, b: Pi
 }
 function zbuduj(r: Rig): Profil | null {
   const cz: Record<string, THREE.SkinnedMesh> = {}; r.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && !m.userData.lod && ["Koszulka", "Spodenki"].includes(m.userData.czesc as string)) cz[m.userData.czesc as string] ??= m; }); const ko = cz.Koszulka, sp = cz.Spodenki; if (!ko || !sp) return null;
-  const punkt = (m: THREE.SkinnedMesh) => { const g = (m.userData.geoBaza as THREE.BufferGeometry | undefined) ?? m.geometry, P = g.getAttribute("position"), M = g.morphAttributes.position, W = m.morphTargetInfluences, wz = g.morphTargetsRelative; const prz = M && W && wz ? przesuniecieOsoby(g, W, 0) : null, V = widok(P); return { n: P.count, f: (i: number, o: THREE.Vector3) => { const k = V.o + i * V.s, q = i * 3; o.set(V.D[k] / V.dz, V.D[k + 1] / V.dz, V.D[k + 2] / V.dz); if (prz) { o.x += prz[q]; o.y += prz[q + 1]; o.z += prz[q + 2]; } return o; } }; };
+  const punkt = (m: THREE.SkinnedMesh) => { const g = (m.userData.geoBaza as THREE.BufferGeometry | undefined) ?? m.geometry, P = g.getAttribute("position"), M = g.morphAttributes.position, W = m.morphTargetInfluences, wz = g.morphTargetsRelative; return { n: P.count, f: (i: number, o: THREE.Vector3) => { o.fromBufferAttribute(P, i); if (M && W && wz) for (let k = 0; k < M.length; k++) if (W[k]) { o.x += M[k].getX(i) * W[k]; o.y += M[k].getY(i) * W[k]; o.z += M[k].getZ(i) * W[k]; } return o; } }; };
   const K = punkt(ko), S = punkt(sp), kosc = (m: THREE.SkinnedMesh, n: string, od: number, d: number) => { const i = m.skeleton.bones.findIndex((b) => b.name === n); return i < 0 ? null : { k: m.skeleton.bones[i], inv: m.skeleton.boneInverses[i], od, do: d }; };
   const bryly: Bryla[] = [], tk = TULOW.map(([n, a, b]) => kosc(ko, n, a, b)); if (tk.some((x) => !x)) return null;
   { const os = { ox: 0, oz: OS_Z, dx: 0, dz: 0, y0: 1 }, a = promienie((i, v) => { K.f(i, v); return Math.abs(v.x) < 0.27 && v.y < 1.36; }, K.n, os); bryly.push({ ...os, ...a, kosci: tk as Bryla["kosci"] }); }

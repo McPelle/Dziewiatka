@@ -5,12 +5,10 @@
 //    rękaw / termo / skórę, więc w żadnej pozie nie ma tam prześwitu; na niej osobny pasek rzepu z zakładką i napisem;
 //  • rękaw koszulki pod mankietem jest dociśnięty do ręki (dotąd stał 12 mm od skóry). Test: scripts/ubior/tester.ts rekawice.
 // MODEL: grubości (pianka 5 mm, lateks 4 mm, mankiet 3 mm, pasek 2,4 mm) — typowe wartości rękawic meczowych, nie wymóg przepisów.
-import { pora, oddechKroku, poraP, miejsce } from "../mecz2/silnik/obraz/szybkieWczytanie";
-const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce();
 import * as THREE from "three";
 import type { DetaleRekawic } from "../../engine/generatorKorkow/akcesoria";
 import { teksturaLogo } from "./teksturaLogo";
-import { KATY, ksztaltTulei, ksztaltTuleiKroki, trojkatyKonczyny, trojkatyKonczynyKroki, Tuleja } from "./tuleja3d";
+import { KATY, ksztaltTulei, trojkatyKonczyny, Tuleja } from "./tuleja3d";
 
 type V3 = THREE.Vector3;
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -111,39 +109,12 @@ export function dodajMankiet(korzen: THREE.Object3D, o: MankietDane, lekka: bool
   przytnijPodMankietem(pr, t0);
   return tl.naloz(dl, materialMankietu(o, lekka), "mankietRekawic", "MankietRekawic");
 }
-/** dodajMankiet w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function dodajMankietKroki(korzen: THREE.Object3D, o: MankietDane, lekka: boolean): Promise<THREE.SkinnedMesh | null> {
-  let dl: THREE.SkinnedMesh | undefined, pr: THREE.SkinnedMesh | undefined; if (pora()) await oddechKroku(); const stare: THREE.Mesh[] = []; if (pora()) await oddechKroku(); korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh || m.userData.lod) return; if (m.userData.czesc === "Dlonie") dl ??= m; else if (m.userData.czesc === "Przedramie") pr ??= m; if (m.userData.czesc === "MankietRekawic" || m.userData.czesc === "NadgarstekRekawic") stare.push(m); }); if (pora()) await oddechKroku(); for (const m of stare) { if (poraP(kL0_)) await oddechKroku(); m.removeFromParent(); }
-  if (pora()) await oddechKroku(); if (!dl || !pr || !dl.parent) return null; if (pora()) await oddechKroku(); const t0 = POCZATEK_MANKIETU[o.bramkarskie ? "bramkarskie" : "zimowe"]; if (pora()) await oddechKroku(); const dd = nadgarstek(pr, dl); if (pora()) await oddechKroku(); dociskRekawa(pr, t0);
-  if (pora()) await oddechKroku(); const tl = new Tuleja(UKLAD_DLONI);
-  if (pora()) await oddechKroku(); for (const s of [1, -1]) { if (poraP(kL9_)) await oddechKroku(); 
-    // przekroje co 5 mm: niżej rękaw / skóra, wyżej dłoń z nadgarstkiem — dokładnie to, co jest pod mankietem; łagodne przejście nadgarstka w nasadę kciuka
-    const PR = 22, dt = 0.005, tp0 = t0 - 0.004, Q = (await trojkatyKonczynyKroki([pr, dl, dd], UKLAD_DLONI, s, tp0 - 0.026, tp0 + PR * dt + 0.04, 0.3, (m, i) => { if (m === pr && (m.material as THREE.Material).userData?.termo) return 0.0015; /* termo: tyle dodaje shader (bielizna3d.materialTermo) */ const A = m.geometry.getAttribute("aRek"); return A && o.bramkarskie ? A.getW(i) * ss(0.236, 0.272, A.getY(i)) : 0; }));
-    if (poraP(kL1_)) await oddechKroku(); const kt = (await ksztaltTuleiKroki(Q, { tp0, PR, dt, maxR: 0.075, napiecie: 0.001, bierz: (q, t) => (q.m !== pr) === t > 0.2, spadek: (t) => (t > 0.222 ? 0.0065 : t > 0.196 ? 0.0036 : null) })); if (!kt) return null;
-    const punkt = (t: number, kat: number, luz: number, u: number, v: number) => tl.punkt(kt, s, t, kat, luz, u, v), siatka = (w: number[][]) => tl.siatka(w, s), idx = tl.idx;
-    const gr = o.bramkarskie ? 0.0032 : 0.0018, U = (k: number) => 0.5 + s * k / 9;
-    // mankiet: podwinięcie od spodu → brzeg → wierzch → brzeg przy dłoni → podwinięcie
-    if (poraP(kL2_)) await oddechKroku(); const kol = Array.from({ length: KATY + 1 }, (_, j) => (j / KATY - 0.5) * 2 * Math.PI), kon = (k: number) => o.bramkarskie ? koniecMankietu(o.detale, s * Math.sin(k) * 0.034) : 0.234;
-    if (poraP(kL3_)) await oddechKroku(); const PF: [number, number, number][] = [[0, 0.013, 0.12], [0, 0.0012, 0.2], [0, 0, 0.6], [0, 0.0012, 0.95], ...[0.08, 0.22, 0.38, 0.54, 0.7, 0.86].map((x) => [x, 0, 1] as [number, number, number]), [1, -0.0012, 0.95], [1, 0, 0.55], [1, -0.002, 0.02]];
-    if (poraP(kL4_)) await oddechKroku(); siatka(PF.map(([x, dtt, luz], w) => kol.map((k) => punkt(t0 + (kon(k) - t0) * x + dtt, k, gr * luz + 0.0004, U(k), 0.5 + 0.4 * (w === 1 ? 0.005 : w < 3 ? 0.01 : w === PF.length - 1 ? 0.995 : w > PF.length - 3 ? 0.99 : Math.min(0.985, Math.max(0.015, x)))))));
-    if (!o.bramkarskie) continue;
-    // pasek rzepu: obiega nadgarstek i zachodzi na siebie; koniec (języczek) widać z boku
-    if (poraP(kL5_)) await oddechKroku(); const a0 = -4.15, a1 = 2.5, ile = 64, tp = 0.1945, ts = 0.023, KP = Array.from({ length: ile + 1 }, (_, j) => a0 + (a1 - a0) * j / ile), jez = a1 - 0.4, luzP = (k: number) => gr + 0.0002 + 0.0024 * ss(a0 + 2 * Math.PI - 0.12, a0 + 2 * Math.PI + 0.02, k);
-    const PP: [number, number, number][] = [[0, 0, 0], [0, 0.0018, 0.02], [0.06, 0.0024, 0.06], [0.5, 0.0024, 0.5], [0.94, 0.0024, 0.94], [1, 0.0018, 0.98], [1, 0, 1]];
-    const czesc = (K: number[], jezyk: boolean) => { const w = PP.map(([x, g, v]) => K.map((k) => punkt(tp + ts * x, k, luzP(k) + g, U(k), jezyk ? 0.95 : 0.5 * v))); siatka(w); return w; };
-    if (poraP(kL6_)) await oddechKroku(); czesc([...KP.filter((k) => k < jez), jez], false); if (poraP(kL7_)) await oddechKroku(); const j = czesc([jez, ...KP.filter((k) => k > jez)], true), K = j.map((r) => r[r.length - 1]); if (poraP(kL8_)) await oddechKroku(); for (let e = 1; e + 1 < K.length; e++) if (s > 0) idx.push(K[0], K[e], K[e + 1]); else idx.push(K[0], K[e + 1], K[e]);
-  }
-  if (pora()) await oddechKroku(); przytnijPodMankietem(pr, t0);
-  if (pora()) await oddechKroku(); return tl.naloz(dl, materialMankietu(o, lekka), "mankietRekawic", "MankietRekawic");
-}
 const jasnosc = (h: string) => { const c = new THREE.Color(h); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11; };
 /** Rysunek mankietu i paska: 9 rad obwodu w szerokości; 0–0,5 pasek (napis), 0,5–0,9 mankiet, 0,95 języczek. */
 import { mniejszePlotno } from "../jakosc4k/pamiecKarty";
-const WSPOLNE_MANKIETY = new Map<string, { t: THREE.Texture; f: THREE.Texture | null }>(); ((globalThis as { __poMeczu?: Set<() => void> }).__poMeczu ??= new Set()).add(() => WSPOLNE_MANKIETY.clear());
 function materialMankietu(o: MankietDane, lekka: boolean): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial, m = new M({ color: "#ffffff", side: THREE.DoubleSide }) as THREE.MeshStandardMaterial; if ("roughness" in m) { m.roughness = 0.78; m.metalness = 0; } m.userData.rekawice = true;
   const mk = o.detale?.mankiet ?? (o.bramkarskie ? o.kolor : o.akcent), ps = o.akcent, sz = o.detale?.szew ?? o.akcent; if (typeof document === "undefined") { m.color.set(mk); return m; }
-  const klM = [o.bramkarskie ? 1 : 0, mk, ps, sz, o.napis ?? "", o.marka ?? "", lekka ? 1 : 0].join("|"), byl = WSPOLNE_MANKIETY.get(klM); if (byl) { m.map = byl.t; if (byl.f) { m.bumpMap = byl.f; m.bumpScale = 0.6; } return m; }
   const W = o.bramkarskie ? 2048 : 1024, H = o.bramkarskie ? 512 : 256, c = document.createElement("canvas"), b = document.createElement("canvas"); c.width = b.width = W; c.height = b.height = H; const x = c.getContext("2d"), y = b.getContext("2d"); if (!x || !y) { m.color.set(mk); return m; }
   const Y = (v: number) => (1 - v) * H, ciemny = (k: string, f: number) => `#${new THREE.Color(k).multiplyScalar(f).getHexString()}`, kontr = (k: string) => jasnosc(k) > 0.42 ? "#141414" : "#f4f4f4";
   x.fillStyle = mk; x.fillRect(0, 0, W, H); y.fillStyle = "#808080"; y.fillRect(0, 0, W, H);
@@ -155,7 +126,7 @@ function materialMankietu(o: MankietDane, lekka: boolean): THREE.Material {
     x.fillStyle = sz; x.fillRect(0, Y(1), W, H * 0.098);
     if (o.napis) { x.save(); x.fillStyle = kontr(ps); x.textAlign = "center"; x.textBaseline = "middle"; x.font = 'italic 900 150px "Arial Black", Impact, "Helvetica Neue", sans-serif'; const k = Math.min(0.52, 318 / x.measureText(o.napis).width); x.translate(W / 2, Y(0.245)); x.scale(k, Math.max(0.72, Math.min(0.9, k * 1.8))); x.fillText(o.napis, 0, 0); x.restore(); } }
   else { x.fillStyle = ciemny(mk, 0.6); x.fillRect(0, Y(0.51), W, H * 0.012); }
-  const t = new THREE.CanvasTexture(mniejszePlotno(c, 1024)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.map = t; if (!lekka) { const f = new THREE.CanvasTexture(mniejszePlotno(b, 512)); f.anisotropy = 4; m.bumpMap = f; m.bumpScale = 0.6; } if (WSPOLNE_MANKIETY.size >= 24) WSPOLNE_MANKIETY.delete(WSPOLNE_MANKIETY.keys().next().value!); WSPOLNE_MANKIETY.set(klM, { t, f: m.bumpMap ?? null });
+  const t = new THREE.CanvasTexture(mniejszePlotno(c, 1024)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.map = t; if (!lekka) { const f = new THREE.CanvasTexture(mniejszePlotno(b, 512)); f.anisotropy = 4; m.bumpMap = f; m.bumpScale = 0.6; }
   if (o.bramkarskie && !o.napis && o.marka) { const lg = teksturaLogo(o.marka), rys = () => { const im = lg.image as CanvasImageSource | undefined; if (!im || !(im as HTMLCanvasElement).width || (im as HTMLCanvasElement).width < 8) return; const q = document.createElement("canvas"); q.width = q.height = 128; const z = q.getContext("2d")!; z.drawImage(im, 0, 0); z.globalCompositeOperation = "source-in"; z.fillStyle = kontr(ps); z.fillRect(0, 0, 128, 128); x.drawImage(q, W / 2 - 62, Y(0.43), 124, 190); t.needsUpdate = true; }; rys(); setTimeout(rys, 600); }
   return m;
 }

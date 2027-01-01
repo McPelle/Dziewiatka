@@ -44,28 +44,18 @@ function materialWypieku(m: THREE.Material, oczy: boolean, szew: number, kacik: 
 
 interface Zadanie { kacik: number; skora: THREE.Mesh; oczy: THREE.Mesh | null; U: MapaTwarzyLod[]; W: number; H: number; po?: () => void; koniec: boolean; gotowe: boolean; cel: THREE.WebGLRenderTarget | null }
 let zajete = false;
-/** Zdjęcie gotowe: zostaje sama tekstura. Cel rysowania (ramka, próbki, głębia) nie jest już potrzebny; gdyby ktoś rysował do niego znowu, three.js założy go od nowa. */
-function oddajProbki(r: THREE.WebGLRenderer, cel: THREE.WebGLRenderTarget): void {
-  cel.texture.addEventListener("dispose", () => cel.dispose()); /* kto zszedł z boiska, oddaje też swoją mapę: samo texture.dispose() nie rusza celu */
-  try { const gl = r.getContext() as WebGL2RenderingContext, q = (r as unknown as { properties: { get: (o: object) => Record<string, unknown> } }).properties.get(cel);
-    for (const n of ["__webglFramebuffer", "__webglMultisampledFramebuffer"]) { if (q[n]) gl.deleteFramebuffer(q[n] as WebGLFramebuffer); q[n] = undefined; }
-    for (const n of ["__webglColorRenderbuffer", "__webglDepthRenderbuffer", "__webglDepthbuffer"]) { for (const b of ([] as unknown[]).concat(q[n] ?? [])) if (b) gl.deleteRenderbuffer(b as WebGLRenderbuffer); q[n] = undefined; }
-  } catch { /* zostaje jak było */ }
-}
 async function wypiecz(r: THREE.WebGLRenderer, z: Zadanie): Promise<void> {
   const sc = new THREE.Scene(), kam = new THREE.Camera(), mat: THREE.Material[] = []; sc.matrixWorldAutoUpdate = false;
   const dodaj = (g: THREE.BufferGeometry, m: THREE.Mesh, oczy: boolean, szew: number) => { const w = materialWypieku(m.material as THREE.Material, oczy, szew, oczy ? 0 : z.kacik), s = new THREE.Mesh(g, w); s.frustumCulled = false; mat.push(w); sc.add(s); };
-  const oddaj = await (globalThis as { __zKarty?: (o: THREE.Object3D[], co?: RegExp) => Promise<() => void> }).__zKarty?.(z.oczy ? [z.skora, z.oczy] : [z.skora], /^(position|index)$/);
   const g = glowa(z.skora.geometry); dodaj(g.glowna, z.skora, false, 0); if (g.szew) { dodaj(g.szew, z.skora, false, 1); dodaj(g.szew, z.skora, false, -1); }
   if (z.oczy) dodaj(glowa(z.oczy.geometry).glowna, z.oczy, true, 0);
-  oddaj?.();
   const cel = (z.cel = new THREE.WebGLRenderTarget(z.W, z.H, { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, stencilBuffer: false, samples: z.W > 200 ? 4 : 0 }));
   cel.texture.colorSpace = THREE.NoColorSpace; cel.texture.wrapS = THREE.RepeatWrapping; cel.texture.anisotropy = 2; cel.texture.name = "twarzLod";
   const naCel = <T>(f2: () => T): T => { const s = { rt: r.getRenderTarget(), st: r.getActiveCubeFace(), mi: r.getActiveMipmapLevel(), ac: r.autoClear, k: r.getClearColor(new THREE.Color()), a: r.getClearAlpha(), cie: r.shadowMap.autoUpdate }; r.setRenderTarget(cel); r.autoClear = true; r.setClearColor(0x000000, 0); r.shadowMap.autoUpdate = false; try { return f2(); } finally { r.setRenderTarget(s.rt, s.st, s.mi); r.autoClear = s.ac; r.setClearColor(s.k, s.a); r.shadowMap.autoUpdate = s.cie; } };
   try {
     if (typeof r.compileAsync === "function") await naCel(() => r.compileAsync(sc, kam)); // pierwszy raz: kompilacja w tle, bez przycięcia obrazu
     if (z.koniec) { cel.dispose(); return; }
-    naCel(() => r.render(sc, kam)); for (const u of z.U) { u.uTwarzL.value = cel.texture; u.uTwarzJ.value = 1; } oddajProbki(r, cel); z.gotowe = true; z.po?.();
+    naCel(() => r.render(sc, kam)); for (const u of z.U) { u.uTwarzL.value = cel.texture; u.uTwarzJ.value = 1; } z.gotowe = true; z.po?.();
   } finally { for (const m of mat) m.dispose(); }
 }
 /** Zlecenie mapy jednej osoby: `krok` woła rysowanie postaci (dowolny plan), dopóki mapa nie powstanie. `gotowa` — wczytały się mapy skóry i linii włosów (inaczej zdjęcie byłoby z twarzy zapasowej). */

@@ -1,15 +1,13 @@
 // 2.2.0 (życzenie gracza 29.12: „jak Batman” → prawdziwi ludzie): ZAMASKOWANI z pirotechniki i zadymy — zwykły człowiek z modelu zawodnika w luźnym
 // ubraniu. Grupa miesza cztery sposoby zasłonięcia twarzy: kominiarka i kaptur; kaptur i komin na nosie; kaptur, czapka z daszkiem i szalik; jednakowe
 // cienkie peleryny przeciwdeszczowe z rękawami. Bez barw i napisów. Kto i kiedy — silnik (otoczenieMeczu/akcjeKibicow), tu tylko wygląd.
-import { pora, oddechKroku, poraP, miejsce } from "../mecz2/silnik/obraz/szybkieWczytanie";
-const kL0_ = miejsce(), kL1_ = miejsce();
 import * as THREE from "three";
 import { ubiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
-import { dolLuzny, postacZUbioru, postacZUbioruKroki, type OpcjeOsoby3D } from "./osoby3d";
+import { dolLuzny, postacZUbioru, type OpcjeOsoby3D } from "./osoby3d";
 import { naGlowie, type Postac } from "./zawodnik3d";
 import { lzejszaOdziez } from "./lzejszaOdziez";
 import { luzneCzesci } from "./luzneUbranie";
-import { koloryOdziezy, odcienSpodni, zalozOdziez, zalozOdziezKroki } from "./odziez3d";
+import { koloryOdziezy, odcienSpodni, zalozOdziez } from "./odziez3d";
 
 const _geo = new Map<string, THREE.BufferGeometry>();
 const geo = (k: string, f: () => THREE.BufferGeometry) => { let g = _geo.get(k); if (!g) _geo.set(k, (g = f())); return g; };
@@ -65,19 +63,4 @@ export function zamaskowany(id: string, nr: number, ziarno: number, w: WarunkiOs
   for (const c of czesci) { c.traverse((x) => { x.userData.wszystkieLod = true; }); naGlowie(p, c); }
   if (maska === 3) p.g.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && (m.userData.czesc === "Koszulka" || m.userData.czesc === "Przedramie")) { const k = m.material as THREE.MeshStandardMaterial; if ("roughness" in k) k.roughness = 0.38; } });
   lzejszaOdziez(p); p.g.userData.maska = maska; if (maska !== 3) { p.g.userData.progBliski = 300; p.g.userData.scalonaZDaleka = true; } return p;
-}
-/** zamaskowany w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function zamaskowanyKroki(id: string, nr: number, ziarno: number, w: WarunkiOsoby, o: { dna?: number; budowa?: OpcjeOsoby3D["budowa"]; seed?: number; lekka?: boolean; maska?: Maska; /** kolor kombinezonu grupy (pod oprawę) */ kombinezon?: string }): Promise<Postac> {
-  const maska = o.maska ?? (wys(nr, ziarno % 89 + 2) < 0.27 ? 4 : (nr + (ziarno % 3)) % 3) as Maska, bluza = maska === 4 ? (o.kombinezon ?? "#e9ebec") : maska === 3 ? PELERYNY[ziarno % PELERYNY.length] : BLUZY[Math.floor(wys(nr, ziarno % 97) * BLUZY.length)], u = ubiorOsoby("pirotechnik", id, w);
-  if (pora()) await oddechKroku(); Object.assign(u, { koszulka: bluza, dodatek: bluza, spodnie: maska === 4 ? bluza : SPODNIE[Math.floor(wys(nr, 5) * SPODNIE.length)], buty: BUTY[Math.floor(wys(nr, 9) * BUTY.length)], dlugiRekaw: true, szalik: false, czapka: maska === 2 ? "z daszkiem" : maska === 1 ? null : "kominiarka", kolorCzapki: ["#121214", "#1d2026", "#2a2d33"][nr % 3] });
-  if (pora()) await oddechKroku(); const rek = ["#111214", "#8a6a3a", "#2a3550", "#33363b", "#5b6066"][Math.floor(wys(nr, 11) * 5)] /* cienkie czarne, robocze, zimowe */;
-  if (pora()) await oddechKroku(); const p = (await postacZUbioruKroki(u, { dna: o.dna, budowa: o.budowa, osoba: id, seed: o.seed ?? 700 + nr, lekka: o.lekka, lod: 0, rekawiczki: rek } as never, false)); if (pora()) await oddechKroku(); wspolnyMankiet(p, `${rek}|${o.lekka ? 1 : 0}`);
-  // ubranie jako bryła (odziez3d — wspólny moduł sesji strojów): bluza albo kurtka z kapturem, dżinsy / dres; kombinezon — kurtka i spodnie z tego samego materiału
-  if (pora()) await oddechKroku(); const kurtka = maska === 4 || (maska !== 3 && wys(nr, 21) < 0.45), jeden = maska === 4 ? [bluza, bluza, ...(o.kombinezon && o.kombinezon !== "#e9ebec" ? [`#${new THREE.Color(bluza).multiplyScalar(0.55).getHexString()}`, `#${new THREE.Color(bluza).multiplyScalar(0.8).getHexString()}`] : ["#c9ced2", "#dfe3e5"])] : koloryOdziezy(bluza, bluza);
-  if (pora()) await oddechKroku(); if (maska === 3) { if (pora()) await oddechKroku(); luzneCzesci(p, "peleryna"); if (pora()) await oddechKroku(); dolLuzny(p, bluza, { dol: 0.7, luz: 0.045, rough: 0.35 }); } else (await zalozOdziezKroki(p.rig, kurtka ? "kurtka" : "bluza", jeden, !!o.lekka));
-  if (pora()) await oddechKroku(); (await zalozOdziezKroki(p.rig, "spodnie", maska === 4 ? jeden : koloryOdziezy(u.spodnie, odcienSpodni(u.spodnie)), !!o.lekka));
-  if (pora()) await oddechKroku(); const czesci: THREE.Object3D[] = [kaptur(bluza)]; if (pora()) await oddechKroku(); if (maska === 1 || maska === 2) czesci.push(komin(["#1b1d22", "#3b3f46", "#4a2027", "#22324a"][Math.floor(wys(nr, 3) * 4)]));
-  if (pora()) await oddechKroku(); for (const c of czesci) { if (poraP(kL1_)) await oddechKroku();  c.traverse((x) => { x.userData.wszystkieLod = true; }); if (poraP(kL0_)) await oddechKroku(); naGlowie(p, c); }
-  if (pora()) await oddechKroku(); if (maska === 3) p.g.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && (m.userData.czesc === "Koszulka" || m.userData.czesc === "Przedramie")) { const k = m.material as THREE.MeshStandardMaterial; if ("roughness" in k) k.roughness = 0.38; } });
-  if (pora()) await oddechKroku(); lzejszaOdziez(p); if (pora()) await oddechKroku(); p.g.userData.maska = maska; if (pora()) await oddechKroku(); if (maska !== 3) { if (pora()) await oddechKroku(); p.g.userData.progBliski = 300; if (pora()) await oddechKroku(); p.g.userData.scalonaZDaleka = true; } if (pora()) await oddechKroku(); return p;
 }

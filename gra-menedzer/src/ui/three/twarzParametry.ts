@@ -248,23 +248,23 @@ export interface EmocjaTwarzy { radosc?: number; zlosc?: number; smutek?: number
 export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<string, number> {
   const k = st.intensywnosc, r = clamp((e.radosc ?? 0) * k, 0, 1.2), z = clamp((e.zlosc ?? 0) * k, 0, 1.2), s = clamp((e.smutek ?? 0) * k, 0, 1.2);
   const d = clamp((e.zdziwienie ?? 0) * k, 0, 1.2), m = clamp(e.zmeczenie ?? 0, 0, 1), kr = clamp(e.krzyk ?? 0, 0, 1), sk = clamp(e.skupienie ?? 0, 0, 1);
-  const a = st.asymetria * 0.35, aU = Math.max(-0.11, Math.min(0.11, a * (1 - 0.8 * Math.min(1, r)))), nuS = Math.max(0, st.neutralUsta) * (1 - Math.min(1, z + s)), /* złość, porażka i zmęczenie też nie są równe: jeden kącik trochę wyżej */ krzywo = 0.14 * Math.min(1, z * (1 - kr) + s + m * 0.6) * (1 - Math.min(1, r)), nb = st.neutralBrwi, nu = st.neutralUsta, c = st.cechy ?? BEZ_CECH, f = (x: number, sila: number) => 1 + sila * x, bL = f(c.brwiAs, 0.45), bP = f(-c.brwiAs, 0.45);
-  const usm = Math.max(r * (0.55 + 0.45 * st.zebyUsmiech) * f(c.usta, 0.25), r > 0.6 ? 0.8 * r : 0), brD = z * 1.05 * f(c.brwi, 0.3) + kr * (r > 0.5 ? 0.25 : 0.6) * f(c.brwi, 0.3) + sk * 0.35 * f(c.brwi, 0.9) + s * 0.22 + m * 0.18, mr = r * 0.66 * f(c.oczy, 0.45) + z * 0.55 * f(c.oczy, 0.5) + sk * 0.3 * f(c.oczy, 0.95) + c.mruz * 0.16;
+  const a = st.asymetria * 0.35, nb = st.neutralBrwi, nu = st.neutralUsta, c = st.cechy ?? BEZ_CECH, f = (x: number, sila: number) => 1 + sila * x, bL = f(c.brwiAs, 0.45), bP = f(-c.brwiAs, 0.45);
+  const usm = r * (0.55 + 0.45 * st.zebyUsmiech) * f(c.usta, 0.25), brD = z * 0.9 * f(c.brwi, 0.35) + kr * 0.6 * f(c.brwi, 0.3) + sk * 0.35 * f(c.brwi, 0.9), mr = r * 0.5 * f(c.oczy, 0.7) + z * 0.5 * f(c.oczy, 0.7) + sk * 0.3 * f(c.oczy, 0.95) + c.mruz * 0.16;
   const w: Record<string, number> = {
-    e_usmL: clamp((usm + nuS * 0.6) * (1 + aU) + Math.max(0, st.asymetria) * krzywo, 0, 1.1), e_usmP: clamp((usm + nuS * 0.6) * (1 - aU) + Math.max(0, -st.asymetria) * krzywo, 0, 1.1),
-    e_policzkiUn: clamp(r * 0.98 * f(c.policzki, 0.25), 0, 1), e_dolki: clamp(r * 0.4 * f(c.policzki, 0.9), 0, 1),
-    e_szczeka: clamp(r * st.zebyUsmiech * 0.18 * f(c.szczeka, 0.8) + kr * 0.85 * f(c.szczeka, 0.12) + d * 0.35 * f(c.szczeka, 0.5) + m * 0.12 * f(c.szczeka, 0.25) + sk * 0.09 * Math.max(0, -c.zacisk), 0, 1),
-    e_wargaGora: clamp(r * st.zebyUsmiech * 0.45 * f(c.nos, 0.4) + z * 0.1 * f(c.nos, 0.9) + kr * 0.3, 0, 1), e_warDolDol: clamp(r * st.zebyUsmiech * 0.35 + kr * 0.4 * f(c.usta, 0.3), 0, 1),
-    e_rozciag: clamp(kr * 0.5 + z * 0.1 * f(c.usta, 0.8), 0, 1), e_zacisk: clamp(z * 0.12 * (1 - kr) * f(c.zacisk, 0.3) + sk * 0.3 * f(c.zacisk, 0.95), 0, 1),
-    e_smutek: clamp(s * 0.32 * f(c.usta, 0.3) + Math.max(0, -nu) * 0.2 * (1 - Math.min(1, r)) + z * 0.34 * f(c.usta, 0.3) * (1 - kr) + m * 0.05, 0, 1),
+    e_usmL: clamp(usm * (1 + a) + Math.max(0, nu) * (1 + a) * 0.6, 0, 1.1), e_usmP: clamp(usm * (1 - a) + Math.max(0, nu) * (1 - a) * 0.6, 0, 1.1),
+    e_policzkiUn: clamp(r * 0.8 * f(c.policzki, 0.4) + z * 0.3 * f(c.nos, 0.6), 0, 1), e_dolki: clamp(r * 0.4 * f(c.policzki, 0.9), 0, 1),
+    e_szczeka: clamp(r * st.zebyUsmiech * 0.18 * f(c.szczeka, 0.8) + kr * 0.85 * f(c.szczeka, 0.12) + d * 0.35 * f(c.szczeka, 0.5) + m * 0.22 * f(c.szczeka, 0.8) + sk * 0.09 * Math.max(0, -c.zacisk), 0, 1),
+    e_wargaGora: clamp(r * st.zebyUsmiech * 0.45 * f(c.nos, 0.4) + z * 0.35 * f(c.nos, 0.9) + kr * 0.3, 0, 1), e_warDolDol: clamp(r * st.zebyUsmiech * 0.35 + kr * 0.4 * f(c.usta, 0.3), 0, 1),
+    e_rozciag: clamp(kr * 0.5 + z * 0.25 * f(c.usta, 0.8), 0, 1), e_zacisk: clamp(z * 0.5 * (1 - kr) * f(c.zacisk, 0.8) + sk * 0.3 * f(c.zacisk, 0.95), 0, 1),
+    e_smutek: clamp(s * 0.8 * f(c.usta, 0.25) + Math.max(0, -nu) * 0.7 + m * 0.2 * f(c.usta, 0.6), 0, 1),
     e_brwiDL: clamp(brD * bL + Math.max(0, nb), 0, 1), e_brwiDP: clamp(brD * bP + Math.max(0, nb) * (1 - a * 0.5), 0, 1),
-    e_brwiWew: clamp(s * 1.2 * f(c.brwi, 0.25) + d * 0.6 * f(c.brwi, 0.4) + Math.max(0, -nb) * 0.8 * (1 - Math.min(1, z)) + m * 0.12, 0, 1),
+    e_brwiWew: clamp(s * 0.8 * f(c.brwi, 0.45) + d * 0.6 * f(c.brwi, 0.4) + Math.max(0, -nb) * 0.8 + m * 0.2, 0, 1),
     e_brwiZewL: clamp(d * 0.8 * bL + r * 0.16 * Math.max(0, c.brwi) + Math.max(0, -nb) * 0.3 + Math.max(0, c.brwiAs) * 0.12, 0, 1), e_brwiZewP: clamp(d * 0.8 * bP + r * 0.16 * Math.max(0, c.brwi) + Math.max(0, -nb) * 0.3 + Math.max(0, -c.brwiAs) * 0.12, 0, 1),
-    e_szerOczy: clamp(d * 0.8 * f(c.oczy, -0.3) + kr * (r > 0.5 ? 0 : 0.2) + z * 0.3, 0, 1),
+    e_szerOczy: clamp(d * 0.8 * f(c.oczy, -0.3) + kr * 0.2, 0, 1),
     e_mruzL: clamp(mr * (1 + a * 0.4), 0, 1), e_mruzP: clamp(mr * (1 - a * 0.4), 0, 1),
     e_nosZmarszcz: clamp(z * 0.5 * f(c.nos, 0.95) + kr * 0.3 * f(c.nos, 0.6), 0, 1),
-    e_mrugL: clamp(Math.max(mrug, m * 0.42 * f(c.oczy, 0.3), s * 0.15 * f(c.oczy, 0.3)), 0, 1), e_mrugP: clamp(Math.max(mrug, m * 0.42 * f(c.oczy, 0.3) * (1 - st.asymetria * 0.12), s * 0.15 * f(c.oczy, 0.3)), 0, 1),
-    e_brodaUn: clamp(s * 0.18 + z * 0.2 * f(c.zacisk, 0.5), 0, 1), e_ustaSciag: clamp(z * 0.4 * (1 - kr) * f(c.zacisk, 0.4), 0, 1), e_nozdrza: clamp(z * 0.6 * f(c.nos, 0.5) + m * 0.25, 0, 1), e_dziobek: 0 * (1 - Math.min(1, r + kr + z + s + d)), e_kacikL: clamp(st.asymetria * 0.05 * (r * (1 - 0.8 * Math.min(1, r)) + Math.abs(nu)), -0.15, 0.15),
+    e_mrugL: clamp(Math.max(mrug, m * 0.35 * f(c.oczy, 0.6)), 0, 1), e_mrugP: clamp(Math.max(mrug, m * 0.35 * f(c.oczy, 0.6)), 0, 1),
+    e_brodaUn: clamp(s * 0.4 + z * 0.3 * f(c.zacisk, 0.8), 0, 1), e_dziobek: 0, e_kacikL: clamp(st.asymetria * 0.05 * (r + Math.abs(nu)), -0.15, 0.15),
   };
   return w;
 }

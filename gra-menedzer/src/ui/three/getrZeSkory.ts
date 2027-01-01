@@ -6,8 +6,6 @@
 // (budowa z DNA) — dokładnie jak skóra pod spodem: materiał naciąga się na rzepce razem ze skórą i nic nie przebija. UV (splot
 // dzianiny) ciągłe: kąt wokół osi nogi i wysokość — splot ten sam od kostki do brzegu. Widoczna wysokość (do kolana / nad kolano / opuszczony) to próg
 // shadera getra (uProg, odrzucenie nad nim), a skóra pod getrem jest ukryta (bielizna3d, uGetUkryj) — jedna warstwa, równy brzeg.
-import { pora, oddechKroku, poraP, miejsce, petlaPo } from "../mecz2/silnik/obraz/szybkieWczytanie";
-const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce();
 import * as THREE from "three";
 import { morfyCiala } from "./twarzMeczu/ksztaltTwarzy4k";
 
@@ -26,12 +24,6 @@ export function getrZeSkory(skora: THREE.SkinnedMesh, getr: THREE.SkinnedMesh, u
   const sg = skora.geometry, gg = getr.geometry;
   if (GOTOWE.has(sg)) return GOTOWE.get(sg)!;
   const wynik = zbuduj(udo ? zUdem(sg, udo.geometry) : sg, gg); GOTOWE.set(sg, wynik); return wynik;
-}
-/** getrZeSkory w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function getrZeSkoryKroki(skora: THREE.SkinnedMesh, getr: THREE.SkinnedMesh, udo?: THREE.SkinnedMesh): Promise<THREE.BufferGeometry | null> {
-  const sg = skora.geometry, gg = getr.geometry;
-  if (pora()) await oddechKroku(); if (GOTOWE.has(sg)) return GOTOWE.get(sg)!;
-  if (pora()) await oddechKroku(); const wynik = (await zbudujKroki(udo ? zUdem(sg, udo.geometry) : sg, gg)); if (pora()) await oddechKroku(); GOTOWE.set(sg, wynik); if (pora()) await oddechKroku(); return wynik;
 }
 /** 2.2.0 UBIÓR: siatka „Skora” kończy się na 0,62 m (wyżej udo rysuje osobna część „Lajkry” — bez lajkr jest skórą), a getr „nad
  *  kolano” sięga 0,62–0,64 m: getr urywał się na granicy siatek i nad brzegiem zostawał czarny pas (skóra ukryta, getra brak).
@@ -144,67 +136,4 @@ function zbuduj(sg: THREE.BufferGeometry, gg: THREE.BufferGeometry): THREE.Buffe
   g.userData = { ...gg.userData, skoraPod: true, zeSkory: true, krzywiznaDo: 9 };
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g;
-}
-/** zbuduj w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function zbudujKroki(sg: THREE.BufferGeometry, gg: THREE.BufferGeometry): Promise<THREE.BufferGeometry | null> {
-  const SPa = sg.getAttribute("position"), SNa = sg.getAttribute("normal"), SUa = sg.getAttribute("skinIndex"), SWa = sg.getAttribute("skinWeight"), SI = sg.getIndex();
-  if (pora()) await oddechKroku(); const GPa = gg.getAttribute("position");
-  if (pora()) await oddechKroku(); if (!SPa || !SNa || !SUa || !SWa || !SI || !GPa) return null;
-  if (pora()) await oddechKroku(); const SP = kop(SPa, 3), SN = kop(SNa, 3);
-  if (pora()) await oddechKroku(); let yMin = 9; if (pora()) await oddechKroku(); for (let i = 0; i < GPa.count; i++) { if (poraP(kL0_)) await oddechKroku(); yMin = Math.min(yMin, GPa.getY(i)); } // dół = dół siatki getra modelu (pod butem / skarpetą)
-  // trójkąty skóry nóg w pasie getra
-  if (pora()) await oddechKroku(); const wPasie = (i: number) => Math.abs(SP[i * 3]) < X_NOGI && Math.abs(SP[i * 3]) > 0.01;
-  if (pora()) await oddechKroku(); const tri: number[] = [];
-  if (pora()) await oddechKroku(); for (let t = 0; t < SI.count; t += 3) { if (poraP(kL5_)) await oddechKroku();  const a = SI.getX(t), b = SI.getX(t + 1), c = SI.getX(t + 2); if (poraP(kL1_)) await oddechKroku(); if (!wPasie(a) || !wPasie(b) || !wPasie(c)) continue;
-    const ya = SP[a * 3 + 1], yb = SP[b * 3 + 1], yc = SP[c * 3 + 1]; if (poraP(kL2_)) await oddechKroku(); if (Math.max(ya, yb, yc) < yMin || Math.min(ya, yb, yc) > GORA_SIATKI) continue;
-    if (poraP(kL3_)) await oddechKroku(); if (Math.sign(SP[a * 3]) !== Math.sign(SP[b * 3]) || Math.sign(SP[a * 3]) !== Math.sign(SP[c * 3])) continue; if (poraP(kL4_)) await oddechKroku(); tri.push(a, b, c); }
-  if (pora()) await oddechKroku(); if (tri.length < 300) return null;
-  if (pora()) await oddechKroku(); const mapa = new Map<number, number>(), stare: number[] = []; if (pora()) await oddechKroku(); for (const v of tri) { if (poraP(kL7_)) await oddechKroku(); if (!mapa.has(v)) { mapa.set(v, stare.length); if (poraP(kL6_)) await oddechKroku(); stare.push(v); } }
-  if (pora()) await oddechKroku(); const n = stare.length;
-  // normalne zespawane po położeniu (szwy UV skóry) — odsunięcie bez szczelin
-  if (pora()) await oddechKroku(); const klucz = (i: number) => `${Math.round(SP[i * 3] * 1e5)},${Math.round(SP[i * 3 + 1] * 1e5)},${Math.round(SP[i * 3 + 2] * 1e5)}`;
-  if (pora()) await oddechKroku(); const sumN = new Map<string, THREE.Vector3>(); if (pora()) await oddechKroku(); for (const i of stare) { if (poraP(kL9_)) await oddechKroku();  const k = klucz(i); if (poraP(kL8_)) await oddechKroku(); (sumN.get(k) ?? sumN.set(k, new THREE.Vector3()).get(k)!).add(new THREE.Vector3(SN[i * 3], SN[i * 3 + 1], SN[i * 3 + 2])); }
-  if (pora()) await oddechKroku(); const oP = new Float32Array(n * 3), oN = new Float32Array(n * 3), oUV = new Float32Array(n * 2);
-  if (pora()) await oddechKroku(); const oSI = new (SUa.array.constructor as { new (n: number): Uint16Array })(n * 4), oSW = new Float32Array(n * 4);
-  if (pora()) await oddechKroku(); const nn = new THREE.Vector3();
-  if (pora()) await oddechKroku(); (await petlaPo(stare, (i, k) => { nn.copy(sumN.get(klucz(i))!).normalize();
-    oP[k * 3] = SP[i * 3] + nn.x * ODSTEP_GETRA; oP[k * 3 + 1] = SP[i * 3 + 1] + nn.y * ODSTEP_GETRA; oP[k * 3 + 2] = SP[i * 3 + 2] + nn.z * ODSTEP_GETRA; oN.set([nn.x, nn.y, nn.z], k * 3);
-    for (let j = 0; j < 4; j++) { oSI[k * 4 + j] = SUa.getComponent(i, j); oSW[k * 4 + j] = SWa.getComponent(i, j); } }, kL10_));
-  // UV: splot dzianiny (mapy normalna / AO / szorstkość getra powtarzane ×34, bez nadruków) — ciągły na całej długości:
-  // U = kąt wokół osi nogi (7 powtórzeń splotu na obwód, szew po wewnętrznej stronie nogi), V = wysokość (gęstość jak siatka
-  // modelu: ~1 jednostka V na metr). Wierzchołki trójkątów na szwie zdublowane (U + pełny obwód) — bez ściśniętego splotu.
-  if (pora()) await oddechKroku(); const KY = 0.002, srS = new Map<number, [number, number, number]>();
-  if (pora()) await oddechKroku(); for (const i of stare) { if (poraP(kL13_)) await oddechKroku();  const kk = Math.round(SP[i * 3 + 1] / KY) * (SP[i * 3] > 0 ? 1 : -1); if (poraP(kL11_)) await oddechKroku(); const c = srS.get(kk) ?? [0, 0, 0]; c[0] += SP[i * 3]; c[1] += SP[i * 3 + 2]; c[2]++; if (poraP(kL12_)) await oddechKroku(); srS.set(kk, c); }
-  if (pora()) await oddechKroku(); const srodek = (y: number, zn: number): [number, number] => { let x = 0, z = 0, m = 0; const k0 = Math.round(y / KY); for (let d = -8; d <= 8; d++) { const c = srS.get((k0 + d) * zn); if (c) { x += c[0]; z += c[1]; m += c[2]; } } return m ? [x / m, z / m] : [0.17 * zn, 0]; };
-  if (pora()) await oddechKroku(); const U_OBWOD = 7 / 34, V_NA_M = 1.0;
-  if (pora()) await oddechKroku(); (await petlaPo(stare, (i, k) => { const zn = SP[i * 3] > 0 ? 1 : -1, y = SP[i * 3 + 1], [cx, cz] = srodek(y, zn);
-    const kat = Math.atan2(SP[i * 3 + 2] - cz, (SP[i * 3] - cx) * zn); // 0 = zewnętrzna strona nogi, ±π = wewnętrzna (szew)
-    oUV[k * 2] = ((kat + Math.PI) / (2 * Math.PI)) * U_OBWOD; oUV[k * 2 + 1] = y * V_NA_M; }, kL14_));
-  if (pora()) await oddechKroku(); const dodatkowe: number[] = []; // [indeks lokalny źródła] dla duplikatów
-  if (pora()) await oddechKroku(); const idx = tri.map((v) => mapa.get(v)!);
-  if (pora()) await oddechKroku(); for (let t = 0; t < idx.length; t += 3) { if (poraP(kL17_)) await oddechKroku();  const u = [0, 1, 2].map((j) => oUV[idx[t + j] * 2]); if (poraP(kL15_)) await oddechKroku(); if (Math.max(...u) - Math.min(...u) < U_OBWOD / 2) continue;
-    if (poraP(kL16_)) await oddechKroku(); for (let j = 0; j < 3; j++) if (u[j] < U_OBWOD / 2) { dodatkowe.push(idx[t + j]); idx[t + j] = n + dodatkowe.length - 1; } }
-  if (pora()) await oddechKroku(); const n2 = n + dodatkowe.length, src = [...stare, ...dodatkowe.map((k) => stare[k])];
-  if (pora()) await oddechKroku(); const ext = <T extends Float32Array | Uint16Array>(a: T, c: number, Typ: { new (n: number): T }) => { const o = new Typ(n2 * c); o.set(a); dodatkowe.forEach((k, j) => { for (let q = 0; q < c; q++) o[(n + j) * c + q] = a[k * c + q]; }); return o; };
-  if (pora()) await oddechKroku(); const fP = ext(oP, 3, Float32Array), fN = ext(oN, 3, Float32Array), fUV = ext(oUV, 2, Float32Array), fSW = ext(oSW, 4, Float32Array);
-  if (pora()) await oddechKroku(); const fSI = ext(oSI, 4, oSI.constructor as { new (n: number): Uint16Array });
-  if (pora()) await oddechKroku(); (await petlaPo(dodatkowe, (_, j) => { fUV[(n + j) * 2] += U_OBWOD; }, kL18_));
-  if (pora()) await oddechKroku(); const g = new THREE.BufferGeometry();
-  if (pora()) await oddechKroku(); g.setAttribute("position", new THREE.BufferAttribute(fP, 3)); if (pora()) await oddechKroku(); g.setAttribute("normal", new THREE.BufferAttribute(fN, 3)); if (pora()) await oddechKroku(); g.setAttribute("uv", new THREE.BufferAttribute(fUV, 2));
-  if (pora()) await oddechKroku(); g.setAttribute("skinIndex", new THREE.BufferAttribute(fSI, 4)); if (pora()) await oddechKroku(); g.setAttribute("skinWeight", new THREE.BufferAttribute(fSW, 4));
-  if (pora()) await oddechKroku(); const mp = morfyCiala((sg.morphAttributes.position ?? []) as A[]);
-  if (pora()) await oddechKroku(); if (mp.length) { if (pora()) await oddechKroku(); g.morphAttributes.position = mp.map((m) => { const o = new Float32Array(n2 * 3); src.forEach((i, k) => { o[k * 3] = m.getX(i); o[k * 3 + 1] = m.getY(i); o[k * 3 + 2] = m.getZ(i); }); const b = new THREE.BufferAttribute(o, 3); b.name = m.name; return b; }); if (pora()) await oddechKroku(); g.morphTargetsRelative = sg.morphTargetsRelative; }
-  if (pora()) await oddechKroku(); const mn = (sg.morphAttributes.normal ?? []) as A[];
-  if (pora()) await oddechKroku(); if (mn.length) g.morphAttributes.normal = mn.map((m) => { const o = new Float32Array(n2 * 3); src.forEach((i, k) => { o[k * 3] = m.getX(i); o[k * 3 + 1] = m.getY(i); o[k * 3 + 2] = m.getZ(i); }); const b = new THREE.BufferAttribute(o, 3); b.name = m.name; return b; });
-  if (pora()) await oddechKroku(); g.setIndex(idx);
-  // normalne z powierzchni getra (pole trójkątów, spawane po położeniu): zagęszczone kolano skóry ma punkty PN z uśrednionymi
-  // normalnymi — na gładkiej dzianinie widać by było grudki
-  if (pora()) await oddechKroku(); { if (pora()) await oddechKroku(); const sumG = new Map<string, THREE.Vector3>(), kl = (i: number) => `${Math.round(fP[i * 3] * 1e5)},${Math.round(fP[i * 3 + 1] * 1e5)},${Math.round(fP[i * 3 + 2] * 1e5)}`;
-    if (pora()) await oddechKroku(); const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), fn = new THREE.Vector3();
-    if (pora()) await oddechKroku(); for (let t = 0; t < idx.length; t += 3) { if (poraP(kL24_)) await oddechKroku();  a.fromArray(fP, idx[t] * 3); if (poraP(kL19_)) await oddechKroku(); b.fromArray(fP, idx[t + 1] * 3); if (poraP(kL20_)) await oddechKroku(); c.fromArray(fP, idx[t + 2] * 3); if (poraP(kL21_)) await oddechKroku(); fn.subVectors(c, b).cross(a.clone().sub(b));
-      if (poraP(kL23_)) await oddechKroku(); for (let j = 0; j < 3; j++) { const k = kl(idx[t + j]); if (poraP(kL22_)) await oddechKroku(); (sumG.get(k) ?? sumG.set(k, new THREE.Vector3()).get(k)!).add(fn); } }
-    if (pora()) await oddechKroku(); for (let i = 0; i < n2; i++) { if (poraP(kL27_)) await oddechKroku();  const v = sumG.get(kl(i)); if (poraP(kL25_)) await oddechKroku(); if (!v || v.lengthSq() < 1e-14) continue; if (poraP(kL26_)) await oddechKroku(); v.normalize(); fN[i * 3] = v.x; fN[i * 3 + 1] = v.y; fN[i * 3 + 2] = v.z; } }
-  if (pora()) await oddechKroku(); g.userData = { ...gg.userData, skoraPod: true, zeSkory: true, krzywiznaDo: 9 };
-  if (pora()) await oddechKroku(); g.computeBoundingBox(); if (pora()) await oddechKroku(); g.computeBoundingSphere();
-  if (pora()) await oddechKroku(); return g;
 }

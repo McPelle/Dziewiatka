@@ -21,7 +21,7 @@ import { skrotTV } from "../../engine/futsalPlaza/grafikaTV";
 import { planszaSedziowFP, planszaSkladuFP, type TransmisjaFP, type WpisOprawyFP } from "./transmisjaFP";
 
 type Belka = Extract<WpisOprawyFP, { g: unknown }>;
-type Srodek = { id: number; typ: "sklady" } | { id: number; typ: "sedziowie" } | { id: number; typ: "statystyki"; st: StatystykiTV; zostaje: boolean; /** nie wcześniej niż [ms] */ od?: number };
+type Srodek = { id: number; typ: "sklady" } | { id: number; typ: "sedziowie" } | { id: number; typ: "statystyki"; st: StatystykiTV; zostaje: boolean };
 
 /** 2.1.27 (nagrania transmisji FE od gracza: plansza składów z twarzami): portret zawodnika piątki. Osoba świata gry (≥ 18 lat) — jej
  *  portret w stroju (TwarzZawodnika, jak belka strzelca); junior < 18 i zawodnik tła drużyny — twarz generowana z ziarna (bez zdjęcia,
@@ -50,7 +50,7 @@ export function OprawaZdarzenFP({ s, o, prof, tr, powt, gotowa, herb }: { s: Sta
     if (!w) return;
     if ("g" in w) belki.current.push({ w, od: Date.now() + (w.g.typ === "gol" ? 1500 : 600) }); // gol: po powtórce (scena zaczyna ją 1,25 s po bramce)
     else if ("napis" in w) { if (prof.planszaSkladu !== "brak") napisy.current.push(w.napis); }
-    else srodki.current.push({ id: ++nr.current, typ: "statystyki", st: w.statystyki, zostaje: /MECZU/.test(w.statystyki.naglowek), ...(/MECZU/.test(w.statystyki.naglowek) ? { od: Date.now() + 9000 } : {}) });
+    else srodki.current.push({ id: ++nr.current, typ: "statystyki", st: w.statystyki, zostaje: /MECZU/.test(w.statystyki.naglowek) });
     odswiez((x) => x + 1);
   };
   useEffect(() => {
@@ -66,7 +66,7 @@ export function OprawaZdarzenFP({ s, o, prof, tr, powt, gotowa, herb }: { s: Sta
     if (powt) return;
     if (!belka && belki.current.length && belki.current[0].od <= Date.now()) setBelka(belki.current.shift()!.w);
     if (!napis && napisy.current.length) setNapis({ id: ++nr.current, t: napisy.current.shift()! });
-    if (!srodek && srodki.current.length && ((srodki.current[0] as { od?: number }).od ?? 0) <= Date.now()) setSrodek(srodki.current.shift()!);
+    if (!srodek && srodki.current.length) setSrodek(srodki.current.shift()!);
   });
   const naUklad = (e: LayoutChangeEvent) => { const { width: w, height: h } = e.nativeEvent.layout; if (Math.abs(w - rozm.w) > 2 || Math.abs(h - rozm.h) > 2) setRozm({ w, h }); };
   const [sklady, sedziowie] = (() => { try { return [[planszaSkladuFP(s, tr.t, 0), planszaSkladuFP(s, tr.t, 1)] as const, planszaSedziowFP(s, tr.t)]; } catch { return [null, null]; } })();
@@ -79,7 +79,7 @@ export function OprawaZdarzenFP({ s, o, prof, tr, powt, gotowa, herb }: { s: Sta
   if (srodek && !powt) {
     tresc = srodek.typ === "sklady" ? (sklady && <PlanszaListySkladowTV s={s} o={o} p={prof} pl={[sklady[0], sklady[1]]} szer={szer - 24} herb={(sd, r) => herb(tr.t.nazwy[sd === "dom" ? 0 : 1], r)} portret={(sd, z, r) => portretFP(s, tr.t.nazwy[sd === "dom" ? 0 : 1], z, r)} />)
       : srodek.typ === "sedziowie" ? (sedziowie && <PlanszaSedziowTVKarta o={o} p={prof} sd={sedziowie} szer={szer - 24} />)
-      : <StatystykiTVKarta s={s} m={{ dom: { klubId: "" }, gosc: { klubId: "" }, gd: tr.wynik[0], gg: srodek.zostaje && (tr.t.m as { karne?: [number, number] }).karne ? `${tr.wynik[1]}  (karne ${(tr.t.m as { karne?: [number, number] }).karne!.join(":")})` : tr.wynik[1] } as never} o={o} p={prof} st={srodek.st} szer={szer - 24} druzyny={druzyny} />;
+      : <StatystykiTVKarta s={s} m={{ dom: { klubId: "" }, gosc: { klubId: "" }, gd: tr.wynik[0], gg: tr.wynik[1] } as never} o={o} p={prof} st={srodek.st} szer={szer - 24} druzyny={druzyny} />;
   }
   return (
     <View pointerEvents="none" onLayout={naUklad} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 40 }}>
