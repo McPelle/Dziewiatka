@@ -12,6 +12,11 @@ export function sprawdzStrojeEuro(ok: (w: boolean, opis: string) => void): strin
   const K = klubyEuropejskie(), po = new Map(K.map((k) => [k.id, k]));
   const bez = K.filter((k) => !kompletyPola(k.stroje).length).map((k) => k.nazwa);
   test("stroje Europy: każdy klub ma co najmniej jeden strój ze źródła", !bez.length, bez.join(", "));
+  const jednostka = /^(gmina|powiat|rejon|obwód|okręg|dystrykt|city of|hrabstwo)\b|\b(kommun[ea]?|kommuna|municipality|county)$|shire$/i; // siedziba to miasto, nie jednostka administracyjna
+  const zleM = K.filter((k) => k.miasto && (jednostka.test(k.miasto) || k.miasto === "Perth and Kinross")).map((k) => `${k.nazwa}: ${k.miasto}`);
+  test("kluby Europy: miasto, a nie gmina, powiat czy hrabstwo", !zleM.length, zleM.join(", "));
+  const zleP = K.filter((k) => /^or\b|\bor the\b|^,|"|,$/i.test(k.przydomek ?? "")).map((k) => `${k.nazwa}: ${k.przydomek}`);
+  test("kluby Europy: przydomek bez resztek z tabeli", !zleP.length, zleP.join(", "));
   const wzory = new Set<string>(), zle: string[] = [];
   for (const k of K) for (const c of [...kompletyPola(k.stroje), ...kompletyBramkarzy(k.stroje)]) {
     wzory.add(c.wzor);

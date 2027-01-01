@@ -39,10 +39,16 @@ const fourier = (a: number[], h: number): void => {
   for (let m = 0; m <= h; m++) { let p = 0, q = 0; for (let k = 0; k < N; k++) { p += a[k] * C[m * N + k]; q += a[k] * S[m * N + k]; } c[m] = (p * (m ? 2 : 1)) / N; sn[m] = (q * 2) / N; }
   for (let k = 0; k < N; k++) { let v = 0; for (let m = 0; m <= h; m++) v += c[m] * C[m * N + k] + (m ? sn[m] * S[m * N + k] : 0); a[k] = v; }
 };
+/** Skóra z kształtem, który ma KAŻDA osoba 4K (morf „korekta4k” = 1, jest tylko w siatce skóry) — bez niego kołnierz był liczony z innej szyi niż widoczna. */
+const skoraStala = (skora: THREE.SkinnedMesh): THREE.BufferAttribute | THREE.InterleavedBufferAttribute => {
+  const P = skora.geometry.getAttribute("position"), i = skora.morphTargetDictionary?.korekta4k, M = i == null ? undefined : skora.geometry.morphAttributes.position?.[i]; if (!M) return P;
+  const d = new Float32Array(P.count * 3), rel = skora.geometry.morphTargetsRelative; for (let v = 0; v < P.count; v++) for (let c = 0; c < 3; c++) d[v * 3 + c] = M.getComponent(v, c) + (rel ? P.getComponent(v, c) : 0);
+  return new THREE.BufferAttribute(d, 3);
+};
 /** Geometria kołnierza (poza spoczynkowa, układ modelu) — null, gdy siatki nie pozwalają (brak skóry szyi / dekoltu). */
 export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.SkinnedMesh): THREE.BufferGeometry | null {
   const zap = pamiec.get(kosz.geometry); if (zap !== undefined) return zap?.geo ?? null;
-  const KP = kosz.geometry.getAttribute("position"), SP = skora.geometry.getAttribute("position");
+  const KP = kosz.geometry.getAttribute("position"), SP = skoraStala(skora);
   const NA = KOLNIERZ_SZYI.kierunki;
   // środek szyi: średnia skóry w pasie 1,60–1,63 m (blisko osi)
   let cx = 0, cz = 0, n = 0;
@@ -175,6 +181,13 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   // grafika 4K: na ciele 4K cały pierścień z łagodnej krzywej (do 5 harmonicznych wokół szyi) — równy dolny brzeg z przodu, bez fal i załamań; najwyżej 2,4 mm nad pomiarem
   if (!kd) for (let j = 0; j < ZEWN + 4; j++) for (const c of [0, 1]) { const v0 = PROF.map((p) => p[j][c]), f = v0.slice(); fourier(f, j === 0 ? 6 : 5); let d = 0; for (let k = 0; k < NA; k++) d = Math.max(d, v0[k] - f[k]); d = j === 0 && c === 1 ? 0 : Math.min(d, 0.0024); for (let k = 0; k < NA; k++) PROF[k][j][c] = j === 0 && c === 1 ? Math.min(v0[k], f[k]) : f[k] + d; }
   if (!kd) for (let j = 1; j < 5; j++) for (let k = 0; k < NA; k++) { PROF[k][j][0] += 0.0021 * (1 - j / 5); PROF[k][j][1] += 0.0012 * (1 - j / 5); } // dolna część nad tkaniną także u masywnych (koszulka z morfem budowy przebijała ściągacz z przodu)
+  // 2.4.0 (kołnierz zawsze przy szyi): górny brzeg dosunięty do skóry — promień szyi zmierzony na WYSOKOŚCI brzegu (wcześniej z pasa ±1 cm, więc na stromym
+  // boku szyi zostawała szpara do 1 cm, w której było widać skórę pod kołnierzem); dolne rzędy bez zmian, wyżej coraz mocniej
+  { const JW = ZEWN + 2, rY = new Array<number>(NA).fill(-1), IXs = skora.geometry.getIndex(), nt = IXs ? IXs.count / 3 : SP.count / 3, vi = (t: number) => (IXs ? IXs.getX(t) : t), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let t = 0; t < nt; t++) { a.fromBufferAttribute(SP, vi(t * 3)); b.fromBufferAttribute(SP, vi(t * 3 + 1)); c.fromBufferAttribute(SP, vi(t * 3 + 2)); if (Math.max(a.y, b.y, c.y) < 1.5 || Math.min(a.y, b.y, c.y) > 1.72 || Math.hypot(a.x - cx, a.z - cz) > 0.13) continue;
+      for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8 - i; j++) { const u = i / 8, v = j / 8, w = 1 - u - v, x = a.x * u + b.x * v + c.x * w, y = a.y * u + b.y * v + c.y * w, z = a.z * u + b.z * v + c.z * w, k = kat(x, z), r = Math.hypot(x - cx, z - cz); if (Math.abs(y - PROF[k][ZEWN + 1][1]) < 0.0025 && r > rY[k]) rY[k] = r; } }
+    pelne(rY, (v) => v < 0); const sur = rY.map((r, k) => Math.max(-0.014, Math.min(0, r + 0.0012 - PROF[k][JW][0]))), d = sur.slice(); wygladz(d, 4, 3);
+    for (let k = 0; k < NA; k++) { const e = Math.max(d[k], sur[k] - 0.0006); for (let j = 1; j < ZEWN + 4; j++) { const q = Math.min(1, j / ZEWN); PROF[k][j][0] += e * q * q * (3 - 2 * q); } } }
   const NR = ZEWN + 4, poz: number[] = [], uv: number[] = [], zeb: number[] = [], wew: number[] = [], rzx: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = []; const wagiR: Map<number, number>[] = [], zrodla: [number, number, number][] = []; // 2.1.20: źródła delt morfów (koszulka, skóra, waga koszulki)
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;
   const KSI = kosz.geometry.getAttribute("skinIndex"), KSW = kosz.geometry.getAttribute("skinWeight"), SSI = skora.geometry.getAttribute("skinIndex"), SSW = skora.geometry.getAttribute("skinWeight");
@@ -307,7 +320,7 @@ export function szczelinyKolnierza(kosz: THREE.SkinnedMesh, skora: THREE.Skinned
       if (zle) { n++; kier.add(k); } }
     return n; };
   // skóra: wierzchołki ORAZ punkty na powierzchni trójkątów (siatka 6×6) — trójkąt grubej siatki może wystać między wierzchołkami
-  const S0 = skora.geometry.getAttribute("position"), K = kosz.geometry.getAttribute("position"), pr: number[] = [];
+  const S0 = skoraStala(skora), K = kosz.geometry.getAttribute("position"), pr: number[] = [];
   { const IXs = skora.geometry.getIndex(), nt = IXs ? IXs.count / 3 : S0.count / 3, vi = (t: number) => (IXs ? IXs.getX(t) : t), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
     for (let t = 0; t < nt; t++) { a.fromBufferAttribute(S0, vi(t * 3)); b.fromBufferAttribute(S0, vi(t * 3 + 1)); c.fromBufferAttribute(S0, vi(t * 3 + 2)); if (Math.max(a.y, b.y, c.y) < 1.5 || Math.min(a.y, b.y, c.y) > 1.72) continue;
       for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6 - i; j++) { const u = i / 6, v = j / 6, w = 1 - u - v; pr.push(a.x * u + b.x * v + c.x * w, a.y * u + b.y * v + c.y * w, a.z * u + b.z * v + c.z * w); } } }

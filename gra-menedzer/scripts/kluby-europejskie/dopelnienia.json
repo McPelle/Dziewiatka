@@ -34,6 +34,10 @@
   "miasto": {
    "v": "Barcelona",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "przydomek": {
+   "v": "Barça, Blaugrana",
+   "zr": "https://en.wikipedia.org/wiki/FC_Barcelona (przydomek)"
   }
  },
  "POR-sporting-cp-lisbon": {
@@ -384,6 +388,10 @@
   "miasto": {
    "v": "Budapeszt",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "przydomek": {
+   "v": "FTC, Fradi, Zöldek",
+   "zr": "https://en.wikipedia.org/wiki/Ferencvárosi_TC (przydomek)"
   }
  },
  "AUT-fc-salzburg": {
@@ -1178,6 +1186,10 @@
     "https://www.footyheadlines.com/8880836777/kilmarnock-26-27-third-kit-released.html"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Kilmarnock",
+   "zr": "https://en.wikipedia.org/wiki/Kilmarnock_F.C. (siedziba klubu)"
   }
  },
  "SCO-st-mirren": {
@@ -1211,6 +1223,10 @@
     "https://www.footyheadlines.com/1948706156/st-mirren-26-27-away-kit-released.html"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Paisley",
+   "zr": "https://en.wikipedia.org/wiki/St_Mirren_F.C. (siedziba klubu)"
   }
  },
  "SUI-fc-luzern": {
@@ -1323,6 +1339,10 @@
     "https://nsmura.si/izdelek/dres-gostujoci-26/"
    ],
    "data": "2027-01-01"
+  },
+  "przydomek": {
+   "v": "Črno-beli",
+   "zr": "https://en.wikipedia.org/wiki/NŠ_Mura (przydomek)"
   }
  },
  "CRO-nk-osijek": {
@@ -1825,6 +1845,10 @@
     "https://www.sports.ru/football/blogs/3433930.html"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Moskwa",
+   "zr": "https://www.uefa.com (siedziba klubu)"
   }
  },
  "RUS-zenit-st-petersburg": {
@@ -1883,6 +1907,10 @@
     "https://bookmaker-ratings.ru/news/zenit-predstavil-igrovuyu-formu-sezona-2026-2027/ (z wyniku wyszukiwania)"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Petersburg",
+   "zr": "https://www.uefa.com (siedziba klubu)"
   }
  },
  "RUS-lokomotiv-moscow": {
@@ -1966,6 +1994,10 @@
     "https://www.sports.ru/football/blogs/3433930.html"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Moskwa",
+   "zr": "https://www.uefa.com (siedziba klubu)"
   }
  },
  "RUS-rubin-kazan": {
@@ -2012,6 +2044,10 @@
     "https://www.sports.ru/football/blogs/3433930.html"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Kazań",
+   "zr": "https://www.uefa.com (siedziba klubu)"
   }
  },
  "RUS-fc-sochi": {
@@ -2048,6 +2084,10 @@
     "https://www.rusfootball.info/rpl_liga/1146799752-sochi-predstavil-novyy-komplekt-formy-na-sezon-2026-2027.html (pierwszy mecz w białym: wyjazd)"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Soczi",
+   "zr": "https://www.uefa.com (siedziba klubu)"
   }
  },
  "_stroje": "2.4.0: stroje sprawdzone ręcznie (oficjalna strona/sklep klubu albo dwa zgodne źródła). dopelnij.py: taki komplet zastępuje odczytany z Wikipedii (części „model” zostają z danych tego samego sezonu). Barwy odczytane ze zdjęć źródła (sRGB, przybliżenie); „model” = części niepokazane w źródle, dobrane do koszulki. Bez znaków producentów i sponsorów.",
@@ -2069,6 +2109,13 @@
     "https://www.realmadrid.com/en-US/news/football/first-team/latest-news/asi-es-la-tercera-camiseta-para-la-temporada-2026-27-12-08-2026 (z wyniku wyszukiwania)"
    ],
    "data": "2027-01-01"
+  },
+  "barwy": {
+   "v": [
+    "#ffffff",
+    "#800080"
+   ],
+   "zr": "https://en.wikipedia.org/wiki/Real_Madrid_CF (barwy: kolejność jak w stroju domowym)"
   }
  },
  "ESP-athletic-bilbao": {
@@ -2279,6 +2326,10 @@
     "https://www.footyheadlines.com/1696962258/nk-maribor-26-27-home-away-kits-released.html"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Maribor",
+   "zr": "https://en.wikipedia.org/wiki/NK_Maribor (siedziba klubu)"
   }
  },
  "CZE-fk-jablonec": {
@@ -2525,6 +2576,10 @@
     "https://www.footyheadlines.com/7971952717/brondby-if-26-27-away-kit-released.html"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Brøndby",
+   "zr": "https://en.wikipedia.org/wiki/Brøndby_IF (siedziba klubu)"
   }
  },
  "DEN-silkeborg-if": {
@@ -2574,6 +2629,10 @@
     "https://www.footyheadlines.com/0782882707/silkeborg-if-26-27-kits-released.html"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Silkeborg",
+   "zr": "https://en.wikipedia.org/wiki/Silkeborg_IF (siedziba klubu)"
   }
  },
  "DEN-viborg-ff": {
@@ -2598,6 +2657,10 @@
     "https://www.footyheadlines.com/6259825656/viborg-ff-26-27-away-kit-released.html"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Viborg",
+   "zr": "https://en.wikipedia.org/wiki/Viborg_FF (siedziba klubu)"
   }
  },
  "NOR-troms-il": {
@@ -2653,6 +2716,10 @@
     "https://www.footyheadlines.com/1224345564/ael-limassol-26-27-away-kit-revealed.html"
    ],
    "data": "2027-01-01"
+  },
+  "miasto": {
+   "v": "Limassol",
+   "zr": "https://en.wikipedia.org/wiki/AEL_Limassol (siedziba klubu)"
   }
  },
  "SUI-fc-zurich": {
@@ -3018,6 +3085,271 @@
     "https://www.footyheadlines.com/5150919401/hradec-kralove-26-27-home-away-kit-released.html"
    ],
    "data": "2027-01-01"
+  }
+ },
+ "SWE-if-elfsborg": {
+  "miasto": {
+   "v": "Borås",
+   "zr": "https://en.wikipedia.org/wiki/IF_Elfsborg (siedziba klubu)"
+  }
+ },
+ "SWE-bk-hacken": {
+  "miasto": {
+   "v": "Göteborg",
+   "zr": "https://en.wikipedia.org/wiki/BK_Häcken (siedziba klubu)"
+  }
+ },
+ "NOR-rosenborg-bk": {
+  "miasto": {
+   "v": "Trondheim",
+   "zr": "https://en.wikipedia.org/wiki/Rosenborg_BK (siedziba klubu)"
+  }
+ },
+ "BLR-neman-grodno": {
+  "miasto": {
+   "v": "Grodno",
+   "zr": "https://en.wikipedia.org/wiki/FC_Neman_Grodno (siedziba klubu)"
+  }
+ },
+ "SWE-aik-stockholm": {
+  "miasto": {
+   "v": "Solna",
+   "zr": "https://en.wikipedia.org/wiki/AIK_Fotboll (siedziba klubu)"
+  }
+ },
+ "BLR-shakhtior-saligorsk": {
+  "miasto": {
+   "v": "Soligorsk",
+   "zr": "https://en.wikipedia.org/wiki/FC_Shakhtyor_Soligorsk (siedziba klubu)"
+  }
+ },
+ "SWE-malmo-ff": {
+  "miasto": {
+   "v": "Malmö",
+   "zr": "https://en.wikipedia.org/wiki/Malmö_FF (siedziba klubu)"
+  }
+ },
+ "SWE-kalmar-ff": {
+  "miasto": {
+   "v": "Kalmar",
+   "zr": "https://en.wikipedia.org/wiki/Kalmar_FF (siedziba klubu)"
+  }
+ },
+ "FRO-b36-torshavn": {
+  "miasto": {
+   "v": "Tórshavn",
+   "zr": "https://en.wikipedia.org/wiki/B36_Tórshavn (siedziba klubu)"
+  }
+ },
+ "DEN-randers-fc": {
+  "miasto": {
+   "v": "Randers",
+   "zr": "https://en.wikipedia.org/wiki/Randers_FC (siedziba klubu)"
+  }
+ },
+ "SRB-cukaricki-belgrade": {
+  "miasto": {
+   "v": "Belgrad",
+   "zr": "https://en.wikipedia.org/wiki/FK_Čukarički (siedziba klubu)"
+  }
+ },
+ "BLR-torpedo-zhodino": {
+  "miasto": {
+   "v": "Żodzino",
+   "zr": "https://en.wikipedia.org/wiki/FC_Torpedo-BelAZ_Zhodino (siedziba klubu)"
+  }
+ },
+ "BLR-dynamo-brest": {
+  "miasto": {
+   "v": "Brześć",
+   "zr": "https://en.wikipedia.org/wiki/FC_Dynamo_Brest (siedziba klubu)"
+  }
+ },
+ "MKD-rabotnicki-skopje": {
+  "miasto": {
+   "v": "Skopje",
+   "zr": "https://en.wikipedia.org/wiki/FK_Rabotnicki (siedziba klubu)"
+  }
+ },
+ "BLR-fc-gomel": {
+  "miasto": {
+   "v": "Homel",
+   "zr": "https://en.wikipedia.org/wiki/FC_Gomel (siedziba klubu)"
+  }
+ },
+ "SCO-aberdeen": {
+  "miasto": {
+   "v": "Aberdeen",
+   "zr": "https://en.wikipedia.org/wiki/Aberdeen_F.C. (siedziba klubu)"
+  }
+ },
+ "ENG-newcastle-united": {
+  "miasto": {
+   "v": "Newcastle upon Tyne",
+   "zr": "https://en.wikipedia.org/wiki/Newcastle_United_F.C. (siedziba klubu)"
+  }
+ },
+ "SCO-st-johnstone": {
+  "miasto": {
+   "v": "Perth",
+   "zr": "https://en.wikipedia.org/wiki/St_Johnstone_F.C. (siedziba klubu)"
+  }
+ },
+ "ENG-nottingham-forest": {
+  "miasto": {
+   "v": "Nottingham",
+   "zr": "https://en.wikipedia.org/wiki/Nottingham_Forest_F.C. (siedziba klubu)"
+  }
+ },
+ "ENG-chelsea": {
+  "miasto": {
+   "v": "Londyn",
+   "zr": "https://en.wikipedia.org/wiki/Chelsea_F.C. (siedziba klubu)"
+  }
+ },
+ "ENG-tottenham-hotspur": {
+  "miasto": {
+   "v": "Londyn",
+   "zr": "https://en.wikipedia.org/wiki/Tottenham_Hotspur_F.C. (siedziba klubu)"
+  }
+ },
+ "ENG-west-ham-united": {
+  "miasto": {
+   "v": "Londyn",
+   "zr": "https://en.wikipedia.org/wiki/West_Ham_United_F.C. (siedziba klubu)"
+  }
+ },
+ "GER-1-fc-koln": {
+  "miasto": {
+   "v": "Kolonia",
+   "zr": "https://en.wikipedia.org/wiki/1._FC_Köln (siedziba klubu)"
+  }
+ },
+ "GER-eintracht-frankfurt": {
+  "miasto": {
+   "v": "Frankfurt nad Menem",
+   "zr": "https://en.wikipedia.org/wiki/Eintracht_Frankfurt (siedziba klubu)"
+  }
+ },
+ "GER-union-berlin": {
+  "miasto": {
+   "v": "Berlin",
+   "zr": "https://en.wikipedia.org/wiki/1._FC_Union_Berlin (siedziba klubu)"
+  }
+ },
+ "CZE-bohemians-praha": {
+  "miasto": {
+   "v": "Praga",
+   "zr": "https://en.wikipedia.org/wiki/Bohemians_1905 (siedziba klubu)"
+  }
+ },
+ "ISL-kr-reykjavik": {
+  "miasto": {
+   "v": "Reykjavík",
+   "zr": "https://en.wikipedia.org/wiki/Knattspyrnufélag_Reykjavíkur (siedziba klubu)"
+  }
+ },
+ "CZE-banik-ostrava": {
+  "miasto": {
+   "v": "Ostrawa",
+   "zr": "https://en.wikipedia.org/wiki/FC_Baník_Ostrava (siedziba klubu)"
+  }
+ },
+ "HUN-ujpest-te": {
+  "miasto": {
+   "v": "Budapeszt",
+   "zr": "https://en.wikipedia.org/wiki/Újpest_FC (siedziba klubu)"
+  }
+ },
+ "ARM-urartu-fc": {
+  "miasto": {
+   "v": "Erywań",
+   "zr": "https://en.wikipedia.org/wiki/FC_Urartu (siedziba klubu)"
+  },
+  "barwy": {
+   "v": [
+    "#ffa500",
+    "#800080"
+   ],
+   "zr": "https://en.wikipedia.org/wiki/FC_Urartu (barwy: kolejność jak w stroju domowym)"
+  }
+ },
+ "CYP-aris-limassol": {
+  "miasto": {
+   "v": "Limassol",
+   "zr": "https://en.wikipedia.org/wiki/Aris_Limassol_FC (siedziba klubu)"
+  }
+ },
+ "CYP-apoel-nicosia": {
+  "miasto": {
+   "v": "Nikozja",
+   "zr": "https://en.wikipedia.org/wiki/APOEL_FC (siedziba klubu)"
+  }
+ },
+ "ISR-maccabi-tel-aviv": {
+  "miasto": {
+   "v": "Tel Awiw",
+   "zr": "https://en.wikipedia.org/wiki/Maccabi_Tel_Aviv_F.C. (siedziba klubu)"
+  }
+ },
+ "ISR-h-tel-aviv": {
+  "miasto": {
+   "v": "Tel Awiw",
+   "zr": "https://en.wikipedia.org/wiki/Hapoel_Tel_Aviv_F.C. (siedziba klubu)"
+  }
+ },
+ "MLT-sliema-wanderers": {
+  "miasto": {
+   "v": "Sliema",
+   "zr": "https://en.wikipedia.org/wiki/Sliema_Wanderers_F.C. (siedziba klubu)"
+  }
+ },
+ "MLT-gzira-united": {
+  "miasto": {
+   "v": "Gżira",
+   "zr": "https://en.wikipedia.org/wiki/Gżira_United_F.C. (siedziba klubu)"
+  }
+ },
+ "MLT-birkirkara": {
+  "miasto": {
+   "v": "Birkirkara",
+   "zr": "https://en.wikipedia.org/wiki/Birkirkara_F.C. (siedziba klubu)"
+  }
+ },
+ "MLT-balzan-fc": {
+  "miasto": {
+   "v": "Balzan",
+   "zr": "https://en.wikipedia.org/wiki/Balzan_F.C. (siedziba klubu)"
+  }
+ },
+ "GER-1-fc-heidenheim": {
+  "miasto": {
+   "v": "Heidenheim",
+   "zr": "https://en.wikipedia.org/wiki/1._FC_Heidenheim (siedziba klubu)"
+  }
+ },
+ "AND-ue-santa-coloma": {
+  "miasto": {
+   "v": "Santa Coloma",
+   "zr": "https://en.wikipedia.org/wiki/UE_Santa_Coloma (siedziba klubu)"
+  }
+ },
+ "CRO-hajduk-split": {
+  "przydomek": {
+   "v": "Bili, Majstori s mora",
+   "zr": "https://en.wikipedia.org/wiki/HNK_Hajduk_Split (przydomek)"
+  }
+ },
+ "KAZ-fk-astana": {
+  "przydomek": {
+   "v": "Sary-Kökter",
+   "zr": "https://en.wikipedia.org/wiki/FC_Astana (przydomek)"
+  }
+ },
+ "BIH-tuzla-city": {
+  "przydomek": {
+   "v": "Građani, Plavi",
+   "zr": "https://en.wikipedia.org/wiki/FK_Tuzla_City (przydomek)"
   }
  }
 }

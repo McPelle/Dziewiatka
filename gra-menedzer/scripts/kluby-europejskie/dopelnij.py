@@ -4,7 +4,7 @@
   python3 -I dopelnij.py [--sucho]          # z katalogu scripts/kluby-europejskie (KE_DANE jak w pozostałych skryptach)
 
 Wejście: dopelnienia.json (w repo, obok skryptu) — dla id klubu pola do ustawienia, każde ze źródłem w „zr”:
-  stadion, miasto, pojemnosc, trener ({imie, nazwisko}) → src/data/kluby-europejskie/uzupelnienia.ts (zastępują wartość: to POPRAWKI, np. miasto
+  stadion, miasto, pojemnosc, przydomek, barwy, trener ({imie, nazwisko}) → src/data/kluby-europejskie/uzupelnienia.ts (zastępują wartość: to POPRAWKI, np. miasto
       „Anfield” → „Liverpool”, stadion „Andorra Football Federation stadiums” → „Estadi Nacional”);
   stroje ({sezon, domowy, wyjazdowy, trzeci, bramkarz[]}, „zr” = lista, „data” = dzień sprawdzenia) → uzupelnienia.ts (tylko brakujące komplety;
       klub z baza.ts bez rekordu dostaje nowy wiersz);
@@ -66,9 +66,9 @@ def main():
         if "trener" in d and r.get("trener") != d["trener"]["v"]:
             r["trener"] = d["trener"]["v"]; zm["trener"] = zm.get("trener", 0) + 1
             if d["trener"]["zr"] not in r.setdefault("zrodla", []): r["zrodla"].append(d["trener"]["zr"])
-        for pole in ("stadion", "miasto", "pojemnosc"):
+        for pole in ("stadion", "miasto", "pojemnosc", "przydomek", "barwy"):
             if pole in d and r.get(pole) != d[pole]["v"]:
-                r[pole] = d[pole]["v"]; zm[pole] += 1
+                r[pole] = d[pole]["v"]; zm[pole] = zm.get(pole, 0) + 1
                 if d[pole]["zr"] not in r.setdefault("zrodla", []): r["zrodla"].append(d[pole]["zr"])
         zm["stroje"] = zm.get("stroje", 0) + dopisz_stroje(r, d)
         wiersze[i] = "  " + js(r) + ("," if l.rstrip().endswith(",") else "")
