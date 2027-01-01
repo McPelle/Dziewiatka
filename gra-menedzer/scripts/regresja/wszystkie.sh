@@ -177,7 +177,7 @@ jeden() { # $1 = wpis listy
   local lim=1500; case "$t" in *test_starzenie.ts|*test-zycie-ciaglosc.ts|*skautingMlodziezy.ts|*stadion-baza/tester.ts|*twarze-mecz/tester.ts|taktyka/tester.ts|kalendarz-zmiana-klubu/tester.ts|*licencjeSztabu.ts) lim=4500 ;; *test-epoka.ts) lim=14400 ;; esac
   # shellcheck disable=SC2086
   TMPDIR="$TMPR" KZ_TMP="$TMPR" timeout "$lim" npx tsx scripts/$w > "$o" 2>&1; r=$?
-  { echo "== $t EXIT $r ($(( $(date +%s)-s ))s)"; [ $r -ne 0 ] && tail -25 "$o" | sed 's/^/   | /'; } | tee -a "$LOG"
+  { echo "== $t EXIT $r ($(( $(date +%s)-s ))s)"; [ $r -ne 0 ] && { grep -E '✗|❌' "$o" | head -20; echo ...; tail -25 "$o"; } | sed 's/^/   | /'; } | tee -a "$LOG"
   [ $r -eq 0 ] && echo "$w" >> "$LOG.zielone"
   rm -f "$o"; return 0
 }

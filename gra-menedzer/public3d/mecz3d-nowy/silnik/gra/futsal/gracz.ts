@@ -15,7 +15,7 @@ import { poParkiecie } from "./fizyka";
 
 /** Kogo prowadzi gracz: ten, kto ma albo zaraz dostanie piłkę; w obronie — najbliższy akcji (nie częściej niż co 0,9 s). */
 function wybierz(g: GraHali, z: Zaw | null): Zaw | null {
-  const sd = g.czl!, D = g.dr[sd], o = g.wl, bx = g.b.p[0], bz = g.b.p[2]; if (!z || z.poza || (z.br && o !== z)) z = g.najblizszy(bx, bz, sd, null, false).z; if (!z || g.tylko) return z;
+  const sd = g.czl!, D = g.dr[sd], o = g.wl, bx = g.b.p[0], bz = g.b.p[2], br = g.trzyma; if (br?.br && br.sd === sd && !g.tylko) return br; /* piłka w rękach naszego bramkarza: to nim rzucasz, więc pierścień i nazwisko są przy nim (jak na dużym boisku); po wyrzucie przechodzą na odbiorcę */ if (!z || z.poza || (z.br && o !== z)) z = g.najblizszy(bx, bz, sd, null, false).z; if (!z || g.tylko) return z;
   if (o && o.sd === sd && o !== z) return o; if (!o && g.adresat?.sd === sd && !g.adresat.br && g.adresat !== z && g.nrZmiany !== g.nrDotk) { g.nrZmiany = g.nrDotk; return g.adresat; }
   if (g.posiada !== sd && g.t - g.tZmiany > 0.9 && !z.a) { const n = D.press; if (n && n !== z && !n.br && g.odl(z, bx, bz) > Math.max(4, g.odl(n, bx, bz) * 1.9)) { g.tZmiany = g.t; return n; } } return z;
 }
@@ -31,6 +31,7 @@ export function krokGracza(g: GraHali, we: Wejscie, dt: number) {
     else if (m < 0.15) { c.celV = 0; c.cel = [c.p[0], c.p[1]]; z.pil = 0.6; if (o !== z) g.patrz(z, 5 * dt); } // z piłką: stoi z podeszwą na piłce
     else { let x = we.x / m, y = we.z / m; if (moja) { const px = z.prz.x - c.p[0], pz = z.prz.z - c.p[1], n = H(px, pz) || 1; if (px * x + pz * y > -0.2 * n) { x = x * 0.3 + (px / n) * 0.7; y = y * 0.3 + (pz / n) * 0.7; } } g.idz(z, c.p[0] + x * 6, c.p[1] + y * 6, c.vMax * (we.sprint ? 1 : tempoGalki(m)) * (o === z ? 0.93 : 1), 1); } // pomoc w dojściu do podania
   }
+  if (g.trzyma === z && z.br && !z.a && m > 0.2) { c.celV = 0; obrocKu(c, we.x / m, we.z / m, kl(6 * dt, 0, 1)); } // celuje: staje i obraca się tam, gdzie pokazuje gałka
   for (const p of we.polecenia) polecenie(g, z, p, we);
   const b = g.bufor; if (!b) return; if (g.t > b.do) { g.bufor = null; return; } if (gotowyDoWznowienia(g, g.ster)) { g.bufor = null; zagraj(g, g.ster!, b.akcja, we, false); } else if (g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); }
   else if (g.adresat === z && !z.a && g.faza === "gra" && g.b.p[1] < 0.75) { const s = g.spotkanie(z); if (s.t > 0.07 && s.t < 0.24 && s.d < 0.75) { g.bufor = null; zagraj(g, z, b.akcja, we, true, s.t); } } // z pierwszej piłki: zamach zaczyna się, zanim piłka dojdzie

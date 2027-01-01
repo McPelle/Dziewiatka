@@ -169,7 +169,7 @@ function skanuj(plik: string, wszystko: boolean, kodTestowy?: string): Trafienie
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) tekstLiterału(n.text, n, ui && wJsx(n));
     else if (ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) tekstLiterału(n.text, n, ui && wJsx(n));
     else if (ts.isJsxText(n)) tekstLiterału(n.text, n, true);
-    else if (ui && ts.isPropertyAccessExpression(n) && POLA_UI.has(n.name.text) && wyswietlane(n) && !tylkoLogika(n))
+    else if (ui && ts.isPropertyAccessExpression(n) && POLA_UI.has(n.name.text) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.expression === n && n.parent.name.text === "dyscyplina") /* rodzaj gry meczu, nie źródło danych */ && wyswietlane(n) && !tylkoLogika(n))
       out.push({ plik: rel, linia: linia(n), rodzaj: `UI renderuje pole .${n.name.text}`, tekst: n.parent.getText(sf).replace(/\s+/g, " ").slice(0, 160) });
     else if (ui && ts.isIdentifier(n) && IDENT_UI.has(n.text) && !(ts.isImportSpecifier(n.parent)) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name !== n && false))
       { if (!(ts.isImportSpecifier(n.parent) || ts.isImportClause(n.parent))) out.push({ plik: rel, linia: linia(n), rodzaj: `UI używa ${n.text}`, tekst: n.parent.getText(sf).replace(/\s+/g, " ").slice(0, 160) }); }

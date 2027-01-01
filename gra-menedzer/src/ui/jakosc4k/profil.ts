@@ -263,6 +263,6 @@ export function probkiMsaa(p: ParametryProfilu, dprRenderu: number): number {
 }
 /** LOD tłumu sceny: lekka grafika zawsze jak dotąd (9000 sylwetek, bez kibiców 3D). */
 export function tlumProfilu(p: ParametryProfilu, lekka: boolean): { maks: number; pelneDo: number; budzet3d: number } {
-  if (lekka) return { ...PARAMETRY.slaby.tlum, maks: 24000 };
-  return p.profil === "slaby" ? { ...PARAMETRY.sredni.tlum } : { ...p.tlum, maks: Math.max(p.tlum.maks, 48000) }; // ręcznie „słaby” bez lekkiej (gracz włączył pełną) — jak średni
+  if (lekka) return { ...PARAMETRY.slaby.tlum };
+  return p.profil === "slaby" ? { ...PARAMETRY.sredni.tlum } : { ...p.tlum }; // ręcznie „słaby” bez lekkiej (gracz włączył pełną) — jak średni
 }

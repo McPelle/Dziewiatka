@@ -50,7 +50,7 @@ const stara = kodPliku(STARA);
 // ——— lista funkcji starej sceny (obszar → symbole gotowych modułów) ———
 // IK stóp: moduły nowej sceny niepodpięte (audyt koordynatora) — eksporty czytane z plików, żeby lista nie kłamała
 const IK_SYMBOLE = ["ruch/ik.ts", "ruch/dopasowanie.ts"].flatMap((f) => { const p = path.join(SRC, "ui/mecz3d", f); return fs.existsSync(p) ? [...czytaj(p).matchAll(/export\s+(?:function|const|class)\s+(\w+)/g)].map((m) => m[1]) : []; });
-type Poz = { nazwa: string; symbole: string[]; /** użycia w tym katalogu (moduł sam w sobie) się nie liczą */ poza?: string; /** pozycja z planu (audyt), nie ze starej sceny */ zPlanu?: true; /** znany brak: wersja docelowa i kto */ brak?: { wersja: string; kto: string; uwaga?: string } };
+type Poz = { nazwa: string; symbole: string[]; /** użycia w tym katalogu (moduł sam w sobie) się nie liczą */ poza?: string; /** pozycja z planu (audyt), nie ze starej sceny */ zPlanu?: true; /** robi to nowy mecz 3D: plik i wołana funkcja */ nowyMecz?: readonly [string, string]; /** znany brak: wersja docelowa i kto */ brak?: { wersja: string; kto: string; uwaga?: string } };
 const B = (wersja: string, kto: string, uwaga?: string) => ({ wersja, kto, uwaga });
 const LISTA: Poz[] = [
   // ubiór i stroje
@@ -99,13 +99,13 @@ const LISTA: Poz[] = [
   { nazwa: "komentarz 3D (duet) z szyny zdarzeń", symbole: ["NapisyKomentarza"] },
   { nazwa: "dźwięk 3D sceny (most dźwięku)", symbole: ["podlaczDzwiek3D", "nadajZRdzenia"] },
   // powtórki, kamera, twarze
-  { nazwa: "powtórka gola z zestawu ujęć TV (3–4 kamery)", symbole: ["zestawUjec"], brak: B("2.3.0", "mecz 3D", "agent B: powtórka z kilku kamer w nowej scenie; przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
-  { nazwa: "linia spalonego (blok obrony, linie)", symbole: ["linieSpalonego"], brak: B("2.3.0", "mecz 3D", "przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
+  { nazwa: "powtórka gola z zestawu ujęć TV (3–4 kamery)", symbole: ["zestawUjec"], nowyMecz: ["ui/mecz2/ekrany/ui/mecz3d/MeczGrany3D.tsx", "OdtwarzaczGola"] },
+  { nazwa: "linia spalonego (blok obrony, linie)", symbole: ["linieSpalonego"], nowyMecz: ["ui/mecz2/silnik/gra/gra.ts", "this.spalony"] },
   { nazwa: "cieszynka wybrana przez zawodnika i plan cieszynki", symbole: ["cieszynkaMeczu", "planCieszynki"] },
   { nazwa: "emocje twarzy, wzrok za piłką, zbliżenia twarzy", symbole: ["emocja", "ustawCelWzroku", "kadrTwarzy"] },
   { nazwa: "siatka reaguje na gola (stara: siatkaReakcja; nowa: tkanina siatkaTkanina — ten sam gotowy moduł co Mecz3DFP)", symbole: ["krokSiatek", "trafienieSiatki", "krokTkaninSceny"] },
   { nazwa: "oświetlenie i obiektyw TV, słońce wg godziny i miasta", symbole: ["oswietlenieTV", "obiektywTV", "polozenieSlonca"] },
-  { nazwa: "kadr transmisji (operator kamery głównej)", symbole: ["kadrTransmisji"], brak: B("2.3.0", "mecz 3D", "nowy reżyser rdzen/rezyser.ts — porównać z N1/N4/N5 (agent C); przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
+  { nazwa: "kadr transmisji (operator kamery głównej)", symbole: ["kadrTransmisji"], nowyMecz: ["ui/mecz2/ekrany/ui/mecz3d/MeczGrany3D.tsx", "kameryMeczu"] },
   { nazwa: "para z ust", symbole: ["paraZUst"] },
   { nazwa: "klin kamery TV (otoczenie nie wchodzi w kadr)", symbole: ["klinKameryTV"] },
   // murawa, piłka, pogoda
@@ -121,7 +121,7 @@ const LISTA: Poz[] = [
   { nazwa: "wstrząśnienie mózgu: znak nad zawodnikiem, zmiana gracza", symbole: ["urazGlowyNaBoisku", "zmianaGracza"] },
   { nazwa: "styl gry drużyny (postawa)", symbole: ["stylGry"] },
   { nazwa: "charakter bramkarza w 3D", symbole: ["charakterBramkarza"] },
-  { nazwa: "IK stóp i dopasowanie kroku (mecz3d/ruch/ik, dopasowanie)", symbole: IK_SYMBOLE, poza: "ui/mecz3d/ruch/", zPlanu: true, brak: B("2.3.0", "mecz 3D", "moduły ruch/{ik,dopasowanie}.ts niepodpięte — podłączyć albo zapisać powód; przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
+  { nazwa: "IK stóp i dopasowanie kroku (mecz3d/ruch/ik, dopasowanie)", symbole: IK_SYMBOLE, poza: "ui/mecz3d/ruch/", zPlanu: true, nowyMecz: ["ui/mecz2/silnik/obraz/cialo3d.ts", "stopyNaPodlozu"] },
   { nazwa: "okazje meczu (żałoba, jubileusz) na strojach", symbole: ["okazjeMeczu"] },
 ];
 
@@ -157,7 +157,7 @@ export function sprawdzWyjscieDruzyn(): string[] {
       const nieDoszli = p.uczestnicy.filter((u) => !polozenie(u, p.ob.v, p.T).naMiejscu).map((u) => u.id);
       if (nieDoszli.length) bl.push(`wyjście drużyn (${kto}): nie doszli na miejsce przed końcem sekwencji: ${nieDoszli.join(", ")}`);
       const ost = p.ujecia[p.ujecia.length - 1];
-      if (Math.abs(ost.do - p.T) > 1e-9 || ost.rodzaj !== (los ? "losowanie" : "sklad") || (los && Math.abs(ost.do - ost.od - CZAS_LOSOWANIA) > 1e-9)) bl.push(`wyjście drużyn (${kto}): sekwencja nie kończy się ostatnim ujęciem (${ost.rodzaj}, ${ost.do} ≠ ${p.T})`);
+      if (Math.abs(ost.do - p.T) > 1e-9 || ost.rodzaj !== (los ? "losowanie" : "podanie" /* po hymnie drużyny podają sobie ręce */) || (los && Math.abs(ost.do - ost.od - CZAS_LOSOWANIA) > 1e-9)) bl.push(`wyjście drużyn (${kto}): sekwencja nie kończy się ostatnim ujęciem (${ost.rodzaj}, ${ost.do} ≠ ${p.T})`);
     }
   // kamera wraca do reżysera: po `await PM.odegrajPrzedmecz(` scena startuje pętlę meczu (kamera z reżysera rdzenia) — bez innej kamery pomiędzy
   const g3 = kodPliku(GLOWNY), i0 = g3.indexOf("await PM.odegrajPrzedmecz("), i1 = g3.indexOf("raf = requestAnimationFrame(petla);", i0), ix = kodPliku(path.join(SRC, "ui/mecz3d/przedmecz/index.ts"));
@@ -171,6 +171,8 @@ export function sprawdzNicNieGinie(teraz = new Date()): WynikNicNieGinie {
   { const bw = sprawdzWyjscieDruzyn(); if (bw.length) w.bledy.push(...bw); else w.obecne.push("wyjście drużyn w przedmeczu: wszyscy z protokołu wychodzą, nikt nie znika, kamera wraca do reżysera (11 × 11, hala, plaża)"); }
   for (const p of LISTA) {
     // symbole, które są w starej scenie (lista ma odpowiadać Mecz3D); symbol tylko nowej sceny (np. aktualizujOpaski) — pomijany
+    // 2.3.0: robi to nowy silnik meczu (ui/mecz2) — pozycja obecna tylko wtedy, gdy wskazany plik nowego meczu naprawdę tego używa
+    if (p.nowyMecz) { const [f, q] = p.nowyMecz, pl = path.join(SRC, f); if (fs.existsSync(pl) && kodPliku(pl).includes(`${q}(`)) w.obecne.push(`${p.nazwa} (nowy mecz 3D)`); else w.bledy.push(`${p.nazwa}: BRAK w nowym meczu 3D (${q} w ${f})`); continue; }
     const wStarej = p.symbole.filter((s) => uzywa(stara, s));
     const gdzieP = (s: string) => gdzie(s).filter((g) => !p.poza || !g.startsWith(p.poza));
     const jest = p.symbole.some((s) => gdzieP(s).length > 0);

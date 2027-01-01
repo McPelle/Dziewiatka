@@ -13,7 +13,7 @@ import { doPilki, naciska } from "./si";
 /** Najdalsze podanie po piasku [m] — dalej piłka hamuje na nierównościach, więc leci. */
 const DOLEM = 5.5;
 function wybierz(g: GraPlazy, z: Zaw | null): Zaw | null {
-  const sd = g.czl!, D = g.dr[sd], o = g.wl, bx = g.b.p[0], bz = g.b.p[2]; if (!z || z.poza || (z.br && o !== z)) z = g.najblizszy(bx, bz, sd, null, false).z; if (!z || g.tylko) return z;
+  const sd = g.czl!, D = g.dr[sd], o = g.wl, bx = g.b.p[0], bz = g.b.p[2], br = g.trzyma; if (br?.br && br.sd === sd && !g.tylko) return br; /* piłka w rękach naszego bramkarza: to nim rzucasz, więc pierścień i nazwisko są przy nim (jak na dużym boisku); po wyrzucie przechodzą na odbiorcę */ if (!z || z.poza || (z.br && o !== z)) z = g.najblizszy(bx, bz, sd, null, false).z; if (!z || g.tylko) return z;
   if (o && o.sd === sd && o !== z && !o.br) return o; if (!o && g.adresat?.sd === sd && !g.adresat.br && g.adresat !== z && g.nrZmiany !== g.nrDotk) { g.nrZmiany = g.nrDotk; return g.adresat; }
   if (g.posiada !== sd && g.t - g.tZmiany > 1 && !z.a) { const n = D.press; if (n && n !== z && !n.br && g.odl(z, bx, bz) > Math.max(5, g.odl(n, bx, bz) * 1.9)) { g.tZmiany = g.t; return n; } } return z;
 }
@@ -31,6 +31,7 @@ export function krokGracza(g: GraPlazy, we: Wejscie, dt: number) {
     else if (m < 0.15) { c.celV = 0; c.cel = [c.p[0], c.p[1]]; z.pil = 0.5; if (o !== z) g.patrz(z, 4 * dt); }
     else { let x = we.x / m, y = we.z / m; if (moja) { const px = z.prz.x - c.p[0], pz = z.prz.z - c.p[1], n = H(px, pz) || 1; if (px * x + pz * y > -0.2 * n) { x = x * 0.3 + (px / n) * 0.7; y = y * 0.3 + (pz / n) * 0.7; } } g.idz(z, c.p[0] + x * 6, c.p[1] + y * 6, c.vMax * (we.sprint ? 1 : tempoGalki(m)) * (o === z ? (z.niesie ? 0.6 : 0.9) : 1), 1); }
   }
+  if (g.trzyma === z && z.br && !z.a && m > 0.2) { c.celV = 0; obrocKu(c, we.x / m, we.z / m, kl(6 * dt, 0, 1)); } // celuje: staje i obraca się tam, gdzie pokazuje gałka
   for (const p of we.polecenia) polecenie(g, z, p, we);
   const b = g.bufor; if (b && g.t > b.do) g.bufor = null; else if (b && gotowyDoWznowienia(g, g.ster)) { g.bufor = null; zagraj(g, g.ster!, b.akcja, we, false); } else if (b && g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); }
 }

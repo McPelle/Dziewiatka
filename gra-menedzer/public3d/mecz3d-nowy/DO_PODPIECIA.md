@@ -319,8 +319,8 @@ Pomiar: `node narzedzia/trening-z-menu.mjs` liczy kopie stanu gry po wyjściu (m
 
 ### Pełne trybuny
 
-`src/ui/jakosc4k/profil.ts`: lekki profil rysował 9000 kibiców na cały stadion, więc komplet wyglądał jak połowa. Teraz do
-24 000 (lekki) i 48 000 (wysoki). Jeden kibic to 2 trójkąty i ok. 116 B, ruch liczy karta graficzna.
+Liczbę rysowanych widzów podaje gra (`src/ui/jakosc4k/profil.ts`, `tlumProfilu`): 45 000 w lekkiej grafice, 60 000 w średniej, 100 000 w wysokiej i 4K. Dawna łatka nowego meczu
+(24 000 i 48 000, z czasu, gdy gra rysowała 9000 i 32 000) jest usunięta: zmniejszałaby lekką widownię także w dawnym meczu i na ekranie stadionu. Jeden kibic to 2 trójkąty i ok. 116 B.
 
 ### Pamięć: zapis polskich liter w zbudowanym kodzie (−61 MB)
 
