@@ -1,7 +1,8 @@
 // GŁOWA HALI (futsal): ustawienie 3–1 z ciągłą rotacją, gra bez piłki (na ścianę, na dalszy słupek, wzdłuż linii), obrona każdy swego
 // z przekazywaniem, wysoki pressing albo cofnięcie na własną połowę, lotny bramkarz 5 na 4 pod koniec i kwadrat obrońców przeciw niemu,
 // stałe fragmenty w 4 sekundy. Przepisy: FIFA Futsal Laws of the Game 2025/26. Liczby SH — MODEL strojony meczami.
-import type { Chwila } from "../../ruch/dojazd";
+import { jakiPodStrzal, type Chwila } from "../../ruch/dojazd";
+import { chcePodniesc, podniesSobie } from "../../ruch/zwody";
 import { zacznijSzczupak } from "../../ruch/wybor";
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, rampa, sig, um, znak, type P2, type Strona } from "../model";
 import { odOdcinka, ODSTEP_SERII } from "../pomoc";
@@ -119,6 +120,7 @@ export function planStrzalu(g: GraHali, z: Zaw, dg: number, pr: number): Plan {
 }
 export function decyzja(g: GraHali, z: Zaw) {
   if (z.br && lotny(g, g.dr[z.sd]) !== z) { if (z.trzymaOd > 0.5 || g.presja(z) > 0.4) wyrzut(g, z); return; } if (z.tDec > 0) return biegnij(g, z); const D = g.dr[z.sd], k = D.kier, c = z.c, ax = c.p[0] * k, az = c.p[1], pr = g.presja(z), los = g.los, moj = g.czl === z.sd, I = lin(0.45, 1, um(z.u.dec)), szum = (s: number) => 1 + los.g() * s * (1.15 - I); z.tDec = lin(0.24, 0.11, um(z.u.dec)) * (0.8 + 0.5 * los.n()) * (g.czl === null || moj ? 1 : lin(1.9, 0.95, g.o.poziom));
+  { const ile = g.scen ? 0 : chcePodniesc(g, z, "futsal", pr); if (ile && podniesSobie(g, z, "futsal", ile, (x, y) => Math.abs(x) < HX - 0.4 && Math.abs(y) < HZ - 0.4)) return; }
   const dg = H(HX - ax, az), naj = podania(g, z, pr), chce = g.chceGola(z), cel = g.strzelecScen(z.sd), pus = pusta(g, z.sd); for (const q of naj) { q.w *= szum(0.32); if (cel && q.plan.odbiorca === cel && q.p > 0.25) q.w += 0.12 + 0.15 * rampa(H(HX - q.plan.cel[0] * k, q.plan.cel[2]), 14, 6); }
   if (pus > 0.3 && (!g.scen || chce)) naj.push({ w: pus * 0.5, p: 1, plan: { typ: "strzal", styl: "podbicie", cel: [HX * k, 0.3, 0], sila: kl(0.3 + dg * 0.025, 0.3, 1) } }); // pusta bramka po stracie lotnego
   if (dg < HX * 0.85) { const bl = zaslona(g, z), w = szansa(ax, az) * lin(0.75, 1.3, um(dg > 8 ? z.u.dyst : z.u.wyk)) * (1 - 0.62 * bl) * (1 - 0.18 * pr) * g.przewaga[z.sd]; naj.push({ w: (w + 0.004 * rampa(11 - dg, 0, 4) * (1 - bl)) * SH.strzal * (1 + 0.7 * rampa(g.t - g.posOd, 5, 15)) * szum(0.3) * (g.scen ? (chce ? 2.4 : 0.75) : 1) + (chce && dg < 15 + 5 * rampa(g.zalega(z.sd), 8, 24) && (bl < 0.8 || g.t - g.scen!.od[z.sd] > 8) ? 0.45 * rampa(15.5 + 5 * rampa(g.zalega(z.sd), 8, 24) - dg, 0, 4) : 0), p: 1, plan: planStrzalu(g, z, dg, pr) }); }
@@ -127,6 +129,11 @@ export function decyzja(g: GraHali, z: Zaw) {
   if (n && n.w > wP) { z.tDec = 0.3; n.plan.p = n.p; g.kopnij(z, n.plan); if (n.plan.odbiorca && !z.br && los.szansa(0.45 + 0.35 * um(z.u.dec))) z.bieg = { x: kl(ax + 4 + los.n() * 4.5, -HX + 1.5, HX - 1.4) * k, z: los.szansa(0.5) ? kl(az, -HZ + 0.8, HZ - 0.8) : kl(-az * 0.4 + los.g() * 1.6, -HZ + 1, HZ - 1), do: g.t + 1.35 }; return; } // podaj i biegnij
   if (pr > 0.7 && ax < -HX * 0.45 && (!n || n.w < 0.004) && los.szansa(0.4)) { g.licz("~wybicie"); g.kopnij(z, { typ: "wybicie", styl: "szpic", cel: [(ax + 9) * k, 0.3, znak(az || los.g()) * (HZ + 2)], sila: 0.6 }); return; } // pod naciskiem przy własnej bramce: na aut
   if (pr > 0.5 && dr > 0.3 && !z.br && los.szansa(0.1 + 0.3 * dr)) { const r = g.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona).z; if (r) zwod(g, z, (r.c.p[0] - c.p[0]) * -c.h[1] + (r.c.p[1] - c.p[1]) * c.h[0] > 0 ? -1 : 1); } biegnij(g, z, wol);
+}
+/** W ŻONGLERCE (hala: kilka dotknięć na luzie albo po przyjęciu): dokąd iść i czym skończyć. Pod naciskiem następne dotknięcie kładzie piłkę na parkiecie, blisko bramki może ją sobie wystawić do strzału z powietrza. */
+export function wZonglerce(g: GraHali, z: Zaw) {
+  if (z.chce && g.t >= z.chce.do) z.chce = null; if (z.tDec > 0 || z.chce) return biegnij(g, z); z.tDec = 0.22; const k = g.dr[z.sd].kier, c = z.c, pr = g.presja(z), dg = H(HX - c.p[0] * k, c.p[1]); if (pr > 0.4) z.zg = 1;
+  else if (dg < 13 && dg > 3 && !g.scen && g.los.szansa(0.3 * rampa(dg, 15, 7))) z.chce = { rodzaj: jakiPodStrzal(g, z, "futsal"), plan: planStrzalu(g, z, dg, pr), do: g.t + 1.5 }; biegnij(g, z);
 }
 /** Podanie pod nogi rywala (jego drużyna ma w lidze zapisanego gola): najbliżej linii do kogoś, kto stoi najbliżej bramki. */
 function zlePodanie(g: GraHali, z: Zaw): Plan | null { const c = z.c.p, k = g.dr[z.sd].kier, m = g.na((1 - z.sd) as Strona).filter((q) => !q.br && !q.a && q.stun <= 0).map((q) => ({ q, d: H(q.c.p[0] - c[0], q.c.p[1] - c[1]) })).filter((q) => q.d > 1.6 && q.d < 13).sort((a, b) => a.q.c.p[0] * k + a.d * 0.4 - b.q.c.p[0] * k - b.d * 0.4)[0]; return m ? { typ: "podanie", cel: [m.q.c.p[0] + m.q.c.v[0] * 0.3, 0.1, m.q.c.p[1] + m.q.c.v[1] * 0.3], sila: 0.3, moc: 0.8 } : null; }

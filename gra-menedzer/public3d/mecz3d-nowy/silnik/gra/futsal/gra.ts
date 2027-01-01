@@ -17,7 +17,7 @@ import { HALA, krokPilki } from "./fizyka";
 import { bramkarz, czasDo, klad, kontakty, MH, odbior, prowadz, slizgTrafia, uderz, wslizg, zamach, zwod } from "./mechanika";
 import { krokPomocy } from "../polecenia";
 import { odlicza, zaDlugo } from "../odliczanie";
-import { decyzja, dokad, naciska, lotny, radosc, ruch, szansa, ustawienie, wykonawca, wyrzut, zagranie, zPierwszej } from "./si";
+import { decyzja, dokad, naciska, lotny, radosc, ruch, szansa, ustawienie, wykonawca, wyrzut, wZonglerce, zagranie, zPierwszej } from "./si";
 
 export const PRZEPISY_HALI = { okresy: 2, minut: 20, sekundy: 4, odleglosc: 5, faule: 5, przedluzony: 10, oslabienie: 120 } as const;
 export interface OpcjeHali { ziarno: number; minuty: number; /** 0..1 — jak dobrze myśli SI rywala gracza */ poziom: number }
@@ -44,9 +44,9 @@ export class GraHali extends StanMeczu {
     this.t += dt; this.tFazy += dt; this.n++; const gra = this.faza === "gra"; if (gra) { if (!this.seria) this.zegar += dt * this.skala; if (this.posiada !== null) this.dr[this.posiada].st.pos += dt; } if (this.kary.length) this.osłabienia();
     if (gra && this.korzysc) { const q = this.korzysc, o = this.wl ?? this.trzyma; if (o && o.sd !== q.sd) { this.korzysc = null; this.zd.push({ r: "gwizdek" }); this.przerwa("wolny", q.sd, q.x, q.z, 1); } else if (this.t > q.do || this.strzal) this.korzysc = null; }
     { const k = 1 - Math.exp(-dt / (gra ? 0.9 : 0.25)); this.bs[0] += (this.b.p[0] - this.bs[0]) * k; this.bs[1] += (this.b.p[2] - this.bs[1]) * k; } if (this.n % 5 === 0 || this.torT < 0) { this.policzTor(); this.postrzegaj(); }
-    for (const z of this.zaw) { if (z.poza) continue; z.cd -= dt; z.stun -= dt; z.tDec -= dt; z.dotk -= dt; if (z.bieg && this.t > z.bieg.do) z.bieg = null; if (this.wl === z || this.trzyma === z) z.trzymaOd += dt; else { z.trzymaOd = 0; z.niesie = false; } } this.reczny = false; this.pressing = this.czl !== null && !!we?.odbior; if (we && this.czl !== null && (gra || this.faza === "wznowienie")) krokGracza(this, we, dt);
+    for (const z of this.zaw) { if (z.poza) continue; z.cd -= dt; z.stun -= dt; z.tDec -= dt; z.dotk -= dt; if (z.bieg && this.t > z.bieg.do) z.bieg = null; if (this.wl === z || this.trzyma === z) z.trzymaOd += dt; else { z.trzymaOd = 0; z.niesie = false; z.zg = undefined; z.chce = null; } } this.reczny = false; this.pressing = this.czl !== null && !!we?.odbior; if (we && this.czl !== null && (gra || this.faza === "wznowienie")) krokGracza(this, we, dt);
     if (this.n % 5 === 2) for (const D of this.dr) ruch(this, D); const leci = gra && !this.wl && !this.trzyma && predkosc(this.b) > 6; if (this.n % 5 === 2 || leci) for (const D of this.dr) { const b = this.bramkarz(D.sd); if (b && gra && this.seria && D.sd === this.wzn?.sd) this.wSerii(b); else if (b && (!this.steruje(b) || this.trzyma === b /* trzyma piłkę: bez polecenia gracza wyrzuci ją sam, zanim sędzia doliczy do czterech */) && lotny(this, D) !== b) bramkarz(this, b); }
-    if (gra && this.wl && !this.steruje(this.wl) && !this.wl.a && this.n % 3 === 0 && !this.wl.niesie && this.odl(this.wl, this.b.p[0], this.b.p[2]) < 1.35) decyzja(this, this.wl);
+    if (gra && this.wl && !this.steruje(this.wl) && !this.wl.a && this.n % 3 === 0 && !this.wl.niesie && this.odl(this.wl, this.b.p[0], this.b.p[2]) < 1.35) decyzja(this, this.wl); else if (gra && this.wl?.niesie && this.wl.zg !== undefined && !this.wl.a && !this.steruje(this.wl)) wZonglerce(this, this.wl);
     if (gra && !this.wl && !this.trzyma && this.n % 3 === 1) for (const z of this.zaw) if (!z.poza && !z.br && (z === this.adresat || z === this.dr[z.sd].press) && !(this.steruje(z) && uciekaGalka(z)) && !przyjmuje(this, z)) zapowiedzPrzyjecia(this, z, "futsal", HALA.ruch.a[1]); // zapowiedź: ciało jedzie tam, gdzie spotka piłkę
     if (this.pomocO) krokPomocy(this, (z, o) => naciska(this, this.dr[z.sd], z, o, true));
     for (const z of this.zaw) if (!z.poza) this.ruszCialo(z, dt, gra);
