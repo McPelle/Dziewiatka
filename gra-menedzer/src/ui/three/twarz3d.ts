@@ -3,7 +3,7 @@
 // włosy/zarost/brwi malowane proceduralnie na podstawie położenia spoczynkowego (fryzury, zakola, łysina, siwienie).
 // Jeden współdzielony WebGLRenderer (offscreen, 256 px) tylko na portrety; kolejka renderów (kilka na klatkę),
 // pamięć podręczna w RAM + IndexedDB (z limitem). Bez WebGL — portret3d() zwraca null i UI zostaje przy puli portretów.
-import { scenaStartuje } from "../obraz3d/wstrzymanie";
+import { meczTrzymaKarte, naKoniecMeczu, scenaStartuje } from "../obraz3d/wstrzymanie";
 import * as THREE from "three";
 import { GLOWA_BIN, GLOWA_META, GLOWA_TEX_A, GLOWA_TEX_B } from "./zasoby/glowa3d";
 import { jestStylemKart, kartyWlosow, siatkaOpaskiGlowy, type KartyWlosow } from "./wlosy/karty"; // fryzury: karty włosów generowane na skórze głowy (v14)
@@ -1035,11 +1035,13 @@ async function awatar(o: OsobaTwarzy): Promise<string | null> { try { const u = 
 /** Tekstury, fryzura i strój dawnego portretu (zapas) — wczytywane dopiero, gdy są potrzebne. */
 const dawnyGotowy = (o: OsobaTwarzy): Promise<unknown> => laduj().then(ladujFryzury).then(() => przygotujStroj(o).catch(() => undefined)).then(() => przygotujLogoOpaski(o)).catch(() => undefined);
 const PRZERWY_PONOWIEN = [700, 2000, 5000, 12000, 25000]; // ms — potem portret z puli (Twarz.tsx ponowi jeszcze później)
+/** Portrety zrobione w trakcie meczu na iPhonie są lekkie: po meczu schodzą z pamięci i przy następnym pokazaniu osoba dostaje awatar. */
+const lekkieWMeczu = new Set<string>(); naKoniecMeczu(() => { for (const k of lekkieWMeczu) pamiec.delete(k); lekkieWMeczu.clear(); });
 let bezczynnosc: ReturnType<typeof setTimeout> | null = null;
 /** Bez portretów do zrobienia przez 20 s — oddajemy kontekst WebGL (na iOS miejsce dla meczu 3D i innych scen). 2.3.0: gdy lekki portret tylko poprzedza awatara — po 4 s. */
 function planujZwolnienie() {
   if (bezczynnosc) clearTimeout(bezczynnosc);
-  bezczynnosc = setTimeout(() => { bezczynnosc = null; if (!kolejka.length) zwolnijSilnik(); }, profilAktywny().profil === "slaby" ? 20000 : 4000);
+  bezczynnosc = setTimeout(() => { bezczynnosc = null; if (!kolejka.length) zwolnijSilnik(); }, meczTrzymaKarte() ? 400 : profilAktywny().profil === "slaby" ? 20000 : 4000);
 }
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && !kolejka.length) zwolnijSilnik(); });
 let zaplanowane = false, wstrzymanoRecznie = false, sprawdzonoScene = 0, scenaOtwarta = false;
@@ -1073,6 +1075,7 @@ async function petla() {
       wyrzucNiepotrzebne(); if (!kolejka.length) break; ustawKolejnosc(); const pusty = wolno ? undefined : kolejka.find((z) => !z.szybki && !z.bezAwatara && awatarMozliwy(z.o) && odEkranu(z.k) === 0);
       if (pusty) { pusty.szybki = true; await dawnyGotowy(pusty.o); if (!silnik) { await chwilaBezczynnosci(300); zbuduj(); } let u: string | null = null; try { u = silnik ? await renderujBezBlokady(pusty.o, true, czas) : null; } catch { /* zostaje sylwetka */ } if (u) for (const c of czekajacy.get(pusty.k) ?? []) c.szybki?.(u); continue; }
       // AW1: najpierw awatar z tej samej postaci 3D co na boisku (obraz3d/portret.ts); dawny portret z własną głową — tylko zapas
+      if (!kolejka[0].bezAwatara && meczTrzymaKarte() && awatarMozliwy(kolejka[0].o)) { const z = kolejka[0]; z.zapas = z.bezAwatara = true; lekkieWMeczu.add(z.k); }
       if (!kolejka[0].bezAwatara && awatarMozliwy(kolejka[0].o)) {
         const z = kolejka.shift()!, t0 = teraz(); await chwilaBezczynnosci(600); const w = await awatar(z.o); czas.ms += Math.max(4, (teraz() - t0) * 0.05);
         if (w) { zapamietaj(z.k, w); void idbZapisz(z.k, w); z.ok(w); continue; }
