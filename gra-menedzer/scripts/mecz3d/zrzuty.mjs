@@ -34,6 +34,9 @@ async function strona(hash, ua, vp = { width: 956, height: 440 }, dpr = 2) {
   await p.addInitScript((fps) => { localStorage.setItem("dz_fps", fps ? "1" : "0"); localStorage.setItem("dz_renderer", "webgl"); }, hash.includes("fps=1")); if (process.env.OP_DZ) await p.addInitScript((v) => { localStorage.setItem("dz_profil", v); localStorage.setItem("dz_lekka", v === "slaby" ? "1" : "0"); }, process.env.OP_DZ); // OP_DZ=ultra|slaby: ustawienie grafiki gracza
   p.on("console", (m) => { if (process.env.GLOSNO) console.log("  [konsola]", m.type(), m.text().slice(0, 300)); });
   await p.goto(URL0 + "#" + hash);
+  if (process.env.OP_PRZEDMECZ) { // SW5: pokaz pilota w przedmeczu: OP_PRZEDMECZ='[["nazwa",[x,y,z],[cel],sekundy lotu]]'
+    await p.evaluate(() => localStorage.setItem("dz_przedmecz", "1")); await p.reload(); await p.waitForFunction(() => !!window.__przedmecz && !!window.__otoczenieNowejSceny, null, { timeout: Number(process.env.START_MS || 600000) });
+    for (const [n, poz, cel, sek] of JSON.parse(process.env.OP_PRZEDMECZ)) { await p.evaluate((q) => { window.__kameraPrzed = { poz: q.poz, cel: q.cel }; window.__otoczenieNowejSceny.pilot("pokaz", q.sek); }, { poz, cel, sek }); await p.waitForTimeout(Number(process.env.PRZED_MS ?? 5000)); await p.screenshot({ path: path.join(WYJ, `przedmecz_${n}.jpg`), type: "jpeg", quality: 88 }); console.log("zrzut", n, JSON.stringify(await p.evaluate(() => ({ t: window.__przedmecz?.t, pilot: window.__otoczenieNowejSceny.stan().akcje.pilot })))); } process.exit(0); }
   try { await p.waitForFunction(() => !!window.__rdzen, null, { timeout: Number(process.env.START_MS || 150000) }); }
   catch (e) { await p.screenshot({ path: path.join(H, "blad.png") }); console.log("BŁĘDY:", bledy); throw e; }
   return { p, c };

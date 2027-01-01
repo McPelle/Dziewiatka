@@ -145,7 +145,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   const wynik: OtoczenieSceny & { kroki: (() => void)[] } = {
     // kroki budowy dla sceny (S4: wykonywane między await porcja()); każdy wywołany raz, w kolejności — tu przez krok()
     kroki: kroki.map(() => () => { krok(); }),
-    klatkaPrzed(t, dt, { m: mm, kamera }) { if (ludzie && akcje) akcje.przed(mm, t, dt, kamera, ludzie); },
+    klatkaPrzed(t, dt, { m: mm, kamera }) { const q = (globalThis as { __kameraPrzed?: { poz: [number, number, number]; cel: [number, number, number] } }).__kameraPrzed; if (q) { kamera.position.set(...q.poz); kamera.lookAt(...q.cel); kamera.updateMatrixWorld(); } /* studio */ if (ludzie && akcje) akcje.przed(mm, t, dt, kamera, ludzie); },
     klatka(t, dt, { m: mm, kamera, powtorka, pilka }) {
       while (krok()); // scena nie wykonała kroków — dokończ przed pierwszą klatką
       if (!ludzie) return;
