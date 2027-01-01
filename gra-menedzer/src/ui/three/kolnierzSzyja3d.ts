@@ -188,6 +188,9 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
       for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8 - i; j++) { const u = i / 8, v = j / 8, w = 1 - u - v, x = a.x * u + b.x * v + c.x * w, y = a.y * u + b.y * v + c.y * w, z = a.z * u + b.z * v + c.z * w, k = kat(x, z), r = Math.hypot(x - cx, z - cz); if (Math.abs(y - PROF[k][ZEWN + 1][1]) < 0.0025 && r > rY[k]) rY[k] = r; } }
     pelne(rY, (v) => v < 0); const sur = rY.map((r, k) => Math.max(-0.014, Math.min(0, r + 0.0012 - PROF[k][JW][0]))), d = sur.slice(); wygladz(d, 4, 3);
     for (let k = 0; k < NA; k++) { const e = Math.max(d[k], sur[k] - 0.0006); for (let j = 1; j < ZEWN + 4; j++) { const q = Math.min(1, j / ZEWN); PROF[k][j][0] += e * q * q * (3 - 2 * q); } } }
+  // 2.4.0 (szpic na karku w sylwetce): środek górnego brzegu sterczał 4,5 mm ponad zewnętrzną krawędź przy grubości 3,5 mm — ostry grzbiet. Teraz brzeg
+  // zaokrąglony jak zszyty ściągacz: krawędź zewnętrzna wyżej, środek najwyżej 1,2 mm nad nią, strona przy szyi tuż pod nią
+  for (let k = 0; k < NA; k++) { const p = PROF[k], J = ZEWN; p[J - 1][1] += 0.0009; p[J][1] += 0.0019; p[J + 1][0] = (p[J][0] + p[J + 2][0]) / 2; p[J + 1][1] = p[J][1] + 0.0012; p[J + 2][1] = p[J][1] - 0.0006; }
   const NR = ZEWN + 4, poz: number[] = [], uv: number[] = [], zeb: number[] = [], wew: number[] = [], rzx: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = []; const wagiR: Map<number, number>[] = [], zrodla: [number, number, number][] = []; // 2.1.20: źródła delt morfów (koszulka, skóra, waga koszulki)
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;
   const KSI = kosz.geometry.getAttribute("skinIndex"), KSW = kosz.geometry.getAttribute("skinWeight"), SSI = skora.geometry.getAttribute("skinIndex"), SSW = skora.geometry.getAttribute("skinWeight");
