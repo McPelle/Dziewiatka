@@ -27,6 +27,7 @@ latka204/tester.ts
 mecz3d/laboratorium.ts --mecze 40
 mecz3d/obrotPilki.ts
 mecz3d/kontrole.ts
+jakosc4k/tester.ts
 jakosc4k/morfy.test.ts
 grafika4k/bialka.mjs
 obraz3d/pamiec.mjs --scen awatary --profil ultra --ile 40 --test
