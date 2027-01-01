@@ -14,7 +14,7 @@ pod-zewnetrzna | Zewnętrzną częścią stopy | G | G | G | na boso i w piasku 
 pod-podeszwa | Podeszwą do kolegi za plecami | G | c PFU10 | G | parkiet | BBB | – | 2.4.0
 pod-lyzka | Podcięte (łyżką) nad nogą rywala | G | c PFU13 | c PBS26 | hala: nad liną nóg, na woleja | UUU | typ podcinka · plaza/si.ts gora | 2.4.0
 pod-szpic | Szpicem | G | G | G | boso boli, więc na plaży bez szpica | BBB | – | 2.5.0
-pod-wolej | Z powietrza (bez kozła) | G | G | c PBS29 | – | BBJ | plaza/si.ts zPierwszej | 2.3.0
+pod-wolej | Z powietrza (bez kozła) | G | G | c PBS29 | – | BBJ | plaza/si.ts zPierwszej | 2.5.0
 pod-glowa | Głową | C 49,9 PAP | C 16 YIA | c PBS33 | – | JUJ | gra.ts uderzGlowa · mechanika.ts zGlowy | 2.4.0
 pod-klatka-udo | Klatką albo udem do kolegi | G | G | G | plaża: piłka i tak w powietrzu | BBB | – | 2.5.0
 pod-bez-patrzenia | Nie patrząc | G | G | G | – | BBB | – | 2.5.0
@@ -45,7 +45,7 @@ strzal-bez-patrzenia | Bez patrzenia na bramkę | G | G | G | – | BBB | – | 
 strzal-z-obrotu | Z obrotu, po przyjęciu tyłem do bramki | G | c PFU11 | G | hala: pivot | BBB | – | 2.4.0
 strzal-dystans | Z dystansu | C 10,3 (ponad 18 m) PAP | G | C 12,8 samych bramkarzy BR, OST | plaża: nie ma spalonego ani muru, strzela się z każdego miejsca | JJU | planStrzalu | 2.4.0
 strzal-kozlem | Celowo z kozłem przed bramkarzem | G | G | c PBS73 | nierówny piasek zmienia kierunek | BBU | plaza/fizyka.ts (ziarno piasku), celu brak | 2.4.0
-strzal-pusta | Do pustej bramki z daleka | G | M 0,7 gola F5 | G | hala: rywal gra lotnym bramkarzem | BJB | futsal/si.ts pusta | 2.3.0
+strzal-pusta | Do pustej bramki z daleka | G | M 0,7 gola F5 | G | hala: rywal gra lotnym bramkarzem | BJB | futsal/si.ts pusta | 2.5.0
 dobitka | Dobitka po obronie lub słupku | G | G | G | – | JJJ | siBezPilki.ts atak · si.ts atak | 2.3.0
 strzal-bramkarza | Strzał bramkarza z gry | G | c F5 | C 12,8 BR | pole gry 35–40 m | BJU | futsal/si.ts lotny · plaza/si.ts planStrzalu (dziś 2,8) | 2.4.0
 strzal-ze-srodka | Akcja strzelecka prosto z rozpoczęcia | G (wolno) IFAB8 | G (wolno) FUT8 | M 0,6 gola SF1 | plaża: od środka do bramki 18 m, bez spalonego; gol tylko po dotknięciu drugiej osoby PLA8 | UUJ | plaza/gra.ts rozpocznij | 2.5.0

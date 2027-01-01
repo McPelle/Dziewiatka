@@ -36,7 +36,7 @@ wyrzut-dolem | Wyrzut dołem, piłka toczona | G | c FUT16 | c PBS42 | – | JJU
 wyrzut-gora | Wyrzut górą daleko | C 7,2 wszystkie ręką PAP | C (w 49 długich) FBP | c PBS42, PBS70 | plaża: rzut wprost do przewrotki | UJU | si.ts wyrzut | 2.4.0
 wykop-z-reki | Wykop z ręki | G | G | G | – | JBB | typ wykop | 2.5.0
 gra-nogami | Gra nogami w rozegraniu | c (52% rzutów od bramki kopie bramkarz) WC26 | c (rekord 28 zagrań lotnego bramkarza na mecz) FGR | c PBS47 | – | JJJ | siPilka.ts wprowadzenie · si.ts | 2.3.0
-lotny-bramkarz | Pięciu na czterech z lotnym bramkarzem | X (nie ma takiej zmiany) IFAB3 | c (użycia +74,5% od 2021, gol w 5,9%) F5 | G | hala: zmiany w locie, mała bramka i krótkie boisko | –JB | futsal/si.ts lotny, piecNaCztery, kwadrat | 2.3.0
+lotny-bramkarz | Pięciu na czterech z lotnym bramkarzem | X (nie ma takiej zmiany) IFAB3 | c (użycia +74,5% od 2021, gol w 5,9%) F5 | G | hala: zmiany w locie, mała bramka i krótkie boisko | –JB | futsal/si.ts lotny, piecNaCztery, kwadrat | 2.6.0
 karny-rzut | Karny: rzut w wybraną stronę | c (94%) KAR | G | G | – | JJJ | siBramkarz.ts · pomoc.ts zgadujeStrone | 2.3.0
 karny-srodek | Karny: zostaje na środku | c (6%) KAR | G | G | – | JJJ | jak wyżej | 2.3.0
 karny-ruch | Karny: ruch rąk i nóg na linii przed strzałem | G (nie wolno przeszkadzać nieuczciwie) IFAB14 | G FUT14 | G PLA14 | – | BBB | – | 2.5.0
@@ -50,7 +50,7 @@ rozny-krotki | Rożny krótki | G | G | G | – | UUU | zagranieWznowienia | 2.5
 rozny-dalszy | Rożny górą na dalszy słupek pod woleja | G | c PFU13 | c (10 z 16 goli) SF1 | – | UBB | – | 2.4.0
 rozny-blizszy | Rożny na bliższy słupek | G | G | c RO1 | – | UBB | – | 2.4.0
 rozny-zaslony | Rożny z zasłonami i biegami pozornymi | G | c PFU13 | c RO1 | krycie indywidualne | BBB | – | 2.4.0
-wolny-wrzutka | Wolny wrzucany w pole karne | M 4,5 PAP | G | G | – | JBB | siPilka.ts zagranieWznowienia | 2.3.0
+wolny-wrzutka | Wolny wrzucany w pole karne | M 4,5 PAP | G | G | – | JBB | siPilka.ts zagranieWznowienia | 2.6.0
 wolny-strzal | Wolny bezpośrednio na bramkę | M 1,1 PAP | c (wszystkich wolnych 12,6) YIA | C (1,1 gola na mecz) P2S | plaża: każdy faul to wolny bez muru dla sfaulowanego | JJJ | planStrzalu | 2.3.0
 wolny-podbity | Wolny: podbicie i strzał z powietrza | G (wolno podbić) IFAB13 | G FUT13 | c PLA13 | – | BBU | plaza/mechanika.ts podnies | 2.4.0
 wolny-dwoch | Dwóch przy piłce, jeden przebiega | G | G | c (udawanie dozwolone) PLA13 | – | BBB | – | 2.5.0

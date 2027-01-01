@@ -2,7 +2,7 @@
 chod | Chód | c BLO | C 1645 m na zawodnika FUTS | c PLAB | hala i plaża: krótsze przerwy, zmiany w locie | UUU | klipy chodu · obraz/stylRuchu.ts | 2.4.0
 trucht-bieg | Trucht i bieg | c BLO | C 1322 m samego truchtu FUTS | c PLAB | piasek: krótszy krok, kolano wyżej, stopa się zapada | UUU | klipy · stylRuchu.ts · gra/ruch.ts | 2.4.0
 sprint | Sprint | c BLO | C 135 m, ok. 2 sprinty na minutę FUTS | c PLAB | – | UUU | jak wyżej | 2.4.0
-zmiana-aktywnosci | Zmiana tempa albo kierunku | c BLO | C co 8–9 s FUTS2 | c PLAB | – | JJJ | gra/ruch.ts · pomoc.ts rozpedz | 2.5.0
+zmiana-aktywnosci | Zmiana tempa albo kierunku | c BLO | C co 8–9 s FUTS2 | c PLAB | – | JJJ | gra/ruch.ts · pomoc.ts rozpedz | 2.3.0
 bieg-tylem | Bieg tyłem i krok dostawny | c BLO | c PFU11 | c PBS44, PBS48 (krok skrzyżny bramkarza) | obrońca i bramkarz twarzą do piłki | UUU | gra.ts twarz · klipy | 2.5.0
 hamowanie | Hamowanie z kilkoma krótkimi krokami | G | C 5 na minutę FUTS | c PLAB | kołki trzymają, parkiet piszczy, piasek ucieka | UUU | gra/ruch.ts | 2.5.0
 wyskok-ladowanie | Wyskok i lądowanie z ugięciem kolan | C 43 pojedynki w powietrzu PAP | C 9 wyskoków na zawodnika FUTS | C 15,3 przewrotek BK1 | – | UUU | gra.ts wyskocz | 2.4.0

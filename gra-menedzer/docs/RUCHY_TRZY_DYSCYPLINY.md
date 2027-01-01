@@ -71,8 +71,8 @@ Ten sam rodzaj ruchu może być w każdej dyscyplinie. Różnią się częstośc
 | Podbicie piłki z podłoża (czubkiem, podeszwą i czubkiem) | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PBS 25](#pbs), [PBS 27](#pbs), [PBS 73](#pbs) | na piasku z ziemi strzela się gorzej, więc najpierw w górę | BRAK / BRAK / UREALNIĆ | plaza/mechanika.ts podnies | 2.4.0 |
 | Podbicie obiema stopami naraz | **BRAK LICZBY** · [IFAB 13](#ifab) (dozwolone przy wolnym) | **BRAK LICZBY** · [FUT 13](#fut) | **CZĘSTO** (wg opisu) · [PLA 13](#pla) | przy wolnym bez muru daje woleja | BRAK / BRAK / BRAK |  | 2.4.0 |
 | Podbicie sobie do strzału, 1–3 kontakty | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** · 13,5 [BK1](#bk1) | atak w powietrzu jest chroniony przepisem | BRAK / BRAK / UREALNIĆ | plaza/si.ts zamiar · podnies | 2.4.0 |
-| Wystawka koledze w powietrzu | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PBS 29](#pbs) |  | BRAK / BRAK / JEST | plaza/si.ts podania (gora) | jest |
-| Trzy i więcej podań bez kontaktu z piaskiem | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PBS 29](#pbs) |  | BRAK / BRAK / JEST | plaza/si.ts gora | jest |
+| Wystawka koledze w powietrzu | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PBS 29](#pbs) |  | BRAK / BRAK / JEST | plaza/si.ts podania (gora) | 2.5.0 |
+| Trzy i więcej podań bez kontaktu z piaskiem | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PBS 29](#pbs) |  | BRAK / BRAK / JEST | plaza/si.ts gora | 2.5.0 |
 | Bramkarz podbija i idzie do przodu z piłką w powietrzu | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** · 12,8 strzałów bramkarzy [BR](#br), [PBS 47](#pbs) | plaża: bramkarz zaczyna prawie każdą akcję i strzela z własnej połowy | BRAK / BRAK / UREALNIĆ | plaza/si.ts wyrzut, planStrzalu | 2.4.0 |
 | Żonglerka w rozgrzewce i w przerwie w grze | **BRAK LICZBY** | **BRAK LICZBY** | **BRAK LICZBY** |  | BRAK / BRAK / BRAK |  | 2.4.0 |
 
@@ -95,7 +95,7 @@ Ten sam rodzaj ruchu może być w każdej dyscyplinie. Różnią się częstośc
 | Podeszwą do kolegi za plecami | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PFU 10](#pfu) | **BRAK LICZBY** | parkiet | BRAK / BRAK / BRAK |  | 2.4.0 |
 | Podcięte (łyżką) nad nogą rywala | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PFU 13](#pfu) | **CZĘSTO** (wg opisu) · [PBS 26](#pbs) | hala: nad liną nóg, na woleja | UREALNIĆ / UREALNIĆ / UREALNIĆ | typ podcinka · plaza/si.ts gora | 2.4.0 |
 | Szpicem | **BRAK LICZBY** | **BRAK LICZBY** | **BRAK LICZBY** | boso boli, więc na plaży bez szpica | BRAK / BRAK / BRAK |  | 2.5.0 |
-| Z powietrza (bez kozła) | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PBS 29](#pbs) |  | BRAK / BRAK / JEST | plaza/si.ts zPierwszej | jest |
+| Z powietrza (bez kozła) | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PBS 29](#pbs) |  | BRAK / BRAK / JEST | plaza/si.ts zPierwszej | 2.5.0 |
 | Głową | **CZĘSTO** · 49,9 [PAP](#pap) | **CZĘSTO** · 16 [YIA](#yia) | **CZĘSTO** (wg opisu) · [PBS 33](#pbs) |  | JEST / UREALNIĆ / JEST | gra.ts uderzGlowa · mechanika.ts zGlowy | 2.4.0 |
 | Klatką albo udem do kolegi | **BRAK LICZBY** | **BRAK LICZBY** | **BRAK LICZBY** | plaża: piłka i tak w powietrzu | BRAK / BRAK / BRAK |  | 2.5.0 |
 | Nie patrząc | **BRAK LICZBY** | **BRAK LICZBY** | **BRAK LICZBY** |  | BRAK / BRAK / BRAK |  | 2.5.0 |
@@ -130,7 +130,7 @@ Ten sam rodzaj ruchu może być w każdej dyscyplinie. Różnią się częstośc
 | Z obrotu, po przyjęciu tyłem do bramki | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PFU 11](#pfu) | **BRAK LICZBY** | hala: pivot | BRAK / BRAK / BRAK |  | 2.4.0 |
 | Z dystansu | **CZĘSTO** · 10,3 (ponad 18 m) [PAP](#pap) | **BRAK LICZBY** | **CZĘSTO** · 12,8 samych bramkarzy [BR](#br), [OST](#ost) | plaża: nie ma spalonego ani muru, strzela się z każdego miejsca | JEST / JEST / UREALNIĆ | planStrzalu | 2.4.0 |
 | Celowo z kozłem przed bramkarzem | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PBS 73](#pbs) | nierówny piasek zmienia kierunek | BRAK / BRAK / UREALNIĆ | plaza/fizyka.ts (ziarno piasku), celu brak | 2.4.0 |
-| Do pustej bramki z daleka | **BRAK LICZBY** | **CZASEM** · 0,7 gola [F5](#f5) | **BRAK LICZBY** | hala: rywal gra lotnym bramkarzem | BRAK / JEST / BRAK | futsal/si.ts pusta | jest |
+| Do pustej bramki z daleka | **BRAK LICZBY** | **CZASEM** · 0,7 gola [F5](#f5) | **BRAK LICZBY** | hala: rywal gra lotnym bramkarzem | BRAK / JEST / BRAK | futsal/si.ts pusta | 2.5.0 |
 | Dobitka po obronie lub słupku | **BRAK LICZBY** | **BRAK LICZBY** | **BRAK LICZBY** |  | JEST / JEST / JEST | siBezPilki.ts atak · si.ts atak | jest |
 | Strzał bramkarza z gry | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [F5](#f5) | **CZĘSTO** · 12,8 [BR](#br) | pole gry 35–40 m | BRAK / JEST / UREALNIĆ | futsal/si.ts lotny · plaza/si.ts planStrzalu (dziś 2,8) | 2.4.0 |
 | Akcja strzelecka prosto z rozpoczęcia | **BRAK LICZBY** · (wolno) [IFAB 8](#ifab) | **BRAK LICZBY** · (wolno) [FUT 8](#fut) | **CZASEM** · 0,6 gola [SF1](#sf1) | plaża: od środka do bramki 18 m, bez spalonego; gol tylko po dotknięciu drugiej osoby PLA8 | UREALNIĆ / UREALNIĆ / JEST | plaza/gra.ts rozpocznij | 2.5.0 |
@@ -180,7 +180,7 @@ Ten sam rodzaj ruchu może być w każdej dyscyplinie. Różnią się częstośc
 | Wyrzut górą daleko | **CZĘSTO** · 7,2 wszystkie ręką [PAP](#pap) | **CZĘSTO** · (w 49 długich) [FBP](#fbp) | **CZĘSTO** (wg opisu) · [PBS 42](#pbs), [PBS 70](#pbs) | plaża: rzut wprost do przewrotki | UREALNIĆ / JEST / UREALNIĆ | si.ts wyrzut | 2.4.0 |
 | Wykop z ręki | **BRAK LICZBY** | **BRAK LICZBY** | **BRAK LICZBY** |  | JEST / BRAK / BRAK | typ wykop | 2.5.0 |
 | Gra nogami w rozegraniu | **CZĘSTO** (wg opisu) · (52% rzutów od bramki kopie bramkarz) [WC26](#wc26) | **CZĘSTO** (wg opisu) · (rekord 28 zagrań lotnego bramkarza na mecz) [FGR](#fgr) | **CZĘSTO** (wg opisu) · [PBS 47](#pbs) |  | JEST / JEST / JEST | siPilka.ts wprowadzenie · si.ts | jest |
-| Pięciu na czterech z lotnym bramkarzem | **NIE WYSTĘPUJE** · (nie ma takiej zmiany) [IFAB 3](#ifab) | **CZĘSTO** (wg opisu) · (użycia +74,5% od 2021, gol w 5,9%) [F5](#f5) | **BRAK LICZBY** | hala: zmiany w locie, mała bramka i krótkie boisko | nie dotyczy / JEST / BRAK | futsal/si.ts lotny, piecNaCztery, kwadrat | jest |
+| Pięciu na czterech z lotnym bramkarzem | **NIE WYSTĘPUJE** · (nie ma takiej zmiany) [IFAB 3](#ifab) | **CZĘSTO** (wg opisu) · (użycia +74,5% od 2021, gol w 5,9%) [F5](#f5) | **BRAK LICZBY** | hala: zmiany w locie, mała bramka i krótkie boisko | nie dotyczy / JEST / BRAK | futsal/si.ts lotny, piecNaCztery, kwadrat | 2.6.0 |
 | Karny: rzut w wybraną stronę | **CZĘSTO** (wg opisu) · (94%) [KAR](#kar) | **BRAK LICZBY** | **BRAK LICZBY** |  | JEST / JEST / JEST | siBramkarz.ts · pomoc.ts zgadujeStrone | jest |
 | Karny: zostaje na środku | **CZĘSTO** (wg opisu) · (6%) [KAR](#kar) | **BRAK LICZBY** | **BRAK LICZBY** |  | JEST / JEST / JEST | jak wyżej | jest |
 | Karny: ruch rąk i nóg na linii przed strzałem | **BRAK LICZBY** · (nie wolno przeszkadzać nieuczciwie) [IFAB 14](#ifab) | **BRAK LICZBY** · [FUT 14](#fut) | **BRAK LICZBY** · [PLA 14](#pla) |  | BRAK / BRAK / BRAK |  | 2.5.0 |
@@ -198,7 +198,7 @@ Ten sam rodzaj ruchu może być w każdej dyscyplinie. Różnią się częstośc
 | Rożny górą na dalszy słupek pod woleja | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PFU 13](#pfu) | **CZĘSTO** (wg opisu) · (10 z 16 goli) [SF1](#sf1) |  | UREALNIĆ / BRAK / BRAK |  | 2.4.0 |
 | Rożny na bliższy słupek | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [RO1](#ro1) |  | UREALNIĆ / BRAK / BRAK |  | 2.4.0 |
 | Rożny z zasłonami i biegami pozornymi | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · [PFU 13](#pfu) | **CZĘSTO** (wg opisu) · [RO1](#ro1) | krycie indywidualne | BRAK / BRAK / BRAK |  | 2.4.0 |
-| Wolny wrzucany w pole karne | **CZASEM** · 4,5 [PAP](#pap) | **BRAK LICZBY** | **BRAK LICZBY** |  | JEST / BRAK / BRAK | siPilka.ts zagranieWznowienia | jest |
+| Wolny wrzucany w pole karne | **CZASEM** · 4,5 [PAP](#pap) | **BRAK LICZBY** | **BRAK LICZBY** |  | JEST / BRAK / BRAK | siPilka.ts zagranieWznowienia | 2.6.0 |
 | Wolny bezpośrednio na bramkę | **CZASEM** · 1,1 [PAP](#pap) | **CZĘSTO** (wg opisu) · (wszystkich wolnych 12,6) [YIA](#yia) | **CZĘSTO** · (1,1 gola na mecz) [P2S](#p2s) | plaża: każdy faul to wolny bez muru dla sfaulowanego | JEST / JEST / JEST | planStrzalu | jest |
 | Wolny: podbicie i strzał z powietrza | **BRAK LICZBY** · (wolno podbić) [IFAB 13](#ifab) | **BRAK LICZBY** · [FUT 13](#fut) | **CZĘSTO** (wg opisu) · [PLA 13](#pla) |  | BRAK / BRAK / UREALNIĆ | plaza/mechanika.ts podnies | 2.4.0 |
 | Dwóch przy piłce, jeden przebiega | **BRAK LICZBY** | **BRAK LICZBY** | **CZĘSTO** (wg opisu) · (udawanie dozwolone) [PLA 13](#pla) |  | BRAK / BRAK / BRAK |  | 2.5.0 |
@@ -245,7 +245,7 @@ Ten sam rodzaj ruchu może być w każdej dyscyplinie. Różnią się częstośc
 | Chód | **CZĘSTO** (wg opisu) · [BLO](#blo) | **CZĘSTO** · 1645 m na zawodnika [FUTS](#futs) | **CZĘSTO** (wg opisu) · [PLAB](#plab) | hala i plaża: krótsze przerwy, zmiany w locie | UREALNIĆ / UREALNIĆ / UREALNIĆ | klipy chodu · obraz/stylRuchu.ts | 2.4.0 |
 | Trucht i bieg | **CZĘSTO** (wg opisu) · [BLO](#blo) | **CZĘSTO** · 1322 m samego truchtu [FUTS](#futs) | **CZĘSTO** (wg opisu) · [PLAB](#plab) | piasek: krótszy krok, kolano wyżej, stopa się zapada | UREALNIĆ / UREALNIĆ / UREALNIĆ | klipy · stylRuchu.ts · gra/ruch.ts | 2.4.0 |
 | Sprint | **CZĘSTO** (wg opisu) · [BLO](#blo) | **CZĘSTO** · 135 m, ok. 2 sprinty na minutę [FUTS](#futs) | **CZĘSTO** (wg opisu) · [PLAB](#plab) |  | UREALNIĆ / UREALNIĆ / UREALNIĆ | jak wyżej | 2.4.0 |
-| Zmiana tempa albo kierunku | **CZĘSTO** (wg opisu) · [BLO](#blo) | **CZĘSTO** · co 8–9 s [FUTS2](#futs2) | **CZĘSTO** (wg opisu) · [PLAB](#plab) |  | JEST / JEST / JEST | gra/ruch.ts · pomoc.ts rozpedz | 2.5.0 |
+| Zmiana tempa albo kierunku | **CZĘSTO** (wg opisu) · [BLO](#blo) | **CZĘSTO** · co 8–9 s [FUTS2](#futs2) | **CZĘSTO** (wg opisu) · [PLAB](#plab) |  | JEST / JEST / JEST | gra/ruch.ts · pomoc.ts rozpedz | jest |
 | Bieg tyłem i krok dostawny | **CZĘSTO** (wg opisu) · [BLO](#blo) | **CZĘSTO** (wg opisu) · [PFU 11](#pfu) | **CZĘSTO** (wg opisu) · [PBS 44](#pbs), [PBS 48](#pbs) (krok skrzyżny bramkarza) | obrońca i bramkarz twarzą do piłki | UREALNIĆ / UREALNIĆ / UREALNIĆ | gra.ts twarz · klipy | 2.5.0 |
 | Hamowanie z kilkoma krótkimi krokami | **BRAK LICZBY** | **CZĘSTO** · 5 na minutę [FUTS](#futs) | **CZĘSTO** (wg opisu) · [PLAB](#plab) | kołki trzymają, parkiet piszczy, piasek ucieka | UREALNIĆ / UREALNIĆ / UREALNIĆ | gra/ruch.ts | 2.5.0 |
 | Wyskok i lądowanie z ugięciem kolan | **CZĘSTO** · 43 pojedynki w powietrzu [PAP](#pap) | **CZĘSTO** · 9 wyskoków na zawodnika [FUTS](#futs) | **CZĘSTO** · 15,3 przewrotek [BK1](#bk1) |  | UREALNIĆ / UREALNIĆ / UREALNIĆ | gra.ts wyskocz | 2.4.0 |

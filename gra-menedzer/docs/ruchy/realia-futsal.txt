@@ -1,0 +1,42 @@
+cztery-sekundy | Sędzia odlicza cztery sekundy, unosząc kolejne palce | FUT13, FUT15 | każde wznowienie, ok. 160 | każdy | J | 2.3.0
+cztery-strata | Po czterech sekundach piłkę dostaje rywal | FUT15 | 1–2 | każdy, częściej niższe ligi | J | 2.3.0
+narzutka | Zmiennik oddaje narzutkę schodzącemu w strefie zmian i dopiero wchodzi | FUT3 | każda zmiana, 20–40 | każdy | B | 2.4.0
+zmiana-locie | Zmiana bez przerwy w grze, tylko przez własną strefę | FUT3 | 20–40 | każdy | J | 2.3.0
+zla-zmiana | Zmiennik wbiega za wcześnie: żółta i pośredni | FUT3 | raz na wiele meczów | każdy | B | 2.5.0
+piec-fauli | Po piątym faulu sygnał stolika i znak na stole | FUT6 | 0,5–1 | każdy | U | 2.4.0
+tablica-fauli | Faule drużyn na tablicy wyników | FUT6 | cały mecz | od ligi z tablicą | U | 2.4.0
+rzut-10m | Od szóstego faulu rzut z 10 m bez muru, trzeba strzelać na bramkę | FUT13 | 0,2–1 | każdy | J | 2.3.0
+rzut-po-syrenie | Rzut z 10 m albo karny przyznany przed syreną wykonuje się po niej | FUT7 | raz na kilka meczów | każdy | B | 2.5.0
+minuta | Minuta dla drużyny: kartka na stolik, syrena na początek i koniec | FUT7 | 0–4 | każdy | J | 2.3.0
+minuta-poza | W czasie minuty pije się poza boiskiem, trener nie mówi na boisku | FUT7 | 0–4 | każdy | J | 2.3.0
+minuta-zmiany | Zmiany dopiero po drugiej syrenie | FUT7 | 0–4 | każdy | U | 2.5.0
+zegar | Zegar staje przy każdej przerwie w grze | FUT7 | cały mecz | od ligi z mierzącym czas | J | 2.3.0
+syrena | Połowę kończy syrena stolika, nie gwizdek | FUT7 | 2 | od ligi z mierzącym czas | U | 2.4.0
+sufit | Piłka w suficie: aut nogą dla rywala z najbliższego miejsca linii | FUT9 | raz na wiele meczów | niskie hale | B | 2.5.0
+bramkarz-raz | Bramkarz na swojej połowie dotyka piłki raz, potem dopiero po rywalu | FUT12 | cały mecz | każdy | J | 2.3.0
+lotny-koszulka | Lotny bramkarz w koszulce bramkarskiej ze swoim numerem | FUT3 | 1 w co drugim meczu | każdy | U | 2.4.0
+lotny-sedzia | Trzeci sędzia staje na linii bramki drużyny grającej lotnym bramkarzem | FUT6 | 1 w co drugim meczu | od ligi z trzecim sędzią | B | 2.5.0
+oslabienie | Po czerwonej dwie minuty we czterech albo do gola rywala | FUT3 | 0,2 | każdy | J | 2.3.0
+rozgrzewka-piec | Naraz grzeje się najwyżej pięciu rezerwowych | FUT3 | cały mecz | każdy | J | 2.3.0
+aut-noga | Aut nogą: piłka na linii, rywal 5 m dalej | FUT15 | 99 | każdy | J | 2.3.0
+aut-gol | Prosto z autu gola nie ma | FUT15 | rzadko | każdy | J | 2.3.0
+aut-zwod | Zawodnik trzyma stopę na piłce, udaje podanie i gra do kogoś innego | PFU12 | 30–60 | każdy | B | 2.4.0
+rozny | Rożny z łuku, rywale 5 m, cztery sekundy | FUT17 | 27 | każdy | J | 2.3.0
+rozny-wolej | Rożny nad nogami obrony na woleja | PFU13, F5 | 1–3 | od I ligi | B | 2.4.0
+od-bramki | Bramkarz wznawia ręką, rywale poza polem karnym | FUT16 | 27 | każdy | J | 2.3.0
+ze-srodka | Gol prosto z rozpoczęcia się liczy | FUT8 | raz na wiele meczów | każdy | J | 2.3.0
+dwaj-sedziowie | Dwóch sędziów po dwóch stronach, jeden zawsze przy bramce | FUT5 | cały mecz | każdy | J | 2.3.0
+stolik | Trzeci sędzia i mierzący czas przy stoliku między ławkami | FUT6 | cały mecz | od I ligi | J | 2.3.0
+nozyce | Nożyce i przewrotka dozwolone, dopóki nikomu nie zagrażają | FUT12 | rzadko | każdy | B | 2.4.0
+nakolanniki | Nakolanniki i rękawki w kolorze stroju | FUT4 | 1–4 osoby | każdy | U | 2.4.0
+bez-korkow | Płaska podeszwa: pisk przy nagłym skręcie | FUT4 | cały mecz | każdy | U | 2.4.0
+czyste-buty | Wycieranie podeszew dłonią przed wznowieniem | FUT4 | kilka | każdy | B | 2.5.0
+posredni | Pośredni: ręka sędziego w górze do drugiego dotknięcia | FUT13 | 1–3 | każdy | J | 2.3.0
+karne | Seria karnych: wszyscy na linii środkowej, bramkarz strzelających z boku | FUT10 | puchary | każdy | J | 2.3.0
+karne-skala | Dogrywka 2 × 5 minut, faule z drugiej połowy liczą się dalej | FUT10 | puchary | każdy | J | 2.3.0
+podeszwa | Gra podeszwą: trzy na cztery przyjęcia | YIA | setki | każdy | U | 2.4.0
+pivot | Pivot tyłem do bramki, piłka do nogi i zgranie | FBP | 21 | każdy | J | 2.3.0
+kwadrat | Czterech obrońców w kwadracie przeciw lotnemu bramkarzowi | F5 | co drugi mecz | każdy | J | 2.3.0
+pusta-bramka | Strzał z własnej połowy do pustej bramki po przejęciu | F5 | 0,7 gola | każdy | J | 2.3.0
+szpagat | Bramkarz sunie piętą po parkiecie przy strzale z bliska | PFU13 | kilka | każdy | U | 2.4.0
+wideo | Trener prosi o sprawdzenie wideo kartką | FUT5 | 0–2 | turnieje FIFA i UEFA | B | 2.7.0

@@ -41,7 +41,7 @@ trik-faul | Faul na mijającym | G (fauli razem 24,3) PAP | G (od 6. faulu rzut 
 podbicie-z-ziemi | Podbicie piłki z podłoża (czubkiem, podeszwą i czubkiem) | G | G | c PBS25, PBS27, PBS73 | na piasku z ziemi strzela się gorzej, więc najpierw w górę | BBU | plaza/mechanika.ts podnies | 2.4.0
 podbicie-obiema | Podbicie obiema stopami naraz | G IFAB13 (dozwolone przy wolnym) | G FUT13 | c PLA13 | przy wolnym bez muru daje woleja | BBB | – | 2.4.0
 podbicie-sobie | Podbicie sobie do strzału, 1–3 kontakty | G | G | C 13,5 BK1 | atak w powietrzu jest chroniony przepisem | BBU | plaza/si.ts zamiar · podnies | 2.4.0
-wystawka | Wystawka koledze w powietrzu | G | G | c PBS29 | – | BBJ | plaza/si.ts podania (gora) | 2.3.0
-wymiana-powietrze | Trzy i więcej podań bez kontaktu z piaskiem | G | G | c PBS29 | – | BBJ | plaza/si.ts gora | 2.3.0
+wystawka | Wystawka koledze w powietrzu | G | G | c PBS29 | – | BBJ | plaza/si.ts podania (gora) | 2.5.0
+wymiana-powietrze | Trzy i więcej podań bez kontaktu z piaskiem | G | G | c PBS29 | – | BBJ | plaza/si.ts gora | 2.5.0
 bramkarz-zongluje | Bramkarz podbija i idzie do przodu z piłką w powietrzu | G | G | C 12,8 strzałów bramkarzy BR, PBS47 | plaża: bramkarz zaczyna prawie każdą akcję i strzela z własnej połowy | BBU | plaza/si.ts wyrzut, planStrzalu | 2.4.0
 zonglerka-zabawa | Żonglerka w rozgrzewce i w przerwie w grze | G | G | G | – | BBB | – | 2.4.0
