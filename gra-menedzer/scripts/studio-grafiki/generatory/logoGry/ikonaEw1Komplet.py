@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 # Wybrana ikona (C „Trzy światy”) → komplet plików gry. Obraz jest ten sam co na arkuszu: tu tylko skalowanie, zaokrąglenie rogów i zapis.
 #   python3 ikonaEw1Komplet.py <wyniki ikonaEw1Sklad.py> <C.png z ikonaEw1.py>
+#   python3 ikonaEw1Komplet.py --mono            tylko jednobarwna ikona Androida (płaska „9”, plaska9.py), bez Blendera
 # assets/ikona/swiaty-*.png — iPhone, PWA (zwykłe i maskowalne), Android, favicon, kafel startowy; assets/ikona/android-res — gotowe zasoby dla Capacitora;
 # assets/wejscie/znak.webp — sama „9” bez tła (ekran startowy i menu EW1); src/ui/zasoby/logo.ts — kafel dla reszty gry (LOGO_TARCZA). Starych plików ikona9-* nie rusza.
 import base64, io, os, re, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+from plaska9 import plaska9
+if sys.argv[1:] == ["--mono"]:
+    IK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../assets/ikona")); m = Image.new("RGBA", (1024, 1024), (255, 255, 255, 0)); m.putalpha(plaska9()); m.save(f"{IK}/swiaty-android-mono.png", optimize=True)
+    for g, k in (("mdpi", 1), ("hdpi", 1.5), ("xhdpi", 2), ("xxhdpi", 3), ("xxxhdpi", 4)): m.resize((round(108 * k),) * 2, Image.LANCZOS).save(f"{IK}/android-res/mipmap-{g}/ic_launcher_monochrome.png", optimize=True)
+    print("swiaty-android-mono.png i android-res: gotowe"); sys.exit(0)
 WYN, BRYLA = sys.argv[1], sys.argv[2]; G = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../..")); IK = os.path.join(G, "assets/ikona"); P = "swiaty"
 ios = Image.open(f"{WYN}/C-ios.png").convert("RGB"); tlo = Image.open(f"{WYN}/C-tlo.png").convert("RGB"); przod = Image.open(f"{WYN}/C-przod.png").convert("RGBA"); mono = Image.open(f"{WYN}/C-mono.png").convert("RGBA"); N = 1024
 warstwy = tlo.convert("RGBA"); warstwy.alpha_composite(przod)  # Android: to, co system złoży z tła i przodu

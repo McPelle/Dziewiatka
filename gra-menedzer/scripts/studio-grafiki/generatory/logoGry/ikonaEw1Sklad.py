@@ -7,6 +7,7 @@
 import os, sys
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from plaska9 import plaska9
 K, WY = sys.argv[1], sys.argv[2]; TU = os.path.dirname(os.path.abspath(__file__)); EW = os.path.normpath(os.path.join(TU, "../../../../assets/wejscie")); N = 1024; WID = 2 / 3  # widoczne 72 z 108 dp
 NOC, GRANAT = (4, 7, 15), (14, 44, 132)
 ew = lambda n: Image.open(os.path.join(EW, n + ".webp")).convert("RGB")
@@ -120,5 +121,5 @@ def kadr(i, x, y, b, s=1.0):
 if __name__ == "__main__":
     if os.path.exists(K + "/A.webp"): z, m, c = zawodnik(); q, v = (182, 206, 1262), (118, 212, 1390); wynik("A", noc(0, 120, 1230, 7, 0.75, 0.40), kadr(z, *q), kadr(z, *v, WID), kadr(m, *v, WID), kadr(c, *v, WID))  # Android: figura trochę mniejsza, numer bliżej środka koła
     if os.path.exists(K + "/B.png"): z = znak("B"); p = poloz(z, 0.47, 0.5, 0.505); wynik("B", linia(noc(0, 190, 1230, 6, 0.8), -0.02, 1.03, 1.02, 0.80, 0.0115), poloz(z, 0.83, 0.5, 0.49), p, jedno(p))
-    if os.path.exists(K + "/C.png"): z = znak("C"); p = poloz(z, 0.575, 0.5, 0.5); wynik("C", trzy(), poloz(z, 0.82, 0.5, 0.497), p, p.getchannel("A"))
+    if os.path.exists(K + "/C.png"): z = znak("C"); p = poloz(z, 0.575, 0.5, 0.5); wynik("C", trzy(), poloz(z, 0.82, 0.5, 0.497), p, plaska9())
     if os.path.exists(K + "/D.png"): z = znak("D"); p = poloz(z, 0.58, 0.5, 0.5); wynik("D", noc(0, 190, 1230, 6, 0.8, 0.44, 0.34), poloz(z, 0.84, 0.5, 0.492), p, jedno(p))
