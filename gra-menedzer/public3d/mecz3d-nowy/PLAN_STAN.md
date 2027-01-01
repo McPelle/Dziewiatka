@@ -110,3 +110,7 @@ Twarze prawdziwych osób (etap T) robi sesja grafiki.
 **W toku** (kod jest, brakuje sprawdzenia albo części): 2.11, FP1 i G55 (test zielony, brakuje zdjęć), SG2, SG4, G129, W7, X106.
 **Bez pomiaru na prawdziwym telefonie:** 1.6, 1.7c, G30, X94.
 **Do zrobienia:** G42, G49, G51.
+
+## Zapisane na 2.4.0
+- **Przerwa, gdy murawa jest zajęta** (środki pirotechniczne albo osoba spoza gry na boisku; tylko 11 na 11): zdarzenie z miejscem `{x, z}` i promieniem. Sędzia gwiżdże, piłka jest martwa, zawodnicy odchodzą poza promień, bramkarz odsuwa się, jeśli to jego pole karne; sygnał „murawa czysta” od modułu kibiców; wznowienie rzutem sędziowskim (Przepis 8, przed budową sprawdzić aktualny tekst; piłka w polu karnym → bramkarz drużyny broniącej). Zegar, doliczanie i kary liczy już `m.przerwaRac` w silniku minutowym — podpiąć się pod nie, nie liczyć drugi raz.
+- Reszta treningu (ćwiczenia poza stałymi fragmentami), pełna tkanina koszulki, film z kamery zawodnika.

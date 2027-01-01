@@ -13,6 +13,7 @@ import { dnaTla } from "../../../../src/engine/dna";
 import type { SylwetkiOsob, WpisSylwetki } from "../../../../src/ui/three/otoczenieMeczu/sylwetkiOsob";
 import { PILKA } from "../../../../src/ui/mecz3d/rdzen/stale";
 import { tylkoNaKarcie } from "./naKarcie";
+import { oddajWzorzec } from "./oddajWzorzec";
 import { barwa8, nor8, uv16, wspolne, wspolnyAtrybut, zakres, type Atrybut } from "./atrybuty";
 import { dlonie } from "./cialo3d";
 import { postacZUbioruKroki } from "./osobyKroki";
@@ -137,10 +138,10 @@ export class OsobyPieczone implements SylwetkiOsob {
   /** Piecze następne osoby, aż minie `ms` (start sceny robi to porcjami, za kurtyną). */
   piecz(ms: number) { const t0 = performance.now(); while (this.kolejka.length && performance.now() - t0 < ms) this.jedna(this.kolejka.shift()!); }
   private jedna(q: DoPieczenia & { nr: number }) {
-    const G = globalThis as { __pieczeLekko?: boolean }; try { const t0 = performance.now(); let p: Postac | undefined; G.__pieczeLekko = true; try { p = q.p(); } finally { G.__pieczeLekko = false; } this.msModelu += performance.now() - t0; if (p) for (const _ of this.etapy(q, p)) void _; this.msPieczenia += performance.now() - t0; } catch (e) { this.blad(q, e); }
+    const G = globalThis as { __pieczeLekko?: boolean }; try { const t0 = performance.now(); let p: Postac | undefined; G.__pieczeLekko = true; try { p = q.p(); } finally { G.__pieczeLekko = false; } this.msModelu += performance.now() - t0; if (p) { for (const _ of this.etapy(q, p)) void _; oddajWzorzec(p); } this.msPieczenia += performance.now() - t0; } catch (e) { this.blad(q, e); }
   }
   private async jednaKroki(q: DoPieczenia & { nr: number }) {
-    const G = globalThis as { __pieczeLekko?: boolean }; try { let p: Postac | undefined; G.__pieczeLekko = true; try { p = await wKrokach(q.p); } finally { G.__pieczeLekko = false; } if (p) for (const _ of this.etapy(q, p)) { void _; if (pora()) await oddechKroku("pieczenie"); } } catch (e) { this.blad(q, e); }
+    const G = globalThis as { __pieczeLekko?: boolean }; try { let p: Postac | undefined; G.__pieczeLekko = true; try { p = await wKrokach(q.p); } finally { G.__pieczeLekko = false; } if (p) { for (const _ of this.etapy(q, p)) { void _; if (pora()) await oddechKroku("pieczenie"); } oddajWzorzec(p); } } catch (e) { this.blad(q, e); }
   }
   private blad(q: DoPieczenia & { nr: number }, e: unknown) { if (this.bledy.length < 8) this.bledy.push(`${this.st[q.i]?.r ?? "podający"} ${q.nr}: ${String((e as Error)?.stack ?? e).slice(0, 220)}`); }
   /** Poza i upieczenie gotowej postaci; po każdym `yield` wolno oddać ekran. */

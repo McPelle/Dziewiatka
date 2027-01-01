@@ -16,10 +16,10 @@ export function kondycjaZnacznika(el: HTMLElement, k: number): void { const s = 
 /** Wysokość głowy prowadzonego [m]: znacznik wisi tuż nad nią, w stałym odstępie na ekranie, więc z bliska nie trafia na zawodnika z tyłu. */
 export const nadGlowa = (od: unknown, id: string, y: number): number => ((od as { g?: { po?: Map<string, { wzrost?: number }> } }).g?.po?.get(id)?.wzrost ?? 182) / 100 + Math.max(0, y) + 0.03;
 
-/** Mini-mapa blednie, gdy ktoś (albo piłka) jest pod nią: zawodnik przy bliższej linii nie znika za mapą. Miejsce mapy bierze z układu ekranu, więc działa też w obróconym widoku telefonu. */
+/** Tło mini-mapy robi się przezroczyste, gdy ktoś (albo piłka) jest pod nią: zawodnik przy bliższej linii nie znika za mapą, a kropki, linie i ramka zostają czytelne. Miejsce mapy bierze z układu ekranu, więc działa też w obróconym widoku telefonu. */
 export function przygasMape(host: HTMLElement | null, kam: THREE.PerspectiveCamera, ciala: Iterable<{ p: readonly number[] }>, pilka: readonly number[], f: number, W: number, H: number): void {
   const el = host?.parentElement?.querySelector<HTMLElement>('[data-testid="minimapa"]'); if (!el) return; const x0 = el.offsetLeft - 8, x1 = x0 + el.offsetWidth + 16, y0 = el.offsetTop - 6, y1 = y0 + el.offsetHeight + 12; let jest = false;
   const pod = (x: number, y: number, z: number, wys: number) => { V.set(x, y, z).project(kam); if (V.z > 1) return false; const ax = ((V.x + 1) / 2) * W, ay = ((1 - V.y) / 2) * H; V.set(x, y + wys, z).project(kam); const by = ((1 - V.y) / 2) * H, sz = Math.abs(ay - by) * 0.2; return ax + sz > x0 && ax - sz < x1 && Math.max(ay, by) > y0 && Math.min(ay, by) < y1; };
   for (const c of ciala) if (pod(c.p[0] * f, 0, c.p[1] * f, 1.85)) { jest = true; break; } if (!jest) jest = pod(pilka[0] * f, pilka[1], pilka[2] * f, 0.2);
-  const o = jest ? "0.2" : "1"; if (el.style.opacity !== o) { el.style.transition = "opacity .25s"; el.style.opacity = o; }
+  const o = jest ? "0.15" : "0.5"; if (el.dataset.tlo !== o) { el.dataset.tlo = o; el.style.setProperty("--mapaTlo", o); }
 }
