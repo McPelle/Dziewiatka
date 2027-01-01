@@ -9,7 +9,7 @@ export interface Blok { linia: number; pressing: number; dlugosc: number; szerok
 export function ruchBezPilki(g: Gra, D: Dru) {
   if (g.faza === "gol") return radosc(g, D); if (g.faza === "koniec") { for (const z of D.z) if (!z.poza) z.c.celV = Math.min(z.c.celV, 1.2); return; }
   const ma = g.posiada === D.sd, pola = D.z.filter((z) => !z.poza && !z.br && !g.steruje(z) && z !== g.wl && z !== g.trzyma && z.stun <= 0 && (!z.a || z.a.r === "zwod"));
-  if (g.faza !== "gra") return naWznowienie(g, D, pola, ma);
+  if (g.faza !== "gra") return naWznowienie(g, D, pola, ma); if (g.seria) { for (const z of pola) g.wSerii(z); return; }
   wyborDoskoku(g, D, ma); if (!ma) blokiWslizgiem(g, D);
   if (g.wl || g.trzyma) { if (ma) atak(g, D, pola); else obrona(g, D, pola); } else { wolnaPilka(g, D, pola, ma); }
 }
@@ -136,7 +136,7 @@ function blokiWslizgiem(g: Gra, D: Dru) {
     if (g.los.szansa(0.14 + 0.2 * um(z.u.odb) + 0.12 * um(z.u.agr))) { g.wslizgBlok(z, bx + (cx / n) * (w + 0.3), bz + (cz / n) * (w + 0.3)); return; } }
 }
 /** Doskok: dobieg od strony własnej bramki, ustawienie na dystans, odbiór gdy piłka jest odsłonięta. */
-function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
+export function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
   const k = D.kier, c = z.c, od = g.odl(z, o.c.p[0], o.c.p[1]), ux = -HX * k - o.c.p[0], uz = -o.c.p[1] * 0.75, n = H(ux, uz) || 1, gracz = g.czl === D.sd, I = gracz ? 0.75 : lin(0.55, 1, g.o.poziom), wPolu = g.wPolu(o.c.p[0], o.c.p[1], D.sd);
   if (gracz && !g.tylko && g.reczny && g.ster && g.ster !== z && g.odl(g.ster, o.c.p[0], o.c.p[1]) < 8 && !wPolu) { g.idz(z, o.c.p[0] + (ux / n) * 4.5, o.c.p[1] + (uz / n) * 4.5); return; } // gracz sam pressuje — kolega asekuruje
   if (!ostro) { g.idz(z, o.c.p[0] + (ux / n) * 6.5, o.c.p[1] + (uz / n) * 6.5); return; }

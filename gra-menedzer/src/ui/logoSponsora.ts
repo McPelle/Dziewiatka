@@ -7,7 +7,7 @@
 // Czysty TypeScript (bez React i three.js) — używany przez LogoMarki (UI), stroje 3D (tekstura nadruku) i może przez bandy.
 
 export type UkladLogo = "poziomy" | "pionowy" | "znak" | "napis";
-export interface OpcjeLogo { uklad?: UkladLogo; /** jeden kolor (nadruk) — np. "#ffffff" */ mono?: string; /** tło (prostokąt pod logo); brak = przezroczyste */ tlo?: string | null;
+export interface OpcjeLogo { /** napis w dwóch wierszach (układ „napis”, nazwa z odstępem) */ dwaWiersze?: boolean; uklad?: UkladLogo; /** jeden kolor (nadruk) — np. "#ffffff" */ mono?: string; /** tło (prostokąt pod logo); brak = przezroczyste */ tlo?: string | null;
   /** 1.6.3: marka sprzętu (buty, rękawice, stroje) — bez rodzin znaku kojarzonych z prawdziwymi producentami (pochylone belki, liść) */ sprzet?: boolean }
 export interface LogoSvg { svg: string; w: number; h: number }
 
@@ -123,7 +123,11 @@ export function logoSponsora(nazwa: string, o: OpcjeLogo = {}): LogoSvg {
   };
   let w: number, h: number, body: string;
   if (uklad === "znak") { w = 100; h = 100; body = o.tlo ? znak(11, 11, 78) : znak(0, 0, 100); }
-  else if (uklad === "napis") {
+  else if (uklad === "napis" && o.dwaWiersze && nazwa.trim().includes(" ")) {
+    const T = (d.wersaliki ? nazwa.toUpperCase() : nazwa).trim().split(/\s+/), szer = (t: string) => szerokoscNapisu(t, sz, d); let naj: [string, string] = [T[0], T.slice(1).join(" ")]; for (let i = 1; i < T.length; i++) { const q: [string, string] = [T.slice(0, i).join(" "), T.slice(i).join(" ")]; if (Math.max(...q.map(szer)) < Math.max(...naj.map(szer))) naj = q; }
+    w = Math.ceil(Math.max(...naj.map(szer)) + 16); h = Math.ceil(sz * 2.12);
+    body = naj.map((t, i) => `<text x="${f(w / 2)}" y="${f(sz * (0.92 + i * 1.02))}" text-anchor="middle" font-family="${d.kroj.r}" font-weight="${d.kroj.w}" font-size="${f(sz)}"${ls} textLength="${f(szer(t))}" lengthAdjust="spacingAndGlyphs" fill="${kolNapisu}">${esc(t)}</text>`).join("");
+  } else if (uklad === "napis") {
     w = Math.ceil(tekstW + 16); h = Math.ceil(sz * 1.25);
     body = txt(w / 2, sz * 0.98, "middle") + (d.kreska ? `<rect x="${f(w * 0.2)}" y="${f(sz * 1.08)}" width="${f(w * 0.6)}" height="${f(sz * 0.09)}" fill="${kolAk}"/>` : "");
   } else if (uklad === "pionowy") {

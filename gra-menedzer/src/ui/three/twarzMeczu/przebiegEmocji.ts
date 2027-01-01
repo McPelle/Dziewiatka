@@ -41,8 +41,8 @@ export const PRZEBIEGI: Record<string, KluczEmocji[]> = {
    *  brwi do środka w górę, wzrok w dół */
   frustracja: [
     { t: 0, e: { zdziwienie: 0.8, krzyk: 0.35, smutek: 0.2, bezPilki: true } },
-    { t: 0.45, e: { zdziwienie: 0.4, zlosc: 0.7, smutek: 0.35, krzyk: 0.2, rumieniec: 0.3, bezPilki: true } },
-    { t: 1.1, e: { zlosc: 0.55, smutek: 0.5, rumieniec: 0.35, wydech: 0.2, bezPilki: true } },
+    { t: 0.45, e: { zdziwienie: 0.2, zlosc: 0.9, krzyk: 0.15, rumieniec: 0.35, bezPilki: true } },
+    { t: 1.1, e: { zlosc: 1, smutek: 0.1, rumieniec: 0.4, bezPilki: true } },
     { t: 1.6, e: { zlosc: 0.3, smutek: 0.6, wydech: 1, wzrokDol: 0.3, rumieniec: 0.3, bezPilki: true } },
     { t: 2.4, e: { zlosc: 0.25, smutek: 0.85, zdziwienie: 0.15, wydech: 0.1, wzrokDol: 0.65, rumieniec: 0.25, bezPilki: true } },
     { t: 5, e: { zlosc: 0.2, smutek: 0.7, zmeczenie: 0.2, wzrokDol: 0.4, bezPilki: true } },

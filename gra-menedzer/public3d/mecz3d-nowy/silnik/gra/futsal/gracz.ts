@@ -3,6 +3,7 @@
 // miejsce przed kolegą; strzał: lekko wewnętrzną, mocniej podbiciem, pod naciskiem szpicem (siła = pasek, za mocno idzie nad bramkę).
 // Obrona: PRESSING biegnie między rywala a bramkę i sam dziobie piłkę, WŚLIZG — blok w torze strzału albo wejście po piłkę (nieudane to faul, a szósty w połowie
 // daje rzut z 10 m). Wznowienia: 4 sekundy na decyzję, potem gra zespół. Bramkarz z piłką w rękach rzuca tam, gdzie pokazuje gałka.
+import { CZAS_WYJSCIA, podwoj, doWykonawcy, gotowyDoWznowienia } from "../polecenia";
 import { obrocKu } from "../../../../../src/ui/mecz3d/rdzen/ciala";
 import { BY, BZ, H, HX, HZ, kl, lin, rampa, znak, type P2, type Strona } from "../model";
 import { tempoGalki, type Polecenie, type Wejscie } from "../wejscie";
@@ -20,6 +21,8 @@ function wybierz(g: GraHali, z: Zaw | null): Zaw | null {
 }
 export function krokGracza(g: GraHali, we: Wejscie, dt: number) {
   const D = g.dr[g.czl!], m = H(we.x, we.z), o = g.wl, z = (g.ster = wybierz(g, g.ster)); if (!z) return; const c = z.c, w = g.faza === "wznowienie" ? g.wzn : null;
+  if (g.wzn?.typ === "karny" && g.wzn.sd !== g.czl && (g.faza === "wznowienie" || g.t - g.tKop < 0.12)) { if (Math.abs(we.z) > 0.35) g.wyborBr = we.z > 0 ? 1 : -1; if (g.faza === "wznowienie") return; } // karny rywala: gałką wybierasz stronę rzutu bramkarza
+  if (g.seria && g.faza === "gra") { if (!z.a) g.wSerii(z); return; } // Przepis 10.3: w serii reszta drużyny zostaje na miejscu
   if (w?.kto === z && !w.rozb) { const karny = w.typ === "karny", x = karny ? HX * D.kier - c.p[0] : we.x, y = karny ? we.z * BZ - c.p[1] : we.z, n = H(x, y); if (karny || m > 0.2) obrocKu(c, x / n, y / n, kl(8 * dt, 0, 1)); w.cel = m > 0.2 ? [we.x, we.z] : [0, 0]; }
   if (g.faza === "gra" && z.stun <= 0 && (!z.a || z.a.r === "zwod") && g.trzyma !== z) {
     g.reczny = true; const leci = !o && !g.trzyma, moja = leci && (g.adresat === z || (g.adresat?.sd !== z.sd && D.press === z));
@@ -29,16 +32,17 @@ export function krokGracza(g: GraHali, we: Wejscie, dt: number) {
     else { let x = we.x / m, y = we.z / m; if (moja) { const px = z.prz.x - c.p[0], pz = z.prz.z - c.p[1], n = H(px, pz) || 1; if (px * x + pz * y > -0.2 * n) { x = x * 0.3 + (px / n) * 0.7; y = y * 0.3 + (pz / n) * 0.7; } } g.idz(z, c.p[0] + x * 6, c.p[1] + y * 6, c.vMax * (we.sprint ? 1 : tempoGalki(m)) * (o === z ? 0.93 : 1), 1); } // pomoc w dojściu do podania
   }
   for (const p of we.polecenia) polecenie(g, z, p, we);
-  const b = g.bufor; if (!b) return; if (g.t > b.do) { g.bufor = null; return; } if (g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); }
+  const b = g.bufor; if (!b) return; if (g.t > b.do) { g.bufor = null; return; } if (gotowyDoWznowienia(g, g.ster)) { g.bufor = null; zagraj(g, g.ster!, b.akcja, we, false); } else if (g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); }
   else if (g.adresat === z && !z.a && g.faza === "gra" && g.b.p[1] < 0.75) { const s = g.spotkanie(z); if (s.t > 0.07 && s.t < 0.24 && s.d < 0.75) { g.bufor = null; zagraj(g, z, b.akcja, we, true, s.t); } } // z pierwszej piłki: zamach zaczyna się, zanim piłka dojdzie
 }
-function polecenie(g: GraHali, z: Zaw, p: Polecenie, we: Wejscie) {
-  const o = g.wl, br = g.bramkarz(z.sd); if (p.b === "zmiana") return zmien(g, z);
+function polecenie(g: GraHali, z0: Zaw, p: Polecenie, we: Wejscie) {
+  const z = doWykonawcy(g, z0, p); if (!z) return;
+  const o = g.wl, br = g.bramkarz(z.sd); if (p.b === "zmiana") return zmien(g, z); if (p.b === "podwojenie") return void podwoj(g, z); if (p.b === "wyjscie") { g.wyjscieDo[z.sd] = g.t + CZAS_WYJSCIA; return; }
   if (p.b === "zwod") { if (o === z) { const s = we.x * -z.c.h[1] + we.z * z.c.h[0]; zwod(g, z, (Math.abs(s) > 0.2 ? znak(s) : g.los.n() < 0.5 ? -1 : 1) as 1 | -1); } return; }
   if (p.b === "wslizg") { if (g.faza !== "gra" || (o && o.sd === z.sd)) return; const a = o?.a; if (a?.r === "kop" && !a.zrobione && a.plan) { const x = a.plan.cel[0] - g.b.p[0], y = a.plan.cel[2] - g.b.p[2], n = H(x, y) || 1, L = kl(((z.c.p[0] - g.b.p[0]) * x + (z.c.p[1] - g.b.p[2]) * y) / n + 0.2, 0.6, 4); klad(g, z, g.b.p[0] + (x / n) * L, g.b.p[2] + (y / n) * L); } else wslizg(g, z); return; }
   if (p.b === "oslona") { if (o === z) { const r = g.najblizszy(z.c.p[0], z.c.p[1], (1 - z.sd) as Strona, null, false).z; if (r) { const x = z.c.p[0] - r.c.p[0], y = z.c.p[1] - r.c.p[1], n = H(x, y) || 1; g.idz(z, z.c.p[0] + (x / n) * 1.5, z.c.p[1] + (y / n) * 1.5, 1.4, 1); } } return; } // plecami do rywala, piłka pod podeszwą po drugiej stronie
   if (br && g.trzyma === br && !br.a && (g.faza === "gra" || g.wzn?.gotowy)) { const pl = planGracza(g, br, p, we); if (pl) g.kopnij(br, pl); return; }
-  if (o === z || (g.faza === "wznowienie" && g.wzn?.kto === z && g.wzn.gotowy)) { if (z.a?.r === "zwod") z.a = null; if (!z.a) zagraj(g, z, p, we, false); } else if (g.faza === "gra") g.bufor = { akcja: p, do: g.t + 0.9 };
+  if (o === z || (g.faza === "wznowienie" && g.wzn?.kto === z && g.wzn.gotowy)) { if (z.a?.r === "zwod") z.a = null; if (!z.a) zagraj(g, z, p, we, false); else if (z.a.r !== "kop") g.bufor = { akcja: p, do: g.t + (g.faza === "gra" ? 0.9 : 2.5) }; /* wstaje albo przyjmuje: polecenie czeka, aż skończy */ } else if (g.faza === "gra") g.bufor = { akcja: p, do: g.t + 0.9 };
 }
 const zagraj = (g: GraHali, z: Zaw, p: Polecenie, we: Wejscie, pierwsza: boolean, za?: number) => { const pl = planGracza(g, z, p, we); if (pl) g.kopnij(z, pierwsza ? { ...pl, zPierwszej: true, wolej: g.b.p[1] > 0.45 } : pl, za); };
 /** Kolega w stronę gałki: kąt, odległość wg siły paska i czysta droga po parkiecie. */

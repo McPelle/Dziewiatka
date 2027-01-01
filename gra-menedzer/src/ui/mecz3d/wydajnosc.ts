@@ -69,7 +69,7 @@ export const profilPoAwariach = (p: ProfilUrzadzenia, o: number): ProfilUrzadzen
 
 /** Wybór gracza z Ustawień → Grafika (słaby / średni / wysoki / 4K) jako sufit meczu: może profil urządzenia tylko obniżyć. Do 2.2.0 mecz w ogóle nie
  *  czytał tego ustawienia — iPhone Pro Max rysował w 4K (560 MB karty) także na „Słabym” i Safari zamykało grę. „auto” = bez zmian. */
-const SUFIT_GRACZA: Record<string, { szczebel: number; dpr: number }> = { slaby: { szczebel: 1, dpr: 1.75 }, sredni: { szczebel: 2, dpr: 2.25 }, wysoki: { szczebel: 3, dpr: 3 } };
+const SUFIT_GRACZA: Record<string, { szczebel: number; dpr: number }> = { slaby: { szczebel: 1, dpr: 1.75 }, sredni: { szczebel: 2, dpr: 2.25 }, wysoki: { szczebel: 3, dpr: 2.6 } };
 export function profilWgGracza(p: ProfilUrzadzenia, wybor: string, dpr: number): ProfilUrzadzenia {
   const s = SUFIT_GRACZA[wybor]; if (!s) return p;
   const skalaMax = +Math.min(p.skalaMax, s.dpr / Math.max(1, dpr)).toFixed(3);

@@ -29,6 +29,8 @@ export function kontaktCiala(p: Postac) {
   if (tryb) s.po = 0; else if (s.w > 0.01) s.po += s.dt; // przejście ze wstawania do biegu miesza dwie pozy i bez pilnowania wysokości ciało na chwilę wisiało ok. 20 cm nad podłożem
   s.tryb = tryb || (s.w > 0.01 && s.po < 0.32 ? 1 : 0); s.zapas = GLEBOKOSC[kontakty.nawierzchnia] ?? 0;
 }
+/** Czy ciało jest teraz w akcji przy ziemi albo w locie (ślizg, upadek, parada, wstawanie). */
+export const przyZiemi = (r: Rig): boolean => { const s = stany.get(r); return !!s && (s.tryb !== 0 || s.w > 0.02); };
 /** Kość po nazwie: mapa rigu nie ma palców ani czubka stopy — te z drzewa szkieletu (raz na osobę). */
 const dodatkowe = new WeakMap<Rig, Record<string, THREE.Object3D | undefined>>();
 const kosc = (r: Rig, n: string): THREE.Object3D | undefined => { const k = r.kosci[n]; if (k) return k; let d = dodatkowe.get(r); if (!d) dodatkowe.set(r, (d = {})); if (!(n in d)) d[n] = r.korzen.getObjectByName(n); return d[n]; };

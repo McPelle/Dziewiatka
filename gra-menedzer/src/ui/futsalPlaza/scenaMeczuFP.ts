@@ -4,6 +4,7 @@ import type { StanGry } from "../../engine/types";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
 import { pilkaFP } from "../../engine/pilki";
 import { minutaFP, skladZastepczyFP } from "../../engine/futsalPlaza/minutaFP";
+import { halaZRozstrzygnieciem, zRozstrzygnieciem } from "../mecz2/rozstrzygniecie";
 import type { HalaSceny } from "../mecz3d/mostFP";
 import type { ProfilSceny } from "../mecz3d/dyscyplinaSceny";
 import { profilDyscypliny3d, wyjsciePlazyFP } from "./profilDyscypliny3d";
@@ -100,6 +101,7 @@ export function terminScenyFP(L: LigaFP, kol: number, s?: StanGry): { data: Date
 /** Źródło sceny dla meczu `m` kolejki `kol` ligi `L` w obiekcie gospodarza: minuty silnika hali + profil dyscypliny z obiektem. */
 export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obiekt: Obiekt & { /** 2.3.0: herby na ubraniu sztabu (Mecz3DFP.herbDruzyny) */ herbySztabu?: [string | undefined, string | undefined] }, nazwy: [string, string], /** 2.1.27: rozgrywki meczu dla wyjścia na plaży (faza, kadra) */ rozgrywki: { faza?: FazaFP; kadra?: boolean } = {}): { hala: HalaSceny; dyscyplina: ProfilSceny & { przedmecz?: ReturnType<typeof wyjsciePlazyFP> }; termin?: { data: Date; godz: string; temp?: number }; /** 2.2.0: komplety meczu dobrane jak w 11 × 11 (strojeFP) */ stroje?: ReturnType<typeof strojeMeczuFP> } {
   // 2.1.20: kadry z prawdziwych osób świata (skladyFP — ta sama osoba co w 11 × 11: twarz, nazwisko, numer); niepełna kadra → skład zastępczy
+  m = zRozstrzygnieciem(s, L, kol, m);
   const ka = skladMeczowyFP(s, L, m.a), kb = skladMeczowyFP(s, L, m.b);
   const pelne = ka.piatka.length === 5 && kb.piatka.length === 5;
   const sklady: [string[], string[]] = pelne ? [ka.piatka, kb.piatka] : [skladZastepczyFP(L, 0), skladZastepczyFP(L, 1)]; // bramkarz pierwszy
@@ -123,6 +125,6 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
   // 2.2.0: rezerwowi w znacznikach na ławkach obiektu (lawkaFP)
   const obiektZLawka: typeof profil.obiekt = (lekka) => { const st = profil.obiekt(lekka);
     if (pelne && stroje && miejsca) st.grupa.add(lawkaObiektu = rezerwowiNaLawceFP({ s, lawka: [ka.lawka, kb.lawka], stroje, miejsca, plaza: L.dysc === "plaza", ...(termin?.temp != null ? { temp: termin.temp } : {}), poziom: L.poziom ?? 1, nazwy, marki: [0, 1].map((i) => umowyDruzynyFP(s, L, nazwy[i]).producent) as [string | undefined, string | undefined], ...(obiekt.herbySztabu ? { herby: obiekt.herbySztabu } : {}) }, lekka)); return st; };
-  return { hala, dyscyplina: { ...profil, obiekt: obiektZLawka, dyscyplina: L.dysc, przedmecz: wyjsciePlazyFP(L, rozgrywki) }, ...(termin ? { termin } : {}), stroje }; // 2.1.27: wyjście na plaży wg rangi (przedmecz), termin plaży
+  return { hala: halaZRozstrzygnieciem(m, hala), dyscyplina: { ...profil, obiekt: obiektZLawka, dyscyplina: L.dysc, przedmecz: wyjsciePlazyFP(L, rozgrywki), ...({ nazwaRozgrywek: [L.nazwa, (rozgrywki as { etap?: string }).etap].filter(Boolean).join(" · ") } as object) }, ...(termin ? { termin } : {}), stroje }; // 2.1.27: wyjście na plaży wg rangi (przedmecz), termin plaży
 }
 

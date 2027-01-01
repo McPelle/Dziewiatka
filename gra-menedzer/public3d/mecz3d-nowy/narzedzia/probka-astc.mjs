@@ -1,0 +1,9 @@
+#!/usr/bin/env node
+// node narzedzia/probka-astc.mjs — bloki wzorca z próby na karcie (window.__kompresja.proba) do narzedzia/probka-astc.json; test-astc.ts czyta je bez przeglądarki.
+//   Drugi odczyt robi niezależny dekoder (python3, pakiet texture2ddecoder); bez niego próbka się nie zapisze.
+import { execFileSync } from "node:child_process"; import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { fileURLToPath } from "node:url"; import { otworz, UA } from "./przegladarka.mjs";
+const TU = path.dirname(fileURLToPath(import.meta.url)), s = await otworz({ hash: "tylko=scena&ziarno=5&profil=iphone17promax&widzowie=500", ua: UA.iphone, okno: { width: 440, height: 440 }, dpr: 1 });
+await s.p.waitForFunction(() => window.__kompresja?.proba, null, { timeout: 900000, polling: 500 }); const q = await s.p.evaluate(() => window.__kompresja.proba), skrot = await s.p.evaluate(() => window.__kompresja.skrot); await s.zamknij();
+console.log(JSON.stringify({ ok: q.ok, srednia: q.srednia, najwieksza: q.najwieksza, poziomy: q.poziomy, ms: Math.round(q.ms), blad: q.blad, skrot })); const W = 64, H = 64, wy = { skrot };
+for (const n of ["srgb", "liniowa"]) { const b = Buffer.from(q.bloki[n]); wy[n] = b.toString("base64"); const o = execFileSync("python3", ["-c", "import sys,texture2ddecoder as t\nd=sys.stdin.buffer.read();x=t.decode_astc(d,64,64,4,4);b=bytearray(x)\nb[0::4],b[2::4]=b[2::4],b[0::4]\nsys.stdout.buffer.write(bytes(b))"], { input: b, maxBuffer: 1e7 }); if (o.length !== W * H * 4) throw new Error("dekoder niezależny"); wy[`${n}Niezalezny`] = zlib.deflateSync(o, { level: 9 }).toString("base64"); }
+fs.writeFileSync(path.join(TU, "probka-astc.json"), JSON.stringify(wy, null, 1) + "\n"); console.log("zapisane", fs.statSync(path.join(TU, "probka-astc.json")).size, "B"); process.exit(0);

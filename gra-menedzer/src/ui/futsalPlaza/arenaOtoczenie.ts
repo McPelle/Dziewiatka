@@ -19,7 +19,7 @@ export function morze(g: THREE.Group, zBrzeg: number, slonce: THREE.Vector3, lek
   const dl = 1400, gl = 650; const geo = new THREE.PlaneGeometry(dl, gl, lekka ? 90 : 220, lekka ? 45 : 110); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, zBrzeg - gl / 2);
   const mat = new THREE.ShaderMaterial({ transparent: false, fog: false,
     uniforms: { czas: { value: 0 }, slonce: { value: slonce }, brzeg: { value: zBrzeg }, gleboka: { value: new THREE.Color(jezioro ? 0x1f4a52 : 0x0f3d5c) }, plytka: { value: new THREE.Color(jezioro ? 0x3d6b5f : 0x2a8a8c) },
-      niebo: { value: niebo?.zenit.clone() ?? new THREE.Color(0x8fbbe0) }, horyzont: { value: niebo?.horyzont.clone() ?? new THREE.Color(MGLA.kolor) }, sila: { value: jezioro ? 0.35 : 1 }, blisko: { value: jezioro ? MGLA.blisko : 160 }, daleko: { value: jezioro ? MGLA.daleko : 860 } },
+      niebo: { value: niebo?.zenit.clone() ?? new THREE.Color(0x8fbbe0) }, horyzont: { value: niebo?.horyzont.clone() ?? new THREE.Color(MGLA.kolor) }, sila: { value: jezioro ? 0.12 : 0.85 }, blisko: { value: jezioro ? MGLA.blisko : 160 }, daleko: { value: jezioro ? MGLA.daleko : 860 } },
     vertexShader: /* glsl */ `
       uniform float czas; uniform float brzeg; uniform float sila; varying vec3 vSw; varying vec3 vN; varying float vPiana;
       vec3 fala(vec2 kier, float dlugosc, float amp, float stromosc, vec3 p, inout vec3 t, inout vec3 b) { float k = 6.2832 / dlugosc; float c = sqrt(9.81 / k); vec2 d = normalize(kier);
@@ -31,11 +31,11 @@ export function morze(g: THREE.Group, zBrzeg: number, slonce: THREE.Vector3, lek
         p += o * tlum; vN = normalize(cross(b, t)); vPiana = smoothstep(0.08, 0.3, o.y) * (1.0 - smoothstep(0.0, 60.0, brzeg - p.z)) + (1.0 - smoothstep(0.0, 4.0, brzeg - p.z));
         vec4 w = modelMatrix * vec4(p, 1.0); vSw = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 slonce; uniform vec3 gleboka; uniform vec3 plytka; uniform vec3 niebo; uniform vec3 horyzont; uniform float brzeg; uniform float czas; uniform float blisko; uniform float daleko; varying vec3 vSw; varying vec3 vN; varying float vPiana;
+      uniform vec3 slonce; uniform vec3 gleboka; uniform vec3 plytka; uniform vec3 niebo; uniform vec3 horyzont; uniform float brzeg; uniform float czas; uniform float blisko; uniform float daleko; uniform float sila; varying vec3 vSw; varying vec3 vN; varying float vPiana;
       float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
       float sz(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
       void main() { vec3 V = normalize(cameraPosition - vSw); float d = length(cameraPosition - vSw);
-        vec2 q = vSw.xz * 0.35 + vec2(czas * 0.05, czas * 0.08); vec3 n = normalize(vN + vec3(sz(q) - 0.5, 0.0, sz(q + 7.3) - 0.5) * 0.35 * exp(-d / 180.0)); // drobna fala (detal)
+        vec2 q = vSw.xz * 0.35 + vec2(czas * 0.05, czas * 0.08); vec3 n = normalize(vN + vec3(sz(q) - 0.5, 0.0, sz(q + 7.3) - 0.5) * (0.07 + 0.17 * sila) * exp(-d / 180.0)); // drobna fala (detal)
         vec3 R = reflect(-V, n); float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
         vec3 odb = mix(horyzont, niebo, pow(clamp(R.y, 0.0, 1.0), 0.5)); float sp = pow(max(dot(R, normalize(slonce)), 0.0), 380.0) * 7.0 + pow(max(dot(R, normalize(slonce)), 0.0), 40.0) * 0.25;
         float gl = smoothstep(0.0, 40.0, brzeg - vSw.z); vec3 woda = mix(plytka, gleboka, gl);

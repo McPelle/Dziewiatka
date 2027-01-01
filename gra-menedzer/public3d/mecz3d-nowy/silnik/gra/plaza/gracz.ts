@@ -1,6 +1,7 @@
 // STEROWANIE PALCEM NA PLAŻY — te same przyciski, prostszy zestaw i własne zasady: na nierównym piasku gra się w powietrzu. Podanie na kilka metrów idzie dołem, dalsze
 // samo leci na klatkę; „górą” — na głowę albo pod przewrotkę. STRZAŁ do lecącej piłki: tyłem do bramki przewrotka, przodem wolej; do leżącej — z piasku.
 // ZWÓD bez gałki podbija piłkę do góry (potem wolej). Obrona: PRESSING i WŚLIZG jak w hali. Wolny bije sfaulowany, bez muru. Bramkarz rzuca, gdzie pokazuje gałka.
+import { CZAS_WYJSCIA, podwoj, doWykonawcy, gotowyDoWznowienia } from "../polecenia";
 import { obrocKu } from "../../../../../src/ui/mecz3d/rdzen/ciala";
 import { BY, BZ, H, HX, HZ, kl, lin, rampa, znak, type P2, type Strona } from "../model";
 import { tempoGalki, type Polecenie, type Wejscie } from "../wejscie";
@@ -20,6 +21,8 @@ function wybierz(g: GraPlazy, z: Zaw | null): Zaw | null {
 function zamiar(g: GraPlazy, z: Zaw) { const b = g.bufor?.akcja.b, k = g.dr[z.sd].kier, nr = g.nrDotk; if (b === "strzal" || b === "technicznie") { const tylem = z.c.h[0] * k < 0.25, wysoko = !!naWysokosci(g, 1.5); z.zam = wysoko && tylem ? { nr, co: "przewrotka", y: 1.5 } : wysoko && H(HX * k - g.b.p[0], g.b.p[2]) < 6.5 ? { nr, co: "glowa", y: Math.min(z.wzrost / 100 + 0.1, 1.98) } : { nr, co: "wolej", y: 0.68 }; } else if (z.zam?.nr !== nr) z.zam = { nr, co: "przyjecie", y: 0.95 }; }
 export function krokGracza(g: GraPlazy, we: Wejscie, dt: number) {
   const D = g.dr[g.czl!], m = H(we.x, we.z), o = g.wl, z = (g.ster = wybierz(g, g.ster)); if (!z) return; const c = z.c, w = g.faza === "wznowienie" ? g.wzn : null;
+  if (g.wzn?.typ === "karny" && g.wzn.sd !== g.czl && (g.faza === "wznowienie" || g.t - g.tKop < 0.12)) { if (Math.abs(we.z) > 0.35) g.wyborBr = we.z > 0 ? 1 : -1; if (g.faza === "wznowienie") return; } // karny rywala: gałką wybierasz stronę rzutu bramkarza
+  if (g.seria && g.faza === "gra") { if (!z.a) g.wSerii(z); return; } // Przepis 10.3: w serii reszta drużyny zostaje na miejscu
   if (w?.kto === z && !w.rozb) { const strz = w.typ === "karny" || w.typ === "wolny", x = strz ? HX * D.kier - c.p[0] : we.x, y = strz ? we.z * BZ - c.p[1] : we.z, n = H(x, y); if (strz || m > 0.2) obrocKu(c, x / n, y / n, kl(7 * dt, 0, 1)); w.cel = m > 0.2 ? [we.x, we.z] : [0, 0]; }
   if (g.faza === "gra" && z.stun <= 0 && (!z.a || z.a.r === "zwod") && g.trzyma !== z) {
     g.reczny = true; const leci = !o && !g.trzyma, moja = leci && (g.adresat === z || (g.adresat?.sd !== z.sd && D.press === z)), gora = g.b.p[1] > 0.7 || g.b.v[1] > 1.5;
@@ -29,17 +32,18 @@ export function krokGracza(g: GraPlazy, we: Wejscie, dt: number) {
     else { let x = we.x / m, y = we.z / m; if (moja) { const px = z.prz.x - c.p[0], pz = z.prz.z - c.p[1], n = H(px, pz) || 1; if (px * x + pz * y > -0.2 * n) { x = x * 0.3 + (px / n) * 0.7; y = y * 0.3 + (pz / n) * 0.7; } } g.idz(z, c.p[0] + x * 6, c.p[1] + y * 6, c.vMax * (we.sprint ? 1 : tempoGalki(m)) * (o === z ? (z.niesie ? 0.6 : 0.9) : 1), 1); }
   }
   for (const p of we.polecenia) polecenie(g, z, p, we);
-  const b = g.bufor; if (b && g.t > b.do) g.bufor = null; else if (b && g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); }
+  const b = g.bufor; if (b && g.t > b.do) g.bufor = null; else if (b && gotowyDoWznowienia(g, g.ster)) { g.bufor = null; zagraj(g, g.ster!, b.akcja, we, false); } else if (b && g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); }
 }
 /** Strzał z powietrza: kierunek i wysokość z gałki i paska, reszta (chwila i miejsce uderzenia) z lotu piłki. */
 function celuj(g: GraPlazy, pl: Plan, z: Zaw, p: Polecenie, we: Pick<Wejscie, "x" | "z">) { const q = planGracza(g, z, p, we); if (q && q.typ === "strzal") { pl.cel = [...q.cel]; pl.sila = kl(pl.sila * 0.4 + q.sila * 0.6, 0.3, 1); } }
-function polecenie(g: GraPlazy, z: Zaw, p: Polecenie, we: Wejscie) {
-  const o = g.wl, br = g.bramkarz(z.sd), m = H(we.x, we.z); if (p.b === "zmiana") return zmien(g, z);
+function polecenie(g: GraPlazy, z0: Zaw, p: Polecenie, we: Wejscie) {
+  const z = doWykonawcy(g, z0, p); if (!z) return;
+  const o = g.wl, br = g.bramkarz(z.sd), m = H(we.x, we.z); if (p.b === "zmiana") return zmien(g, z); if (p.b === "podwojenie") return void podwoj(g, z); if (p.b === "wyjscie") { g.wyjscieDo[z.sd] = g.t + CZAS_WYJSCIA; return; }
   if (p.b === "zwod") { if (o !== z) return; if (m < 0.2 && !z.niesie && g.b.p[1] < 0.35) return podnies(g, z); const s = we.x * -z.c.h[1] + we.z * z.c.h[0]; zwod(g, z, (Math.abs(s) > 0.2 ? znak(s) : g.los.n() < 0.5 ? -1 : 1) as 1 | -1); return; }
   if (p.b === "wslizg") { if (g.faza !== "gra" || (o && o.sd === z.sd)) return; const a = o?.a; if (a?.r === "kop" && !a.zrobione && a.plan && a.plan.styl !== "przewrotka") { const x = a.plan.cel[0] - g.b.p[0], y = a.plan.cel[2] - g.b.p[2], n = H(x, y) || 1, L = kl(((z.c.p[0] - g.b.p[0]) * x + (z.c.p[1] - g.b.p[2]) * y) / n + 0.2, 0.6, 3.5); klad(g, z, g.b.p[0] + (x / n) * L, g.b.p[2] + (y / n) * L); } else wslizg(g, z); return; }
   if (p.b === "oslona") { if (o === z) { const r = g.najblizszy(z.c.p[0], z.c.p[1], (1 - z.sd) as Strona, null, false).z; if (r) { const x = z.c.p[0] - r.c.p[0], y = z.c.p[1] - r.c.p[1], n = H(x, y) || 1; g.idz(z, z.c.p[0] + (x / n) * 1.5, z.c.p[1] + (y / n) * 1.5, 1.1, 1); } } return; }
   if (br && g.trzyma === br && !br.a && (g.faza === "gra" || g.wzn?.gotowy)) { const pl = planGracza(g, br, p, we); if (pl) g.kopnij(br, pl); return; }
-  if (o === z || (g.faza === "wznowienie" && g.wzn?.kto === z && g.wzn.gotowy)) { if (z.a?.r === "zwod") z.a = null; if (!z.a) zagraj(g, z, p, we, false); } else if (g.faza === "gra") g.bufor = { akcja: p, do: g.t + 1.3 };
+  if (o === z || (g.faza === "wznowienie" && g.wzn?.kto === z && g.wzn.gotowy)) { if (z.a?.r === "zwod") z.a = null; if (!z.a) zagraj(g, z, p, we, false); else if (z.a.r !== "kop") g.bufor = { akcja: p, do: g.t + (g.faza === "gra" ? 1.3 : 2.5) }; /* wstaje albo przyjmuje: polecenie czeka, aż skończy */ } else if (g.faza === "gra") g.bufor = { akcja: p, do: g.t + 1.3 };
 }
 const zagraj = (g: GraPlazy, z: Zaw, p: Polecenie, we: Wejscie, pierwsza: boolean) => { const pl = planGracza(g, z, p, we); if (!pl) return; const wPowietrzu = g.b.p[1] > 0.35; g.kopnij(z, { ...pl, ...(pierwsza ? { zPierwszej: true } : {}), ...(wPowietrzu ? { wolej: true } : {}) }); };
 function adresat(g: GraPlazy, z: Zaw, ux: number, uz: number, chce: number): Zaw | null {

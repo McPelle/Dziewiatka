@@ -3,7 +3,8 @@
 // Skład, miejsca w ustawieniu, numery i trener z gry (engine/realizmMeczu/oprawaTV.planszaSkladuTV — te same dane co plansza TV), twarze z ui/Twarz.
 import React, { useSyncExternalStore } from "react";
 import * as THREE from "three";
-import { TwarzSztabu, TwarzZawodnika } from "../../../../src/ui/Twarz";
+import { TwarzSztabu } from "../../../../src/ui/Twarz";
+import { TwarzWMeczu } from "./PortretMeczowy";
 import { planszaSkladuTV, type PlanszaSkladuTV } from "../../../../src/engine/realizmMeczu/oprawaTV";
 import { oprawaRozgrywek } from "../../../../src/engine/realizmMeczu";
 import { dnaTreneraKlubu } from "../../../../src/engine/generatorAkcji/trenerAI";
@@ -11,7 +12,7 @@ import { zacznijPrzedmecz } from "../../../../src/ui/mecz3d/przedmecz/flaga";
 import type { MeczLive } from "../../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../../src/engine/types";
 
-const CZAS = 4.4, KROK_WEJSCIA = 0.07, W = 92, H = 118;
+const ZJAZD = 2.6, CZAS = 4.4, KROK_WEJSCIA = 0.07, W = 92, H = 118;
 interface Pokaz { pl: PlanszaSkladuTV; sd: 0 | 1; baza: string; dodatek: string; karty: (HTMLDivElement | null)[]; cienie: (HTMLDivElement | null)[]; ramka: HTMLDivElement | null; tytul: HTMLDivElement | null }
 let pokaz: Pokaz | null = null; const sluchacze = new Set<() => void>(), ustaw = (p: Pokaz | null) => { pokaz = p; for (const f of sluchacze) f(); };
 const g = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -27,7 +28,7 @@ export function KartySkladu({ s }: { s: StanGry }) {
         <div style={{ position: "absolute", left: 7, top: 3, color: napis, font: "800 23px system-ui, sans-serif", lineHeight: "26px" }}>{z.nr || ""}</div>
         <div style={{ position: "absolute", left: 8, top: 29, color: napis, opacity: 0.85, font: "700 10px system-ui, sans-serif" }}>{z.slot || z.poz}</div>
         {z.k ? <div style={{ position: "absolute", right: 6, top: 6, width: 16, height: 16, borderRadius: 3, background: "#f4c430", color: "#111", font: "800 11px/16px system-ui, sans-serif", textAlign: "center" }}>K</div> : null}
-        <div style={{ position: "absolute", left: 22, top: 24, width: 64, height: 64 }}>{zw ? <TwarzZawodnika s={s} z={zw} rozmiar={64} /> : null}</div>
+        <div style={{ position: "absolute", left: 22, top: 24, width: 64, height: 64 }}>{zw ? <TwarzWMeczu s={s} z={zw} rozmiar={64} /> : null}</div>
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "4px 3px 5px", background: "rgba(8,16,30,.92)", borderTop: `2px solid ${p.dodatek}`, color: "#fff", font: `800 ${dl > 13 ? 9 : dl > 10 ? 10.5 : 12.5}px system-ui, sans-serif`, textAlign: "center", whiteSpace: "nowrap" }}>{z.nazwisko.toLocaleUpperCase("pl-PL")}</div>
       </div></React.Fragment>; })}
     <div ref={(e) => { p.tytul = e; }} style={{ position: "absolute", left: "max(18px, env(safe-area-inset-left))", top: 14, padding: "8px 16px 8px 13px", background: "linear-gradient(90deg, rgba(9,18,32,.94), rgba(9,18,32,.6))", borderLeft: `4px solid ${p.dodatek}`, borderRadius: 3, color: "#fff", opacity: 0 }}>
@@ -38,12 +39,19 @@ export function KartySkladu({ s }: { s: StanGry }) {
   </div>;
 }
 
-export interface OpcjeKart { s: StanGry; m: MeczLive; kamera: THREE.PerspectiveCamera; rysuj: () => void; W: () => number; H: () => number; boisko: { dl: number; sz: number }; stroje: [[string, string], [string, string]]; stoi: () => boolean; anulowano: () => boolean; widac: (b: boolean) => void; klatka?: (t: number, dt: number, cel: [number, number, number]) => void; czasNaKlatke?: () => number | undefined }
+export interface OpcjeKart { s: StanGry; m: MeczLive; kamera: THREE.PerspectiveCamera; rysuj: () => void; W: () => number; H: () => number; boisko: { dl: number; sz: number }; stroje: [[string, string], [string, string]]; stoi: () => boolean; anulowano: () => boolean; widac: (b: boolean) => void; /** sama piłka na środku boiska (zjazd kamery) */ pilka?: (b: boolean) => void; klatka?: (t: number, dt: number, cel: [number, number, number]) => void; czasNaKlatke?: () => number | undefined }
 /** Pokaz obu jedenastek; obietnica spełnia się po gościach albo po dotknięciu. */
 export async function odegrajKarty(o: OpcjeKart): Promise<void> {
   const koniecFlagi = zacznijPrzedmecz(), P = new THREE.Vector3(); let dalej = true, od = performance.now(); const pomin = () => { if (performance.now() - od > 700) dalej = false; }; /* drugie z dwóch szybkich dotknięć (pominięcie tunelu) nie zabiera od razu kart */ window.addEventListener("pointerdown", pomin); o.widac(false);
   try { const op = oprawaRozgrywek(o.s, o.m); for (const sd of [0, 1] as const) { if (!dalej || o.anulowano()) break; const pl = planszaSkladuTV(o.s, o.m, sd ? "gosc" : "dom", op); if (pl.xi.length < 7) continue; await druzyna(pl, sd); } } catch (e) { console.warn("[karty składu]", e); }
-  ustaw(null); window.removeEventListener("pointerdown", pomin); o.widac(true); setTimeout(koniecFlagi, 300);
+  ustaw(null); try { if (dalej && !o.anulowano()) await zjazd(); } catch (e) { console.warn("[zjazd]", e); } window.removeEventListener("pointerdown", pomin); o.widac(true); setTimeout(koniecFlagi, 300);
+  /** Zjazd z góry na środek boiska: kamera schodzi po łuku do piłki leżącej na środku i kończy tuż nad trawą; potem pierwszy gwizdek. */
+  function zjazd(): Promise<void> {
+    o.pilka?.(true); return new Promise((ok) => { let t = 0, ost = performance.now(), n = 0; const krok = () => {
+      if (!dalej || o.anulowano()) return ok(); const teraz = performance.now(), ms = teraz - ost; ost = teraz; if (o.stoi()) return void requestAnimationFrame(krok); const dt = o.czasNaKlatke?.() ?? Math.min(0.05, ms / 1000); t += n ? dt : 0; n++;
+      const e = g(0, 1, t / ZJAZD), y = Math.exp(Math.log(46) + (Math.log(0.44) - Math.log(46)) * e), r = 1.55 + (y - 0.44) * 0.62, kat = 1.15 - 0.75 * e, c = o.kamera, cel: [number, number, number] = [0, 0.1, 0]; // wysokość maleje wykładniczo: w dole ruch jest wolny i dokładny
+      c.position.set(Math.cos(kat) * r, y, Math.sin(kat) * r); c.lookAt(...cel); c.fov = 36 - 5 * e; c.aspect = o.W() / o.H(); c.updateProjectionMatrix(); c.updateMatrixWorld(true); try { o.klatka?.(teraz / 1000, dt, cel); } catch { /* bez życia sceny */ } o.rysuj(); if (t >= ZJAZD + 0.7) return ok(); requestAnimationFrame(krok); }; requestAnimationFrame(krok); });
+  }
   function druzyna(pl: PlanszaSkladuTV, sd: 0 | 1): Promise<void> {
     const [baza, dodatek] = o.stroje[sd], q: Pokaz = { pl, sd, baza, dodatek, karty: [], cienie: [], ramka: null, tytul: null }, linie = [...new Set(pl.xi.map((z) => Math.round(z.y / 12)))].sort((a, b) => a - b), kier = sd ? -1 : 1; ustaw(q);
     return new Promise((ok) => { let t = 0, ost = performance.now(), n = 0; const krok = () => {

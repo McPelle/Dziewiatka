@@ -2,7 +2,7 @@
 // więc zostają po stronie strony, ale ciasno: większość wierzchołków danego kształtu się nie rusza, wystarczy spis ruszonych i ich liczby — rozpakowanie daje te same bity. Kształty gęste (strój jednej
 // osoby rusza się cały) zostają w połówkach, czyli z dokładnością, z jaką i tak rysuje je karta (setne części milimetra).
 // Kto zajrzy do kształtu (twarz kolejnej osoby, zbliżenie, następny mecz), dostaje z powrotem zwykłą tablicę. Po chwili spokoju wraca ona do ciasnej postaci — z tym, co ktoś w niej zmienił.
-import * as THREE from "three"; import { pustyMorf } from "./morfyBezBuforow";
+import * as THREE from "three"; import { pustyMorf } from "./morfyBezBuforow"; import { schowajTablice, zwyklaTablica } from "./tablicaAtrybutu";
 
 type Tab = Float32Array | Int16Array | Int8Array | Uint8Array | Uint16Array; type Klasa = { new (n: number): Tab; new (b: ArrayBufferLike, od: number, n: number): Tab; BYTES_PER_ELEMENT: number };
 interface Paczka { T: Klasa; n: number; krok: number; maska: Uint8Array; dane: Tab; /** liczby w połówkach */ pol?: true; rozpakowana?: WeakRef<Tab> }
@@ -27,12 +27,12 @@ export function rozpakuj(p: Paczka): Tab {
 }
 const paczki = new WeakMap<Tab, Paczka | 0>(); // jedna tablica w dwóch atrybutach = jedna paczka
 const okno = (): { __naKarcieSuma?: boolean; __ciasne?: unknown } => (typeof window !== "undefined" ? window : globalThis) as never;
-const zwykla = (a: THREE.BufferAttribute, w: Tab) => Object.defineProperty(a, "array", { configurable: true, enumerable: true, writable: true, value: w });
+const zwykla = (a: THREE.BufferAttribute, w: Tab): void => zwyklaTablica(a, w);
 const ciasny = (a: THREE.BufferAttribute): boolean => !!Object.getOwnPropertyDescriptor(a, "array")?.get;
 
 /** Osobno, żeby domknięcia trzymały paczkę, a nie zwykłą tablicę. */
 function podmien(a: THREE.BufferAttribute, p: Paczka, ruszony: (a: object) => void): void {
-  Object.defineProperty(a, "array", { configurable: true, enumerable: true, get: () => { ruszony(a); let D = p.rozpakowana?.deref(); if (!D) { D = rozpakuj(p); p.rozpakowana = new WeakRef(D); stanCiasnych.rozpakowane++; stanCiasnych.mbRozpakowane += D.byteLength / 1048576; } zwykla(a, D); return D; }, set: (w: Tab) => { ruszony(a); zwykla(a, w); } });
+  schowajTablice<Tab>(a, () => { ruszony(a); let D = p.rozpakowana?.deref(); if (!D) { D = rozpakuj(p); p.rozpakowana = new WeakRef(D); stanCiasnych.rozpakowane++; stanCiasnych.mbRozpakowane += D.byteLength / 1048576; } zwykla(a, D); return D; }, (w) => { ruszony(a); zwykla(a, w); });
 }
 
 export class CiasneKsztalty {

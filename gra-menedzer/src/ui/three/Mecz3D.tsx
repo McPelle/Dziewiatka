@@ -203,7 +203,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
   const [model, setModel] = useState(modeleGotowe());
   ustawDnaTrenera(dnaTreneraGracza(s)); try { ustawBudoweTrenera(budowaTreneraGracza(s)); } catch { /* bez budowy — z DNA */ }
   useEffect(() => { void ladujRuchStudio().catch(() => false); }, []); // klipy studia ruchu: plik binarny pobierany przy wejściu w mecz 3D (raz, z pamięcią podręczną)
-  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 8000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
+  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 30000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
 
   useEffect(() => {
     const el = host.current as unknown as HTMLElement | null;

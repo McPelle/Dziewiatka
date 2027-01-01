@@ -3,6 +3,7 @@
 // arena plażowa z piaskiem i trybunami), z profilem dyscypliny (profilDyscypliny3d: wymiary z Przepisu 1, piłka z Przepisu 2, podłoże,
 // kamery, stroje wg Przepisu 4 — modelPostaci) i minutami z silnika hali (minutaFP: gole w minutach relacji, faule akumulowane, czerwona
 // kartka) — wynik sceny = wynik ligi (jeden organizm). Mostem jest mecz3d/mostFP (sesja 4): ZrodloFP + HalaSceny.
+import { Mecz3DFPNowy, nowyMeczWlaczony } from "../mecz2/przelacznik";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
@@ -63,7 +64,9 @@ const bezRzutu10m = (w: MinutaFP): { dom?: boolean; gosc?: boolean } | undefined
 };
 
 /** Przycisk „Obejrzyj mecz w 3D” i scena na pełnym ekranie (zamknięcie po meczu albo przyciskiem). */
-export function Mecz3DFP({ s, mecz }: { s: StanGry; mecz: { L: LigaFP; kol: number; m: MeczFP; obiekt: Obiekt; nazwy: [string, string] } | null }) {
+/** Nowy albo dotychczasowy mecz — wg przełącznika w ustawieniach (decyzja zapada przy otwarciu meczu i nie zmienia się w trakcie). */
+export function Mecz3DFP(p: Parameters<typeof Mecz3DFPDotad>[0]) { const [nowy] = useState(nowyMeczWlaczony); return nowy ? <Mecz3DFPNowy {...p} /> : <Mecz3DFPDotad {...p} />; }
+function Mecz3DFPDotad({ s, mecz }: { s: StanGry; mecz: { L: LigaFP; kol: number; m: MeczFP; obiekt: Obiekt; nazwy: [string, string] } | null }) {
   const [gra, setGra] = useState(false);
   useEffect(() => { void wczytajHerbyFederacji(); }, []); // herby kadr i spis strojów przed budową sceny (koszulka, koło środkowe)
   if (!mecz) return null;
