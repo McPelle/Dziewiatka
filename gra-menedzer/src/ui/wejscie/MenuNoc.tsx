@@ -52,12 +52,13 @@ function KartaGlowna({ u, nad, tytul, pod, znak, na, etykieta }: { u: UkladMenu;
 }
 /** Kafel z obrazem: tytuł na dole, ikona w rogu (wysoki kafel) albo przy tytule (niski). */
 function Kafel({ wys, pismo: pismo0, pod, tytul, opis: opis0, ikona, obraz, poz, na, szer, u, waski }: { wys: number; pismo: number; pod: number; tytul: string; opis?: string; ikona: string; obraz: unknown; poz: string; na: () => void; szer: string; u: UkladMenu; /** trzy kafle w rzędzie: ikona nad tytułem, mniejsze pismo, bez opisu */ waski?: boolean }) {
-  const kolumna = waski || u.kolumnyKafli === 4, pismo = waski ? pismo0 * 0.84 : pismo0, opis = waski ? undefined : opis0, wysoki = wys >= 128 && !kolumna, znak = pismo * 1.55;
+  const kolumna = waski || u.kolumnyKafli === 4, pismo = waski ? pismo0 * 0.84 : u.kolumnyKafli === 4 && szer === "16%" ? pismo0 * 0.93 /* pięć kafli w rzędzie: „Ustawienia” i „menedżera” z oddechem od brzegu */ : pismo0, opis = waski ? undefined : opis0, wysoki = wys >= 128 && !kolumna, znak = pismo * 1.55;
   return <Pressable onPress={na} accessibilityRole="button" accessibilityLabel={opis0 ? `${tytul}. ${opis0}` : tytul} {...WYBOR} style={(s: StanPrzycisku) => ({ width: szer as `${number}%`, flexGrow: 1, height: wys, ...szklo(s, Math.max(12, wys * 0.075)) })}>
     <Obrazek src={uriZasobu(obraz)} poz={poz} /><Warstwa tlo="linear-gradient(0deg, rgba(5,9,16,.84) 0%, rgba(5,9,16,.44) 36%, rgba(5,9,16,0) 72%), linear-gradient(90deg, rgba(5,9,16,.52) 0%, rgba(5,9,16,0) 64%)" />
     {wysoki ? <View style={{ position: "absolute", left: pismo * 0.6, top: pismo * 0.55, width: znak, height: znak, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(7,12,20,.62)", borderWidth: 1, borderColor: "rgba(255,255,255,.2)" }}><Ikona nazwa={ikona} rozmiar={pismo * 0.95} kolor={AKCENT} /></View> : null}
-    <View style={{ position: "absolute", left: pismo * 0.65, right: pismo * 0.45, bottom: pismo * 0.5, flexDirection: kolumna ? "column" : "row", alignItems: kolumna ? "flex-start" : "center", gap: pismo * (waski ? 0.2 : 0.4) }}>
-      {wysoki ? null : <Ikona nazwa={ikona} rozmiar={pismo * 1.25} kolor={AKCENT} />}
+    {kolumna ? <View style={{ position: "absolute", left: pismo * 0.6, top: pismo * 0.5 }}><Ikona nazwa={ikona} rozmiar={pismo * 1.1} kolor={AKCENT} /></View> : null /* niski kafel: ikona zawsze w górnym rogu, tytuł na dole — pod dwoma wierszami tytułu nie stoi na literach */}
+    <View style={{ position: "absolute", left: pismo * 0.65, right: pismo * 0.45, bottom: pismo * 0.5, flexDirection: "row", alignItems: "center", gap: pismo * 0.4 }}>
+      {wysoki || kolumna ? null : <Ikona nazwa={ikona} rozmiar={pismo * 1.25} kolor={AKCENT} />}
       <View style={{ flexShrink: 1, minWidth: 0, ...web({ filter: "drop-shadow(0 2px 5px rgba(0,0,0,.8))" }) }}><Naglowek rozmiar={pismo} wiersze={2} cien={false}>{tytul}</Naglowek>{opis && (wysoki ? u.typ !== "pion" || szer === "100%" : u.typ === "szeroki") ? <Drobny rozmiar={pod} styl={{ marginTop: 2 }}>{opis}</Drobny> : null}</View>
     </View>
   </Pressable>;
