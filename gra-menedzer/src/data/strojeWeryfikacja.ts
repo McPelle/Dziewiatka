@@ -7,7 +7,7 @@
 // Źródła (dozwolone): oficjalne sklepy klubów (sklep.legia.com, sklep.rakow.com, sklep.slaskwroclaw.pl, sklep.piast-gliwice.eu,
 // sklep.gkskatowice.eu, sklep.lechpoznan.pl, sklep.korona-kielce.pl, wisla-plock.pl/fanshop, shop.wislakrakow.com),
 // footyheadlines.com (listy kompletów 2026-27 Ekstraklasy, I i II ligi), flashscore.pl (przegląd koszulek Ekstraklasy 2026/27),
-// echodnia.eu (Radomiak — 3 stroje bramkarzy), arkowcy.pl (Arka — koszulki 2026/27); bramkarze 12 klubów: zdjęcia kadry 2026/27 na oficjalnych stronach klubów (odczyt 1.01.2027, sama koszulka).
+// echodnia.eu (Radomiak — 3 stroje bramkarzy), arkowcy.pl (Arka — koszulki 2026/27); bramkarze 12 klubów: zdjęcia kadry 2026/27 na oficjalnych stronach klubów (odczyt 1.01.2027, sama koszulka); bramkarze 11 klubów Ekstraklasy: galerie z meczów 2026/27 na stronach Lecha, Cracovii i Górnika (cały strój).
 // Niedostępne: footballkitarchive.com (Cloudflare + zakaz dla botów AI w robots.txt — nie obchodzimy), sklepy Widzewa, Motoru
 // i Górnika Zabrze (403), Wikipedia (429 — wycofanie), Facebook/Instagram (zakaz).
 
@@ -38,23 +38,23 @@ const br = (...x: StanKompletu[]): [StanKompletu, StanKompletu, StanKompletu] =>
 
 export const WERYFIKACJA_STROJOW_2627: Record<string, WeryfikacjaKlubu> = {
   // ——— PKO BP Ekstraklasa ———
-  "Cracovia": { poziom: 1, pole: P3, br: br("2026/27", "real", "real"), zrodla: ["https://cracovia.pl/players", FH_E, FS], uwaga: "trzeci — koszulka pamięci Jana Pawła II" },
-  "GKS Katowice": { poziom: 1, pole: P3, br: br("2026/27"), zrodla: [FH_E, FS, "https://sklep.gkskatowice.eu/produkt/macron/pilka-nozna-mezczyzn/koszulka-bramkarska-czerwona-sezon-2026-27"], uwaga: "bramkarska czerwona (Macron)" },
+  "Cracovia": { poziom: 1, pole: P3, br: br("2026/27", "2026/27", "2026/27"), zrodla: ["https://cracovia.pl/posts/cracovia-12-motor-lublin-galeria/6501", "https://cracovia.pl/posts/znicz-pruszkow-11-cracovia-43-galeria/6317", "https://cracovia.pl/players", FH_E, FS], uwaga: "trzeci — koszulka pamięci Jana Pawła II" },
+  "GKS Katowice": { poziom: 1, pole: P3, br: br("2026/27", "2026/27"), zrodla: ["https://cracovia.pl/posts/gks-katowice-32-cracovia-galeria/6389", FH_E, FS, "https://sklep.gkskatowice.eu/produkt/macron/pilka-nozna-mezczyzn/koszulka-bramkarska-czerwona-sezon-2026-27"], uwaga: "bramkarska czerwona (Macron)" },
   "Górnik Zabrze": { poziom: 1, pole: ["2026/27", "2026/27", "2026/27"], br: br("2026/27"), zrodla: ["https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab", FH_E, FS, "https://www.footyheadlines.com/1583536015/gornik-zabrze-26-27-barborka-special-kit-released.html"], uwaga: "trzeci = specjalny „Barbórka” (czarny ze złotem); sklep klubu 403" },
-  "Jagiellonia Białystok": { poziom: 1, pole: P3, br: BR0, zrodla: [FH_E, FS], uwaga: "sklep klubu bez koszulek bramkarskich w wyszukiwarce" },
-  "Korona Kielce": { poziom: 1, pole: P2, br: br("2026/27", "2026/27"), zrodla: [FH_E, FS, "https://sklep.korona-kielce.pl/?s=bramkarska&post_type=product"], uwaga: "bramkarskie niebieska i zielona" },
-  "Lech Poznań": { poziom: 1, pole: P3, br: br("2026/27"), zrodla: [FH_E, FS, "https://sklep.lechpoznan.pl/odziez/meska/bluza-bramkarska-macron-zielona"], uwaga: "bramkarska zielona (Macron)" },
+  "Jagiellonia Białystok": { poziom: 1, pole: P3, br: br("2026/27", "2026/27"), zrodla: ["https://cracovia.pl/posts/cracovia-31-jagiellonia-bialystok-galeria/6550", "https://www.lechpoznan.pl/galerie,60,lech-poznan-jagiellonia-bialystok-21,4653.html", FH_E, FS], uwaga: "sklep klubu bez koszulek bramkarskich w wyszukiwarce" },
+  "Korona Kielce": { poziom: 1, pole: P2, br: br("2026/27", "2026/27", "2026/27"), zrodla: ["https://www.lechpoznan.pl/galerie,60,lech-poznan-korona-kielce-61,4675.html", FH_E, FS, "https://sklep.korona-kielce.pl/?s=bramkarska&post_type=product"], uwaga: "bramkarskie niebieska i zielona" },
+  "Lech Poznań": { poziom: 1, pole: P3, br: br("2026/27", "2026/27", "2026/27"), zrodla: ["https://cracovia.pl/posts/cracovia-14-lech-poznan-galeria/6603", "https://www.lechpoznan.pl/galerie,60,wisla-plock-lech-poznan-11,4717.html", "https://www.lechpoznan.pl/galerie,60,lech-poznan-ferencvarosi-tc-21,4713.html", FH_E, FS, "https://sklep.lechpoznan.pl/odziez/meska/bluza-bramkarska-macron-zielona"], uwaga: "bramkarska zielona (Macron)" },
   "Legia Warszawa": { poziom: 1, pole: P2, br: br("2026/27", "2026/27"), zrodla: [FH_E, FS, "https://sklep.legia.com/produkt/koszulka-bramkarska-junior-adidas-2026-27-kc5360/", "https://sklep.legia.com/produkt/koszulka-bramkarska-junior-adidas-trefoil-2026-27-jz2851/"], uwaga: "bramkarskie: Lime Burst i szara Trefoil (110-lecie)" },
-  "Motor Lublin": { poziom: 1, pole: P2, br: br("2025/26"), zrodla: [FH_E, FS], uwaga: "sklep klubu 403; bramkarski z sezonu 2025/26" },
+  "Motor Lublin": { poziom: 1, pole: P2, br: br("2026/27"), zrodla: ["https://www.lechpoznan.pl/galerie,60,motor-lublin-lech-poznan-22,4707.html", FH_E, FS], uwaga: "sklep klubu 403; bramkarski z sezonu 2025/26" },
   "Piast Gliwice": { poziom: 1, pole: P3, br: br("2026/27", "2026/27", "2026/27"), zrodla: [FH_E, FS, "https://sklep.piast-gliwice.eu/?s=bramkarska&post_type=product"], uwaga: "bramkarskie 4F: czerwona, miętowa, zielona" },
-  "Pogoń Szczecin": { poziom: 1, pole: P3, br: BR0, zrodla: [FH_E, FS], uwaga: "jest też czwarty komplet" },
+  "Pogoń Szczecin": { poziom: 1, pole: P3, br: br("2026/27"), zrodla: ["https://www.gornikzabrze.pl/aktualnosci/galeria-zdjec-z-meczu-pogon-gornik-foto", FH_E, FS], uwaga: "jest też czwarty komplet" },
   "Radomiak Radom": { poziom: 1, pole: P3, br: br("2026/27", "2026/27", "2026/27"), zrodla: [FH_E, FS, "https://echodnia.eu/radomskie/radomiak-radom-pokazal-stroje-bramkarzy-na-nowy-sezon-pko-bp-ekstraklasy-klub-przygotowal-trzy-rozne-komplety-zobacz-zdjecia/ar/c2p2-29187727"] },
   "Raków Częstochowa": { poziom: 1, pole: P2, br: br("2026/27", "2026/27", "real"), zrodla: [FH_E, FS, "https://sklep.rakow.com/001542055k-koszulka-adidas-bramkarska-2026-2027-zielona.html", "https://sklep.rakow.com/001544356k-koszulka-adidas-bramkarska-2026-2027-czarna.html"] },
-  "Widzew Łódź": { poziom: 1, pole: P3, br: BR0, zrodla: [FH_E, FS], uwaga: "sklep klubu 403" },
-  "Wieczysta Kraków": { poziom: 1, pole: P3, br: BR0, zrodla: [FH_E, FS] },
-  "Wisła Kraków": { poziom: 1, pole: P3, br: br("2026/27"), zrodla: [FH_E, FS, "https://shop.wislakrakow.com/products/kappa-koszulka-bramkarska-26-27-rozowa"], uwaga: "bramkarska różowa (Kappa); jest też czwarty i jubileuszowy na 120-lecie" },
+  "Widzew Łódź": { poziom: 1, pole: P3, br: br("2026/27", "2026/27"), zrodla: ["https://cracovia.pl/posts/cracovia-31-widzew-lodz-galeria/6580", "https://www.lechpoznan.pl/galerie,60,widzew-lodz-lech-poznan-23,4650.html", FH_E, FS], uwaga: "sklep klubu 403" },
+  "Wieczysta Kraków": { poziom: 1, pole: P3, br: br("2026/27"), zrodla: ["https://www.lechpoznan.pl/galerie,60,wieczysta-krakow-lech-poznan-12,4633.html", FH_E, FS] },
+  "Wisła Kraków": { poziom: 1, pole: P3, br: br("2026/27", "2026/27"), zrodla: ["https://www.lechpoznan.pl/galerie,60,lech-poznan-wisla-krakow-31,4685.html", FH_E, FS, "https://shop.wislakrakow.com/products/kappa-koszulka-bramkarska-26-27-rozowa"], uwaga: "bramkarska różowa (Kappa); jest też czwarty i jubileuszowy na 120-lecie" },
   "Wisła Płock": { poziom: 1, pole: P2, br: br("2026/27", "2026/27"), zrodla: [FH_E, FS, "https://wisla-plock.pl/fanshop/?s=bramkarska"], uwaga: "bramkarskie zielona i żółta" },
-  "Zagłębie Lubin": { poziom: 1, pole: P3, br: br("2025/26", "2025/26"), zrodla: [FH_E, FS] },
+  "Zagłębie Lubin": { poziom: 1, pole: P3, br: br("2026/27", "2025/26"), zrodla: ["https://www.lechpoznan.pl/galerie,60,lech-poznan-zaglebie-lubin-22,4691.html", FH_E, FS] },
   "Śląsk Wrocław": { poziom: 1, pole: P2, br: br("2026/27", "2026/27"), zrodla: [FH_E, FS, "https://sklep.slaskwroclaw.pl/?s=bramkarska&post_type=product"], uwaga: "bramkarskie Macron: fioletowa i miętowa" },
   // ——— Betclic 1. Liga ———
   "Arka Gdynia": { poziom: 2, pole: P3, br: br("2026/27", "2026/27", "2026/27"), zrodla: [FH_1, "https://www.arkowcy.pl/artykul/14246/koszulki-meczowe-na-sezon-2026-2027.html"], uwaga: "bramkarskie: czarno-złota, błękitna z bielą, biała z czernią" },
