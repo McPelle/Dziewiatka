@@ -159,6 +159,7 @@ kibice-kolory/tester.ts
 epoka/test-epoka.ts
 rozgrywki/baraze.ts
 mecz3d/nicNieGinie.ts
+mecz3d/strataGola.ts
 audyt-szkolenia/obozy.ts
 audyt-szkolenia/kondycjaAnalityk.ts
 audyt-szkolenia/skautingMlodziezy.ts

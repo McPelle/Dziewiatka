@@ -34,6 +34,8 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 16 | Komentator tylko mówi, bez napisów na ekranie; jeden przełącznik w ustawieniach. | `komentarz3d` [wszystkie.sh] |
 | 17 | Piłki w dokładnym rozmiarze z przepisów, na murawie, w hali i na piasku. | `pilki-rozgrywek` [wszystkie.sh] |
 | 18 | Kariera zawodnika z klubu europejskich pucharów: zawsze właściwa nazwa klubu, a wypożyczonego zawodnika sprzedaje klub macierzysty. | `kluby-uefa/karieryRynku` [wszystkie.sh] |
+| 19 | Po stracie gola każdy zawodnik, bramkarz i ławka reagują inaczej, w piłce 11-osobowej, w hali i na plaży (nowy mecz). | `mecz3d/strataGola` [wszystkie.sh] |
+| 20 | W meczu widać prawdziwe wzory koszulek: obręcze, szachownice, prążki, szarfy i połówki, także na słabszym telefonie. | `ubior` [wszystkie.sh] |
 
 ## 2.2.0 (31.12.2026)
 
