@@ -100,10 +100,13 @@ async function zrobProbe(r: THREE.WebGLRenderer): Promise<boolean> {
 }
 
 let probyZajetej = 0;
-let kolejka: Promise<unknown> = Promise.resolve();
+const czekaja: { t: THREE.Texture; ok: (v: boolean) => void }[] = []; let idzie = false;
+const wielkosc = (t: THREE.Texture): number => { const i = t.image as { width?: number; height?: number } | undefined; return (i?.width ?? 0) * (i?.height ?? 0); };
+/** Największy obraz pierwszy: na początku meczu na karcie leżało naraz 40 MB nieskompresowanej skóry i strojów, bo czekały za drobnymi napisami. */
+async function kolejne(): Promise<void> { if (idzie) return; idzie = true; try { await Promise.resolve(); while (czekaja.length) { let n = 0; for (let i = 1; i < czekaja.length; i++) if (wielkosc(czekaja[i].t) > wielkosc(czekaja[n].t)) n = i; const z = czekaja.splice(n, 1)[0]; z.ok(await jeden(z.t).catch(() => false)); } } finally { idzie = false; } }
 /** Zamienia zawartość tekstury na ASTC (ten sam obiekt, więc materiały zostają). `false` — karta tego nie umie albo coś poszło źle: obraz zostaje bez kompresji i trzeba go wysłać zwyczajnie (`needsUpdate`).
  *  Gdy nie ma jeszcze sceny, też `false`, a kompresja ruszy razem z nią. Wołać, gdy obraz już się nie zmieni (płótno po zamianie znika). Obrazy idą po kolei: na raz na karcie jest najwyżej jeden pełny. */
-export function skompresuj(t: THREE.Texture): Promise<boolean> { const k = kolejka.then(() => jeden(t), () => jeden(t)); kolejka = k; return k; }
+export function skompresuj(t: THREE.Texture): Promise<boolean> { return new Promise((ok) => { czekaja.push({ t, ok }); void kolejne(); }); }
 statKompresji.zrob = skompresuj;
 async function jeden(t: THREE.Texture): Promise<boolean> {
   const r = zywa(), im = t.image as (CanvasImageSource & { width: number; height: number; dataset?: DOMStringMap }) | undefined, W = im?.width ?? 0, H = im?.height ?? 0, srgb = t.colorSpace === THREE.SRGBColorSpace;
