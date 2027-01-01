@@ -26,12 +26,16 @@ const kierunekZa = (z: Zaw, a: Kop, d: Dysc, za: number): P2 => { let h: P2 = [z
 /** Gdzie ma być ciało, gdy piłka jest w miejscu b, a noga (albo czoło) uderza ją `le` przed i `bo` w bok od niego. */
 const skad = (b: readonly number[], h: P2, le: number, bo: number, sk: number): P2 => [b[0] - (h[0] * le + h[1] * bo) * sk, b[2] - (h[1] * le - h[0] * bo) * sk];
 
+/** WYSKOK DO GŁÓWKI: ciało składa się do niej ok. 0,3 s wcześniej, a nogi odrywają się wtedy, gdy szczyt lotu wypadnie w chwili kontaktu. Null — za wcześnie albo za późno, żeby się złożyć. */
+export function akcjaGlowki(z: Zaw, za: number, y: number, /** najmocniejsze wybicie [m/s] */ vMax: number, po: number): Glowka | null {
+  const h = kl(y - z.wzrost * 0.0094 + 0.05, 0, 0.75), vy = Math.min(vMax, Math.sqrt(19.62 * h)), wznosi = h > 0.06 ? vy / 9.81 : 0; if (za < 0.17 || za > Math.max(0.36, wznosi + 0.06)) return null; return { r: "glowka", t: 0, kontakt: za, koniec: za + po, plan: null, zrobione: false, ...(wznosi ? { skok: { od: Math.max(0, za - wznosi), vy } } : {}) };
+}
 /** Układa dojazd dla kopnięcia piłki w locie albo nadlatującej i dla główki. Wołane zaraz po wyborze sposobu uderzenia. Kto stoi za daleko, jedzie tak blisko, jak zdąży. */
 export function planDojazdu(g: StanMeczu, z: Zaw, d: Dysc): void {
   const a = z.a; if (!a || (a.r !== "kop" && a.r !== "glowka") || !a.rodzaj || a.rodzaj === "szczupak" || g.faza !== "gra" || g.trzyma || z.br) return; const T = a.kontakt - a.t, b = g.b; if (T < 0.06 || (g.wl === z && b.p[1] < 0.35 && Math.abs(b.v[1]) < 1)) return; /* piłkę przy nodze prowadzi silnik */
-  const c = z.c, p = naTorze(g, T), h = a.r === "kop" ? kierunekZa(z, a, d, T) : c.h, [le, bo] = W_LOCIE[a.rodzaj] ?? miejscePilki(a, 0.46, 0.12), s = skad(p, h, le, a.r === "kop" && a.noga === "r" ? -bo : bo, z.wzrost / 180), lot = a.r === "glowka", ex = s[0] - c.p[0] - c.v[0] * T, ez = s[1] - c.p[1] - c.v[1] * T, e = H(ex, ez), mx = lot ? 3 * T : 0.5 * ROZPED[d] * T * T + 0.03, m = e > mx ? mx / e : 1;
-  const qx = c.p[0] + c.v[0] * T + ex * m, qz = c.p[1] + c.v[1] * T + ez * m; let vx = c.v[0] + ((lot ? 1 : 2) * ex * m) / T, vz = c.v[1] + ((lot ? 1 : 2) * ez * m) / T; const v = H(vx, vz), vm = lot ? 99 : H(c.v[0], c.v[1]) + 1.2; if (v > vm) { vx *= vm / v; vz *= vm / v; } /* w wyskoku rozpęd się już nie zmienia: odbija się od razu w dobrą stronę */
-  a.dojazd = { nr: g.nrDotk, od: a.t, T, a: lot ? [c.p[0], c.p[1], vx, vz] : [c.p[0], c.p[1], c.v[0], c.v[1]], b: [qx, qz, vx, vz] };
+  const c = z.c, p = naTorze(g, T), h = a.r === "kop" ? kierunekZa(z, a, d, T) : c.h, [le, bo] = W_LOCIE[a.rodzaj] ?? miejscePilki(a, 0.46, 0.12), s = skad(p, h, le, a.r === "kop" && a.noga === "r" ? -bo : bo, z.wzrost / 180), ex = s[0] - c.p[0] - c.v[0] * T, ez = s[1] - c.p[1] - c.v[1] * T, e = H(ex, ez), mx = 0.5 * (a.r === "glowka" ? 11 : ROZPED[d]) * T * T + 0.03, m = e > mx ? mx / e : 1;
+  const qx = c.p[0] + c.v[0] * T + ex * m, qz = c.p[1] + c.v[1] * T + ez * m; let vx = c.v[0] + (2 * ex * m) / T, vz = c.v[1] + (2 * ez * m) / T; const v = H(vx, vz), vm = H(c.v[0], c.v[1]) + (a.r === "glowka" ? 2 : 1.2); if (v > vm) { vx *= vm / v; vz *= vm / v; }
+  a.dojazd = { nr: g.nrDotk, od: a.t, T, a: [c.p[0], c.p[1], c.v[0], c.v[1]], b: [qx, qz, vx, vz] };
 }
 /** Prędkość ciała na drodze do uderzenia w tej klatce. Zwraca false, gdy dojazdu nie ma, skończył się albo piłkę odbił ktoś inny — wtedy rusza się jak zwykle. */
 export function krokDojazdu(g: StanMeczu, z: Zaw, dt: number): boolean {
