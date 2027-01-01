@@ -52,6 +52,7 @@ import { sprawdzKolnierzSzyja } from "./test_kolnierzSzyja"; // 2.4.0
 import { sprawdzBramkarzeKadr } from "./test_bramkarzeKadr"; // SK1, 2.4.0
 import { sprawdzStrojeEuro } from "./test_strojeEuro"; // SK1, 2.4.0
 import { sprawdzWzoryMeczu } from "./test_wzoryMeczu"; // SK1, 2.4.0
+import { sprawdzPiersLekka } from "./test_piersLekka"; // 2.4.0
 import { przepisKoloruSkarpet } from "../../src/engine/kompletMeczowy/getry";
 
 const arg = process.argv.slice(2), tryb = arg.find((a) => !a.startsWith("--")) ?? "wszystko";
@@ -263,6 +264,7 @@ async function stroj3d() {
   if (tryb === "wszystko" || tryb === "wzoryMeczu") console.log(`════════ ${await sprawdzWzoryMeczu(ok)} ════════`); // SK1: wzór z danych = wzór na koszulce w trzech dyscyplinach
   if (tryb === "wszystko" || tryb === "kolnierzSzyja") console.log(`════════ ${await sprawdzKolnierzSzyja(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "bramkarzeKadr") console.log(`════════ ${await sprawdzBramkarzeKadr(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "piersLekka") console.log(`════════ ${await sprawdzPiersLekka(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "rzutKlatki") console.log(`════════ ${await sprawdzRzutKlatki(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "wymiana") console.log(`════════ ${await sprawdzWymiane(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "nadgarstek") console.log(`════════ ${await sprawdzNadgarstek(ok)} ════════`);

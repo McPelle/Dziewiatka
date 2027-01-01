@@ -1,0 +1,15 @@
+// 2.4.0: słabszy telefon — herb, producent, sponsor i numer z przodu koszulki (piersKoszulki): krycie tylko na znakach, jedna tekstura na komplet, w 11, hali i na plaży.   npx tsx scripts/ubior/tester.ts piersLekka
+import { readFileSync } from "node:fs";
+
+export async function sprawdzPiersLekka(ok: (w: boolean, opis: string) => void): Promise<string> {
+  const { kryciePiersi, WYCINEK_PIERSI: W, PIERS_GLSL } = await import("../../src/ui/three/piersKoszulki"), { ukladPiersi } = await import("../../src/ui/three/ukladPiersi"), { projektZOpcji } = await import("../../src/ui/three/wzorStroju"), { napisyProjektu } = await import("../../src/ui/three/nadrukKoszulki");
+  const wy = new Uint8ClampedArray(12); kryciePiersi([200, 10, 10, 255, 200, 11, 10, 255, 255, 255, 255, 255], [200, 10, 10, 255, 200, 10, 10, 255, 200, 10, 10, 255], wy); ok(wy[3] === 0 && wy[7] === 0 && wy[11] === 255 && wy[8] === 255, `krycie: tkanina ${wy[3]}/${wy[7]}, znak ${wy[11]}`);
+  // herb, producent i sponsor mieszczą się w wycinku; kadra ma numer z przodu
+  let ile = 0; for (const wzor of ["jednolity", "pasy", "poziome", "szachownica", "pasPiers", "pasSzeroki"]) for (const sponsorzy of [undefined, { piers: "Steresan", producent: "Norma" }]) { const p = projektZOpcji({ baza: "#1746a2", dodatek: "#ffffff", wzor, spodenki: "#ffffff", getry: "#1746a2", herb: "x", sponsorzy }), u = ukladPiersi(p);
+    for (const [n, r, w, h] of [["herb", u.herb, 0.085, 0.085], ["producent", u.producent, 0.045, 0.045], ["sponsor", u.sponsor, (u.sponsor as { w?: number } | undefined)?.w ?? 0, (u.sponsor as { h?: number } | undefined)?.h ?? 0]] as const) { if (!r) continue; ile++; ok(r.cx - w / 2 >= W.x0 && r.cx + w / 2 <= W.x0 + W.szer && r.cy + h / 2 <= W.y1 && r.cy - h / 2 >= W.y1 - W.wys, `${wzor}: ${n} poza wycinkiem piersi (${r.cx}, ${r.cy})`); } }
+  const kadra = projektZOpcji({ baza: "#ffffff", dodatek: "#dc143c", spodenki: "#dc143c", getry: "#ffffff", herb: "x", naszywki: { prawy: [], lewy: [], nadHerbem: [], numerPrzod: true } as never }); void kadra; ok(typeof napisyProjektu(kadra).kolor === "string", "napisy kompletu");
+  const c = (f: string) => readFileSync(new URL(`../../src/ui/${f}`, import.meta.url), "utf8"), pm = c("three/pilkarzModel.ts");
+  ok((pm.match(/PIERS_GLSL : ""/g) ?? []).length === 2 && /piersKoszulki\(vec3|piersKoszulki\(diffuseColor/.test(pm) && /piersKoszulki\(cw/.test(pm), "koszulka z bliska albo z daleka bez nadruku piersi"); ok(/o\.piers = pl/.test(c("mecz3d/ubiorPostaci.ts")) && /opcje\.piers = pl/.test(c("mecz3d/ubiorPostaci.ts")) && /piers: piersH/.test(c("mecz3d/MeczGrany3D.tsx")), "scena 11, ławka albo hala i plaża nie podają nadruku piersi");
+  ok(/p\.piersi\.has\(kl\)/.test(c("mecz3d/ubiorPostaci.ts")) && /piersiHali\.get\(kl\)/.test(c("mecz3d/MeczGrany3D.tsx")) && /tex\.dispose/.test(c("mecz3d/ubiorPostaci.ts")) && (PIERS_GLSL.match(/texture2D/g) ?? []).length === 1, "tekstura piersi: nie jedna na komplet albo nieoddawana po meczu");
+  return `PIERŚ NA SŁABSZYM TELEFONIE: ${ile} znaków w wycinku ${W.szer * 100} × ${(W.wys * 100).toFixed(0)} cm`;
+}

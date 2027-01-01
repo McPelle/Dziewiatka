@@ -82,6 +82,7 @@ import { gwizdek as gwizdekDz, startDzwieku, stopDzwieku } from "../dzwiek/zgodn
 import { animuj, osobaBezKadry, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { napisyProjektu } from "../three/nadrukKoszulki"; // 2.3.0
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
+import { piersKompletu, type PiersKoszulki } from "../three/piersKoszulki";
 import { kontrastKolorow } from "../naszywkiWektorowe";
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel";
@@ -493,6 +494,12 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         void Promise.all([malujProjekt(pr, 1024, cv, { rekawy: "osobno" }), malujRekawy(pr, 512, cR, { opaska3d: true, opaskiDrugie3d: true })]).then(async () => { for (const t of [tex, tR]) if (!(await skompresuj(t))) t.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
         return pt;
       };
+      /** Hala i plaża na słabszym telefonie: herb, producent, sponsor i numer z przodu — mała tekstura piersi zamiast atlasu (three/piersKoszulki). */
+      const piersiHali = new Map<string, PiersKoszulki>(), piersHali = (sd: 0 | 1, br: boolean, o: Parameters<typeof projektZOpcji>[0]): PiersKoszulki | undefined => {
+        if (!lekka || typeof document === "undefined" || !HALA?.h.projekt) return undefined; const kl = `${sd}|${br}`, jest = piersiHali.get(kl); if (jest) return jest;
+        const n = HALA.h.projekt(sd), w = piersKompletu(projektZOpcji({ ...o, bramkarz: br, sponsorzy: n.sponsorzy, naszywki: n.naszywki, herb: n.herb ?? null })); piersiHali.set(kl, w); return w;
+      };
+      przedZwolnieniem.push(() => { piersiHali.forEach((x) => x.tex.dispose()); piersiHali.clear(); });
       /** Postać rzuca i przyjmuje cień (szczeble z mapą bliską); malowana plamka pod stopami zostaje tylko bez map cieni. */
       const cienPostaci = (g: THREE.Object3D) => g.traverse((x) => { const ms = x as THREE.Mesh; if (!ms.isMesh) return; const wl = reg.jakosc.cienie > 1; if (ms.geometry.type === "CircleGeometry") { ms.visible = !wl; return; } ms.castShadow = wl; ms.receiveShadow = wl; });
       const dodajPostac = (id: string, /** Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.27 — rezerwowy plaży na czas przedmeczu (bez ciała rdzenia, poza mapą postaci meczu) */ rez?: { sd: 0 | 1; bramkarz: boolean }): Postac | undefined => {
@@ -519,12 +526,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const dyF = (dys as { dyscyplina?: "futsal" | "plaza" } | undefined)?.dyscyplina, zPara = br && !lotny && (!dyF || graWRekawicachFP({ id, dna: z?.dna }, dyF));
         const strojBramkarza = br ? { rekawiczki: dod, rekawiceBr: { dlon: dod } } : {}; // kolor rękawic = dodatek stroju bramkarza (MODEL)
         const pt = HALA?.h.projekt ? projektHali(c.sd, br, kos, dod, kit?.spodenki ?? (br ? "#111111" : kol[1]), kit?.getry ?? kos, pelnyWzor(kit), (kit as { kolnierz?: string } | undefined)?.kolnierz) : undefined;
+        const piersH = piersHali(c.sd, br, { baza: kos, dodatek: dod, wzor: pelnyWzor(kit), spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, kolnierz: (kit as { kolnierz?: string } | undefined)?.kolnierz });
         // [mecz3d] 2.1.24: haki sesji 5 — opcje ubioru PRZED budową (opcjeModeluUbioru), warstwy po budowie (warstwyPoUtworzeniu)
         const kh: KontekstPostaci = { id, sd: c.sd, bramkarz: br && !lotny, zawodnik: z, s, m, lekka, hala: !!HALA, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, noc, wieczor, ...tempDysc,
           kit: { baza: kos, dodatek: dod, wzor: kit?.wzor, wzorSvg: pelnyWzor(kit), wyglad: (kit as { wyglad?: unknown } | undefined)?.wyglad, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, kolnierz: (kit as { kolnierz?: string } | undefined)?.kolnierz } };
         const oh = { ...(!z && HALA ? wyglad3D(osobaBezKadry(id, br), { poziom: m.poziom }) : {}), ...opcjeZHakow(kh) }; /* 2.2.0: zawodnik AI hali i plaży — własna osoba */ // po wyglądzie, przed regułami dyscypliny (plaża boso, podeszwa halowa wygrywa), kolorami kompletu i numerem
         const paraBr = !br ? {} : !zPara ? { rekawiczki: undefined, rekawiceBr: undefined } : oh.rekawiceBr ? { rekawiczki: oh.rekawiczki, rekawiceBr: oh.rekawiceBr, rekawiceMarka: oh.rekawiceMarka } : {};
-        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...paraBr, ...((oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP ? { korki: (oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP } : {}), ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: pelnyWzor(kit) as typeof kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...paraBr, ...((oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP ? { korki: (oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP } : {}), ...(pt ? { projekt: pt } : {}), ...(piersH ? { piers: piersH } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: pelnyWzor(kit) as typeof kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
         { const tR = pt && rekawyHali.get(pt); if (tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt!.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         // opaska kapitana (Przepis 4 — 11 × 11 i hala / plaża): 11 × 11 — hierarchia kapitanów silnika; hala — kapitan z protokołu
         // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)

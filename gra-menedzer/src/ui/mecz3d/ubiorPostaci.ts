@@ -33,6 +33,7 @@ import * as THREE from "three";
 import { strojMeczu } from "../naszywkiObraz";
 import { debiutuje, derbyMeczu, naszywkiDebiutu, sponsorzyNaMecz, zalobaMeczu } from "./realiaMeczu";
 import { napisyProjektu } from "../three/nadrukKoszulki"; // 2.3.0
+import { piersKompletu, type PiersKoszulki } from "../three/piersKoszulki";
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { bajtyTekstury, parametryAktywne } from "../jakosc4k/profil";
@@ -52,7 +53,7 @@ interface PamiecMeczu { komplety?: Map<Postac, KompletOsoby>; startMin?: number;
   /** postacie meczu (brud, błoto, mokry strój — jak stara scena Mecz3D.stanStrojow), pogoda z kontekstu */ postacie: Set<Postac>; pogoda?: string;
   /** 2.1.24: dresy na wyjście — kontekst postaci (barwy, bramkarz, lekka) i czy bluza jest założona */ wyjscie: Map<Postac, KontekstPostaci>; wBluzach?: boolean;
   /** projekt kompletu 11 × 11 (sponsorzy, herb, naszywki rozgrywek) — jedna tekstura tułowia + rękawów na drużynę i bramkarza */
-  projekty: Map<string, { pt: ProjektTekstura; rekawy: THREE.Texture } | null>; strojSd?: [ReturnType<typeof strojMeczu> | null, ReturnType<typeof strojMeczu> | null];
+  projekty: Map<string, { pt: ProjektTekstura; rekawy: THREE.Texture } | null>; /** pierś koszulki na słabszym telefonie */ piersi: Map<string, PiersKoszulki | null>; strojSd?: [ReturnType<typeof strojMeczu> | null, ReturnType<typeof strojMeczu> | null];
   /** 2.1.26: numery wg protokołu na drużynę (null — numery z kadry) */ numery?: [Map<string, number> | null | undefined, Map<string, number> | null | undefined] }
 const pamiec = new WeakMap<object, PamiecMeczu>();
 
@@ -62,7 +63,8 @@ function pamiecMeczu(k: KontekstPostaci): PamiecMeczu {
   let p = pamiec.get(k.m);
   if (!p) {
     const [d, g] = klubyMeczu(k.m);
-    p = { producent: [producentKlubu(k.s, k.s.kluby[d]), producentKlubu(k.s, k.s.kluby[g])], ubiory: new Map(), projekty: new Map(), postacie: new Set(), wyjscie: new Map(), pogoda: k.pogoda };
+    const piersi: PamiecMeczu["piersi"] = new Map(), projekty: PamiecMeczu["projekty"] = new Map(); projekty.clear = () => { Map.prototype.clear.call(projekty); piersi.forEach((x) => x?.tex.dispose()); piersi.clear(); }; // tekstury piersi oddawane po meczu razem z projektami
+    p = { producent: [producentKlubu(k.s, k.s.kluby[d]), producentKlubu(k.s, k.s.kluby[g])], ubiory: new Map(), projekty, piersi, postacie: new Set(), wyjscie: new Map(), pogoda: k.pogoda };
     pamiec.set(k.m, p); const q = p; (p as unknown as { clear(): void }).clear = () => { q.postacie.clear(); q.wyjscie.clear(); q.komplety?.clear(); q.plaza?.clear(); q.projekty.clear(); };
   }
   oddajPoMeczu(p as unknown as { clear(): void }); return p;
@@ -179,6 +181,15 @@ function projektKompletu(k: KontekstPostaci): { pt: ProjektTekstura; rekawy: THR
   return wynik;
 }
 
+/** Słabszy telefon: herb, producent, sponsor i numer z przodu — jedna mała tekstura piersi na komplet (piersKoszulki), ten sam opis stroju co pełny projekt. Hala i plaża: MeczGrany3D.projektHali. */
+function piersLekka(k: KontekstPostaci): PiersKoszulki | null {
+  if (!k.lekka || k.hala || typeof document === "undefined") return null;
+  const p = pamiecMeczu(k), kl = `piers|${k.sd}|${k.bramkarz}`; if (p.piersi.has(kl)) return p.piersi.get(kl)!;
+  let w: PiersKoszulki | null = null; try { const sm = strojeSd(k, p)[k.sd]; if (sm) w = piersKompletu(projektZOpcji({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: (k.kit.wzorSvg ?? k.kit.wzor ?? "jednolity") as never, wyglad: k.kit.wyglad as never, spodenki: k.kit.spodenki || k.kit.dodatek, getry: k.kit.getry || k.kit.baza, kolnierz: k.kit.kolnierz,
+    bramkarz: k.bramkarz, sponsorzy: sponsorzyNaMecz(k.s, k.m, k.sd, sm), naszywki: sm.projekt, edycja: k.bramkarz ? undefined : sm.edycjaProjektu, herb: sm.herb ?? herbDruzyny(k) ?? null })); } catch (e) { console.warn("[postac] pierś koszulki:", e); }
+  p.piersi.set(kl, w); return w;
+}
+
 /** Opcje modelu z ubioru — przed stworzPostac (długi rękaw, termo, lajkry, skarpety, buty, korki). Plaża boso — bez butów i getrów
  *  (scena i tak nadpisuje strojem dyscypliny); nazwisko na koszulce wg zasad rozgrywek (opcjeModeluUbioru: nadruki). */
 export function opcjePostaciMeczu(k: KontekstPostaci): OpcjePostaci | undefined {
@@ -187,7 +198,7 @@ export function opcjePostaciMeczu(k: KontekstPostaci): OpcjePostaci | undefined 
   // rozgrywki bez nazwisk na koszulkach (ub.nadruki.nazwiska = false): pusty napis — scena bierze kartotekę tylko przy braku wartości (??)
   if (ub.nadruki && !ub.nadruki.nazwiska) o.nazwisko = "";
   const hp = k.hala ? wybraneStopyFP(k.s as never, k.id, "futsal") : undefined; if (hp) Object.assign(o, { buty: hp.buty, butyAkcent: hp.butyAkcent, butyWzor: undefined, podeszwaFP: hp.korki }); // H49: buty halowe wybrane przez gracza (na plaży i tak boso)
-  const pk = projektKompletu(k); if (pk) o.projekt = pk.pt; // scena 11 × 11 nie podaje projektu (tylko hala) — nasz zostaje
+  const pk = projektKompletu(k); if (pk) o.projekt = pk.pt; { const pl = piersLekka(k); if (pl) o.piers = pl; } // scena 11 × 11 nie podaje projektu (tylko hala) — nasz zostaje
   return o;
 }
 
@@ -198,7 +209,7 @@ export function opcjePostaciMeczu(k: KontekstPostaci): OpcjePostaci | undefined 
 export function strojRezerwowegoMeczu(k: KontekstPostaci): { opcje: OpcjePostaci; poBudowie: (p: Postac) => void } | undefined {
   const ub = ubiorPostaciMeczu(k, { bezPamieci: true }); if (!ub) return undefined;
   const opcje = { ...(opcjeModeluUbioru(ub) as OpcjePostaci) };
-  let pk: ReturnType<typeof projektKompletu> = null; try { pk = projektKompletu(k); } catch { pk = null; } if (pk) opcje.projekt = pk.pt;
+  let pk: ReturnType<typeof projektKompletu> = null; try { pk = projektKompletu(k); } catch { pk = null; } if (pk) opcje.projekt = pk.pt; { const pl = piersLekka(k); if (pl) opcje.piers = pl; }
   return { opcje, poBudowie: (p) => { try { warstwyPoUtworzeniu(p.rig, ub); } catch { /* warstwy */ }
     if (pk && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, pk.rekawy, pk.pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); } };
 }
