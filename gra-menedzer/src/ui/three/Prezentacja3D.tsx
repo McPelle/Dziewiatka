@@ -32,7 +32,7 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
   const [model, setModel] = useState(modeleGotowe());
   const [brak3D, setBrak3D] = useState(false); // P9: bez WebGL — statyczny kadr
   const klKadru = kluczKadruSceny("prezentacja", klub.id);
-  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 5000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
+  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 30000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!model || !el || typeof document === "undefined") return;

@@ -56,7 +56,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
   const [model, setModel] = useState(modeleGotowe());
   const [brak3D, setBrak3D] = useState(false); // P9: bez WebGL — statyczny kadr szatni
   const klKadru = kluczKadruSceny(przerwa ? "szatnia-przerwa" : "szatnia", klub.id);
-  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 5000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
+  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 30000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!model || !el || typeof document === "undefined") return;

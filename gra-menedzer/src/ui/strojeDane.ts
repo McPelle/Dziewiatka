@@ -15,7 +15,7 @@ export type Wzor = "jednolity" | "pasy" | "rekaw";
 /** Rola kompletu z pola (podpis w UI: Domowy / Wyjazdowy / Trzeci). */
 export type RolaKompletu = "dom" | "wyj" | "trzeci";
 /** Wzór bogatszej grafiki stroju (StrojSvg, wzorStroju): obręcze, szarfa, połówki, szachownica, prążki, gradient, tonalny nadruk. */
-export type WzorSvg = "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "gradient" | "tonalny";
+export type WzorSvg = "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "pasSzeroki" | "gradient" | "tonalny";
 /** Komplet. `wzor` (3 wzory) czyta też portret (Twarz.tsx); `wzorSvg` to bogatszy wzór grafiki stroju (StrojSvg.tsx), a
  *  `spodenki`/`getry` — kolory z danych strojów (gdy brak: spodenki w drugim kolorze, getry w kolorze koszulki). */
 export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: WzorSvg; spodenki?: string; getry?: string; /** kołnierz: kod generatora kołnierzy („K1.…”, nadawany w kity) albo krój z danych ("okragly" | "v" | "polo" | "stojka") */ kolnierz?: string; /** krój z danych (podpowiedź dla generatora kołnierzy) */ kolnierzDane?: string; /** kolor numerów, kołnierza, rękawy z danych */ wyglad?: import("./three/wzorStroju").WygladKompletu;
@@ -47,7 +47,7 @@ function strojeBramkarza(nazwa: string, pole: Kit[]): Kit[] {
   const baza = nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, "");
   const real = STROJE_BRAMKARZY[nazwa] ?? STROJE_BRAMKARZY[baza];
   const h = hashNazwy(baza);
-  const wynik: Kit[] = (real ?? []).slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "", rola: "br" as const, prawdziwy: true, ...kolorySpodenek(r as { spodenki?: string; getry?: string }) }));
+  const wynik: Kit[] = (real ?? []).slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "", rola: "br" as const, prawdziwy: true, ...((r as { wzorSvg?: WzorSvg }).wzorSvg ? { wzorSvg: (r as { wzorSvg?: WzorSvg }).wzorSvg } : {}), ...kolorySpodenek(r as { spodenki?: string; getry?: string }) }));
   const kit = ([b, d]: [string, string], i: number): Kit => ({ baza: b, dodatek: d, wzor: (h >>> (i + 3)) % 3 === 0 ? "rekaw" : "jednolity", nazwa: "", rola: "br", bezZrodla: true });
   const zajeteRodziny = new Set(wynik.map((w) => RODZINY_BR.findIndex((r) => r.some(([c]) => roznicaKolorow(c, w.baza) < 120))));
   const kolejnosc = [0, 1, 2].map((i) => (h + i) % 3);
@@ -131,6 +131,8 @@ function trzeciDo(nazwa: string, dom: Kit, wyj: Kit, p: string, d: string, br: K
 }
 
 /** Czyści pamięć kompletów (budowa rejestru kołnierzy — scripts/kolnierze/buduj.ts). */
+/** Pełny wzór koszulki do malowania (także obręcze, szarfa, połówki, szachownica, prążki) — `wzor` sam ma tylko trzy proste. Każda scena 3D maluje strój tym wzorem. */
+export const pelnyWzor = (k: { wzor?: string; wzorSvg?: string } | null | undefined): Wzor | WzorSvg => (k?.wzorSvg ?? k?.wzor ?? "jednolity") as Wzor | WzorSvg;
 export function wyczyscPamiecKitow() { pamiecKitow.clear(); }
 const pamiecKitow = new Map<string, { real: unknown; br: unknown; barwy: string; sol: string; wynik: { pole: Kit[]; bramkarz: Kit[] } }>();
 /** Komplety klubu: 3 z pola w stałej kolejności [Domowy, Wyjazdowy, Trzeci] i 3 bramkarskie [Bramkarski 1–3].
@@ -158,7 +160,7 @@ export function kity(klub: Pick<Klub, "nazwa"> & { kolnierzSol?: SolKolnierza },
   const sloty: Partial<Record<RolaKompletu, Kit>> = {};
   const bezRoli: Kit[] = [];
   for (const r of (real ?? []).slice(0, 3)) {
-    const k: Kit = { baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "", prawdziwy: true, ...kolorySpodenek(r), ...((r as { wzorSvg?: WzorSvg }).wzorSvg ? { wzorSvg: (r as { wzorSvg?: WzorSvg }).wzorSvg } : {}) }; // wzorSvg: obręcze/szarfa/połówki (kluby zagraniczne — klubyEuropejskieRealne/gosc.ts)
+    const k: Kit = { baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "", prawdziwy: true, ...kolorySpodenek(r), ...((r as { wzorSvg?: WzorSvg }).wzorSvg ? { wzorSvg: (r as { wzorSvg?: WzorSvg }).wzorSvg } : {}), ...((r as { wyglad?: unknown }).wyglad ? { wyglad: (r as { wyglad?: unknown }).wyglad } : {}) } as Kit; // wyglad: osobna barwa rękawów (kadry); wzorSvg: obręcze/szarfa/połówki (kluby zagraniczne — klubyEuropejskieRealne/gosc.ts)
     // ten sam komplet drugi raz pod inną nazwą (dane generatora województw) — nie zajmuje miejsca innej roli
     const klucz = (x: Kit) => [x.baza, x.dodatek, x.wzor, x.spodenki, x.getry].join("|").toLowerCase();
     if ([...Object.values(sloty), ...bezRoli].some((x) => x && klucz(x) === klucz(k))) continue;
@@ -218,7 +220,7 @@ export function roznicaKolorow(a: string, b: string): number {
 /** Udział barw w koszulce (jak ją widać z trybun i w kamerze): [kolor, część powierzchni]. */
 function plamy(k: Pick<Kit, "baza" | "dodatek" | "wzor" | "wzorSvg">): [string, number][] {
   const w = k.wzorSvg ?? k.wzor;
-  const u = w === "pasy" || w === "poziome" ? 0.45 : w === "polowki" || w === "szachownica" ? 0.5 : w === "rekaw" ? 0.28 : w === "szarfa" ? 0.2 : w === "prazki" ? 0.15 : w === "gradient" ? 0.25 : 0.08;
+  const u = w === "pasSzeroki" ? 0.3 : w === "pasy" || w === "poziome" ? 0.45 : w === "polowki" || w === "szachownica" ? 0.5 : w === "rekaw" ? 0.28 : w === "szarfa" ? 0.2 : w === "prazki" ? 0.15 : w === "gradient" ? 0.25 : 0.08;
   return [[k.baza, 1 - u], [k.dodatek, u]];
 }
 /** Podobieństwo koszulek 0…1 (część powierzchni w barwach, których oko nie odróżni — próg 120…200 w ważonej metryce RGB). */

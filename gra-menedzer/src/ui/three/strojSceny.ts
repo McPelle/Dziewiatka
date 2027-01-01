@@ -8,7 +8,7 @@ import { kluczHerbu } from "../Herb";
 import { uriObrazka } from "./Konferencja3D";
 import { strojMeczu } from "../naszywkiObraz";
 import { sponsorzyStroju } from "../sponsorzyStroju";
-import { kity, type Kit } from "../strojeDane";
+import { kity, pelnyWzor, type Kit } from "../strojeDane";
 import { napisyProjektu } from "./nadrukKoszulki";
 import type { ProjektTekstura } from "./pilkarzModel";
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "./wzorStroju";
@@ -22,7 +22,7 @@ export function strojeSceny(s: StanGry, klub: Klub, mecz?: unknown, komplet?: { 
     const br = z.poz === "BR" && !!K.bramkarz[0]; const juz = gotowe.get(br); if (juz) return juz; const kit = komplet ? (br ? komplet.br : komplet.pole) : br ? K.bramkarz[0] : K.pole[0]; let w: StrojSceny = { kit, opcje: {}, poBudowie: () => undefined };
     if (!lekkaGrafika() && typeof document !== "undefined") try {
       const sm = strojMeczu(s, (mecz ?? null) as never, klub.id, { bezEdycji: true, kit: { baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor } }), plotno = () => { const c = document.createElement("canvas"), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { c, t }; }, A = plotno(), R = plotno(), pt: ProjektTekstura = { tex: A.t, gotowe: { value: 0 } };
-      const pr = projektZOpcji({ baza: kit.baza, dodatek: kit.dodatek, wzor: (kit.wzor ?? "jednolity") as never, spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza, kolnierz: (kit as { kolnierz?: string }).kolnierz as never, bramkarz: br, sponsorzy: sponsorzyStroju(s, klub), naszywki: sm.projekt, herb: sm.herb ?? klub.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(klub) ?? ""]) ?? null });
+      const pr = projektZOpcji({ baza: kit.baza, dodatek: kit.dodatek, wzor: pelnyWzor(kit) as never, spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza, kolnierz: (kit as { kolnierz?: string }).kolnierz as never, bramkarz: br, sponsorzy: sponsorzyStroju(s, klub), naszywki: sm.projekt, herb: sm.herb ?? klub.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(klub) ?? ""]) ?? null });
       pt.napisy = napisyProjektu(pr); pr.nazwisko = " "; // numer i nazwisko maluje tkanina każdej osoby (nadrukKoszulki), jak w meczu
       void Promise.all([malujProjekt(pr, 256, A.c, { rekawy: "osobno" }), malujRekawy(pr, 256, R.c, { opaska3d: true, opaskiDrugie3d: true })]).then(() => { A.t.needsUpdate = R.t.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
       w = { kit, opcje: { projekt: pt }, poBudowie: (p) => { if (p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, R.t, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); } };

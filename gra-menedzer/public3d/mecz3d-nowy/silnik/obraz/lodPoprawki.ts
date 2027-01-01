@@ -45,3 +45,9 @@ export function normalneLod(src: THREE.BufferGeometry): THREE.BufferAttribute {
   }
   w = new THREE.BufferAttribute(d, 3); NORM.set(src, w); return w;
 }
+/** Naszyte na koszulkę paski (lamówka w V, taśma na szwie kołnierza) leżą 1,5 mm nad siatką podstawową, a z bliska rysuje się gęsta, wygładzona siatka z fałdami — miejscami wyższa, więc pasek
+ *  wychodził jako przerywana kreska. Wierzchołki przesunięte ku kamerze o `m` metrów: pasek jest ciągły z każdej odległości, a niczego poza koszulką nie zasłania. */
+export function blizejKamery(mat: THREE.Material, m = 0.0035): void {
+  const b = mat.onBeforeCompile, k = mat.customProgramCacheKey; mat.onBeforeCompile = (sh, r) => { b.call(mat, sh, r); sh.vertexShader = sh.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n  { vec4 ku = mvPosition; ku.xyz -= normalize(ku.xyz) * ${m.toFixed(4)}; gl_Position = projectionMatrix * ku; }`); };
+  mat.customProgramCacheKey = () => { const t = mat.onBeforeCompile; mat.onBeforeCompile = b; const q = k.call(mat); mat.onBeforeCompile = t; return `${q}|ku${m}`; }; mat.needsUpdate = true;
+}

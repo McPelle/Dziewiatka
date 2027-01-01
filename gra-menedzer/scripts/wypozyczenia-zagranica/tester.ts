@@ -14,7 +14,7 @@ import { dalejDzien } from "../../src/engine/dzien";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { wpisyTransferow } from "../../src/engine/rejestrTransferow";
 import { przegladSwiata } from "../../src/engine/kronikaSwiata";
-import { oknoSzczebla } from "../../src/engine/generatorRynku/okna";
+import { oknoSzczebla, oknoWDniu } from "../../src/engine/generatorRynku/okna";
 import { przepisyKadry } from "../../src/engine/kadryLimity";
 import { rng } from "../../src/engine/generatorWydarzen/los";
 import { stanPK, stanPKJesli, wypozyczeniZZagr, type UmowaWypozyczenia } from "../../src/engine/przepisyKadrowe/stan";
@@ -57,13 +57,13 @@ for (let d = 0; d < 600 && !s.koniecSezonu; d++) {
     const o = ofertyZagr(s)[0];
     if (o) { przyjeta = przyjmijOferteZagr(s, o.id); if (!przyjeta) zawGracza = o.z; }
   }
-  cisza(() => dalejDzien(s)); dni++;
+  const przed = dataGry(s); cisza(() => dalejDzien(s)); dni++;
   for (const u of umowyZagr(s)) {
     const klucz = `${u.z}|${u.start}`;
     if (u.pl === s.mojKlub || widziane.has(klucz)) continue;
     widziane.add(klucz);
     const k = s.kluby[u.pl]; const z = s.zawodnicy[u.z];
-    nowe.push({ u, poziom: k.poziom, okno: !!oknoSzczebla(s, k.poziom), wiek: z?.wiek ?? 0, kadra: k.zawodnicy.length, limitKadry: przepisyKadry(s, k.poziom).limit,
+    nowe.push({ u, poziom: k.poziom, okno: !!oknoWDniu(u.start === nrDnia(przed) ? przed : dataGry(s), k.poziom) /* dzień podpisania umowy: ostatni dzień okna też się liczy */, wiek: z?.wiek ?? 0, kadra: k.zawodnicy.length, limitKadry: przepisyKadry(s, k.poziom).limit,
       fifa: zagrDoKlubu(s, k.id), zJednego: zagrDoKlubu(s, k.id, u.wl) });
   }
   for (const u of umowyZagr(s)) if (!u.koniec && s.zawodnicy[u.z] && s.zawodnicy[u.z].klubId !== u.pl) odeszlyWTrakcie++;

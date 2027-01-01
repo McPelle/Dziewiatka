@@ -109,7 +109,7 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
   "Cracovia": misa(1, ["#e9ebea", "#c8102e", "#e9ebea"], "sektory",
     "Stadion Cracovii im. J. Piłsudskiego: jednopoziomowe trybuny pod dachem, zadaszone narożniki; krzesełka białe z czerwonymi sektorami („Pasy\").", { elewacja: "#a7abad" }),
   "Korona Kielce": misa(1, ["#f2c230", "#c8102e", "#f2c230"], "sektory",
-    "Exbud Arena (Suzuki Arena): misa z pełnym dachem, wzdłuż boiska dwa poziomy rozdzielone pasem reklam; od lipca 2026 krzesełka żółto-czerwone na całym stadionie (cksport.pl, 23.07.2026)",
+    "Exbud Arena (Suzuki Arena): misa z pełnym dachem, wzdłuż boiska dwa poziomy rozdzielone pasem reklam; od lipca 2026 krzesełka żółto-czerwone na całym stadionie", // cksport.pl, 23.07.2026
     { trybuny: { S: { u: 0.3, dach: true, k: ["#f2c230", "#c8102e"] }, N: { u: 0.28, p: 2, dach: true }, W: { u: 0.21, dach: true }, E: { u: 0.21, dach: true } }, krzeselka: ["#f2c230", "#c8102e"], elewacja: "#b9bab4" }),
   "Motor Lublin": misa(1, ["#2468b8", "#2f86cc"], "pasy",
     "Arena Lublin: jednopoziomowa misa z zaokrąglonymi narożnikami, dach z membrany i przezroczystego pasa, elewacja z metalowych lameli; krzesełka w odcieniach błękitu.", { elewacja: "#b9bec2" }),

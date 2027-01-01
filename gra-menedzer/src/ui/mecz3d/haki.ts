@@ -19,7 +19,7 @@ export interface KontekstPostaci { id: string; sd: 0 | 1; bramkarz: boolean; zaw
   /** 2.1.27 (G58, sesja 3): temperatura dnia meczu [°C] z silnika dyscypliny (plaża: futsalPlaza/nawierzchnia.temperaturaPlazy z terminu) —
    *  ubiór z niej zamiast planu pogody klubu; brak (11 × 11, hala) — jak dotąd */ temp?: number;
   /** komplet drużyny w tym meczu (dobór strojów MeczNaZywo albo barwy klubu) — pole albo bramkarz wg `bramkarz` */
-  kit: { baza: string; dodatek: string; wzor?: string; spodenki: string; getry: string; /** kod kołnierza kompletu (generatorKolnierzy) */ kolnierz?: string } }
+  kit: { baza: string; dodatek: string; wzor?: string; /** pełny wzór koszulki (strojeDane.pelnyWzor) */ wzorSvg?: string; /** szczegóły z danych, np. osobna barwa rękawów */ wyglad?: unknown; spodenki: string; getry: string; /** kod kołnierza kompletu (generatorKolnierzy) */ kolnierz?: string } }
 export type HakPostaci = (p: Postac, k: KontekstPostaci) => void;
 /** Opcje tworzenia postaci (stworzPostac) — dla haka PRZED budową (dlugiRekaw, termo, lajkry, skarpety, buty, korki, nazwisko…). */
 export type OpcjePostaci = Partial<Parameters<typeof stworzPostac>[0]>;

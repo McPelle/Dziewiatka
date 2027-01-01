@@ -31,6 +31,7 @@ import { celBioder, celKieszeni, kciukNaBoku, maKieszenie, plaskoNaBiodrze } fro
 import { przygotujDlonie, statDloni, ulozDlonie, type DlonieRig } from "./dlonie";
 import { celLawki, receRezerwowego, rozstawKolan, type ReceLawki } from "./receNaLawce"; import { receOdStroju } from "./receOdStroju"; // 2.2.0 (KB5): ręce poza strojem w każdej pozie
 import { RZUT } from "./wzorStroju";
+import { kodWzoru, WZOR_STROJU_GLSL } from "./wzorWShaderze";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
 import type { SponsorzyStroju } from "../sponsorzyStroju";
 const RZUT_K = RZUT.koszulka;
@@ -80,8 +81,17 @@ export const modeleGotowe = () => !!gltf && !!gltfCywil;
 /** Wczytuje piłkarza i cywila (cywil dochodzi chwilę po piłkarzu). */
 export function ladujModele(): Promise<boolean> {
   return ladujModelPilkarza().then((ok) => ok && new Promise<boolean>((r) => {
-    const t0 = Date.now(); const czekaj = () => { if (gltfCywil) r(true); else if (Date.now() - t0 > 4000) r(false); else setTimeout(czekaj, 40); }; czekaj();
+    const t0 = Date.now(); const czekaj = () => { if (gltfCywil) r(true); else if (Date.now() - t0 > 20000) r(false); else setTimeout(czekaj, 40); }; czekaj();
   }));
+}
+/** Mecz nie rusza bez modeli: na wolnym telefonie przygotowanie trwa dłużej niż dawne 6 s i pierwsi zawodnicy powstawali z prostych brył.
+ *  Poddaje się dopiero, gdy model naprawdę nie daje się wczytać (180 nieudanych prób, ok. 45 s) albo po 3 minutach. */
+export async function modeleNaMecz(anul: () => boolean): Promise<void> {
+  const t0 = performance.now(); let nieudane = 0;
+  while (!modeleGotowe() && !anul() && performance.now() - t0 < 180000) {
+    if (!(await ladujModele().catch(() => false)) && !modeleGotowe() && ++nieudane >= 180) return;
+    if (!modeleGotowe()) await new Promise((r) => setTimeout(r, 250));
+  }
 }
 /** Kość rigu po nazwie (hand_r, head, spine_03…). */
 export function koscRig(r: Rig | undefined, nazwa: string): THREE.Object3D | undefined { return r?.korzen.getObjectByName(nazwa) ?? undefined; }
@@ -132,6 +142,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       }, () => ok(false));
     } catch { ok(false); }
   });
+  void ladowanie.then((ok) => { if (!ok) ladowanie = null; }); // 2.3.0: nieudane wczytanie nie zostaje na całą sesję — następna próba zaczyna od nowa
   return ladowanie;
 }
 
@@ -648,7 +659,7 @@ function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | 
   // fragmenty koszulki powyżej krzywej dostają kolor skóry postaci (uSk, ustawiany po nałożeniu twarzy)
   const kd = new THREE.Color(dodatek), uSk = { value: new THREE.Color(0xd9b49a) };
   // wzór jako uniform (0 jednolity, 1 pasy, 2 inne rękawy) — zmiana stroju w trakcie meczu bez przebudowy sceny (B16)
-  const uWzor = { value: wzor === "pasy" ? 1 : wzor === "rekaw" ? 2 : 0 };
+  const uWzor = { value: kodWzoru(wzor) };
   m.userData.kolorSkoryDekoltu = uSk; m.userData.uDod = kd; m.userData.uWzor = uWzor;
   // 2.1.20 (E2 1a): 1 — kołnierz 3D przy szyi na ciele 4K: bez malowanego na koszulce dawnego dekoltu (elipsa „skóry” z obwódką na karku,
   // ciemny pas pod ściągaczem z przodu); siatka koszulki 4K kończy się na gładkiej linii dekoltu, ściągacz to pierścień 3D
@@ -677,9 +688,9 @@ if (uProj > 0.5) { // projekt kompletu (przód/tył z jednej tekstury, jak stroj
   vec3 cP = texture2D(uWzorTex, vec2(uP.x * 0.5, 1.0 - uP.y * 0.5)).rgb, cT = texture2D(uWzorTex, vec2(0.5 + uT.x * 0.5, 1.0 - uT.y * 0.5)).rgb;
   diffuseColor.rgb = mix(cT, cP, przod);
 } else` : "";
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM; " + RZUT_KLATKI_VAR + "\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor; uniform float uKol3d;\n" + UNIFORMY_KOLNIERZA_GLSL + "\n" + KOLNIERZ3D_GLSL + (nadr ? NADRUK_GLSL : "") + (projekt ? " varying vec3 vNorM; uniform sampler2D uWzorTex; uniform float uProj; uniform vec3 uRzut;" : ""))
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM; " + RZUT_KLATKI_VAR + "\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor; uniform float uKol3d;\n" + WZOR_STROJU_GLSL + UNIFORMY_KOLNIERZA_GLSL + "\n" + KOLNIERZ3D_GLSL + (nadr ? NADRUK_GLSL : "") + (projekt ? " varying vec3 vNorM; uniform sampler2D uWzorTex; uniform float uProj; uniform vec3 uRzut;" : ""))
       .replace("#include <color_fragment>", `#include <color_fragment>${proj}
-if ((uWzor > 0.5 && uWzor < 1.5 && fract((vRzM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && abs(vPozM.x) > ${SZEW_REKAWA("vPozM")} && vPozM.y > 1.352)) diffuseColor.rgb = uDod;${nadr ? "\ndiffuseColor.rgb = nadruk(diffuseColor.rgb, vRzM, gl_FrontFacing ? 1.0 : 0.0);" : ""}
+if ((uWzor > 0.5 && uWzor < 1.5 && fract((vRzM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && uWzor < 2.5 && abs(vPozM.x) > ${SZEW_REKAWA("vPozM")} && vPozM.y > 1.352)) diffuseColor.rgb = uDod; else if (uWzor > 2.5) diffuseColor.rgb = mix(diffuseColor.rgb, uDod, wzorStroju(uWzor, vPozM, vRzM.x));${nadr ? "\ndiffuseColor.rgb = nadruk(diffuseColor.rgb, vRzM, gl_FrontFacing ? 1.0 : 0.0);" : ""}
 if (uKol3d < 0.5 && vPozM.y > 1.47 && abs(vPozM.x) < 0.2) { // 2.1.18: przy kołnierzu 3D (kolnierzSzyja3d) bez malowania 2D — nadruk koszulki biegnie do szwu ściągacza
   // kołnierz przy szyi (kolnierz3d.ts): krawędź = elipsa wokół szyi, ściągacz o realnej szerokości (okrągły / V / polo / guzik / stójka);
   // w otworze (V, resztki siatki nad krawędzią) — skóra postaci (uSk)
@@ -1007,17 +1018,17 @@ function cechaWzoruLod(src: THREE.BufferGeometry, numer = false): Float32Array {
   return w;
 }
 function wzorStrojuLod(m: THREE.Material, o: OpcjeModelu, dod: string, pr: ProjektTekstura | undefined, kol: THREE.Color, lam: THREE.Color | null, nadr?: NadrukKoszulki): void {
-  const uWzor = { value: o.wzor === "pasy" ? 1 : o.wzor === "rekaw" ? 2 : 0 }, uDod = { value: new THREE.Color(dod) }, uKosz = { value: new THREE.Color(o.koszulka) }, uKolL = { value: kol }, uLamL = { value: lam ?? new THREE.Color(o.koszulka) }, uLamS = { value: lam ? 0.118 : 9 };
+  const uWzor = { value: kodWzoru(o.wzor) }, uDod = { value: new THREE.Color(dod) }, uKosz = { value: new THREE.Color(o.koszulka) }, uKolL = { value: kol }, uLamL = { value: lam ?? new THREE.Color(o.koszulka) }, uLamS = { value: lam ? 0.118 : 9 };
   const uProj = pr?.gotowe ?? { value: 0 }, rz = [RZUT_K.x0, RZUT_K.y1, RZUT_K.s] as [number, number, number];
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uWzorL: uWzor, uDodL: uDod, uKoszL: uKosz, uKolL, uLamL, uLamS, uProjL: uProj, uRzutL: { value: new THREE.Vector3(...rz) }, uTexL: { value: pr?.tex ?? null } }, nadr ? uniformyNadruku(nadr) : {});
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aWzorL; varying float vWzorL; varying vec3 vPozL;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWzorL = aWzorL; vPozL = position;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vWzorL; varying vec3 vPozL; uniform float uWzorL; uniform vec3 uDodL; uniform vec3 uKoszL; uniform vec3 uKolL; uniform vec3 uLamL; uniform float uLamS; uniform float uProjL; uniform vec3 uRzutL;" + (pr ? " uniform sampler2D uTexL;" : "") + (nadr ? NADRUK_GLSL : ""))
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vWzorL; varying vec3 vPozL; uniform float uWzorL; uniform vec3 uDodL; uniform vec3 uKoszL; uniform vec3 uKolL; uniform vec3 uLamL; uniform float uLamS; uniform float uProjL; uniform vec3 uRzutL;" + WZOR_STROJU_GLSL + (pr ? " uniform sampler2D uTexL;" : "") + (nadr ? NADRUK_GLSL : ""))
       .replace("#include <color_fragment>", `#include <color_fragment>
 ${nadr ? "if (vWzorL < -0.5) diffuseColor.rgb = nadrukNog(diffuseColor.rgb, vPozL); else " : ""}if (vWzorL > 0.5) {
   vec3 cw = uKoszL; float ax = abs(vPozL.x);
-  if ((uWzorL > 0.5 && uWzorL < 1.5 && fract((vPozL.x + 0.5) * 7.5) > 0.5 && ax < 0.2) || (uWzorL > 1.5 && ax > ${SZEW_REKAWA("vPozL")} && vPozL.y > 1.352)) cw = uDodL;
+  if ((uWzorL > 0.5 && uWzorL < 1.5 && fract((vPozL.x + 0.5) * 7.5) > 0.5 && ax < 0.2) || (uWzorL > 1.5 && uWzorL < 2.5 && ax > ${SZEW_REKAWA("vPozL")} && vPozL.y > 1.352)) cw = uDodL; else if (uWzorL > 2.5) cw = mix(cw, uDodL, wzorStroju(uWzorL, vPozL, vPozL.x));
   ${pr ? `if (uProjL > 0.5) { float przod = smoothstep(-0.12, 0.12, (vPozL.z - 0.02) * 3.0);
     float xW = vPozL.y < 1.362 && ax < 0.24 ? clamp(vPozL.x, -0.187, 0.187) : vPozL.x; vec2 uP = clamp(vec2((xW - uRzutL.x) / uRzutL.z, (uRzutL.y - vPozL.y) / uRzutL.z), 0.002, 0.998), uT = clamp(vec2((-xW - uRzutL.x) / uRzutL.z, (uRzutL.y - vPozL.y) / uRzutL.z), 0.002, 0.998);
     cw = mix(texture2D(uTexL, vec2(0.5 + uT.x * 0.5, 1.0 - uT.y * 0.5)).rgb, texture2D(uTexL, vec2(uP.x * 0.5, 1.0 - uP.y * 0.5)).rgb, przod); }` : ""}${nadr ? "\n  cw = nadruk(cw, vPozL, 1.0);" : ""}
@@ -1550,7 +1561,7 @@ function albedoTkanin(...mm: (THREE.Material | null | undefined)[]) {
 export function zmienStroj(r: Rig | undefined, k: { koszulka: string; dodatek: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string }) {
   if (!r?.stroj) return;
   const kz = r.stroj.kosz as THREE.MeshStandardMaterial; kz.color.set(k.koszulka); (kz.userData.uDod as THREE.Color | undefined)?.set(k.dodatek);
-  const uw = kz.userData.uWzor as { value: number } | undefined; if (uw) uw.value = k.wzor === "pasy" ? 1 : k.wzor === "rekaw" ? 2 : 0;
+  const uw = kz.userData.uWzor as { value: number } | undefined; if (uw) uw.value = kodWzoru(k.wzor);
   const up = kz.userData.uProj as { value: number } | undefined; if (up) up.value = 0; // zmiana kompletu: wzór z kolorów (projekt dotyczył poprzedniego)
   (r.stroj.spod as THREE.MeshStandardMaterial | undefined)?.color.set(k.spodenki); (r.stroj.getry as THREE.MeshStandardMaterial | undefined)?.color.set(k.getry);
   albedoTkanin(r.stroj.kosz, r.stroj.spod, r.stroj.getry);

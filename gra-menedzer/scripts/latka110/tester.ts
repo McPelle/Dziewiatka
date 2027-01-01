@@ -19,7 +19,9 @@ import { dalejDzien } from "../../src/engine/dzien";
 import { nowySezon, przejmijKlub, wolneKlubyDlaZwolnionego } from "../../src/engine/sezon";
 import { planOpraw } from "../../src/engine/oprawy";
 import { kulturaTrybun } from "../../src/engine/flagi";
-import { profilKibicowMeczu, relacjaKlubow } from "../../src/engine/kibiceRelacje";
+import { profilKibicowMeczu, relacjaKibicow, relacjaKlubow } from "../../src/engine/kibiceRelacje";
+import { RELACJE_ZAGRANICZNE } from "../../src/data/kibiceSiec";
+import { EKIPY_ZAGRANICZNE } from "../../src/data/ekipyZagraniczne";
 import { karaZaOprawe, planZabezpieczenia } from "../../src/engine/bezpieczenstwo";
 import { wszyscyLudzieSwiata } from "../../src/engine/ludzieSwiata";
 import { zapisZTekstu } from "../../src/ui/zapis";
@@ -195,14 +197,16 @@ function sekcjaSluzby(s: StanGry) {
 function sekcjaZgody(s: StanGry) {
   console.log("\n4. Mecze zgodowe i z kosą — wsparcie zgody na wyjeździe, układy trójstronne");
   const kl = Object.values(s.kluby).filter((k): k is Klub => !!k && !k.rezerwaDla);
+  /* ta sama relacja, z której liczy gra: dane, zmiany w grze i pary potwierdzone źródłem spoza sieci (Widzew – Unia Oświęcim) */ const para = (a: Klub, b: Klub) => { const typ = relacjaKibicow(s, a, b); return typ ? { typ } : null; };
+  /* 2.3.0 (ZG3): zaprzyjaźniony klub zagraniczny spoza lig gry (Banik Ostrawa – GKS Katowice) — relacja z tych samych danych */ const poza = (k: Klub, n: string) => { const z = (RELACJE_ZAGRANICZNE[k.nazwa] ?? []).find((x) => EKIPY_ZAGRANICZNE[x.klub]?.nazwa === n); return z ? { typ: z.typ } : null; };
   let wsparcie = 0, bledneW = 0, sojusze = 0, mnoz = 0;
   for (const kd of kl) for (const kg of kl) {
     if (kd.id === kg.id || kd.poziom > 3 || kg.poziom > 3) continue;
     const m = meczRelacji(s, kd, kg);
-    for (const n of m.wsparcie) { const k = kl.find((x) => x.nazwa === n), r = k && relacjaKlubow(s, kd.id, k.id); if (r && r.typ !== "kosa") sojusze++; } // ZG1 (decyzja gracza 31.12.2026): przyjaciel obu drużyn nie przyjeżdża, także trzeci klub sojuszu
+    for (const n of m.wsparcie) { const k = kl.find((x) => x.nazwa === n), r = k ? para(kd, k) : poza(kd, n); if (r && r.typ !== "kosa") sojusze++; } // ZG1 (decyzja gracza 31.12.2026): przyjaciel obu drużyn nie przyjeżdża, także trzeci klub sojuszu
     if (!m.wsparcie.length) { if (m.mnoznikGosci !== 1) mnoz++; continue; }
     wsparcie++;
-    for (const n of m.wsparcie) { const k = kl.find((x) => x.nazwa === n); const r = k && relacjaKlubow(s, kg.id, k.id); if (!r || r.typ === "kosa") bledneW++; }
+    for (const n of m.wsparcie) { const k = kl.find((x) => x.nazwa === n); const r = k ? para(kg, k) : poza(kg, n); if (!r || r.typ === "kosa") bledneW++; }
     if (!(m.mnoznikGosci > 1)) mnoz++;
   }
   ok(wsparcie > 0, `zgoda (albo układ) gości wspiera ich na wyjeździe — ${wsparcie} par klubów`);

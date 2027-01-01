@@ -18,7 +18,7 @@ export const INWENTARZ_4K: Element4K[] = [
   {"grupa": "Stroje", "element": "Rękawice bramkarza", "plik": "src/ui/three/pilkarzModel.ts", "zrodlo": "do zmierzenia", "cel": "4096", "status": "do zrobienia", "latka": "2.1.19"},
   {"grupa": "Stroje", "element": "Kołnierze 3D", "plik": "src/ui/three/kolnierz3d.ts", "zrodlo": "geometria + kolor projektu", "cel": "4096", "status": "do zrobienia", "latka": "2.1.19"},
   {"grupa": "Stroje", "element": "Bielizna, termo, lajkry (marka)", "plik": "src/ui/three/bielizna3d.ts", "zrodlo": "256", "cel": "4096", "status": "do zrobienia", "latka": "2.1.19"},
-  {"grupa": "Boisko", "element": "Piłka meczowa", "plik": "src/ui/three/pilkaTekstura.ts", "zrodlo": "4096×2048", "cel": "4096", "status": "4K", "latka": "2.1.18", "kontrola": "Math\\.max\\(r0, zrodlo4k\\(0\\.5\\)\\)"},
+  {"grupa": "Boisko", "element": "Piłka meczowa", "plik": "src/ui/three/pilkaTekstura.ts", "zrodlo": "4096×2048", "cel": "4096", "status": "4K", "latka": "2.1.18", "kontrola": "Math\\.max\\(r0, Math\\.min\\(naTelefonie\\(2048, 1024\\), zrodlo4k\\(0\\.5\\)\\)\\)"},
   {"grupa": "Boisko", "element": "Murawa (pasy, linie, zużycie, śnieg)", "plik": "src/ui/three/stadion3d.ts", "zrodlo": "4096×2656", "cel": "4096", "status": "4K", "latka": "2.1.18", "kontrola": "zrodlo4k\\(664 / 1024\\) / 1024"},
   {"grupa": "Boisko", "element": "Murawa PBR (szczegół źdźbeł, linie w shaderze)", "plik": "src/ui/three/zasoby/murawa.ts", "zrodlo": "kafle z danych + linie wektorowo w shaderze", "cel": "4096", "status": "częściowo", "latka": "2.1.19 (KTX2 4096)"},
   {"grupa": "Boisko", "element": "Bramki i siatki", "plik": "src/ui/three/siatkaReakcja.ts", "zrodlo": "geometria", "cel": "4096", "status": "do zrobienia", "latka": "2.1.20"},

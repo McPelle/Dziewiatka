@@ -676,6 +676,8 @@ export function zwolnijSilnik() {
   const s = silnik; silnik = null; zwolnioneRecznie.add(s.renderer);
   try { s.scena.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mm = m.material as THREE.Material | THREE.Material[] | undefined; if (mm) (Array.isArray(mm) ? mm : [mm]).forEach((x) => x.dispose()); }); } catch { /* nic */ }
   try { s.renderer.dispose(); s.renderer.forceContextLoss(); } catch { /* nic */ }
+  // three.js zostawia swój wpis „dispose” na wspólnych teksturach, a wpis trzyma zamknięty silnik: bez wyczyszczenia zostawały z nim sceny i fryzury (ok. 19 MB na mecz)
+  s.scena.clear(); s.fryzury.clear(); s.opaski.clear();
 }
 
 /** Ustawia geometrię (morfy + objętość włosów/brody) w podanych tablicach. Używane przez portret. */

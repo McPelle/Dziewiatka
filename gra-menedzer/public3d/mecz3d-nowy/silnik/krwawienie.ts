@@ -47,7 +47,7 @@ export class Krwawienie {
   /** Medyk biegnie wzdłuż linii do strefy i opatruje; po wszystkim wraca na ławkę. */
   private medyk(q: Krwawiacy) { const f = this.od.f, rola = this.P.pomoc.has("fizjo") ? "lekarz" as const : "fizjo" as const; if (this.P.pomoc.has(rola)) return; const s = q.z.sd ? 1 : -1, c = noweCialo(rola, q.z.sd, false, { masa: 78, wzrost: 178, szyb: 55, przysp: 50, zwin: 50, sila: 55, rown: 55, wytrz: 60, skocz: 40 }, [f * (8.5 * s + 4), f * (HZ + 2.6)]); c.h = [-f, 0]; this.P.pomoc.set(rola, { c, sd: q.z.sd, rola, faza: 0, cele: [[q.miejsce[0] + f * 0.12, q.miejsce[1] - f * 0.62]], krew: q }); }
   /** W przerwie w grze krótkie zbliżenie: dłoń przy ranie, krew na stroju. */
-  private ujecie(q: Krwawiacy) { const c = q.z.c, f = this.od.f; this.P.dodajUjecie({ od: this.od.t + 0.5, do: this.od.t + 3.1, szyb: 3, kadr: (): KadrPrzerwy => ({ poz: [c.p[0] + c.h[0] * 2.7 + f * 0.7, 1.55, c.p[1] + c.h[1] * 2.7], cel: [c.p[0], 1.38, c.p[1]], fov: 30 }) }); }
+  private ujecie(q: Krwawiacy) { const c = q.z.c, f = this.od.f; this.P.dodajUjecie({ od: this.od.t + 0.5, do: this.od.t + 3.1, szyb: 3, kadr: (): KadrPrzerwy => ({ poz: [c.p[0] + c.h[0] * 4.9 + f * 1.2, 1.62, c.p[1] + c.h[1] * 4.9], cel: [c.p[0], 1.42, c.p[1]], fov: 16 }) }); }
 
   /** Ranę na głowie przyciska dłonią, aż przejmie go medyk (miejsce liczy obraz z kości głowy). */
   trzyma(id: string): string | undefined { const q = this.lista.get(id); return q?.rana && q.rana !== "kolano" && (q.faza === "znak" || q.faza === "idzie") ? q.rana : undefined; }
