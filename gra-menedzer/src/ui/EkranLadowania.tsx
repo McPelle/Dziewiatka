@@ -39,7 +39,7 @@ export function EkranLadowania({ tekst, bezCiekawostek, pierwszaCiekawostka }: {
       <View style={{ alignItems: "center", ...wejscie }}>
         <View style={{ alignItems: "center", justifyContent: "center" }}>
           {W ? <View style={{ position: "absolute", width: 200, height: 200, borderRadius: 100, ...web({ backgroundImage: "radial-gradient(circle, rgba(255,206,71,0.32) 0%, rgba(255,206,71,0) 65%)" }), ...oddech }} /> : null}
-          {/* żywa tarcza (murawa z pasami koszenia, piłka, jupitery nocą) — ten sam rozmiar co obraz, więc układ nie skacze */}
+          {/* znak gry z żywym połyskiem — ten sam rozmiar co obraz, więc układ nie skacze */}
           {W ? <View style={web({ filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.6))" })}><TarczaZywa szer={120} /></View>
             : <Image source={{ uri: LOGO_TARCZA }} style={{ width: 120, height: 120 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />}
         </View>

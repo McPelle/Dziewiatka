@@ -39,9 +39,9 @@ export const OBRAZY = {
   },
   kafel: { menedzer: require("../../../assets/wejscie/kafel-menedzer.webp"), zawodnik: require("../../../assets/wejscie/kafel-zawodnik.webp"), mecz: require("../../../assets/wejscie/kafel-mecz.webp"), trening: require("../../../assets/wejscie/kafel-trening.webp"), ustawienia: require("../../../assets/wejscie/kafel-ustawienia.webp") },
   /** „9” w stroju gry — dopóki gracz nie ma kariery */ dziewiatka: require("../../../assets/wejscie/dziewiatka.webp"),
-  tarcza: require("../../../assets/wejscie/tarcza.webp"),
+  /** biała „9” w złocie, ta sama co na ikonie, bez tła */ znak: require("../../../assets/wejscie/znak.webp"),
 } as const;
-export const TARCZA_PROPORCJE = 636 / 760;
+export const ZNAK_PROPORCJE = 636 / 760;
 export type Swiat = keyof typeof OBRAZY.tlo;
 export const SWIATY: [Swiat, string][] = [["stadion", "Stadion"], ["hala", "Hala"], ["plaza", "Plaża"]];
 /** Wersja obrazu do szerokości na ekranie: większa dopiero, gdy mniejsza byłaby nieostra (devicePixelRatio zawiera skalę interfejsu). */

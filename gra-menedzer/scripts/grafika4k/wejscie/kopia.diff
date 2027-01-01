@@ -145,7 +145,7 @@
  import "../../src/ui/mecz3d/emocjePostaci";
  import "../../src/ui/three/otoczenieNowejSceny"; // jak w grze (leniwe/trojwymiar): hak otoczenia — kibice z bliska
 -import { ustawStroj } from "../../src/engine/futsalPlaza/stroje";
-+import { TARCZA_EW1 as LOGO_TARCZA } from "../../src/ui/zasoby/tarczaEw1"; import { ustawStroj } from "../../src/engine/futsalPlaza/stroje";
++import { TARCZA_EW1 as LOGO_TARCZA } from "../../src/ui/zasoby/tarczaEw1"; import { ZNAK_EW1 } from "../../src/ui/zasoby/znakEw1"; import { ustawStroj } from "../../src/engine/futsalPlaza/stroje";
  import { scenaMeczuFP } from "../../src/ui/futsalPlaza/scenaMeczuFP";
  import { HERBY_FUTSAL } from "../../src/data/herbyFutsal";
  import { herbKadry, naszywkiProjektu } from "../../src/ui/naszywkiObraz"; import { kodKadry, wczytajHerbyFederacji } from "../../src/ui/reprezentacje/herbFederacji";
@@ -163,7 +163,7 @@
    /* mecz kadr: ?nazwy=Polska,Hiszpania — stroje, herby i koło środkowe jak w Mecz3DFP */ const kadry = q.get("nazwy")?.split(",") as [string, string] | undefined; if (kadry) await wczytajHerbyFederacji();
    const nz = kadry ?? [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const hu = (n: string) => { const kk = kodKadry(n); if (kk) return herbKadry(kk) ?? null; const x = HERBY_FUTSAL[n] as any; return typeof x === "string" ? x : x?.uri ?? x?.default ?? null; };
 -  const herbSrodka = d === "futsal" && q.get("herbSrodka") !== "0" ? hu(nz[0]) ?? undefined : undefined; // jak Mecz3DFP (2.1.27)
-+  const herbSrodka = d === "futsal" && q.get("herbSrodka") !== "0" ? (q.get("marka") ? LOGO_TARCZA : hu(nz[0])) ?? undefined : undefined; // jak Mecz3DFP (2.1.27)
++  const herbSrodka = d === "futsal" && q.get("herbSrodka") !== "0" ? (q.get("marka") ? ZNAK_EW1 : hu(nz[0])) ?? undefined : undefined; // jak Mecz3DFP (2.1.27)
    if (kadry) (ob as any).kadry = kadry.map((n) => ubiorKadry(n)); if (kadry) (ob as any).plotna = plotnaMeczuFP(kadry, d as any, q.get("mecz") ?? "1", Object.values(s.kluby));
    const sc = scenaMeczuFP(s, L, 0, m, { ...(ob as any), ...(herbSrodka ? { herbSrodka } : {}) }, nz as [string, string], { faza: (q.get("faza") as any) ?? undefined, kadra: q.get("kadra") === "1" });
    const p0 = sc.hala.projekt; sc.hala.projekt = (sd) => ({ ...(p0?.(sd) ?? {}), herb: hu(nz[sd]), naszywki: naszywkiProjektu(naszywkiFP(s, L, nz[sd])) });

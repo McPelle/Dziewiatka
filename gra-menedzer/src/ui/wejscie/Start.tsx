@@ -5,7 +5,7 @@ import { Image, useWindowDimensions } from "react-native";
 import { useUklad } from "../ds/responsywnosc";
 import { LOGO_NAPIS, LOGO_NAPIS_WH } from "../zasoby/logo";
 import { PELNA_NAZWA_GRY, PODTYTUL_GRY } from "../nazwaGry";
-import { AKCENT, CZCIONKA_NAGLOWKA, OBRAZY, Obrazek, TARCZA_PROPORCJE, Warstwa, adresObrazu, ruchWejscia, wczytajZawczasu } from "./wspolne";
+import { AKCENT, CZCIONKA_NAGLOWKA, OBRAZY, Obrazek, ZNAK_PROPORCJE, Warstwa, adresObrazu, ruchWejscia, wczytajZawczasu } from "./wspolne";
 import { obrysCss, ukladStartu } from "./uklad";
 import { uriZasobu } from "../uriZasobu";
 
@@ -14,7 +14,7 @@ const KADRY = ["stadion", "hala", "plaza"] as const, CZAS = 720, KRZYWA = "cubic
 const cel = (n: string) => document.querySelector<HTMLElement>(`[data-dzw="${n}"]`);
 
 /** Obrazy startu zamawiane, zanim powstanie ekran (Wejscie.tsx): na wolnym telefonie React buduje pierwszy widok kilkaset milisekund. */
-export function wczytajStart(W: number, H: number): void { const u = ukladStartu(W, H); for (const [i, k] of KADRY.entries()) wczytajZawczasu(u.typ === "pion" ? uriZasobu(OBRAZY.start[k].pas) : adresObrazu(OBRAZY.start[k].panel, u.panele[i].w, 860)); wczytajZawczasu(uriZasobu(OBRAZY.tarcza)); }
+export function wczytajStart(W: number, H: number): void { const u = ukladStartu(W, H); for (const [i, k] of KADRY.entries()) wczytajZawczasu(u.typ === "pion" ? uriZasobu(OBRAZY.start[k].pas) : adresObrazu(OBRAZY.start[k].panel, u.panele[i].w, 860)); wczytajZawczasu(uriZasobu(OBRAZY.znak)); }
 
 export function EkranStartowy({ naKoniec }: { naKoniec: () => void }) {
   const { width: W, height: H } = useWindowDimensions(), mysz = useUklad().mysz, u = ukladStartu(W, H), ruch = ruchWejscia(), pion = u.typ === "pion";
@@ -41,7 +41,7 @@ export function EkranStartowy({ naKoniec }: { naKoniec: () => void }) {
         <Warstwa tlo={pion ? "linear-gradient(180deg, rgba(4,8,15,.16) 0%, rgba(4,8,15,0) 40%, rgba(4,8,15,.28) 100%)" : "linear-gradient(0deg, rgba(4,8,15,.95) 0%, rgba(4,8,15,.72) 24%, rgba(4,8,15,0) 50%), linear-gradient(180deg, rgba(4,8,15,.5) 0%, rgba(4,8,15,0) 20%)"} />),
       createElement("svg", { width: p.w, height: p.h, style: { position: "absolute", inset: 0, overflow: "visible" }, "aria-hidden": true }, ...p.linie.map(([a, b], j) => createElement("line", { key: j, x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: AKCENT, strokeWidth: u.linia }))))),
     createElement("div", { key: "dol", style: { position: "absolute", left: 0, right: 0, bottom: `calc(${L.dol}px + env(safe-area-inset-bottom, 0px) * .7)`, display: "flex", flexDirection: L.pion ? "column" : "row", justifyContent: "center", alignItems: "center", gap: L.pion ? L.tarcza * 0.12 : L.tarcza * 0.22, pointerEvents: "none" } },
-      createElement("div", { "data-start": "tarcza", style: { width: L.tarcza, height: L.tarcza / TARCZA_PROPORCJE, position: "relative", transformOrigin: "0 0", willChange: "transform" } }, <Obrazek pilny src={uriZasobu(OBRAZY.tarcza)} styl={{ objectFit: "contain", filter: "drop-shadow(0 8px 18px rgba(0,0,0,.6))" }} />),
+      createElement("div", { "data-start": "tarcza", style: { width: L.tarcza, height: L.tarcza / ZNAK_PROPORCJE, position: "relative", transformOrigin: "0 0", willChange: "transform" } }, <Obrazek pilny src={uriZasobu(OBRAZY.znak)} styl={{ objectFit: "contain", filter: "drop-shadow(0 8px 18px rgba(0,0,0,.6))" }} />),
       createElement("div", { style: { display: "flex", flexDirection: "column", alignItems: L.pion ? "center" : "flex-start" } },
         createElement("div", { "data-start": "napis", style: { width: L.napis, height: wysN, transformOrigin: "0 0", willChange: "transform" } }, <Image source={{ uri: LOGO_NAPIS }} style={{ width: L.napis, height: wysN }} resizeMode="contain" />),
         createElement("div", { "data-znika": "1", style: { color: AKCENT, fontFamily: CZCIONKA_NAGLOWKA, fontWeight: 700, fontSize: L.napis * 0.052, letterSpacing: L.napis * 0.0195, textTransform: "uppercase", paddingLeft: L.pion ? L.napis * 0.0195 : L.napis * 0.01, marginTop: L.napis * 0.026, textShadow: "0 2px 10px rgba(0,0,0,.9)" } }, PODTYTUL_GRY))),

@@ -17,12 +17,12 @@ export function MurawaTlo({ pasy = 10, mocne = false }: { pasy?: number; mocne?:
   );
 }
 
-// Herb gry „DZIEWIĄTKA” — tarcza w barwach murawy z wielką złotą 9 i piłką. Rysowany wektorowo (ostry wszędzie).
+// Znak gry „DZIEWIĄTKA” — kafel ikony aplikacji: biała „9” w złocie na tle trzech światów.
 export function HerbGry({ rozmiar = 96 }: { rozmiar?: number }) {
-  // aktualne logo gry: tarcza z „9” i piłką (LOGO_TARCZA, render z Blendera) — to samo co ikona aplikacji
+  // ten sam obraz co ikona aplikacji (zasoby/logo.ts)
   const w = (rozmiar * LOGO_TARCZA_WH[0]) / LOGO_TARCZA_WH[1];
   return <View style={{ width: w, height: rozmiar, alignItems: "center", justifyContent: "center" }}><Image source={{ uri: LOGO_TARCZA }} style={{ width: w, height: rozmiar }} resizeMode="contain" /></View>;
 }
 
-// P10: dawny „Emblemat” gry (piłka ⚽ w złotym pierścieniu) usunięty — jedyny herb gry to tarcza z „9” (HerbGry / LOGO_TARCZA).
+// P10: dawny „Emblemat” gry (piłka ⚽ w złotym pierścieniu) usunięty — jedyny znak gry to kafel z „9” (HerbGry / LOGO_TARCZA).
 

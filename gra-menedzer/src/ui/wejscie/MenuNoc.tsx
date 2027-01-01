@@ -19,7 +19,7 @@ import { tekstWersji } from "../wersja";
 import { LOGO_NAPIS, LOGO_NAPIS_WH } from "../zasoby/logo";
 import { silnikGry } from "../zapisMenu";
 import { RogDzwieku } from "./Przelaczniki";
-import { AKCENT, CZCIONKA_NAGLOWKA, Drobny, Naglowek, OBRAZY, Obrazek, SWIATY, TARCZA_PROPORCJE, Warstwa, ZLOTO, adresObrazu, ruchWejscia, useStrefy, wczytajZawczasu, type Swiat } from "./wspolne";
+import { AKCENT, CZCIONKA_NAGLOWKA, Drobny, Naglowek, OBRAZY, Obrazek, SWIATY, ZNAK_PROPORCJE, Warstwa, ZLOTO, adresObrazu, ruchWejscia, useStrefy, wczytajZawczasu, type Swiat } from "./wspolne";
 import { ODSTEP_FAKTU, pismoKarty, sezonTxt, ukladMenu, type UkladMenu } from "./uklad";
 import { useZawodnikKlubu, ZawodnikMenu } from "./Zawodnik";
 import type { ArkuszKariery as ArkuszKarieryT, OknoKariery } from "./ArkuszKariery";
@@ -113,10 +113,10 @@ export function MenuNoc({ podStartem, stan, meta, czeka, naKontynuuj, naNowa, na
     {SWIATY.map(([n, t]) => { const akt = n === swiat; return <Pressable key={n} onPress={() => setSwiat(n)} accessibilityRole="tab" accessibilityState={{ selected: akt }} accessibilityLabel={`Tło: ${t}`} hitSlop={{ top: 16, bottom: 16, left: 3, right: 3 }} style={{ width: krotko ? 24 : fPaska * 5.4, paddingVertical: krotko ? 8 : 4 }}>
       {krotko ? null : <Text style={{ color: akt ? "#fff" : "#a9bacd", fontSize: fPaska, fontWeight: "700", marginBottom: fPaska * 0.35, fontFamily: CZCIONKA, ...cienNapisu }}>{t}</Text>}{kreska(n)}</Pressable>; })}</View>;
   const zapisNadpis = glowny === "zawodnik" ? "Nowy zawodnik nadpisze autozapis kariery zawodnika (zapisy w „Wczytaj zawodnika” i kariera menedżera zostają)." : jestM ? "Nowa kariera nadpisze obecny autozapis (zapisy w „Wczytaj grę” zostają)." : null, szary = { color: "#a9b8c9", fontSize: 11, textAlign: "center" as const, fontFamily: CZCIONKA };
-  const wysLogo = u.logo.napis * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], goraListy = pion ? Math.max(8, H - B.gora - B.dol - u.gora - Math.max(u.logo.tarcza / TARCZA_PROPORCJE, u.okragly) - u.spod - u.blok - 34) : u.typ === "szeroki" ? u.odstep * 1.3 : u.odstep;
+  const wysLogo = u.logo.napis * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], goraListy = pion ? Math.max(8, H - B.gora - B.dol - u.gora - Math.max(u.logo.tarcza / ZNAK_PROPORCJE, u.okragly) - u.spod - u.blok - 34) : u.typ === "szeroki" ? u.odstep * 1.3 : u.odstep;
   const niski = u.typ === "niski", maska = `linear-gradient(180deg, transparent 0, #000 ${niski ? 6 : 12}px, #000 calc(100% - ${B.dol + (niski ? 2 : 14)}px), transparent calc(100% - ${Math.round(B.dol * 0.35)}px))`; // telefon poziomo: gaśnie dopiero pas pod paskiem domowym
   // dymek „Teraz gra” (Odtwarzacz.tsx) w menu schodzi pod nagłówek: nie zasłania logo ani przycisków dźwięku
-  const podNaglowkiem = u.typ === "niski" ? 0 : Math.round(u.gora + Math.max(u.typ === "pion" ? u.logo.tarcza / TARCZA_PROPORCJE : 0, u.okragly) + 4);
+  const podNaglowkiem = u.typ === "niski" ? 0 : Math.round(u.gora + Math.max(u.typ === "pion" ? u.logo.tarcza / ZNAK_PROPORCJE : 0, u.okragly) + 4);
   useEffect(() => { const r = document.documentElement.style; r.setProperty("--dz-dymek-nizej", `${podNaglowkiem}px`); return () => { r.removeProperty("--dz-dymek-nizej"); }; }, [podNaglowkiem]);
   const wjazd = (i: number) => (podStartem ? { opacity: 0 } : ruch ? web({ animation: `dzw-wjazd .42s cubic-bezier(.2,.8,.2,1) ${i * 55}ms both` }) : {});
 
@@ -131,7 +131,7 @@ export function MenuNoc({ podStartem, stan, meta, czeka, naKontynuuj, naNowa, na
     {/* telefon poziomo: przyciski dźwięku stoją nad kaflami, nie na głowie zawodnika */}
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: u.gora, paddingHorizontal: u.margines, zIndex: 3, ...(u.typ === "niski" ? { maxWidth: u.kolumna + 2 * u.margines } : {}) }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: u.logo.tarcza * 0.22 }}>
-        {createElement("div", { "data-dzw": "tarcza", style: { position: "relative", width: u.logo.tarcza, height: u.logo.tarcza / TARCZA_PROPORCJE, opacity: podStartem ? 0 : 1 } }, <Obrazek src={uriZasobu(OBRAZY.tarcza)} styl={{ objectFit: "contain", transition: "none", filter: "drop-shadow(0 6px 14px rgba(0,0,0,.6))" }} />)}
+        {createElement("div", { "data-dzw": "tarcza", style: { position: "relative", width: u.logo.tarcza, height: u.logo.tarcza / ZNAK_PROPORCJE, opacity: podStartem ? 0 : 1 } }, <Obrazek src={uriZasobu(OBRAZY.znak)} styl={{ objectFit: "contain", transition: "none", filter: "drop-shadow(0 6px 14px rgba(0,0,0,.6))" }} />)}
         <View><View>{createElement("div", { "data-dzw": "napis", style: { width: u.logo.napis, height: wysLogo, opacity: podStartem ? 0 : 1 } }, <Image source={{ uri: LOGO_NAPIS }} style={{ width: u.logo.napis, height: wysLogo }} resizeMode="contain" />)}</View>
           {u.typ === "szeroki" ? <View style={wjazd(0)}><Text style={{ color: AKCENT, fontSize: Math.max(11, u.logo.napis * 0.052), fontWeight: "700", letterSpacing: u.logo.napis * 0.0195, textTransform: "uppercase", marginTop: u.logo.napis * 0.02, fontFamily: CZCIONKA_NAGLOWKA }}>{PODTYTUL_GRY}</Text></View> : null}</View>
       </View>

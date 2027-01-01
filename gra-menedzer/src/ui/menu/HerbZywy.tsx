@@ -1,6 +1,6 @@
-// Herb gry „Dziewiątka” z renderu 3D (Blender, studio grafiki: scripts/studio-grafiki/generatory/logoGry) — „żywy” w menu:
-// co kilka sekund po złocie i emalii przesuwa się refleks światła (jak odbicie jupiterów na metalowej odznace), a całość
-// delikatnie „oddycha” poświatą. Refleks to pasek gradientu przycięty maską w kształcie herbu (mask-image = ten sam obraz),
+// Znak gry „Dziewiątka” (kafel ikony: biała „9” w złocie, render z Blendera, scripts/studio-grafiki/generatory/logoGry) — „żywy” w menu:
+// co kilka sekund przesuwa się po nim refleks światła (jak odbicie jupiterów na metalowej odznace), a całość
+// delikatnie „oddycha” poświatą. Refleks to pasek gradientu przycięty maską w kształcie znaku (mask-image = ten sam obraz),
 // animowany wyłącznie transformacją (kompozytor — bez kosztu JS w klatce). Tryb lekki i „ogranicz ruch” → herb statyczny.
 import { Image, Platform, View } from "react-native";
 import { LOGO_TARCZA, LOGO_TARCZA_WH } from "../zasoby/logo";

@@ -17,7 +17,7 @@ import { ZdjecieDruzyny } from "../../src/ui/ZdjecieDruzyny";
 import { kadrZdjecia, zdjeciaDruzyny } from "../../src/engine/zdjeciaDruzyny";
 
 import { opcjeZawodnikaMenu, zdjecieMenu } from "../../src/ui/wejscie/zawodnikMenu";
-import { LOGO_TARCZA } from "../../src/ui/zasoby/logo";
+import { LOGO_TARCZA_DAWNA as LOGO_TARCZA } from "../../src/ui/zasoby/logoDawne"; // odznaka na stroju „Dziewiątki” zostaje bez zmian
 const dataUrl = async (u: string) => { const bl = await (await fetch(u)).blob(); return await new Promise<string>((ok) => { const f = new FileReader(); f.onload = () => ok(f.result as string); f.readAsDataURL(bl); }); };
 const s: any = (stan as any).stan, klub = s.kluby[s.mojKlub], kadra = (klub.zawodnicy ?? []).map((id: string) => s.zawodnicy[id]).filter(Boolean), pole = kadra.filter((z: any) => z.poz !== "BR"), br = kadra.filter((z: any) => z.poz === "BR");
 const BARWY = [["#c8102e", "#ffffff"], ["#0b3d91", "#ffffff"], ["#006b3f", "#ffd400"], ["#111111", "#c8102e"], ["#ffd400", "#111111"], ["#6a1b9a", "#ffffff"], ["#e65100", "#ffffff"], ["#00838f", "#ffffff"]], WZORY = ["jednolity", "pasy", "szarfa", "poziome", "polowki", "rekaw"];
