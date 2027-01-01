@@ -873,7 +873,7 @@ export function ustawLod(g: THREE.Object3D, n: 0 | 1 | 2): void {
   g.userData.lodAkt = n;
   if (n > 0) (g.userData.lodDziecka as (() => void) | undefined)?.(); // 2.1.26 [postac]: dziecko z eskorty (dzieckoLod) — siatki planów 1–2 przy pierwszym użyciu
   g.traverse((x) => {
-    const m = x as THREE.Mesh; if (!m.isMesh) return;
+    const m = x as THREE.Mesh; if (!m.isMesh) return; if (n === 2 && !m.userData.dalekoTez) (m.userData.wlosyUkryte as (() => void) | undefined)?.(); /* z daleka kart włosów nie widać: gęsta fryzura schodzi z karty (twarzModelu.gestoscZaPlanem) */
     const ly = m.userData.lodyDziecka as (boolean | "glowa" | "T" | "C")[] | undefined;
     if (ly) { // dziecko: widoczność na poziomie (true — jak na planie bliskim), „glowa” — skóra planu bliskiego przycięta do głowy i szyi
       const u = m.userData, w = ly[n], tw = !!g.userData.lodTwarz, jest = w === true || ((w === "glowa" || w === "T") && tw) || (w === "C" && !tw); // „T”/„C”: plan średni z twarzą / bez (dzieckoLod)

@@ -9,6 +9,7 @@
 import * as THREE from "three";
 import { GLSL_NORMALNE, GLSL_NORMALNE_DEKL, KOREKTA, OKO, POWIEKI, RZESY_KR, zapasOka, NORMALNE_MATERIALU, uniformyNormalnych, wpiszNormalne } from "./twarzMeczu/ksztaltTwarzy4k";
 import { mapaTwarzyOsoby, type MapaTwarzyLod } from "./twarzMeczu/wypiekTwarzy";
+import { pikseleGlowy } from "./twarzMeczu/emocjeMeczu";
 import { profilAktywny } from "../jakosc4k/profil";
 import { klonMaterialu } from "./klonMaterialu"; // 2.2.0 WY2: bez zamiany tekstur na tekst
 import { maskaBrody, zbudujOkulary } from "./twarz3d";
@@ -532,6 +533,18 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
   return mat;
 }
 
+const _gW = new THREE.Vector3();
+/** 2.3.0 (pamięć nowego meczu, „Słaby”): gęsta fryzura (1–3 MB na osobę) leży na karcie tylko, dopóki ktoś ją ogląda. Podmieniał ją wyłącznie krok twarzy, a ten rusza przy rysowaniu głowy z bliska; z kamery TV tej głowy nie ma
+ *  w kadrze, więc gęste włosy z rozgrzewki i ze zbliżeń zostawały do końca meczu (22 zawodników: ok. 28 MB od pierwszego gwizdka). Plan ogólny chowa włosy (pilkarzModel.ustawLod) i od razu oddaje gęste. Na planie średnim ciało
+ *  jest już uproszczone, ale włosy nadal z kart: gęste od głowy wysokiej na 29 px (niżej różnicy nie widać), a schodzą poniżej 23 px. Siatkę zwalnia jak dotąd naKarcie.odlozGeste, czyli dopiero gdy nikt nie ma jej na głowie. */
+function gestoscZaPlanem(w: THREE.Mesh, glowa: THREE.Mesh, zywa: () => TwarzZywa | null, ustaw: (l: number) => void): void {
+  const rzadka = w.geometry, trwa = () => !!(globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa; let nr = 0; w.userData.wlosyUkryte = () => { if (trwa()) ustaw(0); };
+  w.onBeforeRender = (r, _s, c) => { const z = zywa(); if (!z || !trwa()) return; const geste = ((w.userData.geoPrzedCzapka as THREE.BufferGeometry | undefined) ?? w.geometry) !== rzadka;
+    if (glowa.visible) { if (!geste && z.lod > 0) ustaw(z.lod); return; } // znów z bliska: rządzi krok twarzy
+    if (z.lod > 0 || nr++ % 8) return; const k = c as THREE.PerspectiveCamera, px = pikseleGlowy(_gW.setFromMatrixPosition(w.matrixWorld).distanceTo(c.position), k.isPerspectiveCamera ? k.fov / Math.max(0.01, k.zoom) : 30, r.domElement.height || 800);
+    if (px >= (geste ? 23 : 29) !== geste) ustaw(geste ? 0 : 1); };
+}
+
 /**
  * Ustawia twarz modelu (obiekt z stworzModel: model.g albo rig.korzen) według osoby.
  * Zwraca uchwyt do mimiki albo null, gdy model nie ma morfów twarzy.
@@ -701,6 +714,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     if (g && podCz) { kartyW.userData.geoPrzedCzapka = g; g = podCz(g); }
     if (g) { kartyW.geometry = g; const rd = kartyW.getObjectByName("wlosyRdzen") as THREE.Mesh | undefined; if (rd) rd.geometry = g; } } : () => undefined;
   const naLod = kartyW ? (l: number, poprz: number) => { if (gestosc(l) !== gestosc(poprz)) czekaLod = l; } : undefined;
+  if (kartyW) gestoscZaPlanem(kartyW, glowy[0], () => zywa, (l) => { czekaLod = null; podmienWlosy(l); });
   const zywa = skoraM && matSkory ? twarzZywa({ p, skora: skoraM, baza, ustaw, uni: zu, S: DOPAS_S, T: DOPAS_T, naLod, potCiala: stanSkory(root).pot }) : null;
   if (zywa && emocja) zywa.emocja = emocja;
   // mimika w czasie
