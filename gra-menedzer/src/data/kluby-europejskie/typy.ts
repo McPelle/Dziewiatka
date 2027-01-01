@@ -34,6 +34,7 @@ export interface KompletEuro {
   getry: string;
   opis?: string;
   model?: ("spodenki" | "getry")[]; // części niepokazane w źródle, dobrane do koszulki
+  zdj?: 1;                   // strój potwierdzony zdjęciem (sklep klubu, oficjalna prezentacja); brak = dane bez zdjęcia (Wikipedia)
 }
 /** Brak kompletu w źródle = brak pola (podgląd i mecz układają go z barw klubu). */
 export interface StrojeEuro { sezon: string; domowy?: KompletEuro; wyjazdowy?: KompletEuro; trzeci?: KompletEuro; bramkarz?: KompletEuro[] }

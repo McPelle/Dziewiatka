@@ -28,11 +28,11 @@ def naloz(pole, d):
     n = 0
     for i, r in enumerate(("domowy", "wyjazdowy", "trzeci")):
         if r not in d or len(pole) <= i: continue
-        x, nowy = pole[i], d[r]; stara, przed = x["koszulka"], json.dumps(x)
+        x, nowy = pole[i], d[r]; stara, przed = x["koszulka"], json.dumps(x); x.pop("zdj", None)
         for k in ("spodenki", "getry"):
             if x.get(k) and min(rozne(x[k], stara), rozne(x[k], nowy["koszulka"])) < 60: x[k] = nowy["koszulka"]
         for k in ("wzor", "kolor2", "rekawy"): x.pop(k, None)
-        x.pop("generowany", None); x.update(nowy); n += json.dumps(x, sort_keys=True) != json.dumps(json.loads(przed), sort_keys=True)
+        x.pop("generowany", None); x.update(nowy); x.update({} if nowy.get("generowany") else {"zdj": 1}); n += json.dumps(x, sort_keys=True) != json.dumps(json.loads(przed), sort_keys=True)
     return n
 
 

@@ -4,7 +4,7 @@ W grze każda kadra i każdy klub ma 3 komplety w polu i 3 bramkarskie (podgląd
 
 ## Kadry (211)
 - Komplety w polu: 3 z danych u wszystkich 211.
-- Sprawdzone na zdjęciach koszulek MŚ 2026 (1.01.2027, jedno źródło): 41 strojów 25 kadr (`scripts/reprezentacje-zagraniczne/poprawki_strojow.json`). U pozostałych 186 kadr stroje z pola są z Wikipedii bez wzoru koszulki (pasy, szachownica, szarfa) — do sprawdzenia, zaczynając od uczestników MŚ 2026 spoza listy.
+- Uczestnicy MŚ 2026 (48): domowe i wyjazdowe sprawdzone na zdjęciach koszulek, u 10 kadr także trzecie (1.01.2027, jedno źródło; `scripts/reprezentacje-zagraniczne/poprawki_strojow.json`, nakłada `popraw_rekawy.py` — uruchomić po każdym `buduj.py`). Rola domowy / wyjazdowy niepewna (źródło i Wikipedia odwrotnie): Turcja, Tunezja, Nowa Zelandia, Senegal, Uzbekistan. Pozostałe 163 kadry: dane z Wikipedii bez wzoru koszulki — do sprawdzenia. Liczby we wszystkich grupach: `docs/LICZBY_STROJOW.md`.
 - Komplety bramkarskie: Polska — z danych; 40 kadr ma 73 kompletów ze źródła (`src/data/reprezentacje-zagraniczne/bramkarskie.ts`): trzy — Argentyna, Belgia, Brazylia, Dania, Francja, Hiszpania, Portugalia, Walia; dwa — 17 kadr; jeden — 15 kadr (Austria, Chile, Chorwacja, Czechy, Egipt, Ghana, Holandia, Nigeria, Nowa Zelandia, Senegal, Szwajcaria, Turcja, Urugwaj, Włochy, Wybrzeże Kości Słoniowej).
 - Brakuje 557 z 630 (210 kadr × 3); 170 kadr bez żadnego ze źródła — układa je generator. Zielona koszulka bramkarska z kolekcji Pumy (herb nieczytelny) nieprzypisana; protechkitzone.com nie wpuszcza naszych robotów, worldsoccershop.com, shopuefa.com i mmsports.com odmawiają (403).
 - Koszulki ze zdjęć bez spodenek i getr (znaczniki N, A, AW, P): spodenki i getry w barwie koszulki — MODEL.

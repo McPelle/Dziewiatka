@@ -1,0 +1,106 @@
+{
+ "_opis": "Stroje z pola, które porównano ze zdjęciem w oficjalnym sklepie klubu i ZGADZAŁY się z danymi gry (bez poprawek) — dopelnij.py dopisuje im znacznik zdj. Odczyt 1.01.2027. Stroje poprawione albo dodane ze zdjęć są w dopelnienia.json i dostają znacznik same (chyba że wpis ma „zdj”: 0).",
+ "IRL-dundalk": [
+  "domowy",
+  "wyjazdowy"
+ ],
+ "ESP-fc-barcelona": [
+  "domowy"
+ ],
+ "SCO-hearts-fc": [
+  "wyjazdowy"
+ ],
+ "FRA-olympique-marseille": [
+  "domowy"
+ ],
+ "CZE-slavia-praha": [
+  "domowy"
+ ],
+ "DEN-agf-aarhus": [
+  "trzeci"
+ ],
+ "SUI-young-boys": [
+  "domowy"
+ ],
+ "BEL-club-brugge": [
+  "wyjazdowy"
+ ],
+ "SUI-fc-lugano": [
+  "wyjazdowy",
+  "trzeci"
+ ],
+ "NIR-larne-fc": [
+  "domowy",
+  "wyjazdowy",
+  "trzeci"
+ ],
+ "NIR-linfield-belfast": [
+  "domowy",
+  "wyjazdowy"
+ ],
+ "NOR-rosenborg-bk": [
+  "domowy",
+  "wyjazdowy",
+  "trzeci"
+ ],
+ "ESP-real-betis": [
+  "wyjazdowy"
+ ],
+ "POR-sporting-braga": [
+  "domowy"
+ ],
+ "SUI-servette-fc-geneve": [
+  "wyjazdowy"
+ ],
+ "SCO-celtic": [
+  "trzeci"
+ ],
+ "ITA-ac-milan": [
+  "domowy",
+  "wyjazdowy"
+ ],
+ "POR-sporting-cp-lisbon": [
+  "domowy"
+ ],
+ "SCO-aberdeen": [
+  "wyjazdowy"
+ ],
+ "ENG-arsenal": [
+  "trzeci"
+ ],
+ "NED-go-ahead-eagles": [
+  "domowy",
+  "wyjazdowy",
+  "trzeci"
+ ],
+ "CRO-dinamo-zagreb": [
+  "wyjazdowy"
+ ],
+ "CRO-hajduk-split": [
+  "domowy",
+  "trzeci"
+ ],
+ "GER-sc-freiburg": [
+  "domowy"
+ ],
+ "ENG-tottenham-hotspur": [
+  "domowy"
+ ],
+ "ENG-liverpool": [
+  "wyjazdowy"
+ ],
+ "ENG-manchester-united": [
+  "domowy",
+  "trzeci"
+ ],
+ "NED-psv-eindhoven": [
+  "wyjazdowy"
+ ],
+ "GER-union-berlin": [
+  "trzeci"
+ ],
+ "SUI-fc-zurich": [
+  "domowy",
+  "wyjazdowy"
+ ]
+}

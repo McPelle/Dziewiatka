@@ -45,6 +45,22 @@ def popraw_rekawy(r, d):
     return n
 
 
+def bez_znacznika(r):
+    """Zdejmuje znacznik zdj ze strojów (oznacz_zdjecia nakłada go na nowo po wszystkich zmianach)."""
+    for x in (r.get("stroje") or {}).values():
+        for y in x if isinstance(x, list) else [x]:
+            if isinstance(y, dict): y.pop("zdj", None)
+
+
+def oznacz_zdjecia(r, d, zgodne):
+    """zdj: 1 — strój potwierdzony zdjęciem: wpis z dopelnienia.json (chyba że ma „zdj”: 0) albo zgodny ze sklepem klubu (potwierdzone.json). Liczy to scripts/stroje-komplet/licznik.ts."""
+    st, v = r.get("stroje") or {}, (d.get("stroje") or {}).get("v") or {}
+    for k in ("domowy", "wyjazdowy", "trzeci"):
+        if st.get(k) and (k in zgodne or (v.get(k) and v[k].get("zdj", 1))): st[k]["zdj"] = 1
+    for x, z in zip(st.get("bramkarz") or [], v.get("bramkarz") or []):
+        if x["koszulka"] == z["koszulka"] and z.get("zdj", 1): x["zdj"] = 1
+
+
 def dopisz_stroje(r, d):
     """Komplety z dopelnienia.json — sprawdzone na zdjęciach zastępują odczytane z Wikipedii (domowy, wyjazdowy, trzeci, bramkarskie). Zwraca liczbę dopisanych."""
     w = d.get("stroje")
@@ -53,6 +69,7 @@ def dopisz_stroje(r, d):
     for k in ("domowy", "wyjazdowy", "trzeci", "bramkarz"):
         nowy = w["v"].get(k); stary = st.get(k)
         if not nowy: continue
+        nowy = [{a: b for a, b in y.items() if a != "zdj"} for y in nowy] if isinstance(nowy, list) else {a: b for a, b in nowy.items() if a != "zdj"}
         # strój sprawdzony na zdjęciu ma pierwszeństwo; części, których zdjęcie nie pokazuje („model”), zostają z danych tego samego sezonu
         if k != "bramkarz" and stary and nowy.get("model") and not stary.get("model") and "2026" in (stary.get("opis") or st.get("sezon") or ""):
             # część w barwie starej koszulki (Wikipedia: czysta #ff0000) dostaje barwę koszulki ze zdjęcia; stara koszulka zupełnie inna = inny strój, jego spodenki nie pasują
@@ -71,6 +88,7 @@ def dopisz_stroje(r, d):
 def main():
     sucho = "--sucho" in sys.argv
     dop = {k: v for k, v in json.load(open(os.path.join(TU, "dopelnienia.json"), encoding="utf-8")).items() if not k.startswith("_")}
+    zgodne = {k: v for k, v in json.load(open(os.path.join(TU, "potwierdzone.json"), encoding="utf-8")).items() if not k.startswith("_")}
     osm = json.load(open(os.path.join(B, "osm_euro.json"), encoding="utf-8")) if os.path.exists(os.path.join(B, "osm_euro.json")) else {}
     zm = {"stadion": 0, "miasto": 0, "pojemnosc": 0, "lat": 0, "adresStadionu": 0, "uklad": 0, "otoczenie": 0}
 
@@ -78,10 +96,12 @@ def main():
     p = os.path.join(D, "uzupelnienia.ts"); wiersze = open(p, encoding="utf-8").read().split("\n"); znane = set()
     for i, l in enumerate(wiersze):
         if not l.strip().startswith('{"id"'): continue
-        r = json.loads(l.strip().rstrip(",")); znane.add(r["id"]); d = dop.get(r["id"])
+        r = json.loads(l.strip().rstrip(",")); znane.add(r["id"]); d = dop.get(r["id"]); bez_znacznika(r)
         n = popraw_rekawy(r, d or {})
         if n: zm["rekawy"] = zm.get("rekawy", 0) + n; wiersze[i] = "  " + js(r) + ("," if l.rstrip().endswith(",") else "")
-        if not d: continue
+        if not d:
+            if r["id"] in zgodne: oznacz_zdjecia(r, {}, zgodne[r["id"]]); wiersze[i] = "  " + js(r) + ("," if l.rstrip().endswith(",") else "")
+            continue
         # sesja 7 (24.12.2026): trener pierwszej drużyny — cały obiekt zastępowany (nowa osoba: bez danych poprzednika)
         if "trener" in d and r.get("trener") != d["trener"]["v"]:
             r["trener"] = d["trener"]["v"]; zm["trener"] = zm.get("trener", 0) + 1
@@ -91,11 +111,12 @@ def main():
                 r[pole] = d[pole]["v"]; zm[pole] = zm.get(pole, 0) + 1
                 if d[pole]["zr"] not in r.setdefault("zrodla", []): r["zrodla"].append(d[pole]["zr"])
         zm["stroje"] = zm.get("stroje", 0) + dopisz_stroje(r, d)
+        oznacz_zdjecia(r, d, zgodne.get(r["id"], []))
         wiersze[i] = "  " + js(r) + ("," if l.rstrip().endswith(",") else "")
     nowe = []  # klub z bazy (baza.ts) bez rekordu uzupełnień: sam komplet strojów ze źródłem
     for k in dop:
         if k not in znane and "stroje" in dop[k] and f'["{k}",' in open(os.path.join(D, "baza.ts"), encoding="utf-8").read():
-            r = {"id": k, "zrodla": []}; zm["stroje"] = zm.get("stroje", 0) + dopisz_stroje(r, dop[k]); nowe.append("  " + js(r) + ","); znane.add(k)
+            r = {"id": k, "zrodla": []}; zm["stroje"] = zm.get("stroje", 0) + dopisz_stroje(r, dop[k]); oznacz_zdjecia(r, dop[k], zgodne.get(k, [])); nowe.append("  " + js(r) + ","); znane.add(k)
     if nowe:
         j = next(i for i in range(len(wiersze) - 1, -1, -1) if wiersze[i].strip().startswith('{"id"'))
         if not wiersze[j].rstrip().endswith(","): wiersze[j] += ","
