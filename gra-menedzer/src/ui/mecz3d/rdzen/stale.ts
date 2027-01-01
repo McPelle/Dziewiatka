@@ -1,7 +1,7 @@
 // Stałe fizyczne meczu 3D. KROK 0: każda liczba z przepisów albo z literatury — źródła w docs/ARCHITEKTURA_MECZ3D.md
 // (sekcja „Źródła stałych”). Wartości oznaczone MODEL to parametry modelu gry (opisane w README laboratorium), nie fakty.
 
-import { PRZEPIS_1, PRZEPIS_2 } from "../../../engine/przepisyIfab/wymiary";
+import { PRZEPIS_1, PRZEPIS_2, pilkaMeczowa, wymiaryPilki } from "../../../engine/przepisyIfab/wymiary";
 /** IFAB Przepis 1 — boisko meczów międzynarodowych 100–110 × 64–75 m; gra przyjmuje 105 × 68 (wymiary UEFA dla stadionów kat. 4). */
 export const BOISKO: { dl: number; sz: number } = { dl: 105, sz: 68 };
 // WSPOLNE_ZASADY §3 / D12: liczby przepisowe z JEDNEGO modułu — engine/przepisyIfab/wymiary.ts (Przepis 1 i 2 IFAB).
@@ -9,7 +9,7 @@ export const BOISKO: { dl: number; sz: number } = { dl: 105, sz: 68 };
 export const BRAMKA: { szer: number; wys: number; slupek: number; glebokosc: number } = { szer: PRZEPIS_1.bramka.szer, wys: PRZEPIS_1.bramka.wys, slupek: PRZEPIS_1.bramka.slupekMax, glebokosc: 2.0 /* MODEL: głębokość siatki (siatkaBramki: glebGora/glebDol domyślnie 2 m) */ };
 /** IFAB Przepis 1 — pole karne 16,5 m, pole bramkowe 5,5 m, punkt karny 11 m, koło 9,15 m. */
 export const LINIE: { karne: number; bramkowe: number; punktKarny: number; kolo: number } = { karne: PRZEPIS_1.poleKarne.glebokosc, bramkowe: PRZEPIS_1.poleBramkowe.glebokosc, punktKarny: PRZEPIS_1.punktKarny, kolo: PRZEPIS_1.kolo };
-/** IFAB Przepis 2 — piłka rozmiaru 5: obwód 68–70 cm, masa 410–450 g. Gra: środek przedziałów. */
+/** IFAB Przepis 2 — piłka rozmiaru 5 (engine/przepisyIfab/wymiary: PILKI_PRZEPISOWE). Gra: środek przedziałów. */
 export const PILKA: { obwod: number; masa: number; readonly r: number } = { obwod: (PRZEPIS_2.obwod.min + PRZEPIS_2.obwod.max) / 2, masa: (PRZEPIS_2.masa.min + PRZEPIS_2.masa.max) / 2, get r() { return this.obwod / (2 * Math.PI); } };
 
 // ——— dyscyplina (jeden pipeline 1:1: 11 × 11, futsal, plaża — WSPOLNE_ZASADY) ———
@@ -22,6 +22,8 @@ export interface WymiaryDyscypliny {
   pilka?: { obwod: number; masa: number };
 }
 const DOMYSLNE: WymiaryDyscypliny = { boisko: { ...BOISKO }, bramka: { ...BRAMKA }, linie: { ...LINIE }, pilka: { obwod: PILKA.obwod, masa: PILKA.masa } };
+/** 11 × 11 w kategorii wiekowej (nazwa rozgrywek z „U-15”): od trampkarza w górę wszystko jak u seniorów, niżej mniejsza piłka. */
+export const wymiary11 = (rozgrywki?: string): WymiaryDyscypliny | null => { const w = Number(/U-?(\d+)/.exec(rozgrywki ?? "")?.[1]) || undefined, p = pilkaMeczowa("11x11", w); return p.rozmiar === 5 ? null : { ...DOMYSLNE, pilka: wymiaryPilki(p) }; };
 const sluchacze: (() => void)[] = [];
 /** Rejestruje przeliczenie pochodnych (np. połowa długości boiska) — wołane od razu i po każdej zmianie dyscypliny. */
 export function zmianaBoiska(f: () => void) { sluchacze.push(f); f(); }
