@@ -93,6 +93,9 @@ const ZOSTAJE = new WeakSet<object>(), /** numer osoby, nie ona sama: atrybut pr
 const wracaja = new Set<Zrodlo>(), zostaje = (a: Zrodlo): void => { if (ZOSTAJE.has(a)) return; ZOSTAJE.add(a); if (!wPamieci(a)) wracaja.add(a); };
 const wracajcie = (): void => { if (wracaja.size) void pobierz([...wracaja]).then(() => { for (const a of [...wracaja]) if (wPamieci(a)) wracaja.delete(a); }, () => undefined); };
 const atrybutNaKarcie = (a: Zrodlo): void => { if (zapisane.has(a) || ZOSTAJE.has(a) || a.usage !== THREE.StaticDrawUsage) return; zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ };
+/** Krój odzieży przeżywa mecz razem z modelem, a różnicę kształtu liczy od ciała osoby, na której powstał. Te tablice zostają w pamięci: w następnym meczu ich karty już nie ma i warstwa pod koszulką
+ *  powstawała z samych zer, czyli dwa razy za duża. */
+export const zostawTablice = (L: readonly (THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined)[] | undefined): void => { for (const a of L ?? []) if (a) zostaje(((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as THREE.InterleavedBufferAttribute).data : a) as unknown as Zrodlo); wracajcie(); };
 /** Siatka zbudowana dla tego meczu: jej stałe atrybuty zostają tylko na karcie. Wołać przed pierwszym rysowaniem. */
 export function tylkoNaKarcie(g: THREE.BufferGeometry | null | undefined): void {
   if (!g || g.userData.wspolna || !g.attributes.position) return; if (!g.boundingSphere) g.computeBoundingSphere();
