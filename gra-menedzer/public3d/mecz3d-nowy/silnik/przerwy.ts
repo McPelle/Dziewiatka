@@ -84,8 +84,8 @@ export class Przerwy {
   private rozny: Ujecie | null = null;
   private roznyNisko() {
     const g = this.od.g, t = this.od.t, w = g.wzn; if (this.rozny) { if (g.faza !== "wznowienie" || w?.typ !== "rozny") { this.rozny.do = Math.min(this.rozny.do, t + 0.45); this.rozny = null; } return; }
-    if (!w || g.faza !== "wznowienie" || w.typ !== "rozny" || g.mala || g.czl === w.sd || g.seria || !this.wlaczone || this.ujecia.some((q) => t < q.do)) return; const sx = w.x >= 0 ? 1 : -1, sz = w.z >= 0 ? 1 : -1;
-    this.rozny = { od: t, do: t + 30, szyb: 3, kadr: () => ({ poz: [sx * (HX + 0.95), 1.15, sz * (HZ + 2.5)], cel: [sx * (HX - 7), 1.35, sz * (HZ - 22)], fov: 44 }) }; this.ujecia.push(this.rozny);
+    if (!w || g.faza !== "wznowienie" || w.typ !== "rozny" || g.mala || g.czl === w.sd || g.seria || !this.wlaczone || this.ujecia.some((q) => t < q.do)) return; const sx = w.x >= 0 ? 1 : -1, sz = w.z >= 0 ? 1 : -1, cel: V = [sx * (HX - 7), 1.35, sz * (HZ - 22)], K: V[] = [[0.95, 2.5], [2.7, 1.1], [-0.6, 3.1], [2.2, 2.9], [3.3, -0.4]].map(([x, z]) => [sx * (HX + x), 1.15, sz * (HZ + z)]), poz = K[this.najczystsze(K, cel, w.kto ?? undefined)]; /* asystent przy chorągiewce (Przepis 6) zasłaniał wykonawcę */
+    this.rozny = { od: t, do: t + 30, szyb: 3, kadr: () => ({ poz, cel, fov: 44 }) }; this.ujecia.push(this.rozny);
   }
   /** Zaraz zacznie się ujęcie, w które obraz ma przeniknąć: chwila jego startu (scena zapamiętuje ostatnią klatkę, zanim ktokolwiek zostanie przestawiony). */
   get przenika(): number | null { const t = this.od.t; if (!this.wlaczone) return null; const u = this.ujecia.find((q) => q.miekko && !q.weszlo && q.od > t && q.od - t < 0.1); return u ? u.od : null; }
@@ -169,7 +169,16 @@ export class Przerwy {
   }
   nowyOkres() { if (this.od.o.mala && this.od.t > 1) this.syrena = 1; this.mowia = null; this.krew.wyczysc(); this.koniecT = -1; this.chcePic = this.poPiciu = -1; this.bidony.clear(); this.chwyty.clear(); this.ujecia = []; this.od.g.aktorzy.clear(); this.pozy.clear(); this.leczony = null; this.pomoc.clear(); }
   /** Szeroki kadr grupy (radość wokół bohatera). */
-  private szeroko(z: Zaw, od: number, ile: number) { const c = z.c, f = this.od.f; this.ujecia.push({ od, do: od + ile, szyb: 2, kadr: () => { const kraj = Math.abs(c.p[0]) > HX - 6; /* przy bramce kamera staje od strony boiska, nie za siatką i słupem piłkochwytu */ return { poz: [c.p[0] + (kraj ? -Math.sign(c.p[0]) * 4.8 : -f * 3.4), 1.7, kl(c.p[1] + f * 7.6, -HZ - 1.5, HZ + 1.5)], cel: [c.p[0], 1.2, c.p[1]], fov: 34 }; } }); }
+  private szeroko(z: Zaw, od: number, ile: number) {
+    const c = z.c, f = this.od.f, mala = !!this.od.o.mala, stan = (q: P2): V => [c.p[0] + q[0], 1.7, kl((c.p[1] + q[1]) * f, -HZ - 1.5, mala ? HZ - 0.5 /* w hali i na plaży ławki stoją tuż za linią: kamera przed nimi, nie za głowami rezerwowych */ : HZ + 1.5) * f]; let o: P2 | null = null;
+    const wybierz = (): P2 => { const kraj = Math.abs(c.p[0]) > HX - 6 /* przy bramce kamera staje od strony boiska, nie za siatką i słupem piłkochwytu */, x = kraj ? -Math.sign(c.p[0]) * 4.8 : -f * 3.4, K: P2[] = kraj ? [[x, f * 7.6], [x, -f * 7.6], [x * 1.5, f * 4], [x * 1.5, -f * 4]] : [[x, f * 7.6], [-x, f * 7.6], [x, -f * 7.6], [-x, -f * 7.6]]; return K[this.najczystsze(K.map(stan), [c.p[0], 1.2, c.p[1]])]; };
+    this.ujecia.push({ od, do: od + ile, szyb: 2, wejscie: () => { o = wybierz(); }, kadr: () => ({ poz: stan((o ??= wybierz())), cel: [c.p[0], 1.2, c.p[1]], fov: 34 }) });
+  }
+  /** Które z tych miejsc kamery ma najmniej ludzi tuż przed obiektywem i na drodze do tego, co pokazuje (zawodnicy, sędziowie tam, dokąd idą, ławka, trenerzy, podający). Przy równych: pierwsze. */
+  private najczystsze(K: readonly V[], cel: V, oprocz?: Zaw): number {
+    const od = this.od, L: P2[] = []; for (const z of od.g.zaw) if (!z.poza && z !== oprocz) L.push([z.c.p[0], z.c.p[1]]); for (const [id, c] of od.sedziowie) { L.push([c.p[0], c.p[1]]); const q = od.intencjeSedziow.get(id)?.ruch.cel; if (q && H(q[0] - c.p[0], q[1] - c.p[1]) > 0.5) L.push([q[0], q[1]]); } for (const q of od.ludzie.osoby.values()) L.push(this.gdzie(q));
+    let naj = 0, min = 1e9; K.forEach((p, i) => { const dx = cel[0] - p[0], dz = cel[2] - p[2], D = H(dx, dz) || 1, ux = dx / D, uz = dz / D; let k = 0; for (const [x, z] of L) { const a = (x - p[0]) * ux + (z - p[2]) * uz, b = Math.abs((x - p[0]) * uz - (z - p[2]) * ux); if (a < -0.3 || a > D - 1.2 || b > 0.5 + Math.max(0, a) * 0.72) continue; k += a < 3.5 ? 4.5 - a : 0.25; } if (k < min - 0.01) { min = k; naj = i; } }); return naj;
+  }
 
   // ——— przed pierwszym gwizdkiem: minuta ciszy, szpaler dla mistrza ———
   private cerem: { do: number } | null = null; private ceremByla = false; /** spuszczone głowy (minuta ciszy) */ spuszczone = false;
