@@ -1,4 +1,5 @@
 import { stronaSektoraGosci } from "../../data/ksztaltyStadionow";
+import { klasySasiadow } from "../../engine/generatorKibicow/reakcje";
 import { rozlozWidownie } from "./rozlozWidownie";
 import { flagaRozna, type WiatrRozny } from "./detaleBoiska";
 // Stadion 3D budowany z danych klubu (Three.js): murawa z pasami koszenia, linie, bramki z siatkami, trybuny wg pojemności
@@ -37,7 +38,7 @@ import { dodajSponsorowStadionu, ledBand, planBand, rotacjaBand, sponsorzyBand }
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
-import { naPodlodze, PRZED_KRZESLEM, GLSL_RUCH, GLSL_UKLAD_DEKL, U_UKLAD, U_CIEN, U_LATA, geometriaKibica3D, kibicElity, wybierzListe, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
+import { naPodlodze, PRZED_KRZESLEM, GLSL_RUCH, GLSL_UKLAD_DEKL, podlaczRuchTlumu, U_CIEN, U_LATA, geometriaKibica3D, kibicElity, wybierzListe, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
 import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, rozroznijSasiadow, ubiorKibica, uniformyBarw, wielkoscMlyna, zimaZDaty, type BarwyKadryKibicow, type TypKibica } from "./zasoby/ubiorKibicow";
 import { kulturaTrybun } from "../../engine/flagi";
 import { dataGry } from "../../engine/extranet";
@@ -387,7 +388,7 @@ function materialKibica(lodS: { value: number } = U_LOD_SPRITE, barwy: Record<st
   const [mapa, maska] = _texKib;
   const m = new THREE.MeshLambertMaterial({ map: mapa, alphaTest: 0.5, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uMaska = { value: maska }; sh.uniforms.uUklad = U_UKLAD; sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uFala = U_KIB.uFala; sh.uniforms.uLatarki = U_KIB.uLatarki;
+    sh.uniforms.uMaska = { value: maska }; podlaczRuchTlumu(sh.uniforms); sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uFala = U_KIB.uFala; sh.uniforms.uLatarki = U_KIB.uLatarki;
     for (const k of ["uEmocjeG", "uDoping", "uDopingG", "uTakt", "uOch", "uGwizdy", "uSzal"] as const) sh.uniforms[k] = U_KIB[k];
     sh.uniforms.uLodS = lodS; sh.uniforms.uCienK = U_CIEN; sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uRozbl = U_ROZBLASK; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; Object.assign(sh.uniforms, barwy);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYk;\nattribute float aKafel; attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aKurtka; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; uniform float uSzal; " + GLSL_UKLAD_DEKL + " uniform float uLodS; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;")
@@ -846,6 +847,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         l.forEach((b, e) => { if (ile[e] <= 0) return; const h = rng(`${klub.nazwa}:zgoda:${z.klucz}:${g}:${b.join()}:${e}`), wolne = m.filter((i) => !barwyOs.has(i)); if (!wolne.length) return; const a = wolne[Math.floor(h() * wolne.length)], d = (i: number) => (baza[i * 3] - baza[a * 3]) ** 2 + ((baza[i * 3 + 1] - baza[a * 3 + 1]) * 1.6) ** 2 + (baza[i * 3 + 2] - baza[a * 3 + 2]) ** 2; for (const i of wolne.sort((p, q) => d(p) - d(q)).slice(0, Math.min(ile[e], Math.round(m.length * 0.5)))) { barwyOs.set(i, b); ubierz(i, b, g); ile[e]--; } (grupa.userData.ekipy ??= []).push({ gosc: g, nr: e, x: baza[a * 3], y: baza[a * 3 + 1], z: baza[a * 3 + 2] }); });
         if (typeof window !== "undefined") (window as unknown as { __wsparcie3d?: unknown }).__wsparcie3d = { ekipy: grupa.userData.ekipy, zostaloDom: [...resztaP.dom], zostaloGosc: [...resztaP.gosc], gdzie: [...((window as unknown as { __wsparcie3d?: { gdzie?: number[][] } }).__wsparcie3d?.gdzie ?? []), ...[...barwyOs.keys()].slice(0, 400).filter((_, q) => q % 40 === 0).map((i) => [baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2]].map((v) => +v.toFixed(1)))] }; } // diagnostyka zrzutów
       if (im.instanceColor) im.instanceColor.needsUpdate = true; (gK.getAttribute("aKurtka") as THREE.InstancedBufferAttribute).needsUpdate = true;
+      { const kl = klasySasiadow(baza, n).klasy; for (let i = 0; i < n; i++) aDna[i * 4 + 1] += 10 * kl[i]; } // EM1: sąsiedzi mają różne zestawy ruchów
       if (im.instanceColor) { rozroznijSasiadow({ n, poz: baza, dna: aDna, koszulka: im.instanceColor.array as Float32Array, kurtka: aKurtka, kadra: (i) => o.kadry?.[aGosc[i] ? 1 : 0]?.wzor ?? 0, barwy: (i) => barwyOs.get(i) ?? (aGosc[i] && o.goscie ? o.goscie.kolory : [kibD1, kibD2]), pomin: (i) => elita.has(i),
         nowy: (i, los) => (barwyOs.has(i) ? ubiorKibica(dnaTla("kibic", `${klub.nazwa}:${z.klucz}:s${los}`, i), barwyOs.get(i)![0], barwyOs.get(i)![1], { gosc: !!aGosc[i] }) : aGosc[i] && o.goscie ? ubiorKibica(dnaTla("kibic", `${klub.nazwa}:${z.klucz}:s${los}`, i), o.goscie.kolory[0], o.goscie.kolory[1], { gosc: true, kadra: !!o.kadry?.[1] }) : ubiorKibica(dnaTla("kibic", `${klub.nazwa}:${z.klucz}:s${los}`, i), kibD1, kibD2, { kadra: !!o.kadry?.[0], mlyn: typy[i] === "mlyn", typ: typy[i] })) }); im.instanceColor.needsUpdate = true; }
       gK.setAttribute("aGosc", new THREE.InstancedBufferAttribute(aGosc, 1));

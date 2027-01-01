@@ -15,6 +15,9 @@
 // — bliżej) sylwetki, a schowana postać odpięta od sceny (bez macierzy szkieletu co klatkę); poza — po kolei kilka na klatkę.
 // Profil „lekki”: wszyscy jako sylwetki, mniej flag, race w wersji lekkiej (bez światła, mniej dymu); spadek jakości w grze do
 // najniższej — flagi do limitu, bez radiowozów i stojaków. Hala / plaża: nic (null). Bez rnd() silnika — warianty z ziarna id.
+import { stawkaTabeli } from "../../../engine/generatorKibicow/okazje";
+import { rezyserReakcji, type RezyserReakcji } from "../otoczenieMeczu/reakcjeTrybun";
+import type { Zdarzenie } from "../../../engine/generatorKibicow/reakcje";
 import { rokZalozeniaKlubu } from "../../../engine/generatorBrandinguLig/edycje";
 import { ludzieHali } from "./ludzieHali";
 import { rezyserZachowan } from "../otoczenieMeczu/zachowaniaKibicow";
@@ -77,8 +80,9 @@ function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
   const bb = new THREE.Group(); k.scena.add(bb); // KS5: hala i plaża bez bębna, młyna, rac i opraw
   try { (globalThis as { __kibiceZBliska?: unknown }).__kibiceZBliska = kb.stan; } catch { /* diagnostyka */ }
   const obs = ludzieHali(k, bb); let j = 0; const krokO = () => { if (j < obs.kroki.length) obs.kroki[j++](); }; // stewardzi, fotoreporterzy i operator przy boisku (G137)
+  const nz = (i: 0 | 1) => k.druzyny?.[i]?.nazwa ?? k.s.kluby[i ? k.m.gosc.klubId : k.m.dom.klubId]?.nazwa ?? "", rea = rezyserReakcji({ stadion: k.stadion, dom: nz(0), gosc: nz(1), mecz: `hala|${k.s.sezon}|${k.s.kolejka ?? 0}|${nz(0)}-${nz(1)}`, stawka: 0.3, derby: false, spokojnie: true }); // EM1: zwykli kibice, spokojniej
   const kroki = [...kb.kroki.map(() => krok), ...obs.kroki.map(() => krokO)];
-  return { kroki, klatka(_t, dt, { kamera, pilka, powtorka }) { while (i < kb.kroki.length) krok(); while (j < obs.kroki.length) krokO(); obs.klatka(dt, kamera, powtorka ? undefined : pilka); obs.koniecPokazu(); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, klatkaPrzed: (t, dt, { kamera }) => obs.przed(t, dt, kamera), zwolnij: () => { bezDiagnostyki("__kibiceZBliska", kb.stan); kb.zwolnij(); obs.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } bb.clear(); kroki.length = 0; } };
+  return { kroki, klatka(_t, dt, { m, kamera, pilka, powtorka }) { while (i < kb.kroki.length) krok(); while (j < obs.kroki.length) krokO(); obs.klatka(dt, kamera, powtorka ? undefined : pilka); obs.koniecPokazu(); if (!powtorka) rea.krok(dt, { gd: (m ?? k.m).gd, gg: (m ?? k.m).gg, min: (m ?? k.m).min, koniec: !!(m ?? k.m).koniec }); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, klatkaPrzed: (t, dt, { kamera }) => obs.przed(t, dt, kamera), zwolnij: () => { rea.zwolnij(); bezDiagnostyki("__kibiceZBliska", kb.stan); kb.zwolnij(); obs.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } bb.clear(); kroki.length = 0; } };
 }
 
 export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null {
@@ -112,7 +116,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   // reżyser trybun (jak Mecz3D: otoczenieMeczu/rezyserTrybun — fala na dużych stadionach, latarki wieczorem, wychodzenie po meczu);
   // ruch kibiców liczy shader stadionu (stadion3d: grupa.userData.trybuny), emocje — ubiorStadionuMeczu (reakcjeTrybun3d)
   const trybuny = k.stadion.userData.trybuny as { fala?: (s: number) => void; latarki?: (w: boolean) => void; kibiceWychodza?: (u: number) => void } | undefined;
-  let rezTryb: ReturnType<typeof nowyRezyserTrybun> | null = null, rezZach: ReturnType<typeof rezyserZachowan> | null = null, szalUklad = false;
+  let rezReak: RezyserReakcji | null = null, rezTryb: ReturnType<typeof nowyRezyserTrybun> | null = null, rezZach: ReturnType<typeof rezyserZachowan> | null = null, szalUklad = false;
   let nrL = 0, nrKlatki = 0, jakosc: [number, boolean] | null = null, zwolnione = false;
   let odpDzwiek = () => {}, zdejmijNadruki = () => {};
   const kroki: (() => void)[] = [
@@ -127,6 +131,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
     // race w wersji bez światła punktowego: światło włączane z racami zmieniałoby liczbę świateł sceny (przebudowa shaderów, koszt piksela)
     () => { if (!pusto) { race = stworzRace(pozycjeRac(lekki ? 24 : 60, obrysMlyna(), DL, SZ), lekki, { swiatlo: false, noc: !!k.noc }); race.ustawIle(Math.max(6, Math.round((m.kultura?.dom.pirotechnika ?? 0.5) * 70))); race.grupa.visible = false; root.add(race.grupa); const U = uniformyTlumu(); U.uPlotK.value = derby ? 0.6 : 0.08 + 0.4 * (m.kultura?.dom.pirotechnika ?? 0.5); /* SW3: ile osób wchodzi na płot w spokojnej chwili — derby i gorętsze trybuny więcej */ plotR = raceNaPlocie(k.stadion, lekki, !!k.noc, [barwyKlubu(k.s.kluby[m.dom.klubId]?.nazwa ?? ""), barwyKlubu(k.s.kluby[m.gosc.klubId]?.nazwa ?? "")]); if (plotR) root.add(plotR.grupa); } },
     () => {
+      if (!pusto) { const dn = k.s.kluby[m.dom.klubId]?.nazwa ?? "", gn = k.s.kluby[m.gosc.klubId]?.nazwa ?? "", pn = m.puchar?.nazwa ?? "", fin = /finał/i.test(pn) && !/pół|ćwierć|1\//i.test(pn); let tab: string | null = null; try { const a = k.s.kluby[m.dom.klubId], b = k.s.kluby[m.gosc.klubId]; tab = a && b ? stawkaTabeli(k.s, a, b) : null; } catch { /* mecz spoza ligi */ }; rezReak = rezyserReakcji({ stadion: k.stadion, dom: dn, gosc: gn, mecz: `${k.s.sezon}|${k.s.kolejka ?? 0}|${m.puchar?.nazwa ?? "liga"}|${dn}-${gn}`, stawka: m.puchar ? (fin ? 1 : 0.6) : tab ? 0.7 : 0.3, derby, awansDom: fin }); }
       rezTryb = pusto || !trybuny ? null : nowyRezyserTrybun(d.otoP, dnaTla("inna", d.idM, 7)); if (!pusto && trybuny) rezZach = rezyserZachowan({ dom: k.s.kluby[m.dom.klubId]?.nazwa ?? "", gosc: k.s.kluby[m.gosc.klubId]?.nazwa ?? "", nr: k.s.sezon * 97 + (k.s.kolejka ?? 0), srodekD: 0, srodekG: -SZ / 2 + 8 });
       // dźwięk boiska i reakcje trybun ze zdarzeń 3D (dzwiek/most3d — ten sam most co Mecz3D): nowa scena nadaje zdarzenia (szynaZdarzen),
       // więc relacja minutowa gra wtedy samo tło (relacja.ts: zdarzenia3DZywe) — bez tego mostu reakcji trybun nie było słychać.
@@ -134,7 +139,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       // druga scena powtórki akcji nad meczem (sesja 4: KontekstOtoczenia.powtorkaAkcji) — bez dźwięku, inaczej dublowałaby mecz pod spodem;
       // gwizdki sędziego gra sama scena (gwizdek rdzenia) — ze scenariuszy reakcji bez gwizdków
       if (!(k as { powtorkaAkcji?: boolean }).powtorkaAkcji) { const od = podlaczDzwiek3D({ derby, bezGwizdka: true }); scena3DNadaje(true); odpDzwiek = () => { od(); scena3DNadaje(false); }; }
-      try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie!.stan(), plotna: plotna?.stan(), kibiceZBliska: kbl?.stan(), akcje: { ...akcje.stan(), raceT: +raceT.toFixed(1), raceZa: +raceZa.toFixed(1), interwencja: interwencja?.toArray() }, oprawy: oprawy.length, zachowania: rezZach?.stan(), plot: plotR?.stan(), race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), uklad: (id: string, gosc?: boolean) => rezZach?.wymus(id, gosc), zgasRace: () => { raceT = raceZa = raceNa = raceWidac = 0; pokaz = null; if (race) race.grupa.visible = false; }, rzucPiro: akcje.rzucPiro, rzucW: akcje.rzucW, pilot: akcje.pilot, przewinPiro: akcje.przewinPiro, srodki: (x: typeof srodki) => { srodki = x; srodkiT = 60; odpal(30, 1); }, pokaz: (p: PirotechnikaOprawy, gosc = false) => { pokaz = null; zacznijPokaz(p, gosc, barwyKlubu(k.s.kluby[m.dom.klubId].nazwa)); }, stanPokazu: () => ({ t: pokaz?.t, pulap: pokaz?.pulap, fajer: fajer?.trwa(), dym: zaslona?.moc() }), schowajOprawy: () => { for (const x of oprawy) x.p = { ...x.p, min: -99 }; }, oprawa: (o: Oprawa) => { oprawy.push(...oprawyMeczu(root, [{ o, sektor: "gospodarzy", min: m.min } as PokazOprawy], { DL, SZ, herbDom, herbGosc, obrysMlyna, tkanina: { stadion: k.stadion, uCzas: uFlagi, noc: !!k.noc } })); }, plachty: () => oprawy.map((x) => (x.mesh.material as THREE.MeshLambertMaterial).map?.image as HTMLCanvasElement | undefined), sekt: () => oprawy.map((x) => x.sekt?.stan() ?? null), race: (n: number) => { race?.ustawIle(n); raceT = 40; }, wymus: (typ: string) => typ === "rozgrzewka" ? ludzie!.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : typ === "jakoscOprawy" ? (k.stadion.userData.oprawaStadionu as { ustawJakosc?: (j: number, l: boolean) => void } | undefined)?.ustawJakosc?.(3, false) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
+      try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie!.stan(), plotna: plotna?.stan(), kibiceZBliska: kbl?.stan(), akcje: { ...akcje.stan(), raceT: +raceT.toFixed(1), raceZa: +raceZa.toFixed(1), interwencja: interwencja?.toArray() }, oprawy: oprawy.length, zachowania: rezZach?.stan(), reakcje: rezReak?.stan(), plot: plotR?.stan(), race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), reakcja: (z: Zdarzenie, zGosci?: boolean, nr?: number, min?: number, /** ile sekund temu */ po?: number) => rezReak?.wymus(z, zGosci, nr, min, po), uklad: (id: string, gosc?: boolean) => rezZach?.wymus(id, gosc), zgasRace: () => { raceT = raceZa = raceNa = raceWidac = 0; pokaz = null; if (race) race.grupa.visible = false; }, rzucPiro: akcje.rzucPiro, rzucW: akcje.rzucW, pilot: akcje.pilot, przewinPiro: akcje.przewinPiro, srodki: (x: typeof srodki) => { srodki = x; srodkiT = 60; odpal(30, 1); }, pokaz: (p: PirotechnikaOprawy, gosc = false) => { pokaz = null; zacznijPokaz(p, gosc, barwyKlubu(k.s.kluby[m.dom.klubId].nazwa)); }, stanPokazu: () => ({ t: pokaz?.t, pulap: pokaz?.pulap, fajer: fajer?.trwa(), dym: zaslona?.moc() }), schowajOprawy: () => { for (const x of oprawy) x.p = { ...x.p, min: -99 }; }, oprawa: (o: Oprawa) => { oprawy.push(...oprawyMeczu(root, [{ o, sektor: "gospodarzy", min: m.min } as PokazOprawy], { DL, SZ, herbDom, herbGosc, obrysMlyna, tkanina: { stadion: k.stadion, uCzas: uFlagi, noc: !!k.noc } })); }, plachty: () => oprawy.map((x) => (x.mesh.material as THREE.MeshLambertMaterial).map?.image as HTMLCanvasElement | undefined), sekt: () => oprawy.map((x) => x.sekt?.stan() ?? null), race: (n: number) => { race?.ustawIle(n); raceT = 40; }, wymus: (typ: string) => typ === "rozgrzewka" ? ludzie!.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : typ === "jakoscOprawy" ? (k.stadion.userData.oprawaStadionu as { ustawJakosc?: (j: number, l: boolean) => void } | undefined)?.ustawJakosc?.(3, false) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
     },
   ];
   let nastepny = 0;
@@ -151,8 +156,9 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       if (!ludzie) return;
       const mL = mm as MeczLive;
       uFlagi.value = t;
+      if (rezReak && !powtorka) rezReak.krok(dt, { gd: mL.gd, gg: mL.gg, min: mL.min, koniec: !!mL.koniec }); /* EM1 */
       if (rezTryb && trybuny) { const r = rezTryb.krok(dt, mL, { gra: !powtorka && !mL.koniec && mL.min > 0 && !przerwaMeczu(mL), wieczor: k.noc });
-        if (++nrKlatki % 10 === 0) { trybuny.fala?.(r.fala); trybuny.latarki?.(r.latarki); trybuny.kibiceWychodza?.(r.wychodza); } rezTryb.dzwieki(); }
+        if (++nrKlatki % 10 === 0) { trybuny.fala?.(r.fala); trybuny.latarki?.(r.latarki); trybuny.kibiceWychodza?.(Math.max(r.wychodza, rezReak?.wychodza() ?? 0)); } rezTryb.dzwieki(); }
       if (rezZach && !powtorka) { const U = uniformyTlumu(); rezZach.krok(dt, { gra: !przerwaMeczu(mL), gd: mL.gd, gg: mL.gg, min: mL.min, doping: U.uDoping.value > 0.1 || mL.min === 0, gosc: U.uDopingG.value > 0.1, szaliki: (wl) => { szalUklad = wl; if (wl) U.uSzal.value = 1; }, race: (g) => { odpal(18); if (g) ustawRaceW(true); }, oprawa: (U.uSzal.value > 0.5 && !szalUklad) || oprawy.some((x) => (x.sekt?.stan() ?? 0) > 0.02) }); }
       kamera.getWorldPosition(kam);
       ludzie.klatka(dt, kam, kamera, powtorka ? undefined : pilka);
@@ -182,7 +188,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       if (raceZa > 0) { raceZa -= dt; if (raceZa <= 0) { raceT = Math.max(raceT, raceNa); raceNa = 0; } }
       const zak = akcje.klatka({ t, dt, m: mL, kam, kamera, ludzie, raceT, raceZa, srodki, race: race?.punkty.geometry.getAttribute("position") as THREE.BufferAttribute | undefined }).race; if (zak > 0) odpal(zak);
       if (raceT <= 0 && raceZa <= 0) { if ((srodkiT -= dt) <= 0) srodki = undefined; } else srodkiT = 6;
-      if (szalUklad) uniformyTlumu().uSzal.value = 1; else { const wz = U_WZROK.value.w, uS = uniformyTlumu().uSzal; if (wz > 2 && wz < 4 && uS.value < 0.3) uS.value = 0.4; else if (uS.value === 0.4) uS.value = 0; } /* krokOpraw wyżej zeruje */ if (raceT > 0) napiecieSektora("dom", 0.5); if (plotR) { const U = uniformyTlumu(); plotR.klatka({ t: U.uCzas.value, dt, pali: raceT > 0, gosc: !!pokaz?.gosc, golD: U.uGolD.value, golG: U.uGolG.value, k: U.uPlotK.value }); }
+      if (szalUklad) uniformyTlumu().uSzal.value = 1; else { const wz = U_WZROK.value.w, uS = uniformyTlumu().uSzal; if (((wz > 2 && wz < 4) || rezReak?.szaliki()) && uS.value < 0.3) uS.value = 0.4; else if (uS.value === 0.4) uS.value = 0; } /* krokOpraw wyżej zeruje */ if (raceT > 0) napiecieSektora("dom", 0.5); if (plotR) { const U = uniformyTlumu(); plotR.klatka({ t: U.uCzas.value, dt, pali: raceT > 0, gosc: !!pokaz?.gosc, golD: U.uGolD.value, golG: U.uGolG.value, k: U.uPlotK.value }); }
       if (race) { raceT = Math.max(0, raceT - dt); raceWidac = raceT > 0 ? 9 : Math.max(0, raceWidac - dt); // dym wygasa ~8 s po zgaszeniu
         race.grupa.visible = raceWidac > 0; if (raceWidac > 0) race.aktualizuj(dt, raceT > 0); }
     },
@@ -190,7 +196,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
     zwolnij() {
       zwolnione = true;
       try { odpDzwiek(); } catch { /* — */ }
-      bezDiagnostyki("__otoczenieNowejSceny"); rezZach?.koniec(); /* hala i plaża po tym meczu: bez układów */ zdejmijNadruki(); kbl?.zwolnij(); akcje.zwolnij(); ludzie?.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
+      bezDiagnostyki("__otoczenieNowejSceny"); rezReak?.zwolnij(); rezZach?.koniec(); /* hala i plaża po tym meczu: bez układów */ zdejmijNadruki(); kbl?.zwolnij(); akcje.zwolnij(); ludzie?.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
       try { zwolnijScene(root); } catch { /* sprzątanie nie zatrzymuje zamknięcia sceny */ } root.clear(); wynik.kroki?.splice(0); /* kroki budowy trzymały w domknięciach całe otoczenie */
     },
   };
