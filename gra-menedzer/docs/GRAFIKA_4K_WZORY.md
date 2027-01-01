@@ -220,3 +220,4 @@ Liczby pochodzą ze streszczeń wyszukiwania, stron nie otwierałem po kolei, wi
 
 ## Ślad stopy w piasku (1.01.2027)
 Kąt zsypu suchego piasku to ok. 34° (https://en.wikipedia.org/wiki/Angle_of_repose), ściany krateru 35–39° (https://cushman.host.dartmouth.edu/books/PracticalFM/Chap16.pdf); mokry trzyma ściany bardziej strome. Dlatego dołek ma osypane zbocze, a nie pionową ścianę. Głębokość 3–5 cm i proporcje stopy: MODEL (?).
+Boisko w trakcie meczu: jasny, drobny piasek, cały zryty w miękkie, nieregularne dołki i garby po 10–30 cm; pojedyncze stare stopy ledwo widać, nigdzie nie ma wałów w kształcie pierścieni, a ciemny jest tylko piasek dopiero co wykopany. Obejrzane zdjęcia: [Al Jazeera](https://www.aljazeera.com/gallery/2009/11/23/beach-football-world-cup), [Deadspin](https://deadspin.com/beach-soccer-looks-exhausting-1794722809/).
