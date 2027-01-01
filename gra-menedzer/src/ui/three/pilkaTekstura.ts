@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K
 import { naTelefonie } from "../jakosc4k/pamiecKarty";
+import { skompresuj } from "../jakosc4k/kompresjaNaKarcie"; import { urzadzenieMobilne } from "./wzorStroju";
 import { maMalarza, malujPilke, mapaSzwow } from "../../engine/pilkaRozgrywek/malowanie";
 import { indeksyTekstury } from "../../engine/pilkaRozgrywek/wzory";
 import { barwyNaMecz, type HerbPilki, type PilkaMeczu } from "../../engine/pilkaRozgrywek";
@@ -83,10 +84,13 @@ export function teksturaPilki(p: PilkaMeczu, o: { zima: boolean; jakosc: number;
   const szwy = cs ? { c: cs, szer: 2048 } : undefined, szybka = Math.min(r, o.jakosc >= 3 && r <= 1024 ? 1024 : 512);
   rysujPilke(c, p, o.zima, szybka, () => { t.needsUpdate = true; }, szwy); if (bt) bt.needsUpdate = true;
   // PL8: 512 od razu, wzór 4K liczy się w tle i podmienia teksturę (dispose — inny rozmiar na karcie graficznej)
+  // telefon: gotowa piłka idzie na kartę skompresowana (2048 × 1024: 2,7 MB zamiast 10,7), a szwy — jedna liczba na piksel — w jednym kanale zamiast czterech (2,7 zamiast 10,7)
+  if (bt && urzadzenieMobilne()) bt.format = THREE.RedFormat;
+  const doKarty = () => { if (!o.lekka) void skompresuj(t).then((u) => { if (!u) t.needsUpdate = true; }); };
   if (r <= szybka) wBudzecie();
   else t.userData.pelna = pilkaWTle({ wzor: p.wzor, b: barwyNaMecz(p, o.zima), w: r, h: r / 2, dna: p.dna, szwy: szwy?.szer ?? 0 }).then((w) => new Promise<void>((ok) => {
     if (PAMIEC.get(k) !== t) { ok(); return; } // piłka już zwolniona z pamięci
-    rysujPilke(c, p, o.zima, r, () => { t.dispose(); t.needsUpdate = true; if (bt) { bt.dispose(); bt.needsUpdate = true; } wBudzecie(); ok(); }, szwy, w ?? undefined);
+    rysujPilke(c, p, o.zima, r, () => { t.dispose(); t.needsUpdate = true; if (bt) { bt.dispose(); bt.needsUpdate = true; } wBudzecie(); doKarty(); ok(); }, szwy, w ?? undefined);
   }));
   t.needsUpdate = true; PAMIEC.set(k, t); if (PAMIEC.size > 12) { const [k0, t0] = PAMIEC.entries().next().value as [string, THREE.CanvasTexture]; PAMIEC.delete(k0); (t0.userData.szwy as THREE.Texture | undefined)?.dispose(); t0.dispose(); }
   return t;

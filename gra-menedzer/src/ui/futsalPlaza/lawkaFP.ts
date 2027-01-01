@@ -13,7 +13,7 @@ import { odcienSpodni } from "../three/odziez3d";
 import { zarejestrujHakOtoczenia } from "../mecz3d/haki";
 import { kolorZnacznika, ubiorZawodnika } from "../../engine/generatorUbioru";
 import { TEMP_HALI } from "../../engine/generatorUbioru/wspolne";
-import { roznicaKolorow } from "../strojeDane";
+import { pelnyWzor, roznicaKolorow } from "../strojeDane";
 import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import { wybraneStopyFP } from "../../engine/futsalPlaza/stroje";
 import { nalozWierzch, opcjeModeluUbioru, opaskiStop3d, piasekNaPostaci, strojUbioru, warstwyPoUtworzeniu, warunkiUbioru } from "../ubior3d";
@@ -90,7 +90,7 @@ export function rezerwowiNaLawceFP(d: DaneLawkiFP, lekka: boolean): THREE.Group 
       const ub = ubiorZawodnika({ id, dna: z?.dna, wiek: z?.wiek, wzrost: z?.wzrost, kraj: z?.kraj }, { ...warunkiUbioru({ temp: d.temp ?? (d.plaza ? 24 : TEMP_HALI) }, "PZPN", d.nazwy.join("-")), hala: !d.plaza }, st, br ? "rezerwowyBramkarz" : "rezerwowy");
       const { nazwisko: _n, ...op } = opcjeModeluUbioru(ub);
       const wyb = wybraneStopyFP(d.s, id, d.plaza ? "plaza" : "futsal"); // H49: strój z zakładki „Hala i plaża”
-      const p = stworzPostac({ ...wyglad3D(z, { poziom: d.poziom }), ...op, ...(d.plaza ? { boso: true } : { korki: "TF" as const, ...(wyb ? { ...wyb, butyWzor: undefined } : {}) }), koszulka: kit.baza, dodatek: kit.dodatek, spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza, wzor: kit.wzor, nr: z?.numer ?? 0, krojNapisu: krojNaKoszulce(z?.dna, { klub: d.nazwy[sd] }), nazwisko: d.s.zawodnicy[id]?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
+      const p = stworzPostac({ ...wyglad3D(z, { poziom: d.poziom }), ...op, ...(d.plaza ? { boso: true } : { korki: "TF" as const, ...(wyb ? { ...wyb, butyWzor: undefined } : {}) }), koszulka: kit.baza, dodatek: kit.dodatek, spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza, wzor: pelnyWzor(kit) as typeof kit.wzor, nr: z?.numer ?? 0, krojNapisu: krojNaKoszulce(z?.dna, { klub: d.nazwy[sd] }), nazwisko: d.s.zawodnicy[id]?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
       warstwyPoUtworzeniu(p.rig, ub); nalozWierzch(p.rig, { rodzaj: "znacznik", kolor: znacznikFP(d.stroje, sd), dodatek: "#ffffff", herb: false, dlugi: false, rekaw: "brak", ...(marka ? { marka } : {}) }, lekka);
       if (d.plaza) { piasekNaPostaci(p.rig, 0.4); opaskiStop3d(p.rig, { id, dna: z?.dna, wybor: wyb?.opaski }); }
       p.g.position.set(x0 + i * ROZ, 0, m.z); p.g.rotation.y = Math.PI; if (p.rig) p.rig.receLawki = receRezerwowego(i, sd * 2 + (d.nazwy[sd].length % 5), lekka); /* 2.2.0: dłonie na udach, kolanach albo splecione — jak na dużej ławce */ ustawPozeZdjecia(p, "siedzi" as PozaZdjecia, (i * 0.37) % 1); ustawLod(p.g, 1); g.add(p.g); siedza.set(id, p.g); if (!lekka && !br && i >= ile - ROZGRZEWKA_FP.ilu - 1 && rozg.filter((q) => q.sd === sd).length < Math.min(ROZGRZEWKA_FP.ilu, ile - 3)) rozg.push({ sd, p, id, z: m.z - 0.75, x0: sd ? m.x1 + 0.8 : m.x0 - 0.8, x1: sd ? m.x1 + 6 : m.x0 - 6, siedzi: p.g.position.clone(), faza: i * 1.7 });

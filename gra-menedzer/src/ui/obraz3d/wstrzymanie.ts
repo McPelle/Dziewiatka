@@ -38,4 +38,10 @@ export function przewijanieListy(): void {
 if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
   try { document.addEventListener("scroll", przewijanieListy, { capture: true, passive: true }); } catch { /* środowisko bez DOM */ }
 }
+/** 2.3.0: iPhone — dopóki mecz 3D trzyma kartę graficzną, obok niego nie powstaje druga pełna postać: portret jest lekki (awatar zrobi się po meczu),
+ *  a renderery miniatur i portretów oddają pamięć zaraz po pracy. Zwraca jednorazowe zwolnienie. */
+let mecze = 0; const poMeczu = new Set<() => void>();
+export const meczTrzymaKarte = () => mecze > 0;
+export function naKoniecMeczu(f: () => void): void { poMeczu.add(f); }
+export function zajmijKarteMeczem(): () => void { mecze++; let raz = false; return () => { if (raz) return; raz = true; mecze--; if (!mecze) for (const f of poMeczu) { try { f(); } catch { /* */ } } }; }
 export async function czekajNaObrazy3D(): Promise<void> { while (okna > 0 || starty > 0) await new Promise<void>((ok) => { czekajacy.push(ok); }); }

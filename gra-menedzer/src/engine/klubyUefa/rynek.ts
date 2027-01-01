@@ -10,6 +10,7 @@
 // Siła (OVR) zawodnika to MODEL gry (źródła nie podają ocen): zakres szczebla klubu, do którego przychodzi.
 import { KLUBY_RYNKU_UEFA, type KlubRynkuUefa } from "../../data/kluby-europejskie/rynek";
 import type { WierszKadryEuro, HistoriaZawodnikaEuro } from "../../data/kluby-europejskie/typyRealne";
+import { nazwyKlubuUefa, sprzedawcaUefa, wInnejKadrzeUefa } from "./przynaleznosc";
 import { dnaOsoby } from "../dna";
 import { imieINazwisko } from "../odmiana";
 import type { Rng } from "../generatorWydarzen/los";
@@ -30,6 +31,7 @@ export interface PropozycjaZagr {
   kw: number;                   // kwota odstępnego (0 = rozwiązanie kontraktu za porozumieniem stron)
   pensja: number;               // oczekiwana pensja (zł / kolejkę, jak Zawodnik.pensja)
   doDnia: number;               // ważna do licznikDni
+  wypDo?: string;               // teraz na wypożyczeniu w tym klubie (sprzedaje klub macierzysty)
 }
 
 export const stanKlubowUefa = (s: StanGry): StanKlubowUefa => {
@@ -76,7 +78,7 @@ export const daneRynkuUefaGotowe = () => !!(KADRY && HIST && GOSC);
 /** Pasmo siły klubów, z których szczebel `poziom` realnie sprowadza zawodników (Ekstraklasa: średniacy i słabsi z mniejszych lig). */
 const PASMO: Record<number, [number, number]> = { 1: [46, 66], 2: [40, 56], 3: [38, 50] };
 
-export interface KandydatUefa { klubId: string; klub: string; kraj: string; w: WierszKadryEuro; osoba: string; wiek: number }
+export interface KandydatUefa { klubId: string; klub: string; kraj: string; w: WierszKadryEuro; osoba: string; wiek: number; /** klub, w którym zawodnik jest teraz na wypożyczeniu (sprzedaje go klub macierzysty) */ wypDo?: string }
 
 const wiekNa = (dataUr: string, rok: number, mies = 7) => { const [y, m] = dataUr.split("-").map(Number); return rok - y - (m > mies ? 1 : 0); };
 
@@ -91,12 +93,14 @@ export function kandydatUefa(s: StanGry, poziom: number, poz: Pozycja | undefine
     const k = r.wybierz(kluby); if (!k) return undefined;
     const kand = (KADRY[k[0]] ?? []).filter((w) => {
       if (!w[2] || (poz && w[4] !== poz)) return false;
+      if (!sprzedawcaUefa(k[0], { nazwisko: w[1], dataUr: w[2] }).wolno) return false; // tylko wypożyczony albo już w innym klubie — rozmawia się z właścicielem karty
       const wiek = wiekNa(w[2], s.sezon); if (wiek < 20 || wiek > 31) return false;
       if (w[6] >= 1 && w[6] <= 11 && r.f() < 0.7) return false; // numery 1–11: zwykle podstawowi — rzadziej odchodzą
       return !odeszli.has(idOsobyUefa(k[0], { imie: w[0], nazwisko: w[1], dataUr: w[2] }));
     });
     const w = r.wybierz(kand);
-    if (w) return { klubId: k[0], klub: k[1], kraj: k[2], w, osoba: idOsobyUefa(k[0], { imie: w[0], nazwisko: w[1], dataUr: w[2] }), wiek: wiekNa(w[2], s.sezon) };
+    const wyp = w && s.sezon <= 2026 ? sprzedawcaUefa(k[0], { nazwisko: w[1], dataUr: w[2] }).wypDo : undefined, wypDo = wyp && KLUBY_RYNKU_UEFA.find((x) => x[0] === wyp)?.[1]; // wypożyczenia z danych trwają w sezonie 2026/27
+    if (w) return { ...(wypDo ? { wypDo } : {}), klubId: k[0], klub: k[1], kraj: k[2], w, osoba: idOsobyUefa(k[0], { imie: w[0], nazwisko: w[1], dataUr: w[2] }), wiek: wiekNa(w[2], s.sezon) };
   }
   return undefined;
 }
@@ -110,7 +114,7 @@ export function nadajTozsamoscUefa(s: StanGry, z: Zawodnik, c: KandydatUefa): Za
   if (wzrost) z.wzrost = wzrost;
   if (waga) { z.waga = waga; z.wagaMeczowa = waga; }
   const h = HIST?.[`${c.klubId}|${nazwisko}|${dataUr}`];
-  const kariera: WpisKariery[] = GOSC ? GOSC.karieraEuroDoGry(h?.h.length ? GOSC.historiaZWierszy(h.h) : undefined, c.klub, s.sezon) : [{ klub: c.klub, od: s.sezon, do: null, mecze: 0, gole: 0, bezStat: true }];
+  const kariera: WpisKariery[] = GOSC ? GOSC.karieraEuroDoGry(h?.h.length ? GOSC.historiaZWierszy(h.h) : undefined, c.klub, s.sezon, nazwyKlubuUefa(c.klubId)) : [{ klub: c.klub, od: s.sezon, do: null, mecze: 0, gole: 0, bezStat: true }];
   for (const w of kariera) if (w.do === null) w.do = s.sezon; // etap w klubie europejskim kończy się przejściem
   z.kariera = kariera;
   z.dna = dnaOsoby(poz === "BR" ? "bramkarz" : "zawodnik", c.osoba); // ta sama twarz co w podglądzie klubu (PodgladKlubuEuro)
@@ -120,7 +124,8 @@ export function nadajTozsamoscUefa(s: StanGry, z: Zawodnik, c: KandydatUefa): Za
 /** Zapamiętanie, że prawdziwy zawodnik opuścił swój klub (kadry rywali w pucharach go pomijają). */
 export function oznaczOdejscieUefa(s: StanGry, osoba: string): void {
   const st = stanKlubowUefa(s);
-  if (!st.odeszli.includes(osoba)) st.odeszli.push(osoba);
+  const [, klubId, nazwisko, dataUr] = osoba.split(":"), gra = nazwisko && wInnejKadrzeUefa(klubId, { nazwisko, dataUr }); // wypożyczony znika też z kadry klubu, w którym gra
+  for (const o of gra ? [osoba, idOsobyUefa(gra, { nazwisko, dataUr })] : [osoba]) if (!st.odeszli.includes(o)) st.odeszli.push(o);
   if (st.odeszli.length > 400) st.odeszli = st.odeszli.slice(-400);
 }
 

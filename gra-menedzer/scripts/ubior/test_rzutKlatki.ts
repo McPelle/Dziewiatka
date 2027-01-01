@@ -1,0 +1,18 @@
+// 2.3.0: nadruk koszulki przypięty do klatki piersiowej (rzutKlatki.ts) — herb, znak producenta i pasy nie wyginają się, gdy ręce opadają, i nie przesuwają się po koszulce.   npx tsx scripts/ubior/tester.ts rzutKlatki
+import * as THREE from "three";
+import { rekaWStroju } from "./test_rece";
+export async function sprawdzRzutKlatki(ok: (w: boolean, opis: string) => void): Promise<string> {
+  await rekaWStroju([], []); const Z = await import("../../src/ui/three/zawodnik3d"), R = await import("../../src/ui/three/rzutKlatki"), fs = await import("node:fs"), path = await import("node:path");
+  const v = new THREE.Vector3(), b = new THREE.Vector3(); let wyg = 0, dawniej = 0, prz = 0, gdzie = "", ile = 0;
+  for (const [dna, plec] of [[41, "M"], [5, "K"], [777, "M"], [1717171, "M"]] as const) { const p = Z.stworzPostac({ osoba: `rk${dna}`, rola: "zawodnik", koszulka: "#1746a2", dodatek: "#ffffff", wzor: "pasy", spodenki: "#ffffff", getry: "#1746a2", nr: 9, seed: 7, model: true, dna, plec, kobieta: plec === "K" } as never); let m: THREE.SkinnedMesh | undefined; p.rig!.korzen.traverse((o) => { const x = o as THREE.SkinnedMesh; if (x.isSkinnedMesh && x.userData.czesc === "Koszulka" && !x.userData.lod) m ??= x; });
+    ok(m!.skeleton.bones[R.KOSC_KLATKI]?.name === "spine_03", "numer kości klatki"); ok(m!.bindMatrix.equals(new THREE.Matrix4()), "macierz wiązania nie jest jednostkowa"); const P = m!.geometry.getAttribute("position");
+    for (const poza of ["stoi", "chod", "sprint"]) { Z.ustawPozeZdjecia(p, poza as never, 0.3); p.g.updateMatrixWorld(true); m!.skeleton.update(); const K = new THREE.Matrix4().fromArray(m!.skeleton.boneMatrices!, R.KOSC_KLATKI * 16).invert(), inf = m!.morphTargetInfluences!.slice(); m!.morphTargetInfluences!.fill(0);
+      // pole herbu i znaku (4,5–8,5 cm): rozrzut różnicy „rzut − położenie na klatce” między punktami pola = wygięcie nadruku
+      for (const s of [1, -1]) { const A: number[][] = [], B: number[][] = []; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); if (v.z < 0.05 || Math.abs(v.x * s - 0.088) > 0.045 || Math.abs(v.y - 1.455) > 0.045) continue; b.copy(v).applyMatrix4(m!.bindMatrix); const x = v.x, y = v.y; m!.applyBoneTransform(i, v); v.applyMatrix4(m!.matrixWorld).applyMatrix4(K); // położenie względem klatki
+            const mR = (1 - THREE.MathUtils.smoothstep(Math.abs(x), R.ZAKRES_RZUTU.x0, R.ZAKRES_RZUTU.x1)) * THREE.MathUtils.smoothstep(y, R.ZAKRES_RZUTU.y0, R.ZAKRES_RZUTU.y1), rx = b.x + (v.x - b.x) * mR, ry = b.y + (v.y - b.y) * mR; A.push([v.x - rx, v.y - ry]); B.push([v.x - b.x, v.y - b.y]); prz = Math.max(prz, Math.hypot(rx - b.x, ry - b.y)); ile++; }
+        const roz = (L: number[][]) => Math.max(...[0, 1].map((k) => Math.max(...L.map((q) => q[k])) - Math.min(...L.map((q) => q[k])))), r = roz(A); dawniej = Math.max(dawniej, roz(B)); if (r > wyg) { wyg = r; gdzie = `${dna} ${poza} ${s > 0 ? "herb" : "znak"}`; } }
+      inf.forEach((x, j) => (m!.morphTargetInfluences![j] = x)); } p.usun?.(); }
+  const src = fs.readFileSync(path.join(__dirname, "../../src/ui/three/pilkarzModel.ts"), "utf8"); ok(/"#include <skinning_vertex>" \+ RZUT_KLATKI_VERT/.test(src) && /nadruk\(diffuseColor\.rgb, vRzM,/.test(src) && /uRzut\.y - vRzM\.y/.test(src), "projekt i numer biorą rzut z klatki");
+  ok(ile > 1000 && wyg < 0.0025, `wygięcie herbu i znaku do ${(wyg * 1000).toFixed(1)} mm (${gdzie}; bez poprawki ${(dawniej * 1000).toFixed(1)} mm)`); ok(prz < 0.05, `nadruk nie ucieka po koszulce: najwyżej ${(prz * 1000).toFixed(0)} mm`);
+  return `NADRUK NA KLATCE: ${ile} punktów, wygięcie do ${(wyg * 1000).toFixed(1)} mm (było ${(dawniej * 1000).toFixed(1)}), przesunięcie do ${(prz * 1000).toFixed(0)} mm`;
+}

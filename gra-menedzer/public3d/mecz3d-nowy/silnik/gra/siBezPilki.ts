@@ -1,5 +1,6 @@
 // SI bez piłki: blok drużyny (linia obrony, długość, szerokość — z taktyki silnika), krycie wg zagrożenia, doskok i asekuracja,
 // kontrpressing, wychodzenie na pozycję, wbiegnięcia za linię obrony, miejsca przy stałych fragmentach.
+import { zacznijSzczupak } from "../ruch/wybor";
 import type { Dru, Gra, Zaw } from "./gra";
 import { czasDo, H, HX, HZ, kl, KOLO, lin, POLE_KARNE, POLE_KARNE_Z, rampa, STROJ, um, wartosc, znak, type P2, type Strona } from "./model";
 
@@ -9,7 +10,7 @@ export interface Blok { linia: number; pressing: number; dlugosc: number; szerok
 export function ruchBezPilki(g: Gra, D: Dru) {
   if (g.faza === "gol") return radosc(g, D); if (g.faza === "koniec") { for (const z of D.z) if (!z.poza) z.c.celV = Math.min(z.c.celV, 1.2); return; }
   const ma = g.posiada === D.sd, pola = D.z.filter((z) => !z.poza && !z.br && !g.steruje(z) && z !== g.wl && z !== g.trzyma && z.stun <= 0 && (!z.a || z.a.r === "zwod"));
-  if (g.faza !== "gra") return naWznowienie(g, D, pola, ma);
+  if (g.faza !== "gra") return naWznowienie(g, D, pola, ma); if (g.seria) { for (const z of pola) g.wSerii(z); return; }
   wyborDoskoku(g, D, ma); if (!ma) blokiWslizgiem(g, D);
   if (g.wl || g.trzyma) { if (ma) atak(g, D, pola); else obrona(g, D, pola); } else { wolnaPilka(g, D, pola, ma); }
 }
@@ -51,7 +52,7 @@ function walkaWGorze(g: Gra, D: Dru, pola: Zaw[], ma: boolean): Zaw[] {
 }
 /** Bieg na spotkanie piłki: tyle tempa, ile trzeba, w ostatnich metrach zwolnienie; w górze — miejsce i chwila wyskoku. */
 export function doPilki(g: Gra, z: Zaw, spokojnie = false) {
-  const T = g.tor, wys = zasiegGlowy(z); let i0 = -1; // pierwszy punkt toru w zasięgu głowy, zanim piłka spadnie do nóg
+  if (zacznijSzczupak(g, z, "11", HX)) return; const T = g.tor, wys = zasiegGlowy(z); let i0 = -1; // pierwszy punkt toru w zasięgu głowy, zanim piłka spadnie do nóg
   for (let i = 1; i < 26; i++) { const y = T[i * 4 + 1]; if (y > 1.5 && y < wys) { i0 = i; break; } if (y < 1.2) break; }
   if (i0 > 0) { const x = T[i0 * 4], y = T[i0 * 4 + 1], w = T[i0 * 4 + 2], t = i0 * 0.1 - (g.t - g.torT); if (czasDo(z.c, x, w) <= t + 0.18) { const d = H(x - z.c.p[0], w - z.c.p[1]); g.idz(z, x, w, kl(d / Math.max(0.12, t), 1.2, 9.6), 1); if (d < 1.1 && t < 0.5) g.wyskocz(z, Math.max(0.02, t), y, null); return; } }
   const p = z.prz, d = H(p.x - z.c.p[0], p.z - z.c.p[1]); g.idz(z, p.x, p.z, spokojnie ? kl(2 + d * 0.3, 2, 5) : d < 0.4 ? 1 : kl(d / Math.max(0.15, p.t - 0.05), 2.4, 9.9), spokojnie ? 0.35 : 1);
@@ -136,7 +137,7 @@ function blokiWslizgiem(g: Gra, D: Dru) {
     if (g.los.szansa(0.14 + 0.2 * um(z.u.odb) + 0.12 * um(z.u.agr))) { g.wslizgBlok(z, bx + (cx / n) * (w + 0.3), bz + (cz / n) * (w + 0.3)); return; } }
 }
 /** Doskok: dobieg od strony własnej bramki, ustawienie na dystans, odbiór gdy piłka jest odsłonięta. */
-function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
+export function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
   const k = D.kier, c = z.c, od = g.odl(z, o.c.p[0], o.c.p[1]), ux = -HX * k - o.c.p[0], uz = -o.c.p[1] * 0.75, n = H(ux, uz) || 1, gracz = g.czl === D.sd, I = gracz ? 0.75 : lin(0.55, 1, g.o.poziom), wPolu = g.wPolu(o.c.p[0], o.c.p[1], D.sd);
   if (gracz && !g.tylko && g.reczny && g.ster && g.ster !== z && g.odl(g.ster, o.c.p[0], o.c.p[1]) < 8 && !wPolu) { g.idz(z, o.c.p[0] + (ux / n) * 4.5, o.c.p[1] + (uz / n) * 4.5); return; } // gracz sam pressuje — kolega asekuruje
   if (!ostro) { g.idz(z, o.c.p[0] + (ux / n) * 6.5, o.c.p[1] + (uz / n) * 6.5); return; }

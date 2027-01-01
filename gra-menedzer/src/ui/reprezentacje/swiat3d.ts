@@ -43,8 +43,8 @@ function zamienKlub(w: StanGry, id: string, kod: string, r: ReprezentacjaPelnaZ,
     w.zawodnicy[zz.id] = zz; nowi.push(zz.id);
   });
   const kity = kompletyZ(r as unknown as ReprezentacjaZ, kat);
-  if (kity.length) STROJE_KLUBOW[nazwa] = kity.slice(0, 3).map((x): StrojPole => ({ nazwa: x.nazwa, baza: x.baza, dodatek: x.dodatek, wzor: (WZORY.has(x.wzor) ? x.wzor : "jednolity") as StrojPole["wzor"], spodenki: x.spodenki, getry: x.getry, ...(x.kolnierz ? { kolnierz: x.kolnierz } : {}) }) as StrojPole); // kołnierz kadry (#1155) — ten sam co w podglądzie
-  const br = bramkarzeZ(nazwa, kity, kat); if (br.length) STROJE_BRAMKARZY[nazwa] = br.map((x) => ({ nazwa: x.nazwa, baza: x.baza, dodatek: x.dodatek, wzor: "jednolity", ...(x.kolnierz ? { kolnierz: x.kolnierz } : {}) }) as (typeof STROJE_BRAMKARZY)[string][number]);
+  if (kity.length) STROJE_KLUBOW[nazwa] = kity.slice(0, 3).map((x): StrojPole => ({ nazwa: x.nazwa, baza: x.baza, dodatek: x.dodatek, wzor: (WZORY.has(x.wzor) ? x.wzor : "jednolity") as StrojPole["wzor"], ...(WZORY.has(x.wzor) ? {} : { wzorSvg: x.wzor }) /* szachownica, szarfa, obręcze — pełny wzór na boisku */, ...((x as { wyglad?: unknown }).wyglad ? { wyglad: (x as { wyglad?: unknown }).wyglad } : {}), spodenki: x.spodenki, getry: x.getry, ...(x.kolnierz ? { kolnierz: x.kolnierz } : {}) }) as StrojPole); // kołnierz kadry (#1155) — ten sam co w podglądzie
+  const br = bramkarzeZ(nazwa, kity, kat); if (br.length) STROJE_BRAMKARZY[nazwa] = br.map((x) => ({ nazwa: x.nazwa, baza: x.baza, dodatek: x.dodatek, wzor: "jednolity", spodenki: x.spodenki, getry: x.getry, ...(x.kolnierz ? { kolnierz: x.kolnierz } : {}) }) as unknown as (typeof STROJE_BRAMKARZY)[string][number]);
   w.kluby[id] = { ...k, nazwa, skrot: kod, miasto: stadion?.miasto ?? nazwa, stadion: stadion?.nazwa ?? `Stadion narodowy (${nazwa})`, pojemnosc: stadion?.pojemnosc ?? 30000,
     renoma: Math.min(1, 0.6 + L / 200), zawodnicy: nowi, juniorzy: [],
     trenerImie: kadra?.trener?.imie, trenerNazwisko: kadra?.trener?.nazwisko, // selekcjoner na planszy składu TV (realizmMeczu/oprawaTV)

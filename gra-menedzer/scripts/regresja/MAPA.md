@@ -12,6 +12,29 @@ sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
 z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
 
+## 2.3.0 (01.01.2027)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowy mecz 3D do włączenia (Ustawienia → Grafika): piłka 11-osobowa, hala i plaża, każda z własnym silnikiem ruchu, piłki i przepisów. Dawny mecz zostaje i działa domyślnie. | `mecz-aaa` [wszystkie.sh]; `mecz3d/kontrole` [wszystkie.sh]; próby nowego meczu: `public3d/mecz3d-nowy/narzedzia` |
+| 2 | Nowe przyciski sterowania z przezroczystego szkła: strzał, podanie, prostopadłe, zwód, pressing, wślizg i kierowanie bramkarzem, sprint w joysticku. | `mecz-aaa` [wszystkie.sh]; próby palca: `public3d/mecz3d-nowy/narzedzia` |
+| 3 | Dwanaście kamer w nowym meczu, z własną wysokością i zbliżeniem. | `public3d/mecz3d-nowy/narzedzia/test-kamery.mjs` |
+| 4 | Trening w nowym silniku: rzuty wolne, karne i rożne, na trawie, w hali i na plaży. | `mecz3d/kontrole` [wszystkie.sh]; próby treningu: `public3d/mecz3d-nowy/narzedzia` |
+| 5 | iPhone: mecz, stadion i stroje w 360° zajmują dużo mniej pamięci, a po meczu gra ją oddaje. Jakość wybrana w ustawieniach działa też w meczu. | `jakosc4k/naKarcie.test` [wszystkie.sh]; `stabilnosc` [wszystkie.sh] |
+| 6 | Po nagłym zamknięciu gry wracasz do tej samej kariery, a jakość „Auto” sama się obniża. | `stabilnosc` [wszystkie.sh] |
+| 7 | Zawodnicy nie zmieniają się już w klocki na wolnym telefonie: mecz czeka, aż wczytają się prawdziwe postacie. | `mecz3d/kontrole` [wszystkie.sh] |
+| 8 | Awatary pojawiają się od razu, a pełne zdjęcia dochodzą chwilę później. | `jakosc4k/naKarcie.test` [wszystkie.sh] |
+| 9 | Krótkie lajkry widać spod spodenek, przylegają do ciała; równa guma w pasie, proste herby i pasy na koszulkach. | `ubior` [wszystkie.sh] |
+| 10 | Każdy klub i każda kadra w piłce 11-osobowej, hali i na plaży ma trzy stroje z pola i trzy bramkarskie. | `ubior` [wszystkie.sh] |
+| 11 | Gładsza skóra i nadgarstki, owłosienie i budowa ciała każdego zawodnika, naturalne usta i nosy, nowe twarze kobiet. | `twarze-mecz` [wszystkie.sh]; `ubior` [wszystkie.sh] |
+| 12 | Zgody i kosy na każdym meczu: przyjaciele wspierają swoich, a ekipa ze zgodą z obiema drużynami nie przyjeżdża. | `kibice/wsparcieZgod` [wszystkie.sh] |
+| 13 | Prowadzący doping sam układa przyśpiewki, a goście mają swojego; kordon przy sektorze gości. | `kibice/wulgarne` [wszystkie.sh] |
+| 14 | Hala i plaża: zwykli widzowie i rodziny, bez ultrasów i rac. | `kibice/halaPlazaBezUltrasow` [wszystkie.sh] |
+| 15 | Kluby grają derby i mecze okolicznościowe w prawdziwych strojach; prawdziwe barwy 26 klubów hali i plaży. | `ubior` [wszystkie.sh] |
+| 16 | Komentator tylko mówi, bez napisów na ekranie; jeden przełącznik w ustawieniach. | `komentarz3d` [wszystkie.sh] |
+| 17 | Piłki w dokładnym rozmiarze z przepisów, na murawie, w hali i na piasku. | `pilki-rozgrywek` [wszystkie.sh] |
+| 18 | Kariera zawodnika z klubu europejskich pucharów: zawsze właściwa nazwa klubu, a wypożyczonego zawodnika sprzedaje klub macierzysty. | `kluby-uefa/karieryRynku` [wszystkie.sh] |
+
 ## 2.2.0 (31.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

@@ -1,5 +1,6 @@
 // SI z piłką: porównuje strzał, podania (do nogi, w uliczkę, górą, dośrodkowanie), prowadzenie i wybicie jedną miarą — szansą gola
 // (wartość miejsca × prawdopodobieństwo, że piłka tam dojdzie − strata). Umiejętności decydują, jak dobrze to widzi i wykona.
+import type { Chwila } from "../ruch/dojazd";
 import type { Gra, Plan, Wzn, Zaw } from "./gra";
 import { BZ, czasDo, czasGora, H, HX, HZ, kl, lin, podanieNaCzas, podanieZiemia, rampa, sig, STROJ, um, wartosc, xG, znak, type P2, type Strona } from "./model";
 
@@ -69,16 +70,16 @@ function dosrodkowanie(g: Gra, z: Zaw, ax: number, az: number): Opcja | null {
 /** cosinus kąta między ustawieniem ciała a kierunkiem zagrania (−1: za plecy) */
 const zwrot = (z: Zaw, dx: number, dz: number) => (z.c.h[0] * dx + z.c.h[1] * dz) / (H(dx, dz) || 1);
 /** Odegranie bez przyjęcia do kolegi w biegu („klepka”). */
-function klepka(g: Gra, z: Zaw, za?: number): boolean {
-  const D = g.dr[z.sd], k = D.kier, ax = g.b.p[0] * k, v = H(g.b.v[0], g.b.v[2]); if (z.a || ax < -10 || v > 18 || g.b.p[1] > 0.5 || !g.los.szansa(0.45 + 0.5 * um(z.u.przyj))) return false; const pr = g.presja(z); let n: Opcja | null = null;
-  for (const m of D.z) { if (m === z || m.poza || !m.bieg || m.stun > 0 || m.c.p[0] * k > D.spal + 0.1) continue; for (const o of podanieDo(g, z, m, ax, g.b.p[2], 0, pr)) if (o.p > 0.58 && o.plan.cel[0] * k > ax - 3 && zwrot(z, o.plan.cel[0] - g.b.p[0], o.plan.cel[2] - g.b.p[2]) > -0.35 && (!n || o.w > n.w)) n = o; }
-  if (!n || n.w < 0.6 * wartosc(ax, g.b.p[2])) return false; g.licz("~klepka oddana"); n.plan.p = n.p; g.kopnij(z, { ...n.plan, zPierwszej: true }, za); return true;
+function klepka(g: Gra, z: Zaw, K: Chwila): boolean {
+  const D = g.dr[z.sd], k = D.kier, ax = K.p[0] * k, v = H(g.b.v[0], g.b.v[2]); if (z.a || ax < -10 || v > 18 || K.p[1] > 0.5 || !g.los.szansa(0.45 + 0.5 * um(z.u.przyj))) return false; const pr = g.presja(z); let n: Opcja | null = null;
+  for (const m of D.z) { if (m === z || m.poza || !m.bieg || m.stun > 0 || m.c.p[0] * k > D.spal + 0.1) continue; for (const o of podanieDo(g, z, m, ax, K.p[2], 0, pr)) if (o.p > 0.58 && o.plan.cel[0] * k > ax - 3 && zwrot(z, o.plan.cel[0] - K.p[0], o.plan.cel[2] - K.p[2]) > -0.35 && (!n || o.w > n.w)) n = o; }
+  if (!n || n.w < 0.6 * wartosc(ax, K.p[2])) return false; g.licz("~klepka oddana"); n.plan.p = n.p; g.kopnij(z, { ...n.plan, zPierwszej: true, noga: K.noga }, K.za); return true;
 }
 /** Zagranie z pierwszej piłki: strzał z pola karnego, gdy przyjęcie zabrałoby okazję. true — uderza bez przyjęcia. */
-export function zPierwszej(g: Gra, z: Zaw, za?: number): boolean {
-  if (klepka(g, z, za)) return true;
-  const k = g.dr[z.sd].kier, ax = g.b.p[0] * k, dg = H(HX - ax, g.b.p[2]), v = H(g.b.v[0], g.b.v[2]); if (dg > 17 || ax > HX - 0.8 || v > 21 || z.a) return false; const x0 = xG(ax, g.b.p[2]), bl = blokada(g, z), pr = g.presja(z), w = x0 * (1 - 0.6 * bl) * lin(0.6, 1.1, um(z.u.wyk)); if (w < 0.055 || zwrot(z, HX * k - g.b.p[0], -g.b.p[2]) < -0.5 || !g.los.szansa(0.35 + 0.5 * pr)) return false;
-  const plan = planStrzalu(g, z, dg, pr); g.kopnij(z, { ...plan, typ: "strzal", zPierwszej: true, wolej: g.b.p[1] > 0.42 }, za); return true;
+export function zPierwszej(g: Gra, z: Zaw, K: Chwila): boolean {
+  if (klepka(g, z, K)) return true;
+  const k = g.dr[z.sd].kier, ax = K.p[0] * k, dg = H(HX - ax, K.p[2]), v = H(g.b.v[0], g.b.v[2]); if (dg > 17 || ax > HX - 0.8 || v > 21 || z.a) return false; const x0 = xG(ax, K.p[2]), bl = blokada(g, z), pr = g.presja(z), w = x0 * (1 - 0.6 * bl) * lin(0.6, 1.1, um(z.u.wyk)); if (w < 0.055 || zwrot(z, HX * k - K.p[0], -K.p[2]) < -0.5 || !g.los.szansa(0.35 + 0.5 * pr)) return false;
+  const plan = planStrzalu(g, z, dg, pr); g.kopnij(z, { ...plan, typ: "strzal", zPierwszej: true, noga: K.noga, wolej: K.p[1] > 0.34 }, K.za); return true;
 }
 
 /** Dokąd przyjąć piłkę: w wolne miejsce, z dala od rywala. */
@@ -113,7 +114,8 @@ export function zagranieWznowienia(g: Gra, w: Wzn) {
   if (w.typ === "odBramki") { const m = wolny(8, 34, (q) => (q.linia === 1 ? 2.5 : 0)); if (m && g.najblizszy(m.c.p[0], m.c.p[1], nieprz).d > 6.5 && los.szansa(0.72)) { do_(m, "podanie", 0.45); return; } wprowadzenie(g, z); return; }
   const wPolu = D.z.filter((m) => m !== z && !m.poza && !m.br && m.c.p[0] * k > HX - 19 && Math.abs(m.c.p[1]) < 14), cel = wPolu.map((m) => ({ m, w: m.u.glow + m.wzrost * 0.35 + los.g() * 11 })).sort((a, b) => b.w - a.w)[0]?.m;
   if (w.typ === "rozny") { const kr = wolny(4, 15); if (!cel || (kr && los.szansa(0.14))) { if (do_(kr, "podanie", 0.35)) return; } const c = cel ?? kr!, roz = lin(2.6, 1.1, um(z.u.rozne)); g.kopnij(z, { typ: "dosrodkowanie", cel: [kl(c.c.p[0] * k + los.g() * roz + 0.8, HX - 13, HX - 2.8) * k, 2.05, kl(c.c.p[1] + los.g() * roz, -7, 7)], odbiorca: c.id, sila: 0.6 }); return; } /* wrzutka w strefę, nie na centymetr */
-  if (w.dg < 28 && Math.abs(w.z) < 17 && los.szansa(w.dg < 24 ? 0.8 : 0.35)) { const nad = los.szansa(0.6), s = nad ? g.bokMuru : -g.bokMuru; /* nad murem albo w róg pilnowany przez bramkarza */ g.kopnij(z, { typ: "technicznie", cel: [HX * k, (nad ? 1.45 : 0.6) + los.n() * (nad ? 0.7 : 1.4), s * lin(2, 3.1, um(z.u.wolne))], sila: kl(0.45 + (w.dg - 17) * 0.03, 0.45, 0.95) }); return; }
+  if (w.posredni && w.dg < 32 && do_(wolny(2.5, 14, (m) => (m.c.p[0] - w.x) * k * 0.04), "podanie", 0.25)) return; // pośredni: krótkie zagranie do kolegi, dopiero on strzela
+  if (!w.posredni && w.dg < 28 && Math.abs(w.z) < 17 && los.szansa(w.dg < 24 ? 0.8 : 0.35)) { const nad = los.szansa(0.6), s = nad ? g.bokMuru : -g.bokMuru; /* nad murem albo w róg pilnowany przez bramkarza */ g.kopnij(z, { typ: "technicznie", cel: [HX * k, (nad ? 1.45 : 0.6) + los.n() * (nad ? 0.7 : 1.4), s * lin(2, 3.1, um(z.u.wolne))], sila: kl(0.45 + (w.dg - 17) * 0.03, 0.45, 0.95) }); return; }
   if (w.dg < 46 && cel) { g.kopnij(z, { typ: "dosrodkowanie", cel: [kl(cel.c.p[0] * k + 1, HX - 14, HX - 5) * k, 2, kl(cel.c.p[1], -8, 8)], odbiorca: cel.id, sila: 0.6 }); return; }
   if (!do_(wolny(5, 30), "podanie", 0.4)) g.kopnij(z, { typ: "gora", cel: [kl(w.x + k * 32, -HX + 5, HX - 6), 0.3, w.z * 0.6], sila: 0.6 }); void (0 as unknown as P2);
 }

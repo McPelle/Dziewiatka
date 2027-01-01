@@ -13,7 +13,7 @@ import { morfyBezBuforow } from "../jakosc4k/morfyBezBuforow";
 import { ZasobyKarty, zostajeNaKarcie } from "../jakosc4k/zasobyKarty";
 import { poGpu } from "./gpu";
 import { zarejestrujDiag } from "./diag";
-import { czekajNaObrazy3D, naWstrzymanie, obrazyWstrzymane } from "./wstrzymanie";
+import { czekajNaObrazy3D, meczTrzymaKarte, naWstrzymanie, obrazyWstrzymane } from "./wstrzymanie";
 import { limitBajtow, odnotujPrace3D, poZwolnieniuPamieci, stanBudzetu, zwolnijPamieci3D } from "./budzet";
 
 const CZAS_ZYCIA = 2500;
@@ -140,7 +140,7 @@ export const TELEFON_APPLE = typeof navigator !== "undefined" && (/iPhone|iPad|i
 /** 2.2.1: iPhone/iPad zamyka grę po przekroczeniu limitu pamięci — przed ciężką sceną (stadion, mecz, strój 360°) oddajemy kontekst
  *  miniatur i ich pamięci podręczne. Gotowe obrazki zostają (dataURL), więc nic nie znika z ekranu. */
 export function miejsceNaScene3D(nazwa: string) { if (!TELEFON_APPLE) return; zwolnij(); zwolnijPamieci3D("scena: " + nazwa); }
-function planujZwolnienie() { if (zwolnienie) clearTimeout(zwolnienie); zwolnienie = setTimeout(zwolnij, CZAS_ZYCIA); }
+function planujZwolnienie() { if (zwolnienie) clearTimeout(zwolnienie); zwolnienie = setTimeout(zwolnij, meczTrzymaKarte() ? 150 : CZAS_ZYCIA); }
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") zwolnij(); });
 
 /** Wykonuje pracę na wspólnym rendererze (szeregowo z innymi). Stan renderera ustawiony na domyślny obrazów:

@@ -4,7 +4,7 @@
 // ANSUR II (policzki 141,9 ± 6,0, siodełko nosa–broda 122,3 ± 6,7, ucho 64,4 ± 4,4 mm). Sprawdzian: scripts/grafika4k/miaryTwarzy.ts.
 // NORMALNE: morfy modelu mają tylko położenia, więc z bliska każda twarz miała cieniowanie twarzy bazowej — różny nos było widać tylko w obrysie. Tu normalne liczone z kształtu osoby (raz, przy
 // tworzeniu twarzy) trafiają do tekstury czytanej w shaderze wierzchołków (ok. 60 KB na osobę); geometria i tekstura morfów zostają wspólne.
-import * as THREE from "three";
+import * as THREE from "three"; import { zglosObraz } from "../../jakosc4k/obrazyNaKarcie";
 import { zageszczObszar, zageszczSkoreKolana } from "../skoraKolana";
 import { poprawMorfyKonczyn } from "../morfyKonczyn";
 import { naprawUvPoUproszczeniu } from "../uvDalszychPlanow";
@@ -296,7 +296,7 @@ export function wpiszNormalne(m: THREE.Mesh, U: UniformyNormalnych): void {
   NORMALNE_SIATKI.set(m, U);
   const d = m.morphTargetDictionary, w = m.morphTargetInfluences; if (!d || !w) return; const mim = new Set(Object.entries(d).filter(([n]) => n.startsWith("e_") || n === "lysy" || n === "grzywka").map(([, i]) => i)), N = normalneOsoby(m.geometry, w, mim); if (!N) return;
   const ile = N.length / 3, wys = Math.ceil(ile / SZER), T = new Uint8Array(SZER * wys * 4); for (let i = 0; i < ile; i++) for (let c = 0; c < 3; c++) T[i * 4 + c] = Math.round((N[i * 3 + c] * 0.5 + 0.5) * 255); U.uNorO.value?.dispose();
-  const t = new THREE.DataTexture(T, SZER, wys, THREE.RGBAFormat, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace; t.name = "normalneOsoby"; t.needsUpdate = true; U.uNorO.value = t; U.uNorJ.value = 1;
+  const t = new THREE.DataTexture(T, SZER, wys, THREE.RGBAFormat, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace; t.name = "normalneOsoby"; t.needsUpdate = true; zglosObraz(t); U.uNorO.value = t; U.uNorJ.value = 1;
 }
 
 /** Domknięcie ust w trzech strefach (środek, bok, kącik): waga 1 = wargi bliżej o 1 mm (pół milimetra każda). Jeden morf mimiki domykał środek, a przy kącikach zostawała szpara z jasnym paskiem wnętrza wargi. */

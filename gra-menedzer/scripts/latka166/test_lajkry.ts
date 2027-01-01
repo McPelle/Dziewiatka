@@ -11,7 +11,7 @@
 // lajkry_masywny,lajkry_br (README).
 //   npx tsx scripts/latka166/test_lajkry.ts
 import { PILKARZ_GLB } from "../../src/ui/three/modelPilkarza";
-import { BRZEG_NOGAWKI, LAJKRY_NAD_BRZEGIEM, BRZEG_SPODENEK, CIECIE_LAJKR, ODSTEP_NOGAWKI, ODSTEP_REKAWA, ciecieLajkr, ciecieWPunkcie, brzegRekawa } from "../../src/ui/three/bielizna3d";
+import { BRZEG_NOGAWKI, LAJKRY_NAD_BRZEGIEM, LAJKRY_WYSTAJA_W_STANIU, BRZEG_SPODENEK, CIECIE_LAJKR, ODSTEP_NOGAWKI, ODSTEP_REKAWA, ciecieLajkr, ciecieWPunkcie, brzegRekawa } from "../../src/ui/three/bielizna3d";
 import { ubiorZawodnika } from "../../src/engine/generatorUbioru";
 import { POGODY_360 } from "../../src/ui/stroj360/typy";
 import { dluzszaNogawkaPunkt, krojSpodenekPunkt } from "../../src/ui/three/krojStroju"; // 2.1.11: współczesny krój spodenek — siatka po wydłużeniu (jak w grze)
@@ -85,21 +85,21 @@ const wys = (g: Geo, war: (v: V) => boolean): number[] => { const P = g.getAttri
   for (const o of OSOBY) {
     const L = wys(o.udo, () => true), maxLj = Math.max(...L), minLj = Math.min(...L), maxSk = Math.max(...wys(o.skora, (v) => Math.abs(v[0]) > 0.05 && Math.abs(v[0]) < 0.3 && v[1] < 0.8)), dol = Math.max(...brzegGry(o.spod[1][1]).map((v) => v[1]));
     ok(maxLj > dol + 0.01 && minLj <= maxSk + 0.002, `${o.opis}: pod nogawką bez przerwy — skóra uda do ${maxSk.toFixed(3)} m, pas „Lajkry” ${minLj.toFixed(3)}–${maxLj.toFixed(3)} m, brzeg nogawki ${dol.toFixed(3)} m`);
-    // brzeg nogawki równy (≤ 1 mm) i lajkry o LAJKRY_NAD_BRZEGIEM (2.3.0: 20 mm ± 3: długość nogawki idzie co 3 mm) wyżej, nigdy niżej — cały obwód, obie nogi, obie siatki; pierwsza osoba o krawędzi z zapasem 0 (bielizna3d)
+    // brzeg nogawki równy (≤ 1 mm) i lajkry o LAJKRY_NAD_BRZEGIEM (2.3.0, decyzja gracza 31.12: sięgają brzegu — 2 mm nad nim ± 3: długość nogawki idzie co 3 mm) wyżej, nigdy niżej — cały obwód, obie nogi, obie siatki; pierwsza osoba o krawędzi z zapasem 0 (bielizna3d)
     for (const [siatka, g] of o.spod) for (const strona of [1, -1]) {
       const cale = brzegGry(g).filter((v) => v[0] * strona > 0.02), { zew: pk, wew } = rzedy(cale, strona), hy = pk.map((v) => v[1]), r = pk.map((v) => ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]) + o.nog - v[1]), mn = Math.min(...r), mx = Math.max(...r), fala = Math.max(...hy) - Math.min(...hy);
-      ok(pk.length > 150 && fala <= 0.001 && mn >= LAJKRY_NAD_BRZEGIEM - 0.003 && mx <= LAJKRY_NAD_BRZEGIEM + 0.003, `${o.opis}, ${strona > 0 ? "lewa" : "prawa"} nogawka (${siatka}): brzeg ${Math.min(...hy).toFixed(4)}–${Math.max(...hy).toFixed(4)} m, lajkry ${(mn * 1000).toFixed(2)}…${(mx * 1000).toFixed(2)} mm nad nim (${pk.length} punktów)`);
+      ok(pk.length > 150 && fala <= 0.001 && mn >= Math.max(0, LAJKRY_NAD_BRZEGIEM - 0.003) - 5e-4 && mx <= LAJKRY_NAD_BRZEGIEM + 0.003, `${o.opis}, ${strona > 0 ? "lewa" : "prawa"} nogawka (${siatka}): brzeg ${Math.min(...hy).toFixed(4)}–${Math.max(...hy).toFixed(4)} m (fala ${(fala * 1000).toFixed(3)} mm), lajkry ${(mn * 1000).toFixed(2)}…${(mx * 1000).toFixed(2)} mm nad nim (${pk.length} punktów)`);
       ok(wew.every((v) => v[1] >= Math.min(...hy) - 1e-4 && v[1] <= Math.max(...hy) + 0.002), `${o.opis}, ${strona > 0 ? "lewa" : "prawa"} nogawka (${siatka}): podwinięcie od środka nie niżej niż brzeg i do 2 mm wyżej (${wew.length} punktów)`);
     }
   }
-  ok(BRZEG_NOGAWKI.zapas >= 0 && LAJKRY_NAD_BRZEGIEM >= 0.015, `krój: lajkry ${BRZEG_NOGAWKI.zapas * 1000} mm względem brzegu — nigdy niżej`);
-  // odstęp nogawki od uda w 24 kierunkach: luźny otwór od 8 mm, średnio do 32 mm (dawniej mierzone 8 z 24 kierunków; z boku uda krój odstaje do 42 mm); z przodu i z boku (φ = +0,04 rad z góry) lajkr nie widać spod brzegu
+  ok(BRZEG_NOGAWKI.zapas >= 0 && LAJKRY_WYSTAJA_W_STANIU === 0 && LAJKRY_NAD_BRZEGIEM >= 0 && LAJKRY_NAD_BRZEGIEM <= 0.004, `krój: lajkry ${BRZEG_NOGAWKI.zapas * 1000} mm względem brzegu — nigdy niżej`);
+  // odstęp nogawki od uda w 24 kierunkach: luźny otwór od 8 mm, średnio do 40 mm (dawniej mierzone 8 z 24 kierunków; z boku uda krój odstaje do 50 mm; 2.3.0: nogawka ma odstawać szerzej niż dotąd — decyzja gracza 31.12); z przodu i z boku (φ = +0,04 rad z góry) lajkr nie widać spod brzegu
   for (const o of OSOBY.filter((x) => /777|5$/.test(x.opis))) for (const strona of [1, -1]) {
     const pk = brzegGry(o.spod[1][1]).filter((v) => v[0] * strona > 0.02), cx = pk.reduce((a, v) => a + v[0], 0) / pk.length, cz = pk.reduce((a, v) => a + v[2], 0) / pk.length, N = 24, h = pk[0][1];
     const kat = (v: V) => Math.round(((Math.atan2(v[2] - cz, (v[0] - cx) * strona) + Math.PI) / (2 * Math.PI)) * N) % N, rad = (v: V) => Math.hypot(v[0] - cx, v[2] - cz), rS: number[] = Array(N).fill(0), rU: number[] = Array(N).fill(0);
     for (const v of pk) rS[kat(v)] = Math.max(rS[kat(v)], rad(v)); for (const g of [o.udo, o.skora]) { const P = g.getAttribute("position"); for (let i = 0; i < P.count; i++) { const v: V = [P.getX(i), P.getY(i), P.getZ(i)]; if (v[0] * strona > 0.02 && Math.abs(v[0]) < 0.3 && Math.abs(v[1] - h) < 0.02) rU[kat(v)] = Math.max(rU[kat(v)], rad(v)); } }
     const g: number[] = [], wid: number[] = []; for (let k = 0; k < N; k++) if (rS[k] && rU[k]) { g.push(rS[k] + ODSTEP_NOGAWKI - rU[k]); wid.push(-o.nog + (h - BRZEG_SPODENEK) - g[g.length - 1] * Math.tan(0.04)); } const mm = (x: number[]) => `${(Math.min(...x) * 1000).toFixed(1)}–${(Math.max(...x) * 1000).toFixed(1)} mm`;
-    ok(g.length >= 5 && Math.min(...g) >= 0.008 && g.reduce((a, b) => a + b, 0) / g.length <= 0.032 && Math.max(...g) <= 0.042, `${o.opis}, ${strona > 0 ? "lewa" : "prawa"} nogawka odstaje od uda/lajkr ${mm(g)} (${g.length} kierunków; przesunięcie w shaderze ${ODSTEP_NOGAWKI * 1000} mm)`);
+    ok(g.length >= 5 && Math.min(...g) >= 0.014 && g.reduce((a, b) => a + b, 0) / g.length <= 0.04 && Math.max(...g) <= 0.05, `${o.opis}, ${strona > 0 ? "lewa" : "prawa"} nogawka odstaje od uda/lajkr ${mm(g)} (${g.length} kierunków; przesunięcie w shaderze ${ODSTEP_NOGAWKI * 1000} mm)`);
     ok(wid.length >= 5 && Math.max(...wid) <= 0, `${o.opis}, ${strona > 0 ? "lewa" : "prawa"} noga: lajkry z przodu i z boku schowane (${mm(wid)} pod brzegiem)`);
   }
   // rękaw: oś ramienia jak GLSL_RAMIE (bielizna3d), brzeg krótkiego rękawa bzBrzeg(a)

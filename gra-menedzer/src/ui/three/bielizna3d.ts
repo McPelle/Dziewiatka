@@ -49,8 +49,15 @@ export function ciecieLajkr(dlugosc: "krotkie" | "udo" | "kolano" | "lydka" | "s
   if (dlugosc !== "spodnie") return BRZEG_SPODENEK;
   return CIECIE_LAJKR[dlugosc] - ((h >>> 5) % 7) * 0.003;
 }
-/** 2.3.0: krótkie lajkry kończą się tyle nad brzegiem nogawki (m) — przy uniesionym udzie rąbek nie wychyla się spod przodu nogawki (było 8 mm). Z bliska i z daleka. */
-export const LAJKRY_NAD_BRZEGIEM = 0.02;
+/** 2.3.0: krótkie lajkry sięgają brzegu nogawki (2 mm nad nim) — w staniu nigdy dłuższe niż spodenki, widać je w szczelinie luźnej nogawki i spod niej w ruchu. Z bliska i z daleka. */
+export const LAJKRY_WYSTAJA_W_STANIU = 0; // m — ile lajkrów widać spod nogawki stojącego zawodnika; JEDNA liczba dla 11, hali i plaży, wszystkich drużyn i planów (decyzja gracza: 0)
+export const LAJKRY_NAD_BRZEGIEM = 0.002 - LAJKRY_WYSTAJA_W_STANIU;
+/** 2.3.0: nogawka podjeżdża po udzie, gdy biodro się zgina (sprint, strzał, wślizg, siad) — najwyżej o tyle (m); 0 w staniu i chodzie, całość od ok. 60°. Lycra trzyma się uda, luźna tkanina nie —
+ *  spod brzegu wychodzi kilka centymetrów lajkr. Wielkość: MODEL (brak pomiaru w źródłach). Barwa bez zmian: Przepis 4 — jak główna barwa spodenek (thefa.com, Laws of the Game 2026/27, Law 4: „Undershorts/tights
+ *  must be the same colour as the main colour of the shorts or the lowest part of the shorts”). */
+export const PODCIAG_NOGAWKI = 0.05;
+/** O ile podjechała nogawka przy zgięciu biodra (rad) — bliźniak GLSL `bzPodciag`. */
+export const podciagNogawki = (kat: number): number => { const t = Math.min(1, Math.max(0, (1 - Math.cos(kat) - 0.04) / 0.46)); return PODCIAG_NOGAWKI * t * t * (3 - 2 * t); };
 /** 1.6.6: dół nogawki jest SKOŚNY — 0,774 m od wewnątrz-tyłu uda, 0,794 m z boku-przodu (siatka „Spodenki”). Szereg Fouriera
  *  (4 harmoniczne) po kącie θ wokół osi uda (|x| − cx, z − cz), osobno lewa (x > 0) i prawa noga, dopasowany do krawędzi
  *  brzegowej siatki (błąd ≤ 0,3 mm). Krótkie lajkry (cięcie = BRZEG_SPODENEK) kończą się z tym brzegiem: `zapas` 0 —
@@ -83,10 +90,23 @@ uniform float uBzNog; // o ile wyżej kończy się nogawka tej osoby (strojGladk
 float bzBrzegNog0(vec3 p) { if (p.x > 0.0) ${GLSL_NOGA(BRZEG_NOGAWKI.lewa)} else ${GLSL_NOGA(BRZEG_NOGAWKI.prawa)} }
 float bzBrzegNog(vec3 p) { return bzBrzegNog0(p) + uBzNog; }
 float bzCiecie(float c, vec3 p) { return c > ${(BRZEG_SPODENEK - 0.001).toFixed(4)} ? bzBrzegNog(p) + ${BRZEG_NOGAWKI.zapas.toFixed(4)} : c; }`);
+/** Kości szkieletu piłkarza: miednica, lewe i prawe udo (kolejność jak w modelu; pilnuje jej test lajkr). */
+export const KOSCI_NOGAWKI = { pelvis: 1, thigh_l: 45, thigh_r: 49 } as const;
+/** Zgięcie biodra wprost z macierzy kości w shaderze — bez obliczeń na procesorze i bez ustawień na osobę. Wołać po skinning_pars_vertex. */
+const GLSL_PODCIAG = strzez("BZ_PODCIAG", `
+float bzPodciag(float x) {
+#ifdef USE_SKINNING
+  vec3 a = normalize((getBoneMatrix(${KOSCI_NOGAWKI.pelvis}.0) * vec4(0.0, -1.0, 0.0, 0.0)).xyz), b = normalize((getBoneMatrix(x > 0.0 ? ${KOSCI_NOGAWKI.thigh_l}.0 : ${KOSCI_NOGAWKI.thigh_r}.0) * vec4(0.0, -1.0, 0.0, 0.0)).xyz);
+  return ${PODCIAG_NOGAWKI} * smoothstep(0.04, 0.5, 1.0 - dot(a, b));
+#else
+  return 0.0;
+#endif
+}`);
+const wstawPodciag = (sh: THREE.WebGLProgramParametersWithUniforms) => { sh.vertexShader = sh.vertexShader.replace("#include <skinning_pars_vertex>", `#include <skinning_pars_vertex>\n${GLSL_PODCIAG}`); };
 /** Odstawanie dołu nogawki spodenek od uda/lajkr (m) — lajkry przylegają do skóry, spodenki na nich lekko odstają. */
 /** O ile skóra uda (i lajkry na niej) cofa się pod nogawką (m) — tkanina leży na udzie, a nie w nim. MODEL. */
-export const UDO_POD_NOGAWKA = 0.006;
-export const ODSTEP_NOGAWKI = 0.004; // 2.1.11: dłuższa nogawka sięga węższej części uda — sama siatka odstaje 10–24 mm, shader dokłada 4 mm (luźny, współczesny otwór)
+export const UDO_POD_NOGAWKA = 0.003; // 2.3.0: było 6 mm; nogawka odstaje szerzej, a lajkry mają leżeć na udzie
+export const ODSTEP_NOGAWKI = 0.007; // 2.3.0 (było 4 mm): wyraźna szczelina wokół uda, żeby widać było lajkry; 2.1.11: dłuższa nogawka sięga węższej części uda — sama siatka odstaje 10–24 mm, shader dokłada 4 mm (luźny, współczesny otwór)
 /** Odstawanie brzegu krótkiego rękawa koszulki od ramienia/termo (m) — termo przylega, rękaw lekko odstaje. */
 export const ODSTEP_REKAWA = 0.003;
 
@@ -393,14 +413,34 @@ export function materialTermo(kolor: string, lekka: boolean, marka?: string): TH
   return m;
 }
 
+/** Oś uda w pozycji spoczynkowej na wysokości y (|x|, z). */
+export const osUda = (y: number): { x: number; z: number } => { const t = (BIODRO.y - y) / DLUGOSC_UDA; return { x: BIODRO.x + (KOLANO.x - BIODRO.x) * t, z: BIODRO.z + (KOLANO.z - BIODRO.z) * t }; };
+const ssB = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** Punkt spodenek w pozycji spoczynkowej po przesunięciach z shadera (odstawanie i podjechanie nogawki) — bliźniak GLSL z hakSpodenek, do testów. `n` — normalna, `nog` — o ile wyżej kończy się nogawka osoby, `pod` — podciagNogawki(kąt biodra). */
+export function punktNogawki(p: THREE.Vector3, n: THREE.Vector3, nog: number, pod: number): void {
+  const brz = brzegNogawki(p.x, p.z) + nog, zn = p.x < 0 ? -1 : 1, sx = (KOLANO.x - BIODRO.x) / DLUGOSC_UDA, sz = (KOLANO.z - BIODRO.z) / DLUGOSC_UDA, t = BIODRO.y - p.y, ox = Math.abs(p.x) - BIODRO.x - sx * t, oz = p.z - BIODRO.z - sz * t, r = Math.hypot(ox, oz), x0 = Math.abs(p.x), y0 = p.y; let dx = 0, dy = 0, dz = 0;
+  if (y0 < BRZEG_SPODENEK + 0.056 + nog && Math.hypot(n.x, n.z) > 0.05) { let kx = n.x * zn, kz = n.z; if (kx * ox + kz * oz < 0 || n.y < -0.3) { kx = ox; kz = oz; } const k = Math.hypot(kx, kz) || 1, w = ODSTEP_NOGAWKI * (1 - ssB(brz, brz + 0.1, y0)); dx += (kx / k) * w; dz += (kz / k) * w; }
+  if (y0 < brz + 0.24) { const pk = pod * ssB(0, 0.04, x0) * (1 - ssB(brz + 0.03, brz + 0.24, y0)), e = r > 0.01 ? (0.22 * pk) / r : 0; dx += ox * e - sx * pk; dy += pk; dz += oz * e - sz * pk; }
+  p.x += zn * dx; p.y += dy; p.z += dz;
+}
+/** Nogawka podjeżdża wzdłuż uda i lekko się rozszerza (udo ku górze jest grubsze). Wspólne dla siatki z bliska i planów dalszych. */
+const GLSL_PODJAZD = `if (position.y < bzBrzegNog(position) + 0.24) { float pk = bzPodciag(position.x) * smoothstep(0.0, 0.04, abs(position.x)) * (1.0 - smoothstep(bzBrzegNog(position) + 0.03, bzBrzegNog(position) + 0.24, position.y)); // nogawka podjeżdża wzdłuż uda i lekko się rozszerza (udo ku górze jest grubsze)
+  vec2 oP = vec2(abs(position.x) - ${BIODRO.x.toFixed(4)} - ${((KOLANO.x - BIODRO.x) / DLUGOSC_UDA).toFixed(5)} * (${BIODRO.y.toFixed(4)} - position.y), position.z - ${BIODRO.z.toFixed(4)} - ${((KOLANO.z - BIODRO.z) / DLUGOSC_UDA).toFixed(5)} * (${BIODRO.y.toFixed(4)} - position.y)); oP = length(oP) > 0.01 ? normalize(oP) * 0.22 * pk : vec2(0.0);
+  float zP = position.x < 0.0 ? -1.0 : 1.0; transformed += vec3(zP * (oP.x - ${((KOLANO.x - BIODRO.x) / DLUGOSC_UDA).toFixed(5)} * pk), pk, oP.y - ${((KOLANO.z - BIODRO.z) / DLUGOSC_UDA).toFixed(5)} * pk); }`;
+/** Plany dalsze (scalony strój, część 5 — spodenki): nogawka podjeżdża jak z bliska, więc lajkry widać też z kamery meczu. `nog` — o ile wyżej kończy się nogawka osoby. */
+export function hakNogawkiLod(m: THREE.Material, nog: number) {
+  if (m.userData.bzNogLod) { m.userData.bzNogLod.value = nog; return; } const u = { value: nog }; m.userData.bzNogLod = u;
+  lancuch(m, "bzNogLod2", (sh) => { sh.uniforms.uBzNog = u; const jest = /attribute float _czesc/.test(sh.vertexShader); sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${jest ? "" : "attribute float _czesc; "}${GLSL_BRZEG_NOG}`).replace("#include <begin_vertex>", `#include <begin_vertex>\nif (abs(_czesc - 5.0) < 0.5) { ${GLSL_PODJAZD} }`); wstawPodciag(sh); });
+}
 /** SPODENKI: lamówka na dole nogawki, nitka, zawinięcie, lekkie odstawanie nogawki od uda. */
 export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color, nogawka = 0) {
   if (m.userData.bzSpod) { (m.userData.bzSpod as U<THREE.Color>).value.copy(lamowka); return; }
   const uL = { value: lamowka.clone() }; m.userData.bzSpod = uL; m.side = THREE.DoubleSide; // 2.2.0: przy uniesionym udzie patrzy się w głąb nogawki — bez wewnętrznej strony było widać na wylot, a z brzegu zostawała cienka nitka w powietrzu
-  lancuch(m, "bzSpod8", (sh) => {
+  lancuch(m, "bzSpod10", (sh) => {
     sh.uniforms.uBzLS = uL; sh.uniforms.uBzNog = { value: nogawka };
     vert(sh, "vBzS", `\nif (position.y < ${(BRZEG_SPODENEK + 0.056).toFixed(3)} + uBzNog && length(normal.xz) > 0.05) { float tN = ${BIODRO.y.toFixed(4)} - position.y, zN = position.x < 0.0 ? -1.0 : 1.0; vec2 oN = vec2(abs(position.x) - ${BIODRO.x.toFixed(4)} - ${((KOLANO.x - BIODRO.x) / DLUGOSC_UDA).toFixed(5)} * tN, position.z - ${BIODRO.z.toFixed(4)} - ${((KOLANO.z - BIODRO.z) / DLUGOSC_UDA).toFixed(5)} * tN), kN = vec2(normal.x * zN, normal.z); /* spód podwinięcia ma normalną do środka — odsuwa się w tę samą stronę co wierzch, inaczej na boku nogawki robiły się ząbki */ if (dot(kN, oN) < 0.0 || normal.y < -0.3) kN = oN; kN = normalize(kN);
-      transformed += vec3(kN.x * zN, 0.0, kN.y) * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.05, position.y)); }`); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwęża się w 5 cm, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)
+      transformed += vec3(kN.x * zN, 0.0, kN.y) * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.1, position.y)); }
+${GLSL_PODJAZD}`); wstawPodciag(sh); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwęża się w 5 cm, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${sh.vertexShader.includes("attribute float aBrzeg;") ? "" : "attribute float aBrzeg; "}varying float vBzOdl;\n${GLSL_BRZEG_NOG}`).replace("#include <begin_vertex>", `#include <begin_vertex>\nvBzOdl = aBrzeg > 0.5 ? aBrzeg - 1.0 : position.y - ${BRZEG_SPODENEK} - uBzNog; /* odległość od brzegu wzdłuż tkaniny — ta sama przy każdej budowie i długości */`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBzS; varying float vBzOdl; uniform vec3 uBzLS;")
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
@@ -420,13 +460,15 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color, nogawka = 0
 const GLSL_LAJKRY = (y: string, x: string, z: string) => `
   bzR = bzC < 0.5 ? 0.8 : 0.34; // lycra: gładka, z połyskiem (spodenki 0,75); 2.2.0: długie do kostki — matowa dzianina termiczna (w śniegu czarne świeciły jak folia)
   diffuseColor.rgb = uLajk * 0.93; // lycra o odcień głębsza od tkaniny spodenek i z połyskiem — widać drugą warstwę także przy tym samym kolorze
-  if (${y} - bzBrzegNog(vec3(${x}, ${y}, ${z})) > 0.002) { bzR = 1.0; diffuseColor.rgb *= 0.55; } // 2.2.0: w głębi nogawki to cień tkaniny, nie błyszczący pas
-  { float dB = ${y} - bzBrzegNog(vec3(${x}, ${y}, ${z})); // 1.6.6: nad brzegiem nogawki — cień w szparze narasta w głąb; pod brzegiem (długie) — wąski cień kontaktowy
-    diffuseColor.rgb *= dB > 0.0 ? 1.0 - 0.4 * smoothstep(0.003, 0.014, dB) : (bzC < 0.5 ? 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.005, -dB)) : 0.86 * mix(0.6, 1.0, smoothstep(0.0, 0.0012, -dB))); } // krótkie: pod nogawką wąski cień szpary, niżej pas lajkr o odcień głębszy od spodenek (czytelny także przy tym samym kolorze)
+  float dB = ${y} - bzBrzegNog(vec3(${x}, ${y}, ${z})) - vBzPod - ${LAJKRY_WYSTAJA_W_STANIU.toFixed(4)}, kr = step(0.5, bzC), jL = dot(uLajk, vec3(0.3, 0.59, 0.11)); // dB — nad brzegiem nogawki (podniesionym w ruchu); kr — krótkie
+  diffuseColor.rgb = mix(diffuseColor.rgb, jL > 0.5 ? uLajk * vec3(0.66, 0.68, 0.71) : uLajk * 0.82 + mix(0.034, 0.014, smoothstep(0.02, 0.2, jL)), kr); bzR = mix(bzR, 0.26, kr * (1.0 - smoothstep(0.02, 0.2, jL))); // białe: o ton chłodniejsze i ciemniejsze od tkaniny, czarne: odcień jaśniejsze — ta sama barwa, inny materiał
+  if (dB > 0.004) { bzR = 1.0; } // w głębi nogawki cień tkaniny, nie błyszczący pas
+  diffuseColor.rgb *= dB > 0.0 ? mix(1.0, mix(0.45, 0.33, 1.0 - kr), smoothstep(0.0, mix(0.014, 0.03, kr), dB)) : (bzC < 0.5 ? (1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.005, -dB))) : mix(0.7, 1.0, smoothstep(0.0, 0.006, -dB))); // cień nogawki na udzie: wąski pod brzegiem, narasta w głąb
   float sci = 1.0 - smoothstep(bzC + 0.014, bzC + 0.016, ${y}); // elastyczny ściągacz 1,5 cm: prążki pionowe, szew u góry
   float kat = atan(${z} - 0.035, abs(${x}) - 0.135);
   diffuseColor.rgb *= 1.0 - sci * (0.06 + 0.06 * (0.5 + 0.5 * sin(kat * 190.0))) - 0.2 * smoothstep(bzC + 0.0145, bzC + 0.016, ${y}) * (1.0 - smoothstep(bzC + 0.0165, bzC + 0.0185, ${y}));
-  diffuseColor.rgb *= bzC < 0.5 ? mix(0.85, 1.0, smoothstep(bzC, bzC + 0.0008, ${y})) : 1.0 + 0.08 * (1.0 - smoothstep(bzC, bzC + 0.002, ${y})); // zawinięty dolny brzeg; krótkie — jaśniejszy szew na krawędzi przy nogawce
+  diffuseColor.rgb *= bzC < 0.5 ? mix(0.85, 1.0, smoothstep(bzC, bzC + 0.0008, ${y})) : mix(0.72, 1.0, smoothstep(bzC, bzC + 0.0016, ${y})); // zawinięty dolny brzeg
+  if (bzC > 0.5) { float bok = abs(kat), sz = 0.0009 + fwidth(kat) * 0.03; diffuseColor.rgb *= 1.0 - 0.34 * (1.0 - smoothstep(sz, sz * 2.0, abs(bok * 0.07 - 0.004))) * step(${y}, bzC + 0.2); } // płaski szew wzdłuż uda od zewnątrz
 `;
 
 /** 2.2.0 UBIÓR (plaża): suchy piasek przyklejony do skóry nóg — gęsto na stopach i palcach, plamami na goleni, więcej na kolanach (upadki);
@@ -451,22 +493,23 @@ export function bieliznaWSkorze(mat: THREE.Material): UniformyBielizny {
   const ud = mat.userData as { lajkryU?: UniformyBielizny };
   if (ud.lajkryU) return ud.lajkryU;
   const U: UniformyBielizny = { uLajk: { value: new THREE.Color() }, uCut: { value: -1 }, uLjL: { value: teksturaLogo(undefined) }, uLjLK: { value: new THREE.Color() }, uLjLN: { value: 0 }, uGetK: { value: new THREE.Color() }, uGetOd: { value: 9 }, uGetDo: { value: 9 }, uGetUkryj: { value: 0 }, uTermo: { value: new THREE.Color() }, uTermoTyp: { value: 0 }, uBzNog: { value: 0 }, uPiasek: { value: 0 }, uOpStop: { value: new THREE.Vector4(1, 1, 1, 0) } };
-  lancuch(mat, "bielizna12", (sh) => {
+  lancuch(mat, "bielizna17", (sh) => {
     Object.assign(sh.uniforms, U);
     // golf: kołnierz odsunięty od szyi o 3 mm (grubość dzianiny), przy górnym brzegu wraca do skóry — bez przenikania przez brodę
-    vert(sh, "vBzK", `\nif (uTermoTyp > 1.5 && position.y > 1.57 && abs(position.x) < 0.12 && bzRSzyi(position) < BZ_R_GOLFU) { float gt = bzGoraTermo(position, uTermoTyp); transformed += normal * 0.003 * smoothstep(1.57, 1.6, position.y) * (1.0 - smoothstep(gt - 0.008, gt, position.y)); }
-if (abs(position.x) < 0.3 && position.y > 0.6 && position.y < 0.98 && length(normal.xz) > 0.05) { float bN = bzBrzegNog(position); transformed.xz -= normalize(normal.xz) * ${UDO_POD_NOGAWKA} * smoothstep(bN - 0.016, bN + 0.003, position.y); } // 2.2.0: udo pod nogawką cofnięte — zgięte nie wychodzi przez lamówkę`);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uTermoTyp;\n${GLSL_SZYJA}${GLSL_BRZEG_NOG}`);
+    vert(sh, "vBzK", `\nvBzPod = abs(position.x) < 0.3 && position.y > 0.55 && position.y < 0.98 ? bzPodciag(position.x) : 0.0; // o tyle wyżej jest teraz brzeg nogawki
+if (uTermoTyp > 1.5 && position.y > 1.57 && abs(position.x) < 0.12 && bzRSzyi(position) < BZ_R_GOLFU) { float gt = bzGoraTermo(position, uTermoTyp); transformed += normal * 0.003 * smoothstep(1.57, 1.6, position.y) * (1.0 - smoothstep(gt - 0.008, gt, position.y)); }
+if (abs(position.x) < 0.3 && position.y > 0.6 && position.y < 0.98 && length(normal.xz) > 0.05) { float bN = bzBrzegNog(position) + vBzPod; transformed.xz -= normalize(normal.xz) * ${UDO_POD_NOGAWKA} * smoothstep(bN - 0.016, bN + 0.003, position.y); } // 2.2.0: udo pod nogawką cofnięte — zgięte nie wychodzi przez lamówkę`);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nvarying float vBzPod; uniform float uTermoTyp;\n${GLSL_SZYJA}${GLSL_BRZEG_NOG}`); wstawPodciag(sh);
     // 2.2.0: skóra i lajkry nad brzegiem nogawki leżą POD tkaniną także w głębi obrazu (1,6 cm dalej od kamery, kształt bez zmian) — przy zgiętym albo grubym udzie nie przykrywają lamówki łatami
     sh.vertexShader = sh.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
-if (abs(position.x) < 0.3 && position.y > 0.6 && position.y < 0.98) { float bG = bzBrzegNog(position); vec4 dalej = projectionMatrix * (mvPosition - vec4(0.0, 0.0, 0.016 * smoothstep(bG - 0.014, bG - 0.003, position.y), 0.0)); gl_Position.z = dalej.z / dalej.w * gl_Position.w; }`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzK;\nuniform vec3 uLajk; uniform float uCut; uniform sampler2D uLjL; uniform vec3 uLjLK; uniform float uLjLN; uniform vec3 uGetK; uniform float uGetOd; uniform float uGetDo; uniform float uGetUkryj; uniform vec3 uTermo; uniform float uTermoTyp; uniform float uPiasek; uniform vec4 uOpStop;\n${GLSL_SZYJA}${GLSL_BRZEG_NOG}${GLSL_PIASEK}`)
+if (abs(position.x) < 0.3 && position.y > 0.6 && position.y < 0.98) { float bG = bzBrzegNog(position) + vBzPod; vec4 dalej = projectionMatrix * (mvPosition - vec4(0.0, 0.0, 0.016 * smoothstep(bG - 0.014, bG - 0.003, position.y), 0.0)); gl_Position.z = dalej.z / dalej.w * gl_Position.w; }`);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzK; varying float vBzPod;\nuniform vec3 uLajk; uniform float uCut; uniform sampler2D uLjL; uniform vec3 uLjLK; uniform float uLjLN; uniform vec3 uGetK; uniform float uGetOd; uniform float uGetDo; uniform float uGetUkryj; uniform vec3 uTermo; uniform float uTermoTyp; uniform float uPiasek; uniform vec4 uOpStop;\n${GLSL_SZYJA}${GLSL_BRZEG_NOG}${GLSL_PIASEK}`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 float bzR = -1.0;
 float bzC = bzCiecie(uCut, vBzK);
 if (uCut > -0.5 && (vBzK.y < 0.8 || (vBzK.y < 0.93 && abs(vBzK.x) < 0.3)) && vBzK.y > bzC) {${GLSL_LAJKRY("vBzK.y", "vBzK.x", "vBzK.z")}
-  if (uLjLN > 0.5 && vBzK.x > 0.0 && bzC < 0.5) { // 2.1.11: logo producenta na lewym udzie, pod brzegiem nogawki (tylko długie lajkry)
-    float hB = bzBrzegNog(vBzK) - ${LOGO_BIELIZNY.lajkry.podBrzegiem}; float katL = atan(vBzK.z - 0.035, vBzK.x - 0.135);
+  if (uLjLN > 0.5 && vBzK.x > 0.0) { // logo producenta na lewym udzie: długie — pod brzegiem nogawki, krótkie — 1,8 cm nad dołem lajkr (widać, gdy nogawka podjedzie)
+    float hB = bzC < 0.5 ? bzBrzegNog(vBzK) - ${LOGO_BIELIZNY.lajkry.podBrzegiem} : bzC + 0.018 + ${LOGO_BIELIZNY.lajkry.rozmiar}; float katL = atan(vBzK.z - 0.035, vBzK.x - 0.135) - (bzC < 0.5 ? 0.0 : 0.7);
     vec2 uvL = vec2(0.5 + katL * 0.075 / ${LOGO_BIELIZNY.lajkry.rozmiar}, (vBzK.y - (hB - ${LOGO_BIELIZNY.lajkry.rozmiar})) / ${LOGO_BIELIZNY.lajkry.rozmiar});
     diffuseColor.rgb = mix(diffuseColor.rgb, uLjLK, texture2D(uLjL, vec2(uvL.x, 1.0 - uvL.y)).a * step(0.0, uvL.x) * step(uvL.x, 1.0) * step(0.0, uvL.y) * step(uvL.y, 1.0));
   }

@@ -1,9 +1,11 @@
 // Sterowanie palcem: gałka prowadzi zawodnika (z pomocą przy dojściu do piłki), przyciski z siłą i kierunkiem kopią naprawdę.
 // Polecenie wydane chwilę za wcześnie czeka w buforze (pierwsza piłka). Zmiana zawodnika: przy podaniu, w obronie i przyciskiem.
 import type { Gra, Plan, TypZagrania, Zaw } from "./gra";
+import { chwilaKopu } from "../ruch/dojazd";
 import { doPilki } from "./siBezPilki";
 import { szansaDojscia, wprowadzenie } from "./siPilka";
 import { BZ, H, HX, HZ, kl, lin, podanieZiemia, rampa, znak, type Strona } from "./model";
+import { CZAS_WYJSCIA, podwoj, doWykonawcy, gotowyDoWznowienia } from "./polecenia";
 import { obrocKu } from "../../../../src/ui/mecz3d/rdzen/ciala";
 
 export { PROG_SPRINTU, tempoGalki, type Polecenie, type Wejscie } from "./wejscie";
@@ -12,6 +14,7 @@ import { tempoGalki, type Polecenie, type Wejscie } from "./wejscie";
 export function krokGracza(g: Gra, we: Wejscie, dt: number) {
   const sd = g.czl!, D = g.dr[sd], m = H(we.x, we.z), o = g.wl; let z = g.ster; if (!z || z.poza) { if (g.tylko) return; z = g.ster = g.najblizszy(g.b.p[0], g.b.p[2], sd, null, false).z; if (!z) return; }
   if (g.wzn?.typ === "karny" && g.wzn.sd !== sd && (g.faza === "wznowienie" || g.t - g.tKop < 0.12)) { if (Math.abs(we.z) > 0.35) g.wyborBr = we.z > 0 ? 1 : -1; if (g.faza === "wznowienie") return; } // karny rywala: gałką wybierasz stronę rzutu bramkarza
+  if (g.seria && g.faza === "gra") { if (!z.a) g.wSerii(z); return; } // Przepis 10.3: w serii reszta drużyny zostaje na miejscu
   if (g.faza === "wznowienie" && g.wzn?.kto === z) { const w = g.wzn, zBliska = w.typ === "karny" || (w.typ === "wolny" && w.dg <= 35); if (zBliska) { const x = HX * D.kier - z.c.p[0], y = we.z * 3 - z.c.p[1], n = H(x, y); if (!w.rozb) obrocKu(z.c, x / n, y / n, 7 * dt); w.cel = m > 0.2 ? [we.x, we.z] : [0, 0]; } else if (m > 0.2) { obrocKu(z.c, we.x / m, we.z / m, 7 * dt); w.cel = [we.x, we.z]; } }
   if (g.faza === "gra") {
     if (we.odbior && !o && !g.tylko && g.adresat && g.adresat.sd !== sd && g.kopnal?.sd !== sd && g.nrDotk !== g.nrZmiany) { // pressing: rywal podaje — od razu przejmij zawodnika najbliżej odbiorcy
@@ -28,13 +31,15 @@ export function krokGracza(g: Gra, we: Wejscie, dt: number) {
     } else if (z.br) g.reczny = g.trzyma === z && false;
   }
   for (const p of we.polecenia) polecenie(g, z, p, we);
-  const b = g.bufor; if (b && g.t > b.do) g.bufor = null; else if (b && g.ster && (g.wl === g.ster || g.trzyma === g.ster) && !g.ster.a) { g.bufor = null; wykonaj(g, g.ster, b.akcja, we, g.ster.trzymaOd < 0.12); }
+  const b = g.bufor; if (b && g.t > b.do) g.bufor = null; else if (b && g.ster && (g.wl === g.ster || g.trzyma === g.ster || gotowyDoWznowienia(g, g.ster)) && !g.ster.a) { g.bufor = null; wykonaj(g, g.ster, b.akcja, we, g.ster.trzymaOd < 0.12); }
+  else if (b && g.ster && g.adresat === g.ster && !g.ster.a && !g.wl && !g.trzyma && g.faza === "gra" && !g.naSpalonym.includes(g.ster)) { /* z pierwszej piłki: zamach zaczyna się, zanim piłka dojdzie */ const z = g.ster, s = g.spotkanie(z); if (s.t < 0.6 && s.d < 1.5) { const pl = planZagrania(g, z, b.akcja, we), K = pl && chwilaKopu(g, z, "11", [pl.cel[0], pl.cel[2]], { od: 0.14, do: 0.36 }); if (pl && K) { g.bufor = null; g.kopnij(z, { ...pl, zPierwszej: true, noga: K.noga, wolej: K.p[1] > 0.34 }, K.za); } } }
   else if (b && g.ster?.a?.r === "glowka" && !g.ster.a.zrobione && !g.ster.a.plan) { g.ster.a.plan = { typ: b.akcja.b === "strzal" ? "strzal" : "gora", cel: [HX * D.kier, 1, we.z * 3], sila: b.akcja.sila }; g.bufor = null; }
 }
-function polecenie(g: Gra, z: Zaw, p: Polecenie, we: Wejscie) {
-  const sd = z.sd, o = g.wl; if (p.b === "zmiana") return zmien(g); if (p.b === "zwod") { if (o === z) { const s = we.x * -z.c.h[1] + we.z * z.c.h[0]; g.zwod(z, (Math.abs(s) > 0.2 ? znak(s) : g.los.n() < 0.5 ? -1 : 1) as 1 | -1); } return; } if (p.b === "wslizg") { if (g.faza === "gra" && (!o || o.sd !== sd)) g.wslizg(z); return; } if (p.b === "oslona") { if (o === z) z.c.celV = Math.min(z.c.celV, 2); return; }
+function polecenie(g: Gra, z0: Zaw, p: Polecenie, we: Wejscie) {
+  const z = doWykonawcy(g, z0, p); if (!z) return;
+  const sd = z.sd, o = g.wl; if (p.b === "zmiana") return zmien(g); if (p.b === "podwojenie") return void podwoj(g, z); if (p.b === "wyjscie") { g.wyjscieDo[sd] = g.t + CZAS_WYJSCIA; return; } if (p.b === "zwod") { if (o === z) { const s = we.x * -z.c.h[1] + we.z * z.c.h[0]; g.zwod(z, (Math.abs(s) > 0.2 ? znak(s) : g.los.n() < 0.5 ? -1 : 1) as 1 | -1); } return; } if (p.b === "wslizg") { if (g.faza === "gra" && (!o || o.sd !== sd)) g.wslizg(z); return; } if (p.b === "oslona") { if (o === z) z.c.celV = Math.min(z.c.celV, 2); return; }
   const moze = o === z || (g.trzyma === z && (g.faza === "wznowienie" ? g.wzn!.gotowy : z.trzymaOd > 0.35)) || (g.faza === "wznowienie" && g.wzn?.kto === z && g.wzn.gotowy);
-  if (moze) { if (!z.a || z.a.r === "zwod") { if (z.a) z.a = null; wykonaj(g, z, p, we, false); } } else if (g.tylko && o && o.sd === sd && o !== z && p.b !== "strzal" && !o.a) { g.zd.push({ r: "wola", kto: z }); if (szansaDojscia(g, sd, o.c.p[0], o.c.p[1], z.c.p[0], z.c.p[1], g.odl(z, o.c.p[0], o.c.p[1]) / 12) > 0.45) g.kopnij(o, { typ: p.b === "prostopadle" ? "prostopadle" : g.odl(z, o.c.p[0], o.c.p[1]) > 26 ? "gora" : "podanie", cel: p.b === "prostopadle" ? [kl(z.c.p[0] + g.dr[sd].kier * 11, -HX + 3, HX - 3), 0.11, z.c.p[1]] : [z.c.p[0], 0.11, z.c.p[1]], odbiorca: z.id, sila: 0.4 }); } // „podaj!” w karierze zawodnika
+  if (moze) { if (!z.a || z.a.r === "zwod") { if (z.a) z.a = null; wykonaj(g, z, p, we, false); } else if (z.a.r !== "kop" && z.a.r !== "glowka") g.bufor = { akcja: p, do: g.t + (g.faza === "gra" && g.trzyma !== z ? 1.1 : 2.5) }; } /* wstaje po faulu, łapie albo przyjmuje piłkę: polecenie czeka, aż skończy (dotąd przepadało) */ else if (g.tylko && o && o.sd === sd && o !== z && p.b !== "strzal" && !o.a) { g.zd.push({ r: "wola", kto: z }); if (szansaDojscia(g, sd, o.c.p[0], o.c.p[1], z.c.p[0], z.c.p[1], g.odl(z, o.c.p[0], o.c.p[1]) / 12) > 0.45) g.kopnij(o, { typ: p.b === "prostopadle" ? "prostopadle" : g.odl(z, o.c.p[0], o.c.p[1]) > 26 ? "gora" : "podanie", cel: p.b === "prostopadle" ? [kl(z.c.p[0] + g.dr[sd].kier * 11, -HX + 3, HX - 3), 0.11, z.c.p[1]] : [z.c.p[0], 0.11, z.c.p[1]], odbiorca: z.id, sila: 0.4 }); } // „podaj!” w karierze zawodnika
   else if (g.faza === "gra") g.bufor = { akcja: p, do: g.t + 1.1 };
 }
 /** Adresat podania: stożek wokół gałki, odległość wg siły, czysta droga; w uliczkę — kto biegnie za obronę. */
@@ -50,7 +55,7 @@ const silaNa = (L: number) => kl((L - 7) / 31, 0, 1);
 export function planZagrania(g: Gra, z: Zaw, p: Polecenie, we: Pick<Wejscie, "x" | "z">): Plan | null {
   const D = g.dr[z.sd], k = D.kier, m = H(we.x, we.z), ux = m > 0.2 ? we.x / m : z.c.h[0], uz = m > 0.2 ? we.z / m : z.c.h[1], w = g.faza === "wznowienie" ? g.wzn : null, bx = g.b.p[0], bz = g.b.p[2], s = kl(p.sila, 0, 1), cel = (L: number): [number, number, number] => [kl(bx + ux * L, -HX + 1, HX - 1), 0.11, kl(bz + uz * L, -HZ + 1, HZ - 1)];
   if (z.br && g.trzyma === z) return p.b === "strzal" || p.b === "gora" ? { typ: "wykop", cel: cel(34 + 24 * s), sila: 0.9 } : null;
-  let b = p.b; if (w?.typ === "aut") { const o = adresat(g, z, ux, uz, s * 0.6, "podanie"); return { typ: "aut", cel: o ? [o.c.p[0], 0.5, o.c.p[1]] : cel(8 + 16 * s), odbiorca: o?.id, sila: s }; } if (w?.typ === "rozny" && (b === "strzal" || b === "gora")) b = "gora"; if (w?.typ === "wolny" && b === "strzal" && w.dg < 32) b = "technicznie"; // wolny z bliska: podkręcona piłka nad murem
+  let b = p.b; if (w?.typ === "aut") { const o = adresat(g, z, ux, uz, s * 0.6, "podanie"); return { typ: "aut", cel: o ? [o.c.p[0], 0.5, o.c.p[1]] : cel(8 + 16 * s), odbiorca: o?.id, sila: s }; } if ((w?.typ === "rozny" || w?.typ === "odBramki") && (b === "strzal" || b === "gora")) b = "gora"; if (w?.typ === "wolny" && b === "strzal" && w.dg < 32) b = "technicznie"; // wolny z bliska: podkręcona piłka nad murem
   if (b === "strzal" || b === "technicznie" || b === "podcinka") { const ax = bx * k; if (ax < -14 && !w) return { typ: "wybicie", cel: cel(26 + 22 * s), sila: 0.8 };
     const br = g.bramkarz((1 - z.sd) as Strona), tz = Math.abs(we.z) > 0.18 ? znak(we.z) * lin(1.4, BZ - 0.42, rampa(Math.abs(we.z), 0.18, 0.8)) : (br && br.c.p[1] > bz * 0.1 ? -1 : 1) * 2.7, um2 = 0.88 + 0.17 * kl((z.u.sila + z.u.tech) / 200, 0, 1), lekki = b === "strzal" && !w && s < 0.3;
     return { typ: b === "podcinka" ? "podcinka" : b === "technicznie" || lekki ? "technicznie" : "strzal", cel: [HX * k, w?.typ === "karny" ? 0.25 + s * 1.7 : w?.typ === "wolny" ? 1.05 + s * 1 : 0.18 + s * s * 1.6 + Math.max(0, s - 0.9) * 2, tz], sila: kl(0.3 + 0.7 * s, 0.3, 1), v: b === "podcinka" ? undefined : (w?.typ === "wolny" ? lin(19, 28, s) : lin(14.5, 30.5, s ** 0.85)) * um2, ryzyko: w ? kl(0.5 * rampa(Math.abs(we.z), 0.6, 1) + 0.7 * rampa(s, 0.55, 1), 0, 1) : undefined }; }

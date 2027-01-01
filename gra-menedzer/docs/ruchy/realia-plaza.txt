@@ -1,0 +1,39 @@
+tercje | Trzy tercje po 12 minut z zatrzymywanym zegarem | PLA7 | cały mecz | każdy | J | 2.3.0
+boso | Gra boso, buty są zakazane | PLA4 | cały mecz | każdy | J | 2.3.0
+cztery-sekundy | Cztery sekundy na wznowienie, palce sędziego w górze | PLA13 | każde wznowienie | każdy | J | 2.3.0
+bez-muru | Przy wolnym nie ma muru, przed piłką zostaje wolny pas | PLA13 | kilkanaście | każdy | J | 2.3.0
+sfaulowany | Wolnego i karnego wykonuje sfaulowany | PLA13 | kilkanaście | każdy | J | 2.3.0
+kopczyk | Zawodnik usypuje stopą lub piłką kopczyk i stawia na nim piłkę | PLA13, PLA14, PLA17 | kilkanaście | każdy | U | 2.4.0
+udawany-strzal | Przy wolnym wolno udawać strzał | PLA13 | 1–3 | każdy | B | 2.4.0
+obie-stopy | Wolny rozpoczęty podbiciem piłki obiema stopami | PLA13 | 1–2 | od Ekstraklasy | B | 2.4.0
+ochrona | Kto dotknie piłki albo osoby w trakcie przewrotki, powoduje wolny lub karny | PLA12 | 1–2 | każdy | B | 2.4.0
+skok-obroncy | Obrońca wolno mu skoczyć, byle bez obrotu i bez ruchu do rywala | PLA12, BK2 | 7,6 bloków | każdy | B | 2.4.0
+ze-srodka | Lżejsze przewinienie na swojej połowie: wolny ze środka boiska | PLA12 | 1–2 | każdy | U | 2.4.0
+pole-cztery | Drużyna ma piłkę we własnym polu karnym najwyżej 4 sekundy | PLA12 | rzadko | każdy | J | 2.3.0
+bramkarz-drugi | Drugi raz z rąk po podaniu kolegi: wolny ze środka | PLA12 | rzadko | każdy | J | 2.3.0
+bramkarz-koziol | Bramkarz nie może kopnąć piłki z rąk, zanim dotknie piasku | PLA12 | cały mecz | każdy | U | 2.4.0
+aut-wybor | Aut nogą albo ręką, jak wygodniej | PLA15 | kilkadziesiąt | każdy | J | 2.3.0
+aut-reka-strzal | Aut ręką wprost na przewrotkę | SF1, BK1 | 1–3 | od Ekstraklasy | U | 2.4.0
+rzut-bramkarza | Bramkarz zaczyna ręką, dołem do nogi albo górą do napastnika | PLA16, PBS42 | kilkadziesiąt | każdy | J | 2.3.0
+srodek-gol | Prosto ze środka gola nie ma: ktoś musi dotknąć | PLA8 | 12–15 rozpoczęć | każdy | J | 2.3.0
+srodek-strzal | Rozpoczęcie: dotknięcie, podbicie i od razu strzał | SF1 | 2–5 | każdy | J | 2.3.0
+choragiewki | Zamiast linii wyobrażone linie i dziesięć chorągiewek: czerwone i żółte | PLA1 | cały mecz | każdy | J | 2.3.0
+tasma | Linie z taśmy szerokości 10 cm, najlepiej niebieskiej | PLA1 | cały mecz | każdy | J | 2.3.0
+tasma-poprawka | Taśma linii wykopana z piasku: ktoś ją poprawia | PLA1 | kilka | każdy | B | 2.5.0
+piasek-oczy | Piasek w oczach: woda z butelki, pomaga kolega | PLA5 | raz na kilka meczów | każdy | B | 2.4.0
+rowny-piasek | Piasek równany przed meczem i w przerwach | PLA1 | 3 | każdy | B | 2.4.0
+slady | Ślady stóp i dołki zostają do końca tercji i zmieniają toczenie piłki | PBS26 | cały mecz | każdy | U | 2.4.0
+dwie-minuty | Po czerwonej dwie minuty w osłabieniu albo do gola | PLA3 | 0,2 | każdy | J | 2.3.0
+zmiana-locie | Zmiany w locie przez strefę | PLA3 | 30–60 | każdy | J | 2.3.0
+po-czasie | Wolny po czasie: gol liczy się też po odbiciu od słupka lub bramkarza | PLA13 | raz na kilka meczów | każdy | B | 2.5.0
+symulacja | Symulacja na własnej połowie: wolny ze środka | PLA12 | rzadko | każdy | B | 2.5.0
+karny | Karny bez punktu: 9 m, wyobrażony, piłka na kopczyku | PLA14 | 0,9 | każdy | U | 2.4.0
+rozny | Rożny: kopczyk, piłka na dalszy słupek, ostatni nabiega | PLA17, SF1 | 23,5 | każdy | U | 2.4.0
+zolte-slupki | Żółte słupki i poprzeczka | PLA1 | cały mecz | każdy | J | 2.3.0
+pilka-miekka | Miękka piłka 0,4–0,6 atm: wolniejsza i mniej bolesna | PLA2 | cały mecz | każdy | J | 2.3.0
+podbicie | Przed strzałem piłka idzie w górę z piasku | PBS73 | kilkadziesiąt | każdy | U | 2.4.0
+przewrotki | Kilkanaście przewrotek w meczu, po niej leżenie na plecach i szybkie wstanie | BK1 | 15,3 | każdy | U | 2.4.0
+bramkarz-strzelec | Bramkarz wychodzi, podbija piłkę i strzela z własnej połowy | BR | 12,8 | od Ekstraklasy | U | 2.4.0
+okulary | Ochraniacze na głowę, okulary i rękawiczki dozwolone, gdy bezpieczne | PLA4 | 1–2 osoby | każdy | B | 2.5.0
+koziol | Strzał z kozłem w dołek przed bramkarzem | PBS73 | 1–3 | każdy | U | 2.4.0
+powietrze | Gra bez kontaktu z piaskiem: trzy i więcej podań z powietrza | PBS29 | kilka | każdy | J | 2.3.0

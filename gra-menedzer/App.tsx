@@ -147,7 +147,7 @@ function AppGry() {
   const wznowKZ = wznowW?.zakladka === ZAKLADKA_KZ;
   const wznow = wznowKZ ? null : wznowW;
   // 2.1.22 (sesja 2): po restarcie strony — to samo okno co przed nim (podgląd klubu / profil zawodnika), tylko kariera menedżera
-  const [oknoPrzywr, setOknoPrzywr] = useState(() => { const w = Platform.OS === "web" ? oknoDoPrzywrocenia() : null; return wznowW && !wznowKZ ? w : null; });
+  const [oknoPrzywr, setOknoPrzywr] = useState(() => { const w = Platform.OS === "web" ? oknoDoPrzywrocenia() : null; return wznowW && !wznowKZ && !wznowW.lekko ? w : null; });
   const [stanKZ, setStanKZ] = useState<StanGry | null>(null);
   const [czekaKZ, setCzekaKZ] = useState(wznowKZ);
   const [, setWersjaKZ] = useState(0);

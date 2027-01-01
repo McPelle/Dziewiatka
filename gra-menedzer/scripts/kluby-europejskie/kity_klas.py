@@ -50,7 +50,7 @@ def przejscia(prof):
     return int(np.abs(np.diff(s)).sum())
 
 
-def klasyfikuj(body, ramie):
+def klasyfikuj(body, ramie, la=None):
     H, W, _ = body.shape
     obszar = body[14:52, 3:W - 3]  # bez kołnierza i dołu
     gr = klastry(obszar)
@@ -83,7 +83,9 @@ def klasyfikuj(body, ramie):
         ra = ramie[5:-5, 2:-2]
         gra = klastry(ra)
         cr = gra[0]["c"]
-        if sum(abs(a - b) for a, b in zip(cr, g1["c"])) > 120 and wzor == "gladki":
+        # 2.4.0: biel w obrazku rękawa to zwykle tło wokół rękawa, nie materiał — liczy się tylko, gdy infobox (leftarm) też podaje biel
+        tlo = min(cr) > 225 and not (la and min(int(la[i:i + 2], 16) for i in (0, 2, 4)) > 225)
+        if not tlo and sum(abs(a - b) for a, b in zip(cr, g1["c"])) > 120 and wzor == "gladki":
             wzor = "rekawy"
             wyn["kolor2"] = hexk(cr)
     if wzor != "gladki":
@@ -115,7 +117,7 @@ for k in L:
         body = wczytaj(pb, "#" + st["body"] if re.fullmatch(r"[0-9A-Fa-f]{6}", st.get("body") or "") else None)
         ramie = wczytaj(pa, "#" + st["leftarm"] if re.fullmatch(r"[0-9A-Fa-f]{6}", st.get("leftarm") or "") else None) if pa else None
         try:
-            r = klasyfikuj(body, ramie)
+            r = klasyfikuj(body, ramie, st["leftarm"] if re.fullmatch(r"[0-9A-Fa-f]{6}", st.get("leftarm") or "") else None)
             for pat, pre, kol, pole in (("pattern_sh", "Kit_shorts", "shorts", "spodenki"), ("pattern_so", "Kit_socks", "socks", "getry")):
                 if st.get(pat) and not st.get(kol):
                     pp = plik(pre, st[pat])

@@ -4,7 +4,7 @@
 // z nią, jest na każdym poziomie szczegółu i nie kosztuje osobnego wywołania rysowania.
 // Wymiary jak w przepisach (Podręcznik marketingowy PZPN 2025/26 art. 6 ust. 10–16, FIFA Equipment Regulations): numer na plecach
 // 25–35 cm, nazwisko nad numerem wielkimi literami 5,5–7,5 cm, numer na przodzie prawej nogawki 10–12 cm, z przodu koszulki 10–15 cm.
-import * as THREE from "three";
+import * as THREE from "three"; import { zglosObraz } from "../jakosc4k/obrazyNaKarcie";
 import type { KrojNapisu } from "../../engine/wygladDodatki";
 import { kontrast } from "../../engine/generatorNaszywek/rekawy";
 import { fontKroju, tekstKrojem, ZWEZENIE_KROJU } from "./krojNapisu";
@@ -44,7 +44,7 @@ function miara(g: CanvasRenderingContext2D, wzor: string, kroj: KrojNapisu | und
 export function nowyNadruk(o: { lekka?: boolean; /** numer z przodu koszulki: środek i wysokość cyfr [m] */ przod?: { cx: number; cy: number; h: number } | null; /** numer na prawej nogawce */ nogawka?: string | null; waga?: () => number } = {}): NadrukKoszulki {
   const s = PX_CM * 100 * (o.lekka ? 0.6 : 1), W = Math.round((NADRUK.pole.szer * s) / 4) * 4, Hp = Math.round((NADRUK.pole.wys * s) / 4) * 4;
   const tex = new THREE.DataTexture(new Uint8Array(W * Hp * 2), W, Hp, THREE.RGFormat, THREE.UnsignedByteType);
-  tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.anisotropy = 8; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.name = "nadruk";
+  tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.anisotropy = 8; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.name = "nadruk"; zglosObraz(tex);
   const N = NADRUK, wP = N.pole.gora - N.numer.y; // odległość środka cyfr od góry pola
   const pole = (cx: number, cy: number, h: number) => { const k = h / N.numer.wys; return new THREE.Vector4(cx, cy + wP * k, N.pole.szer * k, N.pole.wys * k); };
   const zero = () => new THREE.Vector4(0, 0, 0, 1);
