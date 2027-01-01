@@ -3,6 +3,7 @@
 // i sztaby, stadiony (Wikidane + otoczenie OSM), dane klubów, stroje 2026/27 (3 komplety z infoboksów en.wikipedii).
 // Wszystko ŁADOWANE LENIWIE (import()) — paczka startowa gry tego nie zawiera. Brak danych w źródłach = pole puste.
 // Każda osoba dostaje trwałe id → DNA (engine/dna.ts: dnaOsoby) — twarz, mimika, postura stałe między uruchomieniami.
+import { kadraBezPowtorzen, klubTwarzyUefa, wypozyczonyZUefa } from "../klubyUefa/przynaleznosc";
 import { dnaOsoby } from "../dna";
 import type { KlubEuropejski, KompletEuro, StrojeEuro, ZawodnikKlubuEuro, OsobaKlubuEuro } from "../../data/kluby-europejskie/typy";
 import type { HistoriaZawodnikaEuro, OsobaSztabuEuro, SzczegolyKlubuEuro, WierszKadryEuro } from "../../data/kluby-europejskie/typyRealne";
@@ -58,7 +59,7 @@ const historie = () => (histP ??= import("../../data/kluby-europejskie/historia"
 /** Kadra klubu w formacie wspólnym (typy.ts) — dla generatora pucharów europejskich (protokół 23, siła z realnych zawodników). */
 export async function kadraKlubuEuro(id: string): Promise<ZawodnikKlubuEuro[]> {
   const w = (await kadry())[id] ?? [];
-  return w.map(([imie, nazwisko, dataUr, kraj, pozycja, pozS, numer, wzrost, waga]) => ({
+  return kadraBezPowtorzen(id, w).map(([imie, nazwisko, dataUr, kraj, pozycja, pozS, numer, wzrost, waga]) => ({
     imie, nazwisko, pozycja, ...(dataUr ? { dataUr } : {}), ...(kraj ? { kraj } : {}), ...(pozS ? { pozycjaSzczegolowa: pozS } : {}),
     ...(numer ? { numer } : {}), ...(wzrost ? { wzrost } : {}), ...(waga ? { waga } : {}),
   }));
@@ -87,7 +88,8 @@ export async function wczytajKlubEuro(idLubNazwa: string, dzis = "2026-07-01"): 
   const zawodnicy: ZawodnikEuro[] = kd.map((z) => {
     const zid = idOsobyEuro(id, z);
     const uw = s?.uwagiKadry?.[`${z.nazwisko}|${z.dataUr ?? ""}`];
-    return { ...z, id: zid, dna: dnaOsoby(z.pozycja === "BR" ? "bramkarz" : "zawodnik", zid), wiek: wiekNaDzien(z.dataUr, dzis), ...(uw ?? {}) };
+    const wz = wypozyczonyZUefa(id, z);
+    return { ...z, id: zid, dna: dnaOsoby(z.pozycja === "BR" ? "bramkarz" : "zawodnik", idOsobyEuro(klubTwarzyUefa(id, z), z)), ...(wz ? { wypozyczonyZ: wz } : {}), wiek: wiekNaDzien(z.dataUr, dzis), ...(uw ?? {}) };
   });
   const ludzie: OsobaEuro[] = [];
   const dodaj = (o: OsobaKlubuEuro | OsobaSztabuEuro | undefined, rola: string, r: "trener" | "prezes" | "sztab") => {
