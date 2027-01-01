@@ -11,14 +11,14 @@ type Zrodlo = (THREE.BufferAttribute | THREE.InterleavedBuffer) & { onUpload(f: 
 /** Która tablica leży w którym buforze karty meczu: zapisuje się przy wysłaniu, więc siatka narysowana gdzie indziej (portret w menu) nie pomyli się z meczem. */
 interface NaKarcie { gl: WebGL2RenderingContext; b: WebGLBuffer; /** lista trójkątów: karta kopiuje ją tylko do bufora tego samego rodzaju */ lista: boolean }
 let bufory = new WeakMap<object, NaKarcie>(); /** bufory już usunięte: pytanie karty (`isBuffer`) czekałoby, aż skończy rysować */ const usuniete = new WeakSet<WebGLBuffer>(), zyje = (z: NaKarcie): boolean => !usuniete.has(z.b) && !z.gl.isContextLost();
-/** czyja tablica leży w tym buforze */ const wlasciciel = new WeakMap<WebGLBuffer, Zrodlo>();
+/** czyja tablica leży w tym buforze; dwa atrybuty mogą mieć tę samą tablicę (każdy ma wtedy swój bufor, ale oddane czytają z jednego), więc ratuje się ją wszystkim */ const wlasciciel = new WeakMap<WebGLBuffer, Zrodlo | Set<Zrodlo>>();
 /** karta bieżącej sceny (woła oszczednosc.bezPytanDoKarty) */
 export function kartaSceny(gl0: unknown): void {
   const gl = gl0 as (WebGL2RenderingContext & { __bufory?: boolean }) | null; if (!gl || gl.__bufory || typeof gl.getBufferSubData !== "function" || typeof gl.bufferData !== "function") return; gl.__bufory = true; const s = gl.bufferData.bind(gl) as (...a: unknown[]) => void;
   (gl as unknown as { bufferData: (...a: unknown[]) => void }).bufferData = (...a) => { s(...a); const D = a[1]; if (!ArrayBuffer.isView(D)) return; const z = bufory.get(D); if (z && z.gl !== gl && zyje(z)) return; const b = gl.getParameter(a[0] === gl.ELEMENT_ARRAY_BUFFER ? gl.ELEMENT_ARRAY_BUFFER_BINDING : gl.ARRAY_BUFFER_BINDING) as WebGLBuffer | null; if (b) bufory.set(D, { gl, b, lista: a[0] === gl.ELEMENT_ARRAY_BUFFER }); };
   /* Bufor znika z karty w trakcie meczu (gęste włosy, gdy kamera odjedzie; zmieniona koszulka; osoba, która zeszła): dane wracają, zanim zniknie, bo ten sam atrybut mają czasem siatki innych osób i kopie stroju
      (koszulka rywala po wymianie robiła się czarna). Przy zamykaniu ostatniej sceny już nie. */
-  const usun = gl.deleteBuffer.bind(gl); (gl as unknown as { deleteBuffer: (b: WebGLBuffer | null) => void }).deleteBuffer = (b) => { if (b && !zamykanie.trwa) { const a = wlasciciel.get(b); if (a) naBok(a, b); } if (b) usuniete.add(b); usun(b); };
+  const usun = gl.deleteBuffer.bind(gl); (gl as unknown as { deleteBuffer: (b: WebGLBuffer | null) => void }).deleteBuffer = (b) => { if (b && !zamykanie.trwa) { const a = wlasciciel.get(b); if (a instanceof Set) for (const q of a) naBok(q, b); else if (a) naBok(a, b); } if (b) usuniete.add(b); usun(b); };
 }
 /** pomiar: ile tablic i MB oddano, ile wróciło z karty, ile razy zabrakło danych */ export const stanKarty: { oddane: number; mb: number; wrocilo: number; wrociloMb: number; brak: number; tekstury: number; teksturyMb: number; /** próba: kto czyta oddane tablice */ kto?: Record<string, number>; /** kto chciał tablicy, której już nie ma */ gdzie?: string[] } = { oddane: 0, mb: 0, wrocilo: 0, wrociloMb: 0, brak: 0, tekstury: 0, teksturyMb: 0 };
 if (typeof window !== "undefined") (window as unknown as { __naKarcie?: unknown }).__naKarcie = stanKarty; /* próba: bajty tablicy leżącej tylko na karcie i czy to lista trójkątów */ if (typeof window !== "undefined") (window as unknown as { __tylkoKarta?: unknown }).__tylkoKarta = (a: object): [number, boolean] | null => (wPamieci(a) ? null : [dlugosc.get(a) ?? 0, oddane.get(a)?.lista ?? false]);
@@ -51,7 +51,7 @@ async function odbierz(): Promise<void> {
 }
 function oddaj(a: Zrodlo): void {
   if (czytane.has(a) /* ktoś na niej liczy: zostaje, żeby nie wracała z karty co klatkę */ || ZOSTAJE.has(a) || !wPamieci(a)) return; const D = a.array as unknown as Tab, z = D?.byteLength ? bufory.get(D) : undefined; if (!z || !zyje(z)) return;
-  stanKarty.oddane++; stanKarty.mb += D.byteLength / 1048576; oddane.set(a, z); wlasciciel.set(z.b, a); dlugosc.set(a, D.byteLength); rodzaj.set(a, D.constructor as new (b: ArrayBuffer) => Tab);
+  stanKarty.oddane++; stanKarty.mb += D.byteLength / 1048576; oddane.set(a, z); { const w = wlasciciel.get(z.b); if (!w) wlasciciel.set(z.b, a); else if (w instanceof Set) w.add(a); else if (w !== a) wlasciciel.set(z.b, new Set([w, a])); } dlugosc.set(a, D.byteLength); rodzaj.set(a, D.constructor as new (b: ArrayBuffer) => Tab);
   zabierzTablice(a as unknown as Leniwy, zKartyTeraz); /* próba: co z oddanych przeżyje mecz */ (globalThis as { __kartaSpis?: Set<WeakRef<object>> }).__kartaSpis?.add(new WeakRef(a));
 }
 /** Przepis na oddaną tablicę (leniwaTablica.ts): odczyt od razu, więc strona czeka na kartę; kto wie wcześniej, że będzie czytał, bierze je przez `zKarty`. */

@@ -3,10 +3,11 @@
 // ma u siebie. Przy następnym ujęciu idą na kartę jeszcze raz, tak samo jak za pierwszym razem, więc obraz się nie zmienia. Co wraca co chwilę, ma coraz dłuższy czas, żeby nie wysyłać w kółko tego samego.
 // Działa przy silniku rysowania sceny „mecz-grany” (three/renderer/utworzRenderer.ts), więc w nowym i w dawnym meczu, na dużym boisku, w hali i na plaży.
 import * as THREE from "three";
+import { profilAktywny } from "../../../../src/ui/jakosc4k/profil";
 import { wPamieci } from "./leniwaTablica";
 
 /** po ilu sekundach niewidoczności, najdłużej, co ile nowy przegląd [s], czas pracy w klatce [ms], mniejszych rzeczy nie rusza [B] */
-const CZEKA = 14, NAJDLUZEJ = 240, PRZERWA = 3, BUDZET = 1.2, KLATEK = 10, MIN_SIATKA = 8192, MIN_OBRAZ = 49152;
+const PRZERWA = 3, BUDZET = 1.2, KLATEK = 10, MIN_SIATKA = 8192, MIN_OBRAZ = 49152; let CZEKA = 14, NAJDLUZEJ = 240;
 /** znaki na siatce i materiale: kiedy ostatnio rysowane (zegar rysowania), w której klatce, ile ma czekać, kiedy oddane */ interface Znaki { __kl?: number; __nr?: number; __cz?: number; __od?: number }
 type Silnik = THREE.WebGLRenderer & { renderBufferDirect: (k: THREE.Camera, s: THREE.Scene | null, g: THREE.BufferGeometry, m: THREE.Material, o: THREE.Object3D, gr: unknown) => void };
 export const stanPorzadkow = { siatki: 0, obrazy: 0, mb: 0, wrocilo: 0, przegladow: 0, najdluzszy: 0 }; if (typeof window !== "undefined") (window as unknown as { __porzadki?: unknown }).__porzadki = stanPorzadkow;
@@ -26,7 +27,7 @@ function zrodlo(r: THREE.WebGLRenderer, t: THREE.Texture): number {
 }
 
 export function porzadkiKarty(r0: THREE.WebGLRenderer): void {
-  const r = r0 as Silnik & { __porzadki?: boolean }; if (r.__porzadki || typeof r.renderBufferDirect !== "function") return; r.__porzadki = true;
+  const r = r0 as Silnik & { __porzadki?: boolean }; if (r.__porzadki || typeof r.renderBufferDirect !== "function") return; r.__porzadki = true; /* „Słaby”: telefon z najmniejszą pamięcią — to, co było tylko do jednej sceny, schodzi z karty szybciej i nigdy nie zostaje na długo; rzeczy są tu małe, więc ponowne wysłanie nic nie kosztuje */ { const sl = profilAktywny().profil === "slaby"; CZEKA = sl ? 9 : 14; NAJDLUZEJ = sl ? 20 : 240; }
   let zegar = 0, nr = 0, ost = 0, glebokosc = 0, scena: THREE.Object3D | null = null, praca: Generator<void> | null = null, nast = 20; const czekaO = new WeakMap<THREE.Texture, { cz: number; od: number }>(), st = stanPorzadkow;
   const rysuj = r.renderBufferDirect; r.renderBufferDirect = function (k, s, g, m, o, gr) {
     const z = g as unknown as Znaki; if (z.__od !== undefined) { st.wrocilo++; if (zegar - z.__od < 90) z.__cz = Math.min(NAJDLUZEJ, (z.__cz ?? CZEKA) * 2); z.__od = undefined; } z.__kl = zegar; z.__nr = nr; (m as unknown as Znaki).__kl = zegar; (m as unknown as Znaki).__nr = nr; rysuj.call(r, k, s, g, m, o, gr); };

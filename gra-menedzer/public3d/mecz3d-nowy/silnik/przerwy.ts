@@ -5,13 +5,15 @@ import { krokCiala, noweCialo, obrocKu, type Cialo } from "../../../src/ui/mecz3
 import type { IntencjaSedziego } from "../../../src/engine/aiSedziow3d";
 import { szczegolyDyscypliny3d } from "../../../src/ui/futsalPlaza/profilDyscypliny3d";
 import type { Zaw } from "./gra/gra";
-import { H, HX, HZ, kl, type P2 } from "./gra/model";
+import { BZ, H, HX, HZ, kl, type P2 } from "./gra/model";
+import { PILKA } from "../../../src/ui/mecz3d/rdzen/stale";
 import { dlKroku, zerujRuch } from "./gra/ruch";
 import { Krwawienie, type Krwawiacy } from "./krwawienie";
 import type { Czlowiek } from "./ludzie";
 import type { AkcjaObrazu, OdgrywaczGra } from "./odgrywaczGra";
 import { PodaniaRak, type OpcjeUscisku, type OsobaUscisku, type UsciskOsoby } from "./podanieReki";
 import { POD_PLANSZA, RYTM_GOLA } from "./rytmGola";
+import { reakcjeStraty, type GestStraty, type Reakcja } from "./strataGola";
 
 type V = [number, number, number];
 export interface KadrPrzerwy { poz: V; cel: V; fov: number; /** przechył obiektywu [rad] — kamera z ręki */ rol?: number }
@@ -20,7 +22,7 @@ export interface Pomocnik { c: Cialo; sd: 0 | 1; rola: "lekarz" | "fizjo"; /** d
 interface Idacy { z: Zaw; cele: P2[]; v: number; rusza: number; /** trener już podchodzi */ wita?: boolean; /** zmiennik, któremu poda rękę na linii */ podaje?: Zaw }
 
 export class Przerwy {
-  private idacy = new Map<string, Idacy>(); private ujecia: Ujecie[] = []; private pozy = new Map<string, { poza: string; od: number; do: number }>(); private wyg: { u: Ujecie; poz: V; cel: V; t: number } | null = null;
+  private idacy = new Map<string, Idacy>(); private ujecia: Ujecie[] = []; private pozy = new Map<string, { poza: string; od: number; do: number; trwa?: boolean }>(); private wyg: { u: Ujecie; poz: V; cel: V; t: number } | null = null;
   private zmiana: { schodzi: Zaw[]; wchodzi: Zaw[]; od: number; trwa: boolean } | null = null; /** sędziowie prowadzeni przez scenkę zamiast przez SI */ private sedzia = new Map<string, { i: IntencjaSedziego; do: number }>();
   /** leczony na murawie i chwila, w której wstaje */ private leczony: { z: Zaw; do: number } | null = null; /** lekarz i fizjoterapeuta na boisku (rysuje ich obraz/pomocMedyczna.ts) */ readonly pomoc = new Map<string, Pomocnik>();
   /** koniec połowy albo meczu: schodzenie do szatni, radość i podziękowania */ private koniecT = -1;
@@ -31,7 +33,10 @@ export class Przerwy {
   dodajUjecie(u: Ujecie) { if (this.wlaczone && !this.ujecia.length) this.ujecia.push(u); }
 
   /** Klip całego ciała w scence (gest przy zejściu, protest) albo null. */
-  poza(id: string): AkcjaObrazu | null { const q = this.pozy.get(id), t = this.od.t; if (!q || t < q.od) return null; if (t > q.do) { this.pozy.delete(id); return null; } return { poza: q.poza, zostalo: Math.min(0.3, q.do - t + 0.05) }; }
+  poza(id: string): AkcjaObrazu | null {
+    const q = this.pozy.get(id), t = this.od.t; if (!q || t < q.od) return null; if (t > q.do) { this.pozy.delete(id); return null; } if (q.poza === "trenerKucki" && !q.trwa) { const z = this.od.g.po.get(id); if (z && H(z.c.v[0], z.c.v[1]) > 0.7) return null; /* najpierw wyhamuje, potem kuca */ q.trwa = true; }
+    const s = this.zSiatki, w = { poza: q.poza, zostalo: Math.min(0.3, q.do - t + 0.05) }; return s?.z.id === id && t >= s.od ? { ...w, wReku: true, zDolu: true } : w;
+  }
   /** dłonie prowadzone przez scenkę (układ boiska silnika) */ private chwyty = new Map<string, { od: number; do: number; cel: () => { l?: V; r?: V } | null }[]>();
   /** Seria karnych: drużyna czeka w rzędzie objęta — dłonie na łopatkach sąsiadów, skrajni mają jedną rękę wolną. Kto klaszcze albo łapie się za głowę, puszcza kolegów. */
   private wRzedzie(id: string): { l?: V; r?: V } | null {
@@ -71,7 +76,7 @@ export class Przerwy {
     this.roznyNisko(); this.rece.krok(t, dt);
     if (this.pozniej.length) for (const q of this.pozniej.splice(0)) { if (t > q.t) q.co(); else this.pozniej.push(q); } if (this.chcePic >= 0 && !this.ujecia.length && !this.zmiana?.trwa) { if (g.faza === "stop" && g.nast && !g.seria && g.nast.typ !== "karny") this.pijcie(); else if (g.faza === "gra" && t - this.chcePic > 25 && !g.strzal && Math.abs(g.b.p[0]) < 25) { g.zd.push({ r: "gwizdek" }); g.przerwa("sedziowski", g.posiada ?? 0, g.b.p[0], kl(g.b.p[2], -HZ + 2, HZ - 2), 1.5); } } if (this.poPiciu >= 0 && t > this.poPiciu) this.wracajcie(); if (this.pilkaPod) { const z = g.po.get(this.pilkaPod); if (z) { g.b.p = this.podPacha(z); g.b.v = [0, 0, 0]; g.b.w = [0, 0, 0]; } }
     for (const [id, q] of this.idacy) { const c = q.z.c; if (q.podaje && t >= q.rusza && H(c.p[0] - q.podaje.c.p[0], c.p[1] - q.podaje.c.p[1]) < 1.3) { this.uscisk(q.z, q.podaje, t, 2, { krotko: true, druga: false }); this.zblizenieZmiany(q.podaje); q.podaje = undefined; q.cele.shift(); } if (this.rece.trwa(id)) { c.celV = 0; krokCiala(c, dt); continue; } /* z ręką w czyjejś dłoni nikt nie idzie dalej */ const k = q.cele[0]; if (!k) { this.idacy.delete(id); od.zszedl(q.z); continue; } const poza = Math.abs(c.p[1]) > HZ + 0.3 || Math.abs(c.p[0]) > HX + 0.3; if (q.cele.length === 1 && !q.wita && H(c.p[0] - k[0], c.p[1] - k[1]) < 5) { q.wita = true; const T = od.ludzie.trener(q.z.sd), f = od.f; if (T && !this.zajety(T.id)) { T.stan = "scenka"; T.poza = null; T.po = undefined; T.v = 2; T.cele = [[k[0] * f - Math.sign(k[0] * f - c.p[0] * f || 1) * 0.55, HZ + 1.75]]; T.patrz = [c.p[0] * f, c.p[1] * f]; this.uscisk(q.z, T, t, 5); } } /* trener podaje rękę schodzącemu */ if (t < q.rusza) c.celV = 0; else { c.cel = [k[0], k[1]]; c.celV = poza ? 1.9 : q.podaje ? Math.min(q.v, 0.7 + Math.sqrt(4.4 * Math.max(0, H(c.p[0] - q.podaje.c.p[0], c.p[1] - q.podaje.c.p[1]) - 0.95))) : q.v; /* do zmiennika podchodzi, nie wbiega w niego */ } krokCiala(c, dt); const v = H(c.v[0], c.v[1]); q.z.fk = (q.z.fk + (v * dt) / dlKroku(v, q.z.wzrost)) % 1; if (H(c.p[0] - k[0], c.p[1] - k[1]) < 0.7) q.cele.shift(); }
-    for (const u of this.ujecia) if (!u.weszlo && t >= u.od) { u.weszlo = true; u.wejscie?.(); } if (this.ujecia.length) this.ujecia = this.ujecia.filter((u) => t < u.do && !(u.weszlo && g.faza === "gra"));
+    if (this.poStracie.size) this.krokStraty(); for (const u of this.ujecia) if (!u.weszlo && t >= u.od) { u.weszlo = true; u.wejscie?.(); } if (this.ujecia.length) this.ujecia = this.ujecia.filter((u) => t < u.do && !(u.weszlo && g.faza === "gra"));
     if (this.slizgK) { const q = this.slizgK, a = g.aktorzy.get(q.z.id), u = (t - q.od - 0.45) / 1.3; if (!a || g.faza !== "gol" || u > 3) this.slizgK = null; else if (t >= q.od) { a.v = q.v0 * kl(1 - u, 0, 1); /* na kolanach sunie jeszcze ok. 4 m */ a.x = q.z.c.p[0] + q.z.c.h[0] * 3; a.y = q.z.c.p[1] + q.z.c.h[1] * 3; if (!this.pozy.has(q.z.id)) this.pozy.set(q.z.id, { poza: "radoscSlizgKolana", od: t, do: q.od + 3.9 }); } }
     this.krew.krok(dt); this.krokPomocy(dt); if (this.leczony && t > this.leczony.do + 12) this.leczony = null; if (g.faza === "gra" && g.aktorzy.size) g.aktorzy.clear();
     const Z = this.zmiana; if (!Z) return;
@@ -84,8 +89,9 @@ export class Przerwy {
   private rozny: Ujecie | null = null;
   private roznyNisko() {
     const g = this.od.g, t = this.od.t, w = g.wzn; if (this.rozny) { if (g.faza !== "wznowienie" || w?.typ !== "rozny") { this.rozny.do = Math.min(this.rozny.do, t + 0.45); this.rozny = null; } return; }
-    if (!w || g.faza !== "wznowienie" || w.typ !== "rozny" || g.mala || g.czl === w.sd || g.seria || !this.wlaczone || this.ujecia.some((q) => t < q.do)) return; const sx = w.x >= 0 ? 1 : -1, sz = w.z >= 0 ? 1 : -1, cel: V = [sx * (HX - 7), 1.35, sz * (HZ - 22)], K: V[] = [[0.95, 2.5], [2.7, 1.1], [-0.6, 3.1], [2.2, 2.9], [3.3, -0.4]].map(([x, z]) => [sx * (HX + x), 1.15, sz * (HZ + z)]), poz = K[this.najczystsze(K, cel, w.kto ?? undefined)]; /* asystent przy chorągiewce (Przepis 6) zasłaniał wykonawcę */
-    this.rozny = { od: t, do: t + 30, szyb: 3, kadr: () => ({ poz, cel, fov: 44 }) }; this.ujecia.push(this.rozny);
+    if (!w || g.faza !== "wznowienie" || w.typ !== "rozny" || g.mala || g.czl === w.sd || g.seria || !this.wlaczone || this.ujecia.some((q) => t < q.do)) return; const sx = w.x >= 0 ? 1 : -1, sz = w.z >= 0 ? 1 : -1, kto = w.kto, K: V[] = [[0.95, 2.5], [2.7, 1.1], [-0.6, 3.1], [2.2, 2.9], [3.3, -0.4]].map(([x, z]) => [sx * (HX + x), 1.15, sz * (HZ + z)]);
+    /* w kadrze naraz wykonawca i pole bramkowe: oś kamery w połowie drogi między nimi (gdy są blisko siebie, patrzy na tłok przed bramką) */ const naCo = (p: V): V => { const a = Math.atan2(kto.c.p[0] - p[0], kto.c.p[1] - p[2]), b = Math.atan2(sx * (HX - 7) - p[0], sz * (HZ - 22) - p[2]), r = Math.atan2(Math.sin(a - b), Math.cos(a - b)), q = b + r * 0.5 * kl((Math.abs(r) - 0.3) / 0.35, 0, 1); return [p[0] + Math.sin(q) * 22, 1.35, p[2] + Math.cos(q) * 22]; };
+    const poz = K[this.najczystsze(K, K.map(naCo), kto)]; /* asystent przy chorągiewce (Przepis 6) zasłaniał wykonawcę */ this.rozny = { od: t, do: t + 30, szyb: 3, kadr: () => ({ poz, cel: naCo(poz), fov: 44 }) }; this.ujecia.push(this.rozny);
   }
   /** Zaraz zacznie się ujęcie, w które obraz ma przeniknąć: chwila jego startu (scena zapamiętuje ostatnią klatkę, zanim ktokolwiek zostanie przestawiony). */
   get przenika(): number | null { const t = this.od.t; if (!this.wlaczone) return null; const u = this.ujecia.find((q) => q.miekko && !q.weszlo && q.od > t && q.od - t < 0.1); return u ? u.od : null; }
@@ -175,9 +181,9 @@ export class Przerwy {
     this.ujecia.push({ od, do: od + ile, szyb: 2, wejscie: () => { o = wybierz(); }, kadr: () => ({ poz: stan((o ??= wybierz())), cel: [c.p[0], 1.2, c.p[1]], fov: 34 }) });
   }
   /** Które z tych miejsc kamery ma najmniej ludzi tuż przed obiektywem i na drodze do tego, co pokazuje (zawodnicy, sędziowie tam, dokąd idą, ławka, trenerzy, podający). Przy równych: pierwsze. */
-  private najczystsze(K: readonly V[], cel: V, oprocz?: Zaw): number {
+  private najczystsze(K: readonly V[], dokad: V | readonly V[], oprocz?: Zaw): number {
     const od = this.od, L: P2[] = []; for (const z of od.g.zaw) if (!z.poza && z !== oprocz) L.push([z.c.p[0], z.c.p[1]]); for (const [id, c] of od.sedziowie) { L.push([c.p[0], c.p[1]]); const q = od.intencjeSedziow.get(id)?.ruch.cel; if (q && H(q[0] - c.p[0], q[1] - c.p[1]) > 0.5) L.push([q[0], q[1]]); } for (const q of od.ludzie.osoby.values()) L.push(this.gdzie(q));
-    let naj = 0, min = 1e9; K.forEach((p, i) => { const dx = cel[0] - p[0], dz = cel[2] - p[2], D = H(dx, dz) || 1, ux = dx / D, uz = dz / D; let k = 0; for (const [x, z] of L) { const a = (x - p[0]) * ux + (z - p[2]) * uz, b = Math.abs((x - p[0]) * uz - (z - p[2]) * ux); if (a < -0.3 || a > D - 1.2 || b > 0.5 + Math.max(0, a) * 0.72) continue; k += a < 3.5 ? 4.5 - a : 0.25; } if (k < min - 0.01) { min = k; naj = i; } }); return naj;
+    let naj = 0, min = 1e9; K.forEach((p, i) => { const cel = (Array.isArray(dokad[0]) ? dokad[i] : dokad) as V, dx = cel[0] - p[0], dz = cel[2] - p[2], D = H(dx, dz) || 1, ux = dx / D, uz = dz / D; let k = 0; for (const [x, z] of L) { const a = (x - p[0]) * ux + (z - p[2]) * uz, b = Math.abs((x - p[0]) * uz - (z - p[2]) * ux); if (a < -0.3 || a > D - 1.2 || b > 0.5 + Math.max(0, a) * 0.72) continue; k += a < 3.5 ? 4.5 - a : 0.25; } if (k < min - 0.01) { min = k; naj = i; } }); return naj;
   }
 
   // ——— przed pierwszym gwizdkiem: minuta ciszy, szpaler dla mistrza ———
@@ -225,37 +231,80 @@ export class Przerwy {
   /** ślizg na kolanach: ciało wytraca prędkość od chwili zejścia na kolana */ private slizgK: { z: Zaw; od: number; v0: number } | null = null; /** twarze do ustawienia przez scenę (zawodnik3d.emocja): wyraz trzyma się przez całe ujęcie */ readonly emocje: { id: string; co: string }[] = []; private mina(co: string, ...kto: Zaw[]) { for (const z of kto) this.emocje.push({ id: z.id, co }); } /** do kiedy trwa cieszynka po golu (scena: kiedy plansza i powtórki; dotknięcie skraca) */ cieszynkaDo = -1;
   /** Strzelec biegnie do narożnika, trybuny albo ławki, tam gest albo ślizg, na końcu kółko kolegów. Kamera: nisko przed biegnącym, potem od pasa, czasem trener, potem z ręki przy grupie. Miejsca i kadry: MODEL. */
   cieszynka(z: Zaw, rodzaj: number, ziarno: number) {
-    const od = this.od, g = od.g, f = od.f, t0 = od.t, R = RYTM_GOLA, tA = t0 + R.trzyma, tK = tA + R.cieszynka; if (!this.wlaczone || !od.nagrywaj) return; this.cieszynkaDo = tK; od.cieszy = null; if (rodzaj === 2 && od.ludzie.trener(z.sd)) { od.cieszy = { kto: z.id, id3d: 2, od: tA, do: tK }; this.doLawki(z, R.trzyma, R.cieszynka - 2); return; }
+    const od = this.od, g = od.g, f = od.f, t0 = od.t, R = RYTM_GOLA, tA = t0 + R.trzyma, tK = tA + R.cieszynka; if (!this.wlaczone || !od.nagrywaj) return; this.cieszynkaDo = tK; od.cieszy = null; if (rodzaj === 2 && od.ludzie.trener(z.sd)) { od.cieszy = { kto: z.id, id3d: 2, od: tA, do: tK }; this.doLawki(z, R.trzyma, R.cieszynka - 2, ziarno); return; }
     const mala = HX < 30, kier = g.dr[z.sd].kier, s = Math.sign(z.c.p[1]) || (ziarno & 1 ? 1 : -1), m = mala ? 2.4 : 5.5, C: P2 = rodzaj === 5 ? [kier * (HX - (mala ? 1.6 : 2.8)), s * Math.min(13, HZ - 4)] : rodzaj === 0 || rodzaj === 4 ? [kier * (HX - m * 2.4), s * (HZ - m * 1.7)] : [kier * (HX - m), s * (HZ - m)], O: P2 = [kier * (HX * 0.62), s * HZ * 0.1], dl = H(C[0] - O[0], C[1] - O[1]) || 1, u: P2 = [(C[0] - O[0]) / dl, (C[1] - O[1]) / dl], b: P2 = [-u[1] * s * kier, u[0] * s * kier], L = Math.min(dl, mala ? 8.5 : 16.2), v = mala ? 6.2 : 6.9; /* ok. 3,3 kroku na sekundę */
-    const slizg = rodzaj === 3, tB = tA + 2.5, czwarte = !mala && !!od.ludzie.trener(z.sd) && ziarno % 3 !== 0, tR = tB + 2.6, tC = czwarte ? tR + 1.6 : tR, P: P2 = [C[0] - u[0] * L, C[1] - u[1] * L], c = z.c, kol = g.na(z.sd).filter((q) => q !== z && !q.br && !q.poza).sort((p, q) => g.odl(p, c.p[0], c.p[1]) - g.odl(q, c.p[0], c.p[1])).slice(0, mala ? 3 : 5), dal = (x: number) => (mala ? x * 0.75 : x);
+    const slizg = rodzaj === 3, tB = tA + 2.5, czwarte = !mala && !!od.ludzie.trener(z.sd) && ziarno % 3 !== 0, tR = tB + 2.5, tP = tR + this.pokonani((1 - z.sd) as 0 | 1, tR, ziarno), tC = czwarte ? tP + 1.5 : tP, P: P2 = [C[0] - u[0] * L, C[1] - u[1] * L], c = z.c, kol = g.na(z.sd).filter((q) => q !== z && !q.br && !q.poza).sort((p, q) => g.odl(p, c.p[0], c.p[1]) - g.odl(q, c.p[0], c.p[1])).slice(0, mala ? 3 : 5), dal = (x: number) => (mala ? x * 0.75 : x);
     this.ujecia.push({ od: tA, do: tB, szyb: 9, reka: 0.3, miekko: true, wejscie: () => { // cięcie: strzelec w biegu z rozłożonymi rękami, koledzy kilka metrów za nim
       this.mina("gol", z); this.mina("radosc", ...kol); this.przestawZ(z, P, C, C, v); od.ustawGest(z.id, "radoscSamolot", od.t, slizg ? tB - 0.75 : tB - 0.15); kol.forEach((q, i) => { const w = 4.5 + i * 2.1, k = (i % 2 ? -1 : 1) * (1.5 + (i >> 1) * 1.3); this.przestawZ(q, [P[0] - u[0] * w + b[0] * k, P[1] - u[1] * w + b[1] * k], C, [C[0] - u[0] * (1.5 + (i >> 1) * 0.9) + b[0] * k * 0.8, C[1] - u[1] * (1.5 + (i >> 1) * 0.9) + b[1] * k * 0.8], 6.7); }); if (slizg) this.slizgK = { z, od: tB - 0.7, v0: v }; },
       kadr: () => { const x = kl((od.t - tA) / (tB - tA), 0, 1), d = dal(9.6) - (dal(9.6) - dal(4.4) - L) * x; return { poz: [P[0] + u[0] * d + b[0] * 1.5, 0.45, P[1] + u[1] * d + b[1] * 1.5], cel: [c.p[0], 0.98, c.p[1]], fov: 33 }; } });
     this.ujecia.push({ od: tB, do: tR, szyb: 6, reka: 0.7, wejscie: () => { this.mina("gol", z); od.cieszy = { kto: z.id, id3d: rodzaj, od: od.t, do: tC }; const a = g.aktorzy.get(z.id); if (a) a.patrz = [C[0] + u[0] * 6 + b[0] * 2, C[1] + u[1] * 6 + b[1] * 2]; },
       kadr: () => { const d = Math.max(3.2, dal(3.5)) + 0.22 * (od.t - tB); return { poz: [c.p[0] + u[0] * d + b[0] * 1.3, slizg ? 0.75 : 1.05, c.p[1] + u[1] * d + b[1] * 1.3], cel: [c.p[0], slizg ? 0.92 : 1.28, c.p[1]], fov: slizg ? 30 : 27 }; } });
-    if (czwarte) { const T = od.ludzie.trener(z.sd)!, sx = z.sd ? 1 : -1; this.ujecia.push({ od: tR, do: tC, szyb: 4, reka: 0.6, wejscie: () => { T.po = undefined; T.poza = "radoscPiesc"; T.do = tC + 2; T.nrC = (T.nrC ?? 0) + 1; T.gest = null; T.patrz = [0, HZ - 12]; od.ludzie.rezerwowi(z.sd).forEach((q, i) => { if (q.stan !== "siedzi") return; q.poza = i % 3 === 1 ? "radoscPiesc" : "radosc"; q.do = tC + 3 + (i % 4) * 0.3; q.nrC = (q.nrC ?? 0) + 1; }); /* ławka dalej na nogach */ }, kadr: () => ({ poz: [(T.c.p[0] - sx * 2.1) * f, 1.5, (T.c.p[1] - 4.4) * f], cel: [T.c.p[0] * f, 1.36, (T.c.p[1] + 0.2) * f], fov: 25 }) }); }
+    if (czwarte) { const T = od.ludzie.trener(z.sd)!, sx = z.sd ? 1 : -1; this.ujecia.push({ od: tP, do: tC, szyb: 4, reka: 0.6, wejscie: () => { T.po = undefined; T.poza = "radoscPiesc"; T.do = tC + 2; T.nrC = (T.nrC ?? 0) + 1; T.gest = null; T.patrz = [0, HZ - 12]; od.ludzie.rezerwowi(z.sd).forEach((q, i) => { if (q.stan !== "siedzi") return; q.poza = i % 3 === 1 ? "radoscPiesc" : "radosc"; q.do = tC + 3 + (i % 4) * 0.3; q.nrC = (q.nrC ?? 0) + 1; }); /* ławka dalej na nogach */ }, kadr: () => ({ poz: [(T.c.p[0] - sx * 2.1) * f, 1.5, (T.c.p[1] - 4.4) * f], cel: [T.c.p[0] * f, 1.36, (T.c.p[1] + 0.2) * f], fov: 25 }) }); }
     this.ujecia.push({ od: tC, do: tK + POD_PLANSZA, szyb: 5, reka: 1, wejscie: () => { // kółko: dwaj obejmują strzelca, reszta dobiega z rękami w górze; kamera od środka boiska, za nimi trybuna
       od.cieszy = null; this.slizgK = null; this.pozy.delete(z.id); this.mina("radosc", z, ...kol); const x = c.p[0], y = c.p[1]; this.przestawZ(z, [x, y], [x - u[0], y - u[1]]); kol.forEach((q, i) => { const strK = Math.sign(-u[0] * b[1] + u[1] * b[0]) || 1, a = Math.atan2(-u[1], -u[0]) + strK * [-1.05, 1.6, 2.3, -2.0, 3.0][i] /* kamera stoi pod kątem 0,35 rad: obejmujący po bokach, twarz strzelca widoczna */, r = i < 2 ? 0.62 : 1.15 + (i % 2) * 0.25, p: P2 = [x + Math.cos(a) * r, y + Math.sin(a) * r]; this.przestawZ(q, [x + Math.cos(a) * (r + 0.7), y + Math.sin(a) * (r + 0.7)], [x, y], p, 1.6); if (i < 2) this.obejmij(q, z, od.t + 0.25, tK - od.t, i ? 1.3 : 1.42, i ? 1 : -1); else this.pozy.set(q.id, { poza: "radosc", od: od.t + 0.3 + i * 0.12, do: tK }); }); const q0 = kol[0]; if (q0) this.obejmij(z, q0, od.t + 0.3, tK - od.t, 1.25, 1);
       // reszta nie wraca na swoją połowę między kamerą a grupą: kto jest blisko, idzie już dalej w stronę środka, za kamerą
       g.zaw.filter((q) => !q.poza && !q.br && q !== z && !kol.includes(q)).forEach((q, i) => { const dx = q.c.p[0] - x, dy = q.c.p[1] - y, w = -(dx * u[0] + dy * u[1]); if (H(dx, dy) > 16 && w > 0) return; const r = (mala ? 9 : 19) + (i % 4) * 1.7, k = (i % 2 ? 1 : -1) * (2 + i * 0.9), p: P2 = [kl(x - u[0] * r + b[0] * k, -HX + 1, HX - 1), kl(y - u[1] * r + b[1] * k, -HZ + 1, HZ - 1)]; this.przestawZ(q, p, [0, 0], [p[0] * 0.6, p[1] * 0.6], 1.6); }); },
       kadr: () => { const a = 0.35 + 0.09 * (od.t - tC), d = Math.max(3.4, dal(3.9)), k: P2 = [-u[0] * Math.cos(a) + b[0] * Math.sin(a), -u[1] * Math.cos(a) + b[1] * Math.sin(a)]; return { poz: [c.p[0] + k[0] * d, 1.62, c.p[1] + k[1] * d], cel: [c.p[0], 1.36, c.p[1]], fov: 29 }; } });
   }
+  // ——— strata gola: każdy inaczej, jedno ujęcie pokonanych ———
+  private poStracie = new Map<string, Reakcja>(); private gestyStraty = new Map<string, GestStraty>(); private nrStraty: [number, number] = [0, 0]; /** bramkarz wyjmuje piłkę z siatki: od tej chwili ma ją w dłoniach */ private zSiatki: { z: Zaw; od: number; B: P2; dokad: P2 } | null = null;
+  /** Gol: drużyna `sd` go straciła. Gesty rozdaje strataGola.ts; kto stoi w miejscu, rusza do środka dopiero po swoim geście. */
+  strata(sd: 0 | 1, ziarno: number) {
+    const od = this.od, g = od.g, t = od.t, kx = -g.dr[sd].kier * HX; this.poStracie.clear(); this.zSiatki = null; if (!od.nagrywaj) return;
+    for (const [id, q] of reakcjeStraty(g.na(sd).filter((z) => !z.br && !z.poza).map((z) => ({ id: z.id, x: z.c.p[0], y: z.c.p[1], dal: g.odl(z, kx, 0) })), ziarno, this.gestyStraty)) this.przezywa(id, q.co, t + q.od, t + q.do, q.v);
+    const br = g.bramkarz(sd); if (br) this.poStracie.set(br.id, { co: "wdol", od: t + 1.2, do: t + 99, v: 0 });
+  }
+  /** Jedna osoba i jej gest: klip, ręce albo sama głowa; `v` — idzie tak szybko, 0 — stoi. */
+  private przezywa(id: string, co: GestStraty, od: number, do_: number, v: number) {
+    const o = this.od, g = o.g, z = g.po.get(id); if (!z) return; this.gestyStraty.set(id, co); this.poStracie.set(id, { co, od, do: do_, v }); this.pozy.delete(id); const c = z.c, k = -g.dr[z.sd].kier;
+    if (co === "zaGlowa") o.ustawGest(id, "lawkaZaGlowe", od, do_); else if (co === "zlosc") o.ustawGest(id, "trenerZlosc", od, do_); else if (co === "kucki") this.pozy.set(id, { poza: "trenerKucki", od, do: do_ });
+    g.aktorzy.set(id, v > 0 ? { x: k * HX * 0.16, y: c.p[1] * 0.6, v } : { x: c.p[0] + c.v[0] * 0.5, y: c.p[1] + c.v[1] * 0.5, v: 0 });
+  }
+  /** Co ma pokazać ciało po stracie: ręce na biodrach, dłoń na czole, wzrok w ziemię. */
+  straconyGol(z: Zaw): { postawa?: "biodra"; trzyma?: string; patrzy?: V } | null {
+    const q = this.poStracie.get(z.id), t = this.od.t; if (!q || t < q.od) return null; const c = z.c, trwa = t < q.do, wDol: V = [c.p[0] + c.h[0] * 1.05, 0.35, c.p[1] + c.h[1] * 1.05];
+    return { ...(trwa && q.co === "biodra" ? { postawa: "biodra" as const } : {}), ...(trwa && q.co === "czolo" ? { trzyma: "glowa" } : {}), ...(trwa && (q.co === "zlosc" || (q.co === "zaGlowa" && t - q.od < 1.3)) ? {} : { patrzy: wDol }) };
+  }
+  private krokStraty() {
+    const od = this.od, g = od.g, t = od.t; if (g.faza !== "gol") { this.poStracie.clear(); this.zSiatki = null; return; }
+    for (const [id, q] of this.poStracie) if (q.v === 0 && t > q.do && t < q.do + 0.2) g.aktorzy.delete(id); // po geście wraca na swoją połowę
+    const s = this.zSiatki; if (!s || t < s.od) return; const c = s.z.c, u = (t - s.od) / 0.6, w = kl(u, 0, 1), k = w * w * (3 - 2 * w), m = (a: number, b: number) => a + (b - a) * k; if (u >= 1) { if (g.trzyma !== s.z) { g.trzyma = s.z; g.aktorzy.set(s.z.id, { x: s.dokad[0], y: s.dokad[1], v: 1.05 }); } return; }
+    g.b.p = [m(s.B[0], c.p[0] + c.h[0] * 0.33), m(PILKA.r, 1.1), m(s.B[1], c.p[1] + c.h[1] * 0.33)]; g.b.v = [0, 0, 0]; g.b.w = [0, 0, 0];
+  }
+  /** Ujęcie pokonanych od chwili `t0`; zwraca, ile trwa [s]. Na zmianę: bramkarz wyjmuje piłkę z siatki, a dwaj obrońcy przeżywają to po swojemu — albo trzech zawodników przed polem karnym, pusta bramka w tle. */
+  private pokonani(sd: 0 | 1, t0: number, ziarno: number): number {
+    const od = this.od, g = od.g, kx = -g.dr[sd].kier, br = g.bramkarz(sd), pola = () => g.na(sd).filter((z) => !z.br && !z.poza).sort((a, b) => g.odl(a, kx * HX, 0) - g.odl(b, kx * HX, 0)), sk = HX < 30 ? 0.74 : 1, st = ziarno & 4 ? 1 : -1, zBr = !!br && this.nrStraty[sd]++ % 2 === 0, T = 2.3; if (pola().length < 2) return 0;
+    let kam: V = [0, 0, 0], cel: V = [0, 0, 0]; const P = (u: number, w: number): P2 => [kx * (HX - u * sk), w], rozne = (L: Zaw[], D: readonly GestStraty[]) => L.map((z, i) => { const q = this.poStracie.get(z.id)?.co; return q && D.includes(q) && !L.slice(0, i).some((x) => this.poStracie.get(x.id)?.co === q) ? q : D[(i + (ziarno >> 3)) % D.length]; });
+    const ustaw = (z: Zaw, p: P2, patrz: P2, co: GestStraty) => { const idzie = co === "chod", n = H(patrz[0] - p[0], patrz[1] - p[1]) || 1; this.przestawZ(z, p, patrz, idzie ? [p[0] + ((patrz[0] - p[0]) / n) * 4, p[1] + ((patrz[1] - p[1]) / n) * 4] : undefined, 0.95); const a = g.aktorzy.get(z.id)!; this.przezywa(z.id, co, od.t, t0 + T + 3, idzie ? 0.95 : 0); g.aktorzy.set(z.id, a); };
+    /* reszta drużyny nie stoi między kamerą a tymi, których pokazuje: idzie do środka za kamerą albo w tle */ const reszta = (L: Zaw[], uz: Zaw[], gdzie: (i: number) => P2) => L.filter((z) => !uz.includes(z) && g.odl(z, cel[0], cel[2]) < 15 * sk).forEach((z, i) => { const p = gdzie(i); this.przestawZ(z, p, P(30, p[1] * 0.6), P(26, p[1] * 0.7), 0.9); const a = g.aktorzy.get(z.id)!; this.przezywa(z.id, "chod", od.t, t0 + T + 3, 0.9); g.aktorzy.set(z.id, a); });
+    this.ujecia.push({ od: t0, do: t0 + T, szyb: 4, reka: 0.5, wejscie: () => {
+      const L = pola(); if (zBr && br) {
+        const b = g.b.p, w = Math.abs(b[0]) > HX - 0.5 && Math.abs(b[2]) < BZ + 0.3, B: P2 = [kx * (w ? kl(Math.abs(b[0]), HX + 0.3, HX + (HX < 30 ? 0.62 : 1.3)) : HX + 0.55), w ? kl(b[2], -BZ + 0.75, BZ - 0.75) : st * BZ * 0.4], s = Math.sign(B[1]) || st, p: P2 = [B[0] - kx * 0.16, B[1] - s * 0.5]; g.trzyma = null; g.b.p = [B[0], PILKA.r, B[1]]; g.b.v = [0, 0, 0]; g.b.w = [0, 0, 0];
+        this.przestawZ(br, p, B); this.pozy.set(br.id, { poza: "bramkarzChwytNiski", od: od.t + 0.12, do: od.t + 1.16 }); this.zSiatki = { z: br, od: od.t + 0.55, B, dokad: [kx * (HX - 7 * sk), p[1] * 0.4] }; this.poStracie.set(br.id, { co: "wdol", od: od.t, do: t0 + 99, v: 0 }); const [a, c] = L, [ga, gc] = rozne([a, c], ["biodra", "zaGlowa", "chod", "czolo"]);
+        cel = [B[0] - kx * 0.4, 0.95, p[1]]; reszta(L, [a, c], (i) => P(17 + i * 2.2, (i % 2 ? -1 : 1) * (5 + i * 1.6) * sk)); const K = [[11, p[1] * 0.5], [10, p[1] * 0.5 + 3.4 * sk * s], [10, p[1] * 0.5 - 3.4 * sk * s]].map(([u, w]) => [P(u, w)[0], 1.42, P(u, w)[1]] as V); kam = K[this.najczystsze(K, cel, br)]; const os = (u: number) => cel[2] + (kam[2] - cel[2]) * kl((u * sk) / Math.abs(kam[0] - kx * HX), 0, 1);
+        ustaw(a, P(4.4, os(4.4) + 1.75 * st * sk), ga === "chod" ? P(12, os(12) + 3 * st * sk) : ga === "biodra" ? P(5.4, os(4.4) - 6 * st) : P(12, os(12) + 1.2 * st), ga); ustaw(c, P(2.3, os(2.3) - 2.5 * st * sk), gc === "chod" ? P(12, os(12) - 5 * st * sk) : P(0, B[1]), gc); this.mina("porazka", br, a, c);
+      } else {
+        const M = L.slice(0, 3), y = kl(M[0].c.p[1] * 0.4, -5, 5) * sk, G = rozne(M, ["kucki", "zaGlowa", "biodra", "chod"]), o = P(13, y); cel = [o[0], 1.02, o[1]]; reszta(L, M, (i) => P(4.5 + i * 2.4, y + (i % 2 ? 1 : -1) * (5.5 + i * 1.7) * st * sk)); const K = [[19.5, y + 2.4 * st], [19.5, y - 2.4 * st], [18, y + 5.4 * st * sk]].map(([u, w]) => [P(u, w)[0], 1.38, P(u, w)[1]] as V); kam = K[this.najczystsze(K, cel, M[0])];
+        M.forEach((z, i) => { const p = P(13 + [0, -2.6, -4.6][i], y + [0, -2.1, 2.5][i] * st * sk); ustaw(z, p, G[i] === "chod" ? P(24, p[1] + 2.2 * st) : i === 1 ? P(0, 0) : P(24, p[1] - (i ? 9 : 5) * st), G[i]); }); this.mina("porazka", ...M);
+      } }, kadr: () => { const u = od.t - t0, z = br ?? null; if (zBr && z) { const c = z.c.p; cel = [cel[0] + (c[0] - cel[0]) * 0.02, 0.95, cel[2] + (c[1] - cel[2]) * 0.02]; } return { poz: [kam[0] + kx * 0.16 * u * sk, kam[1], kam[2]], cel, fov: zBr ? 25 : 27 }; } });
+    return T;
+  }
   /** Ręka na plecach drugiej osoby (`strona` — którą ręką), dopóki stoją blisko. */
   private obejmij(a: Zaw, b: Zaw, od: number, ile: number, h: number, strona: 1 | -1) { this.chwyt(a, od, ile, () => { const p = a.c.p, q = b.c.p, dx = q[0] - p[0], dz = q[1] - p[1], n = H(dx, dz) || 1; if (n > 1.05) return null; const ux = dx / n, uz = dz / n; return { [strona > 0 ? "r" : "l"]: [q[0] + ux * 0.1 - uz * 0.15 * strona, h, q[1] + uz * 0.1 + ux * 0.15 * strona] as V, [strona > 0 ? "l" : "r"]: [q[0] - ux * 0.12 + uz * 0.17 * strona, h - 0.12, q[1] - uz * 0.12 - ux * 0.17 * strona] as V }; }); }
 
   /** Koniec radości: nikt nie trzyma już pozy ani uścisku, kamera wraca do transmisji. */
-  poCieszynce() { this.ujecia = []; this.wyg = null; this.slizgK = null; this.od.cieszy = null; this.pozy.clear(); this.chwyty.clear(); }
+  poCieszynce() { this.ujecia = []; this.wyg = null; this.slizgK = null; this.od.cieszy = null; this.pozy.clear(); this.chwyty.clear(); this.poStracie.clear(); this.zSiatki = null; }
 
   // ——— cieszynka przy ławce ———
   /** Strzelec wpada w ramiona trenera i rezerwowych, koledzy dobiegają (cieszynka „ławka” z profilu zawodnika). */
-  doLawki(z: Zaw, za: number, ile: number) {
+  doLawki(z: Zaw, za: number, ile: number, ziarno = 1) {
     const od = this.od, g = od.g, f = od.f, t = od.t, L = od.ludzie, T = L.trener(z.sd); if (!T || !this.wlaczone) return; const sx = z.sd ? 1 : -1, X = sx * 8.7, B = (x: number, y: number): P2 => [x * f, y * f];
     const pol = t + za + (ile > 4 ? 4 : ile + 2); this.ujecia.push({ od: t + za, do: pol, szyb: 2.5, reka: 0.5, miekko: true, wejscie: () => {
       this.przestawZ(z, B(X - sx * 1.2, HZ - 7), B(X, HZ + 1), B(X, HZ - 0.15), 6.6); L.ustaw(T, [X, HZ + 1.7], [X - sx * 1.2, HZ - 7]); T.v = 3.6; T.cele = [[X, HZ + 0.42]]; this.objecie(T, z, t + za + 0.75, ile - 0.8);
       L.rezerwowi(z.sd).slice(0, 6).forEach((q, i) => { const a = (0.12 + 0.76 * (i / 5)) * Math.PI; L.ustaw(q, [q.c.p[0], HZ + 2.05], [X, HZ - 4]); q.v = 4.2; q.cele = [[X + Math.cos(a) * 1.25, HZ + 0.35 + Math.sin(a) * 0.95]]; q.patrz = [X, HZ + 0.1]; q.po = i % 3 === 1 ? "lawkaRadosc" : "radosc"; });
       g.na(z.sd).filter((q) => q !== z && !q.br).sort((p, q) => g.odl(p, z.c.p[0], z.c.p[1]) - g.odl(q, z.c.p[0], z.c.p[1])).slice(0, 4).forEach((q, i) => { this.przestawZ(q, B(X - sx * (3.5 + i * 1.7), HZ - 9.5 - (i % 2) * 2), B(X, HZ), B(X + (i - 1.5) * 0.95, HZ - 1.25 - (i % 2) * 0.35), 6.8); this.pozy.set(q.id, { poza: "radosc", od: this.od.t + 1.7 + i * 0.2, do: this.od.t + ile }); }); },
       kadr: () => ({ poz: [(X - sx * 5.6) * f, 1.6, (HZ - 5.4) * f], cel: [(X + (z.c.p[0] * f - X) * 0.35) * f, 1.3, (HZ + 0.1) * f], fov: 34 }) });
-    if (ile > 4) this.ujecia.push({ od: pol, do: t + za + ile + 2 + POD_PLANSZA, szyb: 4, reka: 1, wejscie: () => this.mina("radosc", z, ...g.na(z.sd).filter((q) => q !== z && !q.br).slice(0, 6)), kadr: () => { const a = 0.08 * (od.t - pol); return { poz: [(X + sx * (2.6 + a)) * f, 1.58, (HZ - 3 - a) * f], cel: [X * f, 1.4, (HZ + 0.25) * f], fov: 28 }; } }); // z bliska, z ręki
+    const po2 = ile > 4 ? pol + this.pokonani((1 - z.sd) as 0 | 1, pol, ziarno) : pol; if (ile > 4) this.ujecia.push({ od: po2, do: t + za + ile + 2 + POD_PLANSZA, szyb: 4, reka: 1, wejscie: () => this.mina("radosc", z, ...g.na(z.sd).filter((q) => q !== z && !q.br).slice(0, 6)), kadr: () => { const a = 0.08 * (od.t - pol); return { poz: [(X + sx * (2.6 + a)) * f, 1.58, (HZ - 3 - a) * f], cel: [X * f, 1.4, (HZ + 0.25) * f], fov: 28 }; } }); // z bliska, z ręki
   }
 
   // ——— po meczu ———
