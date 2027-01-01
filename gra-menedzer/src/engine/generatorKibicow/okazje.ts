@@ -4,6 +4,7 @@
 import { rokZalozenia } from "../../data/zalozenie";
 import { dorobekWKlubie, muzeumOdczyt } from "../muzeum";
 import type { Klub, StanGry } from "../types";
+import { strefyTabeli } from "../sezon";
 import { hasz } from "./los";
 import type { Okazja } from "./typy";
 import { zKlubem, imieINazwisko } from "../odmiana";
@@ -26,6 +27,12 @@ export function stawkaTabeli(s: StanGry, k: Klub, rywal: Klub): string | null {
   const msc = (x: [number, number]) => { let n = 1; for (const y of c!.m.values()) if (y[0] > x[0] || (y[0] === x[0] && y[1] > x[1])) n++; return n; }, pa = msc(a), pb = msc(b), ile = l.kluby.length;
   if (pa <= 4 && pb <= 4) return k.poziom === 1 ? `mecz na szczycie tabeli ${zKlubem(rywal.nazwa)}` : `mecz o awans ${zKlubem(rywal.nazwa)}`;
   return ile >= 10 && pa > ile - 5 && pb > ile - 5 ? `mecz o utrzymanie ${zKlubem(rywal.nazwa)}` : null; }
+
+/** Czy porażka w tym meczu przesądza spadek klubu (EM1: łzy na trybunach): mniej punktów, niż da się odrobić do ostatniego bezpiecznego miejsca. Liczone z tabeli, nic nie zapisuje. */
+export function spadekPoPorazce(s: StanGry, klubId: string): boolean {
+  const k = s.kluby[klubId], l = k && s.ligi[k.poziom - 1]; if (!l || !l.terminarz?.length || !l.kluby.includes(klubId)) return false; const zost = l.terminarz.length - (l.wyniki?.length ?? 0) - 1, n = l.kluby.length; if (zost < 0 || zost > 6) return false;
+  const ile = strefyTabeli(s, k.poziom, n).spadek; if (!ile || ile >= n) return false; const pkt = new Map(l.kluby.map((id) => [id, 0])); for (const kol of l.wyniki) for (const w of kol) { if (w.anulowany) continue; const r = Math.sign(w.gd - w.gg); pkt.set(w.dom, (pkt.get(w.dom) ?? 0) + (r > 0 ? 3 : r ? 0 : 1)); pkt.set(w.gosc, (pkt.get(w.gosc) ?? 0) + (r < 0 ? 3 : r ? 0 : 1)); }
+  const moje = pkt.get(klubId) ?? 0, inne = [...pkt].filter(([id]) => id !== klubId).map(([, p]) => p).sort((a, b) => b - a); return moje + 3 * zost < inne[n - ile - 1]; }
 
 export interface OpcjeOkazji { derby?: string | null; zgoda?: string | null; puchar?: boolean; /** mecz finałowy pucharu */ final?: boolean; wyjazd?: boolean; kolejka?: number; legenda?: Okazja["legenda"] }
 

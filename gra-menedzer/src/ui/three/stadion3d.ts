@@ -391,7 +391,7 @@ function materialKibica(lodS: { value: number } = U_LOD_SPRITE, barwy: Record<st
     sh.uniforms.uMaska = { value: maska }; podlaczRuchTlumu(sh.uniforms); sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uFala = U_KIB.uFala; sh.uniforms.uLatarki = U_KIB.uLatarki;
     for (const k of ["uEmocjeG", "uDoping", "uDopingG", "uTakt", "uOch", "uGwizdy", "uSzal"] as const) sh.uniforms[k] = U_KIB[k];
     sh.uniforms.uLodS = lodS; sh.uniforms.uCienK = U_CIEN; sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uRozbl = U_ROZBLASK; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; Object.assign(sh.uniforms, barwy);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYk;\nattribute float aKafel; attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aKurtka; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; uniform float uSzal; " + GLSL_UKLAD_DEKL + " uniform float uLodS; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;")
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYk; varying vec4 vRk; varying vec2 vSy;\nattribute float aKafel; attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aKurtka; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; uniform float uSzal; " + GLSL_UKLAD_DEKL + " uniform float uLodS; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 // ruch z DNA kibica (wspólny z kibicem 3D: zasoby/kibic3d.ts) — siedzi / wstaje, skacze, kołysze się, doping, „och”, gwizdy
 ${GLSL_RUCH}
@@ -401,6 +401,9 @@ vMlyn = mlyn; vKurtka = aKurtka;
 // samo krzesełko — z kamery TV widać było tylko głowy (kropki) na tle krzesełek. Teraz siedzący: dół kafla tuż nad siedziskiem,
 // czubek głowy 0,87 m nad nim (dorosły 1,79 m: 0,85–0,90 m), stojący: czubek ~1,79 m nad stopniem (punkt instancji = stopień + 0,45).
 float hK = mix(0.70, 1.0, wstal);
+// EM1: widz z płaskiej sylwetki też podnosi ręce — kafel dostaje miejsce nad głową i po bokach, ręce rysuje fragment (vRk: rodzaj 1 obie w górze, 2 jedna, 3 dłonie na głowie, 4 w objęciach; siła; klask; strona)
+vSy = vec2(position.x / 0.6 + 0.5, position.y / 1.2 + 0.5); vRk = vec4(0.0);
+{ float kR = rkA.x > 0.5 && rkA.x < 2.5 ? 1.0 : abs(rkA.x - 3.0) < 0.5 ? 2.0 : rkA.x < 0.5 && rkA.z > 0.8 ? 3.0 : abs(rkA.x - 4.0) < 0.5 ? 4.0 : 0.0; if (kR > 0.0 && rkW > 0.02) { float sK = aKafel >= 1000.0 ? -1.0 : 1.0; vRk = vec4(kR, rkW, rkA.x > 1.5 && rkA.x < 2.5 ? 1.0 - rkJ.z : 0.55 + rkA.y * 2.0 + rkJ.y, fract(ind * 71.3) > 0.5 ? 1.0 : -1.0); vSy = (vSy - vec2(0.5, 0.0)) * vec2(1.7, kR < 2.5 ? 1.42 : 1.02) + vec2(0.5, 0.0); transformed.x *= 1.7; transformed.y = (transformed.y + 0.6) * (kR < 2.5 ? 1.42 : 1.02) - 0.6; vMapUv = vec2(((aKafel >= 1000.0 ? 1.0 - vSy.x : vSy.x) + kx) / ${KIBICE_KOL}.0, (vSy.y + (${KIBICE_WIER}.0 - 1.0 - ky)) / ${KIBICE_WIER}.0); } }
 transformed.x += kol * (transformed.y + 0.6) + (fract(ind * 13.7) - 0.5) * 0.08 * (transformed.y + 0.6);
 transformed.y = (transformed.y + 0.6) * hK + mix(0.03, 0.14, wstal) + skok;
 #ifdef USE_INSTANCING
@@ -421,7 +424,7 @@ vYk = (modelMatrix * wpK).y;
 if (uLodS > 0.0 && distance((modelMatrix * wpK).xyz, cameraPosition) < uLodS * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // blisko: kibic 3D (ten sam próg per kibic co w kibic3d.ts)
 #endif`)
       .replace("#include <uv_vertex>", `#include <uv_vertex>\nfloat kx = mod(aKafel, ${KIBICE_KOL}.0), ky = floor(aKafel / ${KIBICE_KOL}.0);\nfloat ux = aKafel >= 1000.0 ? 1.0 - vMapUv.x : vMapUv.x; kx = mod(mod(aKafel, 1000.0), ${KIBICE_KOL}.0); ky = floor(mod(aKafel, 1000.0) / ${KIBICE_KOL}.0);\nvMapUv = vec2((ux + kx) / ${KIBICE_KOL}.0, (vMapUv.y + (${KIBICE_WIER}.0 - 1.0 - ky)) / ${KIBICE_WIER}.0);`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYk; uniform float uCienK; uniform float uNocWys; uniform float uRozbl;\nuniform sampler2D uMaska; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;\n" + GLSL_UBIOR_DEKL + GLSL_UBIOR)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYk; varying vec4 vRk; varying vec2 vSy; uniform float uCienK; uniform float uNocWys; uniform float uRozbl;\nuniform sampler2D uMaska; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;\n" + GLSL_UBIOR_DEKL + GLSL_UBIOR)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
 // sesja 7: nocą rozproszone światło jupiterów (odbite od murawy i band) na dolnych rzędach — wzorzec N4: jasne dolne rzędy, ciemna góra misy
 // wzorzec Lech–Cracovia (26.12): górny poziom też w świetle (spadek do 0,45 jak albedo krzesełek — nocWysKrzesel 0,42), a jasność
@@ -489,6 +492,16 @@ if (!gl_FrontFacing) { // widok od tyłu (kamera za trybuną): plecy kurtki i ty
     diffuseColor.rgb = mix(diffuseColor.rgb, dalK, dal);
     diffuseColor.a = mix(diffuseColor.a, step(yk, 0.9), dal); } }
 #endif
+if (vRk.x > 0.0) { // EM1: uniesione ręce sylwetki (metry w kaflu: x od osi, y od dołu kafla; barki 0,76, czubek głowy 1,17)
+  if (vSy.x < 0.0 || vSy.x > 1.0 || vSy.y > 1.0) diffuseColor.a = 0.0;
+  vec2 pR = vec2((vSy.x - 0.5) * 0.6, vSy.y * 1.2); float sR = pR.x > 0.0 ? 1.0 : -1.0; if (vRk.x < 1.5 || vRk.x > 2.5 || sR * vRk.w > 0.0) {
+    pR.x = abs(pR.x); float roz = clamp(vRk.z, 0.0, 1.2); vec2 bR = vec2(0.17, 0.77), lR = vRk.x > 3.5 ? vec2(0.36, 0.72) : vRk.x > 2.5 ? vec2(0.33, 0.98) : vec2(0.25 + 0.09 * roz, 1.03), dR = vRk.x > 3.5 ? vec2(0.48, 0.8) : vRk.x > 2.5 ? vec2(0.11, 1.15) : vec2(0.05 + 0.33 * roz, 1.36 - 0.06 * roz);
+    lR = mix(vec2(0.22, 0.52), lR, vRk.y); dR = mix(vec2(0.2, 0.3), dR, vRk.y); vec2 q1 = pR - bR, e1 = lR - bR, q2 = pR - lR, e2 = dR - lR; float t1 = clamp(dot(q1, e1) / dot(e1, e1), 0.0, 1.0), t2 = clamp(dot(q2, e2) / dot(e2, e2), 0.0, 1.0), d1 = length(q1 - e1 * t1) - 0.055, d2 = length(q2 - e2 * t2) - mix(0.046, 0.032, t2), d3 = length(pR - dR - normalize(e2) * 0.04) - 0.05, dd = min(d1, min(d2, d3)), pxR = fwidth(pR.y);
+    if (dd < pxR * 0.35) { vec3 skR = vec3(0.56, 0.36, 0.27) * (0.85 + 0.3 * vInd), rkR = skR;
+#ifdef KIB_KOLOR
+      rkR = tulow * (0.8 + 0.3 * vInd); if (kurtka < 0.5 && t2 > 0.1) rkR = skR;
+#endif
+      diffuseColor.rgb = d3 < min(d1, d2) || t2 > 0.93 ? skR : d1 < d2 ? rkR : rkR; diffuseColor.a = 1.0; } } }
 vec3 albKib = diffuseColor.rgb; // albedo kibica przed krokami sceny (np. przyciemnienie tłumu TV) — do nocnego światła trybun`);
   };
   m.customProgramCacheKey = () => "kibic-atlas";
@@ -902,7 +915,7 @@ float kat = sin(uCzas * ${mlyn ? "5.0" : "8.0"} + aFaza) * 0.6; float ck = cos(k
 transformed.xy = vec2(ck * transformed.x - sk * transformed.y, sk * transformed.x + ck * transformed.y);
 transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
 // 2.2.0: szalik w górze tylko w chwilach śpiewu (początek meczu, co ok. minutę i po golu) i nie u wszystkich; poza tym na szyi (zwój w kibic3d)
-{ float hSz = aHs.x, spiew = max(smoothstep(0.86, 0.97, cos(uCzas * 0.1)) * 0.6, smoothstep(0.55, 0.9, uEmocje) * 0.45) + 0.03; if (uSzal > 0.5) spiew = 1.05; else if (uSzal > 0.2) spiew = max(spiew, 0.42) /* SW5: część wita pilota szalikiem nad głową */; vWz = fract(hSz * 17.3); vSzY = uv.y - 0.5; transformed *= smoothstep(hSz - 0.03, hSz + 0.03, spiew) * step(aHs.y + 0.5, uWid); transformed.z += ${PRZED_KRZESLEM.toFixed(2)}; }`);
+{ float hSz = aHs.x, spiew = max(smoothstep(0.86, 0.97, cos(uCzas * 0.1)) * 0.6, smoothstep(0.55, 0.9, uEmocje) * 0.45) + 0.03; if (uSzal < -0.5) spiew = -0.1; /* po stracie i porażce szaliki w dół */ else if (uSzal > 0.5) spiew = 1.05; else if (uSzal > 0.2) spiew = max(spiew, 0.42) /* SW5: część wita pilota szalikiem nad głową */; vWz = fract(hSz * 17.3); vSzY = uv.y - 0.5; transformed *= smoothstep(hSz - 0.03, hSz + 0.03, spiew) * step(aHs.y + 0.5, uWid); transformed.z += ${PRZED_KRZESLEM.toFixed(2)}; }`);
         };
         mSz.customProgramCacheKey = () => "szalik2" + (mlyn ? "M" : "");
         szal = new THREE.InstancedMesh(gSz, mSz, ileSz);
@@ -910,7 +923,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
           v.set(baza[b * 3], baza[b * 3 + 1] + 1.16, baza[b * 3 + 2]); q.setFromAxisAngle(OS_Y, Math.atan2(-baza[b * 3], -baza[b * 3 + 2])); sc.set(1, 1, 1); mtx.compose(v, q, sc); szal.setMatrixAt(i, mtx); }
         szal.visible = mlyn;
         szal.frustumCulled = false; { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0, wid = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
-          let c = 0; if (obrysK.distanceToPoint(cam.position) < 110) { const gl = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, sp = Math.max(gl(0.86, 0.97, Math.cos(U_KIB.uCzas.value * 0.1)) * 0.6, gl(0.55, 0.9, U_KIB.uEmocje.value) * 0.45, U_KIB.uSzal.value > 0.5 ? 1.05 : U_KIB.uSzal.value > 0.2 ? 0.42 : 0) + 0.03; while (c < ileSz && hSz[kolSz[c]] < sp + 0.031) c++; } uWid.value = wid; sz0.count = c; /* tylko szaliki właśnie uniesione (kolejność wg progu; ten sam wzór co w shaderze) */ }; } // te same osoby co sylwetki (schowana trybuna/górny poziom, wychodzenie); LOD: dalej niż 110 m szalik ma < 1 px — nie rysujemy
+          let c = 0; if (obrysK.distanceToPoint(cam.position) < 110) { const gl = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, sp = Math.max(gl(0.86, 0.97, Math.cos(U_KIB.uCzas.value * 0.1)) * 0.6, gl(0.55, 0.9, U_KIB.uEmocje.value) * 0.45, U_KIB.uSzal.value > 0.5 ? 1.05 : U_KIB.uSzal.value > 0.2 ? 0.42 : 0) + 0.03; while (U_KIB.uSzal.value > -0.5 && c < ileSz && hSz[kolSz[c]] < sp + 0.031) c++; } uWid.value = wid; sz0.count = c; /* tylko szaliki właśnie uniesione (kolejność wg progu; ten sam wzór co w shaderze) */ }; } // te same osoby co sylwetki (schowana trybuna/górny poziom, wychodzenie); LOD: dalej niż 110 m szalik ma < 1 px — nie rysujemy
         grupa.add(szal);
       }
       // młyn: flagi na drzewcach i flagi wywieszone na płocie przed pierwszym rzędem (barwy klubu; tylko pełna grafika)
