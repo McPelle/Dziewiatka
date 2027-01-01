@@ -650,7 +650,7 @@ function* budujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu, wynik: S
         .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal); vRodzaj = rodzaj;");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform float uOdbicie; uniform float uOkna; uniform float uPodSila; uniform vec3 uPodKol; uniform float uNocWys; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla; uniform sampler2D uTrap;")
         .replace("#include <color_fragment>", `#include <color_fragment>
-float ny = abs(vNorW.y); float odbicieDach = 0.0; vec3 swiatloEl = vec3(0.0), odbicieNieba = vec3(0.0);
+float ny = abs(vNorW.y); float odbicieDach = 0.0; vec3 odbicieNieba = vec3(0.0); vec3 swiatloEl = vec3(0.0);
 if (vRodzaj < -5.0) { // powłoka elewacji (rodzaj = −10 − droga wzdłuż obrysu, m): bryty z pionowymi szwami co 2,6 m, słabsze poziome co 5,2 m
   vec2 ps = vec2((-vRodzaj - 10.0) / 2.6, vPosW.y / 5.2), sf = max(fwidth(ps), vec2(1e-4)), sk = abs(fract(ps) - 0.5), io = floor(ps), zan = 1.0 - smoothstep(vec2(0.25), vec2(0.7), sf);
   float szw = max(smoothstep(0.5 - 0.014 - sf.x, 0.5 - 0.014, sk.x) * zan.x, 0.45 * smoothstep(0.5 - 0.007 - sf.y, 0.5 - 0.007, sk.y) * zan.y), dol = 0.35 + 0.65 * smoothstep(26.0, 6.0, vPosW.y), fal = cos((fract(ps.x) - 0.5) * 6.2832);
@@ -695,7 +695,7 @@ if (vRodzaj < -5.0) { // powłoka elewacji (rodzaj = −10 − droga wzdłuż ob
   diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
 }
 // sesja 7: nocą jupitery świecą na boisko — trybuny ciemnieją z wysokością (wzorzec N4: jasne dolne rzędy, ciemna góra misy)
-if ((vRodzaj < 0.5 && vRodzaj > -5.0) || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach + odbicieNieba + swiatloEl;");
+if ((vRodzaj < 0.5 && vRodzaj > -5.0) || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach + odbicieNieba; totalEmissiveRadiance += swiatloEl;");
     };
     matTryb.customProgramCacheKey = () => (o.lekka ? "trybuna-krzesla4-l" : "trybuna-krzesla4"); matTryb.userData.shaderDlaLamberta = true; }
   const zrodla: MiejscaKibicow[] = [];
