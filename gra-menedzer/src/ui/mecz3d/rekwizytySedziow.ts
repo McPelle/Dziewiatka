@@ -71,13 +71,19 @@ function trzymajTablice(g: THREE.Object3D, r: Rig, tb: THREE.Object3D): void {
     for (const [reka, zn] of [[0, -1], [1, 1]] as const) { const R = d.r[reka ? 0 : 1], s = [1, 2, 3, 4].map((f) => stawyPalca(d, reka ? 0 : 1, f, CHWYTY.kij)), os = V(0, 0, 0); for (const w of s) os.add(w.p[0]).addScaledVector(w.n[0], 0.021).addScaledVector(w.d[0], 0.014); os.multiplyScalar(0.25);
       siegnij(r, reka, tb.localToWorld(a.set(zn * BELKA, 0, 0)).clone(), os, R.kc, R.dl, k(-zn, 0, 0), k(0, 0.94, 0.34 - 0.3 * (1 - gora)), k(zn, -0.35, -0.25), 1); } });
 }
-/** Gwizdek z palca wskazującego przy ustach: klip podnosi rękę do twarzy, a tu opuszcza dokładnie na usta tej osoby. */
+/** Środek ust osoby (linia między wargami, pozycja spoczynkowa modelu) — z siatki twarzy po kształtach tej osoby. */
+function srodekUst(m: THREE.SkinnedMesh): THREE.Vector3 | null {
+  const P = m.geometry.getAttribute("position"), L = m.geometry.morphAttributes.position ?? [], w = m.morphTargetInfluences ?? [], rel = m.geometry.morphTargetsRelative, v = V(0, 0, 0); let y = 0, n = 0, z = 0;
+  for (let i = 0; i < P.count; i++) { if (Math.abs(P.getX(i)) > 0.005 || Math.abs(P.getY(i) - 1.6917) > 0.006 || P.getZ(i) < 0.118) continue; const szew = Math.abs(P.getY(i) - 1.6917) < 0.0022; v.fromBufferAttribute(P, i); const b = v.clone(); L.forEach((a, j) => { const k = w[j]; if (k) { v.y += k * (a.getY(i) - (rel ? 0 : b.y)); v.z += k * (a.getZ(i) - (rel ? 0 : b.z)); } }); z = Math.max(z, v.z); if (szew) { y += v.y; n++; } }
+  return n ? V(0, y / n, z) : null;
+}
+/** Gwizdek z palca wskazującego przy ustach: klip podnosi rękę do twarzy, a tu ustnik wchodzi dokładnie między wargi tej osoby. */
 function gwizdekDoUst(r: Rig): void {
-  const gl = glowaRig(r), sk = czesciSiatki(r, ["Skora"])[0]?.skeleton, h = r.kosci.head, d = r.dlonie; if (!gl?.nos || !sk || !h || !d) return; const i = sk.bones.findIndex((b) => b.name === "head"); if (i < 0) return;
-  const inv = sk.boneInverses[i], usta = V(gl.nos.x, gl.nos.y - 0.037, gl.nos.z - 0.012).applyMatrix4(inv), kier = (x: number, y: number, z: number) => V(x, y, z).transformDirection(inv), F = kier(0, 0, 1), G = kier(0, 1, 0), L = kier(1, 0, 0), cel = V(0, 0, 0), a = V(0, 0, 0), q = new THREE.Quaternion();
+  const gl = glowaRig(r), sm = czesciSiatki(r, ["Skora"])[0], sk = sm?.skeleton, h = r.kosci.head, d = r.dlonie; if (!gl?.nos || !sk || !h || !d) return; const i = sk.bones.findIndex((b) => b.name === "head"); if (i < 0) return;
+  const inv = sk.boneInverses[i], usta = (srodekUst(sm) ?? V(gl.nos.x, gl.nos.y - 0.037, gl.nos.z - 0.012)).applyMatrix4(inv), kier = (x: number, y: number, z: number) => V(x, y, z).transformDirection(inv), F = kier(0, 0, 1), G = kier(0, 1, 0), L = kier(1, 0, 0), cel = V(0, 0, 0), a = V(0, 0, 0), q = new THREE.Quaternion();
   const kartka = d.chwyt[1]; /* poza gwizdkiem wraca chwyt kartki */
-  doHaka(r, () => { const k = r.jednorazowa; if (!k?.startsWith("sedziaGwizdek")) { d.chwyt[1] = kartka; return; } const hr = r.kosci.hand_r; if (!hr) return; r.korzen.updateMatrixWorld(true); h.localToWorld(cel.copy(usta)); const t = hr.getWorldPosition(a).distanceTo(cel), w = Math.max(0, Math.min(1, (0.62 - t) / 0.27)); if (w <= 0) { d.chwyt[1] = kartka; return; }
-    zacisnijNa(r, 0, "gwizdek"); const s = stawyPalca(d, 1, 1, CHWYTY.gwizdek), pkt = s.p[1].clone().lerp(s.p[2], 0.35).addScaledVector(s.n[1], 0.042); h.getWorldQuaternion(q); const sw = (v: THREE.Vector3) => v.clone().applyQuaternion(q), e = w * w * (3 - 2 * w);
+  doHaka(r, () => { const k = r.jednorazowa; r.gwizdanie = 0; if (!k?.startsWith("sedziaGwizdek")) { d.chwyt[1] = kartka; return; } const hr = r.kosci.hand_r; if (!hr) return; r.korzen.updateMatrixWorld(true); h.localToWorld(cel.copy(usta)); const t = hr.getWorldPosition(a).distanceTo(cel), w = Math.max(0, Math.min(1, (0.62 - t) / 0.27)); if (w <= 0) { d.chwyt[1] = kartka; return; }
+    zacisnijNa(r, 0, "gwizdek"); const s = stawyPalca(d, 1, 1, CHWYTY.gwizdek), pkt = s.p[1].clone().lerp(s.p[2], 0.35).addScaledVector(s.n[1], 0.042); h.getWorldQuaternion(q); const sw = (v: THREE.Vector3) => v.clone().applyQuaternion(q), e = w * w * (3 - 2 * w); r.gwizdanie = Math.max(0, e * 2 - 1); /* wargi otwierają się, gdy ustnik jest już blisko */
     siegnij(r, 0, cel, pkt, s.n[1], s.d[1], sw(F).negate(), sw(L).multiplyScalar(0.94).addScaledVector(sw(G), 0.34), V(-1, -0.8, 0.15).applyQuaternion(r.g!.getWorldQuaternion(new THREE.Quaternion())), e); });
 }
 

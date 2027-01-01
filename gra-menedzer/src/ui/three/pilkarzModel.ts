@@ -202,7 +202,7 @@ export interface Rig {
   /** 2.1.20 (pkt 37): skanowanie boiska — waga spojrzenia przez ramię (0..1; oczy idą z głową), licznik, kąt, numer spojrzenia */
   wSkan?: number; skanC?: number; skanCel?: number; skanYaw?: number; skanN?: number; przodGlowy?: THREE.Vector3; bokGlowy?: THREE.Vector3; wTyl?: number; wObr?: number; bardzoBlisko?: boolean; /** przesunięcie fazy LOD */ lodOff?: number; /** śledzony zawodnik (ruch3d/sledzenie): pełna jakość animacji bez względu na odległość */ priorytet?: boolean;
   /** Warstwa górna (łatka 1.7): poza górnej połowy ciała na tę klatkę (np. "radosc" — cieszynka w biegu), klip warstwy i jej waga */
-  gornaPoza?: string; gornaKlip?: string; gornaCel?: string; wGora?: number;
+  gornaPoza?: string; gornaKlip?: string; gornaCel?: string; wGora?: number; /** gwizdek między wargami 0..1: usta rozchylają się wokół ustnika (rekwizytySedziow, twarzZywa) */ gwizdanie?: number;
 }
 
 /** Hasz osoby (FNV-1a, bez znaku: `>>>`) — ten sam dla portretu i postaci 3D we wszystkich scenach. */
