@@ -76,7 +76,8 @@ async function testWznowienia() {
   w.zapamietajKariere("tabela");
   const r1 = w.wznowienieNaStarcie(); ok(r1?.zakladka === "tabela", "po ubiciu karty wraca do kariery na zakładkę Tabela");
   const r2 = w.wznowienieNaStarcie(); ok(!!r2, "druga próba wznowienia (np. ponowne ubicie) nadal wznawia");
-  const r3 = w.wznowienieNaStarcie(); ok(r3 === null, "trzecie ubicie z rzędu w ciągu 15 s → menu (bez pętli awarii)");
+  const r3 = w.wznowienieNaStarcie(); ok(!r2?.lekko && r3?.zakladka === "pulpit" && r3.lekko === true, "trzecie ubicie z rzędu → ta sama kariera, sam pulpit bez ostatniego okna");
+  ok(w.wznowienieNaStarcie()?.lekko === true && w.wznowienieNaStarcie() === null, "piąte ubicie z rzędu w ciągu 15 s → menu (bez pętli awarii)");
   w.zapamietajKariere("sklad"); w.zapomnijKariere(); ok(w.wznowienieNaStarcie() === null, "świadome wyjście do menu → następny start w menu");
   // autozapis: ciągłe klikanie co 1 s nie odkłada zapisu w nieskończoność
   let zapisy = 0; const t0 = Date.now();
