@@ -8,7 +8,8 @@ import { zacisnijDlon } from "../../../../src/ui/three/srodkiPirotechniczne3d";
 import type { Rig } from "../../../../src/ui/three/pilkarzModel";
 import { koszulkaPodWierzchem } from "../../../../src/ui/three/sprzet3d";
 import { geometriaOdziezyKroki, ubierzPodKoszulkeKroki } from "./osobyKroki";
-import { oddechKroku, odlozKroj, poKolei } from "./szybkieWczytanie";
+import { zKarty } from "./naKarcie";
+import { oddechKroku, odlozKroj, poCzekaniu, poKolei } from "./szybkieWczytanie";
 
 /** `zdj` — od kiedy pierwszy i drugi ma swoją koszulkę w dłoni, `pod` — kiedy podają je sobie, `potem` — od kiedy każdy ma koszulkę rywala na swój sposób (`jak`). */
 export interface ParaKoszulek { a: string; b: string; zdj: readonly [number, number]; pod: number; potem: number; jak: readonly [SposobWymiany, SposobWymiany] }
@@ -31,14 +32,16 @@ export class WymianaKoszulek {
   /** Co klatkę po końcowym gwizdku. `dlonie` — dłonie prowadzone przez scenkę mają pierwszeństwo przed ułożeniem ręki z koszulką. */
   klatka(pary: readonly ParaKoszulek[], t: number, postac: (id: string) => Postac | undefined, dlonie: (id: string) => { l?: unknown; r?: unknown } | null): void {
     for (const k of pary) {
-      const A = postac(k.a), B = postac(k.b); if (!A?.rig || !B?.rig) continue;
+      const A = postac(k.a), B = postac(k.b); if (!A?.rig || !B?.rig) continue; const para = `${k.a}|${k.b}`; if (!this.zPamieci.has(para)) this.zPamieci.set(para, zKarty([A.g, B.g])); else if (this.stan.get(k.a)?.etap === 3 && this.stan.get(k.b)?.etap === 3) { const w = this.zPamieci.get(para)!; this.zPamieci.set(para, Promise.resolve(() => undefined)); void w.then((f) => f()); }
+      /* zdjęcie koszulki podmieniło siatki dalszych planów: nowe też przychodzą zawczasu, zanim ktoś założy koszulkę rywala */ else if (t > k.potem - 1.6 && !this.drugie.has(para)) { this.drugie.add(para); const w = this.zPamieci.get(para)!; this.zPamieci.set(para, w.then(async (f) => { const g = await zKarty([A.g, B.g]); return () => { f(); g(); }; })); }
       for (const [id, p, q, zdj, jak] of [[k.a, A, B, k.zdj[0], k.jak[0]], [k.b, B, A, k.zdj[1], k.jak[1]]] as const) {
-        let s = this.stan.get(id); if (!s) { this.stan.set(id, (s = { etap: 0, ziarno: zaKolnierz((p.g.userData.podOsoba as { dna?: number } | undefined)?.dna ?? ziarnoOsoby(id)) })); const st = s; void poKolei(() => this.przygotuj(p, q, st), true); }
+        let s = this.stan.get(id); if (!s) { this.stan.set(id, (s = { etap: 0, ziarno: zaKolnierz((p.g.userData.podOsoba as { dna?: number } | undefined)?.dna ?? ziarnoOsoby(id)) })); const st = s; void poKolei(async () => { await this.zPamieci.get(para); poCzekaniu(); await this.przygotuj(p, q, st); }, true); }
         if (s.etap === 1 && !s.chwyta && t >= k.pod - 0.2 && t < k.pod) { s.chwyta = true; zacisnijDlon(p, 1, 1.05); } const chce = t >= k.potem ? 3 : t >= k.pod ? 2 : t >= zdj ? 1 : 0; while (s.etap < chce) { s.etap = (s.etap + 1) as Stan["etap"]; this.zmien(p, q, s, jak); }
         const reka = s.etap === 1 ? 0 : s.etap === 2 || (s.etap === 3 && jak === "wDloni") ? 1 : -1; if (reka < 0) continue; const D = dlonie(id); if (!(reka ? D?.l : D?.r)) gestZgiety(p, reka as 0 | 1, ...REKA_Z_KOSZULKA[reka as 0 | 1]);
       }
     }
   }
+  /** siatki obu osób na czas przebierania leżą w pamięci strony; po wszystkim znów tylko na karcie */ private zPamieci = new Map<string, Promise<() => void>>(); private drugie = new Set<string>();
   private maKroj = false;
   /** W trakcie meczu, bez pośpiechu: skóra tułowia (0,55 MB) i bryła warstwy spodniej (wspólna dla wszystkich, najcięższa część), żeby po gwizdku zostało tylko przeniesienie kształtu osoby. */
   zapas(p: Postac | undefined): void { if (this.maKroj || !p?.rig) return; this.maKroj = true; void przygotujTors(); const r = p.rig; void poKolei(async () => { try { (await geometriaOdziezyKroki(r, "podkoszulek", ["#15181e", "#15181e", "#15181e", "#15181e"]))?.dispose(); } catch (e) { console.warn("[mecz3d] warstwa spodnia", e); } }); }
@@ -53,8 +56,8 @@ export class WymianaKoszulek {
       const pod = podKoszulkaOsoby(p, this.war); if (pod.rodzaj === "termo" || pod.rodzaj === "kompresyjna") { const g = await geometriaOdziezyKroki(r, "podkoszulek", Array.from({ length: 4 }, () => pod.kolor || "#15181e")); if (g) odlozKroj(r, "podkoszulek", g); }
       else if (s.etap < 1 && (await przygotujTors())) { // skóra tułowia, pas spodenek i warstwa spodnia tej osoby: w krokach, w czasie uścisku dłoni
         koszulkaPodWierzchem(r, true); const Z: { siatki?: THREE.Object3D[]; pokaz?: () => void } = {}; p.g.userData.zdejmowanie = Z; try { await ubierzPodKoszulkeKroki(...([p, pod, p.g.userData.podMarka, !!this.war.lekka, this.war.poziom] as unknown as Parameters<typeof ubierzPodKoszulkeKroki>)); } finally { delete p.g.userData.zdejmowanie; }
-        if (Z.pokaz) { for (const m of Z.siatki ?? []) { await oddechKroku("tors po meczu"); await this.skompiluj?.(m); } if (s.etap < 1) s.pokaz = Z.pokaz; } }
-      for (const co of ["swoja", "rywala"] as const) { await oddechKroku("koszulka po meczu"); if (s.etap >= (co === "swoja" ? 1 : 2)) continue; const palce = r.poMikserze, m = koszulkaDoReki(p, co === "swoja" ? p : q, co === "swoja" ? 0 : 1, s.ziarno); m?.removeFromParent(); r.poMikserze = palce; if (m) { await this.skompiluj?.(m); if (s.etap < (co === "swoja" ? 1 : 2)) s[co] = m; } }
+        if (Z.pokaz) { for (const m of Z.siatki ?? []) { await oddechKroku("tors po meczu"); await this.skompiluj?.(m); poCzekaniu(); } if (s.etap < 1) s.pokaz = Z.pokaz; } }
+      for (const co of ["swoja", "rywala"] as const) { await oddechKroku("koszulka po meczu"); if (s.etap >= (co === "swoja" ? 1 : 2)) continue; const palce = r.poMikserze, m = koszulkaDoReki(p, co === "swoja" ? p : q, co === "swoja" ? 0 : 1, s.ziarno); m?.removeFromParent(); r.poMikserze = palce; if (m) { await this.skompiluj?.(m); poCzekaniu(); if (s.etap < (co === "swoja" ? 1 : 2)) s[co] = m; } }
     } catch (e) { console.warn("[mecz3d] koszulka do wymiany", e); }
   }
 }

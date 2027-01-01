@@ -36,25 +36,28 @@ export function rzadki(a: Atr): Rzadki {
 // Każda część ciała ma 81–105 kształtów po 12 B na wierzchołek, a przesunięty jest mniej niż co czwarty punkt; obok leżała skrócona kopia do szybkiego liczenia i trzecia, wysłana już na kartę. Pomiar (11 na 11,
 // iPhone Pro Max): 325 MB z 846 MB danych meczu. Zostaje sama skrócona: numer punktu i przesunięcie w 16 bitach (10 cm z dokładnością 1,5 µm). Pełna tablica powstaje na chwilę, gdy ktoś jej zażąda (wysłanie
 // kształtów na kartę, pętle po getX), i znika po tym zadaniu.
-interface Chudy { r: Rzadki; D: Tab | null; T: new (n: number) => Tab; ile: number }
+interface Chudy { r: Rzadki; D: Tab | null; T: new (n: number) => Tab; ile: number; /** wspólne zera, gdy kształt niczego nie rusza */ Z?: Tab; /** w którym obiegu ktoś ostatnio czytał */ u: number }
 const CHUDE = new WeakMap<object, Chudy>(), KOLEJKA = new Set<THREE.BufferAttribute>(), PELNE = new Set<THREE.BufferAttribute>(); let zegar = false;
-/** po ok. 10 ms pracy naraz, żeby nie zatrzymać obrazu */ const zaplanuj = (): void => { if (zegar) return; zegar = true; setTimeout(() => { zegar = false; const t0 = performance.now(); for (const Z of [PELNE, KOLEJKA]) for (const a of Z) { if (performance.now() - t0 > 10) { zaplanuj(); return; } Z.delete(a); if (Z === PELNE) zwin(a); else odchudz(a); } }, 0); };
+/** Pełna tablica, z której ktoś właśnie korzysta, zostaje jeszcze ok. pół sekundy (budowa osoby w krokach wraca do niej po każdym oddechu; zwijana od razu rozwijała się na nowo setki razy), ale wszystkie razem do 48 MB. */
+const TRZYMA = 5, NAJW_PELNYCH = 48e6; let obieg = 0, pelnychB = 0; const bajty = (x: unknown): number => (x as ArrayBufferView).byteLength;
+/** po ok. 10 ms pracy naraz, żeby nie zatrzymać obrazu */ const zaplanuj = (pilne = true): void => { if (zegar) return; zegar = true; setTimeout(() => { zegar = false; obieg++; const t0 = performance.now(); for (const a of KOLEJKA) { if (performance.now() - t0 > 10) { zaplanuj(); return; } KOLEJKA.delete(a); odchudz(a); }
+  for (const a of PELNE) { const c = CHUDE.get(a); if (c && obieg - c.u < TRZYMA && pelnychB < NAJW_PELNYCH) continue; if (performance.now() - t0 > 10) { zaplanuj(); return; } PELNE.delete(a); zwin(a); } if (PELNE.size) zaplanuj(false); }, pilne ? 0 : 100); };
 const doOdchudzenia = (a: Atr): void => { if ((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || CHUDE.has(a)) return; KOLEJKA.add(a as THREE.BufferAttribute); zaplanuj(); };
 /** kształt, który nie rusza tej części: jedna wspólna tablica zer danej długości */ const ZERA = new Map<string, Tab>(), pusta = (T: Chudy["T"], n: number): Tab => { const k = `${T.name}${n}`; let z = ZERA.get(k); if (!z) ZERA.set(k, (z = new T(n))); return z; };
 function rozwin(a: THREE.BufferAttribute, c: Chudy): Tab {
-  if (c.D) return c.D; const { nr, d, dz, ulamki } = c.r; if (!nr.length) return pusta(c.T, c.ile); const w = new c.T(c.ile) as Float32Array; for (let q = 0, k = 0; q < nr.length; q++, k += 3) { const i = nr[q] * 3; if (ulamki) { w[i] = d[k] / dz; w[i + 1] = d[k + 1] / dz; w[i + 2] = d[k + 2] / dz; } else { w[i] = d[k]; w[i + 1] = d[k + 1]; w[i + 2] = d[k + 2]; } }
-  c.D = w; PELNE.add(a); zaplanuj(); return w;
+  if (c.D) { c.u = obieg; return c.D; } if (c.Z) return c.Z; const { nr, d, dz, ulamki } = c.r; if (!nr.length) return (c.Z = pusta(c.T, c.ile)); const w = new c.T(c.ile) as Float32Array; for (let q = 0, k = 0; q < nr.length; q++, k += 3) { const i = nr[q] * 3; if (ulamki) { w[i] = d[k] / dz; w[i + 1] = d[k + 1] / dz; w[i + 2] = d[k + 2] / dz; } else { w[i] = d[k]; w[i + 1] = d[k + 1]; w[i + 2] = d[k + 2]; } }
+  c.D = w; c.u = obieg; pelnychB += bajty(w); PELNE.add(a); zaplanuj(false); return w;
 }
 /** Pełna tablica znika; zmieniona w międzyczasie zapisuje się od nowa. */
 function zwin(a: THREE.BufferAttribute): void {
   const c = CHUDE.get(a), D = c?.D; if (!c || !D) return; const { nr, d, dz, ulamki } = c.r, n = c.ile / 3; let q = 0, te = a.version === c.r.w; const T = ulamki ? new (c.T as unknown as Float32ArrayConstructor)(1) : null, w = (x: number) => { if (!T) return x; T[0] = x / dz; return T[0]; };
   for (let i = 0, k = 0; te && i < n; i++, k += 3) if (q < nr.length && nr[q] === i) { const e = q++ * 3; te = D[k] === w(d[e]) && D[k + 1] === w(d[e + 1]) && D[k + 2] === w(d[e + 2]); } else te = D[k] === 0 && D[k + 1] === 0 && D[k + 2] === 0;
-  if (!te) { c.r = policz({ D, s: 3, o: 0, dz: a.normalized ? DZIELNIK(D) : 1, n }, a.version); c.r.src = null; } c.D = null;
+  if (!te) { c.r = policz({ D, s: 3, o: 0, dz: a.normalized ? DZIELNIK(D) : 1, n }, a.version); c.r.src = null; c.Z = undefined; } pelnychB -= bajty(D); c.D = null;
 }
 /** Atrybut kształtu bez pełnej tablicy; `array` (i getX, getY, getZ) działa jak dotąd. */
 export function odchudz(a: THREE.BufferAttribute): void {
-  if (CHUDE.has(a) || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.itemSize !== 3) return; const D = a.array as unknown as Tab; if (!(D instanceof Float32Array || D instanceof Int16Array || D instanceof Int8Array)) return; const c: Chudy = { r: policz(widok(a), a.version), D: null, T: D.constructor as Chudy["T"], ile: D.length }; c.r.src = null; RZ.delete(a); CHUDE.set(a, c);
-  Object.defineProperty(a, "array", { configurable: true, enumerable: true, get: () => rozwin(a, c), set: (v: unknown) => { CHUDE.delete(a); PELNE.delete(a); Object.defineProperty(a, "array", { configurable: true, enumerable: true, writable: true, value: v }); } });
+  if (CHUDE.has(a) || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.itemSize !== 3) return; const D = a.array as unknown as Tab; if (!(D instanceof Float32Array || D instanceof Int16Array || D instanceof Int8Array)) return; const c: Chudy = { r: policz(widok(a), a.version), D: null, T: D.constructor as Chudy["T"], ile: D.length, u: 0 }; c.r.src = null; RZ.delete(a); CHUDE.set(a, c);
+  Object.defineProperty(a, "array", { configurable: true, enumerable: true, get: () => rozwin(a, c), set: (v: unknown) => { if (c.D) pelnychB -= bajty(c.D); CHUDE.delete(a); PELNE.delete(a); Object.defineProperty(a, "array", { configurable: true, enumerable: true, writable: true, value: v }); } });
 }
 /** Kształty wszystkich części wczytanego modelu (także tych, których teraz nikt nie rysuje: inne wzory butów). */
 export const odchudzModel = (o: THREE.Object3D): void => o.traverse((x) => { const g = (x as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (g?.morphAttributes) for (const l of Object.values(g.morphAttributes)) for (const a of l ?? []) doOdchudzenia(a as Atr); });
@@ -95,6 +98,7 @@ export async function petlaPo(l: unknown, f: (a: never, i: never, l: never) => v
 /** Ustawienia modułów na czas budowy jednej osoby: ktoś inny w przerwie między krokami dostaje swoje, a po niej wracają tamte. */
 export const KONTEKSTY: { daj: () => unknown; wez: (w: never) => void }[] = [];
 const poKlatce = (): Promise<void> => new Promise((ok) => { let byl = false; const r = () => { if (!byl) { byl = true; ok(); } }; if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 120); });
+/** Po czekaniu na coś obok (program shadera, dane z karty): to nie była praca tego kroku. */ export const poCzekaniu = (): void => { ostOddech = performance.now(); };
 export const oddechKroku = async (miejsce?: string): Promise<void> => {
   const G = globalThis as { __krokiBudowy?: (number | [number, string, string])[]; __pieczeLekko?: boolean }, ms = performance.now() - ostOddech; if (G.__krokiBudowy && ostOddech) G.__krokiBudowy.push(miejsce ? [ms, ostMiejsce, miejsce] : ms); if (miejsce) ostMiejsce = miejsce;
   const lekko = G.__pieczeLekko, K = KONTEKSTY.map((k) => k.daj()); G.__pieczeLekko = false;

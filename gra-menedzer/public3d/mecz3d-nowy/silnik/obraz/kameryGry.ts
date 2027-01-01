@@ -85,7 +85,7 @@ export class KameryGry {
     // ktoś między kamerą a prowadzonym: kamera unosi się, aż widać zawodnika od kolan w górę ponad głową zasłaniającego
     let nad = y; for (const [ox, oz] of s.inni ?? []) { const wx = ox - x, wz = oz - z, wz1 = wx * ex + wz * ez; if (wz1 < 0.5 || wz1 > L - 0.7 || Math.abs(wx * px + wz * pz) > 0.75) continue; nad = Math.max(nad, Math.min(y + 1.7, (1.88 * L - 0.45 * wz1) / (L - wz1))); } if (nowy) this.gora.ustaw(nad - y); else this.gora.krok(nad - y, nad - y > this.gora.x ? 5 : 1.6, dt); y += Math.max(0, this.gora.x);
     // przy linii i w rogu: kamera nie wchodzi w ścianę, bandę ani ławkę — podchodzi bliżej i trochę wyżej
-    const gx = sala ? sala.X - 0.7 : HX + (this.d === "11" ? 5.5 : 4), gzP = sala ? sala.Zs - 0.7 : HZ + (this.d === "11" ? 3.6 : 3), gzT = sala ? sala.Zn - 0.7 : gzP; x = kl(x, -gx, gx); z = kl(z, -gzT, gzP); y += Math.hypot(x - x0, z - z0) * 0.55;
+    const gx = sala ? sala.X - 0.7 : HX + (this.d === "11" ? 5.5 : 4), zaL = this.d === "11" ? 2 : 0.9 /* za linią stoją trenerzy i rezerwowi: kamera zostaje przed nimi */, gzP = Math.min(HZ + zaL, sala ? sala.Zs - 0.7 : 99), gzT = Math.min(HZ + zaL, sala ? sala.Zn - 0.7 : 99); x = kl(x, -gx, gx); z = kl(z, -gzT, gzP); y += Math.hypot(x - x0, z - z0) * 0.55;
     if (Math.abs(x) > HX - 0.6 && Math.abs(z) < (this.d === "11" ? 5.2 : 3.6)) y = Math.max(y, BRAMKA_Y[this.d] + 0.95); // za bramką patrzy ponad poprzeczką
     const unies = kl(s.pilka[1] - 2.5, 0, 14) * (db < 45 ? 0.55 : 0.3); if (nowy) this.ay.ustaw(unies); else this.ay.krok(unies, 3.4, dt); const tx = this.px.x + ex * przod, tz = this.pz.x + ez * przod; this.kier = [ex, ez];
     return { rodzaj: "tv", poz: [x, y, z], cel: [tx, this.ay.x, tz], fov: this.fovPion(fov, s.aspekt) };
