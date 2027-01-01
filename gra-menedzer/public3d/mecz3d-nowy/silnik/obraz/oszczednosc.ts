@@ -68,3 +68,9 @@ export function oszczedneOdbicie(lustro: THREE.Mesh): void {
 export const przedKlatka = new Set<(r: THREE.WebGLRenderer, kam: THREE.Camera) => void>();
 poOstatniejScenie(() => przedKlatka.clear()); // trybuny zamkniętego meczu nie zostają w pamięci
 export function przygotujKlatke(r: THREE.WebGLRenderer, kam: THREE.Camera): void { if (!przedKlatka.size) return; kam.updateMatrixWorld(); for (const f of przedKlatka) { try { f(r, kam); } catch { przedKlatka.delete(f); } } }
+
+// ——— jakość wybrana w Ustawieniach gry ———
+/** „Wysoki” ma być lżejszy od „4K” także na ekranie o gęstości 3 (iPhone Pro Max), gdzie oba dawały pełną rozdzielczość: 2,6 piksela na punkt, czyli 3/4 pikseli „4K”. Resztę robi wydajnosc.profilWgGracza. */
+export function wysokiPonizej4K<P extends { skalaMax: number; skalaMin: number }>(p: P, wybor: string, dpr: number): P {
+  if (wybor !== "wysoki") return p; const skalaMax = +Math.min(p.skalaMax, 2.6 / Math.max(1, dpr)).toFixed(3); return { ...p, skalaMax, skalaMin: Math.min(p.skalaMin, skalaMax) };
+}

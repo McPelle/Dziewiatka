@@ -1,6 +1,6 @@
 // Przyciski zależne od sytuacji: te same cztery + dwa z gry (Sterowanie.tsx, ikony 3D gry), a zmienia się podpis i to, które działają — jak w grach na telefon, gdzie przy karnym
 // zostaje sam strzał, przy rożnym jest wrzutka i krótkie rozegranie, a bramkarz z piłką w rękach ma wyrzut i wykop. Reguły z trzech silników (gracz.ts), więc podpis mówi dokładnie to, co się stanie.
-// Przepisy: z wkopnięcia w futsalu nie można strzelić bezpośrednio (Przepis 15), z autu ręką też nie (Przepis 15 gry 11-osobowej), więc strzał jest wtedy nieczynny.
+// Przepisy: z wkopnięcia w futsalu nie można strzelić bezpośrednio (Przepis 15), z autu ręką też nie (Przepis 15 gry 11-osobowej), więc strzał jest wtedy nieczynny. Nieczynny przycisk znika: przygaszony ginął na tle band i trybun.
 import type { Akcja } from "../../../../src/ui/mecz3d/hud/Sterowanie";
 import type { OdgrywaczGra } from "../odgrywaczGra";
 

@@ -63,7 +63,7 @@ const Przycisk = memo(function Przycisk({ d, x, y, D, H, nl, np, glowny, jasne, 
   const pusc = () => { setWcis(false); cancelAnimationFrame(raf.current); const s = d.sila ? Math.max(0.15, Math.min(1, (performance.now() - t0.current) / LADUJE)) : 1; if (d.sila) pasek(d, -1); onAkcja(d.akcja, s); };
   const dotyk = useWieloDotyk({ start: wcisk, koniec: pusc, czynny: !nieaktywny }); useEffect(() => () => cancelAnimationFrame(raf.current), []);
   return (
-    <div data-testid={`przycisk-${d.akcja}`} role="button" aria-label={d.podpis.toLowerCase()} aria-disabled={nieaktywny} ref={dotyk as never} style={{ position: "absolute", left: x - D / 2, top: y - D / 2, width: D, height: D, opacity: nieaktywny ? 0.3 : wcis ? 1 : powtorzony ? 0 : przygas ? 0.3 : 0.9, transition: "opacity .14s" }}>
+    <div data-testid={`przycisk-${d.akcja}`} role="button" aria-label={d.podpis.toLowerCase()} aria-disabled={nieaktywny} ref={dotyk as never} style={{ position: "absolute", left: x - D / 2, top: y - D / 2, width: D, height: D, opacity: nieaktywny ? 0 : wcis ? 1 : powtorzony ? 0 : przygas ? 0.3 : 0.9, pointerEvents: nieaktywny ? "none" : undefined, transition: "opacity .14s" }}>
       <div style={{ ...POLE, width: D, height: D, transform: wcis ? "scale(.95)" : "none", transition: wcis ? "transform .05s" : "transform .16s ease-out" }}>
         <div style={{ ...POLE, opacity: wcis ? 0 : 1 }} dangerouslySetInnerHTML={H_(spocz)} /><div style={{ ...POLE, opacity: wcis ? 1 : 0, transition: wcis ? "none" : "opacity .18s" }} dangerouslySetInnerHTML={H_(naci)} />
       </div>

@@ -1,16 +1,17 @@
 #!/usr/bin/env node
-// node narzedzia/szczyt-pamieci.mjs [--co=11|futsal|plaza] [--mecze=3] [--min=3] [--hash=…] [--profil=iphone17promax] [--limit=650] [--strona=950] — największe zużycie pamięci od wejścia w mecz (wczytywanie) przez pierwsze
-// minuty gry, w wielkości ekranu telefonu (956×440, gęstość 3, najwyższa jakość „4K”), w kilku meczach z rzędu w tej samej karcie przeglądarki (poprzedni zamknięty, następny z innym rywalem).
+// node narzedzia/szczyt-pamieci.mjs [--co=11|futsal|plaza] [--mecze=3] [--min=3] [--hash=…] [--profil=iphone17promax] [--limit=650] [--strona=950] [--ci-sami] — największe zużycie pamięci od wejścia w mecz (wczytywanie) przez pierwsze
+// minuty gry, w wielkości ekranu telefonu (956×440, gęstość 3, najwyższa jakość „4K”), w kilku meczach z rzędu w tej samej karcie przeglądarki (poprzedni zamknięty, następny z innym rywalem;
+//   `--ci-sami`: ten sam mecz jeszcze raz — co wtedy rośnie, jest wyciekiem, a nie nowymi ludźmi).
 //   karta  — pamięć grafiki: tekstury + bufory siatek + cele rysowania + płótno (limit 650 MB, także przy wejściu);
 //   strona — sterta JavaScriptu i tablice siatek po odśmieceniu, czyli to, czego przeglądarka nie może oddać. W telefonie dochodzi do tego przejściowo to, czego jeszcze nie odśmieciła (kolumna „surowo”).
 import { bezObrazu, otworz, pominWyjscie, UA } from "./przegladarka.mjs"; import { licznikKarty } from "./pamiecKarty.mjs";
-const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, CO = arg("co", "11"), PR = arg("profil", "iphone17promax"), MIN = Number(arg("min", "3")), ILE = Number(arg("mecze", "1")), LIM = Number(arg("limit", "650")), LIMS = Number(arg("strona", "950")), t0 = Date.now(), T = (...x) => console.log(String(Math.round((Date.now() - t0) / 1000)).padStart(4), ...x), MB = (x) => Math.round(x / 1048576);
+const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, CO = arg("co", "11"), PR = arg("profil", "iphone17promax"), MIN = Number(arg("min", "3")), ILE = Number(arg("mecze", "1")), LIM = Number(arg("limit", "650")), LIMS = Number(arg("strona", "950")), CI_SAMI = process.argv.includes("--ci-sami"), t0 = Date.now(), T = (...x) => console.log(String(Math.round((Date.now() - t0) / 1000)).padStart(4), ...x), MB = (x) => Math.round(x / 1048576);
 const HASH = { 11: "tylko=scena&ziarno=5&noc=1&widzowie=43000&para=Lech Poznań|Śląsk Wrocław", futsal: "tylko=hala&dysc=futsal", plaza: "tylko=hala&dysc=plaza" }[CO], ex = arg("hash", "");
 const s = await otworz({ hash: `${ex ? ex + "&" : ""}profil=${PR}&${HASH}`, ua: UA.iphone, okno: { width: 956, height: 440 }, dpr: 3, przed: licznikKarty, start: (p) => p.addInitScript(bezObrazu) }), p = s.p, cdp = await p.context().newCDPSession(p); await p.evaluate((kto) => { window.__czasNaKlatke = 0.2; window.__kartaKto = kto; }, process.argv.includes("--kto"));
 const stan = () => p.evaluate(() => { const k = window.__karta?.(), o = window.__boisko; return k && { karta: k.tekstury + k.bufory + k.cele + k.plotno, tek: k.tekstury, buf: k.bufory, cele: k.cele, plotno: k.plotno, etap: o?.t > 0.2 ? `gra ${Math.floor(o.o?.m?.min ?? 0)}'` : Object.keys(window.__startSceny ?? {}).at(-1) ?? "start" }; });
 const zle = [];
 for (let mecz = 1; mecz <= ILE; mecz++) {
-  if (mecz > 1) { await p.evaluate((n) => { window.__startSceny = undefined; window.__nastepnyMecz(n); }, mecz - 1); await p.waitForFunction(() => !window.__boisko || window.__boisko.t < 0.2, null, { timeout: 60000 }).catch(() => undefined); }
+  if (mecz > 1) { await p.evaluate(([n, c]) => { window.__startSceny = undefined; window.__nastepnyMecz(n, c); }, [mecz - 1, CI_SAMI]); await p.waitForFunction(() => !window.__boisko || window.__boisko.t < 0.2, null, { timeout: 60000 }).catch(() => undefined); }
   let karta = { karta: 0 }, strona = { r: 0 }, surowo = { r: 0 }, koniec = false, nr = 0; const etapy = new Map();
   const probka = async () => { try {
     const q = await stan(); if (!q) return; const h = await cdp.send("Runtime.getHeapUsage"), sur = MB(h.usedSize) + MB(h.backingStorageSize ?? 0); if (q.karta > karta.karta) karta = { ...q, opis: await p.evaluate(() => window.__karta().opis.slice(0, 16)) }; if (sur + q.karta > surowo.r) surowo = { r: Math.round(sur + q.karta), etap: q.etap };
