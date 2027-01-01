@@ -36,7 +36,7 @@ export function kompletyKlubuFP(nazwa: string, dysc?: "futsal" | "plaza"): Retur
   const k = kity({ nazwa }), r = (dysc === "plaza" ? STROJE_PLAZY : STROJE_HALI)[nazwa]; if (!r) return k;
   const NAZWY = ["Domowy", "Wyjazdowy", "Trzeci"], ROLE = ["dom", "wyj", "trzeci"] as const;
   const zbierz = (mam: readonly StrojHali[], reszta: Kit[], br: boolean): Kit[] => {
-    const o = mam.map(([baza, dodatek, spodenki, getry, w], i): Kit => ({ nazwa: br ? `Bramkarski ${i + 1}` : NAZWY[i], baza, dodatek, wzor: w === "rekaw" || w === "pasy" ? w : "jednolity", ...(w === "prazki" ? { wzorSvg: "prazki" as const } : {}), spodenki, getry, kolnierz: reszta[i]?.kolnierz, rola: br ? "br" : ROLE[i], prawdziwy: true }));
+    const o = mam.map(([baza, dodatek, spodenki, getry, w], i): Kit => ({ nazwa: br ? `Bramkarski ${i + 1}` : NAZWY[i], baza, dodatek, wzor: w === "rekaw" || w === "pasy" ? w : "jednolity", ...(w === "prazki" || w === "pasSrodek" ? { wzorSvg: w } : {}), spodenki, getry, kolnierz: reszta[i]?.kolnierz, rola: br ? "br" : ROLE[i], prawdziwy: true }));
     for (const x of [...reszta.filter((q) => o.every((y) => roznicaKolorow(y.baza, q.baza) > 150)), ...reszta]) if (o.length < 3 && !o.some((y) => y.baza === x.baza)) o.push({ ...x, nazwa: br ? `Bramkarski ${o.length + 1}` : NAZWY[o.length], rola: br ? "br" : ROLE[o.length] });
     return o;
   };
