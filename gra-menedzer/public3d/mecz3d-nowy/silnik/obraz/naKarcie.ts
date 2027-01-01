@@ -51,7 +51,7 @@ async function odbierz(): Promise<void> {
 function oddaj(a: Zrodlo): void {
   if (czytane.has(a) /* ktoś na niej liczy: zostaje, żeby nie wracała z karty co klatkę */ || ZOSTAJE.has(a) || !wPamieci(a)) return; const D = a.array as unknown as Tab, z = D?.byteLength ? bufory.get(D) : undefined; if (!z || !zyje(z)) return;
   stanKarty.oddane++; stanKarty.mb += D.byteLength / 1048576; oddane.set(a, z); wlasciciel.set(z.b, a); dlugosc.set(a, D.byteLength); rodzaj.set(a, D.constructor as new (b: ArrayBuffer) => Tab);
-  zabierzTablice(a as unknown as Leniwy, zKartyTeraz);
+  zabierzTablice(a as unknown as Leniwy, zKartyTeraz); /* próba: co z oddanych przeżyje mecz */ (globalThis as { __kartaSpis?: Set<WeakRef<object>> }).__kartaSpis?.add(new WeakRef(a));
 }
 /** Przepis na oddaną tablicę (leniwaTablica.ts): odczyt od razu, więc strona czeka na kartę; kto wie wcześniej, że będzie czytał, bierze je przez `zKarty`. */
 function zKartyTeraz(a: Leniwy): Tab {
@@ -112,6 +112,9 @@ export const osobyNaKarcie = (o: THREE.Object3D): void => {
   for (const w of (globalThis as { __wzorzec?: () => THREE.Object3D[] }).__wzorzec?.() ?? []) w.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) for (const g of siatkiCzesci(m)) for (const a of atrybuty(g)) zostaje(a); });
   ludzkie((m, g) => { if (g.index) zostaje(g.index as unknown as Zrodlo); let k: THREE.Object3D = m; while (k.parent && !k.userData.podOsoba && !k.userData.rig) k = k.parent; for (const a of atrybuty(g)) { const c = czyja.get(a); if (c === undefined) czyja.set(a, k.id); else if (c !== k.id) zostaje(a); } });
   ludzkie((_, g) => tylkoNaKarcie(g)); wracajcie(); };
+/** Próba „za wcześnie” (narzedzia/test-tablic.mjs): najgorszy przypadek — wszystkie narysowane tablice ludzi trafiają na kartę, zanim wiadomo, które są wspólne; potem zwykły przydział. Zwraca, ile oddano. */
+(globalThis as { __zaWczesnie?: (o: THREE.Object3D) => number }).__zaWczesnie = (o) => { const L = new Set<Zrodlo>(); o.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isSkinnedMesh) for (const g of siatkiCzesci(m)) if (!g.userData.wspolna) for (const a of atrybuty(g)) if (a.usage === THREE.StaticDrawUsage) L.add(a); });
+  let n = 0; for (const a of L) { ZOSTAJE.delete(a); zapisane.delete(a); czytane.delete(a); oddaj(a); if (!wPamieci(a)) n++; } osobyNaKarcie(o); return n; };
 /** Tekstura tego meczu, której nikt już nie przemaluje: po wysłaniu znikają bajty wszystkich poziomów. */
 export function teksturaNaKarcie(t: THREE.Texture | null | undefined): void {
   if (!t || t.userData.wspolna || zapisane.has(t)) return; zapisane.add(t); const byl = t.onUpdate as ((t: THREE.Texture) => void) | null;

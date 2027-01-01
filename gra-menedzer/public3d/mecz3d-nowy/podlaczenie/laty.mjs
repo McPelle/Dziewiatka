@@ -423,6 +423,8 @@ export const LATY = {
     { opis: "kamera na rusztowaniu patrzy na boisko", opcja: true, szukaj: 'y: 4, rotY: Math.PI, rodzaj: "rusztowanie"', zamien: 'y: 4, rotY: 0, rodzaj: "rusztowanie"' },
   ],
   "src/ui/three/opaski3d.ts": [
+    // klucz tych pamięci to numer siatki getra z wczytanego modelu, a model znika po meczu: następny mecz nigdy do nich nie trafi, a leżały do limitu (4–28 MB)
+    { opis: "pierścienie opasek i przekroje getrów oddane po meczu", szukaj: 'const geoOpasek = new PamiecMB<string, THREE.BufferGeometry>("opaski", () => limitBajtow("opaski"), (g) => g.dispose());\n', zamien: 'const geoOpasek = new PamiecMB<string, THREE.BufferGeometry>("opaski", () => limitBajtow("opaski"), (g) => g.dispose());\n((globalThis as { __poMeczu?: Set<() => void> }).__poMeczu ??= new Set()).add(() => { geoOpasek.wyczysc(); przekroje.wyczysc(); });\n' },
     { opis: "getr na kształt osoby: tylko niezerowe morfy", szukaj: "for (const j of akt) { const m = M[j], w = wplywy[j]; for (let i = 0; i < nz; i++) {", zamien: "for (const j of akt) { const m = M[j], w = wplywy[j]; if (rel && m.count === nz) { dodajMorf(d, m as never, w); continue; } for (let i = 0; i < nz; i++) {" },
     { opis: "getr na kształt osoby: import", szukaj: "export function naKsztaltOsoby(g: THREE.BufferGeometry,", zamien: `import { dodajMorf } from ${JSON.stringify(SZYBKO)};\nexport function naKsztaltOsoby(g: THREE.BufferGeometry,` },
   ],

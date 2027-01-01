@@ -29,6 +29,8 @@ Ze wszystkich musi być „✓”. Próby na iPhonie udają też jego bezpieczny
 |---|---|
 | `test-latek.mjs`, `typy-latek.mjs`, `wloz-do-gry.mjs --sprawdz` | łatki pasują do źródeł gry, typy bez nowych błędów, w kodzie startowym 0 plików nowego meczu |
 | `test-silnika.mjs`, `test-dyscyplin.mjs` (`--wznowienia --seria --sytuacje --izolacja`), `test-rozgrywek.mjs`, `test-obiektow.mjs`, `test-przyciskow.mjs` | zasady, statystyki trzech silników, rozgrywki hali i plaży, obiekty, podpisy i położenie przycisków |
+| `test-tablic.mjs --co=11\|futsal\|plaza` | tablice ludzi między meczami: wszystkie naraz trafiają na kartę za wcześnie (najgorszy przypadek, w grze raz na kilka meczów), a potem gra następny mecz; niczego nie brakuje, także gdy mecz zamknie się od razu, i nic bez danych nie przeżywa meczu |
+| `test-modelu.mjs --co=11\|futsal\|plaza` (`--odmowa=14000`, `--cpu=4`) | wejście w mecz, gdy model zawodnika jest gotowy późno: mecz czeka, nikt nie powstaje z prostych brył |
 | `test-szybkich.mjs` | szybkie wersje liczenia głowy, twarzy i kształtu osób dają to samo co funkcje gry, które w meczu zastępują; `test-latek.mjs` pilnuje, czy gra ich od tamtej pory nie zmieniła |
 | `test-wczytania.mjs` | wczytywanie nie zwolniło wobec wersji z 31.12.2026 18:06: czas do pierwszej klatki, łączna praca i liczba kroków powyżej 200 ms (próg +35%; puszczać bez innych programów obok) |
 | `test-kamery.mjs` | kamera transmisji bez przeglądarki (minuta): wielkość zawodników na ekranie telefonu, piłka w kadrze, akcja nie pod przyciskami i mini-mapą, wolni partnerzy widoczni |
