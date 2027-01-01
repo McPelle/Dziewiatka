@@ -179,9 +179,11 @@ const NAZWA_ELEMENTU: Record<RodzajOprawy, string> = { sektorowka: "sektorówka"
 /** rdzenie haseł już policzone (klub|hasło) — lista innych klubów jest przeglądana przy każdej oprawie */
 const RDZENIE = new Map<string, string>();
 /** Nowa oprawa klubu — deterministyczna z ziarna (klub, sezon, kolejka, licznik opraw) i NIEPOWTARZALNA (podpis w s.oprawyUzyte). */
+/** Skrót podpisu dawnej oprawy: lista zostaje krótka w zapisie gry, a oprawa sprzed 30 sezonów i tak nie wróci (dawniej najstarsze podpisy były kasowane). */
+export const skrotPodpisu = (x: string): string => { let a = 2166136261, b = 5381; for (let i = 0; i < x.length; i++) { const c = x.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = (Math.imul(b, 33) ^ c) | 0; } return `#${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`; };
 export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
   const uzyteL = ((s.oprawyUzyte ??= {})[k.nazwa] ??= []);
-  const uzyte = new Set(uzyteL);
+  const uzyte = new Set(uzyteL), swieze = uzyteL.length > 1200 ? uzyteL.filter((x) => x[0] !== "#") : uzyteL;
   const tz = tozsamosc(s, k), rtz = tozsamosc(s, o.rywal);
   const L0 = new Los(`oprawa:${k.id}:${s.sezon}:${s.kolejka}:${o.sektor}:${o.licznik ?? 0}:${uzyteL.length}`);
   const sl = slotyKlubu(s, k, tz, o.rywal, rtz, o.okazja);
@@ -196,7 +198,7 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
   for (let proba = 0; proba < 90 && !wynik; proba++) {
     const L = L0.pod(String(proba));
     const rodzaj = L.wazony(wagiRodzajow(tz, o));
-    const motyw = motywOkazji(L, tz, o.okazja, o.rywal, obrazyObce, uzyteL);
+    const motyw = motywOkazji(L, tz, o.okazja, o.rywal, obrazyObce, swieze);
     const uklad = L.jeden(UKLADY);
     const odwr = L.szansa(0.4);
     let kol: string[] = odwr ? [kolKlubu[1], kolKlubu[0]] : [kolKlubu[0], kolKlubu[1]];
@@ -219,7 +221,7 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
     const wielka = zObrazem && o.okazja.typ !== "pamiec" && Ls.szansa(duzaOk ? 0.94 : 0.86) ? wielkaScena(Ls, tz, o.okazja, o.okazja.typ === "derby" || o.okazja.typ === "zgoda" ? barwyKlubu(o.rywal.nazwa) : undefined, { klub: k.nazwa, ksztalt: motyw.ksztalt, ostatnie: uzyteL.filter((x) => x.startsWith("sektorowka|") || x.startsWith("dwupoziomowa|")).slice(-2).map(stylZPodpisu), haslo: h.glowne }) : undefined;
     const kart = w.find((x) => x.typ === "kartony"), szal = w.find((x) => x.typ === "szaliki"), wyglad = wielka ? odciskSceny(wielka) : rodzaj === "kartoniada" && kart?.typ === "kartony" ? `${kart.wzor}:${kart.tekst ?? ""}:${kart.pole ?? ""}` : szal?.typ === "szaliki" ? szal.uklad : pir && rodzaj === "pirotechniczna" ? `dym ${pir.dym ?? "biały"}` : rodzaj === "transparent_malowany" ? "" : `s${styl}`;
     const podpis = `${rodzaj}|${motyw.opis}|${h.glowne}|${uklad}|${kol.join(",")}|${h.pas ?? ""}|${wyglad}`;
-    if (uzyte.has(podpis) || zaPodobna(podpis, uzyteL, niedawno, proba / 180)) continue; noweCzlony = h.czlony ?? [];
+    if (uzyte.has(podpis) || (swieze !== uzyteL && uzyte.has(skrotPodpisu(podpis))) || zaPodobna(podpis, swieze, niedawno, proba / 180)) continue; noweCzlony = h.czlony ?? [];
     const gosc = o.sektor === "gosci";
     const skala = skalaOprawy(rodzaj, o.kibice, k.poziom, o.okazja.typ);
     const sztandary = (skala === "duża" || skala === "wielka") && L.szansa(skala === "wielka" ? 0.7 : 0.35);
@@ -256,6 +258,6 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
   if (noweCzlony.length) (sez.k[k.nazwa] ??= []).push(...noweCzlony);
   if (wynik.hasz) zarezerwujProjekt(s, wynik.hasz);
   uzyteL.push(wynik.id);
-  if (uzyteL.length > 1200) s.oprawyUzyte[k.nazwa] = uzyteL.slice(-1200); // ok. 40 sezonów własnego klubu
+  if (uzyteL.length > 1200) { const i = uzyteL.length - 1201; if (uzyteL[i][0] !== "#") uzyteL[i] = skrotPodpisu(uzyteL[i]); } // PK38: starsze niż 1200 ostatnich — sam skrót, nigdy nie znikają
   return wynik;
 }

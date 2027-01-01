@@ -14,6 +14,7 @@ import { plecTla, wiekKibicaZUlamka, wiekTla } from "../../engine/generatorStarz
 import { ubiorOsoby } from "../ubiorOsob";
 import { postacZUbioru } from "./osoby3d";
 import { morfyMimiki, parametryTwarzy } from "./twarzParametry";
+import { asymetriaUst, kacikSpoczynku } from "./twarzMeczu/twarzZywa";
 import { kolorWlosow3D } from "./twarzModelu";
 import { budowaOsoby, potezny } from "../../engine/budowa";
 import { klatkaRig } from "./pilkarzModel";
@@ -404,6 +405,8 @@ export function zamknijUsta(p: Postac, nr: number, zawsze = false): boolean {
 }
 export function mina(p: Postac, nr: number, poza: 0 | 1 | 2 | /* śpiewa */ 3, /** SW1: potężny kibic — skupiony, zacięty albo krzyczy; bez uśmiechu z zębami */ zaciety = false): void {
   const st = p.twarzM?.parametry.mimika; if (!st) return; const spokojnie = { ...st, asymetria: st.asymetria * 0.12, /* spoczynkowa twarz symetryczna: krzywy uśmiech zostawał na stałe */ neutralBrwi: Math.min(0, st.neutralBrwi * 0.3), neutralUsta: Math.max(0.02, st.neutralUsta), zebyUsmiech: st.zebyUsmiech * 0.35 }; /* bez brwi ściągniętych w złość; uśmiech z zamkniętymi ustami */ const u = [0.1, 0.45, 0.25, 0, 0.6][nr % 5], w = zaciety ? morfyMimiki({ ...st, asymetria: st.asymetria * 0.5, zebyUsmiech: 0, neutralUsta: -0.05 - 0.05 * (nr % 3) }, poza < 2 ? ZACIETY[nr % ZACIETY.length] : poza === 3 ? { krzyk: 0.3 + 0.16 * (nr % 4), zlosc: 0.15 + 0.1 * (nr % 3) } : { krzyk: 0.8 + 0.1 * (nr % 3), zlosc: 0.35 }) : morfyMimiki(poza === 0 || poza === 1 ? spokojnie : { ...st, asymetria: st.asymetria * 0.3 }, poza === 0 ? { ...MINY[(nr * 4) % MINY.length], radosc: Math.max(st0(p), (MINY[(nr * 4) % MINY.length] as { radosc?: number }).radosc ?? 0) } : poza === 1 ? STOI[(nr * 3) % STOI.length] : poza === 3 ? { krzyk: 0.5 + 0.12 * (nr % 5), radosc: u * 0.7 } : nr % 2 ? { radosc: 0.8, krzyk: 0.75 } : { krzyk: 0.9, radosc: 0.4 });
+  if (!zaciety && poza < 2) { // PM3: kąciki ust spokojnej twarzy jak u zawodnika (kacikSpoczynku) — z DNA zostaje ślad, uśmiech tylko z emocji
+    const a = spokojnie.asymetria * 0.35, b = Math.max(0, spokojnie.neutralUsta) * 0.6, as = asymetriaUst(nr * 0.731 + 0.13); for (const [k, zn] of [["e_usmL", 1], ["e_usmP", -1]] as const) w[k] = Math.max(0, (w[k] ?? 0) - b * (1 + zn * a)) + kacikSpoczynku(b, zn * as); }
   p.g.traverse((x) => { const m = x as THREE.Mesh, d = m.morphTargetDictionary, i = m.morphTargetInfluences; if (!d || !i || m.userData.lod) return; for (const k of DOMKNIECIE) if (d[k] !== undefined) i[d[k]] = 0; for (const k of Object.keys(w)) if (d[k] !== undefined) i[d[k]] = w[k]; if (d.rzezba !== undefined && m.userData.rzezba0 === undefined) { m.userData.rzezba0 = i[d.rzezba]; i[d.rzezba] *= 0.35; } });
 }
 

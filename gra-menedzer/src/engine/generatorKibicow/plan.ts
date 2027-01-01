@@ -36,6 +36,7 @@ export function slotyOpraw(s: StanGry, kd: Klub, kg: Klub, o: OpcjePlanu): SlotO
   else if (glowna.typ === "start_sezonu" || glowna.typ === "koniec_sezonu") ileD = L.szansa(0.25 + silaD * 0.55) ? 1 : 0;
   else ileD = L.szansa(silaD * 0.42) ? 1 : 0;
   if (swieto && silaD >= 0.08) ileD = Math.max(ileD, 2); // na wejście drużyn i po przerwie
+  if (silaD >= 0.15 && (glowna.typ === "derby" || glowna.typ === "zgoda")) ileD = Math.max(ileD, 2); // PK38: derby i mecz zgody — zawsze co najmniej dwie
   if (silaD < 0.08) ileD = Math.min(ileD, glowna.typ === "prezentacja" ? 0 : 1); // B/C-klasa: najwyżej jeden transparent na okazję
   const minuty = [0, 46, L.int(28, 38), L.int(68, 78)];
   const okList = okD.filter((x) => x.typ !== "prezentacja");
