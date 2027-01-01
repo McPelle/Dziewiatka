@@ -4,6 +4,7 @@
 import { pora, oddechKroku, poraP, miejsce, petlaPo, mapaPo } from "../mecz2/silnik/obraz/szybkieWczytanie";
 const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce(), kL28_ = miejsce(), kL29_ = miejsce(), kL30_ = miejsce(), kL31_ = miejsce(), kL32_ = miejsce(), kL33_ = miejsce(), kL34_ = miejsce(), kL35_ = miejsce(), kL36_ = miejsce(), kL37_ = miejsce();
 import * as THREE from "three";
+import { polowaNaSlabym } from "../jakosc4k/pamiecKarty";
 import type { ModelPodeszwy } from "../../engine/generatorKorkow/podeszwaModelu";
 import type { Podeszwa } from "../../engine/generatorKorkow/typy";
 import { zwezNosek, geometriaPodeszwy, podeszwaDomyslna } from "./podeszwy4k";
@@ -213,7 +214,7 @@ function ustaw(t: THREE.Texture, nazwa: string): THREE.Texture { t.colorSpace = 
 function mapyCholewki(r: string): Mapy {
   let m = mapy.get(r); if (m) return m; const w: Mapy = { n: { value: pusta(128, 128, 255) }, m: { value: pusta(0, 0, 0) }, gotowe: { value: 0 }, stan: 0 }; mapy.set(r, w); m = w;
   dane ??= import("./zasoby/korkiMapyDane").then((x) => x.KORKI_MAPY);
-  void dane.then(async (d) => { const l = async (k: string) => { const t = await new THREE.TextureLoader().loadAsync(d[`${r}-${k}`]); t.flipY = false; return ustaw(t, `but-${r}-${k}`); }; const [a, b] = await Promise.all([l("n"), l("m")]); if (w.stan < 1) { w.n.value = a; w.m.value = b; w.stan = 1; } w.gotowe.value = 1; }).catch(() => { dane = null; });
+  void dane.then(async (d) => { const l = async (k: string) => { const t0 = await new THREE.TextureLoader().loadAsync(d[`${r}-${k}`]), t = k === "n" ? polowaNaSlabym(t0) : t0; t.flipY = false; return ustaw(t, `but-${r}-${k}`); }; const [a, b] = await Promise.all([l("n"), l("m")]); if (w.stan < 1) { w.n.value = a; w.m.value = b; w.stan = 1; } w.gotowe.value = 1; }).catch(() => { dane = null; });
   return m;
 }
 /** Mapy 1024 px z pliku (KTX2 / WebP) na wysokim poziomie — przy pierwszej kompilacji materiału. */

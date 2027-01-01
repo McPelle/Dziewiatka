@@ -30,6 +30,7 @@ const atrybuty = (g: THREE.BufferGeometry, co?: RegExp): Zrodlo[] => [...Object.
 
 /** Tablica atrybutu znika, jeśli leży już na karcie meczu; pierwszy odczyt sprowadza ją z powrotem. */
 let oddane = new WeakMap<object, NaKarcie>(), zwrot = false; /** długość w bajtach i rodzaj oddanej tablicy */ const dlugosc = new WeakMap<object, number>(), rodzaj = new WeakMap<object, new (b: ArrayBuffer) => Tab>(); const czytane = new WeakSet<object>(), wroc = (a: Zrodlo): void => { const z = oddane.get(a); if (z && !wPamieci(a) && zyje(z)) { zwrot = true; try { void a.array; } finally { zwrot = false; } } };
+/** ile bajtów ma tablica leżąca tylko na karcie (bez sprowadzania jej z powrotem) */ export const bajtyNaKarcie = (a: object): number => dlugosc.get(a) ?? 0;
 /** Bufor na przepisanie danych z innego. WebGL nie miesza list trójkątów z resztą danych: kopia listy do zwykłego bufora zostawała samymi zerami. Lista dostaje więc bufor zaczęty jako lista (przy odpiętym zestawie buforów, żeby nie ruszyć cudzego). */
 function zapasowy(g: WebGL2RenderingContext, n: number, lista: boolean): WebGLBuffer | null {
   const b = g.createBuffer(); if (!b) return null; if (lista) { const v = g.getParameter(g.VERTEX_ARRAY_BINDING) as WebGLVertexArrayObject | null; g.bindVertexArray(null); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, b); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, null); g.bindVertexArray(v); }
