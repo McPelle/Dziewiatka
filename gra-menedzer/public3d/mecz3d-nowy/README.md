@@ -20,3 +20,16 @@ Adres przyjmuje opcje po `#`, np. `#para=Legia Warszawa|Lech Poznań&minuty=3`, 
 
 Stan kroków 1–44 z `docs/PLAN_MECZ3D.md` i punktów gracza: `PLAN_STAN.md`. Co przenieść do gry: `DO_PODPIECIA.md`.
 Pliki `index.html`, `app.js`, `mecz.js`, `scena.js`, `fizyka.js`, `model.json`, `dane.json` to pierwszy prototyp; gra ich już nie używa.
+
+## Próby stałe (przed każdym wydaniem)
+
+Ze wszystkich musi być „✓”. Te z przeglądarką idą na świeżej budowie; naraz najwyżej trzy.
+
+| Polecenie | Co pilnuje |
+|---|---|
+| `test-latek.mjs`, `typy-latek.mjs`, `wloz-do-gry.mjs --sprawdz` | łatki pasują do źródeł gry, typy bez nowych błędów, w kodzie startowym 0 plików nowego meczu |
+| `test-silnika.mjs`, `test-dyscyplin.mjs` (`--wznowienia --seria --sytuacje --izolacja`), `test-rozgrywek.mjs`, `test-obiektow.mjs`, `test-przyciskow.mjs` | zasady, statystyki trzech silników, rozgrywki hali i plaży, obiekty, podpisy i położenie przycisków |
+| `test-proporcji.mjs` | piłka z przepisów w każdej kamerze, wzrost, bramki, linie, kamera transmisji, stopy na podłożu (PR1) |
+| `po-gwizdku.mjs --cpu=2`, `ekran-skladow.mjs`, `palec.mjs`, `pelny-mecz.mjs --ekran` | żadne zadanie powyżej 200 ms, ekran składów, sterowanie palcami, cały mecz |
+| `szczyt-pamieci.mjs --mecze=3`, `najciezszy.mjs`, `wyjscie-z-meczu.mjs` | grafika do 650 MB, kolejne mecze i wyjście w każdej chwili niczego nie zostawiają (ekran 956 × 440, gęstość 3) |
+| `mecz-z-menu.mjs --dysc=…`, `trening-z-menu.mjs` | cała gra od menu głównego |

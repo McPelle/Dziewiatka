@@ -61,6 +61,6 @@ const GESTE = 4, geste: { g: THREE.BufferGeometry; zapomnij: () => void }[] = []
 export function wezGeste(g: THREE.BufferGeometry): void { const i = geste.findIndex((x) => x.g === g); if (i >= 0) geste.splice(i, 1); uzycia.set(g, (uzycia.get(g) ?? 0) + 1); }
 export function odlozGeste(g: THREE.BufferGeometry, zapomnij: () => void): void {
   uzycia.set(g, Math.max(0, (uzycia.get(g) ?? 0) - 1)); const i = geste.findIndex((x) => x.g === g); if (i >= 0) geste.splice(i, 1); geste.push({ g, zapomnij });
-  while (geste.length > GESTE) { const s = geste.shift()!; if (uzycia.get(s.g)) continue; s.zapomnij(); (s.g.userData as { zapomnij?: () => void }).zapomnij?.(); const byl = zamykanie.trwa; zamykanie.trwa = true; try { s.g.dispose(); } finally { zamykanie.trwa = byl; } }
+  while (geste.length > GESTE) { const s = geste.shift()!; if (uzycia.get(s.g)) continue; s.zapomnij(); (s.g.userData as { zapomnij?: () => void }).zapomnij?.(); s.g.userData.oddana = true; /* kto ma ją jeszcze w spisie, liczy nową */ const byl = zamykanie.trwa; zamykanie.trwa = true; try { s.g.dispose(); } finally { zamykanie.trwa = byl; } }
 }
 /* wspólne moduły gry (włosy) nie znają silnika meczu: siatka policzona w trakcie meczu zgłasza się tędy */ (globalThis as { __naKarte?: (g: THREE.BufferGeometry) => void }).__naKarte = tylkoNaKarcie; (globalThis as { __teksturaNaKarte?: (t: THREE.Texture) => void }).__teksturaNaKarte = teksturaNaKarcie;

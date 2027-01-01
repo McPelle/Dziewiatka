@@ -167,6 +167,12 @@ Gwizdek i napis końca połowy albo meczu padają na początku scenki (`przerwy.
 - plaża wg Przepisu 1 (2024/25): słupki 10 × 10 cm, bez taśmy między słupkami, kotwy taśmy w narożnikach i w połowie linii bocznych;
 - `logoSponsora.ts`, `wzorStroju.ts`: długa nazwa sponsora w dwóch wierszach, gdy litery wychodzą wtedy większe.
 
+### Proporcje i stopy na podłożu
+
+Piłka ma w każdej kamerze rozmiar z przepisów (`engine/przepisyIfab/wymiary.ts`, `PILKI_PRZEPISOWE`): bez powiększania na obrazie z daleka. Kamera transmisji w hali i na plaży stoi bliżej i niżej, więc zawodnik zajmuje ok. jednej piątej wysokości ekranu.
+`silnik/obraz/stopyNaPodlozu.ts`: w każdej klatce najniższy punkt podeszwy (but, korki albo bosa stopa, z kształtem i rozmiarem tej osoby) trafia na podłoże: parkiet ±0,5 cm, murawa z korkami do 1,3 cm, piasek 1–3 cm z odciskiem. Dotyczy zawodników, bramkarzy i sędziów na wszystkich trzech planach.
+**Stała próba:** `node narzedzia/test-proporcji.mjs` (ok. 25 minut na trzy dyscypliny): piłka w 12 kamerach, wzrost osób, bramka, linie, bandy, widzowie, wysokość zawodnika w kadrze i stopy klatka po klatce.
+
 ### Piłka
 
 Wzór i materiał z `ui/three/pilkaTekstura.ts`, obrót z `ui/mecz3d/obrotPilki.ts`. Tu dochodzi:
@@ -252,6 +258,8 @@ wskaźnika dla każdego palca osobno); nowe sterowanie korzysta z tego samego pl
 | `silnik/obraz/krotszeListy.ts` | druga, krótsza lista trójkątów z tych samych wierzchołków dla osób małych w kadrze i dla cieni (ten sam wygląd, o jedną czwartą mniej trójkątów) |
 | `silnik/obraz/lekkiCien.ts` | do mapy cieni rysuje się siatka planu dalekiego, pełna tylko u osób z bliska |
 | `silnik/obraz/cienieLamp.ts` | cienie zawodników od lamp w hali i nocą, cień styku na piasku |
+| `silnik/obraz/naKarcie.ts` | siatki, stroje i fryzury, które nie przeżywają meczu, po wysłaniu zostają tylko na karcie graficznej. Kto czyta taką tablicę, dostaje ją z powrotem z karty; przy zamykaniu meczu nic nie wraca. Siatki wspólne dla kolejnych meczów (drobne rzeczy, bryła widza z tłumu, dodatki ludzi) zostają w całości. Licznik: `window.__naKarcie` (`brak` ma być zerem) |
+| `silnik/obraz/oddajWzorzec.ts` | osoba z upieczoną pozą (ławka, służby) i widz z bliska oddają pełny model, gdy ich obraz jest gotowy |
 
 **Płótno bez wygładzania, gdy obraz składa `KompozytorTV`** (`MeczGrany3D.tsx`, `utworzRenderer({ antialias })`): płótno dostaje wtedy tylko gotowy obraz, a Safari i tak zakłada dla niego bufory po 4 próbki (barwa i głębia, przy 2868 × 1320 px razem 115 MB; źródło: WebKit, `WebGLDefaultFramebuffer.cpp`). To samo dotyczy każdej sceny z `EffectComposer`.
 Te same zmiany pomogą obecnemu meczowi: na profilu iPhone'a Pro Max cztery komplety strojów zajmują w nim 512 MB (`ubiorPostaci.projektKompletu`, `zrodlo4k`), a lustro parkietu 220 MB (`Reflector` z czterema próbkami na piksel).
@@ -288,7 +296,17 @@ Próba bez meczu: `node narzedzia/test-przyciskow.mjs` (18 sytuacji × 8 ekranó
 Jedna scena to ok. 100 MB buforów i 25 MB obiektów, a karta przeglądarki żyje przez wiele meczów. Dotąd po każdym meczu i treningu zostawała w pamięci cała.
 `silnik/obraz/sprzatanie.ts` (`scenaZamknieta`) i `silnik/obraz/koniecSceny.ts` (`naKoniecSceny`, `poOstatniejScenie`): przy zamknięciu sceny odpinają się słuchacze szyny zdarzeń, czyszczą kolejki ludzi do zbudowania, zegar i liczby belki hali oraz okienka do prób (`window.__…`), a części sceny tracą połączenie z nią.
 W modułach gry trzymały scenę: `ubiorStadionuMeczu.ts` i `stadionFP.ts` (słuchacze bez odpięcia; od 2.2.0 gra ma własne `odlacz()` i łatki same ustępują) oraz `zasoby/tkaniny.ts` (`_uzycia` — spis strojów, teraz ze słabymi odwołaniami; zmiana wprost w pliku gry, działa też przy dotychczasowym meczu).
+**Wyjście w każdej chwili.** `MeczGrany3D.tsx` ma jedną funkcję `posprzataj`: każda część sceny zgłasza sprzątanie od razu, gdy powstaje, więc mecz zamknięty w trakcie wczytywania, budowy ludzi albo przed gwizdkiem też oddaje wszystko. Kto dokłada do sceny coś nowego (słuchacz okna, bufor, obraz), dopisuje zwolnienie w tym samym miejscu, nie na końcu pliku.
 Pomiar: `node narzedzia/trening-z-menu.mjs` liczy kopie stanu gry po wyjściu (ma być zero). Migawka pamięci z prawdziwymi nazwami: budowa `wloz-do-gry.mjs --strona=… --czytelnie`.
+
+**Próby pamięci** (wszystkie w ekranie iPhone'a Pro Max: 956 × 440, gęstość 3; od niej zależą bufory obrazu i wygładzanie):
+
+| Polecenie | Co sprawdza |
+|---|---|
+| `node narzedzia/wyjscie-z-meczu.mjs --co=11\|futsal\|plaza` | wyjście w czasie wczytywania, budowy ludzi, przed gwizdkiem i w grze, po dwa razy z rzędu: drugie wyjście nie zostawia więcej niż 20 MB |
+| `node narzedzia/szczyt-pamieci.mjs --co=… --mecze=3` | największe zużycie od wejścia do pierwszych minut w trzech meczach z rzędu (grafika do 650 MB) |
+| `node narzedzia/mecz-z-menu.mjs --pamiec --strona=… --dysc=… --profil=slaby\|iphone17promax` | cała gra: menu, po gwizdku, w połowie, po wyjściu |
+| `node narzedzia/najciezszy.mjs --co=…` | najcięższy przypadek: pełny stadion, noc, opady, pięć zmian, dogrywka |
 
 ### Pełne trybuny
 

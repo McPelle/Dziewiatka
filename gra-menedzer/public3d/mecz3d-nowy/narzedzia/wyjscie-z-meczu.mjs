@@ -4,7 +4,7 @@
 import { bezObrazu, otworz, pominWyjscie, UA } from "./przegladarka.mjs"; import { licznikKarty } from "./pamiecKarty.mjs";
 const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, CO = arg("co", "11"), PR = arg("profil", "slaby"), RAZY = Number(arg("razy", "2")), CHWILE = arg("chwile", "gra,wczytywanie,ludzie,przedmecz").split(","), LIM = Number(arg("limit", "100")), t0 = Date.now(), T = (...x) => console.log(String(Math.round((Date.now() - t0) / 1000)).padStart(4), ...x), MB = (x) => Math.round(x / 1048576);
 const HASH = { 11: "tylko=scena&ziarno=5&wyjscie=1&widzowie=20000&para=Lech Poznań|Śląsk Wrocław", futsal: "tylko=hala&dysc=futsal", plaza: "tylko=hala&dysc=plaza" }[CO];
-const s = await otworz({ hash: `profil=${PR}&${HASH}`, ua: UA.iphone, okno: { width: 956, height: 440 }, dpr: 1, przed: licznikKarty, start: (p) => p.addInitScript(bezObrazu) }), p = s.p, cdp = await p.context().newCDPSession(p); await p.evaluate(() => { window.__czasNaKlatke = 0.2; });
+const s = await otworz({ hash: `profil=${PR}&${HASH}`, ua: UA.iphone, okno: { width: 956, height: 440 }, dpr: 3, przed: licznikKarty, start: (p) => p.addInitScript(bezObrazu) }), p = s.p, cdp = await p.context().newCDPSession(p); await p.evaluate(() => { window.__czasNaKlatke = 0.2; });
 const etap = (n) => p.waitForFunction((e) => e in (window.__startSceny ?? {}), n, { timeout: 600000, polling: 60 }), W = []; let nr = 0;
 for (const chwila of CHWILE) for (let i = 1; i <= RAZY; i++) {
   if (nr++) await p.evaluate((n) => { window.__startSceny = undefined; window.__nastepnyMecz(n); }, nr); /* pierwszy mecz otwiera sama strona */
