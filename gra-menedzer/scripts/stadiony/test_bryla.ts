@@ -26,6 +26,24 @@ for (const [nazwa, b] of Object.entries(BRYLY_STADIONOW)) {
     ok(!zle, `${nazwa}: ${zle} złych współrzędnych`); ok(tr < (lekka ? (klub.pojemnosc > 40000 ? 110000 : 90000) : 130000), `${nazwa}: ${tr} trójkątów (lekka ${lekka})`);
     ok(pud.min.y > -0.5 && pud.max.y < 62, `${nazwa}: wysokość ${pud.min.y}–${pud.max.y}`);
     if (ob) { const mx = Math.max(...ob.map((p) => Math.abs(p[0]))), mz = Math.max(...ob.map((p) => Math.abs(p[1]))); ok(pud.max.x < mx + 14 && pud.max.z < mz + 14, `${nazwa}: bryła wychodzi poza obrys (${pud.max.x.toFixed(0)}, ${pud.max.z.toFixed(0)} przy ${mx}, ${mz})`); }
+    if (b.powloka?.typ === "siatka") { // napięta powłoka: jeden ciągły pas dookoła (bez szczelin w narożnikach), światło zmienia się płynnie
+      const dol = new Map<string, { k: number; x: number; z: number; n: [number, number] }>(); let skok = 0;
+      t.grupa.updateMatrixWorld(true); t.grupa.traverse((x) => {
+        const m = x as THREE.Mesh, r = m.isMesh ? m.geometry.attributes.rodzaj : undefined; if (!r) return; const p = m.geometry.attributes.position, n = m.geometry.attributes.normal;
+        let yd = Infinity; for (let i = 0; i < r.count; i++) if (r.getX(i) < -9) yd = Math.min(yd, p.getY(i));
+        for (let i = 0; i < r.count; i++) {
+          if (r.getX(i) > -9 || (!b.powloka!.luk && p.getY(i) > yd + 0.05)) continue; const q = new THREE.Vector3().fromBufferAttribute(p, i), v = new THREE.Vector3().fromBufferAttribute(n, i), s = v.x * q.x + v.z * q.z < 0 ? -1 : 1, d = Math.hypot(v.x, v.z) || 1, w: [number, number] = [(v.x * s) / d, (v.z * s) / d];
+          const kl = `${Math.round(q.x * 20)},${Math.round(q.z * 20)}`, jest = dol.get(kl); if (jest) { skok = Math.max(skok, Math.acos(Math.min(1, jest.n[0] * w[0] + jest.n[1] * w[1]))); continue; }
+          dol.set(kl, { k: Math.atan2(q.z, q.x), x: q.x, z: q.z, n: w });
+        }
+      });
+      if (!b.powloka.luk) { // dolna krawędź jest pozioma: kolejne punkty dookoła
+        const L = [...dol.values()].sort((u, v) => u.k - v.k); let przerwa = 0, obrot = 0;
+        L.forEach((u, i) => { const v = L[(i + 1) % L.length], d = Math.hypot(u.x - v.x, u.z - v.z); przerwa = Math.max(przerwa, d); obrot = Math.max(obrot, Math.acos(Math.min(1, u.n[0] * v.n[0] + u.n[1] * v.n[1]))); });
+        ok(L.length > 60 && przerwa < 9, `${nazwa}: przerwa w powłoce ${przerwa.toFixed(1)} m`); ok(obrot < 0.35, `${nazwa}: światło na powłoce skacze o ${((obrot * 180) / Math.PI).toFixed(0)}°`);
+      }
+      ok(skok < 0.05, `${nazwa}: dwa kierunki światła w jednym punkcie powłoki (${((skok * 180) / Math.PI).toFixed(0)}°)`);
+    }
     console.log(nazwa, lekka ? "lekka" : "pełna", Math.round(tr), "trójkątów, wysokość", pud.max.y.toFixed(1));
   }
 }

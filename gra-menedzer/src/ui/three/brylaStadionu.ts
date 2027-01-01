@@ -34,6 +34,12 @@ export function obrysMisy(o: ObrysStadionu | undefined): P2[] | null {
   if (R.filter((x) => x > 40).length < N * 0.92) return null;
   return R.map((x, k) => { const q = x > 40 ? x : Math.max(R[(k + 1) % N], R[(k + N - 1) % N]); return [q * Math.cos((k / N) * 2 * Math.PI), q * Math.sin((k / N) * 2 * Math.PI)] as P2; });
 }
+/** Obrys pod napiętą membranę: uskoki i wnęki z mapy (wejścia, klatki schodowe przy ziemi) wygładzone średnią ruchomą ±`okno` m — tkanina ich nie powtarza. */
+export function gladkiObrys(p: P2[], okno = 16): P2[] {
+  const q: P2[] = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(d / 1.5)); if (d < 1e-6) continue; for (let k = 0; k < m; k++) q.push([a[0] + ((b[0] - a[0]) * k) / m, a[1] + ((b[1] - a[1]) * k) / m]); }
+  const n = q.length, w = Math.min(Math.floor(n / 6), Math.round(okno / 1.5)); if (n < 24 || w < 1) return p;
+  return q.map((_, i) => { let x = 0, z = 0, s = 0; for (let k = -w; k <= w; k++) { const c = 1 + Math.cos((Math.PI * k) / (w + 1)), v = q[(i + k + n) % n]; x += v[0] * c; z += v[1] * c; s += c; } return [x / s, z / s] as P2; }).filter((_, i) => i % 2 === 0);
+}
 /** Odległość u obrysu od frontu trybuny w punkcie t (najdalsze przecięcie prostopadłej z wielokątem), co najmniej `min`. */
 export function uObrysu(s: SciezkaBryly, p: P2[], t: number, min: number): number {
   const a = s.map(t, 0, 0), b = s.map(t, 1, 0), dx = b[0] - a[0], dz = b[2] - a[2]; let naj = min;
@@ -43,6 +49,16 @@ export function uObrysu(s: SciezkaBryly, p: P2[], t: number, min: number): numbe
     if (w >= -1e-6 && w <= 1 + 1e-6 && u > naj) naj = u;
   }
   return naj;
+}
+/** Odległość elewacji od frontu trybuny w punkcie t: obrys budynku w granicach zapas…maks; na narożniku końce dociągnięte do elewacji sąsiednich
+ *  boków (`konce`: elewacja i tył trybuny boku na początku i końcu łuku) — bok głębszy od narożnika nie zostawia szczeliny.
+ *  `tyl` — najbliższe dopuszczalne położenie krawędzi dachu (tuż za ostatnim rzędem). */
+export type KoniecElewacji = [elewacja: number, tyl: number] | null;
+export function zasiegElewacji(s: SciezkaBryly, obrys: P2[], uT: number, zapas: number, maks: number, konce?: [KoniecElewacji, KoniecElewacji]): { ob: (t: number) => number; tyl: (t: number) => number } {
+  const ob = (t: number) => Math.min(uT + maks, uObrysu(s, obrys, t, uT + zapas)); if (!konce) return { ob, tyl: () => uT + 1 };
+  const r = (i: 0 | 1, t: number, k: 0 | 1) => { const q = konce[i]; return q ? q[k] - (k ? uT + 1 : ob(t)) : 0; }, d = [0, 1].map((k) => [r(0, s.t0, k as 0 | 1), r(1, s.t1, k as 0 | 1)]), gl = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * q * (3 - 2 * q); };
+  const dod = (t: number, k: number) => { const f = (t - s.t0) / (s.t1 - s.t0); return d[k][0] * gl(1 - f / 0.5) + d[k][1] * gl(1 - (1 - f) / 0.5); };
+  return { ob: (t) => ob(t) + dod(t, 0), tyl: (t) => uT + 1 + dod(t, 1) };
 }
 /** podział ścieżki: co `krok` metrów na prostej i co `kat` rad na łuku */
 const podzial = (s: SciezkaBryly, krok: number, kat = 0.1) => { const n = Math.max(2, Math.ceil((s.t1 - s.t0) / (s.luk ? kat : krok))); return Array.from({ length: n + 1 }, (_, i) => s.t0 + ((s.t1 - s.t0) * i) / n); };
@@ -94,8 +110,8 @@ export function dachMembrany(g: Geo, gP: Geo | null, s: SciezkaBryly, n: number,
 }
 
 /** Dach płaski od krawędzi trybuny do elewacji: poliwęglan przy boisku, dalej blacha; pod spodem wsporniki kratowe. */
-export function dachPlaski(g: Geo, gP: Geo | null, s: SciezkaBryly, obrys: P2[], uF: number, uT: number, zapas: number, maks: number, wych: number, yF: number, maszty: boolean, d: NonNullable<BrylaStadionu["dachPlaski"]>, snieg: boolean, lekka: boolean) {
-  const K = kolor(snieg ? "#f1f4f7" : d.kol), S = kolor(d.kol).multiplyScalar(0.86), D = kolor(d.dzwigar), P = kolor(snieg ? "#eef2f5" : "#cfd9de"), ts = podzial(s, 6), ob = (t: number) => Math.max(uT + 1, Math.min(uT + maks, uObrysu(s, obrys, t, uT + zapas)) + wych), uZ = ts.map(ob);
+export function dachPlaski(g: Geo, gP: Geo | null, s: SciezkaBryly, obrys: P2[], uF: number, uT: number, zapas: number, maks: number, wych: number, yF: number, maszty: boolean, d: NonNullable<BrylaStadionu["dachPlaski"]>, snieg: boolean, lekka: boolean, konce?: [KoniecElewacji, KoniecElewacji]) {
+  const K = kolor(snieg ? "#f1f4f7" : d.kol), S = kolor(d.kol).multiplyScalar(0.86), D = kolor(d.dzwigar), P = kolor(snieg ? "#eef2f5" : "#cfd9de"), ts = podzial(s, 6), zas = zasiegElewacji(s, obrys, uT, zapas, maks, konce), ob = (t: number) => Math.max(zas.tyl(t), zas.ob(t) + wych), uZ = ts.map(ob);
   const y = (u: number, z: number) => yF + (d.wznos * (u - uF)) / Math.max(1, z - uF), uM = uF + (uT - uF) * d.poliweglan;
   for (let i = 0; i < ts.length - 1; i++) {
     const a = ts[i], b = ts[i + 1], za = uZ[i], zb = uZ[i + 1], p = (t: number, u: number, z: number, o = 0) => s.map(t, u, y(u, z) + o);
@@ -130,17 +146,32 @@ export function dachPlaski(g: Geo, gP: Geo | null, s: SciezkaBryly, obrys: P2[],
     for (const [f, w] of [[0.62, 1.1], [0.78, 1.1], [0.94, 1.1]]) for (const q of [-1, 1]) { const c = s.map(t + (q * w) / (s.luk ? Math.max(6, s.r0 + u) : 1), u - h * 0.25 * f - 0.35, yF + h * f); g.box(c[0], c[1], c[2], 0.9, 0.7, 0.9, kolor("#e9edf0")); }
   }
 }
+/** Kierunek „na zewnątrz” w punkcie przy obrysie: średnia ścian obrysu w pobliżu (waga maleje z odległością). Zależy tylko od miejsca, więc sąsiednie
+ *  odcinki i narożniki mają w szwie ten sam kierunek — światło niskiego słońca przechodzi po łuku płynnie, bez pasów z odcinka na odcinek. */
+export function kierunekObrysu(obrys: P2[], x: number, z: number, promien = 9): P2 {
+  let nx = 0, nz = 0;
+  for (let i = 0, j = obrys.length - 1; i < obrys.length; j = i++) {
+    const [ax, az] = obrys[j], ex = obrys[i][0] - ax, ez = obrys[i][1] - az, dl = Math.hypot(ex, ez); if (dl < 1e-6) continue;
+    const m = Math.max(1, Math.ceil(dl / 2)); let px = ez / dl, pz = -ex / dl; if (px * (ax + ex / 2) + pz * (az + ez / 2) < 0) { px = -px; pz = -pz; }
+    for (let k = 0; k < m; k++) { const f = (k + 0.5) / m, w = (dl / m) * Math.exp(-((ax + ex * f - x) ** 2 + (az + ez * f - z) ** 2) / (2 * promien * promien)); nx += px * w; nz += pz * w; }
+  }
+  const d = Math.hypot(nx, nz); if (d > 1e-9) return [nx / d, nz / d];
+  const r = Math.hypot(x, z) || 1; return [x / r, z / r];
+}
 /** Elewacja wzdłuż obrysu: lamele, siatka z membrany, panele albo szkło; pod nią słupy, gdy zaczyna się nad ziemią. */
-export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas: number, maks: number, yG: number, w: NonNullable<BrylaStadionu["powloka"]>, lekka: boolean) {
-  const K = kolor(w.kol), ciemny = K.clone().multiplyScalar(0.7), beton = kolor("#9b9c98"), SZKLO = kolor("#2f4250"), ts = podzial(s, 5, 0.08), ob = (t: number) => Math.min(uT + maks, uObrysu(s, obrys, t, uT + zapas)), uZ = ts.map(ob);
+export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas: number, maks: number, yG: number, w: NonNullable<BrylaStadionu["powloka"]>, lekka: boolean, konce?: [KoniecElewacji, KoniecElewacji]) {
+  const K = kolor(w.kol), ciemny = K.clone().multiplyScalar(0.7), beton = kolor("#9b9c98"), SZKLO = kolor("#2f4250"), ts = podzial(s, 5, 0.08), zas = zasiegElewacji(s, obrys, uT, zapas, maks, konce), ob = zas.ob, uZ = ts.map(ob), uTyl = ts.map(zas.tyl);
   const pr = w.profil ?? [[0, 0], [1, 0]], wych = (f: number) => { let i = 0; while (i < pr.length - 2 && f > pr[i + 1][0]) i++; const [a, x] = pr[i], [b, y] = pr[i + 1]; return x + ((y - x) * (f - a)) / (b - a); };
+  const na = (z: number, tyl: number, f: number) => Math.max(z + wych(f), Math.min(z, tyl)); // powłoka nie wchodzi pod dach: u góry kończy się na jego krawędzi
   const oX = Math.max(1, ...obrys.map((q) => Math.abs(q[0]))), oZ = Math.max(1, ...obrys.map((q) => Math.abs(q[1])));
   const dolK = (t: number) => { if (!w.luk) return w.od; const q = s.map(t, ob(t), 0), m = Math.min(1, Math.abs(q[0]) / oX, Math.abs(q[2]) / oZ); return w.od + w.luk * (1 - m * m); }; // dolna krawędź: prosta albo łuk od narożnika do narożnika
-  const uD = ts.map(dolK), H = yG - w.od, p = (i: number, f: number, o = 0) => s.map(ts[i], uZ[i] + wych(f) + o, uD[i] + (yG - uD[i]) * f), pal = w.typ === "luski" ? (w.kolory ?? [w.kol]).map(kolor) : [];
+  const uD = ts.map(dolK), H = yG - w.od, p = (i: number, f: number, o = 0) => s.map(ts[i], na(uZ[i], uTyl[i], f) + o, uD[i] + (yG - uD[i]) * f), pal = w.typ === "luski" ? (w.kolory ?? [w.kol]).map(kolor) : [];
   const n = w.typ === "luski" ? Math.round(H / (lekka ? 3.2 : 1.7)) : w.typ === "lamele" ? Math.round(H / (lekka ? 1.8 : 0.9)) : Math.max(pr.length - 1, w.profil ? 10 : 1);
   // droga wzdłuż obrysu: szwy powłoki w równych odstępach także na łukach; całkowita liczba brytów na odcinku
   const dr = [0]; for (let i = 1; i < ts.length; i++) { const a = s.map(ts[i - 1], uZ[i - 1], 0), b = s.map(ts[i], uZ[i], 0); dr.push(dr[i - 1] + Math.hypot(b[0] - a[0], b[2] - a[2])); }
   { const L = dr[dr.length - 1], n0 = Math.max(1, Math.round(L / 2.6)); if (L > 0) for (let i = 0; i < dr.length; i++) dr[i] *= (n0 * 2.6) / L; }
+  const gladka = w.typ === "siatka", kier = gladka ? ts.map((t, i) => { const q = s.map(t, uZ[i], 0); return kierunekObrysu(obrys, q[0], q[2]); }) : [];
+  const nor = (i: number, f: number): V3 => { const a = Math.max(0, f - 0.06), b = Math.min(1, f + 0.06), dy = Math.max(0.1, (yG - uD[i]) * (b - a)), m = -(na(uZ[i], uTyl[i], b) - na(uZ[i], uTyl[i], a)) / dy, d = Math.hypot(1, m); return [kier[i][0] / d, m / d, kier[i][1] / d]; };
   for (let i = 0; i < ts.length - 1; i++) {
     g.rodzaj = 2; g.quad(s.map(ts[i], uT, 0.04), s.map(ts[i + 1], uT, 0.04), s.map(ts[i + 1], uZ[i + 1] + 3, 0.04), s.map(ts[i], uZ[i] + 3, 0.04), beton);
     if (w.typ !== "stelaz") for (let k = 0; k < n; k++) {
@@ -151,7 +182,7 @@ export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas:
         continue;
       }
       g.rodzaj = w.typ === "siatka" ? 5 : w.typ === "panele" ? 3 : 0;
-      if (w.typ === "siatka") { const A = p(i, f0), B = p(i + 1, f0), C = p(i + 1, f1), E = p(i, f1), a = -10 - dr[i], b = -10 - dr[i + 1]; g.rw = [a, b, b]; g.tri(A, B, C, K); g.rw = [a, b, a]; g.tri(A, C, E, K); g.rw = null; continue; }
+      if (w.typ === "siatka") { const A = p(i, f0), B = p(i + 1, f0), C = p(i + 1, f1), E = p(i, f1), a = -10 - dr[i], b = -10 - dr[i + 1]; const nA = nor(i, f0), nB = nor(i + 1, f0), nC = nor(i + 1, f1), nE = nor(i, f1); g.rw = [a, b, b]; g.nw = [nA, nB, nC]; g.tri(A, B, C, K); g.rw = [a, b, a]; g.nw = [nA, nC, nE]; g.tri(A, C, E, K); g.rw = null; g.nw = null; continue; }
       g.quad(p(i, f0), p(i + 1, f0), p(i + 1, f1), p(i, f1), K);
     }
     g.rodzaj = 0;
@@ -159,8 +190,8 @@ export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas:
   }
   const dl = Math.abs(s.t1 - s.t0) * (s.luk ? Math.max(12, s.r0 + uT) : 1), m = Math.max(1, Math.round(dl / (w.podzial ?? 8)));
   for (let q = 0; q < m; q++) {
-    const t = s.t0 + ((s.t1 - s.t0) * (q + 0.5)) / m, z = ob(t), dk = dolK(t), P = (f: number, o: number) => s.map(t, z + wych(f) + o, dk + (yG - dk) * f);
-    const hb = ((s.t1 - s.t0) / m) * 0.5, sc = (k: number, f: number, y: number, o: number) => s.map(t + k * hb, z + wych(f) + o, y); // przęsło elewacji: k −1…1
+    const t = s.t0 + ((s.t1 - s.t0) * (q + 0.5)) / m, z = ob(t), ty = zas.tyl(t), dk = dolK(t), P = (f: number, o: number) => s.map(t, na(z, ty, f) + o, dk + (yG - dk) * f);
+    const hb = ((s.t1 - s.t0) / m) * 0.5, sc = (k: number, f: number, y: number, o: number) => s.map(t + k * hb, na(z, ty, f) + o, y); // przęsło elewacji: k −1…1
     const rP = g.rodzaj, szyby = (...q: Parameters<typeof g.quad>) => { g.rodzaj = q[4] === SZKLO ? 6 : rP; g.quad(...q); g.rodzaj = rP; }; // szyby świecą po zmroku
     if (dk > 2) { // cofnięty przeszklony parter z drzwiami
       szyby(sc(-1, 0, 0, -3), sc(1, 0, 0, -3), sc(1, 0, dk, -3), sc(-1, 0, dk, -3), q % 3 === 1 && !w.luk ? kolor("#d9b45a").multiplyScalar(0.55) : SZKLO);
