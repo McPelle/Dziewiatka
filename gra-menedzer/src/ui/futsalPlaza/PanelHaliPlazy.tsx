@@ -1,6 +1,7 @@
 // Hala i plaża (2.0.6 B) — futsal i piłka plażowa czynnego piłkarza. Wspólny panel obu trybów: zakładka w karierze
 // zawodnika (gracz przyjmuje oferty, prosi klub o zgodę) i sekcja w profilu zawodnika u menedżera (menedżer jako klub
 // macierzysty wydaje albo odmawia zgody, może ją cofnąć). Dane wyłącznie z engine/futsalPlaza (widokFP).
+import { kompletyKlubuFP } from "./strojeFP";
 import { TozsamoscKlucza } from "../reprezentacje/TozsamoscEdycjiR";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -35,7 +36,7 @@ const Okno360 = leniwy<{ widoczny: boolean; onZamknij: () => void; opcje: Opcje3
 /** 2.2.0 (H49): wybrany strój do hali / na plażę na tym zawodniku w oknie 360°, w komplecie jego drużyny (bez drużyny — klubu). */
 function Stroj3DFP({ s, zid, d, druzyna }: { s: StanGry; zid: string; d: "futsal" | "plaza"; druzyna?: string }) {
   const [okno, setOkno] = useState(false); const z = s.zawodnicy[zid], k = z && s.kluby[z.klubId ?? ""]; if (!z) return null;
-  const ki = kity((druzyna && druzyna !== k?.nazwa ? { nazwa: druzyna } : k ?? { nazwa: druzyna ?? "Klub" }) as never), br = z.poz === "BR";
+  const ki = druzyna ? kompletyKlubuFP(druzyna, d) : kity((k ?? { nazwa: druzyna ?? "Klub" }) as never), br = z.poz === "BR";
   return (<>
     <View style={{ flexDirection: "row", marginTop: 6 }}><Przycisk t="Zobacz w 3D" na={() => setOkno(true)} /></View>
     {okno ? <Okno360 widoczny onZamknij={() => setOkno(false)} opcje={{ komplety: (br ? ki.bramkarz : ki.pole).map((x) => ({ etykieta: x.nazwa, kit: x, bramkarz: br })), numer: z.numer, nazwisko: z.nazwisko, zawodnik: z, poziom: k?.poziom, tryb: "postac", pogoda: "lato", rekaw: d === "plaza" && !br ? "krotki" : undefined, stopy: wybraneStopyFP(s, zid, d) ?? (d === "plaza" ? { boso: true } : { korki: "IC" }), tytul: `${z.nazwisko} — ${d === "futsal" ? "strój do futsalu" : "strój na plażę"}` }} /> : null}

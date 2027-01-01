@@ -81,3 +81,10 @@ Barwy odczytane ze zdjęć źródła; źródła przy klubach w `scripts/kluby-eu
 - Ten sam serwis sprawdzony do końca (strony 249 klubów, przegląd sezonu 2026/27, strony 20 lig, kategoria bramkarskich): dla pozostałych klubów z gry nie ma w nim nowych strojów. Dalej potrzebne są strony klubów i sklepów.
 - Przecieki („leaked”) nie są źródłem: West Ham domowy i trzeci czekają na oficjalne zdjęcia.
 - Borussia Dortmund: dwa bramkarskie 2026/27 (pomarańczowy, różowy), ten sam serwis co czwarta porcja.
+
+## Hala i plaża — polskie kluby (1.01.2027)
+- Futsal Ekstraklasa (16 klubów, 96 kompletów): 34 ze źródła (17 z pola, 17 bramkarskich; oficjalna strona ligi, zdjęcia zawodników 2026/27), brakuje 62. Każdy klub ma prawdziwy strój z pola; bez bramkarskiego ze źródła: Eurobus Przemyśl (bramkarze sfotografowani w koszulce z pola).
+- Ekstraklasa plażowa (10 klubów, 60 kompletów): 5 ze źródła (Termy Poddębice 2 + 1, Zgoda Chodecz 1 + 1), brakuje 55. Nie znaleziono: KP Łódź, Laktoza, Hemako, Red Devils Dragon, Włókniarz, 13F, Currenda, Gubernatorzy.
+- I i II liga futsalu, III liga: 0 ze źródła — stroje z barw klubu.
+- Brakujące komplety układa dobór z barw klubu (sekcje klubów 11-osobowych: z kompletów klubu). Spodenki i getry w barwie koszulki — MODEL.
+- Galerie na stronie ligi futsalu są z lat 2022–2023, dlatego nieużywane. Nie wpuszczają naszych robotów: naszemiasto.pl, lowiczanin.info, eurobusprzemysl.pl, mojwloclawek.pl, laczynaspilka.pl, storage.sbmsvc.com.
