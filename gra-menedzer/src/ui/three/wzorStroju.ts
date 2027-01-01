@@ -14,7 +14,7 @@ import { jestKodemKolnierza, krojBazowyZKodu } from "../../engine/generatorKolni
 import { ukladPiersi } from "./ukladPiersi";
 export { ukladPiersi, kolizjePiersi, KOLNIERZ_PRZOD, type ProstokatPiersi } from "./ukladPiersi";
 import type * as THREE from "three";
-import { kolorNadruku, logoSponsora, uriLogo } from "../logoSponsora";
+import { kolorNadruku, uriLogo } from "../logoSponsora";
 import type { SponsorzyStroju } from "../sponsorzyStroju";
 import { obwodkaHaftu, rysujZnakBezTla, wariantNaPodloze } from "../naszywkiWektorowe";
 import { kontrast as kontrastWcag, planRekawow, REKAW, type ElementRekawa, type PlanRekawow, type WejscieRekawow } from "../../engine/generatorNaszywek/rekawy";
@@ -214,8 +214,7 @@ async function nadruk(P: Panel, nazwa: string | undefined, tlo: string, cx: numb
   if (!nazwa) return;
   const kol = obwodka ? (jasnosc(tlo) > 0.58 ? "#151515" : "#ffffff") : kolorNadruku(tlo, nazwa);
   const W = m2p(P, w), H = m2p(P, h);
-  const litery = (dwaWiersze: boolean) => { const l = logoSponsora(nazwa, { uklad, mono: kol, dwaWiersze }); return Math.min(W / l.w, H / l.h); }, dwaWiersze = uklad === "napis" && /\S\s+\S/.test(nazwa) && litery(true) > litery(false) * 1.15;
-  const im = await obrazOstry(uriLogo(nazwa, { uklad, mono: kol, dwaWiersze }), W); if (!im) return;
+  const im = await obrazOstry(uriLogo(nazwa, { uklad, mono: kol }), W); if (!im) return;
   const a = im.naturalWidth / Math.max(1, im.naturalHeight);
   let dw = W, dh = W / a; if (dh > H) { dh = H; dw = H * a; }
   const x = px(P, cx) - dw / 2, y = py(P, cy) - dh / 2;

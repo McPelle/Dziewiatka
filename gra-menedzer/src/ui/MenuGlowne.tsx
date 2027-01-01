@@ -60,7 +60,7 @@ function trybStartowy(): TrybMenu { try { return typeof window !== "undefined" &
 
 /** Menu główne „Dziewiątka: Piłkarski Świat” (2.0.0): wybór trybu Kariera menedżera | Kariera zawodnika — każdy tryb ma własne
  *  „Kontynuuj”, „Nowa…” i „Wczytaj” (osobne autozapisy i sloty, ui/zapis.ts). Ostatni wybrany tryb zostaje zapamiętany. */
-export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, naSzybki, naTrening, naWyzwania, metaKZ, naKontynuujKZ, naNowyZawodnik, naWczytajKZ }: { stan: StanGry | null; meta?: MetaM | null; czeka?: boolean; naKontynuuj: () => void; naNowa: () => void; naWczytaj: () => void; naSzybki?: () => void; /** tylko przy włączonym nowym meczu 3D */ naTrening?: () => void; naWyzwania?: () => void;
+export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, naSzybki, naWyzwania, metaKZ, naKontynuujKZ, naNowyZawodnik, naWczytajKZ }: { stan: StanGry | null; meta?: MetaM | null; czeka?: boolean; naKontynuuj: () => void; naNowa: () => void; naWczytaj: () => void; naSzybki?: () => void; naWyzwania?: () => void;
   /** kariera zawodnika: wizytówka autozapisu (imię i nazwisko, klub) albo null */ metaKZ?: MetaM | null; naKontynuujKZ?: () => void; naNowyZawodnik?: () => void; naWczytajKZ?: () => void }) {
   const [tryb, setTrybS] = useState<TrybMenu>(trybStartowy);
   const setTryb = (t: TrybMenu) => { setTrybS(t); try { window.localStorage?.setItem(KLUCZ_TRYBU, t); } catch { /* */ } };
@@ -123,7 +123,6 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         <PrzyciskMenu onPress={naWczytaj} ikona="dyskietka" tytul="Wczytaj grę" podpis="Twoje zapisane kariery" indeks={2} />
         </>)}
         {naSzybki && <PrzyciskMenu onPress={naSzybki} ikona="blyskawica" tytul="Szybki mecz" podpis="Dowolne dwie drużyny, mecz na żywo w 3D" indeks={3} />}
-        {naTrening && <PrzyciskMenu onPress={naTrening} ikona="bramka" tytul="Trening" podpis="Rzuty wolne, karne i rożne" indeks={4} />}
         {naWyzwania && <PrzyciskMenu onPress={naWyzwania} ikona="cel" tytul="Wyzwania" podpis="Scenariusze z celem: ratunek, z dna na szczyt, twierdza…" indeks={4} />}
 
         {Platform.OS === "web" ? <PodpowiedzInstalacji /> : null}

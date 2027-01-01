@@ -10,12 +10,10 @@
 //   • tejp palców — taśma wokół DWÓCH palców razem (środkowy + serdeczny, „buddy taping”) w dwóch miejscach, nie wokół całej dłoni;
 //   • tejp nadgarstków i opaska na nadgarstku — pierścienie zamiast farby na skórze (widać też w WebGPU);
 //   • tatuaże na łydce i szyi — naklejka cylindryczna na skórze (ten sam generator wzorów co przedramiona: tatuaze3d).
-import { poraP, oddechKroku, miejsce, pora, mapaPo, mapaKroki, petlaPo } from "../mecz2/silnik/obraz/szybkieWczytanie";
-const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce(), kL28_ = miejsce(), kL29_ = miejsce(), kL30_ = miejsce(), kL31_ = miejsce(), kL32_ = miejsce(), kL33_ = miejsce(), kL34_ = miejsce(), kL35_ = miejsce(), kL36_ = miejsce(), kL37_ = miejsce(), kL38_ = miejsce(), kL39_ = miejsce(), kL40_ = miejsce(), kL41_ = miejsce(), kL42_ = miejsce(), kL43_ = miejsce(), kL44_ = miejsce(), kL45_ = miejsce(), kL46_ = miejsce(), kL47_ = miejsce(), kL48_ = miejsce(), kL49_ = miejsce(), kL50_ = miejsce(), kL51_ = miejsce(), kL52_ = miejsce(), kL53_ = miejsce(), kL54_ = miejsce(), kL55_ = miejsce(), kL56_ = miejsce(), kL57_ = miejsce(), kL58_ = miejsce(), kL59_ = miejsce(), kL60_ = miejsce(), kL61_ = miejsce(), kL62_ = miejsce(), kL63_ = miejsce(), kL64_ = miejsce(), kL65_ = miejsce(), kL66_ = miejsce(), kL67_ = miejsce(), kL68_ = miejsce(), kL69_ = miejsce(), kL70_ = miejsce(), kL71_ = miejsce(), kL72_ = miejsce(), kL73_ = miejsce(), kL74_ = miejsce(), kL75_ = miejsce(), kL76_ = miejsce(), kL77_ = miejsce(), kL78_ = miejsce(), kL79_ = miejsce(), kL80_ = miejsce(), kL81_ = miejsce(), kL82_ = miejsce(), kL83_ = miejsce(), kL84_ = miejsce(), kL85_ = miejsce(), kL86_ = miejsce(), kL87_ = miejsce(), kL88_ = miejsce(), kL89_ = miejsce(), kL90_ = miejsce(), kL91_ = miejsce(), kL92_ = miejsce(), kL93_ = miejsce(), kL94_ = miejsce(), kL95_ = miejsce(), kL96_ = miejsce(), kL97_ = miejsce(), kL98_ = miejsce(), kL99_ = miejsce(), kL100_ = miejsce(), kL101_ = miejsce(), kL102_ = miejsce(), kL103_ = miejsce(), kL104_ = miejsce(), kL105_ = miejsce(), kL106_ = miejsce(), kL107_ = miejsce(), kL108_ = miejsce(), kL109_ = miejsce(), kL110_ = miejsce(), kL111_ = miejsce(), kL112_ = miejsce(), kL113_ = miejsce(), kL114_ = miejsce(), kL115_ = miejsce(), kL116_ = miejsce(), kL117_ = miejsce(), kL118_ = miejsce(), kL119_ = miejsce(), kL120_ = miejsce(), kL121_ = miejsce(), kL122_ = miejsce(), kL123_ = miejsce(), kL124_ = miejsce(), kL125_ = miejsce(), kL126_ = miejsce(), kL127_ = miejsce(), kL128_ = miejsce(), kL129_ = miejsce(), kL130_ = miejsce(), kL131_ = miejsce(), kL132_ = miejsce(), kL133_ = miejsce(), kL134_ = miejsce(), kL135_ = miejsce(), kL136_ = miejsce(), kL137_ = miejsce(), kL138_ = miejsce(), kL139_ = miejsce(), kL140_ = miejsce(), kL141_ = miejsce(), kL142_ = miejsce(), kL143_ = miejsce(), kL144_ = miejsce(), kL145_ = miejsce(), kL146_ = miejsce(), kL147_ = miejsce(), kL148_ = miejsce(), kL149_ = miejsce(), kL150_ = miejsce(), kL151_ = miejsce(), kL152_ = miejsce(), kL153_ = miejsce(), kL154_ = miejsce(), kL155_ = miejsce(), kL156_ = miejsce(), kL157_ = miejsce(), kL158_ = miejsce(), kL159_ = miejsce(), kL160_ = miejsce(), kL161_ = miejsce(), kL162_ = miejsce(), kL163_ = miejsce(), kL164_ = miejsce(), kL165_ = miejsce(), kL166_ = miejsce(), kL167_ = miejsce(), kL168_ = miejsce(), kL169_ = miejsce(), kL170_ = miejsce(), kL171_ = miejsce(), kL172_ = miejsce(), kL173_ = miejsce(), kL174_ = miejsce(), kL175_ = miejsce(), kL176_ = miejsce(), kL177_ = miejsce(), kL178_ = miejsce(), kL179_ = miejsce(), kL180_ = miejsce(), kL181_ = miejsce(), kL182_ = miejsce(), kL183_ = miejsce(), kL184_ = miejsce(), kL185_ = miejsce(), kL186_ = miejsce(), kL187_ = miejsce(), kL188_ = miejsce(), kL189_ = miejsce(), kL190_ = miejsce(), kL191_ = miejsce(), kL192_ = miejsce(), kL193_ = miejsce(), kL194_ = miejsce(), kL195_ = miejsce(), kL196_ = miejsce(), kL197_ = miejsce(), kL198_ = miejsce(), kL199_ = miejsce(), kL200_ = miejsce(), kL201_ = miejsce(), kL202_ = miejsce(), kL203_ = miejsce(), kL204_ = miejsce(), kL205_ = miejsce(), kL206_ = miejsce(), kL207_ = miejsce(), kL208_ = miejsce(), kL209_ = miejsce(), kL210_ = miejsce(), kL211_ = miejsce(), kL212_ = miejsce(), kL213_ = miejsce(), kL214_ = miejsce(), kL215_ = miejsce(), kL216_ = miejsce(), kL217_ = miejsce(), kL218_ = miejsce(), kL219_ = miejsce(), kL220_ = miejsce(), kL221_ = miejsce(), kL222_ = miejsce(), kL223_ = miejsce(), kL224_ = miejsce(), kL225_ = miejsce(), kL226_ = miejsce(), kL227_ = miejsce(), kL228_ = miejsce(), kL229_ = miejsce(), kL230_ = miejsce(), kL231_ = miejsce(), kL232_ = miejsce(), kL233_ = miejsce(), kL234_ = miejsce(), kL235_ = miejsce(), kL236_ = miejsce(), kL237_ = miejsce(), kL238_ = miejsce(), kL239_ = miejsce(), kL240_ = miejsce(), kL241_ = miejsce(), kL242_ = miejsce(), kL243_ = miejsce(), kL244_ = miejsce(), kL245_ = miejsce(), kL246_ = miejsce(), kL247_ = miejsce(), kL248_ = miejsce(), kL249_ = miejsce(), kL250_ = miejsce(), kL251_ = miejsce(), kL252_ = miejsce(), kL253_ = miejsce(), kL254_ = miejsce(), kL255_ = miejsce(), kL256_ = miejsce(), kL257_ = miejsce();
 import * as THREE from "three";
-import { KATY, ksztaltTulei, ksztaltTuleiKroki, ochraniaczKolana3d, ochraniaczLokcia3d, trojkatyKonczyny, trojkatyKonczynyKroki, Tuleja } from "./tuleja3d";
+import { KATY, ksztaltTulei, ochraniaczKolana3d, ochraniaczLokcia3d, trojkatyKonczyny, Tuleja } from "./tuleja3d";
 import { malowanaOpaska, uniformOpaski, zdejmijMalowana } from "./bielizna3d";
-import { DOPAS_S, DOPAS_T, glowaKart4k, glowaKart4kKroki, wagiTozsamosci, przyczepDoGlowy, siatkaOpaskiModelu, siatkaOpaskiModeluKroki } from "./wlosy/wlosyModelu"; // 2.1.13: opaska na włosy jak na portrecie
+import { DOPAS_S, DOPAS_T, glowaKart4k, wagiTozsamosci, przyczepDoGlowy, siatkaOpaskiModelu } from "./wlosy/wlosyModelu"; // 2.1.13: opaska na włosy jak na portrecie
 import { BRZEG_GETRA_Y, type Rig } from "./pilkarzModel";
 import { profil, materialPierscienia, type UniformyOpaski } from "./opaski3d"; // 2.1.14: frotki i bandaże — ten sam pierścień i rysunek co opaski na ochraniaczach
 import { teksturaNapisuMarki } from "./teksturaLogo";
@@ -32,13 +30,12 @@ export const czesciSiatki = (rig: Rig, nazwy: string[]) => { const o: THREE.Skin
 // ——— głowa: obrys z siatki skóry (poza spoczynkowa, układ korzenia) ———
 interface Glowa { top: number; cx: number; cz: number; przod: number; tyl: number; nos: V3 | null; profil: (y: number, nach: number, maks?: boolean) => number[] }
 /** Pozycje siatki z morfami twarzy tej osoby (kształt głowy z kreatora / DNA) — tak, jak siatka jest rysowana. */
-import { dodajMorf } from "../mecz2/silnik/obraz/szybkieWczytanie";
 function pozycjeZMorfami(m: THREE.Mesh): THREE.BufferAttribute {
   const P = m.geometry.getAttribute("position") as THREE.BufferAttribute, M = m.geometry.morphAttributes.position, w = m.morphTargetInfluences;
   if (!M?.length || !w?.some((x) => x)) return P;
   const out = new Float32Array(P.array.length); out.set(P.array as Float32Array);
   const wzgl = m.geometry.morphTargetsRelative;
-  M.forEach((a, j) => { const k = w[j]; if (!k) return; const arr = a.array as Float32Array; if (wzgl && arr instanceof Float32Array && a.itemSize === 3 && arr.length === out.length) { dodajMorf(out, a as never, k); return; } for (let i = 0; i < out.length; i++) out[i] += k * (wzgl ? arr[i] : arr[i] - (P.array as Float32Array)[i]); });
+  M.forEach((a, j) => { const k = w[j]; if (!k) return; const arr = a.array as Float32Array; for (let i = 0; i < out.length; i++) out[i] += k * (wzgl ? arr[i] : arr[i] - (P.array as Float32Array)[i]); });
   return new THREE.BufferAttribute(out, 3);
 }
 /** Obrys głowy z siatki skóry (twarz, nos) + włosów (tył i boki czaszki — skóra modelu jest pod włosami otwarta). */
@@ -122,23 +119,6 @@ export function plasterNaNosie(rig: Rig, rodzaj: PlasterNosa, lekka: boolean) {
   m.position.set(g.nos.x, y0, zs); m.renderOrder = 2;
   przypnij(rig, rig.kosci.head, m, "plasterNosa2110");
 }
-/** plasterNaNosie w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function plasterNaNosieKroki(rig: Rig, rodzaj: PlasterNosa, lekka: boolean) {
-  const g = glowaRig(rig); if (pora()) await oddechKroku(); if (!g?.nos) return;
-  // pasek „psia kość” 5,2 × 1,4 cm przyklejony do skóry: każdy punkt leży na nosie tej osoby (dotąd stały łuk na stałej wysokości — odstawał od wąskiego nosa i siedział między oczami)
-  if (pora()) await oddechKroku(); const sk = czesciSiatki(rig, ["Skora"])[0], P = pozycjeZMorfami(sk), I = sk.geometry.getIndex()!.array, y0 = (() => { const R = sk.geometry.getAttribute("position"); let b = 1, v = -1; for (let i = 0; i < R.count; i++) { const d = R.getX(i) ** 2 + (R.getY(i) - 1.7425) ** 2; if (R.getZ(i) > 0.165 && d < b) { b = d; v = i; } } return v < 0 ? g.nos.y + 0.0165 : P.getY(v) + 1.7425 - R.getY(v); })() /* miękka część nosa tuż nad skrzydełkami, z kształtu tej osoby: stałe 16,5 mm nad czubkiem dawało u jednych pasek na nozdrzach, u innych między oczami */, nosX = g.nos.x, T: number[] = [];
-  if (pora()) await oddechKroku(); for (let t = 0; t + 2 < I.length; t += 3) { if (poraP(kL253_)) await oddechKroku();  let ok = true; if (poraP(kL251_)) await oddechKroku(); for (let k = 0; k < 3 && ok; k++) { const v = I[t + k]; if (poraP(kL250_)) await oddechKroku(); ok = Math.abs(P.getX(v) - g.nos.x) < 0.045 && Math.abs(P.getY(v) - y0) < 0.03 && P.getZ(v) > g.nos.z - 0.06; } if (poraP(kL252_)) await oddechKroku(); if (ok) T.push(t); }
-  if (pora()) await oddechKroku(); const naSkorze = (x: number, y: number): number => { let z = -9; for (const t of T) { const a = I[t], b = I[t + 1], c = I[t + 2], ax = P.getX(a), ay = P.getY(a), bx = P.getX(b), by = P.getY(b), cx = P.getX(c), cy = P.getY(c), d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(d) < 1e-12) continue; const u = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d, v = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d; if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) continue; z = Math.max(z, u * P.getZ(a) + v * P.getZ(b) + (1 - u - v) * P.getZ(c)); } return z; };
-  if (pora()) await oddechKroku(); const geo = new THREE.PlaneGeometry(0.052, 0.014, 40, 6), p = geo.getAttribute("position"), zs = naSkorze(g.nos.x, y0), L = [0]; if (pora()) await oddechKroku(); for (let i = 1; i <= 52; i++) { if (poraP(kL255_)) await oddechKroku();  const x = i * 0.0005, dz = naSkorze(g.nos.x + x, y0) - naSkorze(g.nos.x + x - 0.0005, y0); if (poraP(kL254_)) await oddechKroku(); L.push(L[i - 1] + Math.hypot(0.0005, Number.isFinite(dz) && Math.abs(dz) < 0.02 ? dz : 0)); } // długość paska mierzona po skórze
-  if (pora()) await oddechKroku(); const xDla = (s: number): number => { let i = 0; while (i < 51 && L[i + 1] < s) i++; return (i + Math.min(1, (s - L[i]) / Math.max(1e-6, L[i + 1] - L[i]))) * 0.0005; };
-  if (pora()) await oddechKroku(); for (let i = 0; i < p.count; i++) { if (poraP(kL257_)) await oddechKroku();  const s0 = p.getX(i), w = Math.abs(s0) / 0.026, x = Math.sign(s0) * xDla(Math.abs(s0)), y = p.getY(i) * (0.74 + 0.46 * w * w) * (1 - 0.35 * Math.max(0, w - 0.86) / 0.14) - 0.004 * w * w, z0 = naSkorze(g.nos.x + x, y0 + y), z = z0 > -8 ? z0 : zs, e = 0.0012, poch = (dx: number, dy: number) => { const a = naSkorze(nosX + x + dx, y0 + y + dy), b = naSkorze(nosX + x - dx, y0 + y - dy); return a > -8 && b > -8 ? (a - b) / (2 * e) : 0; }, nx = -poch(e, 0), ny = -poch(0, e), nl = 0.00095 / Math.hypot(nx, ny, 1); /* odsunięcie prostopadle do skóry: samo „do przodu” na stromych bokach nosa zostawiało 0,2 mm i pasek znikał w skórze */
-    if (poraP(kL256_)) await oddechKroku(); p.setXYZ(i, x + nx * nl, y + ny * nl, z - zs + nl); }
-  if (pora()) await oddechKroku(); geo.computeVertexNormals();
-  if (pora()) await oddechKroku(); const [k, a] = KOLOR_PLASTRA[rodzaj];
-  if (pora()) await oddechKroku(); const m = new THREE.Mesh(geo, mat(k, lekka, { szorstkosc: rodzaj === "przezroczysty" ? 0.25 : 0.8, przezr: a, klej: true }));
-  if (pora()) await oddechKroku(); m.position.set(g.nos.x, y0, zs); if (pora()) await oddechKroku(); m.renderOrder = 2;
-  if (pora()) await oddechKroku(); przypnij(rig, rig.kosci.head, m, "plasterNosa2110");
-}
 
 // ——— opaska na włosy dopasowana do głowy ———
 function pasGlowy(g: Glowa, yc: number, nach: number, szer: number, odstep: number): THREE.BufferGeometry {
@@ -163,20 +143,6 @@ export function opaskaDopasowana(rig: Rig, kolor: string, rodzaj: "frotka" | "op
   const g = glowaRig(rig); if (!g) return false;
   const m2 = new THREE.Mesh(pasGlowy(g, g.top - 0.045, 0.32, rodzaj === "frotka" ? 0.04 : 0.022, rodzaj === "frotka" ? 0.0035 : 0.0018), mat(kolor, lekka, { szorstkosc: rodzaj === "frotka" ? 0.95 : 0.45 }));
   przypnij(rig, glowa, m2, "opaskaWlosow2110"); return true;
-}
-/** opaskaDopasowana w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function opaskaDopasowanaKroki(rig: Rig, kolor: string, rodzaj: "frotka" | "opaska", lekka: boolean, marka: string | null = null) {
-  // 2.1.13: ta sama siatka opaski co na portrecie (wlosy/karty.siatkaOpaskiGlowy) — w tym samym pasie, w którym karty włosów
-  // są dociśnięte pod materiał (bez „kolca” włosów przez opaskę); dawny pas z przekroju głowy (pasGlowy) tylko bez kości głowy
-  const glowa = rig.kosci.head; if (pora()) await oddechKroku(); if (!glowa) return false;
-  if (pora()) await oddechKroku(); for (const n of ["opaskaWlosowP21", "opaskaWlosow2110", "opaskaGlowy"]) { if (poraP(kL248_)) await oddechKroku();  const st = glowa.getObjectByName(n); if (poraP(kL247_)) await oddechKroku(); if (st) st.removeFromParent(); }
-  // sesja 5 (25.12): na postaci 4K pas z czaszki 4K (ta sama głowa, z której rosną i pod którą są dociśnięte karty włosów) — przylega
-  if (pora()) await oddechKroku(); const skora = czesciSiatki(rig, ["Skora"])[0], g4k = skora?.geometry.userData.postac4k ? (await glowaKart4kKroki(skora, undefined, czesciSiatki(rig, ["Koszulka"])[0], wagiTozsamosci(skora))) : null; // agent F: czaszka po morfach osoby (bez tego pas 10–15 mm nad skórą z boku i z tyłu)
-  if (pora()) await oddechKroku(); const m = (await siatkaOpaskiModeluKroki(rodzaj, kolor, lekka, marka, g4k)); if (pora()) await oddechKroku(); m.name = "opaskaWlosow2110"; // 2.1.14: logo marki butów
-  if (pora()) await oddechKroku(); if (przyczepDoGlowy(rig.korzen, skora, m, DOPAS_S, DOPAS_T)) return true;
-  if (pora()) await oddechKroku(); const g = glowaRig(rig); if (pora()) await oddechKroku(); if (!g) return false;
-  if (pora()) await oddechKroku(); const m2 = new THREE.Mesh(pasGlowy(g, g.top - 0.045, 0.32, rodzaj === "frotka" ? 0.04 : 0.022, rodzaj === "frotka" ? 0.0035 : 0.0018), mat(kolor, lekka, { szorstkosc: rodzaj === "frotka" ? 0.95 : 0.45 }));
-  if (pora()) await oddechKroku(); przypnij(rig, glowa, m2, "opaskaWlosow2110"); if (pora()) await oddechKroku(); return true;
 }
 
 // ——— fryzura meczowa ———
@@ -503,15 +469,6 @@ function pierscienCiasny(siatki: THREE.SkinnedMesh[], t0: number, t1: number, st
       for (let e = 0; e < 6; e += 3) { const [x, y, z] = [t[e], t[e + 1], t[e + 2]].map((i) => new THREE.Vector3(tl.pos[i * 3], tl.pos[i * 3 + 1], tl.pos[i * 3 + 2])); const zg = y.sub(x).cross(z.sub(x)).dot(new THREE.Vector3(nor[t[e] * 3], nor[t[e] * 3 + 1], nor[t[e] * 3 + 2])) >= 0; tl.idx.push(t[e], zg ? t[e + 1] : t[e + 2], zg ? t[e + 2] : t[e + 1]); } } }
   if (!tl.pos.length) return null; const g = tl.geometria(); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("aOp", new THREE.Float32BufferAttribute(aop, 4)); g.name = "pierscienRamienia2114"; return g;
 }
-/** pierscienCiasny w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function pierscienCiasnyKroki(siatki: THREE.SkinnedMesh[], t0: number, t1: number, strony: (1 | -1)[], rodzaj: 1 | 2 | 3, zwoje: number, zapas: number): Promise<THREE.BufferGeometry | null> {
-  const prof = profil({ y0: t0, y1: t1, rodzaj, zw: zwoje, i: 1 }), tl = new Tuleja(UKLAD_PASA), nor: number[] = [], aop: number[] = [], dt = 0.005, tp0 = t0 - 0.008, PR = Math.ceil((t1 - t0 + 0.02) / dt) + 1, nP = prof.length;
-  if (pora()) await oddechKroku(); for (const zn of strony) { if (poraP(kL245_)) await oddechKroku();  const K = (await ksztaltTuleiKroki((await trojkatyKonczynyKroki(siatki, UKLAD_PASA, zn, tp0 - 0.05, tp0 + PR * dt + 0.05, 0.25)), { tp0, PR, dt, maxR: 0.09, napiecie: 0.001 })); if (!K) continue; if (poraP(kL238_)) await oddechKroku(); const baza = tl.pos.length / 3, rSr = K.R.reduce((s, r) => s + r.reduce((a, b) => a + b, 0) / KATY, 0) / PR;
-    if (poraP(kL241_)) await oddechKroku(); for (let k = 0; k <= KATY; k++) { if (poraP(kL240_)) await oddechKroku();  const a = (k / KATY) * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a); if (poraP(kL239_)) await oddechKroku(); for (const q of prof) { tl.punkt(K, zn, q.y, a, q.o + 0.0004 + zapas, 0, 0); const n = X1.clone().multiplyScalar(ca * q.nr).addScaledVector(X2, sa * q.nr).addScaledVector(A, q.ny).normalize(); nor.push(n.x * zn, n.y, n.z); aop.push(-q.y, zn > 0 ? -a : a, 1 + Math.min(0.99, rSr + q.o + 0.0005), q.ao); } }
-    if (poraP(kL244_)) await oddechKroku(); for (let k = 0; k < KATY; k++) { if (poraP(kL243_)) await oddechKroku(); for (let j = 0; j < nP - 1; j++) { if (poraP(kL242_)) await oddechKroku();  const a0 = prof[j], a1 = prof[j + 1]; if (a1.brk && Math.abs(a1.y - a0.y) < 1e-7 && Math.abs(a1.o - a0.o) < 1e-7) continue; const v = baza + k * nP + j, w = v + nP, t = [v, w, v + 1, v + 1, w, w + 1];
-      for (let e = 0; e < 6; e += 3) { const [x, y, z] = [t[e], t[e + 1], t[e + 2]].map((i) => new THREE.Vector3(tl.pos[i * 3], tl.pos[i * 3 + 1], tl.pos[i * 3 + 2])); const zg = y.sub(x).cross(z.sub(x)).dot(new THREE.Vector3(nor[t[e] * 3], nor[t[e] * 3 + 1], nor[t[e] * 3 + 2])) >= 0; tl.idx.push(t[e], zg ? t[e + 1] : t[e + 2], zg ? t[e + 2] : t[e + 1]); } } } }
-  if (pora()) await oddechKroku(); if (!tl.pos.length) return null; if (pora()) await oddechKroku(); const g = tl.geometria(); if (pora()) await oddechKroku(); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); if (pora()) await oddechKroku(); g.setAttribute("aOp", new THREE.Float32BufferAttribute(aop, 4)); if (pora()) await oddechKroku(); g.name = "pierscienRamienia2114"; if (pora()) await oddechKroku(); return g;
-}
 const pierscienieRak = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGeometry | null>>();
 export function pierscienRamienia(geo: THREE.BufferGeometry, t0: number, t1: number, strony: (1 | -1)[], rodzaj: 1 | 2 | 3, zwoje = 1, zapas = 0, sasiad: THREE.BufferGeometry | null = null, siatki: THREE.SkinnedMesh[] = []): THREE.BufferGeometry | null {
   if (siatki.length) return pierscienCiasny(siatki, t0, t1, strony, rodzaj, zwoje, zapas);
@@ -582,76 +539,6 @@ export function pierscienRamienia(geo: THREE.BufferGeometry, t0: number, t1: num
   g.setIndex(idx); g.computeBoundingSphere(); g.name = "pierscienRamienia2114";
   mm.set(klucz, g); return g;
 }
-/** pierscienRamienia w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function pierscienRamieniaKroki(geo: THREE.BufferGeometry, t0: number, t1: number, strony: (1 | -1)[], rodzaj: 1 | 2 | 3, zwoje = 1, zapas = 0, sasiad: THREE.BufferGeometry | null = null, siatki: THREE.SkinnedMesh[] = []): Promise<THREE.BufferGeometry | null> {
-  if (siatki.length) return (await pierscienCiasnyKroki(siatki, t0, t1, strony, rodzaj, zwoje, zapas));
-  // sasiad (2.1.14): sąsiednia część tej samej ręki (przedramię ↔ dłoń) — przekrój przy styku obu siatek bierze obie, więc pas na
-  // nadgarstku nie wchodzi w grzbiet dłoni, a pas na dłoni — w nadgarstek (kości: z najbliższego wierzchołka własnej części)
-  if (pora()) await oddechKroku(); const klucz = `${t0}|${t1}|${strony.join(",")}|${rodzaj}|${zwoje}|${zapas}|${sasiad?.uuid ?? ""}`;
-  if (pora()) await oddechKroku(); let mm = pierscienieRak.get(geo); if (pora()) await oddechKroku(); if (!mm) { if (pora()) await oddechKroku(); mm = new Map(); if (pora()) await oddechKroku(); pierscienieRak.set(geo, mm); } if (pora()) await oddechKroku(); if (mm.has(klucz)) return mm.get(klucz)!;
-  if (pora()) await oddechKroku(); const zr = [geo, ...(sasiad ? [sasiad] : [])].map((g) => ({ P: g.getAttribute("position"), SI: g.getAttribute("skinIndex"), SW: g.getAttribute("skinWeight") }));
-  if (pora()) await oddechKroku(); if (zr.some((z) => !z.P || !z.SI || !z.SW)) { if (pora()) await oddechKroku(); mm.set(klucz, null); if (pora()) await oddechKroku(); return null; }
-  if (pora()) await oddechKroku(); const NK = 40, d = new THREE.Vector3(), prof = profil({ y0: t0, y1: t1, rodzaj, zw: zwoje, i: 1 });
-  if (pora()) await oddechKroku(); const nW = Math.max(2, Math.ceil((t1 - t0) / 0.008) + 1), wiersze = Array.from({ length: nW }, (_, i) => t0 + ((t1 - t0) * i) / (nW - 1));
-  if (pora()) await oddechKroku(); const pos: number[] = [], nor: number[] = [], si: number[] = [], sw: number[] = [], aop: number[] = [], idx: number[] = [];
-  if (pora()) await oddechKroku(); for (const zn of strony) { if (poraP(kL237_)) await oddechKroku(); 
-    // przekroje: środek i promień (max po koszach kąta, wygładzony) dla każdego wiersza
-    const przek = (await mapaPo(wiersze, (tw) => {
-      // okno przekroju ±1,1 cm (pierścienie siatki przedramienia co ~2–3 cm — węższe okno gubi wypukłość między nimi i skóra przebija pas), rośnie, gdy za mało wierzchołków
-      let lista: { z: number; i: number; x1: number; x2: number }[] = [];
-      for (let tol = 0.011; tol <= 0.04 && lista.length < 12; tol *= 1.5) {
-        lista = [];
-        zr.forEach(({ P }, z) => { for (let i = 0; i < P.count; i++) { const x = P.getX(i); if (x * zn < 0.2) continue; d.set(Math.abs(x), P.getY(i), P.getZ(i)).sub(O); const t = d.dot(A); if (Math.abs(t - tw) > tol) continue; lista.push({ z, i, x1: d.dot(X1), x2: d.dot(X2) }); } });
-      }
-      if (lista.length < 6) return null;
-      let c1 = 0, c2 = 0; for (const q of lista) { c1 += q.x1; c2 += q.x2; } c1 /= lista.length; c2 /= lista.length;
-      const R = new Array<number>(NK).fill(0);
-      for (const q of lista) { const a = Math.atan2(q.x2 - c2, q.x1 - c1), k = ((Math.round((a / (2 * Math.PI)) * NK) % NK) + NK) % NK; R[k] = Math.max(R[k], Math.hypot(q.x1 - c1, q.x2 - c2)); }
-      for (let k = 0; k < NK; k++) if (!R[k]) { let a = k, b = k, n = 0; while (!R[a] && n++ < NK) a = (a + NK - 1) % NK; n = 0; while (!R[b] && n++ < NK) b = (b + 1) % NK; R[k] = (R[a] + R[b]) / 2 || 0.01; }
-      const Rg = R.map((_, k) => (R[(k + NK - 1) % NK] + 2 * R[k] + R[(k + 1) % NK]) / 4);
-      return { c1, c2, R: Rg, lista };
-    }));
-    if (poraP(kL225_)) await oddechKroku(); if (przek.some((x) => !x)) continue;
-    const pk = przek as NonNullable<(typeof przek)[number]>[];
-    // pas nigdy nie wchodzi w rękę: promień liniowo między wierszami + zapas na wypukłość między nimi
-    const wiersz = (t: number) => { const f = Math.min(nW - 1.0001, Math.max(0, ((t - t0) / (t1 - t0)) * (nW - 1))), i = Math.floor(f); return { a: pk[i], b: pk[i + 1], u: f - i }; };
-    if (poraP(kL226_)) await oddechKroku(); const rSr = pk.reduce((s, x) => s + x.R.reduce((a, b) => a + b, 0) / NK, 0) / nW;
-    const baza = pos.length / 3, nP = prof.length;
-    if (poraP(kL230_)) await oddechKroku(); for (let k0 = 0; k0 <= NK; k0++) { if (poraP(kL229_)) await oddechKroku(); 
-      const k = k0 % NK, a = (k0 / NK) * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
-      if (poraP(kL228_)) await oddechKroku(); for (const q of prof) { if (poraP(kL227_)) await oddechKroku(); 
-        const { a: wa, b: wb, u } = wiersz(q.y);
-        const r = wa.R[k] * (1 - u) + wb.R[k] * u + q.o + 0.0006 + zapas, c1 = wa.c1 * (1 - u) + wb.c1 * u, c2 = wa.c2 * (1 - u) + wb.c2 * u;
-        const p = O.clone().addScaledVector(A, q.y).addScaledVector(X1, c1 + ca * r).addScaledVector(X2, c2 + sa * r); p.x *= zn; pos.push(p.x, p.y, p.z);
-        const n = X1.clone().multiplyScalar(ca * q.nr).addScaledVector(X2, sa * q.nr).addScaledVector(A, q.ny).normalize(); n.x *= zn; nor.push(n.x, n.y, n.z);
-        // skóra (kości): ważona mieszanka 3 najbliższych wierzchołków WŁASNEJ części (jak skóra między wierzchołkami — pas nie
-        // odkleja się przy skręcie nadgarstka); sąsiad tylko poszerza przekrój (inaczej pas szedłby za dłonią)
-        const ls = (u < 0.5 ? wa : wb).lista, wl = ls.some((q) => q.z === 0) ? ls.filter((q) => q.z === 0) : ls;
-        const najb = wl.map((s) => { const Pz = zr[s.z].P, i = s.i; return { s, dd: (Pz.getX(i) - p.x) ** 2 + (Pz.getY(i) - p.y) ** 2 + (Pz.getZ(i) - p.z) ** 2 }; }).sort((x, y) => x.dd - y.dd).slice(0, 3);
-        const kosci = new Map<number, number>();
-        for (const { s, dd } of najb) { const wg = 1 / (Math.sqrt(dd) + 0.002); for (let c = 0; c < 4; c++) { const w = zr[s.z].SW.getComponent(s.i, c); if (w > 0) { const kk = zr[s.z].SI.getComponent(s.i, c); kosci.set(kk, (kosci.get(kk) ?? 0) + w * wg); } } }
-        const top = [...kosci].sort((x, y) => y[1] - x[1]).slice(0, 4), suma = top.reduce((a, x) => a + x[1], 0) || 1;
-        for (let c = 0; c < 4; c++) { si.push(top[c]?.[0] ?? 0); sw.push(top[c] ? top[c][1] / suma : 0); }
-        // kąt rysunku: logo na zewnętrznej stronie nadgarstka (kierunek X1), napis nie lustrzany na żadnej ręce
-        aop.push(-q.y, zn > 0 ? -a : a, 1 + Math.min(0.99, rSr + q.o + 0.0005), q.ao);
-      }
-    }
-    const tri: number[] = [];
-    if (poraP(kL232_)) await oddechKroku(); for (let k = 0; k < NK; k++) { if (poraP(kL231_)) await oddechKroku(); for (let j = 0; j < nP - 1; j++) {
-      const a0 = prof[j], a1 = prof[j + 1]; if (a1.brk && Math.abs(a1.y - a0.y) < 1e-7 && Math.abs(a1.o - a0.o) < 1e-7) continue;
-      const v00 = baza + k * nP + j, v01 = v00 + 1, v10 = baza + (k + 1) * nP + j, v11 = v10 + 1; tri.push(v00, v10, v01, v01, v10, v11);
-    } }
-    // nawinięcie trójkątów zgodne z normalnymi (lustro lewej ręki odwraca kolejność)
-    const pv = (i: number) => new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
-    let zgod = 0; if (poraP(kL235_)) await oddechKroku(); for (let t = 0; t < tri.length; t += 3 * 7) { const [i0, i1, i2] = [tri[t], tri[t + 1], tri[t + 2]]; if (poraP(kL233_)) await oddechKroku(); const g = pv(i1).sub(pv(i0)).cross(pv(i2).sub(pv(i0))); if (poraP(kL234_)) await oddechKroku(); zgod += Math.sign(g.dot(new THREE.Vector3(nor[i0 * 3], nor[i0 * 3 + 1], nor[i0 * 3 + 2]))); }
-    if (poraP(kL236_)) await oddechKroku(); for (let t = 0; t < tri.length; t += 3) idx.push(...(zgod >= 0 ? [tri[t], tri[t + 1], tri[t + 2]] : [tri[t], tri[t + 2], tri[t + 1]]));
-  }
-  if (pora()) await oddechKroku(); if (!pos.length) { if (pora()) await oddechKroku(); mm.set(klucz, null); if (pora()) await oddechKroku(); return null; }
-  if (pora()) await oddechKroku(); const g = new THREE.BufferGeometry(); if (pora()) await oddechKroku(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); if (pora()) await oddechKroku(); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-  if (pora()) await oddechKroku(); g.setAttribute("skinIndex", new THREE.Float32BufferAttribute(si, 4)); if (pora()) await oddechKroku(); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); if (pora()) await oddechKroku(); g.setAttribute("aOp", new THREE.Float32BufferAttribute(aop, 4));
-  if (pora()) await oddechKroku(); g.setIndex(idx); if (pora()) await oddechKroku(); g.computeBoundingSphere(); if (pora()) await oddechKroku(); g.name = "pierscienRamienia2114";
-  if (pora()) await oddechKroku(); mm.set(klucz, g); if (pora()) await oddechKroku(); return g;
-}
 const uPierscieni = new Map<string, UniformyOpaski>();
 /** Uniformy rysunku pasa na ręce (jeden zestaw na kolor + markę + rodzaj — wspólny dla postaci). Pas „K” (i = 1), y = −t. */
 export function uniformyPasaRamienia(kolor: string, marka: string | null, t0: number, t1: number, rodzaj: 1 | 2 | 3, zwoje: number, r: number): UniformyOpaski {
@@ -667,14 +554,6 @@ export function pasNaRece(rig: Rig, czesc: string, strony: (1 | -1)[], t0: numbe
   const geo = pierscienRamienia(sm.geometry, +t0.toFixed(4), +t1.toFixed(4), strony, rodzaj, zwoje, zapas + ((sm.material as THREE.Material).userData?.termo ? 0.0014 : 0) /* termo w shaderze +1,5 mm */, sq?.geometry ?? null, [sm, sq, czesciSiatki(rig, ["Dlonie"])[0], bandaz].filter((x): x is THREE.SkinnedMesh => !!(x as THREE.SkinnedMesh | undefined)?.isSkinnedMesh)); if (!geo) return;
   const rr = ((geo.getAttribute("aOp") as THREE.BufferAttribute).getZ(0) % 1) || 0.03;
   skorowany(rig, czesc, geo, materialPierscienia(uniformyPasaRamienia(kolor, marka, +t0.toFixed(4), +t1.toFixed(4), rodzaj, zwoje, rr), lekka), nazwa);
-}
-/** pasNaRece w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function pasNaReceKroki(rig: Rig, czesc: string, strony: (1 | -1)[], t0: number, t1: number, rodzaj: 1 | 2 | 3, kolor: string, marka: string | null, zwoje: number, lekka: boolean, nazwa: string, zapas = 0, sasiad?: string) {
-  const sm = czesciSiatki(rig, [czesc])[0]; if (pora()) await oddechKroku(); if (!sm) return; if (pora()) await oddechKroku(); const sq = sasiad ? czesciSiatki(rig, [sasiad])[0] : undefined;
-  if (pora()) await oddechKroku(); let bandaz: THREE.SkinnedMesh | undefined; if (pora()) await oddechKroku(); if (zapas > 0) rig.korzen.traverse((o) => { if (o.name === "bandaz2114") bandaz = o as THREE.SkinnedMesh; }); if (pora()) await oddechKroku(); if (bandaz) zapas = 0; // na bandażu: przekrój z samego bandaża, nie skóra + zapas
-  if (pora()) await oddechKroku(); const geo = (await pierscienRamieniaKroki(sm.geometry, +t0.toFixed(4), +t1.toFixed(4), strony, rodzaj, zwoje, zapas + ((sm.material as THREE.Material).userData?.termo ? 0.0014 : 0) /* termo w shaderze +1,5 mm */, sq?.geometry ?? null, [sm, sq, czesciSiatki(rig, ["Dlonie"])[0], bandaz].filter((x): x is THREE.SkinnedMesh => !!(x as THREE.SkinnedMesh | undefined)?.isSkinnedMesh))); if (pora()) await oddechKroku(); if (!geo) return;
-  if (pora()) await oddechKroku(); const rr = ((geo.getAttribute("aOp") as THREE.BufferAttribute).getZ(0) % 1) || 0.03;
-  if (pora()) await oddechKroku(); skorowany(rig, czesc, geo, materialPierscienia(uniformyPasaRamienia(kolor, marka, +t0.toFixed(4), +t1.toFixed(4), rodzaj, zwoje, rr), lekka), nazwa);
 }
 /** 2.2.0 (UBIÓR): miękkie ochraniacze łokci — wyściełany pierścień na łokciu (ta sama geometria co opaski), rusza się ze skórą ręki.
  *  null — zdejmuje. Pod długim rękawem niewidoczne, więc wołać tylko przy krótkim. */
@@ -703,12 +582,6 @@ export function pierscienNadgarstka(rig: Rig, strony: (1 | -1)[], kolor: string,
   const t0 = rodzaj === "frotka" ? 0.136 : 0.144, t1 = 0.188; // frotka szersza (ok. 5 cm), silikon i taśma ok. 4,4 cm
   pasNaRece(rig, "Przedramie", strony, t0, t1, rodzaj === "tasma" ? 2 : 3, kolor, rodzaj === "tasma" ? null : marka, rodzaj === "tasma" ? 3 : 1, lekka, nazwa, zapas); // zapas: frotka na bandażu (2.1.14) — warstwa wyżej
 }
-/** pierscienNadgarstka w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function pierscienNadgarstkaKroki(rig: Rig, strony: (1 | -1)[], kolor: string, rodzaj: "frotka" | "silikon" | "tasma", marka: string | null, lekka: boolean, nazwa: string, zapas = 0) {
-  for (const sm of czesciSiatki(rig, ["Przedramie"])) { if (poraP(kL246_)) await oddechKroku(); for (const st of sm.children.filter((c) => c.name.startsWith(nazwa))) sm.remove(st); } // dawne pasy (3 kolory)
-  if (pora()) await oddechKroku(); const t0 = rodzaj === "frotka" ? 0.136 : 0.144, t1 = 0.188; // frotka szersza (ok. 5 cm), silikon i taśma ok. 4,4 cm
-  if (pora()) await oddechKroku(); (await pasNaReceKroki(rig, "Przedramie", strony, t0, t1, rodzaj === "tasma" ? 2 : 3, kolor, rodzaj === "tasma" ? null : marka, rodzaj === "tasma" ? 3 : 1, lekka, nazwa, zapas)); // zapas: frotka na bandażu (2.1.14) — warstwa wyżej
-}
 /** 2.1.14: BANDAŻ (taśma elastyczna) na rękach — bez marki, w kolorze warstwy termo; ten sam pierścień i rysunek co taśma na
  *  ochraniaczach (pasNaRece, rodzaj 2: równe zwoje co ~2 cm, bez nadruku). Zakres z silnika (akcesoria.zakresBandaza):
  *  nadgarstek ~6 cm, do połowy przedramienia ~15 cm, dłoń — pas przez śródręcze (kciuk i palce wolne). Bramkarz: rękawica
@@ -730,20 +603,6 @@ export function bandazNaRekach(rig: Rig, strony: (1 | -1)[], z: { reka: "tasma" 
   const g = oblozenieReki([dl, ...(rek && nd?.isSkinnedMesh ? [nd] : pr?.isSkinnedMesh ? [pr] : [])], t0, t1, strony, GRUBOSC_BANDAZA, z.dlon ? KCIUK_BANDAZA : 0, undefined, true, SKOS_BANDAZA); if (!g) return;
   const zw = Math.max(3, Math.round((t1 - t0 + 2 * SKOS_BANDAZA) / 0.0195)); // zwój co ~2 cm
   skorowany(rig, "Dlonie", g, materialPierscienia(uniformyPasaRamienia(kolor, null, t0 - SKOS_BANDAZA, t1 + SKOS_BANDAZA, 2, zw, (g.getAttribute("aOp") as THREE.BufferAttribute).getZ(0) % 1 || 0.03), lekka), "bandaz2114");
-}
-/** bandazNaRekach w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function bandazNaRekachKroki(rig: Rig, strony: (1 | -1)[], z: { reka: "tasma" | "nadgarstek" | "polowa" | null; dlon: boolean }, kolor: string, lekka: boolean, /** 2.3.0: opaska na nadgarstku — bandaż samej dłoni zaczyna się pod jej brzegiem, nie wchodzi w nią */ podOpaska = false) {
-  for (const sm of czesciSiatki(rig, ["Przedramie", "Dlonie"])) { if (poraP(kL249_)) await oddechKroku(); for (const st of sm.children.filter((c) => c.name.startsWith("bandaz2114"))) sm.remove(st); }
-  // 2.1.12: bandaż OWINIĘTY i DOCIŚNIĘTY — JEDNA ciągła warstwa na przedramieniu i dłoni (obłożenie skóry obu części, szew siatek
-  // zszyty wspólną normalną — bez szczelin), te same kości co skóra (przylega 1:1, skóra nigdzie nie prześwituje); dłoń do samych
-  // kostek (koniec śródręcza), nasada kciuka owinięta i ucięta równo w poprzek kciuka, palce wolne
-  if (pora()) await oddechKroku(); const dl = czesciSiatki(rig, ["Dlonie"])[0], pr = czesciSiatki(rig, ["Przedramie"])[0], nd = czesciSiatki(rig, ["NadgarstekRekawic"])[0]; // 2.3.0: siatki dłoni i przedramienia stykają się zębami — bandaż samej dłoni i ten pod mankietem też bierze nadgarstek (była dziura ze skórą)
-  if (pora()) await oddechKroku(); if (!dl?.isSkinnedMesh || !dl.skeleton) return;
-  // 2.2.0: przy długim rękawie bandaż zaczyna się pod mankietem — nie wychodzi na niego
-  if (pora()) await oddechKroku(); let rek = false; if (pora()) await oddechKroku(); rig.korzen.traverse((o) => { if (o.name === "mankietRekawic") rek = true; }); if (pora()) await oddechKroku(); const t0 = rek ? 0.2315 /* 2.3.0: 2,5 mm pod brzegiem mankietu; głębiej wystawał przez niego */ : podOpaska && !z.reka ? 0.186 : z.reka ? ZAKRES_BANDAZA_T[z.reka][0] : ZAKRES_BANDAZA_T.dlon[0], t1 = z.dlon ? ZAKRES_BANDAZA_T.dlon[1] : ZAKRES_BANDAZA_T[z.reka === "tasma" ? "tasma" : "nadgarstek"][1];
-  if (pora()) await oddechKroku(); const g = (await oblozenieRekiKroki([dl, ...(rek && nd?.isSkinnedMesh ? [nd] : pr?.isSkinnedMesh ? [pr] : [])], t0, t1, strony, GRUBOSC_BANDAZA, z.dlon ? KCIUK_BANDAZA : 0, undefined, true, SKOS_BANDAZA)); if (pora()) await oddechKroku(); if (!g) return;
-  if (pora()) await oddechKroku(); const zw = Math.max(3, Math.round((t1 - t0 + 2 * SKOS_BANDAZA) / 0.0195)); // zwój co ~2 cm
-  if (pora()) await oddechKroku(); skorowany(rig, "Dlonie", g, materialPierscienia(uniformyPasaRamienia(kolor, null, t0 - SKOS_BANDAZA, t1 + SKOS_BANDAZA, 2, zw, (g.getAttribute("aOp") as THREE.BufferAttribute).getZ(0) % 1 || 0.03), lekka), "bandaz2114");
 }
 /** 2.1.12: grubość bandaża nad skórą (m) — taśma dociśnięta do ręki. */
 export const GRUBOSC_BANDAZA = 0.0018;
@@ -824,75 +683,6 @@ export function oblozenieReki(czesci: THREE.SkinnedMesh[], t0: number, t1: numbe
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute("skinIndex", new THREE.Float32BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setAttribute("aOp", new THREE.Float32BufferAttribute(aop, 4));
   g.computeBoundingSphere(); g.name = "oblozenieReki2112"; if (!wlasny) mm.set(klucz, g); return g;
-}
-/** oblozenieReki w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function oblozenieRekiKroki(czesci: THREE.SkinnedMesh[], t0: number, t1: number, strony: (1 | -1)[], grubosc: number, kciuk: number, os?: OsRamienia, /** kształt osoby wpisany od razu (bandaż); opaska kapitana dokłada go sama */ osoby = false, /** 2.3.0: skos zwojów (m) i razem z nim miękki brzeg; 0 — brzeg prosty */ skos = 0): Promise<THREE.BufferGeometry | null> {
-  const { O, A, X1, X2 } = os ?? OS_RAMIENIA;
-  if (pora()) await oddechKroku(); const wl0 = czesci[0], geo0 = wl0.geometry, klucz = `${czesci.map((c) => c.geometry.uuid).join("+")}|${t0}|${t1}|${strony.join(",")}|${grubosc}|${kciuk}|${skos}|${os?.klucz ?? ""}`;
-  if (pora()) await oddechKroku(); let mm = oblozenia.get(geo0); if (pora()) await oddechKroku(); if (!mm) { if (pora()) await oddechKroku(); mm = new Map(); if (pora()) await oddechKroku(); oblozenia.set(geo0, mm); } if (pora()) await oddechKroku(); const wlasny = osoby && czesci.some((c) => (c.geometry.morphAttributes.position?.length ?? 0) > 0 && c.morphTargetInfluences?.some((w) => Math.abs(w) > 1e-3)); // 2.3.0: kształt ręki TEJ osoby (do 5 mm) — bez niego skóra wychodziła przez bandaż przy kciuku; taka siatka jest własna, bez pamięci wspólnej
-  if (pora()) await oddechKroku(); if (!wlasny && mm.has(klucz)) return mm.get(klucz)!;
-  if (pora()) await oddechKroku(); const kosc = new Map<string, number>(); if (pora()) await oddechKroku(); wl0.skeleton.bones.forEach((k, i) => kosc.set(k.name, i));
-  if (pora()) await oddechKroku(); const bindPoz = (nazwa: string) => { const i = kosc.get(nazwa); if (i == null) return null; return new THREE.Vector3().setFromMatrixPosition(wl0.skeleton.boneInverses[i].clone().invert()); };
-  // oś kciuka każdej strony (pozycja spoczynkowa kości): od thumb_01 do thumb_02
-  if (pora()) await oddechKroku(); const osKciuka = new Map<number, { p: THREE.Vector3; u: THREE.Vector3; lim: number }>();
-  if (pora()) await oddechKroku(); for (const [zn, sx] of [[1, "l"], [-1, "r"]] as const) { if (poraP(kL16_)) await oddechKroku();  const a = bindPoz(`thumb_01_${sx}`), b = bindPoz(`thumb_02_${sx}`); if (poraP(kL15_)) await oddechKroku(); if (a && b) { const u = b.clone().sub(a), L = u.length(); if (poraP(kL14_)) await oddechKroku(); osKciuka.set(zn, { p: a, u: u.normalize(), lim: L * kciuk }); } }
-  if (pora()) await oddechKroku(); const d = new THREE.Vector3();
-  if (pora()) await oddechKroku(); type W = { p: THREE.Vector3; n: THREE.Vector3; t: number; s: number; zn: number; k: Map<number, number>; kc: number };
-  if (pora()) await oddechKroku(); const lerp = (a: W, b: W, u: number): W => { const k = new Map<number, number>(); for (const [x, w] of a.k) k.set(x, w * (1 - u)); for (const [x, w] of b.k) k.set(x, (k.get(x) ?? 0) + w * u);
-    return { p: a.p.clone().lerp(b.p, u), n: a.n.clone().lerp(b.n, u), t: a.t + (b.t - a.t) * u, s: a.s + (b.s - a.s) * u, zn: a.zn, k, kc: a.kc * (1 - u) + b.kc * u }; };
-  // przycięcie wielokąta do f ≥ lim (zk +1) albo f ≤ lim (zk −1) — brzeg równy, dokładnie na granicy (bez zygzaków siatki)
-  if (pora()) await oddechKroku(); const tnij = (wl: W[], f: (w: W) => number, lim: number, zk: 1 | -1) => { const o: W[] = []; for (let i = 0; i < wl.length; i++) { const a = wl[i], b = wl[(i + 1) % wl.length], fa = f(a), fb = f(b), ia = (fa - lim) * zk >= 0, ib = (fb - lim) * zk >= 0;
-    if (ia) o.push(a); if (ia !== ib) o.push(lerp(a, b, (lim - fa) / (fb - fa))); } return o; };
-  if (pora()) await oddechKroku(); const tri: W[][] = [];
-  if (pora()) await oddechKroku(); for (const cz of czesci) { if (poraP(kL34_)) await oddechKroku(); 
-    const g = cz.geometry, P = g.getAttribute("position"), N = g.getAttribute("normal"), SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight"), I = g.getIndex();
-    if (!P || !N || !SI || !SW) continue;
-    if (poraP(kL17_)) await oddechKroku(); const mapK = cz.skeleton.bones.map((k) => kosc.get(k.name) ?? -1);
-    if (poraP(kL18_)) await oddechKroku(); const rel = g.morphTargetsRelative, morfy = wlasny ? (cz.morphTargetInfluences ?? []).map((w, j) => [g.morphAttributes.position?.[j], w] as const).filter((q): q is readonly [THREE.BufferAttribute, number] => !!q[0] && Math.abs(q[1]) > 1e-3) : [];
-    const wz = (i: number): W => { const x = P.getX(i), zn = x >= 0 ? 1 : -1; d.set(Math.abs(x), P.getY(i), P.getZ(i)).sub(O);
-      const k = new Map<number, number>(); let kc = 0;
-      for (let c = 0; c < 4; c++) { const w = SW.getComponent(i, c); if (w <= 0) continue; const kk = mapK[SI.getComponent(i, c)]; if (kk < 0) continue; k.set(kk, (k.get(kk) ?? 0) + w); if (/^thumb_/i.test(wl0.skeleton.bones[kk].name)) kc += w; }
-      const p = new THREE.Vector3(x, P.getY(i), P.getZ(i)), ok = osKciuka.get(zn); for (const [a, w] of morfy) { p.x += w * (a.getX(i) - (rel ? 0 : x)); p.y += w * (a.getY(i) - (rel ? 0 : P.getY(i))); p.z += w * (a.getZ(i) - (rel ? 0 : P.getZ(i))); }
-      return { p, n: new THREE.Vector3(N.getX(i), N.getY(i), N.getZ(i)).normalize(), t: d.dot(A), s: ok ? p.clone().sub(ok.p).dot(ok.u) : 0, zn, k, kc }; };
-    const nT = I ? I.count : P.count;
-    if (poraP(kL33_)) await oddechKroku(); for (let q = 0; q + 2 < nT; q += 3) { if (poraP(kL32_)) await oddechKroku(); 
-      const ids = [I ? I.getX(q) : q, I ? I.getX(q + 1) : q + 1, I ? I.getX(q + 2) : q + 2];
-      if (poraP(kL19_)) await oddechKroku(); const xs = ids.map((i) => P.getX(i)), xm = os?.xMin ?? 0.2; if (poraP(kL20_)) await oddechKroku(); const zn = xs.every((x) => x >= xm) ? 1 : xs.every((x) => x <= -xm) ? -1 : 0;
-      if (poraP(kL21_)) await oddechKroku(); if (zn && os?.rMax && ids.some((i) => { d.set(Math.abs(P.getX(i)), P.getY(i), P.getZ(i)).sub(O); const t = d.dot(A); return d.addScaledVector(A, -t).length() > os.rMax!; })) continue;
-      if (poraP(kL22_)) await oddechKroku(); if (!zn || !strony.includes(zn as 1 | -1)) continue;
-      if (poraP(kL23_)) await oddechKroku(); let wl = ids.map(wz); if (poraP(kL24_)) await oddechKroku(); if (wl.every((w) => w.t < t0) || wl.every((w) => w.t > t1)) continue;
-      if (poraP(kL25_)) await oddechKroku(); wl = tnij(tnij(wl, (w) => w.t, t0, 1), (w) => w.t, t1, -1); if (wl.length < 3) continue;
-      // kciuk: trójkąty kciuka (przewaga wag kości kciuka) przycięte prostopadle do osi kciuka — równy brzeg na nasadzie
-      // brzeg na kciuku: odcinamy część, gdzie przeważa kciuk (wagi > 0,5) I za granicą lim na osi kciuka — f = min(kc − 0,5, s − lim);
-      // f ≤ 0 zostaje; liniowa interpolacja f po krawędziach daje gładką linię zamiast schodków po trójkątach siatki
-      if (poraP(kL26_)) await oddechKroku(); const ok = osKciuka.get(zn);
-      if (poraP(kL28_)) await oddechKroku(); if (wl.some((w) => w.kc > 0)) { const lim = ok && kciuk ? ok.lim : -1e9; if (poraP(kL27_)) await oddechKroku(); wl = tnij(wl, (w) => Math.min(w.kc - 0.5, ok ? w.s - lim : 1), 0, -1); if (wl.length < 3) continue; }
-      // miękki brzeg: dodatkowe cięcie tuż przy brzegach (2,5 mm), żeby grubość schodziła do skóry na równej szerokości
-      let cz2 = [wl]; if (poraP(kL29_)) await oddechKroku(); if (skos) for (const [f, lim] of [[(w: W) => w.t, t0 + BRZEG_BANDAZA], [(w: W) => w.t, t1 - BRZEG_BANDAZA], ...(ok && kciuk && wl.some((w) => w.kc > 0.25) ? [[(w: W) => w.s, ok.lim - BRZEG_BANDAZA] as [(w: W) => number, number]] : [])] as [(w: W) => number, number][]) cz2 = cz2.flatMap((w) => [tnij(w, f, lim, 1), tnij(w, f, lim, -1)].filter((x) => x.length > 2));
-      if (poraP(kL31_)) await oddechKroku(); for (const w of cz2) { if (poraP(kL30_)) await oddechKroku(); for (let i = 1; i + 1 < w.length; i++) tri.push([w[0], w[i], w[i + 1]]); }
-    }
-  }
-  if (pora()) await oddechKroku(); const gr = (w: W) => { if (!skos) return grubosc; const o = osKciuka.get(w.zn), g01 = (x: number) => Math.min(1, Math.max(0, x)), kc = o && kciuk ? g01((w.kc - 0.25) / 0.25) * g01((w.s - o.lim) / BRZEG_BANDAZA + 1) : 0, b = g01(Math.min(w.t - t0, t1 - w.t) / BRZEG_BANDAZA) * (1 - kc); return grubosc * Math.sqrt(b) - 0.0003 * (1 - b); };
-  if (pora()) await oddechKroku(); if (!tri.length) { if (pora()) await oddechKroku(); if (!wlasny) mm.set(klucz, null); if (pora()) await oddechKroku(); return null; }
-  // wspólna normalna w tym samym punkcie (szwy siatek i podziały) — warstwa ciągła, bez szczelin
-  if (pora()) await oddechKroku(); const kl = (p: THREE.Vector3) => `${Math.round(p.x * 2000)},${Math.round(p.y * 2000)},${Math.round(p.z * 2000)}`, nSr = new Map<string, THREE.Vector3>();
-  if (pora()) await oddechKroku(); for (const t of tri) { if (poraP(kL36_)) await oddechKroku(); for (const w of t) { const k = kl(w.p), v = nSr.get(k); if (poraP(kL35_)) await oddechKroku(); if (v) v.add(w.n); else nSr.set(k, w.n.clone()); } }
-  if (pora()) await oddechKroku(); const sr = new Map<number, [number, number, number]>();
-  if (pora()) await oddechKroku(); for (const t of tri) { if (poraP(kL41_)) await oddechKroku(); for (const w of t) { d.set(Math.abs(w.p.x), w.p.y, w.p.z).sub(O); if (poraP(kL37_)) await oddechKroku(); const q = sr.get(w.zn) ?? [0, 0, 0]; if (poraP(kL38_)) await oddechKroku(); q[0] += d.dot(X1); if (poraP(kL39_)) await oddechKroku(); q[1] += d.dot(X2); q[2]++; if (poraP(kL40_)) await oddechKroku(); sr.set(w.zn, q); } }
-  if (pora()) await oddechKroku(); const pos: number[] = [], nor: number[] = [], si: number[] = [], sw: number[] = [], aop: number[] = [];
-  if (pora()) await oddechKroku(); for (const t of tri) { if (poraP(kL53_)) await oddechKroku();  let a0: number | null = null; if (poraP(kL52_)) await oddechKroku(); for (const w of t) { if (poraP(kL51_)) await oddechKroku(); 
-    const n = nSr.get(kl(w.p))!.clone().normalize(), grubosc = gr(w);
-    if (poraP(kL42_)) await oddechKroku(); pos.push(w.p.x + n.x * grubosc, w.p.y + n.y * grubosc, w.p.z + n.z * grubosc); if (poraP(kL43_)) await oddechKroku(); nor.push(n.x, n.y, n.z);
-    if (poraP(kL44_)) await oddechKroku(); const top = [...w.k].sort((x, y) => y[1] - x[1]).slice(0, 4), su = top.reduce((a, x) => a + x[1], 0) || 1;
-    if (poraP(kL45_)) await oddechKroku(); for (let c = 0; c < 4; c++) { si.push(top[c]?.[0] ?? 0); sw.push(top[c] ? top[c][1] / su : 0); }
-    if (poraP(kL46_)) await oddechKroku(); const q = sr.get(w.zn)!, c1 = q[0] / q[2], c2 = q[1] / q[2]; if (poraP(kL47_)) await oddechKroku(); d.set(Math.abs(w.p.x), w.p.y, w.p.z).sub(O);
-    if (poraP(kL48_)) await oddechKroku(); let a = Math.atan2(d.dot(X2) - c2, d.dot(X1) - c1); if (poraP(kL49_)) await oddechKroku(); const r = Math.hypot(d.dot(X1) - c1, d.dot(X2) - c2);
-    if (skos) { if (a0 == null) a0 = a; else if (a - a0 > Math.PI) a -= 2 * Math.PI; else if (a0 - a > Math.PI) a += 2 * Math.PI; } // bez kreski na styku ±π
-    if (poraP(kL50_)) await oddechKroku(); aop.push(-w.t + skos * Math.sin(a + 0.7), w.zn > 0 ? -a : a, 1 + Math.min(0.99, r + grubosc), 1);
-  } }
-  if (pora()) await oddechKroku(); const g = new THREE.BufferGeometry(); if (pora()) await oddechKroku(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); if (pora()) await oddechKroku(); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-  if (pora()) await oddechKroku(); g.setAttribute("skinIndex", new THREE.Float32BufferAttribute(si, 4)); if (pora()) await oddechKroku(); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); if (pora()) await oddechKroku(); g.setAttribute("aOp", new THREE.Float32BufferAttribute(aop, 4));
-  if (pora()) await oddechKroku(); g.computeBoundingSphere(); if (pora()) await oddechKroku(); g.name = "oblozenieReki2112"; if (pora()) await oddechKroku(); if (!wlasny) mm.set(klucz, g); if (pora()) await oddechKroku(); return g;
 }
 /** Opaska na ramię (na rękawie koszulki, prawe ramię — drugie niż opaska kapitana), gdy scena nie ma tekstury projektu. */
 export function opaskaNaRamieGeo(rig: Rig, kolor: string, lekka: boolean) {
@@ -1006,78 +796,6 @@ export function teksturaOpaskiKapitana(o: OpaskaKapitana3D, sx: number = OP_C.sx
   dostosujTeksture(t, undefined, { nazwa: "opaska-kapitana", scena: "wspolne" }); t.anisotropy = Math.max(8, t.anisotropy);
   if (texKapitana.size > 8) { const [k0, t0] = texKapitana.entries().next().value as [string, THREE.CanvasTexture]; texKapitana.delete(k0); t0.dispose(); }
   texKapitana.set(k, t); return t;
-}
-/** teksturaOpaskiKapitana w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function teksturaOpaskiKapitanaKroki(o: OpaskaKapitana3D, sx: number = OP_C.sx): Promise<THREE.Texture | null> {
-  if (typeof document === "undefined") return null;
-  if (pora()) await oddechKroku(); const W4 = Math.min(naTelefonie(4096, 2048), zrodlo4k(OPH / OPW)), sk = W4 / OPW; // 2.1.18: rozdzielczość wg profilu (4K 4096×512, słaby 1024×128), rysunek w skali
-  if (pora()) await oddechKroku(); const k = `${o.kolor}|${o.kolor2 ?? ""}|${o.obwodkaNapisu ?? ""}|${o.napis}|${o.kolorNapisu ?? ""}|${o.krawedz ? o.obwodka : ""}|${kluczZnakowOpaski(o.znaki)}|${W4}|${wariantOpaski(o.wariant)}|${sx}`; if (pora()) await oddechKroku(); let t = texKapitana.get(k); if (pora()) await oddechKroku(); if (t) return t;
-  if (pora()) await oddechKroku(); const wr: WariantOpaski = wariantOpaski(o.wariant); // G59: wariant wykończenia (opaskaZnaki.WARIANT_OPASKI; podgląd window.__wariantOpaski)
-  if (pora()) await oddechKroku(); const c = document.createElement("canvas"); if (pora()) await oddechKroku(); c.width = W4; if (pora()) await oddechKroku(); c.height = Math.round(OPH * sk); if (pora()) await oddechKroku(); const g = c.getContext("2d")!;
-  if (pora()) await oddechKroku(); const U: UkladOpaski = { W: OPW, H: OPH, xC: OP_C.x, sx, lustro: OP_C.lustro, font: OP_C.font, wolne: (x) => !(Math.abs(x - OP_C.x) < 300 || (x > OP_RZEP.x0 - 140 && x < OP_RZEP.x1 + 50)) };
-  // G41: rysunek jako funkcja — pierwszy raz bez obrazów (od razu), drugi po wczytaniu herbu i znaku (ta sama tekstura, needsUpdate)
-  if (pora()) await oddechKroku(); let pomiar: PomiarPlanu | undefined;
-  if (pora()) await oddechKroku(); const rysuj = async (ob: ObrazyOpaski) => { g.setTransform(sk, 0, 0, sk, 0, 0);
-  if (pora()) await oddechKroku(); const jas = (h: string) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255; };
-  if (pora()) await oddechKroku(); const J = jas(o.kolor), cien = J > 0.5 ? "0,0,0" : "0,0,0", swiatlo = "255,255,255";
-  if (pora()) await oddechKroku(); tloOpaski(g, U, { kolor: o.kolor, kolor2: o.kolor2 }, wr); // G41: tło w obu barwach drużyny (pasy) — jedna barwa tylko z przepisu; G59: pasy wg wariantu
-  if (pora()) await oddechKroku(); let z = 1234567; if (pora()) await oddechKroku(); const los = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-  if (pora()) await oddechKroku(); const wodny = o.znaki?.herb?.tryb === "wodny" && !!ob.herb;
-  // G59: herb w tle PRZED splotem — splot leży na nim jak na tkaninie (herb wyraźny, ale spokojny); wcześniej szum dzianiny go gasił
-  if (pora()) await oddechKroku(); if (wodny) herbWodny(g, U, ob.herb!, { kolor: o.kolor, kolor2: o.kolor2 }, W4 >= 4096, wr); // G41: herb klubu ton w ton
-  if (pora()) await oddechKroku(); if (wr === "A") { // dzianina: rzędy oczek (prążek poprzeczny ton w ton) + pojedyncze włókna — ziarno stałe, ten sam wzór na każdej opasce
-    if (pora()) await oddechKroku(); for (let y = 0; y < OPH; y += 4) { if (poraP(kL183_)) await oddechKroku(); for (let x = (y / 4) % 2 ? 0 : 3; x < OPW; x += 6) { g.fillStyle = `rgba(${swiatlo},${0.03 + los() * 0.025})`; if (poraP(kL180_)) await oddechKroku(); g.fillRect(x, y, 4, 2); if (poraP(kL181_)) await oddechKroku(); g.fillStyle = `rgba(${cien},${0.04 + los() * 0.025})`; if (poraP(kL182_)) await oddechKroku(); g.fillRect(x, y + 2, 4, 1); } }
-    if (pora()) await oddechKroku(); for (let i = 0; i < 2600; i++) { if (poraP(kL186_)) await oddechKroku();  const x = los() * OPW, y = los() * OPH; if (poraP(kL184_)) await oddechKroku(); g.fillStyle = `rgba(${los() > 0.5 ? swiatlo : cien},${0.04 + los() * 0.05})`; if (poraP(kL185_)) await oddechKroku(); g.fillRect(x, y, 1 + los() * 5, 1); }
-  } else if (wr === "B") { // dzianina premium: drobny prążek wzdłuż taśmy (co 3 j.) + oczka „V” dżerseju, równe (bez szumu)
-    if (pora()) await oddechKroku(); for (let y = 0; y < OPH; y += 3) { if (poraP(kL189_)) await oddechKroku();  g.fillStyle = `rgba(${swiatlo},0.05)`; if (poraP(kL187_)) await oddechKroku(); g.fillRect(0, y, OPW, 1); g.fillStyle = `rgba(${cien},0.06)`; if (poraP(kL188_)) await oddechKroku(); g.fillRect(0, y + 2, OPW, 1); }
-    if (pora()) await oddechKroku(); g.strokeStyle = `rgba(${cien},0.05)`; if (pora()) await oddechKroku(); g.lineWidth = 0.8; if (pora()) await oddechKroku(); g.beginPath(); if (pora()) await oddechKroku(); for (let x = 0; x < OPW; x += 5) { if (poraP(kL192_)) await oddechKroku(); for (let y = 0; y < OPH; y += 6) { g.moveTo(x, y); if (poraP(kL190_)) await oddechKroku(); g.lineTo(x + 2.5, y + 3); if (poraP(kL191_)) await oddechKroku(); g.lineTo(x + 5, y); } } if (pora()) await oddechKroku(); g.stroke();
-  } else { // żakard satynowy: splot skośny 45° ton w ton (cienkie nitki światła i cienia), równy
-    if (pora()) await oddechKroku(); g.save(); if (pora()) await oddechKroku(); g.beginPath(); if (pora()) await oddechKroku(); g.rect(0, 0, OPW, OPH); if (pora()) await oddechKroku(); g.clip(); if (pora()) await oddechKroku(); g.lineWidth = 1.1;
-    if (pora()) await oddechKroku(); g.strokeStyle = `rgba(${swiatlo},0.07)`; if (pora()) await oddechKroku(); g.beginPath(); if (pora()) await oddechKroku(); for (let x = -OPH; x < OPW; x += 4) { if (poraP(kL194_)) await oddechKroku();  g.moveTo(x, 0); if (poraP(kL193_)) await oddechKroku(); g.lineTo(x + OPH, OPH); } if (pora()) await oddechKroku(); g.stroke();
-    if (pora()) await oddechKroku(); g.strokeStyle = `rgba(${cien},0.06)`; if (pora()) await oddechKroku(); g.beginPath(); if (pora()) await oddechKroku(); for (let x = -OPH + 2; x < OPW; x += 4) { if (poraP(kL196_)) await oddechKroku();  g.moveTo(x, 0); if (poraP(kL195_)) await oddechKroku(); g.lineTo(x + OPH, OPH); } if (pora()) await oddechKroku(); g.stroke(); if (pora()) await oddechKroku(); g.restore();
-  }
-  // 2.2.0 (decyzja koordynatora 30.12): drużyna bez herbu w spisie — sam pas w barwach, bez liter i wzoru zastępczego („****ŁÓ****”)
-  // cienka krawędź kontrastowa (opaska klubowa w barwach na rękawie w tym samym kolorze) — 2,5 mm przy brzegach
-  if (pora()) await oddechKroku(); if (o.krawedz && o.obwodka) { if (pora()) await oddechKroku(); g.fillStyle = o.obwodka; if (pora()) await oddechKroku(); g.fillRect(0, 4, OPW, 13); if (pora()) await oddechKroku(); g.fillRect(0, OPH - 17, OPW, 13); }
-  // brzegi zawinięte (ten sam kolor, miękki cień w zagięciu — tkanina, nie pasek farby); G59: B/C — lamówka z przeszyciem w barwie
-  // klubu (pasyTla), cień zawinięcia płytszy (brzeg zaokrąglony w geometrii)
-  if (pora()) await oddechKroku(); if (wr !== "A" && o.kolor2) { if (pora()) await oddechKroku(); const nic = o.kolor2, y = [OPH * (wr === "B" ? 0.085 : 0.08), OPH * (wr === "B" ? 0.915 : 0.92)];
-    if (pora()) await oddechKroku(); for (const yy of y) { if (poraP(kL200_)) await oddechKroku(); for (let x = 0; x < OPW; x += 12) { g.fillStyle = "rgba(0,0,0,0.25)"; if (poraP(kL197_)) await oddechKroku(); g.fillRect(x + 0.6, yy + 0.8, 7, 2.2); g.fillStyle = nic; if (poraP(kL198_)) await oddechKroku(); g.fillRect(x, yy, 7, 2.2); g.fillStyle = "rgba(255,255,255,0.22)"; if (poraP(kL199_)) await oddechKroku(); g.fillRect(x, yy, 7, 0.7); } } }
-  if (pora()) await oddechKroku(); for (const [y0, y1] of (wr === "A" ? [[0, 26], [OPH, OPH - 26]] : [[0, 12], [OPH, OPH - 12]]) as [number, number][]) { if (poraP(kL205_)) await oddechKroku();  const gr = g.createLinearGradient(0, y0, 0, y1); if (poraP(kL201_)) await oddechKroku(); gr.addColorStop(0, "rgba(0,0,0,0.30)"); if (poraP(kL202_)) await oddechKroku(); gr.addColorStop(0.45, "rgba(0,0,0,0.08)"); if (poraP(kL203_)) await oddechKroku(); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; if (poraP(kL204_)) await oddechKroku(); g.fillRect(0, Math.min(y0, y1), OPW, Math.abs(y1 - y0)); }
-  // przeszycia brzegów ton w ton (ściegi z cieniem — bez kontrastowej lamówki)
-  if (pora()) await oddechKroku(); if (wr === "A" || !o.kolor2) for (const y of [17, OPH - 18]) { if (poraP(kL208_)) await oddechKroku(); for (let x = 0; x < OPW; x += 14) { g.fillStyle = `rgba(${cien},0.22)`; if (poraP(kL206_)) await oddechKroku(); g.fillRect(x, y + 1, 9, 2); g.fillStyle = `rgba(${swiatlo},0.10)`; if (poraP(kL207_)) await oddechKroku(); g.fillRect(x, y, 9, 1); } }
-  // zakładka z rzepem z tyłu ramienia: cień pod krawędzią zakładki
-  if (pora()) await oddechKroku(); { if (pora()) await oddechKroku(); const x0 = OP_RZEP.x1, gr = g.createLinearGradient(x0, 0, x0 + 36, 0); if (pora()) await oddechKroku(); gr.addColorStop(0, "rgba(0,0,0,0.38)"); if (pora()) await oddechKroku(); gr.addColorStop(1, "rgba(0,0,0,0)"); if (pora()) await oddechKroku(); g.fillStyle = gr; if (pora()) await oddechKroku(); g.fillRect(x0, 0, 36, OPH); }
-  // rzep (życzenie gracza): łata na zakładce z przeszyciem dookoła; włochata faktura (pętelki) — na ciemnej opasce jaśniejsza
-  if (pora()) await oddechKroku(); const ciemna = J < 0.25;
-  if (pora()) await oddechKroku(); g.fillStyle = ciemna ? "rgba(255,255,255,0.13)" : "rgba(0,0,0,0.20)"; if (pora()) await oddechKroku(); g.fillRect(OP_RZEP.x0, 16, 168, 224);
-  // pętelki rzepu: gęsty, włochaty runo (kółeczka w dwóch tonach) + jaśniejsze czubki łapiące światło — „żywy” rzep
-  if (pora()) await oddechKroku(); for (let i = 0; i < 5200; i++) { if (poraP(kL213_)) await oddechKroku();  const x = OP_RZEP.x0 + los() * 166, y = 16 + los() * 222, r = 0.8 + los() * 1.8; if (poraP(kL209_)) await oddechKroku(); g.beginPath(); if (poraP(kL210_)) await oddechKroku(); g.arc(x, y, r, 0, Math.PI * 2);
-    if (poraP(kL211_)) await oddechKroku(); g.strokeStyle = ciemna ? `rgba(255,255,255,${0.06 + los() * 0.14})` : `rgba(0,0,0,${0.07 + los() * 0.16})`; g.lineWidth = 0.8; if (poraP(kL212_)) await oddechKroku(); g.stroke(); }
-  if (pora()) await oddechKroku(); for (let i = 0; i < 900; i++) { if (poraP(kL215_)) await oddechKroku();  g.fillStyle = `rgba(255,255,255,${0.05 + los() * 0.12})`; if (poraP(kL214_)) await oddechKroku(); g.fillRect(OP_RZEP.x0 + los() * 166, 16 + los() * 222, 1.5, 1.5); }
-  if (pora()) await oddechKroku(); { if (pora()) await oddechKroku(); const gr = g.createLinearGradient(0, 16, 0, 240); if (pora()) await oddechKroku(); gr.addColorStop(0, "rgba(255,255,255,0.06)"); if (pora()) await oddechKroku(); gr.addColorStop(0.5, "rgba(0,0,0,0)"); if (pora()) await oddechKroku(); gr.addColorStop(1, "rgba(0,0,0,0.10)"); if (pora()) await oddechKroku(); g.fillStyle = gr; if (pora()) await oddechKroku(); g.fillRect(OP_RZEP.x0, 16, 168, 224); } // walec ramienia: jaśniej u góry
-  if (pora()) await oddechKroku(); g.strokeStyle = ciemna ? "rgba(255,255,255,0.42)" : "rgba(0,0,0,0.45)"; if (pora()) await oddechKroku(); g.lineWidth = 3; if (pora()) await oddechKroku(); g.setLineDash([11, 8]); if (pora()) await oddechKroku(); g.strokeRect(OP_RZEP.x0 + 12, 28, 144, 200); if (pora()) await oddechKroku(); g.setLineDash([]);
-  // „C” haftowane — zewnątrz ramienia (u = 0) i z przodu (u ≈ 0,17), bez lustra: cień haftu, nici ukośne z połyskiem
-  if (pora()) await oddechKroku(); const kn0 = o.kolorNapisu ?? (J > 0.6 ? "#111111" : "#ffffff");
-  if (pora()) await oddechKroku(); if ((o.znaki && (ob.znak || (o.znaki.herb?.tryb === "ostry" && ob.herb))) || o.kolor2 || o.obwodkaNapisu || (wr !== "A" && o.napis)) // G41: „C” + znak obok, razem na środku zewnętrznej strony; dwubarwne tło — „C” z obwódką
-    pomiar = pierwszyPlan(g, U, { napis: o.napis, kolorNapisu: kn0, kolor: o.kolor, kolor2: o.kolor2, obwodkaNapisu: o.obwodkaNapisu, tla: koloryTla({ kolor: o.kolor, kolor2: o.kolor2 }, wodny, W4 >= 4096), wariant: wr }, o.znaki ?? {}, ob);
-  else if (o.napis) {
-    if (pora()) await oddechKroku(); const kn = kn0;
-    if (pora()) await oddechKroku(); g.font = `900 ${OP_C.font}px 'Arial Black', Arial, sans-serif`; if (pora()) await oddechKroku(); g.textAlign = "center"; if (pora()) await oddechKroku(); g.textBaseline = "middle";
-    if (pora()) await oddechKroku(); for (const u of [OP_C.x / OPW]) { if (poraP(kL224_)) await oddechKroku();  // 2.1.18: jedno duże „C” na środku zewnętrznej strony ramienia (do kamery), nie na krawędzi
-      g.save(); if (poraP(kL216_)) await oddechKroku(); g.translate(u * OPW, OPH / 2); if (poraP(kL217_)) await oddechKroku(); g.scale(OP_C.lustro * sx, -1);
-      g.fillStyle = kn; if (poraP(kL218_)) await oddechKroku(); g.fillText(o.napis, 0, 0); // 2.1.18: nadruk — płaski, ostre krawędzie (bez haftu i cienia)
-      if (poraP(kL219_)) await oddechKroku(); g.restore();
-      if (poraP(kL220_)) await oddechKroku(); g.save(); if (poraP(kL221_)) await oddechKroku(); g.translate(u * OPW, OPH / 2); if (poraP(kL222_)) await oddechKroku(); g.scale(OP_C.lustro * sx, -1); if (poraP(kL223_)) await oddechKroku(); g.restore();
-    }
-  }
-  };
-  if (pora()) await oddechKroku(); (await rysuj({}));
-  if (pora()) await oddechKroku(); t = new THREE.CanvasTexture(c); if (pora()) await oddechKroku(); t.userData.pomiar = () => pomiar; if (pora()) await oddechKroku(); t.colorSpace = THREE.SRGBColorSpace; if (pora()) await oddechKroku(); t.wrapS = THREE.RepeatWrapping; if (pora()) await oddechKroku(); t.wrapT = THREE.ClampToEdgeWrapping; if (pora()) await oddechKroku(); t.userData.wspolna = true;
-  if (pora()) await oddechKroku(); if (o.znaki && (o.znaki.herb || o.znaki.znakR)) { if (pora()) await oddechKroku(); const tt = t; if (pora()) await oddechKroku(); tt.userData.gotowa = wczytajZnakiOpaski(o.znaki, o.kolor).then(async (ob) => { if (ob.herb || ob.znak) { if (pora()) await oddechKroku(); (await rysuj(ob)); if (pora()) await oddechKroku(); tt.needsUpdate = true; } if (pora()) await oddechKroku(); return ob; }).catch(() => undefined); } // G41
-  if (pora()) await oddechKroku(); dostosujTeksture(t, undefined, { nazwa: "opaska-kapitana", scena: "wspolne" }); if (pora()) await oddechKroku(); t.anisotropy = Math.max(8, t.anisotropy);
-  if (pora()) await oddechKroku(); if (texKapitana.size > 8) { if (pora()) await oddechKroku(); const [k0, t0] = texKapitana.entries().next().value as [string, THREE.CanvasTexture]; if (pora()) await oddechKroku(); texKapitana.delete(k0); if (pora()) await oddechKroku(); t0.dispose(); }
-  if (pora()) await oddechKroku(); texKapitana.set(k, t); if (pora()) await oddechKroku(); return t;
 }
 /** Grubość opaski kapitana nad rękawem (m) — cieńsza niż opaski na ochraniaczach, ale z widocznym brzegiem. */
 /** Wierzch opaski nad powierzchnią rękawa (m) — „maksymalnie dociśnięta” (gracz 22.12). */
@@ -1287,175 +1005,6 @@ function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: numbe
   g.userData.pomiar = pomiarOp; g.userData.cien = cien;
   g.userData.pierscien = { c1, c2, NA, NL, R: RR.length === NL + 1 ? RR.map((x) => x.map((v) => v - 0.0011)) : [R[0], R[1]] } satisfies PierscienOpaski; return g;
 }
-/** geometriaOpaskiKapitana w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function geometriaOpaskiKapitanaKroki(zr: THREE.BufferGeometry, t0: number, t1: number, os: OsRamienia, koszulka?: THREE.BufferGeometry, zn: 1 | -1 = 1, kosciRamienia?: Set<number>): Promise<THREE.BufferGeometry> {
-  const P = zr.getAttribute("position") as THREE.BufferAttribute, SI = zr.getAttribute("skinIndex") as THREE.BufferAttribute, SW = zr.getAttribute("skinWeight") as THREE.BufferAttribute, OP = zr.getAttribute("aOp") as THREE.BufferAttribute;
-  if (pora()) await oddechKroku(); const NA = 160, NL = 8, G = GRUBOSC_OPASKI_KAPITANA, d = new THREE.Vector3();
-  // środek przekroju (c1, c2) w układzie X1/X2 — ten sam, względem którego liczono kąt aOp
-  if (pora()) await oddechKroku(); let c1 = 0, c2 = 0; if (pora()) await oddechKroku(); for (let i = 0; i < P.count; i++) { if (poraP(kL57_)) await oddechKroku();  const a = -OP.getY(i), r = OP.getZ(i) - 1; if (poraP(kL54_)) await oddechKroku(); d.set(Math.abs(P.getX(i)), P.getY(i), P.getZ(i)).sub(os.O); if (poraP(kL55_)) await oddechKroku(); c1 += d.dot(os.X1) - r * Math.cos(a); if (poraP(kL56_)) await oddechKroku(); c2 += d.dot(os.X2) - r * Math.sin(a); }
-  if (pora()) await oddechKroku(); c1 /= P.count || 1; if (pora()) await oddechKroku(); c2 /= P.count || 1;
-  // promień: dwa poziomy (dół/góra opaski) × NA kierunków; max — opaska zawsze NA koszulce, nigdy w niej
-  if (pora()) await oddechKroku(); const pomiarOp = { odstaje: 0, wchodzi: 0, n: 0, ponad2mm: 0 };
-  if (pora()) await oddechKroku(); const RR: number[][] = [], RRpom: number[][] = [];
-  if (pora()) await oddechKroku(); const wPkt: ({ r: number; m: Map<number, number>; tri: number[]; bc: number[] } | undefined)[] = new Array((NL + 1) * NA);
-  if (pora()) await oddechKroku(); const kotwice: number[] = []; // na wierzchołek opaski: 3 wierzchołki trójkąta rękawu pod nim + współrzędne barycentryczne (strażnik w ruchu)
-  if (pora()) await oddechKroku(); const R = [new Array<number>(NA).fill(-1), new Array<number>(NA).fill(-1)], wz = new Array<number>(NA).fill(-1), wzT = new Array<number>(NA).fill(1e9), tm = (t0 + t1) / 2;
-  if (pora()) await oddechKroku(); for (let i = 0; i < P.count; i++) { if (poraP(kL60_)) await oddechKroku(); 
-    const tt = -OP.getX(i), a = -OP.getY(i), r = OP.getZ(i) - 1, k = ((Math.round(((a + Math.PI) / (2 * Math.PI)) * NA) % NA) + NA) % NA, poz = tt < tm ? 0 : 1;
-    if (poraP(kL58_)) await oddechKroku(); R[poz][k] = Math.max(R[poz][k], r); if (poraP(kL59_)) await oddechKroku(); if (Math.abs(tt - tm) < wzT[k]) { wzT[k] = Math.abs(tt - tm); wz[k] = i; }
-  }
-  // luki powłoki (pacha: trójkąty pominięte filtrem) — promień wprost z wierzchołków koszulki w tym kierunku (+ grubość), żeby
-  // dociśnięta opaska nigdy nie zeszła pod materiał; tylko wierzchołki bliskie promieniowi ramienia (bez tułowia)
-  if (pora()) await oddechKroku(); const pktGora: number[] = []; if (pora()) await oddechKroku(); const pktRekawa: number[] = []; // 2.1.18: wierzchołki rękawa na wysokości opaski (przekrój do elipsy)
-  if (pora()) await oddechKroku(); const Rk = [new Array<number>(NA).fill(0), new Array<number>(NA).fill(0)]; // najwyższy materiał koszulki w każdym kierunku (bez tułowia)
-  if (pora()) await oddechKroku(); if (koszulka) { if (pora()) await oddechKroku(); const KSI = koszulka.getAttribute("skinIndex"), KSW = koszulka.getAttribute("skinWeight"); if (pora()) await oddechKroku(); const KP = koszulka.getAttribute("position"), wsz = [...R[0], ...R[1]].filter((v) => v > 0).sort((x, y) => x - y), med = wsz[wsz.length >> 1] ?? 0.05;
-    if (pora()) await oddechKroku(); for (let i = 0; i < KP.count; i++) { if (poraP(kL71_)) await oddechKroku();  if (KP.getX(i) * zn <= 0) continue; if (poraP(kL61_)) await oddechKroku(); d.set(Math.abs(KP.getX(i)), KP.getY(i), KP.getZ(i)).sub(os.O); if (poraP(kL62_)) await oddechKroku(); const tt = d.dot(os.A); if (tt < t0 - 0.006 || tt > t1 + 0.006) continue;
-      if (poraP(kL63_)) await oddechKroku(); const x1 = d.dot(os.X1) - c1, x2 = d.dot(os.X2) - c2, r = Math.hypot(x1, x2) + G; if (poraP(kL68_)) await oddechKroku(); if (kosciRamienia && KSI && KSW) { let bm = -1, wm = 0; if (poraP(kL66_)) await oddechKroku(); for (let c = 0; c < 4; c++) { const w = KSW.getComponent(i, c); if (poraP(kL65_)) await oddechKroku(); if (w > wm) { wm = w; if (poraP(kL64_)) await oddechKroku(); bm = KSI.getComponent(i, c); } } if (poraP(kL67_)) await oddechKroku(); if (kosciRamienia.has(bm)) (tt < tm ? pktGora : pktRekawa).push(x1, x2); } // wierzchołki z dominującą kością ramienia if (r > med * 1.35) continue;
-      if (poraP(kL69_)) await oddechKroku(); const k = ((Math.round(((Math.atan2(x2, x1) + Math.PI) / (2 * Math.PI)) * NA) % NA) + NA) % NA, poz = tt < tm ? 0 : 1; if (poraP(kL70_)) await oddechKroku(); Rk[poz][k] = Math.max(Rk[poz][k], r); if (R[poz][k] < 0) R[poz][k] = r; } }
-  if (pora()) await oddechKroku(); const uzupelnij = (T: number[]) => { const zn = T.map((v, i) => (v > 0 ? i : -1)).filter((i) => i >= 0); if (!zn.length) return;
-    for (let k = 0; k < NA; k++) if (T[k] <= 0) { let a = k, b = k, da = 0, db = 0; while (T[a] <= 0) { a = (a - 1 + NA) % NA; da++; } while (T[b] <= 0) { b = (b + 1) % NA; db++; } T[k] = (T[a] * db + T[b] * da) / (da + db); }
-    // wygładzenie: średnia po obwodzie (6 przejść, okno ±4) — gładki obrys bez schodków; potem zapas w górę = największy
-    // niedobór względem pomiaru (opaska nigdy nie wchodzi w koszulkę), ograniczony do 2 mm
-    const pom = T.slice(); for (let it = 0; it < 6; it++) { const kop = T.slice(); for (let k = 0; k < NA; k++) { let s = 0; for (let j = -4; j <= 4; j++) s += kop[(k + j + NA) % NA]; T[k] = s / 9; } }
-    let nd = 0; for (let k = 0; k < NA; k++) nd = Math.max(nd, pom[k] - T[k]); nd = Math.min(nd, 0.0006); for (let k = 0; k < NA; k++) T[k] += nd; };
-  if (pora()) await oddechKroku(); if (R[0].every((v) => v <= 0)) R[0] = R[1].slice(); if (pora()) await oddechKroku(); if (R[1].every((v) => v <= 0)) R[1] = R[0].slice(); if (pora()) await oddechKroku(); uzupelnij(R[0]); if (pora()) await oddechKroku(); uzupelnij(R[1]);
-  // nigdy pod materiałem: w każdym kierunku wierzch opaski ≥ najwyższy punkt koszulki pod nią (+1,2 mm odejmowane w punkt() wraca)
-  // (płynnie: obwiednia materiału wygładzona po obwodzie — bez wybrzuszeń na fałdkach; dół opaski bierze też wyższy poziom)
-  if (pora()) await oddechKroku(); for (const poz of [0, 1]) { if (poraP(kL86_)) await oddechKroku();  let E = Rk[poz].map((v, k) => Math.max(v, poz ? 0 : Rk[1][k])); if (poraP(kL72_)) await oddechKroku(); const ma = E.some((v) => v > 0); if (!ma) continue; if (poraP(kL73_)) await oddechKroku(); const surowe = E.slice(); if (poraP(kL74_)) await oddechKroku(); uzupelnij(E); if (poraP(kL75_)) await oddechKroku(); for (let k = 0; k < NA; k++) if (surowe[k] <= 0) surowe[k] = E[k];
-    if (poraP(kL78_)) await oddechKroku(); for (let it = 0; it < 4; it++) { const kop = E.slice(); if (poraP(kL77_)) await oddechKroku(); for (let k = 0; k < NA; k++) { if (poraP(kL76_)) await oddechKroku();  let s = 0; for (let j = -6; j <= 6; j++) s += kop[(k + j + NA) % NA]; E[k] = s / 13; } }
-    // wąskie wypukłości (szew rękawa) wygładzanie ścina — lokalne, płynne podniesienie (dzwon ±10 kierunków), żeby szew nie przebijał taśmy
-    if (poraP(kL79_)) await oddechKroku(); const pod = new Array<number>(NA).fill(0); if (poraP(kL82_)) await oddechKroku(); for (let k = 0; k < NA; k++) { if (poraP(kL81_)) await oddechKroku();  const nd = surowe[k] - E[k]; if (nd <= 0) continue; if (poraP(kL80_)) await oddechKroku(); for (let j = -10; j <= 10; j++) { const w = 0.5 + 0.5 * Math.cos((Math.PI * j) / 11); const q = (k + j + NA) % NA; pod[q] = Math.max(pod[q], nd * w); } }
-    if (poraP(kL83_)) await oddechKroku(); for (let k = 0; k < NA; k++) E[k] += pod[k] * 1.4 + (poz ? 0 : 0.0005); // zapas na ugięcie skórowanej koszulki (dolny brzeg)
-    // 2.1.18: od strony pachy (±50° wokół a = +π/2) obwiednia materiału to już koszulka TUŁOWIA — tam bez podnoszenia (taśma idzie
-    // po rękawie i chowa się z nim pod pachą, zamiast stawać „płetwą” na piersi)
-    if (poraP(kL85_)) await oddechKroku(); for (let k = 0; k < NA; k++) { const a = (k / NA) * 2 * Math.PI - Math.PI, d = Math.abs(((a - Math.PI / 2 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI), w = d < 0.87 ? 0 : d < 1.3 ? (d - 0.87) / 0.43 : 1;
-      if (poraP(kL84_)) await oddechKroku(); R[poz][k] = Math.max(R[poz][k], R[poz][k] + (E[k] - G + 0.0014 - R[poz][k]) * w); } } // E zawiera grubość: spód opaski na materiale (dotyka), wierzch = grubość taśmy
-  // 2.1.18: przekrój ramienia jest prawie okrągły — kierunki z promieniem dużo większym od mediany to fałdy/pacha tułowia;
-  // opaska ich nie obejmuje (dawniej odstawała od rękawu od strony pachy): promień ≤ mediana × 1,12, płynnie
-  if (pora()) await oddechKroku(); for (const poz of [0, 1]) { if (poraP(kL88_)) await oddechKroku();  const so = R[poz].slice().sort((x, y) => x - y), md = so[so.length >> 1] ?? 0; if (poraP(kL87_)) await oddechKroku(); if (md > 0) for (let k = 0; k < NA; k++) if (R[poz][k] > md * 1.12) R[poz][k] = md * 1.12 + (R[poz][k] - md * 1.12) * 0.15; }
-  // 2.1.18: PIERŚCIEŃ Z PRZEKROJU RAMIENIA — elipsa dopasowana (najmniejsze kwadraty, stożkowa Ax²+Bxy+Cy²+Dx+Ey=1) do wierzchołków
-  // rękawa na wysokości opaski, BEZ wycinka pachy (±52° wokół a = +π/2 — tam materiał przechodzi w tułów). Promień opaski = elipsa
-  // (powiększona tak, by nigdzie poza pachą nie weszła w rękaw) — gładki pierścień w kształcie ramienia, nie taśma odciśnięta na tułowiu.
-  // 2.1.18: dwie elipsy — górny i dolny brzeg opaski osobno (rękaw zwęża się ku dołowi: taśma jak stożek rękawa, bez odstawania)
-  if (pora()) await oddechKroku(); { if (pora()) await oddechKroku(); const wsz = () => true;
-    if (pora()) await oddechKroku(); const dopasuj = (p0: number[]) => { let pk = p0.slice(), el = dopasujElipse(pk, wsz);
-      for (let it = 0; it < 3 && el; it++) { const e = el, f: number[] = []; for (let i = 0; i < pk.length; i += 2) { const q = Math.hypot(pk[i], pk[i + 1]) / e(Math.atan2(pk[i + 1], pk[i])); if (q < 1.06 && q > 0.85) f.push(pk[i], pk[i + 1]); } pk = f; el = dopasujElipse(pk, wsz) ?? e; }
-      if (!el) return null; const e = el; let sk = 1; for (let i = 0; i < pk.length; i += 2) sk = Math.max(sk, Math.hypot(pk[i], pk[i + 1]) / e(Math.atan2(pk[i + 1], pk[i]))); sk = Math.min(sk, 1.04); return (a: number) => e(a) * sk; };
-    if (pora()) await oddechKroku(); const eD = dopasuj(pktRekawa), eG = dopasuj(pktGora) ?? eD, el = [eG, eD ?? eG];
-    if (pora()) await oddechKroku(); for (const poz of [0, 1]) { if (poraP(kL90_)) await oddechKroku();  const e = el[poz]; if (poraP(kL89_)) await oddechKroku(); if (e) for (let k = 0; k < NA; k++) R[poz][k] = e((k / NA) * 2 * Math.PI - Math.PI) + 0.0014; }
-    // 2.1.18 (gracz: „opaska maksymalnie dociśnięta, zero szpary”): promień z RZECZYWISTEJ powierzchni rękawa — trójkąty koszulki
-    // z dominującą kością ramienia, próbkowane po powierzchni (6×6), w każdym kierunku i na obu brzegach osobno; elipsa tylko
-    // odrzuca tułów (próbki > elipsa × 1,15) i łata luki. Wygładzenie: maksimum ±3 kierunki, potem średnia — gładki pierścień,
-    // nigdzie pod rękawem. Wierzch opaski 1 mm nad materiałem (taśma 2,5 mm ściska koszulkę), ścianki brzegów 4 mm w głąb.
-    if (pora()) await oddechKroku(); if (koszulka && kosciRamienia) { if (pora()) await oddechKroku(); const KP = koszulka.getAttribute("position"), KI = koszulka.getIndex(), KSI = koszulka.getAttribute("skinIndex"), KSW = koszulka.getAttribute("skinWeight");
-      if (pora()) await oddechKroku(); const S = [new Array<number>(NA).fill(-1), new Array<number>(NA).fill(-1)], dom = (i: number) => { let bm = -1, wm = 0; for (let c = 0; c < 4; c++) { const w = KSW.getComponent(i, c); if (w > wm) { wm = w; bm = KSI.getComponent(i, c); } } return bm; };
-      if (pora()) await oddechKroku(); const nt = KI ? KI.count / 3 : KP.count / 3, vi = (t: number) => (KI ? KI.getX(t) : t), q = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], w = new THREE.Vector3();
-      if (pora()) await oddechKroku(); for (let t = 0; t < nt; t++) { if (poraP(kL95_)) await oddechKroku();  const id = [vi(3 * t), vi(3 * t + 1), vi(3 * t + 2)]; if (poraP(kL91_)) await oddechKroku(); if (!id.every((i) => kosciRamienia.has(dom(i)) && KP.getX(i) * zn > 0)) continue;
-        if (poraP(kL92_)) await oddechKroku(); for (let j = 0; j < 3; j++) q[j].set(Math.abs(KP.getX(id[j])), KP.getY(id[j]), KP.getZ(id[j])).sub(os.O);
-        if (poraP(kL94_)) await oddechKroku(); for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6 - i; j++) { if (poraP(kL93_)) await oddechKroku();  w.set(0, 0, 0).addScaledVector(q[0], i / 6).addScaledVector(q[1], j / 6).addScaledVector(q[2], 1 - i / 6 - j / 6);
-          const tt = w.dot(os.A); if (tt < t0 - 0.003 || tt > t1 + 0.003) continue; const x1 = w.dot(os.X1) - c1, x2 = w.dot(os.X2) - c2, a = Math.atan2(x2, x1), rr = Math.hypot(x1, x2);
-          const k = ((Math.round(((a + Math.PI) / (2 * Math.PI)) * NA) % NA) + NA) % NA, poz = tt < tm ? 0 : 1, e = el[poz]; if (e && rr > e(a) * 1.15) continue; if (rr > S[poz][k]) S[poz][k] = rr;
-          // wagi kości W PUNKCIE powierzchni (barycentrycznie z 3 wierzchołków) — opaska nad tym punktem skóruje się jak rękaw pod nią
-          const tb = Math.max(0, Math.min(NL, Math.round(((tt - t0) / (t1 - t0)) * NL))), id2 = tb * NA + k;
-          if (rr > (wPkt[id2]?.r ?? -1)) { const m = new Map<number, number>(), bc = [i / 6, j / 6, 1 - i / 6 - j / 6];
-            for (let q2 = 0; q2 < 3; q2++) for (let c = 0; c < 4; c++) { const ww = KSW.getComponent(id[q2], c) * bc[q2]; if (ww > 0) m.set(KSI.getComponent(id[q2], c), (m.get(KSI.getComponent(id[q2], c)) ?? 0) + ww); }
-            wPkt[id2] = { r: rr, m, tri: [id[0], id[1], id[2]], bc }; } } }
-      if (pora()) await oddechKroku(); for (const poz of [0, 1]) { if (poraP(kL103_)) await oddechKroku();  const T = S[poz], e = el[poz]; if (poraP(kL96_)) await oddechKroku(); if (T.filter((v) => v > 0).length < NA / 4) continue;
-        if (poraP(kL97_)) await oddechKroku(); for (let k = 0; k < NA; k++) if (T[k] <= 0 && e) T[k] = e((k / NA) * 2 * Math.PI - Math.PI);
-        // mediana ±5 kierunków (pojedyncze próbki tułowia/fałdy nie podnoszą taśmy), potem maksimum ±2 i średnia
-        if (poraP(kL98_)) await oddechKroku(); const sur = (await mapaPo(T, (_, k) => { const o: number[] = []; for (let d = -5; d <= 5; d++) o.push(T[(k + d + NA) % NA]); return o.sort((x, y) => x - y)[5]; }));
-        if (poraP(kL99_)) await oddechKroku(); let M = sur.slice();
-        if (poraP(kL101_)) await oddechKroku(); for (let it = 0; it < 2; it++) { const kp = M.slice(); if (poraP(kL100_)) await oddechKroku(); M = (await mapaPo(M, (_, k) => { let s2 = 0; for (let d = -2; d <= 2; d++) s2 += kp[(k + d + NA) % NA]; return s2 / 5; })); }
-        if (poraP(kL102_)) await oddechKroku(); for (let k = 0; k < NA; k++) R[poz][k] = Math.max(M[k], sur[k]) + 0.0011 + DOCISK_OPASKI;
-        // pomiar dla strażnika: wierzch opaski (R − 1,1 mm) nad rzeczywistym rękawem w każdym kierunku z pomiarem (mediana ±5)
-        void 0; }
-      // 2.1.18 (strażnik w ruchu: przy dwóch poziomach taśma odstawała do 11 mm tam, gdzie rękaw się zwęża/rozszerza): promień
-      // w KAŻDYM rzędzie opaski (NL + 1 wzdłuż ramienia) z próbek tego rzędu; luki — z poziomu połówki; wygładzenie po obwodzie
-      // (mediana ±5, średnia) i wzdłuż (sąsiednie rzędy), nigdy niżej niż mediana pomiaru rzędu
-      if (pora()) await oddechKroku(); for (let l = 0; l <= NL; l++) { if (poraP(kL115_)) await oddechKroku();  const poz = l * 2 < NL ? 0 : 1, T = Array.from({ length: NA }, (_, k) => wPkt[l * NA + k]?.r ?? -1); if (poraP(kL104_)) await oddechKroku(); if (T.filter((v) => v > 0).length < NA / 4) { RR[l] = R[poz].map((x) => x - 0.0011 - DOCISK_OPASKI); continue; }
-        // luki (brak próbki w kierunku) — interpolacja po obwodzie między najbliższymi zmierzonymi kierunkami (nie stary poziom)
-        if (poraP(kL109_)) await oddechKroku(); { const zm = T.map((v) => v > 0); if (poraP(kL108_)) await oddechKroku(); for (let k = 0; k < NA; k++) { if (poraP(kL107_)) await oddechKroku(); if (!zm[k]) { let a2 = k, b2 = k, da = 0, db = 0; if (poraP(kL105_)) await oddechKroku(); while (!zm[a2]) { a2 = (a2 - 1 + NA) % NA; da++; } if (poraP(kL106_)) await oddechKroku(); while (!zm[b2]) { b2 = (b2 + 1) % NA; db++; } T[k] = (T[a2] * db + T[b2] * da) / (da + db); } } }
-        if (poraP(kL110_)) await oddechKroku(); const sur = (await mapaPo(T, (_, k) => { const o: number[] = []; for (let d = -2; d <= 2; d++) o.push(T[(k + d + NA) % NA]); return o.sort((x, y) => x - y)[2]; }));
-        if (poraP(kL111_)) await oddechKroku(); let M = sur.slice(); if (poraP(kL113_)) await oddechKroku(); { const kp = M.slice(); if (poraP(kL112_)) await oddechKroku(); M = M.map((_, k) => (kp[(k + NA - 1) % NA] + 2 * kp[k] + kp[(k + 1) % NA]) / 4); }
-        if (poraP(kL114_)) await oddechKroku(); RR[l] = M.map((v, k) => Math.max(v, sur[k])); RRpom[l] = sur; }
-      if (pora()) await oddechKroku(); for (let it = 0; it < 2; it++) { const kp = RR.map((x) => x.slice()); if (poraP(kL117_)) await oddechKroku(); for (let l = 1; l < NL; l++) { if (poraP(kL116_)) await oddechKroku(); for (let k = 0; k < NA; k++) RR[l][k] = Math.max(RRpom[l]?.[k] ?? 0, (kp[l - 1][k] + 2 * kp[l][k] + kp[l + 1][k]) / 4); } }
-      if (pora()) await oddechKroku(); for (let l = 0; l <= NL; l++) { if (poraP(kL121_)) await oddechKroku(); for (let k = 0; k < NA; k++) { RR[l][k] += 0.0011 + DOCISK_OPASKI + (l === 0 || l === NL ? 0.0002 : 0); /* 2.1.20 (ciało 4K): brzegi taśmy 0,2 mm wyżej — rękaw 4K przy brzegu opaski wychodził nad brzeg taśmy (4,1 mm) */ if (poraP(kL120_)) await oddechKroku(); if (RRpom[l]) { const h = RR[l][k] - 0.0011 - RRpom[l][k]; if (poraP(kL118_)) await oddechKroku(); pomiarOp.odstaje = Math.max(pomiarOp.odstaje, h); if (poraP(kL119_)) await oddechKroku(); pomiarOp.wchodzi = Math.max(pomiarOp.wchodzi, -h); pomiarOp.n++; if (h > 0.002) pomiarOp.ponad2mm++; } } } } }
-  if (pora()) await oddechKroku(); for (let k = 0; k < NA; k++) { if (poraP(kL123_)) await oddechKroku(); if (wz[k] < 0) { let j = 1; if (poraP(kL122_)) await oddechKroku(); while (wz[(k + j) % NA] < 0 && wz[(k - j + NA) % NA] < 0 && j < NA) j++; wz[k] = wz[(k + j) % NA] >= 0 ? wz[(k + j) % NA] : wz[(k - j + NA) % NA]; } }
-  if (pora()) await oddechKroku(); const pos: number[] = [], nor: number[] = [], si: number[] = [], sw: number[] = [], uv: number[] = [];
-  // 2.1.18: od strony pachy (a ≈ +π/2 — ku tułowiowi) taśma dociśnięta mocniej (do 3 mm): przy opuszczonej ręce rękaw wchodzi tam
-  // w koszulkę tułowia — opaska nie wystaje przed pierś, tylko chowa się razem z rękawem (z innych stron bez zmian)
-  if (pora()) await oddechKroku(); const pacha = (a: number) => { const d = Math.abs(((a - Math.PI / 2 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI); return d < 0 ? 0 : 0; }; // 2.1.18: zastąpione pierścieniem z elipsy przekroju (bez docisku)
-  if (pora()) await oddechKroku(); const punkt = (k: number, tt: number, dr: number, dA: number) => { const a = (k / NA) * 2 * Math.PI - Math.PI, f = (tt - t0) / (t1 - t0), fl = Math.max(0, Math.min(NL, f * NL)), l0 = Math.min(NL - 1, Math.floor(fl)), kk = k % NA,
-    r = (RR.length === NL + 1 ? RR[l0][kk] * (l0 + 1 - fl) + RR[l0 + 1][kk] * (fl - l0) : R[0][kk] * (1 - f) + R[1][kk] * f) - 0.0011 + dr - pacha(a); // elastyczna taśma ściska koszulkę: wierzch tuż nad materiałem (−1,2 mm względem powłoki z grubością)
-    return os.O.clone().addScaledVector(os.A, tt + dA).addScaledVector(os.X1, c1 + r * Math.cos(a)).addScaledVector(os.X2, c2 + r * Math.sin(a)); };
-  if (pora()) await oddechKroku(); const promien = (k: number) => { const a = (k / NA) * 2 * Math.PI - Math.PI; return os.X1.clone().multiplyScalar(Math.cos(a)).addScaledVector(os.X2, Math.sin(a)).normalize(); };
-  // wagi kości: JEDNE dla całej opaski (średnia z powłoki) — taśma porusza się z ramieniem jak całość, brzegi zostają proste
-  if (pora()) await oddechKroku(); const wk = new Map<number, number>(); if (pora()) await oddechKroku(); for (let i = 0; i < P.count; i++) { if (poraP(kL125_)) await oddechKroku(); for (let c = 0; c < 4; c++) { const w = SW.getComponent(i, c); if (poraP(kL124_)) await oddechKroku(); if (w > 0) wk.set(SI.getComponent(i, c), (wk.get(SI.getComponent(i, c)) ?? 0) + w); } }
-  if (pora()) await oddechKroku(); const top = [...wk].sort((x, y) => y[1] - x[1]).slice(0, 4), suma = top.reduce((s, x) => s + x[1], 0) || 1;
-  // 2.1.18: wagi w każdym kierunku = średnia wag wierzchołków rękawa w tym kierunku (±6 kierunków, w pasie opaski ±6 mm), wygładzona
-  // po obwodzie — taśma deformuje się razem z rękawem, nie jak sztywna obręcz (szpara przy zgięciu / wymachu)
-  if (pora()) await oddechKroku(); const wagiK: ([number[], number[]] | null)[] = new Array(NA).fill(null);
-  if (pora()) await oddechKroku(); if (koszulka && kosciRamienia) { if (pora()) await oddechKroku(); const KP = koszulka.getAttribute("position"), KSI = koszulka.getAttribute("skinIndex"), KSW = koszulka.getAttribute("skinWeight"); if (pora()) await oddechKroku(); const zb: Map<number, number>[] = Array.from({ length: NA }, () => new Map());
-    if (pora()) await oddechKroku(); for (let i = 0; i < KP.count; i++) { if (poraP(kL135_)) await oddechKroku();  if (KP.getX(i) * zn <= 0) continue; if (poraP(kL126_)) await oddechKroku(); d.set(Math.abs(KP.getX(i)), KP.getY(i), KP.getZ(i)).sub(os.O); if (poraP(kL127_)) await oddechKroku(); const tt = d.dot(os.A); if (tt < t0 - 0.006 || tt > t1 + 0.006) continue;
-      let bm = -1, wm = 0; if (poraP(kL130_)) await oddechKroku(); for (let c = 0; c < 4; c++) { const w = KSW.getComponent(i, c); if (poraP(kL129_)) await oddechKroku(); if (w > wm) { wm = w; if (poraP(kL128_)) await oddechKroku(); bm = KSI.getComponent(i, c); } } if (poraP(kL131_)) await oddechKroku(); if (!kosciRamienia.has(bm)) continue;
-      if (poraP(kL132_)) await oddechKroku(); const k0 = ((Math.round(((Math.atan2(d.dot(os.X2) - c2, d.dot(os.X1) - c1) + Math.PI) / (2 * Math.PI)) * NA) % NA) + NA) % NA;
-      if (poraP(kL134_)) await oddechKroku(); for (let dk = -6; dk <= 6; dk++) { const m = zb[(k0 + dk + NA) % NA], g = 1 - Math.abs(dk) / 7; if (poraP(kL133_)) await oddechKroku(); for (let c = 0; c < 4; c++) { const w = KSW.getComponent(i, c); if (w > 0) m.set(KSI.getComponent(i, c), (m.get(KSI.getComponent(i, c)) ?? 0) + w * g); } } }
-    if (pora()) await oddechKroku(); for (let k = 0; k < NA; k++) { if (poraP(kL139_)) await oddechKroku();  const m = new Map<number, number>(); if (poraP(kL136_)) await oddechKroku(); for (let dk = -8; dk <= 8; dk++) for (const [b, w] of zb[(k + dk + NA) % NA]) m.set(b, (m.get(b) ?? 0) + w);
-      if (poraP(kL137_)) await oddechKroku(); const tp = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), su = tp.reduce((s2, x) => s2 + x[1], 0); if (poraP(kL138_)) await oddechKroku(); if (su > 0) wagiK[k] = [[0, 1, 2, 3].map((c) => tp[c]?.[0] ?? 0), [0, 1, 2, 3].map((c) => (tp[c] ? tp[c][1] / su : 0))]; } }
-  // 2.2.0: od strony pachy rękaw idzie już za tułowiem — taśma brała te wagi i zwijała się w drzazgi; tam trzyma się ramienia jak reszta obręczy (w pełni do ±40° od pachy, płynnie do ±69° — dalej wagi rękawa, żeby bryła zgadzała się z nadrukiem na tkaninie)
-  if (pora()) await oddechKroku(); const podPacha = (k: number, w: [number[], number[]] | null): [number[], number[]] | null => { const a = (k / NA) * 2 * Math.PI - Math.PI, d = Math.abs(((a - Math.PI / 2 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI), u = d > 1.2 ? 0 : 0.5 + 0.5 * Math.cos((Math.PI * Math.max(0, d - 0.7)) / 0.5); if (!w || u <= 0) return w;
-    const m = new Map<number, number>(); w[0].forEach((b, c) => m.set(b, (m.get(b) ?? 0) + w[1][c] * (1 - u))); const cel = kosciRamienia ? wk0 : top.map(([b, x]) => [b, x / suma] as [number, number]); for (const [b, x] of cel) m.set(b, (m.get(b) ?? 0) + x * u);
-    const tp = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), su = tp.reduce((q, x) => q + x[1], 0) || 1; return [[0, 1, 2, 3].map((c) => tp[c]?.[0] ?? 0), [0, 1, 2, 3].map((c) => (tp[c] ? tp[c][1] / su : 0))]; };
-  // wagi zewnętrznej strony ręki (sama ręka, bez tułowia)
-  if (pora()) await oddechKroku(); const wk0: [number, number][] = (() => { const m = new Map<number, number>(); for (let k = 0; k < NA; k++) { const a = (k / NA) * 2 * Math.PI - Math.PI, d = Math.abs(((a + Math.PI / 2 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI); if (d < 1 && wagiK[k]) wagiK[k]![0].forEach((b, c) => m.set(b, (m.get(b) ?? 0) + wagiK[k]![1][c])); } const s0 = [...m.values()].reduce((x, y) => x + y, 0); return s0 ? [...m].map(([b, x]) => [b, x / s0] as [number, number]) : top.map(([b, x]) => [b, x / suma] as [number, number]); })();
-  if (pora()) await oddechKroku(); const siatka: number[] = []; if (pora()) await oddechKroku(); let rzad = 0; // G59: (kierunek k, rząd wierzchu) na wierzchołek — morfy wygładzone po siatce (morfyOpaski)
-  if (pora()) await oddechKroku(); const dodaj = (k: number, p: THREE.Vector3, n: THREE.Vector3, v: number) => { const a = (k / NA) * 2 * Math.PI - Math.PI; pos.push(p.x, p.y, p.z); siatka.push(((k % NA) + NA) % NA, rzad); nor.push(n.x, n.y, n.z); uv.push((a + Math.PI) / (2 * Math.PI), v); /* 2.1.18: pełny obwód bez lustra — „C” jedno, czytelne, na zewnątrz ramienia */ const kk2 = ((k % NA) + NA) % NA, wk2 = podPacha(kk2, wagiPunktu(kk2, v) ?? wagiK[kk2]); kotwice.push(...kotwica(kk2, v)); for (let c = 0; c < 4; c++) { si.push(wk2 ? wk2[0][c] : top[c]?.[0] ?? 0); sw.push(wk2 ? wk2[1][c] : top[c] ? top[c][1] / suma : 0); } }; // 2.1.18: wagi rękawu pod opaską w tym kierunku — opaska idzie za skórowaniem rękawu (bieg, wymach, cieszynka)
-  function kotwica(k: number, v: number): number[] { const tb = Math.max(0, Math.min(NL, Math.round(v * NL)));
-    for (let d2 = 0; d2 < NA / 2; d2++) for (const kq of [k + d2, k - d2]) { const p2 = wPkt[tb * NA + ((kq + NA) % NA)]; if (p2) return d2 <= 2 ? [...p2.tri, ...p2.bc] : [-1, -1, -1, 0, 0, 0]; } return [-1, -1, -1, 0, 0, 0]; } // dalej niż ±2 kierunki: pod opaską nie ma rękawu (strona pachy)
-  /** wagi z punktu rękawa pod opaską: najbliższy próbkowany (kierunek ±, rząd t = v·NL), uśrednione z sąsiadami ±3 kierunki */
-  function wagiPunktu(k: number, v: number): [number[], number[]] | null {
-    const tb = Math.max(0, Math.min(NL, Math.round(v * NL))), m = new Map<number, number>();
-    for (let dt = 0; dt <= NL && !m.size; dt++) for (const t2 of [tb - dt, tb + dt]) { if (t2 < 0 || t2 > NL) continue;
-      for (let dk = -3; dk <= 3; dk++) { const p2 = wPkt[t2 * NA + ((k + dk + NA) % NA)]; if (p2) for (const [b, w] of p2.m) m.set(b, (m.get(b) ?? 0) + w * (4 - Math.abs(dk))); } }
-    if (!m.size) return null; const tp = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), su = tp.reduce((s2, x) => s2 + x[1], 0) || 1;
-    return [[0, 1, 2, 3].map((c) => tp[c]?.[0] ?? 0), [0, 1, 2, 3].map((c) => (tp[c] ? tp[c][1] / su : 0))]; }
-  if (pora()) await oddechKroku(); const quad = (a: [number, THREE.Vector3, THREE.Vector3, number], b: typeof a, c: typeof a, e: typeof a) => { for (const x of [a, b, c, a, c, e]) dodaj(x[0], x[1], x[2], x[3]); };
-  if (pora()) await oddechKroku(); for (let k = 0; k < NA; k++) { if (poraP(kL147_)) await oddechKroku(); 
-    const k2 = k + 1, n1 = promien(k), n2 = promien(k2);
-    // wierzch: regularna siatka NL rzędów (proste brzegi na t0 i t1)
-    if (poraP(kL143_)) await oddechKroku(); for (let l = 0; l < NL; l++) { if (poraP(kL142_)) await oddechKroku();  const ta = t0 + ((t1 - t0) * l) / NL, tb = t0 + ((t1 - t0) * (l + 1)) / NL, va = l / NL, vb = (l + 1) / NL;
-      // (rząd w siatce: wierzchołki dolnego brzegu quada mają rząd l, górnego l + 1)
-      if (poraP(kL140_)) await oddechKroku(); const A = punkt(k, ta, 0, 0), B = punkt(k2, ta, 0, 0), C = punkt(k2, tb, 0, 0), D = punkt(k, tb, 0, 0);
-      if (poraP(kL141_)) await oddechKroku(); for (const [kk, p, n, v, r] of [[k, A, n1, va, l], [k2, B, n2, va, l], [k2, C, n2, vb, l + 1], [k, A, n1, va, l], [k2, C, n2, vb, l + 1], [k, D, n1, vb, l + 1]] as const) { rzad = r; dodaj(kk, p, n, v); } }
-    // G59 (gracz: „brzegi poszarpane i falujące — ma być gładka prosta taśma”): brzeg jako ĆWIARTKA WALCA (zawinięta taśma) w 3 krokach,
-    // normalne płynnie od promieniowej do osiowej (bez załamania światła na krawędzi), potem ścianka w głąb rękawu; cały brzeg idzie
-    // za morfem rzędu brzegowego (bez rozrywania)
-    if (poraP(kL146_)) await oddechKroku(); for (const [tt, zn, v, rz] of [[t0, -1, 0, 0], [t1, 1, 1, NL]] as const) { if (poraP(kL145_)) await oddechKroku(); 
-      const osB = os.A.clone().multiplyScalar(zn), rho = G * 0.5, wyb = G * 0.35; rzad = rz; // wybrzuszenie wzdłuż osi jak dawna ścianka (0,35 G)
-      const pierscien = (kk: number, s0: number) => { const n0 = promien(kk); return s0 > 1.6 ? { p: punkt(kk, tt, -(G + 0.0015), 0), n: osB.clone() } : { p: punkt(kk, tt, -rho * (1 - Math.cos(s0)), zn * wyb * Math.sin(s0)), n: n0.clone().multiplyScalar(Math.cos(s0)).addScaledVector(osB, Math.sin(s0)).normalize() }; };
-      const kroki = [0, Math.PI / 6, Math.PI / 3, Math.PI / 2, 2];
-      if (poraP(kL144_)) await oddechKroku(); for (let i = 0; i < kroki.length - 1; i++) { const a1 = pierscien(k, kroki[i]), b1 = pierscien(k2, kroki[i]), a2 = pierscien(k, kroki[i + 1]), b2 = pierscien(k2, kroki[i + 1]);
-        quad([k, a1.p, a1.n, v], [k2, b1.p, b1.n, v], [k2, b2.p, b2.n, v], [k, a2.p, a2.n, v]); }
-    }
-  }
-  // G59: miękki cień pod krawędzią (warianty B/C) — osobna siatka: pas 7 mm na rękawie tuż za każdym brzegiem (0,3 mm nad materiałem),
-  // v = 1 przy brzegu → 0 dalej (alfa z gradientu); te same wagi kości i morfy rzędu brzegowego. Budowana z tych samych tablic
-  // (dopisana na końcu i odcięta do osobnej geometrii).
-  if (pora()) await oddechKroku(); const n0 = pos.length / 3;
-  if (pora()) await oddechKroku(); for (let k = 0; k < NA; k++) { if (poraP(kL153_)) await oddechKroku();  const k2 = k + 1, n1 = promien(k), n2 = promien(k2);
-    if (poraP(kL152_)) await oddechKroku(); for (const [tt, zn, rz] of [[t0, -1, 0], [t1, 1, NL]] as const) { if (poraP(kL151_)) await oddechKroku();  rzad = rz; const vb = rz ? 1 : 0;
-      if (poraP(kL148_)) await oddechKroku(); const a1 = punkt(k, tt, -DOCISK_OPASKI + 0.0003, zn * 0.0004), b1 = punkt(k2, tt, -DOCISK_OPASKI + 0.0003, zn * 0.0004), a2 = punkt(k, tt, -DOCISK_OPASKI + 0.0003, zn * 0.0074), b2 = punkt(k2, tt, -DOCISK_OPASKI + 0.0003, zn * 0.0074);
-      const ile = uv.length; if (poraP(kL149_)) await oddechKroku(); quad([k, a1, n1, vb], [k2, b1, n2, vb], [k2, b2, n2, vb], [k, a2, n1, vb]);
-      const pp = [a1, b1, b2, a1, b2, a2]; if (poraP(kL150_)) await oddechKroku(); for (let q = 0; q < 6; q++) uv[ile + q * 2 + 1] = pp[q] === a1 || pp[q] === b1 ? 1 : 0; } } // v = alfa cienia
-  // lewa ręka: oś +x (punkty liczone z |x|) — ten sam znak co powłoka
-  if (pora()) await oddechKroku(); if (P.count && P.getX(0) < 0) for (let i = 0; i < pos.length; i += 3) { if (poraP(kL154_)) await oddechKroku();  pos[i] = -pos[i]; nor[i] = -nor[i]; } // G59: normalne też w lustrze (światło i morfy prawej opaski)
-  if (pora()) await oddechKroku(); const cPos = pos.splice(n0 * 3), cNor = nor.splice(n0 * 3), cUv = uv.splice(n0 * 2), cSi = si.splice(n0 * 4), cSw = sw.splice(n0 * 4), cSiat = siatka.splice(n0 * 2); if (pora()) await oddechKroku(); kotwice.splice(n0 * 6);
-  if (pora()) await oddechKroku(); const lustroOs = P.count && P.getX(0) < 0 ? -1 : 1, osS = [os.A.x * lustroOs, os.A.y, os.A.z];
-  if (pora()) await oddechKroku(); const cien = geometriaIndeksowana({ pos: cPos, nor: cNor, uv: cUv, si: cSi, sw: cSw, siatka: cSiat }, NA, NL, osS, "opaskaCien");
-  if (pora()) await oddechKroku(); const g = geometriaIndeksowana({ pos, nor, uv, si, sw, siatka, kotwice }, NA, NL, osS, "opaskaKapitana2115");
-  if (pora()) await oddechKroku(); g.userData.pomiar = pomiarOp; if (pora()) await oddechKroku(); g.userData.cien = cien;
-  if (pora()) await oddechKroku(); g.userData.pierscien = { c1, c2, NA, NL, R: RR.length === NL + 1 ? RR.map((x) => x.map((v) => v - 0.0011)) : [R[0], R[1]] } satisfies PierscienOpaski; if (pora()) await oddechKroku(); return g;
-}
 /** Opaska klubowa kapitana (sceny bez rozgrywek: ceremonie, feta) — jak engine/generatorBrandinguLig/edycje.opaskaKapitana dla
  *  zwykłego meczu: drugi kolor klubu, gdy nie jest biały; inaczej żółć kapitańska. Kontrast do rękawa pilnuje opaskaKapitana3D. */
 export function opaskaKlubowa(kit: { baza: string; dodatek?: string }, druzyna?: DruzynaOpaski, /** G41: opaska z rozgrywek sceny (naszywkiObraz.opaskaSceny) — ta sama co w meczu */ zRozgrywek?: OpaskaKapitana3D | null): OpaskaKapitana3D {
@@ -1508,32 +1057,12 @@ export function opaskaKapitana3D(rig: Rig, o0: OpaskaKapitana3D | null, lekka: b
   if (druga) opaskaNaRamie3D(rig, { kolor: druga.kolor, napis: "" }, o ? -1 : 1, "opaskaDruga2118", lekka);
   if (o) opaskaNaRamie3D(rig, o, 1, "opaskaKapitana2115", lekka);
 }
-/** opaskaKapitana3D w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function opaskaKapitana3DKroki(rig: Rig, o0: OpaskaKapitana3D | null, lekka: boolean, kolorRekawa?: string, druga?: { kolor: string } | null) {
-  // kolor z rozgrywek, ale ZAWSZE widoczny na rękawie (kontrast ≥ 3:1 — biały strój nie dostaje białej opaski); znak wodny ton w ton
-  // przeliczony do koloru po korekcie kontrastu
-  const o = o0 && kolorRekawa ? (() => { const r = opaskaNaRekaw({ ...o0, znak: o0.znak ?? o0.znaki }, kolorRekawa); return { kolor: r.kolor, napis: r.napis, obwodka: r.obwodka, kolorNapisu: r.kolorNapisu, krawedz: r.krawedz, kolor2: r.kolor2, obwodkaNapisu: r.obwodkaNapisu, wariant: o0.wariant,
-    znak: o0.znak ? { ...o0.znak, kolor: r.kolor.toLowerCase() === o0.kolor.toLowerCase() ? o0.znak.kolor : tonWTon(r.kolor, 0.1) } : undefined, znaki: o0.znaki }; })() : o0;
-  if (pora()) await oddechKroku(); for (const sm of czesciSiatki(rig, ["Koszulka"])) { if (poraP(kL2_)) await oddechKroku();  for (const st of sm.children.filter((c) => /^(opaskaKapitana2115|opaskaDruga2118)(Cien)?$/.test(c.name))) sm.remove(st);
-    if (poraP(kL1_)) await oddechKroku(); for (const st of sm.parent?.children.filter((c) => /^(opaskaKapitana2115|opaskaDruga2118)Plan[12]$/.test(c.name)) ?? []) { sm.parent!.remove(st); if (poraP(kL0_)) await oddechKroku(); ((st as THREE.Mesh).material as THREE.Material).dispose(); } }
-  if (pora()) await oddechKroku(); for (const sm of czesciSiatki(rig, ["Koszulka"])) { if (poraP(kL4_)) await oddechKroku();  uniformOpaski(sm.material as THREE.Material).value.set(0, 0); if (poraP(kL3_)) await oddechKroku(); zdejmijMalowana(sm.material as THREE.Material); } // maska rękawu tylko tam, gdzie opaska jest
-  // 2.1.18: druga opaska (żałobna drużyny albo własna z kreatora) — ta sama bryła: u kapitana na prawym ramieniu, inaczej na lewym
-  if (pora()) await oddechKroku(); if (druga) (await opaskaNaRamie3DKroki(rig, { kolor: druga.kolor, napis: "" }, o ? -1 : 1, "opaskaDruga2118", lekka));
-  if (pora()) await oddechKroku(); if (o) (await opaskaNaRamie3DKroki(rig, o, 1, "opaskaKapitana2115", lekka));
-}
 /** Geometria opaski na ramieniu `zn` dla siatki koszulki `sm` (ta sama ścieżka w grze i w strażniku parytetu 79). */
 export function geometriaOpaskiNaRamie(sm: THREE.SkinnedMesh, zn: 1 | -1): THREE.BufferGeometry | null {
   // 2.2.0: z bliska postać nosi GĘSTĄ siatkę koszulki (pilkarzModel.ustawLod podmienia geoBaza/geoHD) — pierścień mierzony na niej, a maska
   // rękawa na obu; mierzony na zwykłej wpuszczał gęsty rękaw na taśmę (nadruk urywał się z tyłu ręki)
   const teraz = sm.geometry, hd = sm.userData.geoHD as THREE.BufferGeometry | undefined; if (hd) sm.geometry = hd;
   try { return opaskaZSiatki(sm, zn, [hd, sm.userData.geoBaza as THREE.BufferGeometry | undefined, teraz]); } finally { sm.geometry = teraz; }
-}
-/** geometriaOpaskiNaRamie w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function geometriaOpaskiNaRamieKroki(sm: THREE.SkinnedMesh, zn: 1 | -1): Promise<THREE.BufferGeometry | null> {
-  // 2.2.0: z bliska postać nosi GĘSTĄ siatkę koszulki (pilkarzModel.ustawLod podmienia geoBaza/geoHD) — pierścień mierzony na niej, a maska
-  // rękawa na obu; mierzony na zwykłej wpuszczał gęsty rękaw na taśmę (nadruk urywał się z tyłu ręki)
-  const teraz = sm.geometry, hd = sm.userData.geoHD as THREE.BufferGeometry | undefined; if (pora()) await oddechKroku(); if (hd) sm.geometry = hd;
-  if (pora()) await oddechKroku(); try { if (pora()) await oddechKroku(); return (await opaskaZSiatkiKroki(sm, zn, [hd, sm.userData.geoBaza as THREE.BufferGeometry | undefined, teraz])); } finally { if (pora()) await oddechKroku(); sm.geometry = teraz; }
 }
 function opaskaZSiatki(sm: THREE.SkinnedMesh, zn: 1 | -1, siatki: (THREE.BufferGeometry | undefined)[]): THREE.BufferGeometry | null {
   const os = osRamieniaGornego(sm.skeleton) ?? OS_RAMIENIA;
@@ -1547,20 +1076,6 @@ function opaskaZSiatki(sm: THREE.SkinnedMesh, zn: 1 | -1, siatki: (THREE.BufferG
   g.userData.opaska = { t0, t1, ...(g.userData.pomiar ?? {}) };
   morfyOpaski(g, sm.geometry, zn);
   for (const G of new Set(siatki)) if (G) maskaOpaski(sm, zn, os, t0, t1, g.userData.pierscien as PierscienOpaski | undefined, G); return g;
-}
-/** opaskaZSiatki w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function opaskaZSiatkiKroki(sm: THREE.SkinnedMesh, zn: 1 | -1, siatki: (THREE.BufferGeometry | undefined)[]): Promise<THREE.BufferGeometry | null> {
-  const os = osRamieniaGornego(sm.skeleton) ?? OS_RAMIENIA;
-  if (pora()) await oddechKroku(); const tb = brzegRekawa(sm.geometry, zn, os); if (pora()) await oddechKroku(); if (tb == null) return null;
-  // długi rękaw (bramkarz, termo pod spodem nie liczy się — to inna siatka): opaska w połowie ramienia, nad łokciem
-  if (pora()) await oddechKroku(); const dlugi = !!os.dl && tb > os.dl * 0.8;
-  if (pora()) await oddechKroku(); const t1 = +(dlugi ? os.dl! * 0.6 : tb - OPASKA_KAPITANA.odBrzegu).toFixed(4), t0 = +(t1 - OPASKA_KAPITANA.szer).toFixed(4);
-  if (pora()) await oddechKroku(); const zr = (await oblozenieRekiKroki([sm], t0, t1, [zn], GRUBOSC_OPASKI_KAPITANA, 0, os)); if (pora()) await oddechKroku(); if (!zr) return null;
-  if (pora()) await oddechKroku(); let g = geoKapitana.get(zr);
-  if (pora()) await oddechKroku(); if (!g) g = (await geometriaOpaskiKapitanaKroki(zr, t0, t1, os, sm.geometry, zn, new Set(sm.skeleton.bones.map((b, i) => (new RegExp(`upperarm.*_${zn > 0 ? "l" : "r"}$`, "i").test(b.name) ? i : -1)).filter((i) => i >= 0)))), geoKapitana.set(zr, g);
-  if (pora()) await oddechKroku(); g.userData.opaska = { t0, t1, ...(g.userData.pomiar ?? {}) };
-  if (pora()) await oddechKroku(); (await morfyOpaskiKroki(g, sm.geometry, zn));
-  if (pora()) await oddechKroku(); for (const G of new Set(siatki)) { if (poraP(kL13_)) await oddechKroku(); if (G) maskaOpaski(sm, zn, os, t0, t1, g.userData.pierscien as PierscienOpaski | undefined, G); } if (pora()) await oddechKroku(); return g;
 }
 /** 2.1.18 (sylwetka 4K: morfy budowy — mięśnie, tusza — pogrubiają rękaw): opaska dostaje morfy najbliższego wierzchołka rękawa,
  *  więc odstęp 4–5 mm zostaje u każdej budowy (wcześniej rękaw przebijał opaskę od tyłu, a maskowało to duże przesunięcie głębi,
@@ -1612,55 +1127,6 @@ function morfyOpaski(g: THREE.BufferGeometry, kg: THREE.BufferGeometry, zn: 1 | 
   const cele: number[] = [], dane: Float32Array[] = [];
   WEZLY.forEach((W, j) => { let mx = 0; for (let i = 0; i < W.length; i++) mx = Math.max(mx, Math.abs(W[i])); if (mx > 0.00005) { cele.push(j); dane.push(W); } });
   g.userData.morfyCPU = { cele, dane, bajty: dane.reduce((s2, d) => s2 + d.byteLength, 0), wszystkich: MK.length };
-}
-/** morfyOpaski w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function morfyOpaskiKroki(g: THREE.BufferGeometry, kg: THREE.BufferGeometry, zn: 1 | -1) {
-  const MK = kg.morphAttributes.position; if (pora()) await oddechKroku(); if (!MK?.length || g.morphAttributes.position?.length || g.userData.morfyCPU) return;
-  if (pora()) await oddechKroku(); const P = g.getAttribute("position"), N = g.getAttribute("normal"), K = kg.getAttribute("position"), C = 0.02, mp = new Map<string, number[]>(), key = (x: number, y: number, z: number) => `${Math.floor(x / C)},${Math.floor(y / C)},${Math.floor(z / C)}`;
-  if (pora()) await oddechKroku(); for (let i = 0; i < K.count; i++) { if (poraP(kL157_)) await oddechKroku();  if (K.getX(i) * zn < 0.12) continue; if (poraP(kL155_)) await oddechKroku(); const k = key(K.getX(i), K.getY(i), K.getZ(i)); if (poraP(kL156_)) await oddechKroku(); (mp.get(k) ?? mp.set(k, []).get(k)!).push(i); }
-  if (pora()) await oddechKroku(); const najblizszy = (x: number, y: number, z: number) => { let bd = 9, bi = -1; const cx = Math.floor(x / C), cy = Math.floor(y / C), cz = Math.floor(z / C);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) for (const i of mp.get(`${cx + a},${cy + b},${cz + c}`) ?? []) { const d = (K.getX(i) - x) ** 2 + (K.getY(i) - y) ** 2 + (K.getZ(i) - z) ** 2; if (d < bd) { bd = d; bi = i; } }
-    return bi; };
-  if (pora()) await oddechKroku(); const wzgl = kg.morphTargetsRelative, S = g.userData.siatka as { kr: Int16Array; NA: number; NL: number; os: number[] } | undefined;
-  if (pora()) await oddechKroku(); const delta = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, i: number, c: number) => (wzgl ? a.getComponent(i, c) : a.getComponent(i, c) - K.getComponent(i, c));
-  if (pora()) await oddechKroku(); if (!S) { // geometria bez siatki (zapas): najbliższy wierzchołek rękawu jak dawniej
-    if (pora()) await oddechKroku(); const naj = Int32Array.from({ length: P.count }, (_, v) => najblizszy(P.getX(v), P.getY(v), P.getZ(v)));
-    if (pora()) await oddechKroku(); g.morphAttributes.position = (await mapaPo(MK, (a) => { const d = new Float32Array(P.count * 3); for (let v = 0; v < P.count; v++) { const i = naj[v]; if (i >= 0) for (let c = 0; c < 3; c++) d[v * 3 + c] = delta(a, i, c); } return new THREE.Float32BufferAttribute(d, 3); }));
-    if (pora()) await oddechKroku(); g.morphTargetsRelative = true; if (pora()) await oddechKroku(); return; }
-  // G59 (gracz: „górna i dolna krawędź poszarpana i falująca”): morf brany wprost z NAJBLIŻSZEGO wierzchołka rękawu był szumem —
-  // sąsiednie kierunki opaski dostawały przesunięcia różnych wierzchołków (także WZDŁUŻ ramienia), więc proste brzegi falowały u każdej
-  // budowy (mięśnie, tusza). Teraz morf liczony raz na węzeł siatki (kierunek k × rząd wierzchu) i rozłożony na: składową wzdłuż osi
-  // ramienia (średnia ±8 kierunków, dwa razy — brzegi zostają płaskimi pierścieniami), styczną (±4) i promieniową (±4 + lokalne
-  // podniesienie tam, gdzie rękaw wypycha mocniej, dzwon ±8 — taśma nie wchodzi w rękaw); między rzędami [1 2 1]. Ściany brzegu idą
-  // za rzędem brzegowym (bez rozrywania).
-  if (pora()) await oddechKroku(); const { kr, NA, NL } = S, A = new THREE.Vector3(...S.os).normalize(), R = NL + 1, wezel = new Int32Array(R * NA).fill(-1), nor = new Float32Array(R * NA * 3);
-  if (pora()) await oddechKroku(); for (let v = 0; v < P.count; v++) { if (poraP(kL161_)) await oddechKroku();  const id = kr[2 * v + 1] * NA + kr[2 * v]; if (wezel[id] >= 0) continue; if (poraP(kL158_)) await oddechKroku(); const nx = N.getX(v), ny = N.getY(v), nz = N.getZ(v);
-    if (poraP(kL159_)) await oddechKroku(); if (Math.abs(nx * A.x + ny * A.y + nz * A.z) > 0.2) continue; // wierzch (normalna promieniowa), nie ścianka brzegu
-    if (poraP(kL160_)) await oddechKroku(); wezel[id] = najblizszy(P.getX(v), P.getY(v), P.getZ(v)); nor[id * 3] = nx; nor[id * 3 + 1] = ny; nor[id * 3 + 2] = nz; }
-  if (pora()) await oddechKroku(); const kolo = (T: Float32Array, w: number, razy = 1) => { let a = T; for (let r = 0; r < razy; r++) { const o = new Float32Array(NA); for (let k = 0; k < NA; k++) { let s2 = 0; for (let j = -w; j <= w; j++) s2 += a[(k + j + NA) % NA]; o[k] = s2 / (2 * w + 1); } a = o; } return a; };
-  if (pora()) await oddechKroku(); const WEZLY = (await mapaKroki(MK, async (a) => {
-    const sOs: Float32Array[] = [], sPr: Float32Array[] = [], sSt: Float32Array[][] = [];
-    if (pora()) await oddechKroku(); for (let l = 0; l < R; l++) { if (poraP(kL173_)) await oddechKroku(); 
-      const os = new Float32Array(NA), pr = new Float32Array(NA), st = [new Float32Array(NA), new Float32Array(NA), new Float32Array(NA)];
-      if (poraP(kL165_)) await oddechKroku(); for (let k = 0; k < NA; k++) { if (poraP(kL164_)) await oddechKroku();  const id = l * NA + k, i = wezel[id]; if (i < 0) continue; if (poraP(kL162_)) await oddechKroku(); const d = [delta(a, i, 0), delta(a, i, 1), delta(a, i, 2)], n = [nor[id * 3], nor[id * 3 + 1], nor[id * 3 + 2]];
-        const ax = d[0] * A.x + d[1] * A.y + d[2] * A.z, rr = d[0] * n[0] + d[1] * n[1] + d[2] * n[2], Av = [A.x, A.y, A.z]; os[k] = ax; pr[k] = rr; if (poraP(kL163_)) await oddechKroku(); for (let c = 0; c < 3; c++) st[c][k] = d[c] - ax * Av[c] - rr * n[c]; }
-      if (poraP(kL166_)) await oddechKroku(); sOs.push(kolo(os, 8, 2));
-      if (poraP(kL167_)) await oddechKroku(); const p1 = kolo(pr, 4, 2), lift = new Float32Array(NA);
-      if (poraP(kL170_)) await oddechKroku(); for (let k = 0; k < NA; k++) { if (poraP(kL169_)) await oddechKroku();  const nd = pr[k] - p1[k]; if (nd <= 0) continue; if (poraP(kL168_)) await oddechKroku(); for (let j = -8; j <= 8; j++) { const q = (k + j + NA) % NA, w = 0.5 + 0.5 * Math.cos((Math.PI * j) / 9); lift[q] = Math.max(lift[q], nd * w); } }
-      if (poraP(kL171_)) await oddechKroku(); sPr.push(p1.map((x, k) => x + lift[k])); if (poraP(kL172_)) await oddechKroku(); sSt.push(st.map((x) => kolo(x, 4, 2)));
-    }
-    if (pora()) await oddechKroku(); const W = new Float32Array(R * NA * 3);
-    if (pora()) await oddechKroku(); for (let l = 0; l < R; l++) { if (poraP(kL178_)) await oddechKroku(); for (let k = 0; k < NA; k++) { if (poraP(kL177_)) await oddechKroku();  const lw = [Math.max(0, l - 1), l, Math.min(NL, l + 1)], ww = [0.25, 0.5, 0.25];
-      let ax = 0, rr = 0; const sc = [0, 0, 0]; if (poraP(kL174_)) await oddechKroku(); for (let q = 0; q < 3; q++) { const L = lw[q]; ax += sOs[L][k] * ww[q]; rr += sPr[L][k] * ww[q]; for (let c = 0; c < 3; c++) sc[c] += sSt[L][c][k] * ww[q]; }
-      if (poraP(kL175_)) await oddechKroku(); rr = Math.max(rr, sPr[l][k]); const id = l * NA + k, n = [nor[id * 3], nor[id * 3 + 1], nor[id * 3 + 2]], Av = [A.x, A.y, A.z];
-      if (poraP(kL176_)) await oddechKroku(); for (let c = 0; c < 3; c++) W[id * 3 + c] = ax * Av[c] + rr * n[c] + sc[c]; } }
-    if (pora()) await oddechKroku(); return W; }));
-  // G59 (zadanie 2): morfy NIE trafiają do karty — kształt osoby (budowa, tusza) jest stały w meczu, jak lodKsztalt.wypalKsztaltLod:
-  // na CPU zostają tylko cele, które ruszają opaską (> 0,05 mm), na węzłach siatki (nie na wierzchołkach); wypalMorfyOpaski wpisuje
-  // kształt w pozycje kopii geometrii każdej postaci i przelicza go tylko, gdy wagi tych celów się zmienią (zmiana budowy w kreatorze).
-  if (pora()) await oddechKroku(); const cele: number[] = [], dane: Float32Array[] = [];
-  if (pora()) await oddechKroku(); (await petlaPo(WEZLY, (W, j) => { let mx = 0; for (let i = 0; i < W.length; i++) mx = Math.max(mx, Math.abs(W[i])); if (mx > 0.00005) { cele.push(j); dane.push(W); } }, kL179_));
-  if (pora()) await oddechKroku(); g.userData.morfyCPU = { cele, dane, bajty: dane.reduce((s2, d) => s2 + d.byteLength, 0), wszystkich: MK.length };
 }
 /** G59 (zadanie 2): kształt osoby wpisany w pozycje opaski (kopia geometrii tej postaci) zamiast 81 morfów w karcie; przeliczenie
  *  tylko przy zmianie wag celów, które ruszają opaską. Zwraca funkcję do onBeforeRender. */
@@ -1761,51 +1227,6 @@ function opaskaNaRamie3D(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: strin
     const pr = g0.userData.pierscien as PierscienOpaski | undefined; if (maluj && tex && pr) { const os = osRamieniaGornego(sm.skeleton) ?? OS_RAMIENIA, u = malowanaOpaska(mm); u.uOpTex.value = tex; u.uOpStrona.value = zn; u.uOpO.value.copy(os.O); u.uOpX1.value.copy(os.X1); u.uOpX2.value.copy(os.X2); u.uOpC.value.set(pr.c1, pr.c2); } }
   { const op = sm.children.find((c) => c.name === nazwa) as THREE.Mesh | undefined; if (op) { op.userData.pomiarPamieci = pomiarPamieciOpaski(op, typeof performance !== "undefined" ? performance.now() - t0b : 0);
     if (typeof window !== "undefined") (window as unknown as { __opaskaPamiec?: unknown }).__opaskaPamiec = op.userData.pomiarPamieci; } }
-}
-/** opaskaNaRamie3D w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function opaskaNaRamie3DKroki(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: string, lekka: boolean) {
-  const sm = czesciSiatki(rig, ["Koszulka"])[0]; if (pora()) await oddechKroku(); if (!sm) return;
-  if (pora()) await oddechKroku(); if (!sm.isSkinnedMesh || !sm.skeleton) return;
-  if (pora()) await oddechKroku(); const t0b = typeof performance !== "undefined" ? performance.now() : 0;
-  if (pora()) await oddechKroku(); const g0 = (await geometriaOpaskiNaRamieKroki(sm, zn)); if (pora()) await oddechKroku(); if (!g0) return;
-  // G59 (zadanie 2): kształt osoby wypalony w kopię pozycji (bez 81 morfów w karcie) — przeliczany przy zmianie wag rękawu
-  if (pora()) await oddechKroku(); const g = wypalMorfyOpaski(g0, sm);
-  if (pora()) await oddechKroku(); const wr = wariantOpaski(o.wariant), tex = (await teksturaOpaskiKapitanaKroki(o, rozciagniecieOpaski(g))), bump = lekka ? null : wypuklosciOpaski(!!o.napis, wr);
-  // G59: materiał wg wariantu — A: dzianina matowa (jak dotąd); B: przędza z połyskiem (sheen mocniejszy, mniej szorstka); C: satyna
-  // żakardowa (gładsza, lekka warstwa lakieru połysku). Słaby telefon (lekka): Lambert bez wypukłości — jak dotąd.
-  if (pora()) await oddechKroku(); const MAT = { A: { roughness: 0.78, sheen: 0.5, sheenRoughness: 0.5, bumpScale: 0.9, clearcoat: 0 }, B: { roughness: 0.66, sheen: 0.85, sheenRoughness: 0.38, bumpScale: 1.1, clearcoat: 0 }, C: { roughness: 0.55, sheen: 0.6, sheenRoughness: 0.3, bumpScale: 0.7, clearcoat: 0.1 } }[wr];
-  if (pora()) await oddechKroku(); const m = lekka ? new THREE.MeshLambertMaterial({ color: tex ? "#ffffff" : o.kolor, map: tex, side: THREE.DoubleSide }) : new THREE.MeshPhysicalMaterial({ color: tex ? "#ffffff" : o.kolor, map: tex, roughness: MAT.roughness, metalness: 0, side: THREE.DoubleSide,
-    bumpMap: bump, bumpScale: MAT.bumpScale, sheen: MAT.sheen, sheenRoughness: MAT.sheenRoughness, sheenColor: new THREE.Color(o.kolor).lerp(new THREE.Color("#ffffff"), 0.4), clearcoat: MAT.clearcoat, clearcoatRoughness: 0.45 }); // „ultra”: dzianina (wypukłości oczek, haft, rzep) i żywy połysk włókna
-  if (pora()) await oddechKroku(); m.name = nazwa;
-  // styk ramienia z tułowiem (poza spoczynkowa): opaska rysowana o włos przed koszulką — brzeg bez postrzępionej linii przecięcia.
-  // 2.1.24 [postac] (zrzuty S3: „opaska odstaje od ramienia”): bez przesunięcia zależnego od nachylenia (polygonOffsetFactor) —
-  // przy krawędzi sylwetki ramienia nachylenie rośnie bez granic, więc factor −3 wyciągał przed rękaw dalszą połowę taśmy (obie
-  // strony, DoubleSide) i ścianki brzegów sięgające 4 mm w głąb: z boku taśma wyglądała jak odstający płat z postrzępionym końcem.
-  // Wierzch opaski leży ~1 mm nad rękawem, a opaska jest tylko na planie bliskim (LOD 0) — tam głębia rozróżnia 1 mm bez pomocy;
-  // zostaje małe stałe przesunięcie (units) na styk z tułowiem.
-  if (pora()) await oddechKroku(); m.polygonOffset = true; if (pora()) await oddechKroku(); m.polygonOffsetFactor = 0; if (pora()) await oddechKroku(); m.polygonOffsetUnits = -4;
-  // 2.2.0: przy pasze taśma leży za tkaniną tułowia także w głębi obrazu (do 9 mm) — klatka zasłania ją gładką linią, bez poszarpanego rogu
-  if (pora()) await oddechKroku(); { if (pora()) await oddechKroku(); const pop = m.onBeforeCompile.bind(m), kl = m.customProgramCacheKey.bind(m); if (pora()) await oddechKroku(); m.onBeforeCompile = (sh, ren) => { pop(sh, ren); sh.vertexShader = sh.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
-{ float dP = abs(fract(uv.x - 0.25) - 0.5) * 6.2832; vec4 dalej = projectionMatrix * (mvPosition - vec4(0.0, 0.0, 0.009 * (1.0 - smoothstep(0.7, 1.9, dP)), 0.0)); gl_Position.z = dalej.z / dalej.w * gl_Position.w; }`); }; if (pora()) await oddechKroku(); m.customProgramCacheKey = () => `${kl()}|opPacha1`; }
-  if (pora()) await oddechKroku(); const maluj = !lekka && nazwa === "opaskaKapitana2115";
-  if (pora()) await oddechKroku(); if (maluj) m.visible = false; // z bliska rysuje ją sama tkanina rękawa; bryła (kształt, pomiary) zostaje dla dalszych planów
-  if (pora()) await oddechKroku(); skorowany(rig, "Koszulka", g, m, nazwa);
-  if (pora()) await oddechKroku(); { if (pora()) await oddechKroku(); const op = sm.children.find((c) => c.name === nazwa) as THREE.SkinnedMesh | undefined; if (pora()) await oddechKroku(); if (op && g.odswiez) { if (pora()) await oddechKroku(); const f = g.odswiez; if (pora()) await oddechKroku(); op.onBeforeRender = () => f(); } }
-  // G59 (B/C): miękki cień pod krawędzią na rękawie — gradient alfy po v, bez zapisu głębi, przed rękawem o włos
-  if (pora()) await oddechKroku(); for (const st of sm.children.filter((c) => c.name === nazwa + "Cien")) { if (poraP(kL5_)) await oddechKroku(); sm.remove(st); }
-  if (pora()) await oddechKroku(); const gc = g.userData.cien as THREE.BufferGeometry | undefined;
-  if (pora()) await oddechKroku(); if (gc && !lekka && wr !== "A") { if (pora()) await oddechKroku(); (await morfyOpaskiKroki(gc, sm.geometry, zn)); if (pora()) await oddechKroku(); const gcw = wypalMorfyOpaski(gc, sm);
-    if (pora()) await oddechKroku(); const mc = new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.34, alphaMap: gradientCienia(), depthWrite: false, side: THREE.DoubleSide }); if (pora()) await oddechKroku(); mc.name = nazwa + "Cien"; if (pora()) await oddechKroku(); mc.polygonOffset = true; if (pora()) await oddechKroku(); mc.polygonOffsetUnits = -6;
-    if (pora()) await oddechKroku(); skorowany(rig, "Koszulka", gcw, mc, nazwa + "Cien");
-    if (pora()) await oddechKroku(); const oc = sm.children.find((c) => c.name === nazwa + "Cien") as THREE.SkinnedMesh | undefined;
-    if (pora()) await oddechKroku(); if (oc) { if (pora()) await oddechKroku(); oc.renderOrder = 1; if (pora()) await oddechKroku(); if (gcw.odswiez) { if (pora()) await oddechKroku(); const f = gcw.odswiez; if (pora()) await oddechKroku(); oc.onBeforeRender = () => f(); } } }
-  if (pora()) await oddechKroku(); if (!lekka) opaskaPlanow(rig, sm, g, tex, o.kolor, nazwa);
-  // 2.1.18: pod opaską shader nie odsuwa rękawa (maska aOpaska × uOpaska) — rękaw dociśnięty, bez przebić w ruchu
-  if (pora()) await oddechKroku(); for (const k of czesciSiatki(rig, ["Koszulka"])) { if (poraP(kL12_)) await oddechKroku();  const mm = k.material as THREE.Material; if (poraP(kL6_)) await oddechKroku(); uniformOpaski(mm).value.setComponent(zn > 0 ? 0 : 1, 1);
-    // 2.2.0: nadruk na tkaninie rękawa (bielizna3d.malowanaOpaska); żałobna i własna (bez nadruku) zostają samą bryłą
-    const pr = g0.userData.pierscien as PierscienOpaski | undefined; if (poraP(kL11_)) await oddechKroku(); if (maluj && tex && pr) { const os = osRamieniaGornego(sm.skeleton) ?? OS_RAMIENIA, u = malowanaOpaska(mm); u.uOpTex.value = tex; u.uOpStrona.value = zn; if (poraP(kL7_)) await oddechKroku(); u.uOpO.value.copy(os.O); if (poraP(kL8_)) await oddechKroku(); u.uOpX1.value.copy(os.X1); if (poraP(kL9_)) await oddechKroku(); u.uOpX2.value.copy(os.X2); if (poraP(kL10_)) await oddechKroku(); u.uOpC.value.set(pr.c1, pr.c2); } }
-  if (pora()) await oddechKroku(); { if (pora()) await oddechKroku(); const op = sm.children.find((c) => c.name === nazwa) as THREE.Mesh | undefined; if (pora()) await oddechKroku(); if (op) { if (pora()) await oddechKroku(); op.userData.pomiarPamieci = pomiarPamieciOpaski(op, typeof performance !== "undefined" ? performance.now() - t0b : 0);
-    if (pora()) await oddechKroku(); if (typeof window !== "undefined") (window as unknown as { __opaskaPamiec?: unknown }).__opaskaPamiec = op.userData.pomiarPamieci; } }
 }
 /** 2.2.0: opaska na planie średnim i dalekim (kamera TV). Koszulka planu bliskiego jest tam ukryta razem ze swoimi dziećmi, więc opaska
  *  znikała od kilkunastu metrów. Ta sama geometria i tekstura jako osobne siatki obok koszulki, widoczne tylko na swoim planie

@@ -5,7 +5,6 @@
 // zawodników → oba składy → cięcie do pierwszego gwizdka (kamera wraca do reżysera). Pominięcie: dotknięcie (pointerdown na window).
 // Nie dotyka odgrywacza ani silnika (bez rnd(), bez Math.random): wynik meczu i losowania bez zmian.
 import * as THREE from "three";
-import { asystenciLosowania, klatkaAsystentow, koniecLosowania } from "../../mecz2/silnik/obraz/usciskiPrzedmeczu";
 import { brylaTunelu, kameraPrzedmeczu, obiektPrzedmeczu, planPrzedmeczu, polozenie, spoczynekSedziego, type Dyscyplina3D, type PlanPrzedmeczu, type Punkt, type RangaPrzedmeczu } from "./plan";
 import { nocSceny, przycinanieKorytarza, tunelWidoczny, zbudujTunel, zwolnijTunel } from "./tunel";
 import { UJECIA_BLISKIE, eskortaPlanu, klatkaUczestnikow } from "./szpaler";
@@ -115,7 +114,7 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
   const cialoLos = (id: string | undefined) => (id === kapL?.S ? k.sedziowie3d.get(id ?? "") : k.postacie.get(id ?? ""));
   const choreo = losD && moneta ? scenaLosowania3D({ los: losD.los, moneta, proporczyki, dl: k.boisko.dl, kapitan: (sd) => cialoLos(sd === "dom" ? kapL?.dom : kapL?.gosc),
     idzDo: (pc, cel, v, dtL, patrz) => idzDoCelu(pc, cel, v, dtL, patrz, animuj), naPozycje: (pc, _id, _v, dtL) => animuj(pc, 0, dtL) }) : null;
-  const pominLos = new Set<string>(kapL ? [kapL.dom, kapL.gosc, kapL.S, ...asystenciLosowania(k.sedziowie3d, kapL.S)] : []);
+  const pominLos = new Set<string>(kapL ? [kapL.dom, kapL.gosc, kapL.S] : []);
   let losStart = false, powitano = false, stopHymn: (() => void) | null = null, hymnBylo = false;
   const warstwa = warstwaPrzedmeczu(k.host, k.belka);
   const tab = k.host.parentElement?.querySelector<HTMLElement>('[data-testid="tabelka-wyniku"]') ?? null; const tabWid = tab?.style.visibility ?? "";
@@ -140,7 +139,7 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
   return new Promise<void>((ok) => {
     let t = 0, ost = performance.now(), raf = 0, koniec = false, klatki = 0;
     const zakoncz = () => {
-      if (koniec) return; koniec = true; koniecLosowania(); cancelAnimationFrame(raf); window.removeEventListener("pointerdown", pomin);
+      if (koniec) return; koniec = true; cancelAnimationFrame(raf); window.removeEventListener("pointerdown", pomin);
       przyc?.zdejmij(); if (tunel) zwolnijTunel(tunel);
       for (const pc of rez3d.values()) pc.g.removeFromParent(); // rezerwowi tylko na przedmecz (w meczu — ławka obiektu)
       eskorta?.zwolnij();
@@ -173,10 +172,10 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
       const tL = p.losowanie && kam.uj === "losowanie" ? t - p.losowanie[0] : -1;
       if (tL >= 0 && kapL && choreo) {
         if (!losStart) { losStart = true; choreo.reset(); // cięcie montażowe: sędzia i kapitanowie już w kole środkowym (reszta w szeregu, za kamerą)
-          try { k.odlozPilke?.(0, 0); } catch { /* */ } // piłka za sędzią — nie zasłania monety i dłoni w zbliżeniu (stara scena)
+          try { k.odlozPilke?.(-0.35, -1.5); } catch { /* */ } // piłka za sędzią — nie zasłania monety i dłoni w zbliżeniu (stara scena)
           for (const [id, poz, ry] of [[kapL.S, S_REF, 0], [kapL.dom, S_KAP.dom, Math.PI / 2], [kapL.gosc, S_KAP.gosc, -Math.PI / 2]] as const) { const pc = cialoLos(id); if (pc) { pc.g.visible = true; pc.g.position.copy(poz); pc.g.rotation.y = ry; } } }
         const S = cialoLos(kapL.S), kd = cialoLos(kapL.dom), kg = cialoLos(kapL.gosc);
-        if (S) choreo.klatka(S, null, tL, dt); if (kd) choreo.klatka(kd, "dom", tL, dt, kapL.dom); if (kg) choreo.klatka(kg, "gosc", tL, dt, kapL.gosc); klatkaAsystentow(k.sedziowie3d, kapL.S, tL, (pc) => animuj(pc, 0, dt));
+        if (S) choreo.klatka(S, null, tL, dt); if (kd) choreo.klatka(kd, "dom", tL, dt, kapL.dom); if (kg) choreo.klatka(kg, "gosc", tL, dt, kapL.gosc);
         const kl = kadrLosowania(tL, moneta?.position.y ?? 0, k.boisko.sz); kam.poz = kl.poz; kam.cel = kl.cel;
       }
       // z wysoka korytarz za trybuną byłby widać jako bryła — tylko w ujęciach przy wylocie; 2.1.26: i tylko z kamery po stronie boiska

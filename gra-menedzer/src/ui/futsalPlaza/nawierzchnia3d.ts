@@ -5,8 +5,6 @@
 // jasności (bez widocznego powtarzania), mapa normalnych ziaren i zmarszczek. Słabsze urządzenia — 2048 px (lekka grafika). Deterministycznie.
 import { naTelefonie } from "./tekstury4kFP";
 import * as THREE from "three";
-import { parkietHali, piasekZryty } from "../mecz2/silnik/obraz/podlogiFP";
-import { skompresuj } from "../jakosc4k/kompresjaNaKarcie";
 import { PAR_DREWNO_A, PAR_DREWNO_N, PIA_A, PIA_N } from "./nawierzchnieDane";
 import { zrodlo4k, dostosujTeksture, ustawLekkaFP } from "./tekstury4kFP";
 import type { PodlogaHali, PiasekAreny } from "./generatorObiektow";
@@ -76,7 +74,7 @@ export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: nu
         for (let d = 0; d < 2; d++) { const x = x0 + d * DL;
           for (let q = 0; q < RZ; q++) { const yy = y + q * kw; // klepka na całą długość deski (deska wielorzędowa) albo klepki o losowych długościach
             let x1 = 0; while (x1 < DL - 1e-6) { const Lk = pojedyncze ? Math.min(DL - x1, (K?.dlKlepki[0] ?? 0.6) + r() * ((K?.dlKlepki[1] ?? 2) - (K?.dlKlepki[0] ?? 0.6))) : DL;
-              const sy = r() * (tpx - kw * tpx), sx0 = r() * tpx; const uO = r(), od = `rgba(${uO < 0.42 ? "255,240,214" : uO < 0.8 ? "128,82,38" : "150,74,40"},${(0.03 + r() * (uO < 0.42 ? 0.16 : 0.13)).toFixed(3)})`; const rv = Math.round(rv0 + r() * 18);
+              const sy = r() * (tpx - kw * tpx), sx0 = r() * tpx; const od = `rgba(${r() < 0.5 ? "255,246,230" : "120,80,40"},${(0.02 + r() * 0.04).toFixed(3)})`; const rv = Math.round(rv0 + r() * 18);
               for (let xx = 0; xx < Lk - 1e-6; xx += 1) { const L = Math.min(1, Lk - xx); // kafel słojów (1 m, ciągły w X) kładziony kolejno
                 rysuj((x + x1 + xx) % TW, yy, L, kw, (sx0 + xx * tpx) % tpx, sy, L * tpx, kw * tpx, od, rv); }
               if (pojedyncze) { ga.fillStyle = "rgba(80,52,25,0.2)"; for (const ox of [0, -TW]) ga.fillRect((((x + x1) % TW) + ox) * pxM, yy * pxM, Math.max(1, pxM * 0.001), kw * pxM); }
@@ -88,7 +86,7 @@ export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: nu
       const ta = new THREE.CanvasTexture(ca); ta.colorSpace = THREE.SRGBColorSpace; ta.wrapS = ta.wrapT = THREE.RepeatWrapping; ta.repeat.set(dl / TW, sz / TH); ta.anisotropy = 16;
       const tr = new THREE.CanvasTexture(cr); tr.wrapS = tr.wrapT = THREE.RepeatWrapping; tr.repeat.set(dl / TW, sz / TH); dostosujTeksture(tr, undefined, { nazwa: "parkiet-chropowatosc", scena: "halaFP" }); mat.roughnessMap = tr; mat.roughness = 1;
       dostosujTeksture(tn, undefined, { nazwa: "parkiet-normalne", scena: "halaFP" }); dostosujTeksture(ta, undefined, { nazwa: "parkiet-albedo", scena: "halaFP" });
-      mat.map = ta; parkietHali(mat, dl, sz, o.boisko, pd?.malowanie); mat.needsUpdate = true; for (const t of [ta, tn, tr]) void skompresuj(t); return;
+      mat.map = ta; mat.color.set(0xffffff); mat.needsUpdate = true; return;
     }
     ca = document.createElement("canvas"); ca.width = W; ca.height = H; ga = ca.getContext("2d")!; pxM = W / dl;
     {
@@ -108,7 +106,7 @@ export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: nu
     }
     if (mokry) { ga.globalCompositeOperation = "multiply"; ga.fillStyle = "rgb(178,168,155)"; ga.fillRect(0, 0, W, H); ga.globalCompositeOperation = "source-over"; mat.roughness = 0.6; }
     const ta = new THREE.CanvasTexture(ca); ta.colorSpace = THREE.SRGBColorSpace; dostosujTeksture(ta, undefined, { nazwa: "piasek-albedo", scena: "plazaFP" });
-    mat.map = ta; mat.color.set(0xffffff); piasekZryty(mat, dl, sz, mokry); mat.needsUpdate = true; void skompresuj(ta);
+    mat.map = ta; mat.color.set(0xffffff); mat.needsUpdate = true;
   })().catch(() => undefined);
   return mat;
 }

@@ -11,9 +11,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { przebudujButy } from "./korki3d";
 import { dopasujKrojStroju, wydluzNogawki } from "./krojStroju";
-import { przygotujKoszulke, przygotujKoszulkeKroki } from "./koszulkaHD";
-import { poKolei } from "../mecz2/silnik/obraz/szybkieWczytanie";
-void przygotujKoszulke;
+import { przygotujKoszulke } from "./koszulkaHD";
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import { nalozTkanine } from "./zasoby/tkaniny";
 import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, urzadzenieMobilne, type ProjektStroju } from "./wzorStroju";
@@ -54,16 +52,14 @@ function kluczNaszywek(n: OpcjeStroju3D["naszywki"]): string {
 // ————————————————————————————— model —————————————————————————————
 interface Czesc { nazwa: string; geo: THREE.BufferGeometry; macierz: THREE.Matrix4; skora?: { szkielet: THREE.Skeleton; bind: THREE.Matrix4 } }
 interface Model { czesci: Czesc[]; korzen: THREE.Object3D; kosci: Record<string, THREE.Bone> }
-let czesci: Promise<Model | null> | null = null, naChwile = 0;
-((globalThis as { __naCzasMeczu?: Set<() => void> }).__naCzasMeczu ??= new Set()).add(() => { czesci = null; });
+let czesci: Promise<Model | null> | null = null;
 function ladujCzesci(): Promise<Model | null> {
-  if ((globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa) { clearTimeout(naChwile); naChwile = setTimeout(() => { czesci = null; }, 8000) as unknown as number; }
   czesci ??= new Promise((done) => {
     try {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => { void (async () => { try { // 2.1.23: kroki w osobnych zadaniach — ekran (Album kart) nie stoi na czas przygotowania modelu
         try { przebudujButy(g.scene); } catch { /* dawne buty */ } // korki3d: cholewka bez palców, podeszwa z kołkami (jak w meczu)
-        await nowyTakt(); dopasujKrojStroju(g.scene); wydluzNogawki(g.scene); await nowyTakt(); await poKolei(() => przygotujKoszulkeKroki(g.scene)); await nowyTakt(); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju); 2.1.18: barki koszulki wygładzone
+        await nowyTakt(); dopasujKrojStroju(g.scene); wydluzNogawki(g.scene); await nowyTakt(); przygotujKoszulke(g.scene); await nowyTakt(); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju); 2.1.18: barki koszulki wygładzone
         const lista: Czesc[] = []; const kosci: Record<string, THREE.Bone> = {}; g.scene.updateMatrixWorld(true);
         g.scene.traverse((x) => {
           if ((x as THREE.Bone).isBone) kosci[x.name] = x as THREE.Bone;

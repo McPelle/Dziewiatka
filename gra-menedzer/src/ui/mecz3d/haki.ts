@@ -9,8 +9,6 @@
 // strumień losów meczu zostają 1:1; do wariantów wyglądu — ziarno z id), błąd haka nie zatrzymuje meczu.
 // Budżet klatek (telefon): `profil` = "lekki" | "pelny" (lekka scena = słaby telefon) i `jakosc` 0–3 — ludzie poza boiskiem w
 // najniższym LOD albo instancjach (THREE.InstancedMesh), na profilu lekkim mniej.
-import { poraP, oddechKroku, miejsce } from "../mecz2/silnik/obraz/szybkieWczytanie";
-const kL0_ = miejsce(), kL1_ = miejsce();
 import type * as THREE from "three";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import type { StanGry, Zawodnik } from "../../engine/types";
@@ -82,22 +80,15 @@ export function opcjeSedziegoZHakow(k: KontekstSedziego): OpcjePostaci {
   for (const f of hakiOpcjiSedziego) { try { const o = f(k); if (o) w = { ...w, ...o }; } catch (e) { console.warn("[mecz3d] hak opcji sędziego:", e); } }
   return w;
 }
-export function wywolajHakiSedziego(p: Postac, k: KontekstSedziego): void { for (const f of hakiSedziego) { try { zawolaj(f, p, k); } catch (e) { console.warn("[mecz3d] hak sędziego:", e); } } }
-/** wywolajHakiSedziego w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function wywolajHakiSedziegoKroki(p: Postac, k: KontekstSedziego): Promise<void> { for (const f of hakiSedziego) { if (poraP(kL1_)) await oddechKroku();  try { (await zawolajKroki(f, p, k)); } catch (e) { console.warn("[mecz3d] hak sędziego:", e); } } }
+export function wywolajHakiSedziego(p: Postac, k: KontekstSedziego): void { for (const f of hakiSedziego) { try { f(p, k); } catch (e) { console.warn("[mecz3d] hak sędziego:", e); } } }
 export function zarejestrujHakPostaci(f: HakPostaci): () => void { hakiPostaci.add(f); return () => { hakiPostaci.delete(f); }; }
 export function zarejestrujHakOtoczenia(f: HakOtoczenia): () => void { hakiOtoczenia.add(f); return () => { hakiOtoczenia.delete(f); }; }
 
 /** Scena: po utworzeniu postaci zawodnika. */
 export function wywolajHakiPostaci(p: Postac, k: KontekstPostaci): void {
-  for (const f of hakiPostaci) { try { zawolaj(f, p, k); } catch (e) { console.warn("[mecz3d] hak postaci:", e); } }
-}
-/** wywolajHakiPostaci w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
-export async function wywolajHakiPostaciKroki(p: Postac, k: KontekstPostaci): Promise<void> {
-  for (const f of hakiPostaci) { if (poraP(kL0_)) await oddechKroku();  try { (await zawolajKroki(f, p, k)); } catch (e) { console.warn("[mecz3d] hak postaci:", e); } }
+  for (const f of hakiPostaci) { try { f(p, k); } catch (e) { console.warn("[mecz3d] hak postaci:", e); } }
 }
 /** Scena: po zbudowaniu stadionu — zwraca jedno otoczenie łączące wszystkie haki (klatka / jakość / zwolnij po kolei). */
-import { wKrokach, zawolaj, zawolajKroki, zKrokami } from "../mecz2/silnik/obraz/szybkieWczytanie";
 export function zalozOtoczenie(k: KontekstOtoczenia): Required<OtoczenieSceny> {
   const lista: OtoczenieSceny[] = [];
   for (const f of hakiOtoczenia) { try { const o = f(k); if (o) lista.push(o); } catch (e) { console.warn("[mecz3d] hak otoczenia:", e); } }
@@ -105,6 +96,6 @@ export function zalozOtoczenie(k: KontekstOtoczenia): Required<OtoczenieSceny> {
     klatka: (t, dt, o) => { for (const x of lista) { try { x.klatka?.(t, dt, o); } catch { /* otoczenie nie zatrzymuje meczu */ } } },
     ustawJakosc: (j, l) => { for (const x of lista) { try { x.ustawJakosc?.(j, l); } catch { /* — */ } } },
     zwolnij: () => { for (const x of lista.splice(0)) { try { x.zwolnij?.(); } catch { /* — */ } } },
-    kroki: lista.flatMap((x) => (x.kroki ?? []).map((f) => zKrokami(() => { try { f(); } catch (e) { console.warn("[mecz3d] krok otoczenia:", e); } }, async () => { try { await wKrokach(f); } catch (e) { console.warn("[mecz3d] krok otoczenia:", e); } }))),
+    kroki: lista.flatMap((x) => (x.kroki ?? []).map((f) => () => { try { f(); } catch (e) { console.warn("[mecz3d] krok otoczenia:", e); } })),
   };
 }
