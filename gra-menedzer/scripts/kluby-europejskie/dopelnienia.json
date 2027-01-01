@@ -1249,11 +1249,7 @@
       "kolnierz": "okragly",
       "spodenki": "#e8582c",
       "getry": "#e8582c",
-      "opis": "Bramkarski (2) 2026/27",
-      "model": [
-       "spodenki",
-       "getry"
-      ]
+      "opis": "Bramkarski (2) 2026/27"
      },
      {
       "koszulka": "#1e1e20",
@@ -1296,7 +1292,8 @@
     }
    },
    "zr": [
-    "https://shop.agf.dk/"
+    "https://shop.agf.dk/",
+    "https://www.lechpoznan.pl/galerie,60,lech-poznan-aarhus-gf-15,4631.html"
    ],
    "data": "2027-01-01"
   }
@@ -1320,10 +1317,19 @@
       "spodenki",
       "getry"
      ]
+    },
+    "domowy": {
+     "koszulka": "#d01c2c",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "polo",
+     "spodenki": "#d01c2c",
+     "getry": "#d01c2c",
+     "opis": "Domowy 2026/27"
     }
    },
    "zr": [
-    "https://www.footyheadlines.com/3256777066/fc-thun-26-27-conference-league-kits-released.html"
+    "https://www.footyheadlines.com/3256777066/fc-thun-26-27-conference-league-kits-released.html",
+    "https://www.lechpoznan.pl/galerie,60,fc-thun-lech-poznan-22,4648.html"
    ],
    "data": "2027-01-01"
   }
@@ -1725,6 +1731,41 @@
   "miasto": {
    "v": "Klaksvík",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#1c4aa0",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#1c4aa0",
+     "opis": "Domowy 2026/27"
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#1c4aa0",
+     "kolnierz": "okragly",
+     "spodenki": "#1c3c90",
+     "getry": "#1c4aa0",
+     "opis": "Wyjazdowy 2026/27"
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#17181a",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#17181a",
+      "getry": "#17181a",
+      "opis": "Bramkarski 2026/27"
+     }
+    ]
+   },
+   "zr": [
+    "https://www.lechpoznan.pl/galerie,60,ki-klaksvik-lech-poznan-05,4641.html"
+   ],
+   "data": "2027-01-01"
   }
  },
  "MLT-floriana": {
@@ -1859,11 +1900,7 @@
       "kolnierz": "okragly",
       "spodenki": "#f4f428",
       "getry": "#f4f428",
-      "opis": "Bramkarski 2026/27",
-      "model": [
-       "spodenki",
-       "getry"
-      ]
+      "opis": "Bramkarski 2026/27"
      }
     ]
    },
@@ -1871,7 +1908,8 @@
     "https://www.footyheadlines.com/2026/01/new-benfica-26-27-home-kit.html",
     "https://www.footyheadlines.com/2026/04/exclusive-benfica-26-27-third-kit-info.html",
     "https://www.footyheadlines.com/7052530504/benfica-26-27-away-kit-released.html",
-    "https://www.slbenfica.pt/pt-pt/futebol/plantel-principal"
+    "https://www.slbenfica.pt/pt-pt/futebol/plantel-principal",
+    "https://www.lechpoznan.pl/galerie,60,sl-benfica-lech-poznan-31,4689.html"
    ],
    "data": "2027-01-01"
   }
@@ -1959,11 +1997,7 @@
      "kolnierz": "okragly",
      "spodenki": "#1c1c1c",
      "getry": "#1c1c1c",
-     "opis": "Wyjazdowy 2026/27",
-     "model": [
-      "spodenki",
-      "getry"
-     ]
+     "opis": "Wyjazdowy 2026/27"
     },
     "trzeci": {
      "koszulka": "#f7f7f5",
@@ -1976,11 +2010,29 @@
       "spodenki",
       "getry"
      ]
-    }
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#e0f01c",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#e0f01c",
+      "getry": "#e0f01c",
+      "opis": "Bramkarski 2026/27"
+     },
+     {
+      "koszulka": "#ff3131",
+      "spodenki": "#ff3131",
+      "getry": "#ff3131",
+      "opis": "Bramkarski (2) 2026/27",
+      "zdj": 0
+     }
+    ]
    },
    "zr": [
     "https://www.footyheadlines.com/6849110847/ferencvaros-26-27-away-kit-released.html",
-    "https://www.footyheadlines.com/7932073207/ferencvaros-26-27-third-kit-released.html"
+    "https://www.footyheadlines.com/7932073207/ferencvaros-26-27-third-kit-released.html",
+    "https://www.lechpoznan.pl/galerie,60,lech-poznan-ferencvarosi-tc-21,4713.html"
    ],
    "data": "2027-01-01"
   }
@@ -2091,12 +2143,9 @@
       "koszulka": "#4cd866",
       "kolor2": "#1a1a1c",
       "kolnierz": "okragly",
-      "spodenki": "#4cd85a",
+      "spodenki": "#4cd866",
       "getry": "#4cd866",
-      "opis": "Bramkarski 2026/27",
-      "model": [
-       "getry"
-      ]
+      "opis": "Bramkarski 2026/27"
      },
      {
       "koszulka": "#5a3a9a",
@@ -2153,7 +2202,8 @@
     "https://shop.cpfc.co.uk/",
     "https://www.footyheadlines.com/8420100691/crystal-palace-26-27-home-kit-released.html",
     "https://www.footyheadlines.com/5144833225/crystal-palace-26-27-eagle-black-away-kit-released.html",
-    "https://www.footyheadlines.com/5097634554/crystal-palace-26-27-third-kit-released-home-design-for-away-matches.html"
+    "https://www.footyheadlines.com/5097634554/crystal-palace-26-27-third-kit-released-home-design-for-away-matches.html",
+    "https://www.lechpoznan.pl/galerie,60,crystal-palace-fc-lech-poznan-40,4662.html"
    ],
    "data": "2027-01-01"
   }
@@ -7507,17 +7557,24 @@
      "wzor": "pasy",
      "kolor2": "#f7f7f5",
      "kolnierz": "okragly",
-     "spodenki": "#1a8a5a",
+     "spodenki": "#f7f7f5",
      "getry": "#1a8a5a",
-     "opis": "Domowy 2026/27",
-     "model": [
-      "spodenki",
-      "getry"
-     ]
-    }
+     "opis": "Domowy 2026/27"
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#ecc81c",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#ecc81c",
+      "getry": "#ecc81c",
+      "opis": "Bramkarski 2026/27"
+     }
+    ]
    },
    "zr": [
-    "https://www.footyheadlines.com/4049683369/bohemians-praha-1905-26-27-home-kit-released.html"
+    "https://www.footyheadlines.com/4049683369/bohemians-praha-1905-26-27-home-kit-released.html",
+    "https://www.lechpoznan.pl/galerie,60,lech-poznan-bohemians-praga-40-_sparing_,4621.html"
    ],
    "data": "2027-01-01"
   }
@@ -10452,12 +10509,23 @@
       "spodenki",
       "getry"
      ]
-    }
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#dc2430",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#dc2430",
+      "getry": "#dc2430",
+      "opis": "Bramkarski 2026/27"
+     }
+    ]
    },
    "zr": [
     "https://www.footyheadlines.com/2026/06/bayer-26-27-home-kit.html",
     "https://www.footyheadlines.com/3085184246/bayer-leverkusen-26-27-away-kit-released.html",
-    "https://www.footyheadlines.com/8964839622/bayer-leverkusen-26-27-third-kit-released.html"
+    "https://www.footyheadlines.com/8964839622/bayer-leverkusen-26-27-third-kit-released.html",
+    "https://www.lechpoznan.pl/galerie,60,lech-poznan-bayer-04-leverkusen-04,4672.html"
    ],
    "data": "2027-01-01"
   }
