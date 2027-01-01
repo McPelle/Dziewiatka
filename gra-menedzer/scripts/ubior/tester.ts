@@ -42,6 +42,7 @@ import { sprawdzSedziegoINapisy } from "./test_sedziaINapisy";
 import { sprawdzPrzodStroju } from "./test_przodStroju";
 import { sprawdzPrzyleganie } from "./test_przyleganie";
 import { sprawdzPasKoszulki } from "./test_pasKoszulki";
+import { sprawdzLuzSpodenek } from "./test_luzSpodenek";
 import { sprawdzBielizneFP } from "./test_bieliznaFP";
 import { sprawdzKontrast } from "./test_kontrast";
 import { sprawdzLajkryRuch } from "./test_lajkryRuch"; // BL6
@@ -278,6 +279,7 @@ async function stroj3d() {
   if (tryb === "wszystko" || tryb === "przodStroju") console.log(`════════ ${await sprawdzPrzodStroju(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "sedziaNapisy") console.log(`════════ ${await sprawdzSedziegoINapisy(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "pas") console.log(`════════ ${await sprawdzPasKoszulki(ok, tryb === "pas" ? 200 : 60)} ════════`); // BL2
+  if (tryb === "wszystko" || tryb === "pas") console.log(`════════ ${await sprawdzLuzSpodenek(ok)} ════════`); // luźny krój spodenek
   if (tryb === "wszystko" || tryb === "przyleganie") console.log(`════════ ${await sprawdzPrzyleganie(ok)} ════════`);
   if (tryb !== "wszystko" && tryb !== "maska") return;
   console.log(`════════ ${await sprawdzMaske(ok)} ════════`);

@@ -247,7 +247,7 @@ function wspolneKosciPasa(rig: Rig): void {
     if (!g.userData.wariantP21 || g.userData.kosciPasa) continue; g.userData.kosciPasa = true; const P = g.getAttribute("position"), J = g.getAttribute("skinIndex"), W = g.getAttribute("skinWeight"); if (!J || !W) continue;
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), q = t(P.getY(i)); if (q <= 0 || Math.abs(x) > 0.32) continue; const m = new Map<number, number>(), dod = (b: number, v: number) => { if (v > 0) m.set(b, (m.get(b) ?? 0) + v); };
       for (let e = 0; e < 4; e++) dod(J.getComponent(i, e), W.getComponent(i, e) * (1 - q)); const kt = (kier(x, P.getZ(i)) / NK) * NG, k0 = Math.floor(kt), f = kt - k0; for (let e = 0; e < 4; e++) { const a = (k0 % NG) * 4 + e, b = ((k0 + 1) % NG) * 4 + e; dod(G.k[a], G.w[a] * q * (1 - f)); dod(G.k[b], G.w[b] * q * f); }
-      const l = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), su = l.reduce((a, b) => a + b[1], 0) || 1, w = wagiCale(l.map((a) => a[1] / su), W.normalized); for (let e = 0; e < 4; e++) { J.setComponent(i, e, l[e]?.[0] ?? 0); W.setComponent(i, e, W.normalized ? (w[e] ?? 0) / 255 : w[e] ?? 0); } }
+      const l = [...m].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 4), su = l.reduce((a, b) => a + b[1], 0) || 1, w = wagiCale(l.map((a) => a[1] / su), W.normalized); for (let e = 0; e < 4; e++) { J.setComponent(i, e, l[e]?.[0] ?? 0); W.setComponent(i, e, W.normalized ? (w[e] ?? 0) / 255 : w[e] ?? 0); } }
     J.needsUpdate = W.needsUpdate = true; }
 }
 const rawSkl = (A: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, i: number, c: number) => { const L = A as THREE.InterleavedBufferAttribute; return L.isInterleavedBufferAttribute ? L.data.array[i * L.data.stride + L.offset + c] : A.array[i * A.itemSize + c]; };

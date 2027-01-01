@@ -7,6 +7,7 @@ import { pora, oddechKroku, poraP, miejsce, mapaPo } from "../mecz2/silnik/obraz
 const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce(), kL28_ = miejsce(), kL29_ = miejsce(), kL30_ = miejsce(), kL31_ = miejsce(), kL32_ = miejsce(), kL33_ = miejsce();
 import * as THREE from "three";
 import { krokSpodenek } from "./krokSpodenek4k";
+import { luzneSpodenki, przodUd } from "./luznySpodenki";
 import { RABEK_KOSZULKI } from "./rabekKoszulki";
 import { BIODRO, DLUGOSC_UDA, KOLANO, KROJ_SPODENEK, wydluzNogawki } from "./krojStroju";
 import { koszulkaHD, koszulkaHDKroki } from "./koszulkaHD";
@@ -78,6 +79,7 @@ export function gladkiStroj(scena: THREE.Object3D): void {
   const spodnie = cz.Spodnie?.[0], skora = cz.Skora?.[0]; if (!spodnie || !skora || !sp) return; const R = promien(spodnie.geometry, () => true), Rs = promien(sp, (i, q) => { const n = sp.getAttribute("normal"); return n.getX(i) * q[0] + n.getZ(i) * q[1] > 0; });
   for (const m of cz.Lajkry ?? []) udoPodNogawka(m, skora, spodnie, R, [0.62, 0.637, 0.657, 0.68, 0.705, 0.73, 0.757, 0.785, 0.82, 0.855], -1);
   for (const m of cz.SkoraLod ?? []) udoPodNogawka(m, m, spodnie, R, m.geometry.userData.lod === 2 ? [0.62, 0.72, 0.84] : [0.62, 0.68, 0.74, 0.8, 0.85], 3);
+  const przodU = przodUd(sp); luzneSpodenki(sp, -1, przodU); for (const m of cz.StrojLod ?? []) luzneSpodenki(m.geometry, 5, przodU); // luźny krój: niższy krok, gładki przód
   rantNogawki(sp); nogawka(sp, -1, R, Rs); gesteSpodenki(sp); for (const m of cz.StrojLod ?? []) { rownyBrzegNogawki(m.geometry, 5); nogawka(m.geometry, 5, R, Rs); }
   if (mK) dolNaUdzie(mK, -1, Rs); for (const m of cz.StrojLod ?? []) dolNaUdzie(m, 4, Rs);
 }
@@ -102,6 +104,7 @@ export async function gladkiStrojKroki(scena: THREE.Object3D): Promise<void> {
   if (pora()) await oddechKroku(); const spodnie = cz.Spodnie?.[0], skora = cz.Skora?.[0]; if (pora()) await oddechKroku(); if (!spodnie || !skora || !sp) return; if (pora()) await oddechKroku(); const R = promien(spodnie.geometry, () => true), Rs = promien(sp, (i, q) => { const n = sp.getAttribute("normal"); return n.getX(i) * q[0] + n.getZ(i) * q[1] > 0; });
   if (pora()) await oddechKroku(); for (const m of cz.Lajkry ?? []) { if (poraP(kL12_)) await oddechKroku(); udoPodNogawka(m, skora, spodnie, R, [0.62, 0.637, 0.657, 0.68, 0.705, 0.73, 0.757, 0.785, 0.82, 0.855], -1); }
   if (pora()) await oddechKroku(); for (const m of cz.SkoraLod ?? []) { if (poraP(kL13_)) await oddechKroku(); udoPodNogawka(m, m, spodnie, R, m.geometry.userData.lod === 2 ? [0.62, 0.72, 0.84] : [0.62, 0.68, 0.74, 0.8, 0.85], 3); }
+  if (pora()) await oddechKroku(); const przodU = przodUd(sp); if (pora()) await oddechKroku(); luzneSpodenki(sp, -1, przodU); for (const m of cz.StrojLod ?? []) { if (pora()) await oddechKroku(); luzneSpodenki(m.geometry, 5, przodU); } // luźny krój: niższy krok, gładki przód
   if (pora()) await oddechKroku(); (await rantNogawkiKroki(sp)); if (pora()) await oddechKroku(); (await nogawkaKroki(sp, -1, R, Rs)); if (pora()) await oddechKroku(); (await gesteSpodenkiKroki(sp)); if (pora()) await oddechKroku(); for (const m of cz.StrojLod ?? []) { if (poraP(kL15_)) await oddechKroku();  rownyBrzegNogawki(m.geometry, 5); if (poraP(kL14_)) await oddechKroku(); (await nogawkaKroki(m.geometry, 5, R, Rs)); }
   if (pora()) await oddechKroku(); if (mK) dolNaUdzie(mK, -1, Rs); if (pora()) await oddechKroku(); for (const m of cz.StrojLod ?? []) { if (poraP(kL16_)) await oddechKroku(); dolNaUdzie(m, 4, Rs); }
 }
