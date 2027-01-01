@@ -7,7 +7,7 @@
 // Źródła (dozwolone): oficjalne sklepy klubów (sklep.legia.com, sklep.rakow.com, sklep.slaskwroclaw.pl, sklep.piast-gliwice.eu,
 // sklep.gkskatowice.eu, sklep.lechpoznan.pl, sklep.korona-kielce.pl, wisla-plock.pl/fanshop, shop.wislakrakow.com),
 // footyheadlines.com (listy kompletów 2026-27 Ekstraklasy, I i II ligi), flashscore.pl (przegląd koszulek Ekstraklasy 2026/27),
-// echodnia.eu (Radomiak — 3 stroje bramkarzy), arkowcy.pl (Arka — koszulki 2026/27).
+// echodnia.eu (Radomiak — 3 stroje bramkarzy), arkowcy.pl (Arka — koszulki 2026/27); bramkarze 12 klubów: zdjęcia kadry 2026/27 na oficjalnych stronach klubów (odczyt 1.01.2027, sama koszulka).
 // Niedostępne: footballkitarchive.com (Cloudflare + zakaz dla botów AI w robots.txt — nie obchodzimy), sklepy Widzewa, Motoru
 // i Górnika Zabrze (403), Wikipedia (429 — wycofanie), Facebook/Instagram (zakaz).
 
@@ -38,9 +38,9 @@ const br = (...x: StanKompletu[]): [StanKompletu, StanKompletu, StanKompletu] =>
 
 export const WERYFIKACJA_STROJOW_2627: Record<string, WeryfikacjaKlubu> = {
   // ——— PKO BP Ekstraklasa ———
-  "Cracovia": { poziom: 1, pole: P3, br: br("real", "real", "real"), zrodla: [FH_E, FS], uwaga: "trzeci — koszulka pamięci Jana Pawła II" },
+  "Cracovia": { poziom: 1, pole: P3, br: br("2026/27", "real", "real"), zrodla: ["https://cracovia.pl/players", FH_E, FS], uwaga: "trzeci — koszulka pamięci Jana Pawła II" },
   "GKS Katowice": { poziom: 1, pole: P3, br: br("2026/27"), zrodla: [FH_E, FS, "https://sklep.gkskatowice.eu/produkt/macron/pilka-nozna-mezczyzn/koszulka-bramkarska-czerwona-sezon-2026-27"], uwaga: "bramkarska czerwona (Macron)" },
-  "Górnik Zabrze": { poziom: 1, pole: ["2026/27", "2026/27", "2026/27"], br: BR0, zrodla: [FH_E, FS, "https://www.footyheadlines.com/1583536015/gornik-zabrze-26-27-barborka-special-kit-released.html"], uwaga: "trzeci = specjalny „Barbórka” (czarny ze złotem); sklep klubu 403" },
+  "Górnik Zabrze": { poziom: 1, pole: ["2026/27", "2026/27", "2026/27"], br: br("2026/27"), zrodla: ["https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab", FH_E, FS, "https://www.footyheadlines.com/1583536015/gornik-zabrze-26-27-barborka-special-kit-released.html"], uwaga: "trzeci = specjalny „Barbórka” (czarny ze złotem); sklep klubu 403" },
   "Jagiellonia Białystok": { poziom: 1, pole: P3, br: BR0, zrodla: [FH_E, FS], uwaga: "sklep klubu bez koszulek bramkarskich w wyszukiwarce" },
   "Korona Kielce": { poziom: 1, pole: P2, br: br("2026/27", "2026/27"), zrodla: [FH_E, FS, "https://sklep.korona-kielce.pl/?s=bramkarska&post_type=product"], uwaga: "bramkarskie niebieska i zielona" },
   "Lech Poznań": { poziom: 1, pole: P3, br: br("2026/27"), zrodla: [FH_E, FS, "https://sklep.lechpoznan.pl/odziez/meska/bluza-bramkarska-macron-zielona"], uwaga: "bramkarska zielona (Macron)" },
@@ -58,35 +58,35 @@ export const WERYFIKACJA_STROJOW_2627: Record<string, WeryfikacjaKlubu> = {
   "Śląsk Wrocław": { poziom: 1, pole: P2, br: br("2026/27", "2026/27"), zrodla: [FH_E, FS, "https://sklep.slaskwroclaw.pl/?s=bramkarska&post_type=product"], uwaga: "bramkarskie Macron: fioletowa i miętowa" },
   // ——— Betclic 1. Liga ———
   "Arka Gdynia": { poziom: 2, pole: P3, br: br("2026/27", "2026/27", "2026/27"), zrodla: [FH_1, "https://www.arkowcy.pl/artykul/14246/koszulki-meczowe-na-sezon-2026-2027.html"], uwaga: "bramkarskie: czarno-złota, błękitna z bielą, biała z czernią" },
-  "Bruk-Bet Termalica Nieciecza": { poziom: 2, pole: P3, br: BR0, zrodla: [FH_1] },
+  "Bruk-Bet Termalica Nieciecza": { poziom: 2, pole: P3, br: br("2026/27"), zrodla: ["https://termalica.brukbet.com/index.php/kadra/", FH_1] },
   "Chrobry Głogów": { poziom: 2, pole: P2, br: br("2025/26"), zrodla: [FH_1] },
-  "Lechia Gdańsk": { poziom: 2, pole: P3, br: br("real", "real", "real"), zrodla: [FH_1] },
+  "Lechia Gdańsk": { poziom: 2, pole: P3, br: br("2026/27", "real", "real"), zrodla: ["https://lechia.pl/zawodnicy/", FH_1] },
   "Miedź Legnica": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
   "Odra Opole": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
-  "Podbeskidzie Bielsko-Biała": { poziom: 2, pole: P3, br: BR0, zrodla: [FH_1] },
-  "Pogoń Grodzisk Mazowiecki": { poziom: 2, pole: P2, br: br("2025/26"), zrodla: [FH_1] },
+  "Podbeskidzie Bielsko-Biała": { poziom: 2, pole: P3, br: br("2026/27"), zrodla: ["https://tspodbeskidzie.pl/druzyny/i-druzyna/kadra", FH_1] },
+  "Pogoń Grodzisk Mazowiecki": { poziom: 2, pole: P2, br: br("2026/27", "2026/27", "2025/26"), zrodla: ["https://pogongrodzisk.pl/pierwszy-zespol", FH_1] },
   "Pogoń Siedlce": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
   "Polonia Bytom": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
   "Polonia Warszawa": { poziom: 2, pole: P3, br: br("2025/26"), zrodla: [FH_1] },
-  "Puszcza Niepołomice": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
+  "Puszcza Niepołomice": { poziom: 2, pole: P2, br: br("2026/27"), zrodla: ["https://www.puszcza-niepolomice.pl/mks-puszcza-niepolomice-druzyna-seniorow/", FH_1] },
   "Ruch Chorzów": { poziom: 2, pole: P3, br: br("2025/26", "2025/26"), zrodla: [FH_1] },
   "Stal Mielec": { poziom: 2, pole: P3, br: br("real", "real", "real"), zrodla: [FH_1] },
-  "Stal Rzeszów": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
+  "Stal Rzeszów": { poziom: 2, pole: P2, br: br("2026/27"), zrodla: ["https://stalrzeszow.pl/druzyna/pierwsza-druzyna/", FH_1] },
   "Unia Skierniewice": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
-  "Warta Poznań": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
+  "Warta Poznań": { poziom: 2, pole: P2, br: br("2026/27"), zrodla: ["https://wartapoznan.pl/kadra/", FH_1] },
   "ŁKS Łódź": { poziom: 2, pole: P2, br: br("2025/26"), zrodla: [FH_1], uwaga: "jest też koszulka pucharowa" },
   // ——— Betclic 2. Liga ———
   "Avia Świdnik": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
-  "Chojniczanka Chojnice": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Chojniczanka Chojnice": { poziom: 3, pole: P2, br: br("2026/27"), zrodla: ["https://mkschojniczanka.pl/druzyny/i-druzyna/", FH_2] },
   "GKS Tychy": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
-  "Górnik Łęczna": { poziom: 3, pole: ["2026/27", "brak", "2026/27"], br: br("real"), zrodla: [FH_2], uwaga: "domowy i trzeci — wyjazdowego nie opublikowano" },
+  "Górnik Łęczna": { poziom: 3, pole: ["2026/27", "brak", "2026/27"], br: br("2026/27"), zrodla: ["https://gornikleczna.pl/players", FH_2], uwaga: "domowy i trzeci — wyjazdowego nie opublikowano" },
   "Hutnik Kraków": { poziom: 3, pole: P3, br: br("real"), zrodla: [FH_2] },
   "Lechia Zielona Góra": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
   "Legia II Warszawa": { poziom: 3, pole: ["2026/27", "brak", "brak"], br: br("2026/27", "2026/27"), zrodla: [FH_2, "https://sklep.legia.com/?s=bramkarska&post_type=product"], uwaga: "rezerwy grają w domowym i bramkarskich pierwszej drużyny" },
   "Olimpia Grudziądz": { poziom: 3, pole: P3, br: br("real"), zrodla: [FH_2], uwaga: "trzeci — specjalny" },
   "Podhale Nowy Targ": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
   "Rekord Bielsko-Biała": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
-  "Resovia": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Resovia": { poziom: 3, pole: P2, br: br("2026/27"), zrodla: ["https://cwks-resovia.pl/druzyna/", FH_2] },
   "Sandecja Nowy Sącz": { poziom: 3, pole: P2, br: br("real", "real", "real"), zrodla: [FH_2] },
   "Sokół Kleczew": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
   "Stal Stalowa Wola": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },

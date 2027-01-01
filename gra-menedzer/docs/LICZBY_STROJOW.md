@@ -4,9 +4,9 @@ Liczone z danych: `npx tsx scripts/stroje-komplet/licznik.ts --zapisz`. „Zdję
 
 | Grupa | Drużyn | Z pola: zdjęcie | dane bez zdjęcia | brak | Bramkarskie: zdjęcie | dane bez zdjęcia | brak | Pełne 3 + 3 ze zdjęć |
 |---|---|---|---|---|---|---|---|---|
-| Ekstraklasa | 18 | 48 | 0 | 6 | 19 | 7 | 28 | 2 |
-| I liga | 18 | 43 | 0 | 11 | 3 | 12 | 39 | 1 |
-| II liga | 18 | 37 | 0 | 17 | 4 | 18 | 32 | 0 |
+| Ekstraklasa | 18 | 48 | 0 | 6 | 21 | 6 | 27 | 2 |
+| I liga | 18 | 43 | 0 | 11 | 11 | 11 | 32 | 1 |
+| II liga | 18 | 37 | 0 | 17 | 7 | 15 | 32 | 0 |
 | III liga i niżej (kluby z wpisem w danych) | 307 | 0 | 465 | — | 0 | 64 | — | 0 |
 | Kluby Europy | 433 | 514 | 611 | 174 | 172 | 20 | 1107 | 29 |
 | Kadry A (rywale) | 211 | 211 | 261 | 161 | 55 | 18 | 560 | 0 |

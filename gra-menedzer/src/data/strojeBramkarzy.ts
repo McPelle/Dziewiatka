@@ -6,6 +6,12 @@ export const STROJE_BRAMKARZY: Record<string, StrojBR[]> = {
   "Piast Gliwice": [{"nazwa": "BR 1 2026/27", "baza": "#d7262e", "dodatek": "#ffffff", "wzor": "jednolity"}, {"nazwa": "BR 2 2026/27", "baza": "#8fe3c8", "dodatek": "#1a1a1a", "wzor": "jednolity"}, {"nazwa": "BR 3 2026/27", "baza": "#2e9a4a", "dodatek": "#ffffff", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (sklep klubu 2026/27)
   "Lech Poznań": [{"nazwa": "BR 1 2026/27", "baza": "#1f9e4a", "dodatek": "#111111", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (sklep klubu 2026/27)
   "GKS Katowice": [{"nazwa": "BR 1 2026/27", "baza": "#c8102e", "dodatek": "#111111", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (sklep klubu 2026/27)
+  "Górnik Zabrze": [{"nazwa": "BR 1 2026/27", "baza": "#f06a1c", "dodatek": "#1a1a1c", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
+  "Bruk-Bet Termalica Nieciecza": [{"nazwa": "BR 1 2026/27", "baza": "#1c44c0", "dodatek": "#ffffff", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
+  "Podbeskidzie Bielsko-Biała": [{"nazwa": "BR 1 2026/27", "baza": "#1c1e20", "dodatek": "#ffffff", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
+  "Puszcza Niepołomice": [{"nazwa": "BR 1 2026/27", "baza": "#f0d01c", "dodatek": "#1a1a1c", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
+  "Stal Rzeszów": [{"nazwa": "BR 1 2026/27", "baza": "#2a9ad8", "dodatek": "#ffffff", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
+  "Warta Poznań": [{"nazwa": "BR 1 2026/27", "baza": "#5c2c98", "dodatek": "#ffffff", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
   "Alkas Aleksandria": [{"nazwa": "BR 1", "baza": "#5a5a5a", "dodatek": "#141414", "wzor": "jednolity"}],
   "Arka Gdynia": [{"nazwa": "BR 1", "baza": "#0d0c10", "dodatek": "#d8bf75", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#f2f2f6", "dodatek": "#1a1a1a", "wzor": "jednolity"}, {"nazwa": "BR 3", "baza": "#69a5da", "dodatek": "#ffffff", "wzor": "jednolity"}],
   "Avia Świdnik": [{"nazwa": "BR", "baza": "#e6273a", "dodatek": "#ffffff", "wzor": "jednolity"}],
@@ -13,9 +19,9 @@ export const STROJE_BRAMKARZY: Record<string, StrojBR[]> = {
   "Bałtyk Koszalin": [{"nazwa": "BR 1", "baza": "#d22630", "dodatek": "#1a1a1a", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#f28a1c", "dodatek": "#1a1a1a", "wzor": "jednolity"}, {"nazwa": "BR 3", "baza": "#2e9a4a", "dodatek": "#ffffff", "wzor": "jednolity"}],
   "Błękitni Pasym": [{"nazwa": "BR 1", "baza": "#1a1a1a", "dodatek": "#ffffff", "wzor": "jednolity"}],
   "Chemik Bydgoszcz": [{"nazwa": "BR 1 2026/27", "baza": "#2e8a7a", "dodatek": "#0a5a55", "wzor": "jednolity"}],
-  "Chojniczanka Chojnice": [{"nazwa": "BR", "baza": "#7e40a8", "dodatek": "#ffffff", "wzor": "jednolity"}],
+  "Chojniczanka Chojnice": [{"nazwa": "BR 1 2026/27", "baza": "#8a2a9a", "dodatek": "#ffffff", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
   "Chrobry Głogów": [{"nazwa": "BR 1 2025/26", "baza": "#3c4045", "dodatek": "#ddf01e", "wzor": "jednolity"}],
-  "Cracovia": [{"nazwa": "BR 1", "baza": "#d81e5b", "dodatek": "#ffffff", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#74c25a", "dodatek": "#111111", "wzor": "jednolity"}, {"nazwa": "BR 3", "baza": "#4f8ac3", "dodatek": "#ffffff", "wzor": "jednolity"}],
+  "Cracovia": [{"nazwa": "BR 1 2026/27", "baza": "#f0cc1c", "dodatek": "#1a1a1c", "wzor": "jednolity"}, {"nazwa": "BR 1", "baza": "#d81e5b", "dodatek": "#ffffff", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#74c25a", "dodatek": "#111111", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
   "Darłovia Darłowo": [{"nazwa": "BR 1", "baza": "#c8e03a", "dodatek": "#111111", "wzor": "jednolity"}],
   "Drwęca Golub-Dobrzyń": [{"nazwa": "BR 1", "baza": "#8ed35c", "dodatek": "#111111", "wzor": "pasy"}, {"nazwa": "BR 2", "baza": "#5aa9e6", "dodatek": "#111111", "wzor": "jednolity"}],
   "Dąb Dębno": [{"nazwa": "BR 1", "baza": "#16171d", "dodatek": "#ffffff", "wzor": "jednolity"}],
@@ -26,7 +32,7 @@ export const STROJE_BRAMKARZY: Record<string, StrojBR[]> = {
   "Garbarnia Kraków": [{"nazwa": "BR 1", "baza": "#e3b127", "dodatek": "#2c2832", "wzor": "jednolity"}],
   "Gedania Gdańsk": [{"nazwa": "BR 1", "baza": "#f0442a", "dodatek": "#b01e10", "wzor": "jednolity"}],
   "Góral Istebna": [{"nazwa": "BR 1", "baza": "#e2252f", "dodatek": "#ffffff", "wzor": "jednolity"}],
-  "Górnik Łęczna": [{"nazwa": "BR", "baza": "#d9c832", "dodatek": "#1a1a1a", "wzor": "jednolity"}],
+  "Górnik Łęczna": [{"nazwa": "BR 1 2026/27", "baza": "#f0d80c", "dodatek": "#1a1a1c", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
   "Huragan Morąg": [{"nazwa": "BR 1", "baza": "#8ed35c", "dodatek": "#111111", "wzor": "pasy"}],
   "Hutnik Kraków": [{"nazwa": "BR", "baza": "#d8c83a", "dodatek": "#1a1a1a", "wzor": "jednolity"}],
   "Hutnik Tur": [{"nazwa": "BR 1", "baza": "#7ed321", "dodatek": "#1a1a1a", "wzor": "jednolity"}],
@@ -41,7 +47,7 @@ export const STROJE_BRAMKARZY: Record<string, StrojBR[]> = {
   "LZS Victoria Kościerzyce": [{"nazwa": "BR 1", "baza": "#1b8a3a", "dodatek": "#ffffff", "wzor": "jednolity"}],
   "Latarnik Choczewo": [{"nazwa": "BR 1", "baza": "#8a1e2e", "dodatek": "#ffffff", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#8e3c9e", "dodatek": "#e04a9a", "wzor": "jednolity"}],
   "Lech Rypin": [{"nazwa": "BR 1", "baza": "#e03a3a", "dodatek": "#111111", "wzor": "jednolity"}],
-  "Lechia Gdańsk": [{"nazwa": "BR 1", "baza": "#d0560a", "dodatek": "#ffffff", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#14171e", "dodatek": "#3e4757", "wzor": "rekaw"}, {"nazwa": "BR 3", "baza": "#46174e", "dodatek": "#640450", "wzor": "rekaw"}],
+  "Lechia Gdańsk": [{"nazwa": "BR 1 2026/27", "baza": "#1c2022", "dodatek": "#ffffff", "wzor": "jednolity"}, {"nazwa": "BR 1", "baza": "#d0560a", "dodatek": "#ffffff", "wzor": "jednolity"}, {"nazwa": "BR 3", "baza": "#46174e", "dodatek": "#640450", "wzor": "rekaw"}], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
   "Lechia Zielona Góra": [{"nazwa": "BR", "baza": "#e0303e", "dodatek": "#ffffff", "wzor": "jednolity"}],
   "Legia II Warszawa": [{"nazwa": "BR 1", "baza": "#b5f0a5", "dodatek": "#0e4a2a", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#d3d5e0", "dodatek": "#6c6e78", "wzor": "rekaw"}],
   "Legia Warszawa": [{"nazwa": "BR 1", "baza": "#b0f3a5", "dodatek": "#4a7454", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#dadde7", "dodatek": "#a1a3b2", "wzor": "rekaw"}],
@@ -56,14 +62,14 @@ export const STROJE_BRAMKARZY: Record<string, StrojBR[]> = {
   "Orlęta Reszel": [{"nazwa": "BR 1", "baza": "#f2e14a", "dodatek": "#111111", "wzor": "jednolity"}],
   "Piast Kołodziejewo": [{"nazwa": "BR 1", "baza": "#e8d31e", "dodatek": "#111111", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#4fb8d8", "dodatek": "#111111", "wzor": "jednolity"}],
   "Podhale Nowy Targ": [{"nazwa": "BR", "baza": "#e2cc30", "dodatek": "#1a1a1a", "wzor": "jednolity"}],
-  "Pogoń Grodzisk Mazowiecki": [{ baza: "#000000", dodatek: "#FFD200", wzor: "jednolity", nazwa: "BR 1 (czarno-żółty)", zrodlo: "footballkitarchive.com (sezon 2025/26)" }],
+  "Pogoń Grodzisk Mazowiecki": [{"nazwa": "BR 1 2026/27", "baza": "#7ae0b0", "dodatek": "#1a1a1c", "wzor": "jednolity"}, {"nazwa": "BR 2 2026/27", "baza": "#2a80c4", "dodatek": "#ffffff", "wzor": "jednolity"}, { baza: "#000000", dodatek: "#FFD200", wzor: "jednolity", nazwa: "BR 1 (czarno-żółty)", zrodlo: "footballkitarchive.com (sezon 2025/26)" }], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
   "Pogoń Lębork": [{"nazwa": "BR 1", "baza": "#ff7f1e", "dodatek": "#111111", "wzor": "jednolity"}],
   "Polonia Warszawa": [{ baza: "#F57C00", dodatek: "#FFFFFF", wzor: "pasy", nazwa: "BR 1 (pomarańczowy, poziome pasy)", zrodlo: "footballkitarchive.com (sezon 2025/26)" }],
   "Radomiak Radom": [{ baza: "#FFD500", dodatek: "#111111", wzor: "jednolity", nazwa: "BR żółty", zrodlo: "echodnia.eu (2026/27)" }, { baza: "#F7941D", dodatek: "#111111", wzor: "jednolity", nazwa: "BR pomarańczowy", zrodlo: "echodnia.eu (2026/27)" }, { baza: "#111111", dodatek: "#FFFFFF", wzor: "jednolity", nazwa: "BR czarny", zrodlo: "echodnia.eu (2026/27)" }],
   "Radunia Stężyca": [{"nazwa": "BR 1", "baza": "#1a1a1a", "dodatek": "#f0da1e", "wzor": "jednolity"}],
   "Raków Częstochowa": [{"nazwa": "BR 1", "baza": "#c5f1c2", "dodatek": "#1f6b3a", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#333238", "dodatek": "#ffffff", "wzor": "jednolity"}, {"nazwa": "BR 3", "baza": "#d3d3d5", "dodatek": "#111111", "wzor": "jednolity"}],
   "Rekord Bielsko-Biała": [{"nazwa": "BR", "baza": "#b81226", "dodatek": "#ffffff", "wzor": "jednolity"}],
-  "Resovia": [{"nazwa": "BR", "baza": "#c8ec20", "dodatek": "#2a2a2a", "wzor": "jednolity"}],
+  "Resovia": [{"nazwa": "BR 1 2026/27", "baza": "#d8ec1c", "dodatek": "#2a2a2a", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (kadra na stronie klubu 2026/27)
   "Rokita 1946 Brzeg Dolny": [{"nazwa": "BR 1", "baza": "#f2a900", "dodatek": "#111111", "wzor": "jednolity"}],
   "Ruch Chorzów": [{ baza: "#6A1B9A", dodatek: "#FFFFFF", wzor: "jednolity", nazwa: "BR 1 (fioletowy)", zrodlo: "footballkitarchive.com (sezon 2025/26)" }, { baza: "#EC407A", dodatek: "#000000", wzor: "jednolity", nazwa: "BR 4 (różowy)", zrodlo: "footballkitarchive.com (sezon 2025/26)" }],
   "Ruch Radzionków": [{"nazwa": "BR 1", "baza": "#6cc8d8", "dodatek": "#1a1a1a", "wzor": "jednolity"}],
