@@ -49,8 +49,10 @@ export function wybierzZgloszenieEuro(kadra: ZawodnikKlubuEuro[], rok: number, k
 }
 
 /** Kariera z danych (historia.ts) → format gry; brak opublikowanej historii → tylko obecny klub, bez statystyk. */
-const normK = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\(.*?\)/g, "").replace(/\b(fc|fk|sk|sc|cf|ac|afc|nk|kf|ks|cd|club)\b/g, "").replace(/[^a-z0-9]/g, "");
-export function karieraEuroDoGry(h: ZawodnikKlubuEuro["historia"] | undefined, klub: string, rok: number, inneNazwy: (string | undefined)[] = []): WpisKariery[] {
+/** Nazwa klubu do porównań: bez znaków, nawiasów i skrótów formy („Shelbourne F.C.” = „Shelbourne”). */
+export const normNazwyKlubu = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ł/g, "l").replace(/ø/g, "o").replace(/đ/g, "d").replace(/\(.*?\)/g, "").replace(/\b([a-z])\.\s?(?=[a-z]\b)/g, "$1").replace(/\./g, " ").replace(/\b(fc|fk|sk|sc|cf|ac|afc|nk|kf|ks|cd|club|jk|sl|sp|ss|sv|bk|if|rc|cp|pfc|hnk|gnk|mfk|as|ud|sd)\b/g, "").replace(/[^a-z0-9]/g, "");
+const normK = normNazwyKlubu;
+export function karieraEuroDoGry(h: ZawodnikKlubuEuro["historia"] | undefined, klub: string, rok: number, inneNazwy: (string | undefined)[] = [], /** gra tu na wypożyczeniu (klubyUefa/przynaleznosc) */ wypozyczony = false): WpisKariery[] {
   const out: WpisKariery[] = [];
   const nazwy = new Set([klub, ...inneNazwy].filter((x): x is string => !!x).map(normK));
   for (const w of h ?? []) {
@@ -63,6 +65,12 @@ export function karieraEuroDoGry(h: ZawodnikKlubuEuro["historia"] | undefined, k
     const tu = [...out].reverse().find((w) => nazwy.has(normK(w.klub)) && !w.wypozyczenie && (w.do ?? 0) >= rok - 1);
     if (tu) { tu.do = null; tu.klub = klub; } else out.push({ klub, od: rok, do: null, mecze: 0, gole: 0, bezStat: true });
   } else for (const w of out) if (w.do === null && nazwy.has(normK(w.klub))) w.klub = klub; // nazwa klubu jak w grze
+  // Obecny klub zawsze jest w karierze pod nazwą z gry: zakończone w tym roku wypożyczenie do niego to ten sam etap, a gdy źródło go jeszcze nie zna — nowy wpis bez statystyk.
+  if (!out.some((w) => w.klub === klub)) {
+    const tu = out.filter((w) => nazwy.has(normK(w.klub)) && (w.do === null || w.do >= rok - 1)).sort((a, b) => a.od - b.od || (a.do ?? 9999) - (b.do ?? 9999)).pop();
+    if (tu) tu.klub = klub;
+    else { if (!wypozyczony) for (const w of out) if (w.do === null) w.do = Math.max(w.od, rok); out.push({ klub, od: rok, do: null, mecze: 0, gole: 0, bezStat: true, ...(wypozyczony ? { wypozyczenie: true } : {}) }); }
+  }
   return out.sort((a, b) => a.od - b.od || (a.do ?? 9999) - (b.do ?? 9999));
 }
 /** Wiersz kariery z historia.ts → pole `historia` formatu wspólnego (ZawodnikKlubuEuro). */

@@ -79,8 +79,17 @@ export const modeleGotowe = () => !!gltf && !!gltfCywil;
 /** Wczytuje piłkarza i cywila (cywil dochodzi chwilę po piłkarzu). */
 export function ladujModele(): Promise<boolean> {
   return ladujModelPilkarza().then((ok) => ok && new Promise<boolean>((r) => {
-    const t0 = Date.now(); const czekaj = () => { if (gltfCywil) r(true); else if (Date.now() - t0 > 4000) r(false); else setTimeout(czekaj, 40); }; czekaj();
+    const t0 = Date.now(); const czekaj = () => { if (gltfCywil) r(true); else if (Date.now() - t0 > 20000) r(false); else setTimeout(czekaj, 40); }; czekaj();
   }));
+}
+/** Mecz nie rusza bez modeli: na wolnym telefonie przygotowanie trwa dłużej niż dawne 6 s i pierwsi zawodnicy powstawali z prostych brył.
+ *  Poddaje się dopiero, gdy model naprawdę nie daje się wczytać (180 nieudanych prób, ok. 45 s) albo po 3 minutach. */
+export async function modeleNaMecz(anul: () => boolean): Promise<void> {
+  const t0 = performance.now(); let nieudane = 0;
+  while (!modeleGotowe() && !anul() && performance.now() - t0 < 180000) {
+    if (!(await ladujModele().catch(() => false)) && !modeleGotowe() && ++nieudane >= 180) return;
+    if (!modeleGotowe()) await new Promise((r) => setTimeout(r, 250));
+  }
 }
 /** Kość rigu po nazwie (hand_r, head, spine_03…). */
 export function koscRig(r: Rig | undefined, nazwa: string): THREE.Object3D | undefined { return r?.korzen.getObjectByName(nazwa) ?? undefined; }
@@ -131,6 +140,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       }, () => ok(false));
     } catch { ok(false); }
   });
+  void ladowanie.then((ok) => { if (!ok) ladowanie = null; }); // 2.3.0: nieudane wczytanie nie zostaje na całą sesję — następna próba zaczyna od nowa
   return ladowanie;
 }
 
