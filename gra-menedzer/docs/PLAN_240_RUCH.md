@@ -5,6 +5,12 @@ Jeden mechanizm dla czterech punktów: EM1 (radość, zawód, koniec meczu), EK1
 ## Zasada
 Nic, co jest, nie powstaje od nowa. Zostają trzy silniki gry, fizyka piłki, klipy studia ruchu i modele. Dochodzi jedna warstwa: **plan ruchu**, który układa się z części i prowadzi ciało.
 
+**Jeden poziom jakości** (11, hala, plaża): nowe i dotychczasowe ruchy mają wyglądać tak samo dobrze, żaden nie może być bardziej ani mniej dopracowany od drugiego.
+1. Każdy ruch przechodzi przez ten sam plan ruchu: stopy, kolana, miednica, tułów, barki, głowa, wzrok, twarz, dłonie z palcami, strój, kontakt z piłką, lądowanie i wstawanie; ta sama płynność i te same próby.
+2. Wiersze „JEST” też są przeglądane. Ruch, który odstaje od nowych, przechodzi na „UREALNIĆ”.
+3. Próba przed każdą łatką: nowy i stary ruch obok siebie, klatka po klatce, w każdej dyscyplinie. Jeśli widać, który jest starszy, łatka nie jest gotowa.
+4. Ruch, który nie osiąga poziomu, czeka na następną łatkę. Jakości się nie obniża.
+
 ## Jak to działa
 1. **Silnik gry decyduje** (już dziś: odbiór, strzał, zwód, obrona). Nowe: zamiast „zwód” wybiera rodzaj z tabeli dyscypliny. Waga = częstość z tabeli × umiejętności osoby × poziom ligi × sytuacja (miejsce, rywal, wynik, zmęczenie, nawierzchnia). „Nie występuje” ma wagę zero.
 2. **Plan ruchu** to lista zdarzeń w czasie: kroki, kontakty z piłką (którą nogą, którą częścią stopy, z jaką prędkością), tor ciała, chwila ryzyka, lądowanie, podniesienie się. Ten sam plan czyta silnik (piłka leci od prawdziwego uderzenia, rywal może trafić w chwilę ryzyka) i obraz.
@@ -37,9 +43,10 @@ Liczby: wiersze tabeli ruchów (nowe + urealnione) oraz smaczki (nowe + urealnio
 ## Próby stałe
 - 10 000 trików, 10 000 strzałów, 10 000 żonglerek, 10 000 reakcji i 10 000 kroków na dyscyplinę: zero takich samych odcisków, sąsiednie wykonania różnią się widocznie, to samo ziarno daje to samo.
 - **Częstość**: 200 meczów na dyscyplinę; liczba każdego rodzaju na mecz mieści się w przedziale z tabeli, rodzaje „nie występuje” mają zero, kolejność przewrotek i nożyc: plaża, potem 11 i hala; najwięcej podań na minutę w hali.
-- **Równowaga**: gole, strzały, faule i posiadanie przed i po w granicach ±3%.
+- **Równowaga**: gole, wyniki i faule przed i po w granicach ±3%. Rożne, auty nogą, strzały bramkarza, przewrotki i szpice w hali i na plaży idą do prawdziwych liczb, więc ich ta granica nie dotyczy; gole na mecz porównane z prawdziwymi (futsal MŚ 2024: 6,96, plaża wg raportu FIFA). To samo dla trenera i kariery zawodnika.
+- **Jeden poziom**: nowy i stary ruch obok siebie, klatka po klatce (arkusz na dyscyplinę).
 - **Kontakt**: stopa przy piłce w klatce uderzenia (do 2 cm), lot od uderzenia, lądowanie bez wiszenia, bez ślizgania stóp, bez przenikania i bez skręconych stawów.
-- **Pamięć i płynność** jak w 2.3.0: cały mecz, dwa z rzędu, trzy dyscypliny, „Słaby” i 4K; po gwizdku żaden krok dłuższy niż 200 ms.
+- **Pamięć i płynność** nie gorsze niż w 2.3.0 („Słaby” nie cięższy): cały mecz, dwa z rzędu, trzy dyscypliny, „Słaby” i 4K; po gwizdku żaden krok dłuższy niż 200 ms.
 
 ## Kolejność
 | Dzień | Praca |
