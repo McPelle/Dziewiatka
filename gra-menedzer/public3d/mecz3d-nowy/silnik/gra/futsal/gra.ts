@@ -2,6 +2,7 @@
 // faule akumulowane (od szóstego rzut z 10 m bez muru), osłabienie 2 minuty albo do gola, bramkarz najwyżej raz bez dotknięcia rywala.
 // Przepisy: FIFA Futsal Laws of the Game 2025/26. Fizyka: fizyka.ts · mechanika: mechanika.ts · decyzje i taktyka: si.ts. Z 11 × 11 i plażą
 // wspólny jest tylko stan (stan.ts — łącze ze sceną i ligą), szkielet kroku i pomocnicza matematyka.
+import { krokTriku } from "../../ruch/zwody";
 import { nadajRodzaj } from "../../ruch/wybor";
 import { obrocKu, wyskok } from "../../../../../src/ui/mecz3d/rdzen/ciala";
 import { kopia, nowaPilka, predkosc, R, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
@@ -54,7 +55,7 @@ export class GraHali extends StanMeczu {
   }
   private ruszCialo(z: Zaw, dt: number, gra: boolean) {
     const c = z.c; if (z.a) this.krokAkcji(z, dt); const ak = this.aktorzy.size && !z.a ? this.aktorzy.get(z.id) : undefined; if (ak) { c.cel = [ak.x, ak.y]; c.celV = H(ak.x - c.p[0], ak.y - c.p[1]) < 0.35 ? 0 : ak.v; z.pil = 0.2; }
-    const st = this.steruje(z), cel = c.cel, cv = c.celV, sam = z.a && /^(wslizg|parada|upadek)$/.test(z.a.r); if (gra && z === this.wl && !z.a) this.doDotkniecia(z); else if (!z.a && !st) omin(c, this.zaw, this.wl && this.wl.sd !== z.sd ? this.wl.c : null, 0.75);
+    const st = this.steruje(z), cel = c.cel, cv = c.celV, sam = z.a && (/^(wslizg|parada|upadek)$/.test(z.a.r) || (z.a.r === "zwod" && !!z.a.plan)); if (gra && z === this.wl && !z.a) this.doDotkniecia(z); else if (!z.a && !st) omin(c, this.zaw, this.wl && this.wl.sd !== z.sd ? this.wl.c : null, 0.75);
     if (sam) { przesun(c, dt, HALA.ruch, this.skala); zerujRuch(z); } else krokTulowia(z, dt, z.a?.r === "zwod" ? 1 : z.pil, st, HALA.ruch, this.skala); c.cel = cel; c.celV = cv; const v = H(c.v[0], c.v[1]), f = (v * dt) / dlKroku(v, z.wzrost); z.fk = (z.fk + f) % 1; z.fD -= f; z.tD += dt;
     if (ak) { const x = v > 0.5 ? c.v[0] : (ak.patrz?.[0] ?? c.p[0]) - c.p[0], y = v > 0.5 ? c.v[1] : (ak.patrz?.[1] ?? c.p[1]) - c.p[1], n = H(x, y); if (n > 0.2 && !z.a) obrocKu(c, x / n, y / n, kl(6 * dt, 0, 1)); } else if ((!z.a || z.a.r === "zwod") && z !== this.wl && (v < 1.6 || (v < 3.6 && (c.v[0] * (this.b.p[0] - c.p[0]) + c.v[1] * (this.b.p[2] - c.p[1])) < 0))) this.patrz(z, (v < 1.6 ? 6 : 11) * dt); // bokiem i tyłem do kierunku biegu, twarzą do piłki
     c.p[0] = kl(c.p[0], -HX - 2.5, HX + 2.5); c.p[1] = kl(c.p[1], -HZ - 2.5, HZ + 2.5);
@@ -99,12 +100,12 @@ export class GraHali extends StanMeczu {
   upadek(z: Zaw, s = HALA.wstaje.upadek) { z.a = { r: "upadek", t: 0, koniec: s }; z.c.celV = 0; z.stun = s; if (this.wl === z) this.wl = null; }
   private krokAkcji(z: Zaw, dt: number) {
     const a = z.a!, c = z.c; a.t += dt; if (a.r === "kop") { const p = a.plan, dx = p ? p.cel[0] - c.p[0] : 0, dz = p ? p.cel[2] - c.p[1] : 0, n = H(dx, dz) || 1, w = p ? (dx * c.h[0] + dz * c.h[1]) / n : 1; c.celV = Math.min(c.celV, w < 0.3 && !a.zrobione ? 1.8 : a.mocne ? 4 : 5.8); if (!a.zrobione && w < 0.66 && this.faza === "gra") { const kat = Math.atan2(c.h[0] * dz - c.h[1] * dx, c.h[0] * dx + c.h[1] * dz), mx = lin(9, 11.5, um(z.u.zwin)) * dt, q = kl(kat, -mx, mx), co = Math.cos(q), si = Math.sin(q); c.h = [c.h[0] * co - c.h[1] * si, c.h[0] * si + c.h[1] * co]; } if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; if (p) uderz(this, z, p); } }
-    else if (a.r === "zwod") { if (a.t < 0.24) { c.cel = [c.p[0] + a.dx * 5, c.p[1] + a.dz * 5]; c.celV = Math.max(3.4, H(c.v[0], c.v[1])); } } else if (a.r === "odbior") { if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; odbior(this, z); } }
+    else if (a.r === "zwod") { if (a.plan) krokTriku(z, a, dt); else if (a.t < 0.24) { c.cel = [c.p[0] + a.dx * 5, c.p[1] + a.dz * 5]; c.celV = Math.max(3.4, H(c.v[0], c.v[1])); } } else if (a.r === "odbior") { if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; odbior(this, z); } }
     else if (a.r === "wslizg") { const v = vSlizgu(a); c.v = [c.h[0] * v, c.h[1] * v]; odLezacegoRywala(z, this.zaw); c.celV = 0; slizgTrafia(this, z, a); } else if (a.r === "parada") { const T = a.rodzaj === "rzut" ? 0.38 : 0.2, v = a.v * (a.t < 0.05 ? a.t / 0.05 : kl(1 - (a.t - T) / 0.18, 0, 1)); c.v = [c.v[0] * 0.86, a.s * v]; c.cel = [c.p[0], c.p[1]]; c.celV = 0; }
     else if (a.r === "wstaje") { c.celV = 0; const u = kl(a.t / 0.14, 0, 1) * Math.PI * 0.5; c.h = [a.hx * Math.cos(u) + a.dx * Math.sin(u), a.hz * Math.cos(u) + a.dz * Math.sin(u)]; } else if (a.r === "upadek" || a.r === "chwyt") { if (!leciPoPodcieciu(z)) c.celV = Math.min(c.celV, 0.4); }
     if (a.t >= a.koniec && z.a === a) { z.a = null; if ((a.r === "kop" || a.r === "glowka") && a.lezy) { this.upadek(z, a.czasLezy); (z.a as unknown as { lezy?: string }).lezy = a.lezy; } else if (a.r === "wslizg") z.stun = 0.1; else if (a.r === "parada" && a.rodzaj === "rzut" && !a.przerzut) { const h = c.h, s = -a.s * h[0] >= 0 ? 1 : -1; z.a = { r: "wstaje", t: 0, koniec: HALA.wstaje.rzut, hx: h[0], hz: h[1], dx: h[1] * s, dz: -h[0] * s }; } }
   }
-  zwod(z: Zaw, s: 1 | -1) { zwod(this, z, s); }
+  zwod(z: Zaw, s: 1 | -1, cofa = false, trudny = false) { zwod(this, z, s, cofa, trudny); }
   /** Faul: licznik akumulowanych, od szóstego rzut z 10 m bez muru; kartki tylko poza relacją ligi (tam decyduje liga). */
   faul(z: Zaw, o: Zaw, zTylu = false) {
     const D = this.dr[z.sd], x = o.c.p[0], y = o.c.p[1], karny = this.wPolu(x, y, z.sd), los = this.los, dg = H(-HX * D.kier - x, y), sam = dg < 9 && this.na(z.sd).filter((q) => !q.br && q !== z && q.c.p[0] * D.kier < x * D.kier + 0.4 && this.odl(q, x, y) < 5).length === 0; D.st.faule++; z.st.fau++; this.licz("~faul"); let kartka: 0 | 1 | 2 = 0; if (!this.scen) { if (sam && !karny) kartka = 2; else if (sam || los.szansa(MH.kartka + 0.1 * um(z.u.agr) + (zTylu ? 0.08 : 0))) kartka = 1; if (kartka === 1 && ++z.zolte > 1) kartka = 2; }

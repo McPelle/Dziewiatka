@@ -1,6 +1,7 @@
 // MECHANIKA PLAŻY: na sypkim piasku piłka rzadko toczy się tam, gdzie chcesz, więc podnosi się ją i niesie podbijaną (stopa, udo), przyjmuje klatką
 // i głową, strzela wolejem i przewrotką; po przewrotce i szczupaku leży się 1,5–2 s. Bramkarz broni bramkę 5,5 m rzutem na ręce i długo wstaje,
 // a jego strzał albo wyrzut to osobna broń. Rzut wolny bez muru, z kopczyka. Liczby MP — MODEL strojony meczami (--gra=plaza).
+import { odslonieta, pilkaWTriku, zacznijTrik } from "../../ruch/zwody";
 import { miejscePilki } from "../../ruch/wybor";
 import { wyjscieBramkarza } from "../polecenia";
 import { predkosc, R, type StanPilki, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
@@ -29,6 +30,7 @@ export function naWysokosci(g: GraPlazy, y: number, od = 0): { t: number; x: num
 // ——— piłka przy nodze i nad piaskiem ———
 export function prowadz(g: GraPlazy, z: Zaw) {
   const c = z.c, b = g.b, v = H(c.v[0], c.v[1]), rd = H(b.p[0] - c.p[0], b.p[2] - c.p[1]), a = z.a, los = g.los; if (rd > 2 || b.p[1] > 2.3) { g.licz("~zgubiona"); g.wl = null; g.adresat = z; z.niesie = false; return; }
+  if (a?.r === "zwod" && a.plan) { if (pilkaWTriku(g, z, a, 1 / 60)) { g.zd.push({ r: "dotk", v: 1.4 }); g.ost = z; } tocz(b); g.torT = -1; z.tD = 0; z.fD = 0; return; }
   if (a?.r === "kop" && !a.zrobione) { const za = Math.max(0.05, a.kontakt - a.t), [le, bo] = miejscePilki(a.plan?.wolej ? {} : a, a.plan?.wolej ? 0.55 : 0.46, 0.13), s = a.noga === "l" ? bo : -bo, tx = c.p[0] + c.h[0] * le + c.h[1] * s, tz = c.p[1] + c.h[1] * le - c.h[0] * s; let ex = (tx - b.p[0]) / za, ez = (tz - b.p[2]) / za; const e = H(ex, ez), m = 2.4 + 2.2 * (1 - rampa(za, 0.05, 0.25)); if (e > m) { ex *= m / e; ez *= m / e; } if (a.plan?.wolej) { b.v[0] = lin(b.v[0], c.v[0] + ex, 0.25); b.v[2] = lin(b.v[2], c.v[1] + ez, 0.25); return; } b.v = [c.v[0] + ex, 0, c.v[1] + ez]; tocz(b); return; }
   const palec = g.steruje(z), q = um(z.u.dryb), tx = c.cel[0] - c.p[0], tz = c.cel[1] - c.p[1], td = H(tx, tz), chce = td > 0.3 && c.celV > 0.4, ux = chce ? tx / td : c.h[0], uz = chce ? tz / td : c.h[1];
   if (z.niesie) { // NIESIE: udo i stopa podbijają piłkę przed siebie, zanim spadnie na piasek
@@ -122,8 +124,10 @@ export function odbior(g: GraPlazy, z: Zaw) {
   if (los.szansa(p)) { g.licz("~odbiór"); g.dotknal(z); o.stun = 0.26; o.cd = 0.45; o.niesie = false; z.st.odb++; g.dr[z.sd].st.odb++; g.podawal = g.przedPodaniem = null; g.zd.push({ r: "odbior", kto: z, komu: o, wslizg: false }); if (los.szansa(0.3 + 0.3 * od)) { b.v = [c.h[0] * 1.2, 0, c.h[1] * 1.2]; g.wez(z, true); } else { const kt = los.g() * 0.9, s = 2 + 3 * los.n(); b.v = [(c.h[0] * Math.cos(kt) - c.h[1] * Math.sin(kt)) * s, 0.6 + 2 * los.n(), (c.h[0] * Math.sin(kt) + c.h[1] * Math.cos(kt)) * s]; b.ziemia = false; g.wl = g.adresat = null; z.cd = 0.2; } return; }
   if (los.szansa(kl(MP.faul + 0.2 * zasl + 0.18 * um(z.u.agr) - (g.wPolu(o.c.p[0], o.c.p[1], z.sd) ? 0.12 : 0), 0.03, 0.7) * (palec ? 0.45 : 1) * (z.br ? 1 : g.ostrzej[z.sd]))) g.faul(z, o, zasl > 0); else z.stun = lin(0.55, 0.32, od);
 }
-export function zwod(g: GraPlazy, z: Zaw, s: 1 | -1) {
-  if (!g.wolny(z) || g.wl !== z) return; const c = z.c; if (Math.abs(c.p[1] + c.h[0] * 1.5 * s) > HZ - 0.7) s = -s as 1 | -1; const zx = c.v[0] * 0.7 - c.h[1] * 2.7 * s, zz = c.v[1] * 0.7 + c.h[0] * 2.7 * s, n = H(zx, zz) || 1, los = g.los; z.a = { r: "zwod", t: 0, koniec: 0.6, s, dx: zx / n, dz: zz / n }; z.dotk = z.fD = 0; z.tDec = 0.45; g.zd.push({ r: "zwod", kto: z }); const r = g.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona, null, false); if (!r.z || r.d > 2 || r.z.stun > 0) return; g.licz("~zwód");
+/** Trik pasujący do sytuacji; `s` jak w `zwod`: −1 w lewo, 1 w prawo. */
+function trik(g: GraPlazy, z: Zaw, s: 1 | -1, cofa: boolean, trudny: boolean) { const c = z.c, r = g.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona, null, false), dx = r.z ? r.z.c.p[0] - c.p[0] : 0, dz = r.z ? r.z.c.p[1] - c.p[1] : 0, k = g.dr[z.sd].kier; let za = 12; if (r.z) for (const q of g.zaw) if (q.sd !== z.sd && !q.poza && !q.br && q !== r.z) { const a = (q.c.p[0] - r.z.c.p[0]) * c.h[0] + (q.c.p[1] - r.z.c.p[1]) * c.h[1], b = Math.abs((q.c.p[0] - r.z.c.p[0]) * c.h[1] - (q.c.p[1] - r.z.c.p[1]) * c.h[0]); if (a > 0 && b < 3) za = Math.min(za, a); } return zacznijTrik(g, z, "plaza", s > 0 ? -1 : 1, { rywal: r.z && r.d < 2.6 ? [dx * c.h[1] - dz * c.h[0], dx * c.h[0] + dz * c.h[1]] : null, dg: H(HX * k - c.p[0], c.p[1]), zaNim: za, cofa, trudny }, (x, y) => Math.abs(x) < HX - 0.3 && Math.abs(y) < HZ - 0.3); }
+export function zwod(g: GraPlazy, z: Zaw, s: 1 | -1, cofa = false, trudny = false) {
+  if (!g.wolny(z) || g.wl !== z) return; const c = z.c; if (Math.abs(c.p[1] + c.h[0] * 1.5 * s) > HZ - 0.7) s = -s as 1 | -1; const zx = c.v[0] * 0.7 - c.h[1] * 2.7 * s, zz = c.v[1] * 0.7 + c.h[0] * 2.7 * s, n = H(zx, zz) || 1, los = g.los; z.a = trik(g, z, s, cofa, trudny) ?? { r: "zwod", t: 0, koniec: 0.6, s, dx: zx / n, dz: zz / n }; z.dotk = z.fD = 0; z.tDec = 0.45; g.zd.push({ r: "zwod", kto: z }); const r = g.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona, null, false); if (!r.z || r.d > 2 || r.z.stun > 0) return; g.licz("~zwód");
   if (!los.szansa(kl(0.34 + 0.55 * (um(z.u.dryb) - 0.5 * um(r.z.u.zwin) - 0.5 * um(r.z.u.odb)) + (g.steruje(z) ? 0.1 : 0) + 0.25 * g.lepsi(z.sd), 0.07, 0.8))) return; g.licz("~minięty"); if (!g.palec(r.z) && los.szansa(0.05 + 0.13 * um(r.z.u.agr)) && !g.wPolu(c.p[0], c.p[1], r.z.sd)) { z.a = null; g.faul(r.z, z, true); return; } r.z.stun = lin(0.45, 0.8, los.n()); r.z.c.celV *= 0.3; // na piasku minięty długo wraca
 }
 

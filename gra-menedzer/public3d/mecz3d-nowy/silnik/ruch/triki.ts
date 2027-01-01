@@ -54,6 +54,8 @@ export function planTriku(id: string, v: number, strona: 1 | -1, tempo: number, 
   const P: PlanTriku = { id, T, odb, v, kat, ryzyko: W.ryzyko / tempo, tor, tempo, dot: [], pilka: [[0, p0[0], p0[1]]] }, sw = (t: number, bx: number, by: number): [number, number] => { const q = wTorze(P, t), C = Math.cos(q[3]), S = Math.sin(q[3]), f = -by, l = bx * zn; return [q[0] + l * C + f * S, q[1] - l * S + f * C]; };
   for (const d of W.dot) { const t = d.t / tempo, t2 = (d.do ?? d.t) / tempo, a = sw(t, d.x, d.y), b = sw(t2, d.x2 ?? d.x, d.y2 ?? d.y); P.dot.push({ t, do: t2, noga: (d.n === "K") !== odb ? "r" : "l", czym: d.czym, x: a[0], y: a[1], x2: b[0], y2: b[1] }); P.pilka.push([t, a[0], a[1]]); if (t2 > t) P.pilka.push([t2, b[0], b[1]]); } P.pilka.push([T, ...sw(T, W.po?.x ?? 0, W.po?.y ?? -0.7)]); return P;
 }
+/** Plan w metrach postaci o skali `sk` (obraz liczy na modelu człowieka 180 cm). */
+export function planPostaci(P: PlanTriku, sk: number): PlanTriku { if (Math.abs(sk - 1) < 1e-3) return P; const tor = P.tor.slice(); for (let i = 0; i < tor.length; i += 4) { tor[i] /= sk; tor[i + 1] /= sk; } return { ...P, tor, dot: P.dot.map((d) => ({ ...d, x: d.x / sk, y: d.y / sk, x2: d.x2 / sk, y2: d.y2 / sk })), pilka: P.pilka.map((q) => [q[0], q[1] / sk, q[2] / sk]) }; }
 /** Ciało w chwili t: [w lewo, do przodu, kierunek ruchu, obrót ciała]. */
 export function wTorze(P: PlanTriku, t: number): [number, number, number, number] { const n = P.tor.length / 4, u = Math.min(n - 1.001, Math.max(0, t * 60)), i = Math.floor(u), k = u - i, q = (j: number) => P.tor[i * 4 + j] + (P.tor[i * 4 + 4 + j] - P.tor[i * 4 + j]) * k; return [q(0), q(1), q(2), q(3)]; }
 /** Piłka w chwili t: między dotknięciami toczy się równo. */

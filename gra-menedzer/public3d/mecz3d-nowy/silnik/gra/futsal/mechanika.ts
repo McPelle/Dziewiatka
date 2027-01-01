@@ -1,6 +1,7 @@
 // MECHANIKA HALI (futsal): co zawodnik potrafi zrobić z piłką i bez niej na parkiecie. Podeszwa zatrzymuje i przestawia piłkę, zagrania są
 // krótkie, mocne i po ziemi, strzał szpicem nie potrzebuje zamachu, obrońca blokuje nogą przy strzelcu, bramkarz stoi 0,5–1 m przed linią
 // i broni na trzy sposoby: szpagatem, blokiem w przysiadzie (sam na sam) i rzutem na ręce. Liczby MH — MODEL strojony meczami (--dyscypliny).
+import { odslonieta, pilkaWTriku, zacznijTrik } from "../../ruch/zwody";
 import { miejscePilki } from "../../ruch/wybor";
 import { wyjscieBramkarza } from "../polecenia";
 import { predkosc, R, type StanPilki, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
@@ -31,6 +32,7 @@ const wX = (x: number) => kl(x, -HX + 0.2, HX - 0.05), wZ = (z: number) => kl(z,
 /** W wolnym ruchu piłka siedzi pod podeszwą i idzie z każdym ruchem nogi (w bok, do tyłu, w miejscu); w biegu — krótkie pchnięcie co krok. */
 export function prowadz(g: GraHali, z: Zaw) {
   const c = z.c, b = g.b, v = H(c.v[0], c.v[1]), rd = H(b.p[0] - c.p[0], b.p[2] - c.p[1]), a = z.a; if (rd > 1.9 || b.p[1] > 0.9) { g.licz("~zgubiona"); g.wl = null; g.adresat = z; return; }
+  if (a?.r === "zwod" && a.plan) { if (pilkaWTriku(g, z, a, 1 / 60)) { g.zd.push({ r: "dotk", v: 1.4 }); g.ost = z; } tocz(b); g.torT = -1; z.tD = 0; z.fD = 0; return; }
   if (a?.r === "kop" && !a.zrobione) { // piłka toczy się tak, żeby w chwili kontaktu leżała przed nogą kopiącą
     const za = Math.max(0.04, a.kontakt - a.t), [le, bo] = miejscePilki(a, 0.45, 0.12), s = a.noga === "l" ? bo : -bo; let ex = (c.p[0] + c.h[0] * le + c.h[1] * s - b.p[0]) / za, ez = (c.p[1] + c.h[1] * le - c.h[0] * s - b.p[2]) / za; const e = H(ex, ez), m = 2.6 + 2.4 * (1 - rampa(za, 0.04, 0.2)); if (e > m) { ex *= m / e; ez *= m / e; } b.v = [c.v[0] + ex, 0, c.v[1] + ez]; tocz(b); return; }
   const palec = g.steruje(z), q = um(z.u.dryb), tx = c.cel[0] - c.p[0], tz = c.cel[1] - c.p[1], td = H(tx, tz), chce = td > 0.3 && c.celV > 0.4, ux = chce ? tx / td : c.h[0], uz = chce ? tz / td : c.h[1];
@@ -121,8 +123,10 @@ export function odbior(g: GraHali, z: Zaw) {
   if (los.szansa(p)) { g.licz("~odbiór"); g.dotknal(z); o.stun = 0.2; o.cd = 0.4; z.st.odb++; g.dr[z.sd].st.odb++; g.podawal = g.przedPodaniem = null; g.zd.push({ r: "odbior", kto: z, komu: o, wslizg: false }); if (los.szansa(0.45 + 0.35 * od)) { b.v = [c.v[0] * 0.7 + c.h[0] * 1.3, 0, c.v[1] * 0.7 + c.h[1] * 1.3]; g.wez(z, true); } else { const kt = los.g() * 0.7, s = 3 * (0.7 + 0.6 * los.n()); b.v = [(c.h[0] * Math.cos(kt) - c.h[1] * Math.sin(kt)) * s, 0, (c.h[0] * Math.sin(kt) + c.h[1] * Math.cos(kt)) * s]; g.wl = g.adresat = null; z.cd = 0.15; } return; }
   const ost = g.akum[z.sd] >= 5 ? 0.45 : g.akum[z.sd] === 4 ? 0.7 : 1; if (los.szansa(kl(MH.faul + 0.2 * (zasl ? 1 : 0) + 0.12 * tyl + 0.16 * um(z.u.agr) - (g.wPolu(o.c.p[0], o.c.p[1], z.sd) ? 0.16 : 0), 0.03, 0.7) * ost * (palec ? 0.45 : 1) * (z.br ? 1 : g.ostrzej[z.sd]))) g.faul(z, o, tyl > 0); else z.stun = lin(0.42, 0.24, od);
 }
-export function zwod(g: GraHali, z: Zaw, s: 1 | -1) {
-  if (!g.wolny(z) || g.wl !== z) return; const c = z.c; if (Math.abs(c.p[1] + c.h[0] * 1.3 * s) > HZ - 0.6) s = -s as 1 | -1; /* przy linii zwód tylko do środka */ const zx = c.v[0] * 0.7 - c.h[1] * 3.4 * s, zz = c.v[1] * 0.7 + c.h[0] * 3.4 * s, n = H(zx, zz) || 1, los = g.los; z.a = { r: "zwod", t: 0, koniec: 0.46, s, dx: zx / n, dz: zz / n }; z.dotk = z.fD = 0; z.tDec = 0.34; g.zd.push({ r: "zwod", kto: z });
+/** Trik pasujący do sytuacji; `s` jak w `zwod`: −1 w lewo, 1 w prawo. */
+function trik(g: GraHali, z: Zaw, s: 1 | -1, cofa: boolean, trudny: boolean) { const c = z.c, r = g.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona, null, false), dx = r.z ? r.z.c.p[0] - c.p[0] : 0, dz = r.z ? r.z.c.p[1] - c.p[1] : 0, k = g.dr[z.sd].kier; let za = 12; if (r.z) for (const q of g.zaw) if (q.sd !== z.sd && !q.poza && !q.br && q !== r.z) { const a = (q.c.p[0] - r.z.c.p[0]) * c.h[0] + (q.c.p[1] - r.z.c.p[1]) * c.h[1], b = Math.abs((q.c.p[0] - r.z.c.p[0]) * c.h[1] - (q.c.p[1] - r.z.c.p[1]) * c.h[0]); if (a > 0 && b < 3) za = Math.min(za, a); } return zacznijTrik(g, z, "futsal", s > 0 ? -1 : 1, { rywal: r.z && r.d < 2.6 ? [dx * c.h[1] - dz * c.h[0], dx * c.h[0] + dz * c.h[1]] : null, dg: H(HX * k - c.p[0], c.p[1]), zaNim: za, cofa, trudny }, (x, y) => Math.abs(x) < HX - 0.3 && Math.abs(y) < HZ - 0.3); }
+export function zwod(g: GraHali, z: Zaw, s: 1 | -1, cofa = false, trudny = false) {
+  if (!g.wolny(z) || g.wl !== z) return; const c = z.c; if (Math.abs(c.p[1] + c.h[0] * 1.3 * s) > HZ - 0.6) s = -s as 1 | -1; /* przy linii zwód tylko do środka */ const zx = c.v[0] * 0.7 - c.h[1] * 3.4 * s, zz = c.v[1] * 0.7 + c.h[0] * 3.4 * s, n = H(zx, zz) || 1, los = g.los; z.a = trik(g, z, s, cofa, trudny) ?? { r: "zwod", t: 0, koniec: 0.46, s, dx: zx / n, dz: zz / n }; z.dotk = z.fD = 0; z.tDec = 0.34; g.zd.push({ r: "zwod", kto: z });
   const r = g.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona, null, false); if (!r.z || r.d > 1.9 || r.z.stun > 0) return; g.licz("~zwód"); const p = kl(0.36 + 0.55 * (um(z.u.dryb) - 0.5 * um(r.z.u.zwin) - 0.5 * um(r.z.u.odb)) + (g.steruje(z) ? 0.1 : 0) + 0.25 * g.lepsi(z.sd), 0.07, 0.82); if (!los.szansa(p)) return; g.licz("~minięty"); if (!g.palec(r.z) && g.akum[r.z.sd] < 4 && los.szansa(0.02 + 0.07 * um(r.z.u.agr)) && !g.wPolu(c.p[0], c.p[1], r.z.sd)) { z.a = null; g.faul(r.z, z, true); return; } r.z.stun = lin(0.25, 0.5, los.n()); r.z.c.celV *= 0.4;
 }
 /** Wślizg-blok: obrońca kładzie się w tor strzału albo podania i szybko wstaje. */
