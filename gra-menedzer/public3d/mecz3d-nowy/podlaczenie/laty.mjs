@@ -610,6 +610,9 @@ export const LATY = {
     { opis: "dach narożnika: ta sama krawędź co dach trybun", szukaj: "const ds = dachSegi(otok && tylOtoku > 20 ? 2 : 0.2, (otok", zamien: "const ds = dachSegi((otok ? tylOtoku : r.prz.uTyl) > 20 ? 2 : 0.2, (otok" },
     { opis: "światło pod dachem narożnika: ta sama krawędź", szukaj: "const zacR = widocznoscNieba(r.prz, r.dach ? { uF: 0.2,", zamien: "const zacR = widocznoscNieba(r.prz, r.dach ? { uF: r.prz.uTyl > 20 ? 2 : 0.2," },
   ],
+  "src/ui/jakosc4k/morfyBezBuforow.ts": [ // tablice, które w meczu leżą tylko na karcie (silnik/obraz/naKarcie.ts): samo porównanie nie może ich sprowadzać z powrotem i zostawiać w pamięci strony
+    { opis: "zwykłe atrybuty: tablic leżących tylko na karcie nie czyta", szukaj: "zwykle ??= new Set(Object.values(this.attributes).map(tablica));", zamien: "zwykle ??= new Set(Object.values(this.attributes).filter((q) => !Object.getOwnPropertyDescriptor((q as unknown as { data?: object }).data ?? q, \"array\")?.get).map(tablica));" },
+  ],
   "src/ui/jakosc4k/profil.ts": [ // trybuny: komplet widzów ma wyglądać jak komplet (kibic = 2 trójkąty i ~116 B; ruch liczy karta graficzna)
     { opis: "więcej rysowanych kibiców na lekkim profilu (9000 → 24 000)", szukaj: "if (lekka) return { ...PARAMETRY.slaby.tlum };", zamien: "if (lekka) return { ...PARAMETRY.slaby.tlum, maks: 24000 };" },
     { opis: "więcej rysowanych kibiców na wysokim profilu (32 000 → 48 000)", szukaj: ": { ...p.tlum }; // ręcznie", zamien: ": { ...p.tlum, maks: Math.max(p.tlum.maks, 48000) }; // ręcznie" },
