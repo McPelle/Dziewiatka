@@ -86,6 +86,25 @@ Wygląd zawodników bez zmian: 14 682 porównań siatek, 0 różnic (`narzedzia/
 
 Budżet gry dla iPhone'a to 512 MB obrazów (`jakosc4k/profil.ts`); strona, która bierze ok. 1,5 GB razem z programem, bywa zamykana przez Safari ([WebKit, zgłoszenie 277848](https://bugs.webkit.org/show_bug.cgi?id=277848)). Pamięć programu w czasie gry stoi: 0,3–1,1 MB na minutę.
 
+**Pamięć całej gry w nowym meczu** (2.3.0, `node narzedzia/mecz-z-menu.mjs --pamiec --strona=… --dysc=11|futsal|plaza --profil=slaby|iphone17promax`; MB po odśmieceniu: strona — program i tablice, + grafika)
+
+| | W menu | Po pierwszym gwizdku | W połowie | Po wyjściu |
+|---|---|---|---|---|
+| 11, „Słaby” | 235 + 102 | 498 + 323 | 507 + 330 | 284 + 22 |
+| hala, „Słaby” | 258 + 6 | 483 + 211 | 489 + 230 | 416 + 25 |
+| plaża, „Słaby” | 258 + 6 | 493 + 218 | 505 + 225 | 417 + 24 |
+| 11, 4K | 277 + 102 | 725 + 520 | 729 + 518 | 306 + 23 |
+| hala, 4K | 260 + 6 | 617 + 329 | 634 + 360 | 453 + 27 |
+| plaża, 4K | 264 + 6 | 627 + 443 | 645 + 461 | 458 + 26 |
+
+Hala i plaża kończą próbę na ekranie kariery zawodnika, który sam pokazuje postać 3D (ok. 90 MB). Przed poprawkami 11 w 4K: 984 + 539 po gwizdku i 560 po wyjściu.
+
+Zasady, które to trzymają (`silnik/obraz/naKarcie.ts`, `oddajWzorzec.ts`, `koniecSceny.ts`):
+- Siatka, która nie przeżywa meczu (trybuny, osoby, stroje, fryzury), po wysłaniu zostaje tylko na karcie; gdy ktoś ją czyta, wraca z karty. Siatki wspólne dla wszystkich meczów (drobne rzeczy, bryła widza z tłumu) mają tablice cały czas. `window.__naKarcie.brak` musi być zerem po kilku meczach z rzędu.
+- Człowiek z upieczoną pozą i widz z bliska oddają pełny model, gdy ich obraz jest gotowy: przez materiał stroju trzymały go do końca meczu.
+- Wzorcowy model zawodnika z wariantami strojów znika po meczu; następny ekran z postacią wczytuje go od nowa.
+- Każda część sceny zgłasza sprzątanie w chwili powstania, więc wyjście w trakcie wczytywania też zwalnia wszystko: `node narzedzia/wyjscie-z-meczu.mjs --co=11|futsal|plaza`.
+
 **Pamięć po wyjściu z meczu** (cała gra z podłączonym nowym meczem, `narzedzia/trening-z-menu.mjs`): dotąd po każdym meczu i treningu zostawała cała scena, ok. 100 MB buforów i 25 MB obiektów. Teraz cztery wejścia z rzędu (boisko, plaża, hala, boisko) kończą się tak samo: w pamięci jest tylko kariera, a drugie wyjście z boiska zostawia tyle samo co pierwsze po wczytaniu modeli trzech dyscyplin (146 MB programu, bufory +5 MB).
 
 **Budowa ludzi w krokach (LD2)**, procesor spowolniony dwa razy. „Przed”: ta sama wersja gry, ale każda osoba powstaje jednym ciągiem (`MECZ_BEZ_KROKOW=1`).
