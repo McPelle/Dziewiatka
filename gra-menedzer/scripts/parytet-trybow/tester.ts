@@ -9348,7 +9348,7 @@ async function sekcja247RezerwyKibice() {
   // jeden organizm: sim (sezon.ts) i na żywo (MeczNaZywo.tsx) wołają te same funkcje; żadna z nich nie wyklucza rezerw osobno
   const sz = czytaj("src/engine/sezon.ts"), mz = czytaj("src/ui/MeczNaZywo.tsx");
   const moduly = ["src/engine/kibiceRelacje/siec.ts", "src/engine/trybunyKibicow/zgody.ts", "src/engine/generatorKibicow/relacje.ts", "src/engine/derby.ts", "src/engine/kibice.ts", "src/engine/flagi.ts"].map(czytaj).join("\n");
-  ok(/profilKibicowMeczu|meczRelacji/.test(sz) && /jestDerby\(s, para\[0\], para\[1\]\)/.test(mz) && /zgodaKibicow\(s, kd0, kg0\)/.test(mz) && /kulturaTrybun\(s, kd0\)/.test(mz) && /wsparcieKibicow\(s, kd0/.test(mz)
+  ok(/profilKibicowMeczu|meczRelacji/.test(sz) && /jestDerby\(s, para\[0\], para\[1\]\)/.test(mz) && /zgodaKibicow\(s, kd0, kg0\)/.test(mz) && /kulturaTrybun\(s, kd0\)/.test(mz) && /wsparcie(Kibicow|Meczu)\(s, kd0/.test(mz)
     && !/rezerwaDla \|\| (kg|kb)\.rezerwaDla/.test(moduly) && !/łatka 1\.9: rezerwy nie mają relacji/.test(moduly),
     "sim = live: oba tory czytają te same funkcje kibiców; blokady rezerw z łatki 1.9 usunięte (jedno miejsce: kibiceRelacje/druzyna.ts)");
   ok(/WidokKlubu/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")) && /relacjeKlubuOpis\(s, klub\)/.test(czytaj("src/ui/WidokKlubu.tsx")) && /kulturaTrybun\(s, klub\)/.test(czytaj("src/ui/WidokKlubu.tsx")),
@@ -9696,7 +9696,7 @@ async function sekcja2120Osoby4k() {
     "stworzModel({ cywil }) bierze postać 4K (dawny model kurtki tylko awaryjnie), spodnie widoczne tylko u osoby w ubraniu cywilnym");
   ok(/rekawNaPrzedramieniu/.test(pm) && /geo\.userData\.morfy/.test(czytaj("src/ui/three/kolnierzSzyja3d.ts")), "długi rękaw bez schodka przy łokciu; kołnierz 3D z morfami ciała (bez szpary u starszych i tęższych)");
   const lod = czytaj("scripts/postac4k/lod.mjs");
-  ok(/Spodnie: \[420, 220\]/.test(lod) && /"Oczy", "Spodnie"\]/.test(lod) && /function indeksLod\(src: THREE\.BufferGeometry, cywil: boolean(, boso = false)?\)/.test(pm) && /setIndex\(indeksLod\(src, c4k(, !!o\.boso)?\)\)/.test(pm),
+  ok(/Spodnie: \[420, 220\]/.test(lod) && /"Oczy", "Spodnie"\]/.test(lod) && /function indeksLod\(src: THREE\.BufferGeometry, cywil: boolean(, boso = false)?\)/.test(pm) && /setIndex\((?:skoraBezUkrytej\(src, )?indeksLod\(src, c4k(, !!o\.boso)?\)/.test(pm),
     "z daleka (LOD 1/2) ten sam strój: spodnie w scalonej siatce, trójkąty wg osoby (zawodnik bez spodni, cywil bez spodenek, getrów i kolan) — bez przeskoku");
   // E2 POWRÓT 1: mora tkanin, kołnierz idealnie gładki, dekolt bez malowanej „skóry”, owale na potylicy
   const tk = czytaj("src/ui/three/zasoby/tkaniny.ts"), pp = czytaj("src/ui/three/renderer/portyPostaci.ts"), ks = czytaj("src/ui/three/kolnierzSzyja3d.ts"), tw = czytaj("src/ui/three/twarzModelu.ts");
@@ -10089,7 +10089,7 @@ async function sekcja273NowaGraJakWczytana() {
   const Z = await import("../../src/ui/zapis"), SZ = await import("../../src/engine/sezon"), { swiatKariery } = await import("../latka19/scenariusz");
   const kanon = (x: unknown) => JSON.stringify(x, (_k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
   const cicho = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
-  const roznice = (a: StanGry, b: StanGry) => { const A = JSON.parse(kanon(a)), B = JSON.parse(kanon(b)); return Object.keys({ ...A, ...B }).filter((k) => JSON.stringify(A[k]) !== JSON.stringify(B[k])); };
+  const roznice = (a: StanGry, b: StanGry) => { const A = JSON.parse(kanon(a)), B = JSON.parse(kanon(b)); return Object.keys({ ...A, ...B }).filter((k) => k !== "czasSprzetu" /* zegar i pary butów: pamięć modułu dopisywana przy zapisie, nie stan świata (jak sekcja 296; buty po wczytaniu: pamiec-kariery) */ && JSON.stringify(A[k]) !== JSON.stringify(B[k])); };
   const nowyM = () => { ustawZiarno(2731); const s = cicho(() => nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!)); cicho(() => SZ.rozpocznijKariere(s, s.ligi[0].kluby[0])); return s; };
   const bez = nowyM(); const rBez = roznice(bez, cicho(() => Z.zapisZTekstu(JSON.stringify(bez))));
   const s = nowyM(); cicho(() => Z.przygotujNowaGre(s)); const r = roznice(s, cicho(() => Z.zapisZTekstu(JSON.stringify(s))));
@@ -11242,7 +11242,8 @@ async function sekcja280PrzygotowanieWKawalkach() {
   // pierwszy dzień w trakcie kawałków: przedDniem dokańcza, dzień gra na pełnym świecie (ten sam wynik dnia)
   const s1 = nowyM(); cicho(() => Z.przygotujNowaGre(s1)); cicho(() => dd(s1));
   const s2 = nowyM(); const plan: Array<() => void> = []; cicho(() => Z.przygotujNowaGrePozniej(s2, { budzetMs: 0, planuj: (f) => plan.push(f) })); for (let i = 0; i < 5; i++) cicho(() => plan.shift()!()); cicho(() => dd(s2)); while (plan.length) cicho(() => plan.shift()!());
-  ok(kanon(s1) === kanon(s2), "menedżer: pierwszy dzień w trakcie kawałków — ten sam stan po dniu co z przygotowaniem od razu");
+  const bezZ = (x: StanGry) => { const o = JSON.parse(kanon(x)); delete o.czasSprzetu; return JSON.stringify(o); }; // druga kariera zajmuje pamięć modułu → pierwsza dostaje dopisany zegar sprzętu (nie wynik dnia)
+  ok(bezZ(s1) === bezZ(s2), "menedżer: pierwszy dzień w trakcie kawałków — ten sam stan po dniu co z przygotowaniem od razu");
   const Kz = odRazu(swiatKariery(2802, "zawodnik")), Kk = wKawalkach(swiatKariery(2802, "zawodnik"), 11);
   ok(Kk.h === Kz.h && raz(Kk.l), "kariera zawodnika: kawałki z dokończeniem w trakcie — stan co do bitu jak od razu, każdy krok raz");
   const zp = czytaj("src/ui/zapis.ts");
@@ -11385,7 +11386,8 @@ async function sekcja270PamiecModulow() {
   const r0 = rk(q); kq.akademia = 5; for (const k of Object.values(q.kluby)) if (k && k.id !== kq.id && k.poziom >= 4) k.poziom = Math.max(1, k.poziom - 3); // rozbudowa akademii, zmiany szczebli w okolicy
   const rc = rk(q), rw = rk(wczytaj(q));
   ok(rc === rw && rc !== r0, `rocznik ${rocz} akademii klubu gracza po zmianach w świecie: bez przerwy = po wczytaniu (${JSON.parse(rc).length} dzieci)`);
-  const zi = ["generatorTalentow/pochodzenie", "generatorTalentow/roczniki", "generatorTreningu/frekwencja", "generatorKarier/klubyKariery", "zaufanieKibicow/model", "kibiceRelacje/druzyna", "kibiceRelacje/transfer", "trybunyKibicow/zgody", "generatorSwiata/fakty"].filter((f) => !/podpisKlubow\(/.test(czytaj(`src/engine/${f}.ts`)));
+  const zi = ["generatorTalentow/pochodzenie", "generatorTalentow/roczniki", "generatorTreningu/frekwencja", "generatorKarier/klubyKariery", "zaufanieKibicow/model", "kibiceRelacje/druzyna", "kibiceRelacje/transfer", "trybunyKibicow/zgody", "generatorSwiata/fakty"].filter((f) => { const x = czytaj(`src/engine/${f}.ts`); // klucz z podpisu klubów albo pamięć sprawdzana klub po klubie przy każdym pytaniu, albo brak pamięci z klubów (ZG3)
+    return !/podpisKlubow\(/.test(x) && !/k !== c\.k\[i\] \|\| k\.nazwa !== c\.n\[i\]/.test(x) && /new (Weak)?Map/.test(x); });
   ok(!zi.length, `indeksy z klubów z kluczem podpisKlubow (9 modułów)${zi.length ? " — brak: " + zi.join(", ") : ""}`);
   // 4b) tabele z wyników ligi (model wyniku: motywacja z tabeli; klasyfikacja fair play): klucz = podpis wyników — werdykt
   //     (walkower) zmienia wynik już zapisany, liczba meczów zostaje ta sama
