@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { Postac } from "../../../../src/ui/three/zawodnik3d";
 import type { Rig } from "../../../../src/ui/three/pilkarzModel";
-import { CialoPoz, pustaPoza, type Gdzie } from "../ruch/cialoPoz";
+import { pustaPoza, type CialoPoz, type Gdzie } from "../ruch/cialoPoz";
 import { kopiaRuchu, L0, NR, poza, R0, ST, type Poza, type Ruch } from "../ruch/pozy";
 import { BezPowtorek, cechy, Los, zloz, type Cechy } from "../ruch/skladacz";
 import { CZEKANIE, drobneCzekania, GRUPY, sytuacjaMeczu, type Sytuacja } from "../ruch/czekanie";
@@ -12,7 +12,7 @@ import { ulozWstawanie } from "../ruch/wstawanie";
 import { planPostaci, ulozTrik, wTorze } from "../ruch/triki";
 import type { ZlecRuchu } from "../ruch/zlecenie";
 import { przyZapomnieniu } from "./koniecSceny";
-import { powierzchniaOsoby } from "./powierzchniaOsoby";
+import { cialoOsoby } from "./powierzchniaOsoby";
 import type { RigZPoz } from "./stopyNaPodlozu";
 
 interface Stan { cialo: CialoPoz; c: Cechy; nr: string; zl: ZlecRuchu | null; ruch: Ruch | null; /** ruch uderzenia przed dosunięciem do piłki: każda nowa zapowiedź piłki liczy się od niego, więc przesunięcia się nie sumują */ wzor: Ruch | null; ud: Uderzenie | null; /** gdzie według ruchu jest teraz ciało [w lewo, do tyłu] względem miejsca ruchu; null — jedzie z postacią */ droga: ((t: number) => [number, number]) | null; /** miejsce ruchu w świecie */ ax: number; az: number; ak: number; t: number; w: number; koniec: number; pilka: THREE.Vector3; f: number; /** stoi i czeka: sytuacja, od kiedy stoi [s], które to ułożenie z kolei, od kiedy odwrócony od miejsca ruchu [s] */ czeka: Czeka | null; stoi: number; nrCz: number; odwr: number; /** do czego ostatnio dosunięto stopę */ dop: THREE.Vector3; g0: [number, number, number] }
@@ -36,7 +36,7 @@ function pilkaMiejsca(s: Stan, zl: ZlecRuchu, f: number, sk: number): { p: [numb
 function dosunStope(s: Stan): void { const u = s.ud; if (!u) return; V.set(u.cel[0], u.cel[2], -u.cel[1]); if (V.distanceTo(s.dop) < 0.008) return; s.dop.copy(V); if (s.wzor) s.ruch = u.ruch = kopiaRuchu(s.wzor); statWarstwy.brak = s.cialo.dopasuj(u.ruch, u.dotyk, V); }
 
 /** Stan osoby, która pierwszy raz rusza się z tej warstwy. */
-function nowy(p: Postac, r: Rig, id: string): Stan | null { const d = (p as unknown as { d?: { wzrost?: number; waga?: number; wiek?: number } }).d, b = (p.g.userData.sylwetka as { budowa?: { wzrost: number; waga: number } } | undefined)?.budowa, cialo = new CialoPoz(r, powierzchniaOsoby(r)); if (!cialo.gotowe) return null; const s: Stan = { cialo, c: cechy({ id, wzrost: d?.wzrost ? d.wzrost / 100 : b ? b.wzrost / 100 : undefined, waga: d?.waga ?? b?.waga, wiek: d?.wiek }), nr: "", zl: null, ruch: null, wzor: null, ud: null, droga: null, czeka: null, stoi: 0, nrCz: 0, odwr: 0, ax: 0, az: 0, ak: 0, t: 0, w: 0, koniec: -1, pilka: new THREE.Vector3(), f: 1, dop: new THREE.Vector3(9, 9, 9), g0: [0, 0, 0] }; stany.set(r, s); const prev = r.poMikserze; r.poMikserze = (q) => { prev?.(q); if (s.w > 0 && s.ruch) naloz(q, p, s); }; return s; }
+function nowy(p: Postac, r: Rig, id: string): Stan | null { const d = (p as unknown as { d?: { wzrost?: number; waga?: number; wiek?: number } }).d, b = (p.g.userData.sylwetka as { budowa?: { wzrost: number; waga: number } } | undefined)?.budowa, cialo = cialoOsoby(r); if (!cialo.gotowe) return null; const s: Stan = { cialo, c: cechy({ id, wzrost: d?.wzrost ? d.wzrost / 100 : b ? b.wzrost / 100 : undefined, waga: d?.waga ?? b?.waga, wiek: d?.wiek }), nr: "", zl: null, ruch: null, wzor: null, ud: null, droga: null, czeka: null, stoi: 0, nrCz: 0, odwr: 0, ax: 0, az: 0, ak: 0, t: 0, w: 0, koniec: -1, pilka: new THREE.Vector3(), f: 1, dop: new THREE.Vector3(9, 9, 9), g0: [0, 0, 0] }; stany.set(r, s); const prev = r.poMikserze; r.poMikserze = (q) => { prev?.(q); if (s.w > 0 && s.ruch) naloz(q, p, s); }; return s; }
 
 /** Ktoś stoi i czeka: jego sytuacja, ziarno (osoba i mecz) i miejsca, na które może patrzeć (układ boiska). */
 export interface Czeka { los: string; syt: Sytuacja; patrz(n: string): readonly [number, number, number] | null }
@@ -70,5 +70,5 @@ const gdzie = (p: Postac, s: Stan): Gdzie => (n, out) => { const zl = s.zl; if (
 function naloz(r: Rig, p: Postac, s: Stan): void {
   const t0 = performance.now(), g = p.g, sk = g.scale.y || 1; g.updateWorldMatrix(true, false); r.korzen.updateWorldMatrix(true, false); M.copy(r.korzen.matrixWorld).invert(); const a = g.rotation.y, C = Math.cos(a), S = Math.sin(a), dx = (s.ax - g.position.x) / sk, dz = (s.az - g.position.z) / sk; poza(s.ruch!, Math.min(s.t, s.ruch!.T), W);
   /* ciało jedzie z silnikiem: o ile odjechało od zapowiedzi, o tyle przesuwa się tułów i noga w powietrzu; stopa na podłożu zostaje */ if (s.droga && s.koniec < 0 && s.zl && !s.ruch!.lezy) { const D = doMiejsca(s, g.position.x, g.position.z, sk), q = s.droga(s.t), ex = Math.max(-0.4, Math.min(0.4, D[0] - q[0])), ey = Math.max(-0.6, Math.min(0.6, D[1] - q[1])), u = s.ud && s.t < s.ud.t ? gladko(Math.min(1, (s.ud.t - s.t) / 0.12)) : 1; W[NR.px] += ex * u; W[NR.py] += ey * u; for (const o of [L0, R0]) { const f = Math.min(1, W[o + ST.lift] / 0.05) * u; W[o + ST.gx] += ex * f; W[o + ST.gy] += ey * f; } }
-  s.cialo.uloz(W, { waga: s.w, ruch: s.ruch!, t: s.t, gdzie: gdzie(p, s), miejsce: { x: dx * C - dz * S, z: dx * S + dz * C, kat: kat(s.ak - a), y: -(g.position.y / sk - (p.g.userData.podloze3d ?? 0)) } }); const st = (r as RigZPoz).stopyZPoz ?? [null, null], h = (o: number) => (W[o + ST.w] < 0.4 ? Math.max(0, W[o + ST.lift]) : null); st[0] = h(L0); st[1] = h(R0); (r as RigZPoz).stopyZPoz = s.w > 0.5 ? st : undefined; statWarstwy.n++; statWarstwy.ms += performance.now() - t0;
+  s.cialo.uloz(W, { zDaleka: ((p.g.userData.lodAkt as number | undefined) ?? 0) > 0, waga: s.w, ruch: s.ruch!, t: s.t, gdzie: gdzie(p, s), miejsce: { x: dx * C - dz * S, z: dx * S + dz * C, kat: kat(s.ak - a), y: -(g.position.y / sk - (p.g.userData.podloze3d ?? 0)) } }); const st = (r as RigZPoz).stopyZPoz ?? [null, null], h = (o: number) => (W[o + ST.w] < 0.4 ? Math.max(0, W[o + ST.lift]) : null); st[0] = h(L0); st[1] = h(R0); (r as RigZPoz).stopyZPoz = s.w > 0.5 ? st : undefined; statWarstwy.n++; statWarstwy.ms += performance.now() - t0;
 }

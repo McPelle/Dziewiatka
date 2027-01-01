@@ -35,6 +35,7 @@ Postać stoi w zerze: **x w lewo, y do tyłu (przód to −y), z w górę**. Met
 - **tory**: każda liczba ma własne chwile i przechodzi gładko (splajn bez przestrzeleń, więc postawiona stopa stoi),
 - **uchwyty** (`rece.l`, `rece.r`): dłoń trzymana w miejscu. Kotwica: `glowa`, `barki`, `biodra`, `kolano`, `kolanoDrugie`, `ziemia`, `swiat`, `cel` (kolega, piłka, trybuny). Miejsce to [bok, góra, przód]; do tego łokieć, kierunek palców i wnętrza dłoni, kształt dłoni, drganie. Następny uchwyt przejmuje rękę od poprzedniego po łuku,
   - **Dłoń na ciele** (kotwice `tulow`, `czaszka`, `udo`, `reka`): miejsce to [kąt od przodu w stronę tej ręki °, wysokość w spoczynku m, odstęp m], a dla `reka` [0..1 ramię, 1..2 przedramię drugiej ręki, kąt °, odstęp m]. Dłoń leży na stroju tej osoby (z jej budową), wnętrzem do ciała (`grzbiet: true`: grzbietem), palce idą w stronę `palce` i zginają się po powierzchni, kciuk sam szuka miejsca. Przykłady: biodro `[98, 1.10, 0]`, kark `[136, 1.683, 0]`, czoło `[2, 1.815, 0]`, udo nad kolanem `[14, 0.655, 0]`.
+  - **Dłoń na drugiej dłoni** (kotwica `dlon`): miejsce to [kąt dookoła niej: 0 grzbiet, 90 od kciuka, 180 wnętrze, −90 od małego palca; miejsce wzdłuż: 0 nadgarstek … 1 kostki, ujemne przed nadgarstkiem; odstęp m], a `skret` to kąt między palcami obu dłoni. Ręka, która leży na drugiej, liczy się po niej. Ramię, przedramię, śródręcze i każdy palec to zmierzone bryły (`silnik/ruch/dlonie.ts`, budowa osoby z jej siatki), sprawdzane w obie strony, więc ręce się dotykają i nie przenikają. Oklaski i rozcieranie dłoni: druga dłoń na wnętrzu pierwszej, falą idzie odstęp albo miejsce; `plasko` zostawia palce w ich kształcie. Kształt `zlozona` jest dla dłoni, którą trzyma druga.
   - Każda ręka omija tułów, głowę, uda i drugą rękę: najpierw obraca się łokieć, potem odsuwa nadgarstek. Nie trzeba o to dbać w części ruchu, ale łokieć (`lok`) warto podać po stronie, po której naprawdę jest.
 - **wzrok**: na co patrzy od danej chwili (nazwa punktu albo miejsce),
 - **drobne**: oddech i kołysanie,
@@ -91,7 +92,9 @@ Część, która sama prowadzi dłonie (na kolanach, rozciąganie, gotowość), 
 
 ## Próby
 
-- **Przenikanie** (`arkusz-ruchu.mjs --przenikanie --osoba=sredni,krepy,niski,szczuply czesc:…`): na siatkach prawdziwej postaci w stroju mierzy, jak głęboko dłoń i przedramię wchodzą w koszulkę, spodenki i głowę. Próg 6 mm.
+- **Przenikanie** (`node narzedzia/lab.mjs --przenikanie`): na siatkach postaci mierzy, jak głęboko dłoń i przedramię wchodzą w koszulkę, spodenki i głowę. Pięć sylwetek, wszystkie części rąk, próg 6 mm. To samo na prawdziwej postaci w stroju z gry: `arkusz-ruchu.mjs --przenikanie --osoba=…`.
+- **Dotyk dwóch rąk** (`node narzedzia/lab.mjs --dlonie`): założone ręce, dłoń w dłoni, oklaski, rozcieranie, chwyt nadgarstka. Mierzy, jak głęboko jedna ręka jest w drugiej. Próg 6 mm.
+- **Podgląd bez przeglądarki** (`node narzedzia/lab.mjs --plik=k.jpg …`): postać z modelu gry liczona w samym Node, ok. 0,1 s na kadr i ok. 200 MB. Do szybkiego oglądania; do przyjęcia ruchu potrzebny jest arkusz z prawdziwego meczu.
 - **Prawdziwe postacie**: `arkusz-ruchu.mjs --osoba=… --stroj=11|futsal|plaza` (kilkanaście sekund) i `pracownia.mjs` (otwarty mecz, do którego wkłada się nowe ruchy bez budowania).
 ```
 node narzedzia/test-ruchu.mjs                 # zgodność z klipami studia, odczyt pozy, 10 000 złożonych ruchów, koszt

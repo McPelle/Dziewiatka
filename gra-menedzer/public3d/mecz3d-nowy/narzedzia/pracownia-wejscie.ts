@@ -1,9 +1,9 @@
 // Pracownia ruchu na prawdziwych postaciach: wkładana do otwartego meczu (pracownia.mjs), przejmuje ciało wybranych ludzi i układa je w zadanej chwili ruchu. Każde włożenie zastępuje poprzednie, więc po zmianie w silnik/ruch nie trzeba budować gry.
 import * as THREE from "three";
-import { CialoPoz, pustaPoza } from "../silnik/ruch/cialoPoz";
+import { pustaPoza, type CialoPoz } from "../silnik/ruch/cialoPoz";
 import { poza } from "../silnik/ruch/pozy";
 import { obraz } from "./ruchy-do-pokazania";
-import { powierzchniaOsoby } from "../silnik/obraz/powierzchniaOsoby";
+import { cialoOsoby } from "../silnik/obraz/powierzchniaOsoby";
 
 interface Rig0 { korzen: THREE.Object3D; kosci: Record<string, THREE.Bone>; poMikserze?: (r: Rig0) => void; __baza?: ((r: Rig0) => void) | null }
 interface Os { id: string; g: THREE.Group; rig: Rig0; wzrost: number; waga: number; bmi: number; br: boolean }
@@ -14,7 +14,7 @@ export function ludzie(): Os[] { const w: Os[] = []; for (const [id, p] of [...o
 export function wybierz(kto: string): string { const L = ludzie().filter((q) => !q.br && q.wzrost), naj = (f: (o: Os) => number) => [...L].sort((a, b) => f(a) - f(b))[0].id; return kto === "niski" ? naj((q) => q.wzrost) : kto === "wysoki" ? naj((q) => -q.wzrost) : kto === "szczuply" ? naj((q) => q.bmi) : kto === "krepy" ? naj((q) => -q.bmi) : /^\d+$/.test(kto) ? L[Number(kto) % L.length].id : kto; }
 const osoba = (id: string) => okno.__rdzen.narz.postacie.get(id) ?? okno.__rdzen.narz.sedziowie3d?.get(id);
 export function ustaw(id: string, co: string, t: number): string {
-  const p = osoba(id), r = p?.rig; if (!p || !r) return "brak osoby"; let s = stan.get(id); if (!s) { const c = new CialoPoz(r as never, powierzchniaOsoby(r as never)); stan.set(id, (s = { co: "", t: 0, c })); if (r.__baza === undefined) r.__baza = r.poMikserze ?? null; const st = s, baza = r.__baza; r.poMikserze = (q) => { baza?.(q); if (st.co) uloz(st, p.g); }; }
+  const p = osoba(id), r = p?.rig; if (!p || !r) return "brak osoby"; let s = stan.get(id); if (!s) { const c = cialoOsoby(r as never); stan.set(id, (s = { co: "", t: 0, c })); if (r.__baza === undefined) r.__baza = r.poMikserze ?? null; const st = s, baza = r.__baza; r.poMikserze = (q) => { baza?.(q); if (st.co) uloz(st, p.g); }; }
   let op = ""; if (s.co !== co) { s.co = co; op = obraz(co).przygotuj?.(s.c) ?? ""; } s.t = t; return op;
 }
 function uloz(s: { co: string; t: number; c: CialoPoz }, g: THREE.Group): void { const o = obraz(s.co), r = o.ruch; g.updateWorldMatrix(true, false); s.c.rig.korzen.updateWorldMatrix(true, false); s.c.uloz(poza(r, s.t, W), { ruch: r, t: s.t, gdzie: (n, out) => { const p = n === "pilka" && o.pilka?.(s.t) ? o.pilka(s.t)! : o.gdzie?.[n]; return p ? out.set(p[0], p[1], p[2]) : null; } }); }
