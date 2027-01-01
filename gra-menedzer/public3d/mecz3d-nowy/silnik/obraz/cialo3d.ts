@@ -19,6 +19,7 @@ import { stopyNaPodlozu } from "./stopyNaPodlozu";
 import { chwytPilki } from "./chwytPilki";
 export { pilkaWDloniach } from "./chwytPilki";
 import { celuj } from "./kosci";
+import { receNaGlowie } from "./receNaGlowie";
 import { czySlizg, ustawSlizg } from "./slizg3d";
 import { poOstatniejScenie, przyZapomnieniu } from "./koniecSceny";
 import { uscisk, type DaneUscisku } from "./uscisk3d";
@@ -30,7 +31,7 @@ const { kontaktKlipu } = studio;
 /** Ręce na głowie tak długo, jak trwa gest: klip ma 1,7 s i sam je opuszcza, więc między chwilami, gdy dłonie leżą na głowie, chodzi tam i z powrotem. */
 const trzymajGlowe = (r: Rig, s: string): void => { const a = r.akcje[(r.akcje[s]?.getClip().name ?? s) + "@gora"]; if (!a || a.getEffectiveWeight() <= 0) return; if (a.time < 0.6) a.timeScale = 1; else if (a.time > 1.2) { a.time = 1.2; a.paused = false; a.timeScale = -0.45; } else if (a.timeScale < 0 && a.time < 0.72) a.timeScale = 0.45; else if (a.timeScale === 1) a.timeScale = 0.45; };
 /** Klip gestu na górę ciała: ze studia ruchu albo z podstawowego modelu (klaskanie — w pętli, dopóki trwa gest). */
-export const klipNaGore = (r: Rig, n: string): string | undefined => { const s = (studio as unknown as { akcja?: (r: Rig, n: string) => string | undefined }).akcja?.(r, n); if (s) { if (n === "lawkaZaGlowe") trzymajGlowe(r, s); return s; } if (!r.akcje[n]) return undefined; const a = r.akcje[n + "@gora"]; if (a && a.loop !== THREE.LoopRepeat) { a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; a.paused = false; a.play(); } return n; };
+export const klipNaGore = (r: Rig, n: string): string | undefined => { const s = (studio as unknown as { akcja?: (r: Rig, n: string) => string | undefined }).akcja?.(r, n); if (s) { if (n === "lawkaZaGlowe") { trzymajGlowe(r, s); receNaGlowie(r); } return s; } if (!r.akcje[n]) return undefined; const a = r.akcje[n + "@gora"]; if (a && a.loop !== THREE.LoopRepeat) { a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; a.paused = false; a.play(); } return n; };
 
 /** Kontakt stopy z piłką: chwila `t` (czas gry), punkt kostki względem ciała [m, układ boiska], wysokość kostki; noga null — ta, która w tej fazie kroku jest z przodu. */
 export interface Kontakt { n: "l" | "r" | null; t: number; x: number; z: number; y: number; /** kierunek od kostki do piłki */ ux: number; uz: number }
