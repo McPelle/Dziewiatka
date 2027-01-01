@@ -19,7 +19,7 @@ const KANAL: Record<string, { k: number; kart: [number, number, number, number] 
 const JAK: Record<string, string> = { kreconeM: "boki", zaczes: "krotkie", przedzialek: "krotkie", grzywka: "krotkie", warkoczyki: "maszynka" };
 const SZ = 1024, WYS = 512;
 
-export interface MaskaLiniiWlosow { tex: THREE.DataTexture; gotowa: { value: number }; kanal: THREE.Vector4; kart: THREE.Vector4 }
+export interface MaskaLiniiWlosow { tex: THREE.DataTexture; gotowa: { value: number }; kanal: THREE.Vector4; kart: THREE.Vector4; /** cieniowanie karku: wysokość [rad], od której boki mają pełną długość (fryzKrotka.cien); 9 — bez cieniowania */ cien: number }
 let wspolna: { tex: THREE.DataTexture; gotowa: { value: number } } | null = null;
 
 /** Fryzura → kanał maski (null — fryzura bez maski: dłuższe, z objętością). Fryzury tylko malowane (maszynka, ogolona, łysienie)
@@ -52,5 +52,5 @@ export function maskaLiniiWlosow(p: Pick<ParametryTwarzy, "fryzura3d" | "fryzura
       tex.needsUpdate = true; w.gotowa.value = 1;
     }).catch(() => undefined);
   }
-  return { tex: wspolna.tex, gotowa: wspolna.gotowa, kanal, kart };
+  return { tex: wspolna.tex, gotowa: wspolna.gotowa, kanal, kart, cien: F && F.prog < 0.5 ? Math.min(F.cien, 0.02) : 9 /* podgolone boki i tył (undercut) mają jedną długość aż do karku */ };
 }

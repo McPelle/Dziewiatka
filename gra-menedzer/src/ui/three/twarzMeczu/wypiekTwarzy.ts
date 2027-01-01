@@ -3,6 +3,7 @@
 // zamiast oczu, wszyscy z tą samą miną. Mapa jest rozwinięciem walcowym głowy w położeniu spoczynkowym siatki, z przodem dwa razy gęstszym niż tył.
 // Koszt: jedno małe rysowanie na osobę (raz, po kolei — najwyżej jedna osoba na klatkę), potem jeden odczyt tekstury zamiast całej farby twarzy.
 import * as THREE from "three";
+import { wnetrzeUst } from "./usta4k";
 
 /** Zakres mapy w położeniu spoczynkowym siatki [m]: od nasady szyi po czubek; oś walca przechodzi przez środek czaszki. */
 const Y0 = 1.555, Y1 = 1.9, Z0 = 0.058;
@@ -18,8 +19,8 @@ export const mapaTwarzyLod = (): MapaTwarzyLod => ({ uTwarzL: { value: null }, u
 const GEO = new WeakMap<THREE.BufferGeometry, { glowna: THREE.BufferGeometry; szew: THREE.BufferGeometry | null }>();
 /** Głowa z siatki z bliska (te same bufory, własny indeks): trójkąty przez tył głowy osobno — rozwinięcie rysuje je przy obu brzegach mapy. */
 function glowa(g: THREE.BufferGeometry): { glowna: THREE.BufferGeometry; szew: THREE.BufferGeometry | null } {
-  const z = GEO.get(g); if (z) return z; const P = g.getAttribute("position"), ix = g.getIndex(), A: number[] = [], B: number[] = [], n = ix ? ix.count : P.count, v = (i: number) => (ix ? ix.getX(i) : i);
-  for (let i = 0; i + 2 < n; i += 3) { const t = [v(i), v(i + 1), v(i + 2)]; if (!t.every((q) => P.getY(q) > Y0 - 0.03)) continue; const tyl = t.every((q) => P.getZ(q) < Z0) && t.some((q) => P.getX(q) >= 0) && t.some((q) => P.getX(q) < 0); (tyl ? B : A).push(...t); }
+  const z = GEO.get(g); if (z) return z; const P = g.getAttribute("position"), T = g.getAttribute("uv") as THREE.BufferAttribute | undefined, wust = (q: number) => !!T && wnetrzeUst(T.getX(q), T.getY(q)), ix = g.getIndex(), A: number[] = [], B: number[] = [], n = ix ? ix.count : P.count, v = (i: number) => (ix ? ix.getX(i) : i);
+  for (let i = 0; i + 2 < n; i += 3) { const t = [v(i), v(i + 1), v(i + 2)]; if (!t.every((q) => P.getY(q) > Y0 - 0.03)) continue; if (t.every(wust)) continue; /* wnętrze policzka przy kąciku wystaje w położeniu spoczynkowym o ułamek milimetra przed skórę: na mapie były z niego dwie ciemne plamy na końcach ust */ const tyl = t.every((q) => P.getZ(q) < Z0) && t.some((q) => P.getX(q) >= 0) && t.some((q) => P.getX(q) < 0); (tyl ? B : A).push(...t); }
   const nowa = (L: number[]) => { const w = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) w.setAttribute(k, a); w.setIndex(L); w.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e3); return w; };
   const w = { glowna: nowa(A), szew: B.length ? nowa(B) : null }; GEO.set(g, w); return w;
 }
@@ -35,11 +36,11 @@ function materialWypieku(m: THREE.Material, oczy: boolean, szew: number, kacik: 
   float kacW = uKacW * smoothstep(0.007, 0.025, abs(position.x)) * exp(-pow((position.y - 1.6922) / 0.0095, 2.0)) * smoothstep(0.12, 0.14, position.z);
   gl_Position = vec4(twLodU(aW), (position.y + kacW - ${f(Y0)}) * ${f(2 / (Y1 - Y0))} - 1.0, clamp(0.95 - 8.0 * length(vec2(position.x, position.z - ${f(Z0)})), -0.99, 0.99), 1.0); }`);
     sh.vertexShader = "varying vec3 vPozW;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozW = position;");
-    // linia ust: w położeniu spoczynkowym siatki wargi stykają się bez szpary, a cień między nimi z daleka to cienka, ciemna kreska; oko: cień powieki i rzęs (na dalszym planie łata oka leży równo z powiekami)
+    // linia ust: w położeniu spoczynkowym siatki wargi stykają się bez szpary, a cień między nimi z daleka to cienka, ciemna kreska, która ku kącikom niknie (równie ciemna aż za kącik robiła każdemu z planu meczu dwie kropki i krzywą minę); oko: cień powieki i rzęs (na dalszym planie łata oka leży równo z powiekami)
     sh.fragmentShader = "varying vec3 vPozW;\n" + sh.fragmentShader.replace("#include <lights_physical_fragment>", oczy ? `gl_FragColor = vec4(sqrt(max(diffuseColor.rgb * mix(0.85, 0.5, smoothstep(1.7675, 1.7735, vPozW.y)), vec3(0.0))), 1.0); return;\n#include <lights_physical_fragment>`
-      : `{ float tU = abs(vPozW.x) / 0.025, yU = 1.6926 + (4.9 * tU - 5.9 * tU * tU) * 0.001, wU = exp(-pow((vPozW.y - yU) / 0.0011, 2.0)) * smoothstep(1.1, 0.9, tU) * step(0.11, vPozW.z); gl_FragColor = vec4(sqrt(max(diffuseColor.rgb * mix(1.0, gTwAO, 0.4) * mix(vec3(1.0), vec3(0.34, 0.24, 0.24), wU), vec3(0.0))), 1.0); return; }\n#include <lights_physical_fragment>`);
+      : `{ float tU = abs(vPozW.x) / 0.025, yU = 1.6926 + (4.9 * tU - 5.9 * tU * tU) * 0.001, wU = exp(-pow((vPozW.y - yU) / 0.0011, 2.0)) * mix(0.86, 0.0, smoothstep(0.30, 0.96, tU)) * step(0.11, vPozW.z); float kaW = smoothstep(0.30, 0.88, tU) * smoothstep(1.55, 1.15, tU) * smoothstep(0.0095, 0.0065, abs(vPozW.y - 1.6926)) * step(0.11, vPozW.z); diffuseColor.rgb /= mix(vec3(1.0), vec3(0.50, 0.40, 0.40), gTwSt * 0.9 * kaW); /* cień kącika z bliska (twSkora) ma 2 mm, a na mapie rozlewał się na 5 */ gl_FragColor = vec4(sqrt(max(diffuseColor.rgb * mix(1.0, mix(gTwAO, 1.0, 0.8 * kaW), 0.4) * mix(vec3(1.0), vec3(0.40, 0.29, 0.29), wU), vec3(0.0))), 1.0); return; }\n#include <lights_physical_fragment>`);
   };
-  w.customProgramCacheKey = () => zr.customProgramCacheKey() + (oczy ? "|wypiekO3" : "|wypiek3"); return w;
+  w.customProgramCacheKey = () => zr.customProgramCacheKey() + (oczy ? "|wypiekO3" : "|wypiek5"); return w;
 }
 
 interface Zadanie { kacik: number; skora: THREE.Mesh; oczy: THREE.Mesh | null; U: MapaTwarzyLod[]; W: number; H: number; po?: () => void; koniec: boolean; gotowe: boolean; cel: THREE.WebGLRenderTarget | null }

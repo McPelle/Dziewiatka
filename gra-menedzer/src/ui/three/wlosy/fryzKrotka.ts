@@ -42,9 +42,11 @@ const KARK = [[105, -1.5], [120, -25.5], [135, -32], [150, -36.3], [165, -38.3],
 export function liniaKarku(az: number): number {
   const a = Math.abs(az) * 57.29578; let h: number = KARK[0][1]; for (let i = 1; i < KARK.length; i++) { const [a0, h0] = KARK[i - 1], [a1, h1] = KARK[i]; if (a >= a0) h = h0 + (h1 - h0) * Math.min(1, (a - a0) / (a1 - a0)); } return h / 57.29578;
 }
+/** Cieniowanie karku opada łukiem ku środkowi [rad]: równa wysokość dookoła głowy wyglądała jak cięcie od linijki. Ta sama liczba w farbie (twarzModelu, uCienW). */
+export const nizejZTylu = (uz: number): number => 0.11 * ss(0.5, 0.95, -uz);
 /** Długość włosa [m] w kierunku `u` od środka czaszki (bez losowego rozrzutu). */
 export function dlugoscWlosa(f: FryzKrotka, u: readonly number[]): number {
-  const el = Math.asin(Math.max(-1, Math.min(1, u[1]))), g = goraFryzury(f, el, u[0]), a0 = progiGory(f)[0], bok = f.bok * ss(f.cien - 0.34, f.cien + 0.14, el) + (f.loki ? 0.011 * ss(a0 - 0.34, a0 + 0.04, el) : 0) /* loki: boki rosną ku czuprynie, bez progu między nią a krótkim bokiem */, gora = f.dl * (1 + (f.przod - 1) * ss(0.1, 0.7, u[2])) * (1 - 0.35 * ss(0.25, 0.85, -u[2]));
+  const el = Math.asin(Math.max(-1, Math.min(1, u[1]))), g = goraFryzury(f, el, u[0]), a0 = progiGory(f)[0], bok = f.bok * ss(f.cien - 0.34, f.cien + 0.14, el + nizejZTylu(u[2])) + (f.loki ? 0.011 * ss(a0 - 0.34, a0 + 0.04, el) : 0) /* loki: boki rosną ku czuprynie, bez progu między nią a krótkim bokiem */, gora = f.dl * (1 + (f.przod - 1) * ss(0.1, 0.7, u[2])) * (1 - 0.35 * ss(0.25, 0.85, -u[2]));
   return bok + (gora - bok) * g;
 }
 /** Mnożnik długości krótkiej fryzury osoby — ten sam w kartach i w farbie na skórze; ostrzyżeni maszynką mają kilka milimetrów. */

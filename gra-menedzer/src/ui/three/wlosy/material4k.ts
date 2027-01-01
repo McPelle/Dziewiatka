@@ -69,11 +69,19 @@ export function materialWlosow4k(kolor: THREE.Color, siwizna: number, zapas: THR
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 tangent; varying vec3 vStycz; varying float vNas; uniform vec3 uRuchW;" + (loki ? "\nvarying vec3 vPozL, vKrokL; varying mat3 vOsL;" : "") + (doBarkow ? GLSL_BARKI : "") + (dluga ? "" : GLSL_KARK)).replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (loki === "krotkie" ? "{ float mz = color.b > 3.5 ? 0.02 : 0.0; vPozL = position - tangent.xyz * uv.y * mz; vPozL -= normalize(vPozL - vec3(0.0, 0.012, -0.072)) * uv.x * mz; vKrokL = tangent.xyz * (tangent.w - 1.0) * mz; } vOsL = mat3(modelViewMatrix);\n" : loki ? "vPozL = position; vKrokL = vec3(0.0); vOsL = mat3(modelViewMatrix);\n" : "") + "#ifdef USE_COLOR\n{ float gi = color.b > 3.5 ? 0.0 : color.b > 1.5 ? color.b - 2.0 : color.b; transformed += uRuchW * gi; transformed.y += dot(uRuchW, uRuchW) * gi * 3.0; " + (dluga ? "" : "naKarku(transformed, gi); ") + "}\n#endif\n" + (doBarkow ? (dluga ? "#ifdef USE_COLOR\nzwis(transformed, color.b);\n#endif\n" : "") + "naBarki(transformed, 0.004 + 0.008 * fract(position.x * 517.0 + position.z * 291.0));\n" : "") + "vStycz = normalize((modelViewMatrix * vec4(tangent.xyz, 0.0)).xyz); vNas = tangent.w - 1.0;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <lights_physical_pars_fragment>", "#include <lights_physical_pars_fragment>\n" + GLSL_WLOS + (loki === "krotkie" ? GLSL_MESZEK : loki ? GLSL_MASA : "")).replace("#include <map_pars_fragment>", "#include <map_pars_fragment>\nuniform sampler2D uAtlasW; varying float vNas;")
       .replace("#include <map_fragment>", /* glsl */ `
-vec4 wT = texture2D(uAtlasW, vMapUv); if (uAtlasNowy < 0.5) wT = vec4(wT.r, 0.7, wT.r, wT.a); gWl = wT;
+vec4 wT = texture2D(uAtlasW, vMapUv); if (uAtlasNowy < 0.5) wT = vec4(max(wT.r, 0.34), 0.7, max(wT.r, 0.34), wT.a);${doBarkow ? /* glsl */ `
+float splotC = 1.0;
+#ifdef USE_COLOR
+if (vColor.b > 1.5 && vColor.b < 2.95 && vMapUv.x * 6.0 > 4.0 && vMapUv.x * 6.0 < 5.0) { // warkocz z planu meczu (upiecia4k.brylaWarkocza): jodełka trzech pasm — oczka po obu stronach na przemian, włosy wzdłuż oczka, między nimi cień; u — w poprzek, v — liczba oczek
+  float xS = (vMapUv.x * 6.0 - 4.5) / 0.38, vS = (1.0 - vMapUv.y) * 9.0, sS = xS - 0.15 * sin(vS * 6.2832), uS = abs(sS), tS = fract(vS + (sS > 0.0 ? 0.5 : 0.0) - 0.70 * uS);
+  splotC = mix(smoothstep(0.0, 0.20, tS) * smoothstep(1.0, 0.66, tS) * smoothstep(0.0, 0.16, uS + 0.05), 0.72, smoothstep(0.22, 0.60, fwidth(vS)));
+  wT = textureLod(uAtlasW, vec2((0.24 + 0.52 * tS) / 6.0, 0.86 - 0.40 * uS), 2.0); if (uAtlasNowy < 0.5) wT = vec4(max(wT.r, 0.45), 0.7, 0.5, 1.0); }
+#endif
+` : ""} gWl = wT;
 { vec2 pxW = fwidth(vMapUv) * vec2(textureSize(uAtlasW, 0)); float mip = max(0.0, log2(max(pxW.x, pxW.y))); diffuseColor.a = clamp(wT.a * (1.0 + mip * 0.32), 0.0, 1.0) * smoothstep(wT.b - 0.22, wT.b + 0.10, vNas); /* każdy włos wyrasta w innym miejscu (wlosyModelu.odNasady) */ } // dalej od kamery mipmapy przerzedzają pasma — pokrycie bez zmian` + (loki ? "\n#ifdef USE_COLOR\nif (vColor.b > 3.5) diffuseColor.a = masaLokow(vColor.b - 4.0, vColor.g);\n#endif" : ""))
       .replace("#include <color_fragment>", /* glsl */ `
 #ifdef USE_COLOR
-float nasada = vColor.r, jasB = vColor.b, jasK = jasB > 3.5 ? 0.4 : vColor.g; if (jasB > 1.5 && jasB < 3.5) diffuseColor.a = 1.0; gBryla = step(1.5, jasB) * (1.0 - step(2.95, jasB)); gDred = gBryla * step(5.0, vMapUv.x * 6.0);
+float nasada = vColor.r, jasB = vColor.b, jasK = jasB > 3.5 ? 0.4 : vColor.g; if (jasB > 1.5 && jasB < 3.5) diffuseColor.a = 1.0; gBryla = step(1.5, jasB) * (1.0 - step(2.95, jasB))${doBarkow ? " * 0.25 /* warkocz z planu meczu: te same włosy co na głowie, bez połysku zbitej rurki */" : ""}; gDred = gBryla * step(5.0, vMapUv.x * 6.0);${doBarkow ? " if (gBryla > 0.0) nasada *= mix(0.36, 1.12, splotC);" : ""}
 #else
 float nasada = 1.0, jasK = 0.5, jasB = 1.0;
 #endif
@@ -84,5 +92,5 @@ float nasada = 1.0, jasK = 0.5, jasB = 1.0;
       .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal *= faceDirection; nonPerturbedNormal = normal;\n#endif // normalna pasma jest promieniowa (jedna bryła fryzury) — odwrócona na spodniej stronie karty dawała czarne łaty w jasnych włosach")
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n{ float jasW = smoothstep(0.035, 0.16, dot(diffuse, vec3(0.3, 0.55, 0.15))); /* jasne włosy w cieniu: światło błądzi między włosami i wychodzi ciepłe — bez tego boki blond fryzury były szarą łatą */ { vec3 aH = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(1e-3)); float iH = dot(aH, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = diffuseColor.rgb * mix(aH, iH * vec3(1.04, 1.0, 0.94), 0.8); } /* odbicie trawy i nieba: jasne włosy w cieniu robiły się zielonkawe, brązowe niebieskawe (inne niż malowane boki obok) */ reflectedLight.indirectDiffuse *= 1.25 * mix(mix(0.7, 1.0, gWl.y) * min(1.0, 0.45 + 0.55 * nasada), 1.0, 0.7 * jasW) * mix(vec3(1.0), vec3(2.1, 1.75, 1.35), jasW); } reflectedLight.indirectSpecular *= 0.12 * gWl.y;");
   };
-  m.customProgramCacheKey = () => "wlosy4k-34" + (kolorWierzch ? "c" : "") + (loki === "krotkie" ? "m" : loki ? "l" : "") + (doBarkow ? "b" : "") + (dluga ? "d" : ""); return m;
+  m.customProgramCacheKey = () => "wlosy4k-36" + (kolorWierzch ? "c" : "") + (loki === "krotkie" ? "m" : loki ? "l" : "") + (doBarkow ? "b" : "") + (dluga ? "d" : ""); return m;
 }

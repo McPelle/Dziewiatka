@@ -15,7 +15,7 @@ import { maskaBrody, zbudujOkulary } from "./twarz3d";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { ukladajNaBarkach } from "./wlosy/barki";
 import { cechyDlugich, przedzialekUpietych } from "./wlosy/dlugie4k";
-import { GLSL_LUK, NACH_K, SKOS_K, lukLinii, obnizenieLinii } from "./wlosy/liniaKobiet";
+import { GLSL_LUK, GLSL_SKOS, lukLinii, obnizenieLinii } from "./wlosy/liniaKobiet";
 import { maskaLiniiWlosow } from "./postac4k/liniaWlosow4k"; // sesja 5: linia włosów wypalona w Blenderze
 import { dopasujGlowe } from "./sylwetka3d";
 import { jestKrotka, zMaszynka } from "./wlosy/fryzKrotka";
@@ -116,7 +116,7 @@ uniform float uUpT; // włosy upięte (kok, kucyk, warkocz): kark zaczesany w g�
 uniform vec4 uUchoT; // ucho osoby: środek y, z, połowa wysokości i głębokości z zapasem
 uniform vec4 uLinT; // linia włosów, zakola, łysina, tryb: 0 bez włosów, 1 malowane wg linii włosów, 2 czapka dłuższej fryzury (gęste włosy, linia nieco niżej)
 #ifdef LINIA_W
-uniform sampler2D tLiniaW; uniform float uLiniaW; uniform vec4 uKanalW, uKartW; // sesja 5: maski linii włosów z Blendera (postac4k/liniaWlosow4k.ts): uLiniaW = 1 po wczytaniu, uKanalW — kanał fryzury (waga), uKartW — strefa kart
+uniform sampler2D tLiniaW; uniform float uLiniaW; uniform vec4 uKanalW, uKartW; uniform float uCienW /* od jakiej wysokości boki mają pełną długość: niżej farba jaśnieje razem z coraz krótszym włosem; 9 — bez cieniowania */; // sesja 5: maski linii włosów z Blendera (postac4k/liniaWlosow4k.ts): uLiniaW = 1 po wczytaniu, uKanalW — kanał fryzury (waga), uKartW — strefa kart
 #endif
 varying vec3 vTw; varying vec3 vTwN; // vTwN: normalna spoczynkowa (wnętrze ust)
 float h13t(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -216,7 +216,7 @@ vec3 twarzKolor(vec3 alb){
       float bok = smoothstep(50.0, 75.0, degrees(az)) * (1.0 - smoothstep(0.05, 0.4, el)), krotkie = 1.0 - smoothstep(0.3, 1.6, uFrT.y);
       float siwF = clamp(uSiwT * (1.0 + bok * 0.9), 0.0, 1.0); siwF *= mix(siwF, 1.0, smoothstep(0.3, 0.8, siwF)); // pierwsze siwe włosy to pojedyncze nitki — zmieszane w farbie robiły z czarnych boków szarą plamę
 #ifdef SKORA_4K
-      if (uTwG > 0.5 && uSiwT > 0.01) { float bok2 = smoothstep(40.0, 80.0, degrees(az)) * (1.0 - smoothstep(0.0, 0.95, el)), s0 = clamp(uSiwT * (1.0 + bok2 * 0.9), 0.0, 1.0), nS = szumT(vec3(p.x * 1500.0, (p.y * 0.8 - p.z * 0.6) * 150.0, (p.z * 0.8 + p.y * 0.6) * 1500.0) + 41.0); siwF = mix(s0 * mix(s0, 1.0, smoothstep(0.3, 0.8, s0)), smoothstep(-0.2, 0.2, s0 - 0.15 - 0.7 * nS), 1.0 - smoothstep(0.0004, 0.0013, gTwPx)); } // siwieje włos po włosie (sól z pieprzem), od skroni w górę bez granicy — równa siwa farba kończyła się pod pasmami prostą kreską
+      if (uTwG > 0.5 && uSiwT > 0.01) { float bok2 = smoothstep(40.0, 80.0, degrees(az)) * (1.0 - smoothstep(0.0, 0.95, el)), s0 = clamp(uSiwT * (1.0 + bok2 * 0.9), 0.0, 1.0), dS = smoothstep(0.0002, 0.0005, gTwPx), wS1 = p.y * 0.8 - p.z * 0.6, wS2 = p.z * 0.8 + p.y * 0.6, nS = mix(mix(szumT(vec3(p.x * 2100.0, wS1 * 260.0, wS2 * 2100.0) + 41.0), szumT(vec3(p.x * 4300.0, wS1 * 520.0, wS2 * 4300.0) + 17.0), 0.5), szumT(vec3(p.x * 1500.0, wS1 * 150.0, wS2 * 1500.0) + 41.0), dS); float sS = s0 * mix(s0, 1.0, smoothstep(0.3, 0.8, s0)); siwF = mix(sS, smoothstep(-0.2, 0.2, s0 - 0.15 - 0.7 * nS), mix(1.0, 0.08 + 0.35 * sS, dS) * (1.0 - smoothstep(0.0006, 0.0014, gTwPx))); } // siwieje włos po włosie (sól z pieprzem; z bliska drobne jak włos, z kilku metrów słabsze pasemka), od skroni w górę bez granicy — równa siwa farba kończyła się pod pasmami prostą kreską
 #endif
       vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siwF * 0.9);
       kG = mix(kG, vec3(dot(kG, vec3(0.3, 0.55, 0.15))), 0.16) * 1.3;
@@ -241,7 +241,7 @@ vec3 twarzKolor(vec3 alb){
       float aW = dot(texture2D(tLiniaW, uvW), uKanalW), cW = dot(texture2D(tLiniaW, uvW, 2.5), uKanalW); // pokrycie włoskami (kanał fryzury); cień nasad (mipmapa ≈ 1,5 mm)
 #ifdef SKORA_4K
       float gW = 0.0; for (int i = -2; i <= 2; i++) gW += dot(textureLod(tLiniaW, uvW + vec2(0.0, float(i) * 0.030), 5.0), uKanalW) * 0.2; // gęstość w paśmie ok. 1 cm: brzeg rzednie stopniowo
-      gW = clamp(gW * 1.04 - 0.02, 0.0, 1.0); gW = mix(gW, smoothstep(0.12, 0.95, gW) * smoothstep(-0.02, 0.35, gW), uUpT * smoothstep(80.0, 105.0, azD)); /* upięte: na karku farba rzednie miękko, brzeg robią cienkie włoski */ gW *= mix(1.0, smoothstep(0.05, 0.9, gW) * mix(mix(0.04, 1.0, smoothstep(0.9, 1.0, gW)), 1.0, smoothstep(76.0, 98.0, azD)), uUpT); kG *= 1.0 + 0.3 * uUpT; /* między zaczesanymi pasmami widać skórę i włos w świetle, nie ciemną farbę — nad czołem robiły się z niej brązowe ząbki */ cW = min(cW, gW * 1.05); /* ciemne włosy na jasnej skórze: pierwsze milimetry to pojedyncze włoski */
+      gW = clamp(gW * 1.04 - 0.02, 0.0, 1.0); gW = mix(gW, smoothstep(0.12, 0.95, gW) * smoothstep(-0.02, 0.35, gW), uUpT * smoothstep(80.0, 105.0, azD)); /* upięte: na karku farba rzednie miękko, brzeg robią cienkie włoski */ gW *= mix(1.0, smoothstep(0.05, 0.9, gW) * mix(mix(0.04, 1.0, smoothstep(0.9, 1.0, gW)), 1.0, smoothstep(76.0, 98.0, azD)), uUpT); kG *= 1.0 + 0.3 * uUpT; /* między zaczesanymi pasmami widać skórę i włos w świetle, nie ciemną farbę — nad czołem robiły się z niej brązowe ząbki */ float karkW = smoothstep(86.0, 110.0, azD); if (uCienW < 5.0) gW *= mix(1.0, mix(0.34, 1.0, smoothstep(uCienW - 0.56, uCienW - 0.10, el + 0.11 * smoothstep(0.5, 0.95, -q.z / r) /* fryzKrotka.nizejZTylu */ + (szumT(p * 95.0) - 0.5) * 0.07)), karkW); /* krótko strzyżony kark: im niżej, tym krótszy włos i jaśniej — równa farba pod meszkiem kończyła się poziomą kreską */ cW = min(cW, gW * 1.05); /* ciemne włosy na jasnej skórze: pierwsze milimetry to pojedyncze włoski */
 #endif
       float kartW = smoothstep(uKartW.x, uKartW.y, elM) * (1.0 - smoothstep(uKartW.z, uKartW.w, cos(el) * sin(az))); // pod kartami (wypiek.py: strefa_kart)
       if (uKartW.x < 60.0) kartW = max(kartW, smoothstep(0.72, 0.90, q.y / r)); // czubek pod kartami: ta sama głębia co obok (bez jaśniejszego paska przedziałka)
@@ -249,15 +249,19 @@ vec3 twarzKolor(vec3 alb){
       float brazW = dot(kG, vec3(0.3, 0.55, 0.15)); brazW = smoothstep(0.016, 0.05, brazW) * (1.0 - 0.6 * smoothstep(0.09, 0.17, brazW)) * (1.0 - smoothstep(0.24, 0.36, brazW)) * (1.0 - kartW * mix(1.0, smoothstep(0.7, 0.98, gW), smoothstep(50.0, 70.0, azD))); // brązowe włosy poza strefą długich pasm: krótki bok ma barwę góry, nie czarnej czapki
       kartW = max(kartW, smoothstep(0.9, 1.0, uFrT.w) * smoothstep(0.2, 0.65, gW)); // dłuższe boki: farba przy uchu tak gęsta jak włosy obok — bez szarej łaty między czarnymi pasmami
 #endif
-      float lysW = uszyM; if (uLinT.z > 0.0) lysW *= smoothstep(uLinT.z - 0.16, uLinT.z + 0.40, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)) + (szumT(p * 60.0) - 0.5) * 0.16 + (szumT(p * 190.0) - 0.5) * 0.08); // łysina: włosy rzedną ku czubkowi na kilku centymetrach, bez równego brzegu
+      float lysW = uszyM; if (uLinT.z > 0.0) lysW *= mix(0.36 * (1.0 - smoothstep(0.42, 0.75, uLinT.z)) + 0.03 /* twarz3d.rzadkieNaCzubku */, 1.0, smoothstep(uLinT.z - 0.16, uLinT.z + 0.40, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)) + (szumT(p * 60.0) - 0.5) * 0.16 + (szumT(p * 190.0) - 0.5) * 0.08)); // łysina: włosy rzedną ku czubkowi na kilku centymetrach, bez równego brzegu
       float jW = smoothstep(0.03, 0.14, dot(kG, vec3(0.3, 0.55, 0.15))); vec3 kM = kG * mix(uKartW.x < 60.0 ? 0.8 : 1.0, mix(0.46, 0.9, jW) /* pod jasną grzywką nie ma ciemnej łaty */, kartW) * (0.7 + 0.3 * aW); // pojedyncze włoski (niskie pokrycie) nieco ciemniejsze od gęstych
 #ifdef SKORA_4K
       kM *= 1.0 + 0.75 * brazW + 0.28 * (1.0 - kartW) * (1.0 - smoothstep(0.012, 0.04, dot(kG, vec3(0.3, 0.55, 0.15))));
 #endif
       // jasne włosy (blond, rude): krótkie boki to ciemniejszy blond nad skórą, nie szary nalot (w świetle nieba robił się szarozielony)
-      kM = mix(kM, vec3(dot(kM, vec3(0.3, 0.55, 0.15))), 0.25 * (1.0 - kartW) * (1.0 - jW)) * mix(vec3(1.0), vec3(1.26, 1.25, 1.18), jW * jW * (1.0 - siwF)) * (1.0 - 0.28 * siwF); // krótkie boki mniej nasycone (bez rudego połysku); jasne — cieplejsze, w cieniu nieba robiły się seledynowe
+      kM = mix(kM, vec3(dot(kM, vec3(0.3, 0.55, 0.15))), 0.25 * (1.0 - kartW) * (1.0 - jW)) * mix(vec3(1.0), vec3(1.26, 1.25, 1.18), jW * jW * (1.0 - siwF)) * (1.0 - 0.40 * siwF); // krótkie boki mniej nasycone (bez rudego połysku); jasne — cieplejsze, w cieniu nieba robiły się seledynowe
       kM *= 1.0 + 0.9 * jW * min(1.0, uPrzT.y); // pod rozpuszczonymi jasnymi włosami skóra głowy w ich barwie: w szczelinie między twarzą a fryzurą nie ma ciemnej kreski
-      kM = max(kM, vec3(0.029, 0.0248, 0.0225) * kartW); { float lM = dot(kM, vec3(0.3, 0.55, 0.15)); kM = max(mix(vec3(lM), kM, 1.0 + 0.2 * kartW * (1.0 - siwF) * smoothstep(0.012, 0.05, lM)), 0.0); } // pod pasmami: czarne włosy nie są czarną dziurą (zmierzone L* ok. 17, czyli 2–3% światła; krzywa obrazu gasi resztę), a głąb rudych i blond ma tę samą barwę co pasma
+      float kryW = kartW;
+#ifdef SKORA_4K
+      kryW = max(kartW, 0.9 * smoothstep(0.30, 0.80, gW)); // krótkie czarne boki i kark tak samo ciemnoszare jak meszek nad nimi: czysta czerń farby odcinała się od niego prostą krawędzią
+#endif
+      kM = max(kM, vec3(0.029, 0.0248, 0.0225) * kryW); { float lM = dot(kM, vec3(0.3, 0.55, 0.15)); kM = max(mix(vec3(lM), kM, 1.0 + 0.2 * kartW * (1.0 - siwF) * smoothstep(0.012, 0.05, lM)), 0.0); } // pod pasmami: czarne włosy nie są czarną dziurą (zmierzone L* ok. 17, czyli 2–3% światła; krzywa obrazu gasi resztę), a głąb rudych i blond ma tę samą barwę co pasma
       // skóra między krótkimi włosami: ciemniejsza i chłodniejsza (nasady i cień włosów pod naskórkiem — szarawy prześwit, nie brąz)
       alb = mix(alb, mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))), 0.45 * (1.0 - jW)) * mix(0.72, 0.84, jW) + kM * 0.08, cW * cW * lysW);
 #ifdef SKORA_4K
@@ -276,7 +280,7 @@ vec3 twarzKolor(vec3 alb){
     } else {
 #endif
     float nW = szumT(p * 150.0) * 0.6 + szumT(p * 420.0) * 0.4;
-    float linW = liniaT(az), gaK = min(1.0, uLukT) * max(uUpT, step(0.5, uPrzT.y) * step(uPrzT.y, 1.5) * (1.0 - step(0.05, q.x < 0.0 ? uPrzT.z : uPrzT.w))) /* upięte albo założone za to ucho */; if (gaK > 0.0) { float aD = degrees(az), dolK = ${SKOS_K} - ${NACH_K} * (min(aD, 82.0) - 45.0) + (szumT(p * 160.0) - 0.5) * 0.07; linW = mix(linW, max(linW, dolK), gaK * smoothstep(44.0, 50.0, aD) * (1.0 - smoothstep(86.0, 93.0, aD))); } // kobieta, upięte: przed uchem farba kończy się skosem od skroni do szczytu ucha, jak pasma (wlosyModelu.przedUchem) — równo ucięty prostokąt wyglądał jak męski bokobród
+    float linW = liniaT(az), gaK = min(1.0, uLukT) * max(uUpT, step(0.5, uPrzT.y) * step(uPrzT.y, 1.5) * (1.0 - step(0.05, q.x < 0.0 ? uPrzT.z : uPrzT.w))) /* upięte albo założone za to ucho */; if (gaK > 0.0) { float aD = degrees(az), dolK = ${GLSL_SKOS("aD")} + (szumT(p * 160.0) - 0.5) * 0.07; linW = mix(linW, max(linW, dolK), gaK * smoothstep(44.0, 50.0, aD) * (1.0 - smoothstep(86.0, 93.0, aD))); } // kobieta, upięte: przed uchem farba kończy się zaokrąglonym rogiem tuż pod szczytem ucha, jak pasma (wlosyModelu.przedUchem) — równo ucięty prostokąt wyglądał jak męski bokobród
     float pole = el - linW + (nW - 0.5) * mix(0.035, 0.012, uOczy3d) + (uLinT.w > 1.5 ? 0.08 : 0.0); // 4K: mniejsze ząbki linii // dłuższa fryzura: włosy opadają nieco na czoło
     float wl = smoothstep(-0.012, 0.012, pole);
     if (uOczy3d > 0.5) { // 2.1.20 (E2): postać 4K — miękka linia włosów: szersze przejście ku czołu z pojedynczymi włoskami (jak Gra B N10), bez twardej krawędzi farby
@@ -307,7 +311,7 @@ vec3 twarzKolor(vec3 alb){
     vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siw * 0.9); float jasG = smoothstep(0.10, 0.30, dot(kG, vec3(0.3, 0.55, 0.15))) * max(uUpT, min(1.0, uPrzT.y)) * (1.0 - 0.6 * siw);
     kG *= 1.3 * (0.75 + 0.45 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie));
     kG *= mix(0.75, 1.0, smoothstep(0.0, 0.08, pole)); // ciemniejsze nasady przy linii włosów
-    kG *= 1.0 + 0.9 * jasG; // pod jasnymi i siwymi długimi włosami skóra głowy w ich barwie (pasma rozpraszają światło) — nad uchem i przy gumce zostawała ciemna łata
+    kG *= 1.0 + mix(0.9, mix(0.5, 1.0, smoothstep(0.15, 0.55, el)), uUpT) * jasG; // pod jasnymi i siwymi długimi włosami skóra głowy w ich barwie (pasma rozpraszają światło) — nad uchem i przy gumce zostawała ciemna łata
     if (uLinT.w > 1.2 && uLinT.w < 1.5) kG *= 0.62; // 2.1.20 (sesja 5): skóra głowy 4K pod kartami — farba jak głąb kart (jaśniejsza farba prześwitywała między pasmami grzywki)
     // 2.1.20 (E2): cień linii włosów — skóra tuż pod brzegiem nieco ciemniejsza (meszek, cień nasad), jak w Gra B N10
     // POWRÓT 1 (pkt 12): skóra głowy pod włosami = ciemniejsza skóra + kolor nasad (jasna skóra skalpu z tekstury MakeHuman
@@ -316,10 +320,16 @@ vec3 twarzKolor(vec3 alb){
     if (uOczy3d > 0.5) alb *= 1.0 - 0.22 * exp(-pow((pole + 0.01) / 0.014, 2.0)) * smoothstep(1.0, 1.35, length((vec3(ax, p.y, p.z) - uC) / uR)) * smoothstep(-0.11, -0.085, p.y);
 #ifdef SKORA_4K
     if (uTwG > 0.5 && uOczy3d > 0.5) { // grafika 4K: brzeg malowanych włosów rzednie kępkami na ok. 1,5 cm, a pod pasmami widać kierunek włosów
-      float gP = clamp((pole + mix(0.055, 0.035, gaK) + (szumT(p * 95.0) - 0.5) * 0.05) / mix(0.15, 0.21, gaK) /* kobieta: łagodniej, na ok. 2 cm */, 0.0, 1.0) * uszyM * smoothstep(-0.115, -0.085, p.y), k1 = szumT(vec3(p.x * 760.0, p.y * 230.0, p.z * 760.0)), k2 = szumT(vec3(p.x * 1700.0, p.y * 420.0, p.z * 1700.0) + 5.0), rP = 4.0 * gP * (1.0 - gP);
+      float gP = clamp((pole + mix(0.055, 0.035, gaK) + (szumT(p * 95.0) - 0.5) * 0.05) / mix(0.15, 0.21, gaK) /* kobieta: łagodniej, na ok. 2 cm */, 0.0, 1.0) * uszyM * smoothstep(-0.115, -0.085, p.y), k1, k2;
+      if (gaK > 0.0) { // kobieta, włosy zaczesane do gumki albo za ucho: pasemka farby biegną tak jak włosy (skroń i bok — w tył i lekko w górę, kark i czoło — w górę), a z dalszej odległości, gdy są cieńsze od piksela, podkład jest gładki; szum w pionowych klockach wychodził nad uchem i na karku jak mech
+        float aP = degrees(az), bokP = smoothstep(40.0, 58.0, aP) * (1.0 - smoothstep(108.0, 132.0, aP)), drP = 1.0 - smoothstep(0.00042, 0.0011, gTwPx); vec3 qP = mix(vec3(p.x, el * r, 0.0), vec3(p.x, p.y * 0.42 - p.z * 0.91, p.y * 0.91 + p.z * 0.42), bokP);
+        k1 = mix(0.5, szumT(vec3(qP.x * 860.0, qP.y * 130.0, qP.z * 860.0)), drP); k2 = mix(0.5, szumT(vec3(qP.x * 1900.0, qP.y * 260.0, qP.z * 1900.0) + 5.0), drP);
+        gP = max(gP, 0.36 * smoothstep(64.0, 76.0, aP) * (1.0 - smoothstep(88.0, 96.0, aP)) * smoothstep(-0.44, -0.14, el) * (1.0 - smoothstep(-0.10, 0.0, el)) * uszyM); } // przed uchem, pod dolnym rogiem włosów: cień krótkich, cienkich włosków
+      else { k1 = szumT(vec3(p.x * 760.0, p.y * 230.0, p.z * 760.0)); k2 = szumT(vec3(p.x * 1700.0, p.y * 420.0, p.z * 1700.0) + 5.0); } float rP = 4.0 * gP * (1.0 - gP); kG *= 1.0 - 0.34 * gaK * smoothstep(96.0, 120.0, degrees(az)) * (1.0 - smoothstep(0.05, 0.35, el)); /* upięte, kark: pasma widać tu od spodu, w cieniu — jaśniejsza farba prześwitywała między nimi jak naga skóra */
       if (uLinT.z > 0.0) gP *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)));
       pokrycie = min(pokrycie, 1.0) * step(0.001, pokrycie) > 0.0 || gP > 0.0 ? smoothstep(0.08, 0.92, gP + ((k1 - 0.5) * 0.9 + (k2 - 0.5) * 0.45) * rP) * mix(1.0, (0.6 + 0.4 * k2) * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35) : 0.0; kG *= 0.6 + 0.55 * k1 + 0.35 * k2; }
 #endif
+    if (gaK > 0.0) pokrycie = max(pokrycie, 0.97 * smoothstep(0.10, 0.22, pole) * step(0.5, pokrycie + 0.3)); // kobieta, włosy zaczesane: w głębi fryzury pełna farba — między pasmami z planu meczu prześwitywała szara skóra
     alb = mix(alb, kG, pokrycie);
 #ifdef SKORA_4K
     gTwWl = max(gTwWl, pokrycie);
@@ -332,7 +342,7 @@ vec3 twarzKolor(vec3 alb){
   // brwi
   // brwi jak na portrecie (twarz3d FS_SKORA): łuk z opadającym ogonem, pojedyncze włoski, miękki podkład — bez twardej „kreski” przez czoło
 #ifdef SKORA_4K
-  { vec3 kB = mix(min(blondZar(uWlosyT * uWlosyT * 0.9) * 0.9 + alb * 0.03, alb * 0.5), vec3(0.36, 0.325, 0.29), uSiwT * 0.55); brwiW.xz *= 1.0 - 0.28 * uSiwT; /* siwe brwi: cieplejsza szarość i rzadsze — neutralna szarość na skórze wyglądała na niebieską farbę */ alb = mix(alb, mix(alb * 0.6, kB, 0.5), brwiW.z * 0.62); alb = mix(alb, kB * (0.6 + 0.8 * brwiW.y), smoothstep(0.02, 0.5, brwiW.x) * 0.95); }
+  { vec3 kB = mix(min(blondZar(uWlosyT * uWlosyT * 0.9) * 0.9 + alb * 0.03, alb * 0.5), vec3(0.36, 0.325, 0.29), uSiwT * 0.55); brwiW.xz *= 1.0 - 0.28 * uSiwT; /* siwe brwi: cieplejsza szarość i rzadsze — neutralna szarość na skórze wyglądała na niebieską farbę */ alb = mix(alb, mix(alb * 0.6, kB, 0.5), brwiW.z * 0.62); alb = mix(alb, kB * (0.6 + 0.8 * brwiW.y), smoothstep(0.02, 0.5, brwiW.x) * 0.95); gTwWl = max(gTwWl, 0.9 * max(smoothstep(0.02, 0.5, brwiW.x), 0.8 * brwiW.z)); /* brew nie błyszczy jak skóra: ku skroni światło z boku robiło z jej końca szarobłękitny pasek */ }
 #else
   float u = (ax - 0.0075 - uBrwiT.w) / 0.046;
   float yb = 0.0062 + 0.0045 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwiT.y) + uBrwiT.z * 0.006 * (u - 0.4) - smoothstep(0.75, 1.15, u) * 0.004;
@@ -502,7 +512,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uOczy3d: { value: oczy3d ? 1 : 0 }, uTwT: { value: DOPAS_T.clone() }, uSkMokro: WILGOC_SKORY, ...zu, ...uNor,
     // sesja 5: maska linii włosów z Blendera — tylko skóra 4K w pełnej grafice (profil słaby, Lambert: bez tekstury i bez kodu w shaderze)
     ...(s4 ? { ...uniformySkory4k(p, kolorSkory3D(p)), uTwOdn: { value: new THREE.Color(...ODNIESIENIE_SKORY) } } : {}),
-    ...(mW ? { tLiniaW: { value: mW.tex }, uLiniaW: mW.gotowa, uKanalW: { value: mW.kanal }, uKartW: { value: mW.kart } } : {}),
+    ...(mW ? { tLiniaW: { value: mW.tex }, uLiniaW: mW.gotowa, uKanalW: { value: mW.kanal }, uKartW: { value: mW.kart }, uCienW: { value: mW.cien } } : {}),
   };
   if (mW || s4) mat.defines = { ...(mat.defines ?? {}), ...(mW ? { LINIA_W: "" } : {}), ...(s4 ? { SKORA_4K: "" } : {}) };
   mat.onBeforeCompile = (sh, renderer) => {

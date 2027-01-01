@@ -943,7 +943,9 @@ export interface SkoraLodU extends MapaTwarzyLod { uSkoraL: { value: THREE.Color
 function tkaninaNaSkorzeLod(m: THREE.Material, mankiet: THREE.Color | null, lajkryDo: number): void {
   const uM = { value: mankiet ?? new THREE.Color(-1, -1, -1) }, uL = { value: lajkryDo }, sL: SkoraLodU = { uSkoraL: { value: new THREE.Color(-1, -1, -1) }, uSrL: { value: new THREE.Vector3(1, 1, 1) }, ...mapaTwarzyLod() }; m.userData.skoraLodU = sL; m.userData.uLajL = uL; // wartości wpisuje skoraJednolita.ujednolicSkore
   m.onBeforeCompile = (sh) => { sh.uniforms.uMankL = uM; sh.uniforms.uLajL = uL; Object.assign(sh.uniforms, sL);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aTkan; attribute vec3 aSpo; varying vec4 vTkan; varying vec3 vTkPozL; varying vec3 vSpoL;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkan = aTkan; vTkPozL = position; vSpoL = aSpo;");
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aTkan; attribute vec3 aSpo; varying vec4 vTkan; varying vec3 vTkPozL; varying vec3 vSpoL;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkan = aTkan; vTkPozL = position; vSpoL = aSpo;")
+      // okolica ust z planu meczu: w rzadkiej siatce nad kącikiem jest dołek, a pod nim ostro oświetlony trójkąt — każdy miał krzywe usta. Normalne idą tu za obłością twarzy, rysunek warg daje mapa osoby
+      .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n{ float axU = abs(aSpo.x), wNu = 0.85 * smoothstep(0.011, 0.019, axU) * smoothstep(0.041, 0.031, axU) * smoothstep(0.016, 0.008, abs(aSpo.y - 1.6926)) * smoothstep(0.10, 0.12, aSpo.z); objectNormal = normalize(mix(objectNormal, normalize(vec3(aSpo.x * 1.25, -0.006, aSpo.z - 0.058)), wNu)); }");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vTkan; varying vec3 vTkPozL; varying vec3 vSpoL; uniform float uLajL; uniform vec3 uMankL; uniform vec3 uSkoraL; uniform vec3 uSrL; uniform sampler2D uTwarzL; uniform float uTwarzJ; float gWlL = 0.0;\n" + GLSL_TWARZ_LOD).replace("#include <color_fragment>", `if (uSkoraL.x >= 0.0) { float yL = vTkPozL.y, xL = abs(vTkPozL.x), lT = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)), tw = smoothstep(1.56, 1.66, yL) * step(xL, 0.2), lS = max(1e-4, mix(xL > 0.2 ? uSrL.y : uSrL.z, uSrL.x, tw)); // jeden odcień skóry całego ciała jak z bliska; z tekstury zostaje światłocień, na twarzy też część barwy (usta, policzki)
   diffuseColor.rgb = mix(uSkoraL * pow(clamp(lT / lS, 0.25, 1.4), 0.75), diffuseColor.rgb * dot(uSkoraL, vec3(0.3, 0.55, 0.15)) / lS, 0.3 * tw);
   diffuseColor.rgb *= 1.0 - 0.38 * exp(-pow((yL - 1.631) / 0.022, 2.0)) * smoothstep(0.075, 0.035, xL) * smoothstep(0.0, 0.04, vTkPozL.z); } // cień pod brodą
@@ -957,7 +959,7 @@ if (vTkan.w > 0.001 && abs(vTkPozL.x) < 0.3 && vTkPozL.y < uLajL) diffuseColor.r
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nif (uSkoraL.x >= 0.0 && (vTkan.w < 0.5 || (abs(vTkPozL.x) < 0.3 && vTkPozL.y < uLajL))) { " + swiatloKarnacji("1.0 - gWlL") + " }")
       .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.specularColor *= 1.0 - 0.9 * gWlL; material.specularF90 *= 1.0 - 0.9 * gWlL; // pod włosami skóra nie świeci na brzegu głowy białą drzazgą między pasmami");
   };
-  m.customProgramCacheKey = () => "tkaninaSkoraLod13";
+  m.customProgramCacheKey = () => "tkaninaSkoraLod14";
 }
 /** 2.2.0: szew rękawa we wzorze „rekaw” (|x| w spoczynku) — lekko pochylony, przy pasze dalej od tułowia: pionowa granica 0,21 m szła tam po boku tułowia, styczna do siatki, i na rzadkiej siatce
  *  dalszego planu wychodziły zęby. Ta sama linia z bliska, z daleka i w porcie WebGPU (portyPostaci). */

@@ -90,12 +90,14 @@ function liniaWlosow(azDeg: number, p: ParametryTwarzy): number {
   return h * Math.PI / 180 - obnizenieLinii(azDeg, lukLinii(p)) + p.linia * przod + p.zakola * 0.26 * Math.exp(-(((azDeg - 40) / 16) ** 2)) + p.zakola * 0.05 * przod;
 }
 /** Maska włosów w wierzchołku (bez szumu) — do objętości fryzury. */
+/** Ile włosów zostaje w środku łysiny: przy małej czubek jest przerzedzony, nie goły; przy dużej zostaje prawie sama skóra. Ta sama liczba w farbie (twarzModelu). */
+export const rzadkieNaCzubku = (lysina: number): number => 0.36 * (1 - st(0.42, 0.75, lysina)) + 0.03;
 export function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy, bezUcha = false /* strefę ucha liczy wołający z siatki osoby */, linia?: (x: number, y: number, z: number, az: number) => number /* przesunięcie linii czoła osoby [rad] — wtedy włosy gęstnieją od niej na ok. 1 cm, nie na 6 mm */): number {
   const qx = x - C[0], qy = y - C[1], qz = z - C[2]; const r = Math.hypot(qx, qy, qz);
   const el = Math.asin(qy / r), az = Math.abs(Math.atan2(qx, qz)) * 180 / Math.PI;
   const sz = linia ? 0.03 + 0.026 * (1 - st(42, 64, az)) : 0.03; let m = st(-sz, sz, el + (linia && az < 75 ? linia(x, y, z, az) : 0) - liniaWlosow(az, p));
   const ex = (Math.abs(x) - 0.0753) / 0.017, ey = (y + 0.0192) / 0.032, ez = (z + 0.0801) / 0.024; if (!bezUcha) m *= st(1.0, 1.4, Math.hypot(ex, ey, ez));
-  if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); m *= st(p.lysina - (bezUcha ? 0.16 : 0.1), p.lysina + (bezUcha ? 0.4 : 0.08), d); } // postać 4K: łysina przechodzi we włosy stopniowo (twarzModelu)
+  if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); const w = st(p.lysina - (bezUcha ? 0.16 : 0.1), p.lysina + (bezUcha ? 0.4 : 0.08), d), rz = bezUcha ? rzadkieNaCzubku(p.lysina) : 0; m *= rz + (1 - rz) * w; } // postać 4K: łysina przechodzi we włosy stopniowo (twarzModelu)
   return m * st(-0.11, -0.085, y);
 }
 export function maskaBrody(x: number, y: number, z: number): number {
@@ -1060,9 +1062,13 @@ function planuj() { if (zaplanowane || pracuje || !kolejka.length) return; zapla
 // P19: obieg kolejki jest asynchroniczny — render jednego portretu, oddanie wątku do czasu, aż GPU skończy (płot), dopiero odczyt.
 // W czasie odczytu nikt inny nie rysuje na silniku (pracuje / zajety): narzędzia (glowa3dWidok, portret3dTeraz) czekają.
 let pracuje = false, zajety: Promise<void> | null = null;
+/** Ile portretów czeka na odczyt z pamięci telefonu; czy właśnie pokazano zapisane z poprzedniej wersji. Liczenie nowych rusza, gdy wszystkie zapisane są już na ekranie: pierwszy awatar zajmował wątek i cały skład pojawiał się dopiero po kilku sekundach. */
+let wCzytaniu = 0, swiezeStare = false; const poNamalowaniu = (): Promise<void> => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 async function petla() {
   zaplanowane = false;
   if (wstrzymanoRecznie) { setTimeout(planuj, 800); return; }
+  if (wCzytaniu > 0) { setTimeout(planuj, 25); return; }
+  if (swiezeStare) { swiezeStare = false; if (typeof requestAnimationFrame !== "undefined") { zaplanowane = true; await poNamalowaniu(); zaplanowane = false; } }
   if (scenaStartuje()) { setTimeout(planuj, 250); return; } // 2.1.23: scena 3D na ekranie dopiero startuje — portrety po jej pierwszych klatkach
   // obok sceny 3D (rozmowa, konferencja, szatnia) portrety renderują się powoli, po jednym — zamiast czekać do zamknięcia sceny
   // (wcześniej przy rozmowie zostawał portret zastępczy z puli, niepodobny do postaci 3D)
@@ -1145,6 +1151,8 @@ function idbZapisz(k: string, d: string): Promise<void> {
 export function portret3dZPamieci(o: OsobaTwarzy): string | null { return pamiec.get(kluczZapisu(norm(o))) ?? null; }
 function norm(o: OsobaTwarzy): OsobaTwarzy { const n = o.nastroj ?? 0; return { ...o, wiek: o.wiek != null ? Math.round(o.wiek) : undefined, nastroj: n > 0.35 ? 0.6 : n < -0.35 ? -0.6 : 0 }; }
 
+/** Klucz tej samej osoby w poprzedniej wersji wyglądu (twarzParametry.WERSJA). */
+export const kluczPoprzedni = (k: string): string => k.replace(/^v(\d+)/, (_x, n: string) => `v${+n - 1}`);
 /** Portret 3D osoby (dataURL JPEG 256×256 z tłem). null, gdy brak WebGL lub render się nie powiódł. */
 export function portret3d(osoba: OsobaTwarzy, czeka?: CzekaNaPortret): Promise<string | null> {
   const o = norm(osoba); const k = kluczZapisu(o);
@@ -1152,9 +1160,13 @@ export function portret3d(osoba: OsobaTwarzy, czeka?: CzekaNaPortret): Promise<s
   { let s = czekajacy.get(k); if (!s) czekajacy.set(k, (s = new Set())); s.add(czeka ?? NA_ZAPAS); }
   const w = oczekujace.get(k); if (w) return w;
   if (!webglDostepny()) { czekajacy.delete(k); return Promise.resolve(null); }
-  const pr = idbCzytaj(k).then((z) => {
+  wCzytaniu++; const pr = idbCzytaj(k).then(async (z) => {
+    // 2.4.0: po zmianie wersji wyglądu awatar zapisany przez poprzednią wersję gry widać od razu, zanim zrobi się nowy — lista nie czeka na lekki portret ani na sylwetki
+    let stary: string | null = null; try { stary = z ? null : await idbCzytaj(kluczPoprzedni(k)); } finally { wCzytaniu--; }
     if (z) { zapamietaj(k, z); return z; }
-    return (awatarMozliwy(o) ? Promise.resolve() : dawnyGotowy(o)).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
+    if (stary) { swiezeStare = true; for (const c of czekajacy.get(k) ?? []) c.szybki?.(stary); }
+    if (!awatarMozliwy(o)) await dawnyGotowy(o);
+    return new Promise<string | null>((ok) => { kolejka.push({ k, o, ok, ...(stary ? { szybki: true } : {}) }); planuj(); });
   }).catch(() => null).finally(() => { oczekujace.delete(k); czekajacy.delete(k); });
   oczekujace.set(k, pr);
   return pr;

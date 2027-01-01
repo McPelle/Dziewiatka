@@ -211,6 +211,10 @@ Zrzuty tylko obejrzane; niczego nie kopiujemy, wspólny jest sam układ.
 - Szyja: obwód 32,4 ± 1,0 cm u kobiet, 35,9 ± 1,6 cm u mężczyzn ([PMC5349392](https://pmc.ncbi.nlm.nih.gov/articles/PMC5349392/table/table1-1941738116678615)); przy tym samym wzroście szyja kobiety jest o 9–16% mniejsza ([PubMed 17706225](https://pubmed.ncbi.nlm.nih.gov/17706225/)).
 - Kucyk i warkocz piłkarek (zdjęcia: [The Star](https://www.thestar.com.my/lifestyle/style/2022/08/20/female-soccer-players-are-the-latest-inspo-for-back-to-school-hairstyles), [Hello!](https://www.hellomagazine.com/healthandbeauty/hair/846903/chloe-kelly-snatched-sporty-ponytail-how-to), [Girls Soccer Network](https://girlssoccernetwork.com/nwsl-hairstyles/), [Ulike](https://uk.ulike.com/blogs/news/best-football-hairstyles-girl)): włosy na głowie gładko w stronę gumki, także na karku; kitka przy gumce 2,5–3 cm, niżej 5–7 cm, na końcu w osobnych pasmach. Wymiary z oka, więc „?”.
 - Przed uchem i na skroni zostają pojedyncze cienkie włosy 1–3 cm; grubsze i równe wyglądają jak ząbki piły.
+- Skroń kobiety: od zewnętrznego kącika oka do włosów jest w poziomie 4,2 cm (2–7 cm, 334 osoby, [PMC8367035](https://pmc.ncbi.nlm.nih.gov/articles/PMC8367035/)); najbardziej wysunięty punkt skroni leży 3,5 cm nad kącikiem i 2,5 cm za nim ([PMC4727698](https://pmc.ncbi.nlm.nih.gov/articles/PMC4727698/)). Włosy schodzą przed ucho, dolny róg jest zaokrąglony i kończy się tuż pod szczytem małżowiny (zdjęcia piłkarek wyżej, ocena „?”). Jeden skos od czoła do ucha wygląda jak zakola.
+- Luźny kosmyk to kilka pasemek różnej długości, które schodzą się w cienki koniec. Kilkanaście osobnych, równo rozstawionych włosów wygląda jak kreski pisakiem.
+- Przedziałek nie obniża zarysu głowy: z przodu czubek jest równym łukiem, a linia ma 1–2 mm.
+- Siwizna u krótko strzyżonych to pojedyncze włosy. Plamki szersze niż ok. 0,4 mm wyglądają z bliska jak rysy na skórze.
 
 ## Garnitur i płaszcz (2.4.0, 1.01.2027)
 
