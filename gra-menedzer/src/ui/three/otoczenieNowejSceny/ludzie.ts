@@ -107,6 +107,7 @@ export interface LudzieOtoczenia {
   kordon: (cel: THREE.Vector3 | null, dt: number) => void;
   /** ręczna tabliczka zmian u kierownika drużyny (niższe ligi, jak Mecz3D: 5 s nad głową) */ tabliczka: (sd: Sd, schodzi: string, wchodzi: string) => void;
   /** wtargnięcie na murawę: trzech stewardów dobiega do intruza i wyprowadza go (jak Mecz3D); null — wracają na miejsca */ gonitwa: (cel: THREE.Vector3 | null, dt: number) => void;
+  /** SW4: porządkowy nr 0/1 biegnie do miejsca na murawie (metr obok) i tam stoi; null — wraca. Zwraca jego położenie albo null, gdy nie ma kogo wysłać */ podejdz: (nr: number, cel: THREE.Vector3 | null, dt: number) => { x: number; z: number; ry: number } | null;
   ustawJakosc: (j: number, lekka: boolean) => void;
   /** przed sprzątaniem: odpięte (schowane) postacie wracają do drzewa otoczenia, żeby zwolnić ich zasoby razem z nim */
   dopnijWszystko: () => void;
@@ -412,6 +413,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     gonitwa(cel, dt) { gonia = !!cel; if (!cel) return; rozproszeni = true;
       stewardzi.slice(0, 3).forEach(({ o }, i) => { const c = sylw.polozenie(o.i), kr = Math.min(1, dt * 1.1), x = c.x + (cel.x + i - 1 - c.x) * kr, z = c.z + (cel.z + 0.9 - c.z) * kr; przesun(o, { x, z, ry: Math.atan2(cel.x - x, cel.z - z) }); if (o.p?.g.visible) animuj(o.p, 6, dt); });
       sylw.odswiez(); },
+    podejdz(nr, cel, dt) { const x = stewardzi[nr]; if (!x) return null; if (nr === 0 || cel) gonia = !!cel || gonia && nr !== 0; rozproszeni = true; const c = sylw.polozenie(x.o.i); if (!cel) return { x: c.x, z: c.z, ry: c.ry }; const dx = cel.x - c.x, dz = cel.z - c.z, d = Math.hypot(dx, dz) || 1, kr = Math.min(Math.max(0, d - 1.1), 5.2 * dt), n = { x: c.x + (dx / d) * kr, z: c.z + (dz / d) * kr, ry: Math.atan2(dx, dz) }; przesun(x.o, n); if (x.o.p?.g.visible) animuj(x.o.p, kr > 0.001 ? 5 : 0, dt); sylw.odswiez(); return n; },
     kordon(interwencja, dt) {
       if (interwencja) { rozproszeni = true;
       const grupa = interwencja.z < 0 && policja.length ? policja.map((x) => x.o) : stewardzi.slice(3, 9).map((x) => x.o);

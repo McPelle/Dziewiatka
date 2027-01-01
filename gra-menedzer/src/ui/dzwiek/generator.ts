@@ -3,14 +3,14 @@
 // dźwięk w obu. Ziarno = klucz stadionu + typ + licznik zdarzenia, więc każde kopnięcie i każdy gwizdek są inne,
 // a powtórzenie meczu z tym samym kluczem brzmi tak samo.
 import { Los, Praca, Stereo, dodajMono, nowyStereo, oddal, wykonaj, zakres } from "./dsp";
-import { beben, gwizdek, kopniecie, odbicie, type Powierzchnia, type RodzajGwizdka, type RodzajKopniecia } from "./efekty";
+import { beben, gwizdek, huk, syk, kopniecie, odbicie, type Powierzchnia, type RodzajGwizdka, type RodzajKopniecia } from "./efekty";
 import { powiedz } from "./mowa";
 import { glosOsoby, type ProfilStadionu } from "./profil";
 import { dopingP, reakcjaP } from "./tlum";
 
 export type TypZdarzenia =
   | "gwizdek" | "kopniecie" | "odbicie" | "gol" | "golGosci" | "pudlo" | "uuu" | "obrona" | "gwizdy" | "buczenie" | "oklaski"
-  | "doping" | "beben" | "okrzykZawodnika" | "okrzykTrenera" | "okrzykBramkarza" | "okrzykKibica";
+  | "doping" | "beben" | "okrzykZawodnika" | "okrzykTrenera" | "okrzykBramkarza" | "okrzykKibica" | "huk" | "syk";
 export interface ParametryZdarzenia {
   sila?: number;
   /** Rodzaj gwizdka / kopnięcia. */
@@ -66,6 +66,8 @@ export function* wygenerujP(typ: TypZdarzenia, par: ParametryZdarzenia, p: Profi
       const pow = par.powierzchnia ?? (p.murawa === "sztuczna" ? "sztuczna" : "murawa");
       return mono(odbicie(pow === "murawa" && p.murawa === "sztuczna" ? "sztuczna" : pow, S, los, sr, p.slupekStal), par.odleglosc ?? 20, pow === "slupek" || pow === "poprzeczka" ? 0.6 : 0.3);
     }
+    case "huk": return mono(huk(S, los, sr), par.odleglosc ?? 60, 0.85);
+    case "syk": return mono(syk(par.sek ?? 2.2, S, los, sr), par.odleglosc ?? 40, 0.3);
     case "beben": return mono(beben(p.bebenF, S, los, sr), par.odleglosc ?? 30, 0.5, true);
     case "okrzykZawodnika": return glosOkrzyku(ZAWODNIK, "zawodnik", 20);
     case "okrzykTrenera": return glosOkrzyku(TRENER, "trener", 9);

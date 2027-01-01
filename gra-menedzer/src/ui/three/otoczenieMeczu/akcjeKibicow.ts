@@ -20,7 +20,8 @@ import { animuj, gest, gestZgiety, wDloni, type Postac } from "../zawodnik3d";
 import { czytelnaZObuStron, ulozNaTrybunie } from "../zasoby/naTrybunie";
 import { zwolnijScene } from "../sprzatanie";
 import { flagaKibicow } from "./flagiKibicow";
-import { racaNaMurawie } from "./sceneria3d";
+import { dzwiekMeczu } from "../../dzwiek/dzwiekMeczu";
+import { pirotechnikaMurawy, planPiro, type RodzajPiro } from "./pirotechnikaMurawy";
 import { teksturaKola } from "../zasoby/race";
 import { blyskiSektora, dymSektora, pozaTrzymania, raca as srodekRaca, raceWsrodKibicow, stroboskop, swiecaDymna, wDlonZacisnieta, type SrodekWDloni } from "../srodkiPirotechniczne3d";
 import { kombinezonGrupy, zamaskowany } from "../zamaskowani3d";
@@ -36,7 +37,7 @@ import { lodPostaci, type DaneMeczu, type LudzieOtoczenia } from "../otoczenieNo
 
 type Sektor = "gospodarzy" | "gosci";
 interface Efekt { obj: THREE.Object3D; t: number; typ: "postac" | "dron" | "balon" | "ogien"; g: THREE.Object3D; p?: Postac; /** wysokość stóp (dach) */ y: number }
-export interface AkcjeKibicow { kroki: (() => void)[]; klatka: (o: { t: number; dt: number; m: MeczLive; kam: THREE.Vector3; kamera: THREE.Camera; ludzie: LudzieOtoczenia; /** race płoną (s) */ raceT: number; /** środki oprawy z generatora (render.pirotechnika): kolor świec dymnych, stroboskopy; brak — same race */ srodki?: { dym?: string; stroboskopy?: boolean }; /** grupa stoi już zamaskowana, race za chwilę (s) */ raceZa: number; /** pozycje rac */ race?: THREE.BufferAttribute }) => { /** czas rac do zapalenia (s) — pirotechnika z akcji */ race: number }; zwolnij: () => void; stan: () => object }
+export interface AkcjeKibicow { kroki: (() => void)[]; /** SW4: rzut na murawę (studio i testy: `tylko` = wymuszone rodzaje) */ rzucPiro: (sektor: Sektor, min: number, tylko?: RodzajPiro[]) => void; /** studio: przesuń zdarzenie o tyle sekund */ przewinPiro: (sek: number) => void; klatka: (o: { t: number; dt: number; m: MeczLive; kam: THREE.Vector3; kamera: THREE.Camera; ludzie: LudzieOtoczenia; /** race płoną (s) */ raceT: number; /** środki oprawy z generatora (render.pirotechnika): kolor świec dymnych, stroboskopy; brak — same race */ srodki?: { dym?: string; stroboskopy?: boolean }; /** grupa stoi już zamaskowana, race za chwilę (s) */ raceZa: number; /** pozycje rac */ race?: THREE.BufferAttribute }) => { /** czas rac do zapalenia (s) — pirotechnika z akcji */ race: number }; zwolnij: () => void; stan: () => object }
 
 /** Strumień armatki: zwarty rdzeń z działka, dalej rozpada się na mgłę i rozbryzg tam, gdzie uderza. */
 function strumienWody(): THREE.Group {
@@ -137,7 +138,8 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
     krzesla.position.set(srAw.x, 0, sg * (SZ / 2 + 4.6)); grupa.add(krzesla); };
 
   // —— akcje specjalne: dach trybuny, dron z flagą, balony, płonąca kukła ——
-  const efekty: Efekt[] = [], grupy: { g: THREE.Object3D; do: number }[] = [], racaM = racaNaMurawie(); grupa.add(racaM.obj);
+  const efekty: Efekt[] = [], grupy: { g: THREE.Object3D; do: number }[] = [], piroM = pirotechnikaMurawy(lekki, !!k.noc); grupa.add(piroM.grupa); let piroCisza = 0, przewin = 0; const uchoP = new THREE.Vector3();
+  /** SW4: rzut z sektora — zestaw i miejsca z ziarna meczu i minuty */ const rzucPiro = (sektor: Sektor, min: number, tylko?: RodzajPiro[]) => { const kl = kit(sektor), g = sektor === "gosci", s = { x: g ? zg * (DL / 2 + 9) : -(DL / 2 + 9), y: 3.6, z: g ? -SZ / 2 + 8 : 0 }, l = planPiro(ziarno + min * 131 + (g ? 7 : 0), { sektor: s, DL, SZ, barwy: [kl.baza, kl.dodatek], bogata: m.kultura?.[g ? "gosc" : "dom"]?.pirotechnika ?? 0.5 }); if (tylko) tylko.forEach((r, i) => { if (l[i]) l[i].rodzaj = r; else l.push({ ...l[i % l.length], rodzaj: r, cel: l[i % l.length].cel.clone().add(new THREE.Vector3(2 + i, 0, 1.5 * i)), za: i }); }); piroM.start(l); piroCisza = 5; };
   const usunGrupe = (g: THREE.Object3D) => { for (let i = efekty.length - 1; i >= 0; i--) if (efekty[i].g === g) efekty.splice(i, 1); g.removeFromParent(); try { zwolnijScene(g); } catch { /* — */ } };
   let awanturaT = 0, ostWiz = m.wizualTeraz ? m.wizualTeraz.typ + m.wizualTeraz.min : "", ostTrans = m.transparentTeraz ? m.transparentTeraz.tekst + m.transparentTeraz.min : "", czas = 0, zapalRace = 0;
   /** wysokość dachu trybuny w tym miejscu (dawniej stałe 15 m — na wyższych stadionach wypadało na górnym poziomie, nie na dachu) */
@@ -157,7 +159,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
       for (let i = 0; i < 11; i++) { const u = i / 10, f = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, opacity: 0.75 - u * 0.35, blending: THREE.AdditiveBlending, depthWrite: false })); f.position.set((los(i) - 0.5) * 0.45 * (1 - u * 0.5), u * 0.85, 0.12); f.scale.set(0.34 - u * 0.2, 0.55 - u * 0.25, 1); o.add(f); }
       for (let i = 0; i < 9; i++) { const u = i / 8, f = new THREE.Sprite(new THREE.SpriteMaterial({ map: dm, transparent: true, opacity: 0.5 * (1 - u * 0.7), depthWrite: false })); f.position.set((los(i + 20) - 0.5) * 0.5 + u * 0.9, 1.1 + u * 2.6, -0.1); f.scale.setScalar(0.6 + u * 1.3); o.add(f); }
       o.position.set(xS, 5.4, zS + 0.1); g.add(o); efekty.push({ obj: o, t: 0, typ: "ogien", g, y: 5.4 }); }
-    if (typ === "pirotechnika") { zapalRace = 9; if (/murawę/.test(mL.komentarz.find((c) => c.typ === "kibice")?.tekst ?? "")) racaM.start(xS + (los(1) - 0.5) * 12, Math.sign(zS) * (SZ / 2 - 2 - los(2) * 5)); } // raca na murawie: gra przerwana (silnik: przerwaRac)
+    if (typ === "pirotechnika") { zapalRace = 9; if (/murawę/.test(mL.komentarz.find((c) => c.typ === "kibice")?.tekst ?? "")) rzucPiro(sektor, mL.min); } // raca na murawie: gra przerwana (silnik: przerwaRac)
     grupa.add(g); grupy.push({ g, do: czas + 30 });
   };
 
@@ -262,7 +264,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
         else if (e.typ === "postac" && e.p) { e.p.poza = "radosc"; e.p.pozaT = 9; animuj(e.p, 0, dt); e.obj.position.y = e.y + Math.abs(Math.sin(e.t * 6)) * 0.3; }
         if (e.p) lodPostaci(e.p, kam, kamera); }
       while (grupy.length && grupy[0].do < czas) usunGrupe(grupy.shift()!.g);
-      racaM.krok(dt);
+      if (piroM.aktywna()) { piroCisza -= dt; piroM.wolnoGasic(piroCisza <= 0 /* zanim porządkowi wbiegną, sędzia zdąży zatrzymać grę */); } uchoP.copy(kam); const krokP = (d: number) => piroM.krok(d, { podejdz: ludzie.podejdz, dzwiek: (typ, gdzie, sila) => { const od = uchoP.distanceTo(gdzie); setTimeout(() => dzwiekMeczu.zdarzenie(typ, { sila, odleglosc: Math.max(12, od), skad: "boisko" }), (od / 343) * 1000); } }); for (; przewin > 0; przewin -= 0.04) { piroCisza -= 0.04; piroM.wolnoGasic(piroCisza <= 0); krokP(0.04); } krokP(dt); /* huk dochodzi z opóźnieniem zależnym od odległości */
       // incydenty: wtargnięcie i bójka nieopanowana (armatka); zadyma: armatka przy policji i oporze
       const z = mL.zadyma; if (z && !z.koniec && z.armatka && (z.faza === "opor" || z.faza === "policja") && armatkaT <= 0) armatkaT = 6;
       if ((mL.incydenty ?? []).length > ostInc) { const inc = mL.incydenty![mL.incydenty!.length - 1]; ostInc = mL.incydenty!.length; const zSek = inc.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xSek = inc.sektor === "gosci" ? zg * (DL / 2 - 10) : 0;
@@ -294,7 +296,8 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
       if (maski && pali && race) { pirotechnicy.forEach((q, i) => { const j = (i * 7 + 3) % race.count; if (q.trzyma?.rodzaj === "raca") { q.trzyma.obj.updateWorldMatrix(true, false); q.trzyma.obj.localToWorld(wyl.set(0, q.trzyma.wylot, 0)); race.setXYZ(j, wyl.x, wyl.y, wyl.z); } else race.setXYZ(j, q.x, -60, q.z); }); race.needsUpdate = true; wersjaRac = race.version; }
       return { race: zapalRace };
     },
-    stan: () => ({ pirotechnicy: pirotechnicy.length, awanturaT: +awanturaT.toFixed(1), moc: +moc.toFixed(2), dym: { zrodla: wsrod.dymiace.length, widac: dym.obj.visible, blyski: +mocS.toFixed(2) }, grupa: pirotechnicy.filter((q) => q.p.g.parent).slice(0, 3).map((q) => q.p.g.position.toArray().map((v) => +v.toFixed(1))), armatka: !!armatka, armatkaT, intruzT, transparent: !!transparent, efekty: efekty.length, raca: racaM.aktywna() }),
+    rzucPiro: (sektor, min, tylko) => rzucPiro(sektor, min, tylko), przewinPiro: (sek) => { przewin = sek; },
+    stan: () => ({ piro: piroM.stan(), pirotechnicy: pirotechnicy.length, awanturaT: +awanturaT.toFixed(1), moc: +moc.toFixed(2), dym: { zrodla: wsrod.dymiace.length, widac: dym.obj.visible, blyski: +mocS.toFixed(2) }, grupa: pirotechnicy.filter((q) => q.p.g.parent).slice(0, 3).map((q) => q.p.g.position.toArray().map((v) => +v.toFixed(1))), armatka: !!armatka, armatkaT, intruzT, transparent: !!transparent, efekty: efekty.length, raca: piroM.aktywna() }),
     zwolnij() { oddajMiejsca(); if (krzesla && !krzesla.parent) grupa.add(krzesla); for (const x of pirotechnicy) if (!x.p.g.parent) grupa.add(x.p.g); if (intruz && !intruz.g.parent) grupa.add(intruz.g); }, // odpięte wracają do drzewa — sprząta je otoczenie
   };
 }

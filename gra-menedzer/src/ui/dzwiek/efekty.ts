@@ -178,6 +178,20 @@ export function klask(los: Los, sr: number, g = 1): Float32Array {
   return out;
 }
 
+/** SW4: wystrzał petardy albo rakiety — trzask, niski „dół” i ogon odbić od trybun. MODEL. */
+export function huk(sila: number, los: Los, sr: number): Float32Array {
+  const S = zakres(sila, 0.1, 1.2), n = Math.ceil(1.6 * sr), out = new Float32Array(n), lp = new Bq(sr, "lp", 420, 0.7), hp = new Bq(sr, "hp", 900, 0.7), f = los.od(48, 66); let faza = 0;
+  const odb = [0.07, 0.13, 0.21, 0.34].map((t) => t * los.od(0.85, 1.2));
+  for (let i = 0; i < n; i++) { const t = i / sr, w = los.z(); faza += (f * (1 + 1.6 * Math.exp(-t / 0.03))) / sr; let ob = Math.exp(-t / 0.05); for (const [j, o] of odb.entries()) if (t > o) ob += (0.34 / (j + 1)) * Math.exp(-(t - o) / 0.12); out[i] = S * Math.min(1, t / 0.0008) * (hp.p(w) * Math.exp(-t / 0.012) * 0.8 + lp.p(w) * ob * 1.5 + Math.sin(2 * Math.PI * faza) * Math.exp(-t / 0.11) * 0.7); }
+  return out;
+}
+/** SW4: syk palącej się racy albo świecy tuż po upadku. */
+export function syk(sek: number, sila: number, los: Los, sr: number): Float32Array {
+  const n = Math.ceil(zakres(sek, 0.4, 5) * sr), out = new Float32Array(n), bp = new Bq(sr, "bp", los.od(3200, 4600), 0.8); let fal = 1;
+  for (let i = 0; i < n; i++) { const u = i / n; if (i % 400 === 0) fal = 0.75 + 0.25 * los.f(); out[i] = bp.p(los.z()) * 0.5 * sila * fal * Math.min(1, u * 12) * Math.min(1, (1 - u) * 3); }
+  return out;
+}
+
 // ——— pogoda i otoczenie (pętle stereo) ———
 export const deszcz = (intensywnosc: number, dach: number, sek: number, los: Los, sr: number) => wykonaj(deszczP(intensywnosc, dach, sek, los, sr));
 export function* deszczP(intensywnosc: number, dach: number, sek: number, los: Los, sr: number): Praca<Stereo> {
