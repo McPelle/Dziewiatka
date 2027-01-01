@@ -28,7 +28,7 @@ const w0 = pustaPoza(), M4 = new THREE.Matrix4();
 /** Samo ciało w chwili `t` ruchu (kości, bez siatek). */
 export function ulozCialo(o: Osoba, ob: Obraz, t: number): void {
   const d = ob.droga?.(t) ?? null, r = ob.ruch, G = o.g; G.position.set(d?.x ?? 0, 0, d?.z ?? 0); G.rotation.y = d?.kat ?? 0; G.updateMatrixWorld(true); const C = Math.cos(d?.kat ?? 0), S = Math.sin(d?.kat ?? 0);
-  o.cialo.uloz(poza(r, t, w0), { ruch: r, t, gdzie: (n, out) => { const p = n === "pilka" && ob.pilka?.(t) ? ob.pilka(t)! : ob.gdzie?.[n]; return p ? out.set(p[0], p[1], p[2]) : null; }, miejsce: d ? { x: -(d.x * C - d.z * S), z: -(d.x * S + d.z * C), kat: -d.kat } : undefined }); G.updateMatrixWorld(true);
+  const q = ob.liczby?.(t, w0) ?? { ruch: r, t }; if (!ob.liczby) poza(r, t, w0); o.cialo.uloz(w0, { ruch: q.ruch, t: q.t, gdzie: (n, out) => { const p = n === "pilka" && ob.pilka?.(t) ? ob.pilka(t)! : ob.gdzie?.[n]; return p ? out.set(p[0], p[1], p[2]) : null; }, miejsce: d ? { x: -(d.x * C - d.z * S), z: -(d.x * S + d.z * C), kat: -d.kat } : undefined }); G.updateMatrixWorld(true);
 }
 /** Ciało w chwili `t` ruchu i położenia wierzchołków w świecie; `co` — tylko te części. */
 export function uloz(o: Osoba, ob: Obraz, t: number, co?: readonly string[]): void { ulozCialo(o, ob, t); siatkiOsoby(o, co); }
