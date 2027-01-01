@@ -45,6 +45,7 @@ export const GLSL_LOS_MIEJSCA = "float losMiejsca(vec2 p, float ind, float w) { 
 export function dolKibica(ind: number, vD: number, d4: number, d2: number): { spodnie: [number, number, number]; buty: [number, number, number] } {
   const j = fr1(ind * 83.1 + vD * 17.7), t = fr1(ind * 57.3 + vD * 29.9), L = (c: number[]) => c.map((x) => x ** 2.2) as [number, number, number];
   const s = d4 < 0.45 ? [0.13 + 0.26 * j, 0.19 + 0.29 * j, 0.32 + 0.3 * j] : d4 < 0.7 ? [0.07 + 0.09 * j + 0.03 * t, 0.07 + 0.09 * j, 0.08 + 0.1 * j] : d4 < 0.85 ? [0.25 + 0.2 * j, 0.26 + 0.2 * j, 0.28 + 0.2 * j - 0.05 * t] : [0.42 + 0.25 * j, 0.36 + 0.24 * j, 0.26 + 0.22 * j - 0.08 * t]; // dżins, czerń, dres, bojówki / chino
+  if (U_UBIOR.uLato.value > 0.5) { const B = (m: number[], g: number) => m.map((x) => x * g); const q = d4 < 0.3 ? B([0.78, 0.72, 0.6], 0.85 + 0.25 * j) : d4 < 0.5 ? [0.35 + 0.2 * j, 0.5 + 0.15 * j, 0.66 + 0.12 * j] : d4 < 0.7 ? [0.9, 0.88, 0.84] : d4 < 0.8 ? [0.78, 0.36 + 0.3 * j, 0.3] : [0.5, 0.62 + 0.1 * j, 0.5]; s.splice(0, 3, ...q); } /* EM1: jasne i kolorowe szorty, 1:1 z GLSL (kibic3d) */
   const k = fr1(d2 * 31.7), b = d2 > 0.6 ? [0.78 + 0.16 * k, 0.78 + 0.15 * k, 0.76 + 0.14 * k] : d2 > 0.42 ? [0.2 + 0.25 * k, 0.12 + 0.16 * k, 0.07 + 0.1 * k] : d2 > 0.3 ? [0.12 + 0.5 * k, 0.16 + 0.2 * t, 0.25 + 0.4 * (1 - k)] : [0.05 + 0.08 * k, 0.05 + 0.08 * k, 0.06 + 0.08 * k]; return { spodnie: L(s), buty: L(b) }; // białe, brązowe, kolorowe, czarne
 }
 export const GLSL_DOL_KIBICA = /* glsl */ `

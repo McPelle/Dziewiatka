@@ -57,7 +57,7 @@ const FLAG_LEKKO = 10;
 const KROKI_POSTACI = 20; // w tym kawałki mapy skóry przy pierwszej postaci w sesji (puste kroki ~0 ms)
 
 /** ilu kibiców naraz jest modelem zawodnika na szczeblach jakości 0–3 (telefon zwykle 2): zbliżenie na trybunę najwyżej ok. 25% cięższe od kadru meczowego */
-const LIMIT_Z_BLISKA = [6, 8, 10, 16];
+const LIMIT_Z_BLISKA = [6, 8, 10, 24];
 /** hala i plaża: trybuna jest tuż przy kamerze, bliższy model ma cały pierwszy plan */
 const LIMIT_HALA = [6, 16, 16, 16];
 /** wysokość kadru w pikselach (próg „z bliska” dla kibiców) */
@@ -78,11 +78,11 @@ function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
   const kb = kibiceZBliska(k.stadion, k.scena, { klucz: `hala-${k.m.dom.klubId}`, lekka: k.profil === "lekki", osob: 16, bezElity: true }); kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, k.jakosc))]); let i = 0, nrL = 0; const krok = () => { if (i < kb.kroki.length) kb.kroki[i++](); };
   const zdejmijNadruki = nadrukiKoszulek(k);
   const bb = new THREE.Group(); k.scena.add(bb); // KS5: hala i plaża bez bębna, młyna, rac i opraw
-  try { (globalThis as { __kibiceZBliska?: unknown }).__kibiceZBliska = kb.stan; } catch { /* diagnostyka */ }
+  try { (globalThis as { __kibiceZBliska?: unknown }).__kibiceZBliska = kb.stan; (globalThis as { __reakcjaHali?: unknown }).__reakcjaHali = (...a: Parameters<typeof rea.wymus>) => rea.wymus(...a); } catch { /* diagnostyka */ }
   const obs = ludzieHali(k, bb); let j = 0; const krokO = () => { if (j < obs.kroki.length) obs.kroki[j++](); }; // stewardzi, fotoreporterzy i operator przy boisku (G137)
   const nz = (i: 0 | 1) => k.druzyny?.[i]?.nazwa ?? k.s.kluby[i ? k.m.gosc.klubId : k.m.dom.klubId]?.nazwa ?? "", rea = rezyserReakcji({ stadion: k.stadion, dom: nz(0), gosc: nz(1), mecz: `hala|${k.s.sezon}|${k.s.kolejka ?? 0}|${nz(0)}-${nz(1)}`, stawka: 0.3, derby: false, spokojnie: true }); // EM1: zwykli kibice, spokojniej
   const kroki = [...kb.kroki.map(() => krok), ...obs.kroki.map(() => krokO)];
-  return { kroki, klatka(_t, dt, { m, kamera, pilka, powtorka }) { while (i < kb.kroki.length) krok(); while (j < obs.kroki.length) krokO(); obs.klatka(dt, kamera, powtorka ? undefined : pilka); obs.koniecPokazu(); if (!powtorka) rea.krok(dt, { gd: (m ?? k.m).gd, gg: (m ?? k.m).gg, min: (m ?? k.m).min, koniec: !!(m ?? k.m).koniec }); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, klatkaPrzed: (t, dt, { kamera }) => obs.przed(t, dt, kamera), zwolnij: () => { rea.zwolnij(); bezDiagnostyki("__kibiceZBliska", kb.stan); kb.zwolnij(); obs.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } bb.clear(); kroki.length = 0; } };
+  return { kroki, klatka(_t, dt, { m, kamera, pilka, powtorka }) { while (i < kb.kroki.length) krok(); while (j < obs.kroki.length) krokO(); obs.klatka(dt, kamera, powtorka ? undefined : pilka); obs.koniecPokazu(); if (!powtorka) rea.krok(dt, { gd: (m ?? k.m).gd, gg: (m ?? k.m).gg, min: (m ?? k.m).min, koniec: !!(m ?? k.m).koniec }); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, klatkaPrzed: (t, dt, { kamera }) => obs.przed(t, dt, kamera), zwolnij: () => { rea.zwolnij(); bezDiagnostyki("__reakcjaHali"); bezDiagnostyki("__kibiceZBliska", kb.stan); kb.zwolnij(); obs.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } bb.clear(); kroki.length = 0; } };
 }
 
 export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null {
@@ -109,7 +109,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   let interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
   const kam = new THREE.Vector3();
   // 2.2.0: najbliżsi kamery kibice — ten sam model co zawodnicy (three/kibiceZBliska); dalej tłum w instancjach
-  const kbl = pusto || k.powtorkaAkcji ? null : kibiceZBliska(k.stadion, root, { klucz: d.idM, lekka: lekki, osob: k.jakosc >= 3 ? 16 : 10 });
+  const kbl = pusto || k.powtorkaAkcji ? null : kibiceZBliska(k.stadion, root, { klucz: d.idM, lekka: lekki, osob: k.jakosc >= 3 ? 24 : 10 });
   // akcje kibiców ze starej sceny: transparent, dron / balony / kukła / dach, pirotechnicy, armatka, wtargnięcie (otoczenieMeczu/akcjeKibicow)
   const akcje = akcjeKibicow(k, root, d, uFlagi); let ostZmian = m.zmianyLog?.length ?? 0;
   kbl?.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, k.jakosc))]);

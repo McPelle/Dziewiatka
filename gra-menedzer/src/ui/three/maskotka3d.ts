@@ -44,7 +44,7 @@ export function projektMaskotki(nazwa: string, barwy: [string, string]): Projekt
   return P("okragle", barwy[0], "#f4f1ea", "#f6f2ea", barwy[1]);
 }
 
-export interface Maskotka3D { g: THREE.Group; aktualizuj: (dt: number, radosc: boolean) => void; projekt: ProjektMaskotki; trojkatow: number }
+export interface Maskotka3D { g: THREE.Group; aktualizuj: (dt: number, radosc: boolean, smutek?: number) => void; projekt: ProjektMaskotki; trojkatow: number }
 
 // ——— bryła z pola odległości ———
 type V3 = [number, number, number];
@@ -212,7 +212,7 @@ export function zbudujMaskotke(nazwa: string, barwy: [string, string], o: OpcjeM
   /** ręce: `r` — odwiedzenie barku w bok (0 — w dół, 2,4 — nad głowę), `z` — zgięcie łokcia */
   const reka = (l: boolean, r: number, z: number, wp = 0) => { const s = l ? 1 : -1; kosci[l ? RL : RP].rotation.set(wp, 0, s * (r - 0.12)); kosci[l ? PL : PP].rotation.set(-z * 0.5, 0, s * z * 0.6); };
   const noga = (l: boolean, x: number, k: number) => { kosci[l ? UL : UP].rotation.x = -x; kosci[l ? LL : LP].rotation.x = k; };
-  const aktualizuj = (dt: number, radosc: boolean) => {
+  let smT = 0; const aktualizuj = (dt: number, radosc: boolean, smutek = 0) => { smT += (smutek - smT) * Math.min(1, dt * 2.5);
     t += dt * (0.7 + E * 0.8); if (radosc) radT = 4; radT = Math.max(0, radT - dt); const gw = kosci[GLO].rotation, tw = kosci[TUL].rotation, m = kosci[MIED];
     if (radT > 0) { // gol gospodarzy: podskoki z rękami w górze i obrót; przed odbiciem ugięte kolana
       const f = Math.sin(t * 7), s = Math.max(0, f), u = Math.max(0, -f) * 0.35; m.position.y = baza + s * 0.3 * (0.6 + E * 0.6) - u * 0.12; obrot += dt * (2 + E * 3) * (H > 0.5 ? 1 : 0.4); reka(true, 2.35 + Math.sin(t * 9) * 0.2, 0.25); reka(false, 2.35 - Math.sin(t * 9) * 0.2, 0.25); gw.set(-0.12, 0, Math.sin(t * 7) * 0.12); tw.set(u * 0.4, 0, 0); noga(true, u, u * 1.9); noga(false, u, u * 1.9);
@@ -220,6 +220,8 @@ export function zbudujMaskotke(nazwa: string, barwy: [string, string], o: OpcjeM
       obrot = Math.abs(obrot % (Math.PI * 2)) < 0.05 ? 0 : (obrot % (Math.PI * 2)) * Math.max(0, 1 - dt * 3); const tan = H > 0.55 && Math.sin(t * 0.35) > 0.6, mach = Math.max(0, Math.min(1, Math.sin(t * 0.9) * 2.2)), k = Math.sin(t * (tan ? 4 : 1.4));
       m.position.y = baza - (tan ? Math.abs(Math.sin(t * 4)) * 0.03 : 0); if (tan) { reka(true, 1.1 + Math.sin(t * 4) * 0.5, 0.9); reka(false, 1.1 - Math.sin(t * 4) * 0.5, 0.9); } else { reka(true, 0.22 + mach * (1.75 + E * 0.4 + Math.sin(t * 6) * 0.1), 0.25 + mach * (0.55 + Math.sin(t * 6) * 0.45)); if (c.flaga) { kosci[RP].rotation.set(-1.25 + Math.sin(t * 2.6) * 0.1, 0, -0.25 + Math.sin(t * 2.6) * 0.42); kosci[PP].rotation.set(-0.35, 0, 0); } else reka(false, 0.24 + k * 0.03, 0.35); }
       tw.set(0, 0, k * (tan ? 0.1 : 0.03)); gw.set(0, Math.sin(t * 0.6) * 0.3, -k * 0.04); const n = tan ? Math.sin(t * 4) * 0.22 : 0; noga(true, Math.max(0, n), Math.max(0, n) * 1.6); noga(false, Math.max(0, -n), Math.max(0, -n) * 1.6); }
+    if (smT > 0.02 && radT <= 0) { // strata i porażka: zwieszona głowa, opuszczone łapy, kręci głową z niedowierzaniem
+      const w = smT; gw.set(0.42 * w, Math.sin(t * 2.2) * 0.28 * w, 0); tw.set(0.2 * w, 0, 0); m.position.y = baza - 0.02 * w; reka(true, 0.1, 0.2); if (!c.flaga) reka(false, 0.1, 0.2); noga(true, 0, 0); noga(false, 0, 0); }
     m.rotation.y = obrot; };
   aktualizuj(0, false);
   return { g, aktualizuj, projekt: pr, trojkatow };

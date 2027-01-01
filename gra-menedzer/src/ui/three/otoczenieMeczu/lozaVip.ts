@@ -8,13 +8,16 @@ import type { WarunkiOsoby } from "../../ubiorOsob";
 import { postacOsoby } from "../osoby3d";
 import { posadzOsobe, SIAD_KRZESLO } from "../posadzOsobe";
 import { animuj, gestZgiety, type Postac } from "../zawodnik3d";
+import { reakcjaRoli } from "../../../engine/generatorKibicow/reakcje";
+import { REAKCJE_TERAZ } from "../zasoby/kibic3d";
+import { uniformyTlumu } from "../stadion3d";
 import { rzadVip, type Miejsce } from "./rzadVip";
 import { lodPostaci } from "../otoczenieNowejSceny/ludzie";
 
 export interface LozaVip { g: THREE.Group; kroki: (() => void)[]; klatka: (dt: number, kam: THREE.Vector3, kamera: THREE.Camera) => void }
 
 export function lozaVip(o: { s: StanGry; klubId: string; stadion: THREE.Object3D; wOs: WarunkiOsoby; lekki: boolean }): LozaVip {
-  const g = new THREE.Group(); g.name = "goscieHonorowi"; const osoby: { p: Postac; k: THREE.Group; y: number; t: number }[] = []; let nr = 0; let miejsca: Miejsce[] = [], tlum: THREE.InstancedMesh | null = null, nrMaks = 0;
+  const g = new THREE.Group(); g.name = "goscieHonorowi"; const osoby: { p: Postac; k: THREE.Group; y: number; t: number }[] = []; let nr = 0; let czasT = 0; let miejsca: Miejsce[] = [], tlum: THREE.InstancedMesh | null = null, nrMaks = 0;
   const znajdz = () => { const M = new THREE.Matrix4(), v = new THREE.Vector3(), siatki: THREE.InstancedMesh[] = [], zero = new THREE.Matrix4().makeScale(0, 0, 0), l: Miejsce[] = []; o.stadion.traverse((q) => { const im = q as THREE.InstancedMesh; if (im.isInstancedMesh && /^kibice(3d)?:S/.test(im.name)) siatki.push(im); }); tlum = siatki.find((q) => q.name.startsWith("kibice:")) ?? null;
     for (const im of siatki) if (im.name.startsWith("kibice:")) for (let i = 0; i < im.instanceMatrix.count; i++) { im.getMatrixAt(i, M); v.setFromMatrixPosition(M); l.push({ x: v.x, y: v.y, z: v.z }); }
     miejsca = rzadVip(l); if (!miejsca.length) return; // figury tłumu z tych krzesełek znikają: siedzą na nich goście
@@ -25,5 +28,6 @@ export function lozaVip(o: { s: StanGry; klubId: string; stadion: THREE.Object3D
     const p = postacOsoby(kto === 0 ? "prezes" : "vip", os.osoba, o.wOs, { dna: os.dna, budowa: os.budowa, seed: 820 + i, lekka: o.lekki }, false), k = new THREE.Group(); p.poza = "siedzi"; p.pozaT = 999; p.g.traverse((q) => { q.castShadow = false; });
     k.position.set(m.x, m.y - 0.5, m.z); k.rotation.y = Math.atan2(-m.x * 0.35, -m.z); k.add(p.g); g.add(k); osoby.push({ p, k, y: m.y + 0.02, t: 0 }); };
   return { g, kroki: [znajdz, ...Array.from({ length: 6 }, (_, i) => () => posadz(i))],
-    klatka(dt, kam, kamera) { nr++; const lim = tlum?.userData.limKib as ((c: THREE.Camera) => number) | undefined; g.visible = !lim || lim(kamera) > nrMaks; if (!g.visible) return; /* trybuna schowana, bo kamera stoi w niej — goście też */ osoby.forEach((q, i) => { q.t += dt; const d = q.k.position.distanceTo(kam), co = d < 25 ? 1 : d < 60 ? 3 : 12; if ((nr + i) % co) return; q.p.poza = "siedzi"; q.p.pozaT = 1; animuj(q.p, 0, q.t); q.t = 0; for (const r of [0, 1] as const) { const s = r ? 1 : -1; gestZgiety(q.p, r, [s * 0.1, -1, 0.28], [-s * 0.12, -0.42, 1]); } /* dłonie na udach */ posadzOsobe(q.p.rig?.korzen, q.k, SIAD_KRZESLO(q.y)); lodPostaci(q.p, kam, kamera); }); } };
+    klatka(dt, kam, kamera) { nr++; czasT += dt; const R = REAKCJE_TERAZ[0], tR = R ? uniformyTlumu().uCzas.value - R.od : 0; const lim = tlum?.userData.limKib as ((c: THREE.Camera) => number) | undefined; g.visible = !lim || lim(kamera) > nrMaks; if (!g.visible) return; /* trybuna schowana, bo kamera stoi w niej — goście też */ osoby.forEach((q, i) => { q.t += dt; const d = q.k.position.distanceTo(kam), co = d < 25 ? 1 : d < 60 ? 3 : 12; if ((nr + i) % co) return; const rr = reakcjaRoli("vip", R?.r ?? null, ((i + 1) * 0.618) % 1, tR), stoi = rr.wstaje; q.p.poza = stoi ? "stoi" : "siedzi"; q.p.pozaT = 1; animuj(q.p, 0, q.t); q.t = 0;
+      if (rr.brawo) { const kl = 0.5 + 0.5 * Math.sin(czasT * (11 + 2.3 * i) + i), x = 0.16 + 0.2 * kl; gestZgiety(q.p, 0, [-0.34, -0.8, 0.45], [x, 0.42, 0.9]); gestZgiety(q.p, 1, [0.34, -0.8, 0.45], [-x, 0.42, 0.9]); } else if (stoi) { /* ręce przy ciele */ } else for (const r of [0, 1] as const) { const s = r ? 1 : -1; gestZgiety(q.p, r, [s * 0.1, -1, 0.28], [-s * 0.12, -0.42, 1]); } /* dłonie na udach */ if (stoi) { q.p.g.position.z = 0.3; q.k.position.y = q.y - 0.47; /* stopień rzędu: punkt miejsca leży 0,45 m nad nim */ } else { q.p.g.position.z = 0; posadzOsobe(q.p.rig?.korzen, q.k, SIAD_KRZESLO(q.y)); } lodPostaci(q.p, kam, kamera); }); } };
 }

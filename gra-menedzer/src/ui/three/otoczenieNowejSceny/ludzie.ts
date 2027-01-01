@@ -4,6 +4,8 @@
 // Opis zasad i budżetu — nagłówek index.ts.
 import { zacisnijNa } from "../chwyty";
 import * as THREE from "three";
+import { reakcjaRoli } from "../../../engine/generatorKibicow/reakcje";
+import { REAKCJE_TERAZ } from "../zasoby/kibic3d";
 import type { KontekstOtoczenia, KontekstPostaci } from "../../mecz3d/haki";
 import { strojRezerwowegoMeczu } from "../../mecz3d/ubiorPostaci";
 import type { Klub } from "../../../engine/types";
@@ -223,6 +225,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   }
 
   // służby: stewardzi parami wzdłuż czterech stron boiska (kierownik ochrony i stewardzi z etatu klubu — trwałe osoby)
+  const lekkiUsmiech = (p: Postac, u: number): void => { p.g.traverse((x) => { const m = x as THREE.Mesh, d = m.morphTargetDictionary, w = m.morphTargetInfluences; if (!d || !w) return; const b = (m.userData.ustaSpocz ??= {}) as Record<string, number>; for (const n of ["e_usmL", "e_usmP"]) if (d[n] !== undefined) { b[n] ??= w[d[n]]; w[d[n]] = b[n] + u; } }); }; /* kąciki ust o `u` wyżej niż w spoczynku tej osoby */
   const stewardzi: { o: Osoba; baza: THREE.Vector3; ry: number }[] = [];
   const ileSt = otoP.sluzby.ile;
   const obsada = Array.from({ length: ileSt }, (_, i) => postacSwiata(s, m.dom.klubId, i === 0 ? "kierownikOchrony" : "steward", i === 0 ? 0 : i - 1, { rola: "porzadkowy", kontekst: m.dom.klubId, nr: i, osoba: `steward-${m.dom.klubId}-${i}` }));
@@ -381,6 +384,8 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       const skok = kam.distanceToSquared(ostKam) > 64; if (skok) ostKam.copy(kam); // cięcie kamery (> 8 m) — od razu, jak Mecz3D
       if ((klatkaNr % 10 === 0 || skok) && !tylkoSylwetki) for (const o of postacie) { const dal = o.p!.g.position.distanceToSquared(kam) > progLod * progLod; if (dal !== o.dal) { o.dal = dal; pokazOsobe(o); }
         if (!dal && o.p!.g.visible) lodPostaci(o.p!, kam, kamera, o.wierzch); }
+      // EM1: stewardzi i ochrona patrzą na trybuny; po golu gospodarzy część najwyżej lekko się uśmiechnie (policja nigdy)
+      if (klatkaNr % 15 === 0) { const R = REAKCJE_TERAZ[0], tR = R ? uniformyTlumu().uCzas.value - R.od : 0; stewardzi.forEach(({ o }, i) => { const p = o.p; if (!p?.g.visible) return; const u = reakcjaRoli(i ? "steward" : "ochrona", R?.r ?? null, ((i + 1) * 0.618) % 1, tR).usmiech; if (Math.abs(u - ((p.g.userData.usmiechSl as number | undefined) ?? 0)) > 0.02) { p.g.userData.usmiechSl = u; lekkiUsmiech(p, u); } }); }
       // animacja: lekki oddech i maniery — po kolei 3 postacie na klatkę (pozostałe stoją w ostatniej pozie)
       for (const o of postacie) o.akum += dt;
       for (let n = 0; n < Math.min(3, postacie.length); n++) {

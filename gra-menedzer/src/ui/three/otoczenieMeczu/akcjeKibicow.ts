@@ -25,7 +25,9 @@ import { osobaPilota, pilot3d } from "./pilot3d";
 import { hs, miejsceLadowania, planPilota, type CzescStadionu, type RodzajPilota } from "./pilotPlan";
 import { materialPilki } from "../pilkaTekstura";
 import { pilkaDlaMeczu } from "../../../engine/pilki";
-import { U_WZROK } from "../zasoby/kibic3d";
+import { REAKCJE_TERAZ, U_WZROK } from "../zasoby/kibic3d";
+import { reakcjaRoli } from "../../../engine/generatorKibicow/reakcje"; // EM1: maskotka
+import { uniformyTlumu } from "../stadion3d";
 import { pirotechnikaMurawy, planPiro, type RodzajPiro } from "./pirotechnikaMurawy";
 import { teksturaKola } from "../zasoby/race";
 import { blyskiSektora, dymSektora, pozaTrzymania, raca as srodekRaca, raceWsrodKibicow, stroboskop, swiecaDymna, wDlonZacisnieta, type SrodekWDloni } from "../srodkiPirotechniczne3d";
@@ -269,7 +271,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
   return {
     kroki,
     klatka({ dt, m: mL, kam, kamera, ludzie, raceT, raceZa, race, srodki }) {
-      czas += dt; zapalRace = 0; konni?.klatka(dt, kam, kamera); vip?.klatka(dt, kam, kamera); if (maskotka) { maskotka.aktualizuj(dt, mL.gd > golM); golM = mL.gd; }
+      czas += dt; zapalRace = 0; konni?.klatka(dt, kam, kamera); vip?.klatka(dt, kam, kamera); if (maskotka) { const R = REAKCJE_TERAZ[0], rm = reakcjaRoli("maskotka", R?.r ?? null, 0.5, R ? uniformyTlumu().uCzas.value - R.od : 0); maskotka.aktualizuj(dt, mL.gd > golM || rm.skok, rm.smutek); golM = mL.gd; }
       const tr = mL.transparentTeraz; if (tr && tr.tekst + tr.min !== ostTrans) { ostTrans = tr.tekst + tr.min; if (!pusto) pokazTransparent(tr.tekst, tr.sektor); }
       if (transparent) { transT -= dt; if (transT <= 0) zdejmijTransparent(); else if (++klTr % 2 === 0 || transT > 22.5 || transT < 2) falujPlotno(czas); }
       const wz = mL.wizualTeraz; if (wz && wz.typ + wz.min !== ostWiz) { ostWiz = wz.typ + wz.min; if (!pusto) try { pokazWizual(wz.typ, wz.sektor, mL); } catch { /* — */ } }
