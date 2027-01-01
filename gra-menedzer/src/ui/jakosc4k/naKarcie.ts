@@ -1,7 +1,7 @@
 // 2.3.0 (pamięć iPhone'a): kształty zawodników, ludzi wokół boiska i trybun leżały dwa razy — na karcie graficznej i w pamięci strony (ok. 200 MB), a telefon zamyka grę za sumę obu.
 // Po wysłaniu kopia ze strony znika. Kto jej potrzebuje w trakcie meczu (pomiar, promień, zmiana siatki), dostaje ją z powrotem z karty i od tej chwili zostaje. Przed zamknięciem sceny i przed zejściem
 // gry w tło (system może wtedy zabrać kartę) wszystko wraca na miejsce, więc siatki wspólne dla kolejnych meczów są zawsze całe. Ten sam pomysł działa w nowym meczu 3D (silnik/obraz/naKarcie.ts).
-import * as THREE from "three"; import { jestKsztaltem } from "./morfyBezBuforow";
+import * as THREE from "three"; import { jestKsztaltem } from "./morfyBezBuforow"; import { CiasneKsztalty } from "./ciasneKsztalty";
 
 type Tab = Float32Array | Int8Array | Uint8Array | Int16Array | Uint16Array | Uint32Array;
 type Zrodlo = { array: Tab; usage: number };
@@ -53,9 +53,9 @@ export class NaKarcie {
   /** Wszystko wraca do pamięci strony (gra schodzi w tło albo scena się zamyka). */
   wrocWszystko(): void { for (const a of [...this.oddane.keys()]) this.wroc(a); }
   /** Ile tablic jest teraz tylko na karcie. */ get ile(): number { return this.oddane.size; }
-  private zegar: ReturnType<typeof setTimeout> | null = null;
+  private zegar: ReturnType<typeof setTimeout> | null = null; private ciasne = new CiasneKsztalty(); /** Inne dane oddawane w tym samym rytmie (obrazy). */ dodatek: ((ms: number) => boolean) | null = null;
   /** Pilnuje sceny od wczytywania do końca: po kawałku (4 ms), a gdy wszystko oddane — co 5 s (nowe siatki ze zbliżeń). Zegar ścienny, nie minuty meczu: działa też w przedmeczu i na wolnym telefonie. */
-  pilnuj(s: THREE.Object3D): void { const krok = () => { if (this.stop) return; const ukryta = typeof document !== "undefined" && document.visibilityState === "hidden"; this.zegar = setTimeout(krok, ukryta || this.oddajScene(s, okno().__naKarcieMs ?? 4) ? 5000 : 250); }; this.zegar = setTimeout(krok, 2000); }
+  pilnuj(s: THREE.Object3D): void { const krok = () => { if (this.stop) return; const ukryta = typeof document !== "undefined" && document.visibilityState === "hidden"; const ms = okno().__naKarcieMs ?? 4; this.zegar = setTimeout(krok, ukryta || (this.oddajScene(s, ms) && this.ciasne.scena(s, ms) && (this.dodatek?.(ms) ?? true)) ? 5000 : 250); }; this.zegar = setTimeout(krok, 2000); }
   /** Przed zamknięciem sceny: dane wracają i nic już nie jest oddawane. */
-  koniec(): void { this.stop = true; if (this.zegar) clearTimeout(this.zegar); this.wrocWszystko(); }
+  koniec(): void { this.stop = true; if (this.zegar) clearTimeout(this.zegar); this.wrocWszystko(); this.dodatek = null; /* karta bywa trzymana po meczu: przez ten obiekt nie może trzymać sceny */ }
 }

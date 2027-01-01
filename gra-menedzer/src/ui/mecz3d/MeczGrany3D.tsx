@@ -88,7 +88,7 @@ import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel"
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../three/lodKsztalt";
 import { Zwalnianie } from "./zwolnieniePostaci";
 import { morfyPolowki } from "../jakosc4k/pamiecKarty";
-import { wspolneKsztalty } from "../jakosc4k/morfyBezBuforow"; import { NaKarcie, nieOddawaj, wolnoOddawac } from "../jakosc4k/naKarcie"; import { zapiszTeraz } from "../stabilnosc/wznowienie";
+import { wspolneKsztalty } from "../jakosc4k/morfyBezBuforow"; import { NaKarcie, nieOddawaj, wolnoOddawac } from "../jakosc4k/naKarcie"; import { lekkaGlebiaCieni, ObrazyNaKarcie } from "../jakosc4k/obrazyNaKarcie"; import { zapiszTeraz } from "../stabilnosc/wznowienie";
 import { zwolnijFryzury } from "../three/wlosy/wlosyModelu";
 import { stylGry } from "../three/realizm3d/stylGry";
 import { ulepszObraz } from "../three/jakoscObrazu";
@@ -297,8 +297,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       fz("d_przedRendererem"); miejsceNaScene3D("mecz"); if (TELEFON_APPLE) oddajKarte ??= zajmijKarteMeczem(); u = await utworzRenderer({ nazwa: "mecz-grany", antialias: reg.jakosc.cienie > 0 && !reg.jakosc.bloom /* z kompozytorem płótno dostaje gotowy obraz: jego wygładzanie nic nie daje, a na iPhonie bierze ok. 100 MB */, tylkoWebGL: true }); fz("d_rendererUtworzony");
       if (anul) { u.zwolnij(); return; }
       if (TELEFON_APPLE && wolnoOddawac()) { // siatki tylko na karcie; wracają przed zamknięciem sceny i przed zejściem w tło
-        const nk = (naKarcie = new NaKarcie((u.renderer as THREE.WebGLRenderer).getContext() as WebGL2RenderingContext)), wTle = () => { if (document.visibilityState === "hidden") nk.wrocWszystko(); };
-        document.addEventListener("visibilitychange", wTle); nk.pilnuj(scena); przedZwolnieniem.unshift(() => { document.removeEventListener("visibilitychange", wTle); nk.koniec(); naKarcie = null; }); }
+        const nk = (naKarcie = new NaKarcie((u.renderer as THREE.WebGLRenderer).getContext() as WebGL2RenderingContext)), wr = u.renderer as THREE.WebGLRenderer, ob = new ObrazyNaKarcie(wr.getContext() as WebGL2RenderingContext, (t) => wr.properties.get(t) as { __webglTexture?: WebGLTexture; __version?: number }), wTle = () => { if (document.visibilityState === "hidden") { nk.wrocWszystko(); ob.wrocWszystko(); } }; nk.dodatek = (ms) => ob.porcja(ms);
+        document.addEventListener("visibilitychange", wTle); nk.pilnuj(scena); przedZwolnieniem.unshift(() => { document.removeEventListener("visibilitychange", wTle); nk.koniec(); ob.koniec(); naKarcie = null; }); }
+      if (TELEFON_APPLE) lekkaGlebiaCieni((u.renderer as THREE.WebGLRenderer).getContext() as WebGL2RenderingContext);
       const W = () => el.clientWidth || 390, H = () => el.clientHeight || 700;
       const dopasuj = () => { const r = reg.rozmiar(W(), H(), devicePixelRatio); u!.setPixelRatio(r.ratio); u!.setSize(W(), H()); };
       dopasuj(); el.appendChild(u.domElement); u.domElement.style.display = "block";
