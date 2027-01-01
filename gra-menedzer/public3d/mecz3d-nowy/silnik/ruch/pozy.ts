@@ -4,8 +4,8 @@
 
 const CIALO = ["px", "py", "pz", "pyaw", "ppitch", "proll", "s_pitch", "s_yaw", "s_roll", "h_pitch", "h_yaw", "h_roll", "stab"] as const;
 /** gx, gy — staw palców na podłożu, lift — uniesienie, pitch — pięta w górę, kp/kpe — dokąd patrzy kolano, w — stopa względem miednicy (bx, by, bz) zamiast na podłożu; abd — ręka od uda w górę (52 … −130), sw — wymach w tył,
- *  tw — obrót, el — łokieć, ik — dłoń w punkcie (hx, hy, hz) z łokciem ku (ex, ey, ez), piesc, wskaz — palce, bark — bark w górę, barkp — bark do przodu */
-const STRONA = ["gx", "gy", "lift", "pitch", "yaw", "roll", "kp", "kpe", "w", "bx", "by", "bz", "abd", "sw", "tw", "el", "ik", "hx", "hy", "hz", "ex", "ey", "ez", "piesc", "wskaz", "bark", "barkp"] as const;
+ *  tw — obrót, el — łokieć, ik — dłoń w punkcie (hx, hy, hz) z łokciem ku (ex, ey, ez), piesc, wskaz — palce, bark — bark w górę, barkp — bark do przodu, os — obrót przedramienia wokół ramienia [°] */
+const STRONA = ["gx", "gy", "lift", "pitch", "yaw", "roll", "kp", "kpe", "w", "bx", "by", "bz", "abd", "sw", "tw", "el", "ik", "hx", "hy", "hz", "ex", "ey", "ez", "piesc", "wskaz", "bark", "barkp", "os"] as const;
 export type ParCiala = (typeof CIALO)[number]; export type ParStrony = (typeof STRONA)[number]; export type Par = ParCiala | `L_${ParStrony}` | `R_${ParStrony}`;
 export type Poza = Partial<Record<Par, number>>; /** chwila 0..1 i to, co się zmienia */ export type Klucz = [number, Poza];
 export const PAR: readonly Par[] = [...CIALO, ...STRONA.map((n) => `L_${n}` as Par), ...STRONA.map((n) => `R_${n}` as Par)], NR = Object.fromEntries(PAR.map((n, i) => [n, i])) as Record<Par, number>, ILE = PAR.length, L0 = CIALO.length, R0 = L0 + STRONA.length, ST = Object.fromEntries(STRONA.map((n, i) => [n, i])) as Record<ParStrony, number>;

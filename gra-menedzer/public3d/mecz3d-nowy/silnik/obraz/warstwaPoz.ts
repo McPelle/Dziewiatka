@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { Postac } from "../../../../src/ui/three/zawodnik3d";
 import type { Rig } from "../../../../src/ui/three/pilkarzModel";
 import { CialoPoz, pustaPoza, type Gdzie } from "../ruch/cialoPoz";
-import { L0, poza, R0, ST, type Poza, type Ruch } from "../ruch/pozy";
+import { L0, NR, poza, R0, ST, type Poza, type Ruch } from "../ruch/pozy";
 import { cechy, Los, type Cechy } from "../ruch/skladacz";
 import { ulozUderzenie, type Uderzenie } from "../ruch/uderzenia";
 import { ulozWstawanie } from "../ruch/wstawanie";
@@ -42,5 +42,6 @@ export function ruchZPoz(p: Postac, zl: ZlecRuchu | null, f: number, dt: number,
 const gdzie = (p: Postac, s: Stan): Gdzie => (n, out) => { const zl = s.zl; if (n === "pilka") out.copy(s.pilka); else if (n === "cel" && zl) out.set((zl.pilka[0] + zl.kier[0] * 20) * s.f, 1.2, (zl.pilka[2] + zl.kier[2] * 20) * s.f); else return null; return out.applyMatrix4(M); };
 function naloz(r: Rig, p: Postac, s: Stan): void {
   const t0 = performance.now(), g = p.g, sk = g.scale.y || 1; g.updateWorldMatrix(true, false); r.korzen.updateWorldMatrix(true, false); M.copy(r.korzen.matrixWorld).invert(); const a = g.rotation.y, C = Math.cos(a), S = Math.sin(a), dx = (s.ax - g.position.x) / sk, dz = (s.az - g.position.z) / sk; poza(s.ruch!, Math.min(s.t, s.ruch!.T), W);
+  /* ciało jedzie z silnikiem: o ile odjechało od zapowiedzi, o tyle przesuwa się tułów i noga w powietrzu; stopa na podłożu zostaje */ if (s.ud && s.koniec < 0 && s.zl && !s.ruch!.lezy) { const D = doMiejsca(s, g.position.x, g.position.z, sk), ex = Math.max(-0.4, Math.min(0.4, D[0])), ey = Math.max(-0.6, Math.min(0.6, D[1] - s.ud.tor(s.t))), u = s.t < s.ud.t ? gladko(Math.min(1, (s.ud.t - s.t) / 0.12)) : 1; W[NR.px] += ex * u; W[NR.py] += ey * u; for (const o of [L0, R0]) { const f = Math.min(1, W[o + ST.lift] / 0.05) * u; W[o + ST.gx] += ex * f; W[o + ST.gy] += ey * f; } }
   s.cialo.uloz(W, { waga: s.w, ruch: s.ruch!, t: s.t, gdzie: gdzie(p, s), miejsce: { x: dx * C - dz * S, z: dx * S + dz * C, kat: kat(s.ak - a), y: -(g.position.y / sk - (p.g.userData.podloze3d ?? 0)) } }); const st = (r as RigZPoz).stopyZPoz ?? [null, null], h = (o: number) => (W[o + ST.w] < 0.4 ? Math.max(0, W[o + ST.lift]) : null); st[0] = h(L0); st[1] = h(R0); (r as RigZPoz).stopyZPoz = s.w > 0.5 ? st : undefined; statWarstwy.n++; statWarstwy.ms += performance.now() - t0;
 }
