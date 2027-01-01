@@ -4210,6 +4210,7 @@ async function sekcja2114UmowaButow() {
     ok(z1?.reka === "nadgarstek" && !z1.dlon && z2?.reka === null && z2.dlon && z3?.reka === "polowa" && z3.dlon && z4 === null, "A10: bramkarz — rękawica zachodzi na bandaż (widać pas na nadgarstku, dłoń pod rękawicą); długi rękaw zakrywa część na przedramieniu"); }
   { let n = 0, ile = 0; const roz = new Set<string>(); for (let i = 0; i < 4000; i++) { const dna = (i * 2654435761 + 11) >>> 0, a = AK.bandazOsoby({ id: "x" + i, dna }), b = AK.bandazOsoby({ id: "inna-scena-" + i, dna }); n++; if (JSON.stringify(a) !== JSON.stringify(b)) ile++; if (a) roz.add(a.wariant); }
     const zN = [...Array(4000).keys()].filter((i) => AK.bandazOsoby({ id: "x" + i, dna: (i * 2654435761 + 11) >>> 0 })).length;
+    // BL4 (2.3.0): z nawyku ok. 6% osób (było 10%) i trzeci wariant — wąska taśma na nadgarstku; za zgodą koordynatora
     ok(ile === 0 && roz.size === 3 && zN > 160 && zN < 400, `A10: nawyk z DNA — deterministyczny, ten sam w każdej scenie (id sceny bez znaczenia; ${n} osób, z bandażem ${zN}, warianty ${[...roz].join("/")})`); }
   ok(S.POLE.bandaz?.opcje?.join("|") === "z nawyku|brak|nadgarstek i dłoń do kostek|od połowy przedramienia do kostek" && S.POLE.bandazStrona?.opcje?.join("|") === "z nawyku|obie ręce|lewa ręka|prawa ręka", "A10: kreator / EdytorWygladu — bandaż (wariant + strona) we wspólnym schemacie obu karier");
   // ——— jedno źródło (kod): mecz, 360°, karta, Profil → Sprzęt, EdytorWygladu, wspólny kreator ———

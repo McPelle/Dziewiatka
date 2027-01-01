@@ -72,14 +72,14 @@ export function dopasujKrojStroju(scena: THREE.Object3D): void {
 /** Dół nogawki w siatce z modelu 4K (generuj.py, BRZEG_SPODENEK) — już po kroju 2.1.11. */
 export const BRZEG_MODELU_4K = 0.67;
 /** O tyle węższy promień otworu przedłużonej nogawki (m). */
-const ZWEZENIE_NOGAWKI = 0.01, LUZ_NOGAWKI = 0.003;
+const ZWEZENIE_NOGAWKI = 0.01, LUZ_NOGAWKI = 0.0027;
 /** 2.3.0: punkt spodenek modelu 4K po wydłużeniu do KROJ_SPODENEK.brzeg — wzdłuż osi uda; ostatnie 2 cm (brzeg z podwinięciem) jadą w całości, wyżej tkanina rozciąga się łagodnie do kroku. */
 export function dluzszaNogawkaPunkt(p: { x: number; y: number; z: number }): void {
   if (p.y >= KROJ_SPODENEK.pas) return; const dy = (BRZEG_MODELU_4K - KROJ_SPODENEK.brzeg) * (1 - ss(BRZEG_MODELU_4K + 0.02, KROJ_SPODENEK.pas, p.y)), s = Math.max(-1, Math.min(1, p.x / 0.03));
   const y0 = p.y; p.x += s * dy * OS_X; p.z += dy * OS_Z; p.y -= dy;
   // udo zwęża się ku kolanu, więc nogawka też — bez tego otwór odstawał jak dzwon (do 49 mm od skóry)
   const wr = (1 - ss(0.7, 0.81, y0)) * Math.abs(s), zn = p.x > 0 ? 1 : -1, t = BIODRO.y - p.y, cx = zn * (BIODRO.x + OS_X * t), cz = BIODRO.z + OS_Z * t, dx = p.x - cx, dz = p.z - cz, r = Math.hypot(dx, dz);
-  if (wr > 0 && r > 0.03) { const k = (r - ZWEZENIE_NOGAWKI * wr * Math.max(ss(-1, -0.6, (dx * zn) / r), ss(0, 0.35, dz / r)) + LUZ_NOGAWKI * (1 - ss(0.68, 0.74, y0)) * Math.abs(s)) / r; /* przy samym brzegu 3 mm luzu dookoła (podwinięcie wchodziło w udo o 0,5 mm); wewnętrzna strona od tyłu bez zwężenia — szersze uda są tam najbliżej materiału */ p.x = cx + dx * k; p.z = cz + dz * k; }
+  if (wr > 0 && r > 0.03) { const k = (r - ZWEZENIE_NOGAWKI * wr * Math.max(ss(-1, -0.6, (dx * zn) / r), ss(0, 0.35, dz / r)) + LUZ_NOGAWKI * (1 - ss(0.68, 0.74, y0)) * Math.abs(s)) / r; /* przy samym brzegu 2,7 mm luzu dookoła (podwinięcie wchodziło w udo o 0,5 mm); wewnętrzna strona od tyłu bez zwężenia — szersze uda są tam najbliżej materiału */ p.x = cx + dx * k; p.z = cz + dz * k; }
 }
 /** 2.3.0: dłuższa nogawka na wczytanym modelu 4K — spodenki z bliska i część „spodenki” (_czesc = 5) scalonych siatek dalszych planów. Raz na geometrię; w meczu po luznyStroj (dopasowuje
  *  plany dalsze do bliskiego po położeniu), na miniaturach od razu po dopasujKrojStroju. */
