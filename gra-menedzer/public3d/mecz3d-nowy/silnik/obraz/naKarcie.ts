@@ -21,7 +21,7 @@ export function kartaSceny(gl0: unknown): void {
   const usun = gl.deleteBuffer.bind(gl); (gl as unknown as { deleteBuffer: (b: WebGLBuffer | null) => void }).deleteBuffer = (b) => { if (b && !zamykanie.trwa) { const a = wlasciciel.get(b); if (a) naBok(a, b); } if (b) usuniete.add(b); usun(b); };
 }
 /** pomiar: ile tablic i MB oddano, ile wróciło z karty, ile razy zabrakło danych */ export const stanKarty: { oddane: number; mb: number; wrocilo: number; wrociloMb: number; brak: number; tekstury: number; teksturyMb: number; /** próba: kto czyta oddane tablice */ kto?: Record<string, number>; /** kto chciał tablicy, której już nie ma */ gdzie?: string[] } = { oddane: 0, mb: 0, wrocilo: 0, wrociloMb: 0, brak: 0, tekstury: 0, teksturyMb: 0 };
-if (typeof window !== "undefined") (window as unknown as { __naKarcie?: unknown }).__naKarcie = stanKarty;
+if (typeof window !== "undefined") (window as unknown as { __naKarcie?: unknown }).__naKarcie = stanKarty; /* próba: bajty tablicy leżącej tylko na karcie i czy to lista trójkątów */ if (typeof window !== "undefined") (window as unknown as { __tylkoKarta?: unknown }).__tylkoKarta = (a: object): [number, boolean] | null => (wPamieci(a) ? null : [dlugosc.get(a) ?? 0, oddane.get(a)?.lista ?? false]);
 const zapisane = new WeakSet<object>(), siatki = new WeakSet<object>();
 /** Siatka dostała lżejsze atrybuty (atrybuty.lzejszaGeometria): nowe też zostają tylko na karcie. */ export const odNowaNaKarcie = (g: THREE.BufferGeometry): void => { if (siatki.has(g)) tylkoNaKarcie(g); };
 /** ustawia sprzatanie.ts na czas zamykania ostatniej sceny */ export const zamykanie = { trwa: false, /** karty meczu już nie ma: tablice wspólnych modeli nie trzymają jej dalej */ koniec(): void { this.trwa = false; bufory = new WeakMap(); oddane = new WeakMap(); } };
@@ -48,7 +48,7 @@ async function odbierz(): Promise<void> {
   odbior = false;
 }
 function oddaj(a: Zrodlo): void {
-  if (czytane.has(a) /* ktoś na niej liczy: zostaje, żeby nie wracała z karty co klatkę */ || !wPamieci(a)) return; const D = a.array as unknown as Tab, z = D?.byteLength ? bufory.get(D) : undefined; if (!z || !zyje(z)) return;
+  if (czytane.has(a) /* ktoś na niej liczy: zostaje, żeby nie wracała z karty co klatkę */ || ZOSTAJE.has(a) || !wPamieci(a)) return; const D = a.array as unknown as Tab, z = D?.byteLength ? bufory.get(D) : undefined; if (!z || !zyje(z)) return;
   stanKarty.oddane++; stanKarty.mb += D.byteLength / 1048576; oddane.set(a, z); wlasciciel.set(z.b, a); dlugosc.set(a, D.byteLength); rodzaj.set(a, D.constructor as new (b: ArrayBuffer) => Tab);
   zabierzTablice(a as unknown as Leniwy, zKartyTeraz);
 }
@@ -58,9 +58,11 @@ function zKartyTeraz(a: Leniwy): Tab {
   if (z && zyje(z)) { const g = z.gl, byl = g.getParameter(g.COPY_READ_BUFFER_BINDING) as WebGLBuffer | null; g.bindBuffer(g.COPY_READ_BUFFER, z.b); g.getBufferSubData(g.COPY_READ_BUFFER, 0, w); g.bindBuffer(g.COPY_READ_BUFFER, byl); bufory.set(w, z); stanKarty.wrocilo++; stanKarty.wrociloMb += w.byteLength / 1048576; if (stanKarty.kto ??= (globalThis as { __kartaKto?: boolean }).__kartaKto ? {} : undefined) { const k = String(new Error().stack).split("\n").slice(2, 6).join(" < "); stanKarty.kto[k] = (stanKarty.kto[k] ?? 0) + w.byteLength / 1048576; } }
   else if (stanKarty.brak++ < 5) { (stanKarty.gdzie ??= []).push(`${w.constructor.name} ${w.length} ${String(new Error().stack).split("\n").slice(2, 7).join(" < ")}`); console.warn("[mecz3d] tablica oddana na kartę, a karty już nie ma"); } a._t = w; return w;
 }
+/** Siatki jednej części stroju albo ciała: rysowana, gęsta i rzadka oraz te, z których powstały (krój przed wpuszczeniem w spodenki) — z nich liczy się odzież. */
+function siatkiCzesci(m: THREE.Mesh): THREE.BufferGeometry[] { const u = m.userData as { geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry }, l: THREE.BufferGeometry[] = []; for (const g of [m.geometry, u.geoHD, u.geoBaza]) if (g) { l.push(g); const z = g.userData.zrodloP21 as THREE.BufferGeometry | undefined; if (z?.isBufferGeometry) l.push(z); } return l; }
 /** Ktoś zaraz będzie czytał siatki tych osób (przebranie po meczu): tablice przychodzą z karty w tle. Karta przepisuje je na bok, a strona odbiera gotowe, więc obraz nie staje. Wynik: funkcja, która oddaje je z powrotem. */
 export async function zKarty(osoby: readonly THREE.Object3D[], /** tylko te atrybuty (nazwa; `index` — lista trójkątów) */ co?: RegExp): Promise<() => void> {
-  const L = new Set<Zrodlo>(); for (const o of osoby) o.traverse((x) => { const m = x as THREE.Mesh, u = m.userData as { geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry }; if (m.isMesh) for (const g of [m.geometry, u.geoHD, u.geoBaza]) if (g) for (const a of atrybuty(g, co)) { const q = oddane.get(a); if (q && !wPamieci(a) && zyje(q)) L.add(a); } });
+  const L = new Set<Zrodlo>(), dodaj = (a: Zrodlo): void => { const q = oddane.get(a); if (q && !wPamieci(a) && zyje(q)) L.add(a); }; for (const o of osoby) o.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) for (const g of siatkiCzesci(m)) { for (const a of atrybuty(g, co)) dodaj(a); const lz = g.userData.przedLuzem as Zrodlo | undefined; if (lz && !co) dodaj(lz); } });
   const byly: Zrodlo[] = []; const lista = [...L].sort((a, b) => Number(oddane.get(a)?.lista ?? false) - Number(oddane.get(b)?.lista ?? false)); while (lista.length) { /* po ok. 1 MB naraz, listy trójkątów osobno */
     const z0 = oddane.get(lista[0]), gl = z0?.gl; if (!z0 || !gl) { lista.shift(); continue; } const porcja: { a: Zrodlo; z: NaKarcie; od: number; n: number }[] = []; let n = 0; while (lista.length && n < 1048576) { const z = oddane.get(lista[0]); if (z && z.gl === gl && z.lista !== z0.lista) break; const a = lista.shift()!; if (!z || z.gl !== gl || !zyje(z) || wPamieci(a)) continue; const b = (dlugosc.get(a) ?? 0); if (!b) continue; porcja.push({ a, z, od: n, n: b }); n += (b + 15) & ~15; } if (!porcja.length) continue;
     const bok = zapasowy(gl, n, z0.lista), cel = gl.COPY_WRITE_BUFFER, zr = gl.COPY_READ_BUFFER; if (!bok) break; for (const q of porcja) { gl.bindBuffer(zr, q.z.b); gl.copyBufferSubData(zr, cel, 0, q.od, q.n); } gl.bindBuffer(zr, null); gl.bindBuffer(cel, null); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
@@ -69,11 +71,19 @@ export async function zKarty(osoby: readonly THREE.Object3D[], /** tylko te atry
     for (const q of porcja) { const k = rodzaj.get(q.a); if (!k || wPamieci(q.a)) continue; const w = new k(B.buffer.slice(q.od, q.od + q.n) as ArrayBuffer); bufory.set(w, q.z); stanKarty.wrocilo++; stanKarty.wrociloMb += w.byteLength / 1048576; (q.a as unknown as Leniwy)._t = w; byly.push(q.a); } }
   return () => { for (const a of byly) oddaj(a); };
 }
+/** Praca na siatkach osoby w trakcie gry (lżejsze listy lekarza, który pierwszy raz wszedł w kadr): od razu, gdy dane są w pamięci, a gdy leżą tylko na karcie — jak przyjdą w tle. Zwraca, czy już zrobiona. */
+export function gdySaDane(o: THREE.Object3D, f: () => void): boolean {
+  let brak = false; o.traverse((x) => { if (brak) return; const m = x as THREE.Mesh; if (m.isMesh) for (const g of siatkiCzesci(m)) for (const a of atrybuty(g)) if (!wPamieci(a) && oddane.has(a)) { brak = true; return; } }); if (!brak) { f(); return true; }
+  void zKarty([o]).then((oddaj) => { if (o.parent) f(); oddaj(); }, () => undefined); return false;
+}
 /** Ktoś powstaje w trakcie meczu (zmiennik): siatki modelu, z których się go składa, leżą tylko na karcie. Przychodzą zawczasu, w tle, a po zbudowaniu osoby wracają na kartę. */
 export async function zSiatkamiModelu<T>(f: () => Promise<T> | T, /** jeszcze zanim dane wrócą na kartę (lżejsze listy i atrybuty gotowej osoby) */ po?: (w: T) => void): Promise<T> {
   const oddaj = await zKarty((globalThis as { __wzorzec?: () => THREE.Object3D[] }).__wzorzec?.() ?? []); poCzekaniu(); try { const w = await f(); if (po) { await oddechKroku("gotowa osoba"); po(w); } return w; } finally { oddaj(); }
 }
-const atrybutNaKarcie = (a: Zrodlo): void => { if (zapisane.has(a) || a.usage !== THREE.StaticDrawUsage) return; zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ };
+/** Z czego powstaje osoba budowana w trakcie meczu: wzorcowy model, siatki wspólne dla kilku osób i wszystkie listy trójkątów ludzi. Razem 9 MB (4K, 11 na 11), a bez nich zmiennik i przebieranie po meczu czekały na kartę
+ *  po kilkadziesiąt razy; lista trójkątów nie da się nawet odebrać w tle. */
+const ZOSTAJE = new WeakSet<object>(), /** numer osoby, nie ona sama: atrybut przeżywa czasem mecz i trzymałby całą zamkniętą scenę */ czyja = new WeakMap<object, number>();
+const atrybutNaKarcie = (a: Zrodlo): void => { if (zapisane.has(a) || ZOSTAJE.has(a) || a.usage !== THREE.StaticDrawUsage) return; zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ };
 /** Siatka zbudowana dla tego meczu: jej stałe atrybuty zostają tylko na karcie. Wołać przed pierwszym rysowaniem. */
 export function tylkoNaKarcie(g: THREE.BufferGeometry | null | undefined): void {
   if (!g || g.userData.wspolna || !g.attributes.position) return; if (!g.boundingSphere) g.computeBoundingSphere();
@@ -87,9 +97,12 @@ export const galazNaKarcie = (o: THREE.Object3D): void => {
     if (m.isMesh && !(m as THREE.SkinnedMesh).isSkinnedMesh && !m.userData.wspolna && !Object.keys(m.geometry?.morphAttributes ?? {}).length) { if (!tlum) { if (Math.max(...atrybuty(m.geometry).map((q) => (q.array as unknown as Tab).byteLength)) >= MALE) tylkoNaKarcie(m.geometry); } else for (const a of Object.values(m.geometry.attributes)) if ((a as THREE.InstancedBufferAttribute).isInstancedBufferAttribute) atrybutNaKarcie(a as unknown as Zrodlo);
       if (im.isInstancedMesh && im.count > 30) { if (!im.boundingSphere) im.computeBoundingSphere(); for (const a of [im.instanceMatrix, im.instanceColor]) if (a) atrybutNaKarcie(a as unknown as Zrodlo); } /* rozstawienie krzesełek i widzów */ }
     for (const c of x.children) idz(c); }; idz(o); };
-/** Siatki osób (ciało, strój, buty, wszystkie plany) po wczytaniu: razem ok. 70 MB kopii na słabszym telefonie. Wzorcowy model zawodnika i jego warianty też, bo po meczu znikają i wczytują się od nowa
- *  (łatka pilkarzModel); osoba budowana w trakcie meczu czyta je z karty. */
-export const osobyNaKarcie = (o: THREE.Object3D): void => o.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const u = m.userData as { geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry }; for (const g of [m.geometry, u.geoHD, u.geoBaza]) if (g?.attributes.skinIndex) tylkoNaKarcie(g); });
+/** Siatki osób (ciało, strój, buty, wszystkie plany) po wczytaniu: razem ok. 70 MB kopii na słabszym telefonie. Na karcie zostaje to, co ma tylko jedna osoba. */
+export const osobyNaKarcie = (o: THREE.Object3D): void => {
+  const ludzkie = (f: (m: THREE.SkinnedMesh, g: THREE.BufferGeometry) => void) => o.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const u = m.userData as { geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry }; for (const g of [m.geometry, u.geoHD, u.geoBaza]) if (g?.attributes.skinIndex) f(m, g); });
+  for (const w of (globalThis as { __wzorzec?: () => THREE.Object3D[] }).__wzorzec?.() ?? []) w.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) for (const g of siatkiCzesci(m)) for (const a of atrybuty(g)) ZOSTAJE.add(a); });
+  ludzkie((m, g) => { if (g.index) ZOSTAJE.add(g.index); let k: THREE.Object3D = m; while (k.parent && !k.userData.podOsoba && !k.userData.rig) k = k.parent; for (const a of atrybuty(g)) { const c = czyja.get(a); if (c === undefined) czyja.set(a, k.id); else if (c !== k.id) ZOSTAJE.add(a); } });
+  ludzkie((_, g) => tylkoNaKarcie(g)); };
 /** Tekstura tego meczu, której nikt już nie przemaluje: po wysłaniu znikają bajty wszystkich poziomów. */
 export function teksturaNaKarcie(t: THREE.Texture | null | undefined): void {
   if (!t || t.userData.wspolna || zapisane.has(t)) return; zapisane.add(t); const byl = t.onUpdate as ((t: THREE.Texture) => void) | null;
