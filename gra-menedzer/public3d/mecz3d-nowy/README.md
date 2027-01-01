@@ -23,7 +23,7 @@ Pliki `index.html`, `app.js`, `mecz.js`, `scena.js`, `fizyka.js`, `model.json`, 
 
 ## Próby stałe (przed każdym wydaniem)
 
-Ze wszystkich musi być „✓”. Te z przeglądarką idą na świeżej budowie; naraz najwyżej trzy.
+Ze wszystkich musi być „✓”. Próby na iPhonie udają też jego bezpieczny obszar (62 punkty po bokach, 21 nad paskiem systemowym). Te z przeglądarką idą na świeżej budowie; naraz najwyżej trzy.
 
 | Polecenie | Co pilnuje |
 |---|---|
@@ -36,4 +36,6 @@ Ze wszystkich musi być „✓”. Te z przeglądarką idą na świeżej budowie
 | `po-gwizdku.mjs --cpu=2`, `ekran-skladow.mjs`, `palec.mjs`, `pelny-mecz.mjs --ekran` | żadne zadanie powyżej 200 ms, ekran składów, sterowanie palcami, cały mecz |
 | `test-zblizen.mjs` | kolejne zbliżenia na te same osoby: włosy i siatki wracają takie same, pamięć nie rośnie |
 | `szczyt-pamieci.mjs --mecze=3`, `najciezszy.mjs`, `wyjscie-z-meczu.mjs` | grafika do 650 MB, kolejne mecze i wyjście w każdej chwili niczego nie zostawiają (ekran 956 × 440, gęstość 3) |
+| `szczyt-pamieci.mjs --mecze=6 --ci-sami` | ten sam mecz sześć razy z rzędu: co wtedy rośnie, jest wyciekiem, a nie nowymi ludźmi |
+| `test-jakosci.mjs` | jakość z Ustawień gry na iPhonie Pro Max: Słaby, Średni, Wysoki i 4K dają cztery różne rozdzielczości (11, hala, plaża) |
 | `mecz-z-menu.mjs --dysc=…`, `trening-z-menu.mjs` | cała gra od menu głównego |
