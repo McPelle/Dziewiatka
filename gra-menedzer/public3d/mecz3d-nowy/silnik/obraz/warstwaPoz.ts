@@ -4,13 +4,13 @@ import * as THREE from "three";
 import type { Postac } from "../../../../src/ui/three/zawodnik3d";
 import type { Rig } from "../../../../src/ui/three/pilkarzModel";
 import { CialoPoz, pustaPoza, type Gdzie } from "../ruch/cialoPoz";
-import { lustroPozy, NR, poza, type Poza, type Ruch } from "../ruch/pozy";
+import { L0, poza, R0, ST, type Poza, type Ruch } from "../ruch/pozy";
 import { cechy, Los, type Cechy } from "../ruch/skladacz";
 import { ulozUderzenie, type Uderzenie } from "../ruch/uderzenia";
 import { ulozWstawanie } from "../ruch/wstawanie";
 import type { ZlecRuchu } from "../ruch/zlecenie";
 import { przyZapomnieniu } from "./koniecSceny";
-void lustroPozy;
+import type { RigZPoz } from "./stopyNaPodlozu";
 
 interface Stan { cialo: CialoPoz; c: Cechy; nr: string; zl: ZlecRuchu | null; ruch: Ruch | null; ud: Uderzenie | null; /** miejsce ruchu w świecie */ ax: number; az: number; ak: number; t: number; w: number; koniec: number; pilka: THREE.Vector3; f: number; /** do czego ostatnio dosunięto stopę */ dop: THREE.Vector3; g0: [number, number, number] }
 const stany = new WeakMap<Rig, Stan>(), W = pustaPoza(), V = new THREE.Vector3(), M = new THREE.Matrix4(), TAU = Math.PI * 2; /** pomiar i porównania (narzędzia) */ export const statWarstwy = { wlaczona: true, n: 0, ms: 0, ostatni: "", brak: 0 }; if (typeof window !== "undefined") (window as unknown as { __statWarstwy?: typeof statWarstwy }).__statWarstwy = statWarstwy;
@@ -37,10 +37,10 @@ export function ruchZPoz(p: Postac, zl: ZlecRuchu | null, f: number, dt: number,
   if (!s) { if (!zl) return false; const d = p as unknown as { d?: { id?: string; wzrost?: number; waga?: number; wiek?: number } }, cialo = new CialoPoz(r); if (!cialo.gotowe) return false; s = { cialo, c: cechy({ id: zl.nr.split("|")[0], wzrost: d.d?.wzrost ? d.d.wzrost / 100 : undefined, waga: d.d?.waga, wiek: d.d?.wiek }), nr: "", zl: null, ruch: null, ud: null, ax: 0, az: 0, ak: 0, t: 0, w: 0, koniec: -1, pilka: new THREE.Vector3(), f: 1, dop: new THREE.Vector3(9, 9, 9), g0: [0, 0, 0] }; stany.set(r, s); const prev = r.poMikserze, st = s; r.poMikserze = (q) => { prev?.(q); if (st.w > 0 && st.ruch) naloz(q, p, st); }; }
   s.pilka.copy(pilka); s.f = f; const sk = p.g.scale.y || 1;
   if (zl) { if (zl.nr !== s.nr) zacznij(p, r, s, zl, f); else if (s.ud && zl.t < zl.tK - 0.02) { /* piłka i ciało lecą trochę inaczej, niż zapowiadały: miejsce ruchu zostaje, stopa idzie za piłką */ s.zl = zl; const b = pilkaMiejsca(s, zl, f, sk), k = b.k, R = 0.11; s.ud.cel = [b.p[0] - k[0] * R, b.p[1] - k[1] * R, b.p[2] - k[2] * R]; dosunStope(s); } s.t = zl.t; s.zl = zl; s.koniec = -1; s.w = 1; return !!s.ruch; }
-  if (s.w > 0 && s.ruch) { /* oddaje ciało biegowi: miejsce ruchu jedzie z postacią */ if (s.koniec < 0) { s.koniec = 0; s.g0 = [p.g.position.x, p.g.position.z, p.g.rotation.y]; } else { s.ax += p.g.position.x - s.g0[0]; s.az += p.g.position.z - s.g0[1]; s.g0 = [p.g.position.x, p.g.position.z, p.g.rotation.y]; } s.koniec += dt; s.t += dt; s.w = 1 - gladko(s.koniec / ODEJSCIE); if (s.w <= 0.001) { s.w = 0; s.ruch = null; s.ud = null; s.nr = ""; } } return false;
+  if (s.w > 0 && s.ruch) { /* oddaje ciało biegowi: miejsce ruchu jedzie z postacią */ if (s.koniec < 0) { s.koniec = 0; s.g0 = [p.g.position.x, p.g.position.z, p.g.rotation.y]; } else { s.ax += p.g.position.x - s.g0[0]; s.az += p.g.position.z - s.g0[1]; s.g0 = [p.g.position.x, p.g.position.z, p.g.rotation.y]; } s.koniec += dt; s.t += dt; s.w = 1 - gladko(s.koniec / ODEJSCIE); if (s.w <= 0.001) { s.w = 0; s.ruch = null; s.ud = null; s.nr = ""; (r as RigZPoz).stopyZPoz = undefined; } } return false;
 }
 const gdzie = (p: Postac, s: Stan): Gdzie => (n, out) => { const zl = s.zl; if (n === "pilka") out.copy(s.pilka); else if (n === "cel" && zl) out.set((zl.pilka[0] + zl.kier[0] * 20) * s.f, 1.2, (zl.pilka[2] + zl.kier[2] * 20) * s.f); else return null; return out.applyMatrix4(M); };
 function naloz(r: Rig, p: Postac, s: Stan): void {
   const t0 = performance.now(), g = p.g, sk = g.scale.y || 1; g.updateWorldMatrix(true, false); r.korzen.updateWorldMatrix(true, false); M.copy(r.korzen.matrixWorld).invert(); const a = g.rotation.y, C = Math.cos(a), S = Math.sin(a), dx = (s.ax - g.position.x) / sk, dz = (s.az - g.position.z) / sk; poza(s.ruch!, Math.min(s.t, s.ruch!.T), W);
-  s.cialo.uloz(W, { waga: s.w, ruch: s.ruch!, t: s.t, gdzie: gdzie(p, s), miejsce: { x: dx * C - dz * S, z: dx * S + dz * C, kat: kat(s.ak - a), y: -(g.position.y / sk - (p.g.userData.podloze3d ?? 0)) } }); statWarstwy.n++; statWarstwy.ms += performance.now() - t0; void NR;
+  s.cialo.uloz(W, { waga: s.w, ruch: s.ruch!, t: s.t, gdzie: gdzie(p, s), miejsce: { x: dx * C - dz * S, z: dx * S + dz * C, kat: kat(s.ak - a), y: -(g.position.y / sk - (p.g.userData.podloze3d ?? 0)) } }); const st = (r as RigZPoz).stopyZPoz ?? [null, null], h = (o: number) => (W[o + ST.w] < 0.4 ? Math.max(0, W[o + ST.lift]) : null); st[0] = h(L0); st[1] = h(R0); (r as RigZPoz).stopyZPoz = s.w > 0.5 ? st : undefined; statWarstwy.n++; statWarstwy.ms += performance.now() - t0;
 }
