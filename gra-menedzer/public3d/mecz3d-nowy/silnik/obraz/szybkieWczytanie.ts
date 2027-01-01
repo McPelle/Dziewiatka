@@ -113,7 +113,7 @@ export const oddechKroku = async (miejsce?: string): Promise<void> => {
 /** Budowy w krokach idą jedna po drugiej: dwie naraz mieszałyby wspólne obiekty robocze modułów. `pilnie` — ktoś zaraz wejdzie w kadr (zmiana zawodnika): kolejka przyspiesza. Nie wołać z wnętrza innej budowy. */
 let kolejBudowy: Promise<unknown> = Promise.resolve(); export const poKolei = <T,>(f: () => Promise<T> | T, pilnie = false): Promise<T> => { if (pilnie) pilne++; const g = async () => { ostOddech = performance.now(); ostMiejsce = "start"; return f(); }, w = kolejBudowy.then(g, g); kolejBudowy = w.then(() => undefined, () => undefined); /* bez wyniku: ostatnio zbudowana osoba trzymałaby po meczu całą zamkniętą scenę */ return pilnie ? w.finally(() => { pilne--; }) : w; };
 /** Wersje „w krokach” funkcji gry dla modułów silnika; bez bliźniaków puste — wtedy budowa idzie zwykłą drogą. */
-export const KROKOWE: Partial<Record<"stworzPostac" | "postacZUbioru" | "postacOsoby" | "ubierzSztab" | "geometriaOdziezy" | "ubierzPodKoszulke", (...a: never[]) => Promise<never>>> = {};
+export const KROKOWE: Partial<Record<"stworzPostac" | "postacZUbioru" | "postacOsoby" | "ubierzSztab" | "geometriaOdziezy" | "ubierzPodKoszulke" | "teksturaOwlosienia", (...a: never[]) => Promise<never>>> = {};
 /** Kroje odzieży policzone wcześniej w krokach dla tej osoby: zalozOdziez bierze gotowy zamiast liczyć w jednej klatce. */
 const GOTOWE_KROJE = new WeakMap<object, Map<string, THREE.BufferGeometry>>();
 export const odlozKroj = (rig: object, kroj: string, g: THREE.BufferGeometry): void => { const m = GOTOWE_KROJE.get(rig); if (m) m.set(kroj, g); else GOTOWE_KROJE.set(rig, new Map([[kroj, g]])); };

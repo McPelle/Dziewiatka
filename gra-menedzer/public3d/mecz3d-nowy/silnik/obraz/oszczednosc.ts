@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { poOstatniejScenie } from "./koniecSceny";
 import { ksztaltyBezKopii } from "./szybkieWczytanie";
 import { kartaSceny } from "./naKarcie";
+import { sluchaczeKarty } from "./sluchaczeKarty";
 
 // ——— macierze tylko przy zmianie ———
 interface Zapamietane { px: number; py: number; pz: number; qx: number; qy: number; qz: number; qw: number; sx: number; sy: number; sz: number }
@@ -27,7 +28,7 @@ export function tanieMacierze(): void {
 const ZERA = new Set([0x0cf2 /* UNPACK_ROW_LENGTH */, 0x0cf3 /* SKIP_ROWS */, 0x0cf4 /* SKIP_PIXELS */, 0x806d /* SKIP_IMAGES */, 0x806e /* IMAGE_HEIGHT */]);
 export function bezPytanDoKarty(r: { getContext?: () => unknown }): void {
   (globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa = true; /* od początku wczytywania; gasi ją sprzatanie.ts */
-  ksztaltyBezKopii(r); try { kartaSceny(r.getContext?.()); } catch { /* bez oddawania */ }
+  ksztaltyBezKopii(r); try { kartaSceny(r.getContext?.()); } catch { /* bez oddawania */ } sluchaczeKarty(r);
   try { const gl = r.getContext?.() as (WebGL2RenderingContext & { __bezPytan?: boolean }) | undefined; if (!gl || gl.__bezPytan || typeof gl.getParameter !== "function") return; gl.__bezPytan = true; const stare = gl.getParameter.bind(gl); gl.getParameter = ((p: number) => (ZERA.has(p) ? 0 : stare(p))) as typeof gl.getParameter; } catch { /* zostaje jak było */ }
 }
 

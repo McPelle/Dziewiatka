@@ -535,7 +535,12 @@ export const LATY = {
     { opis: "poziom twarzy: z planu dalekiego od razu, nie dopiero w czwartej klatce", szukaj: "if (nr % 4 === 1 || wymus != null) {", zamien: "if (lod === 0 || nr % 4 === 1 || wymus != null) {" },
     { opis: "porażka: głowa pochylona wyraźniej niż dotąd", szukaj: "const pH = -(e.wzrokDol ?? 0) * 0.3 +", zamien: `const pH = -(e.wzrokDol ?? 0) * ${M("gD", 0.42)} +` },
   ],
+  "src/ui/obraz3d/renderer.ts": [
+    { opis: "miniatury i awatary: zamknięty silnik niczego nie trzyma", szukaj: "    morfyBezBuforow(nowy); zasoby = new ZasobyKarty().podlacz(nowy);", zamien: "    (globalThis as { __sluchaczeKarty?: (r: object) => void }).__sluchaczeKarty?.(nowy); morfyBezBuforow(nowy); zasoby = new ZasobyKarty().podlacz(nowy);" },
+  ],
   "src/ui/three/twarz3d.ts": [
+    { opis: "portrety ze składów: zamknięty silnik niczego nie trzyma (silnik/obraz/sluchaczeKarty.ts)", szukaj: "    renderer.setPixelRatio(1); renderer.setSize(ROZMIAR_PORTRETU, ROZMIAR_PORTRETU, false);", zamien: "    (globalThis as { __sluchaczeKarty?: (r: object) => void }).__sluchaczeKarty?.(renderer); renderer.setPixelRatio(1); renderer.setSize(ROZMIAR_PORTRETU, ROZMIAR_PORTRETU, false);" },
+    { opis: "portrety ze składów: fryzury i scena znikają razem z silnikiem", szukaj: "  try { s.renderer.dispose(); s.renderer.forceContextLoss(); } catch { /* nic */ }\n}", zamien: "  try { s.renderer.dispose(); s.renderer.forceContextLoss(); } catch { /* nic */ }\n  s.scena.clear(); s.fryzury.clear(); s.opaski.clear(); // zapomniany uchwyt do płótna nie trzyma fryzur całej drużyny\n}" },
     { opis: "karty włosów: w trakcie meczu pamiętane tylko dla kilku ostatnich osób (gotowe fryzury mają własne siatki; 48 osób to 19–31 MB)", szukaj: "if (pamiecKart.size > 48) pamiecKart.delete(pamiecKart.keys().next().value as string);", zamien: "for (const n = (globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa ? 4 : 48; pamiecKart.size > n; ) pamiecKart.delete(pamiecKart.keys().next().value as string);" },
   ],
   "src/ui/three/wlosy/wlosyModelu.ts": [
@@ -665,6 +670,7 @@ export const LATY = {
     { opis: "dogranie meczu bez boiska", szukaj: "export function dograjDoKonca(s: StanGry, m: MeczLive, doPrzerwy = false) {\n", zamien: "export function dograjDoKonca(s: StanGry, m: MeczLive, doPrzerwy = false) {\n  podlaczBoisko2(m, null);\n" },
   ],
   "src/ui/three/renderer/utworzRenderer.ts": [
+    { opis: "zamknięty silnik rysowania niczego nie trzyma (silnik/obraz/sluchaczeKarty.ts): zanim cokolwiek narysuje", szukaj: "  morfyBezBuforow(r); return r; // kształty osób tylko jako tekstura", zamien: "  (globalThis as { __sluchaczeKarty?: (r: object) => void }).__sluchaczeKarty?.(r); morfyBezBuforow(r); return r; // kształty osób tylko jako tekstura" },
     { opis: "płótno bez bufora głębi na życzenie sceny", szukaj: "  antialias?: boolean; alpha?: boolean; powerPreference?:", zamien: "  /** false — płótno dostaje tylko gotowy obraz z kompozytora i głębi nie potrzebuje */ glebia?: boolean; antialias?: boolean; alpha?: boolean; powerPreference?:" },
     { opis: "płótno bez bufora głębi", szukaj: "    canvas, antialias: o.antialias, alpha: o.alpha, powerPreference: o.powerPreference ?? \"default\", preserveDrawingBuffer: o.preserveDrawingBuffer,", zamien: "    canvas, depth: o.glebia ?? true, antialias: o.antialias, alpha: o.alpha, powerPreference: o.powerPreference ?? \"default\", preserveDrawingBuffer: o.preserveDrawingBuffer," },
   ],

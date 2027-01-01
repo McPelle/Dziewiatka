@@ -6,6 +6,7 @@ import * as THREE from "three";
 import type { Postac } from "../../../../src/ui/three/zawodnik3d";
 import type { Rig } from "../../../../src/ui/three/pilkarzModel";
 import { kontakty } from "./kontaktyPodloza";
+import { gdySaDane } from "./naKarcie";
 
 const NOGI = ["l", "r"] as const;
 /** O ile najniższy punkt buta ma być pod powierzchnią [m]: kołki w murawie (do 1,3 cm), bosa stopa w piasku; na parkiecie i sztucznej murawie nic. */
@@ -30,6 +31,7 @@ const kosc = (r: Rig, n: string): THREE.Object3D | undefined => { const k = r.ko
 const V = new THREE.Vector3(), W = new THREE.Vector3(), M = new THREE.Matrix4(), M2 = new THREE.Matrix4();
 /** Kierunki „w dół” względem buta: but pochylony do 80° w przód i w tył i do 40° na boki. */
 const DOL = (() => { const l: THREE.Vector3[] = []; for (let a = -80; a <= 80; a += 10) for (let b = -40; b <= 40; b += 20) { const x = (a * Math.PI) / 180, z = (b * Math.PI) / 180; l.push(new THREE.Vector3(Math.sin(z) * Math.cos(x), -Math.cos(z) * Math.cos(x), Math.sin(x))); } return l; })();
+/** na dane z karty */ const czeka = new WeakSet<Rig>();
 /** Liczy punkty podparcia osoby (raz, ok. 1 ms). */
 export function przygotujStopy(p: Postac): void {
   const r = p.rig; if (!r || podeszwy.has(r)) return; podeszwy.set(r, null); const fl = kosc(r, "foot_l"), fr = kosc(r, "foot_r"), bl = kosc(r, "ball_l"), br = kosc(r, "ball_r"); if (!fl || !fr || !bl || !br) return;
@@ -83,7 +85,7 @@ const gladko = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t 
 const qG = new THREE.Quaternion(), qM = new THREE.Quaternion(), qU = new THREE.Quaternion(), qL = new THREE.Quaternion(), qS = [new THREE.Quaternion(), new THREE.Quaternion()], dQ = new THREE.Quaternion(), qT = new THREE.Quaternion(), qI = new THREE.Quaternion(), H = [new THREE.Vector3(), new THREE.Vector3()], K = [new THREE.Vector3(), new THREE.Vector3()], A = [new THREE.Vector3(), new THREE.Vector3()], C = new THREE.Vector3(), D = new THREE.Vector3(), P = new THREE.Vector3(), K2 = new THREE.Vector3(), S1 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
 /** Po policzeniu pozy. `przyPilce` — jak mocno stopa jest teraz prowadzona do piłki (0..1), `ziemia` — ciało w akcji przy ziemi albo w locie (o wysokości decyduje kontaktCiala): wtedy tylko „nic pod podłożem”. */
 export function stopyNaPodlozu(p: Postac, przyPilce: readonly [number, number], ziemia: boolean): void {
-  const r = p.rig; if (!r?.g || kontakty.wylaczone) return; const pod = podeszwy.get(r); if (!pod) { if (pod === undefined) przygotujStopy(p); return; } const t0 = performance.now(), m = r.kosci.pelvis; if (!m) return;
+  const r = p.rig; if (!r?.g || kontakty.wylaczone) return; const pod = podeszwy.get(r); if (!pod) { if (pod === undefined && !czeka.has(r)) { czeka.add(r); gdySaDane(p.g, () => przygotujStopy(p)); /* ktoś wszedł w kadr pierwszy raz po gwizdku: jego siatka leży tylko na karcie i przychodzi w tle, zamiast zatrzymać klatkę */ } return; } const t0 = performance.now(), m = r.kosci.pelvis; if (!m) return;
   let s = stany.get(r); if (!s) stany.set(r, (s = { y: 0, t: t0 / 1000 })); const dt = Math.min(0.1, Math.max(0, t0 / 1000 - s.t)); s.t = t0 / 1000; const zeKlipu = !ziemia && zKlipow(r), sk = r.g.scale.y || 1, wys = poziomPodlozaStop(), baza = r.g.position.y, osN = normalne.get(r)!;
   m.updateWorldMatrix(true, false); m.matrixWorld.decompose(V, qM, W); r.g.rotation.order === "YXZ" ? qG.setFromAxisAngle(Y, r.g.rotation.y) : qG.copy(r.g.quaternion);
   const d = [0, 0], waga = [0, 0];
