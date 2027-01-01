@@ -2,6 +2,7 @@
 // (z przodu / bez sznurówek / z boku), kołnierz-skarpeta, podeszwy FG/SG/AG/MG/TF/IC, mapy cholewek (panele, szwy, okluzja) i mikrofaktura materiału z danych pary — własny projekt (scripts/postac4k/korki_model.py), bez skanów i bez wzorów prawdziwych marek. Zastępuje siatki
 // butów z modelu bazowego RAZ po wczytaniu (korki3d.przebudujButy), kolory i wzór dalej daje generator korków z danych gry (KolorButow).
 import * as THREE from "three";
+import { polowaNaSlabym } from "../jakosc4k/pamiecKarty";
 import type { ModelPodeszwy } from "../../engine/generatorKorkow/podeszwaModelu";
 import type { Podeszwa } from "../../engine/generatorKorkow/typy";
 import { zwezNosek, geometriaPodeszwy, podeszwaDomyslna } from "./podeszwy4k";
@@ -143,7 +144,7 @@ function ustaw(t: THREE.Texture, nazwa: string): THREE.Texture { t.colorSpace = 
 function mapyCholewki(r: string): Mapy {
   let m = mapy.get(r); if (m) return m; const w: Mapy = { n: { value: pusta(128, 128, 255) }, m: { value: pusta(0, 0, 0) }, gotowe: { value: 0 }, stan: 0 }; mapy.set(r, w); m = w;
   dane ??= import("./zasoby/korkiMapyDane").then((x) => x.KORKI_MAPY);
-  void dane.then(async (d) => { const l = async (k: string) => { const t = await new THREE.TextureLoader().loadAsync(d[`${r}-${k}`]); t.flipY = false; return ustaw(t, `but-${r}-${k}`); }; const [a, b] = await Promise.all([l("n"), l("m")]); if (w.stan < 1) { w.n.value = a; w.m.value = b; w.stan = 1; } w.gotowe.value = 1; }).catch(() => { dane = null; });
+  void dane.then(async (d) => { const l = async (k: string) => { const t0 = await new THREE.TextureLoader().loadAsync(d[`${r}-${k}`]), t = k === "n" ? polowaNaSlabym(t0) : t0; t.flipY = false; return ustaw(t, `but-${r}-${k}`); }; const [a, b] = await Promise.all([l("n"), l("m")]); if (w.stan < 1) { w.n.value = a; w.m.value = b; w.stan = 1; } w.gotowe.value = 1; }).catch(() => { dane = null; });
   return m;
 }
 /** Mapy 1024 px z pliku (KTX2 / WebP) na wysokim poziomie — przy pierwszej kompilacji materiału. */
