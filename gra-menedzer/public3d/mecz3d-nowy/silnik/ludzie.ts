@@ -4,12 +4,13 @@ import { krokCiala, noweCialo, obrocKu, type Cialo } from "../../../src/ui/mecz3
 import type { Zdarzenie } from "./gra/gra";
 import { H, HX, HZ, kl, type P2, type Strona } from "./gra/model";
 import type { OdgrywaczGra } from "./odgrywaczGra";
+import { naObraz, type UsciskOsoby } from "./podanieReki";
 
 type V = [number, number, number];
 /** Ławka gospodarzy i gości: pierwszy fotel, rozstaw, rząd (three/lawkaRezerwowych3d: UKLAD_MECZ3D). */
 const FOTEL = { x: [-12, 6], co: 0.62, z: HZ + 2.66, ile: 7 } as const;
 export type StanLudzi = "stoi" | "siedzi" | "grzeje" | "scenka";
-export interface Czlowiek { id: string; sd: Strona; rola: "trener" | "rezerwowy"; c: Cialo; stan: StanLudzi; /** klip całego ciała */ poza: string | null; /** gest górą ciała (nogi idą dalej) */ gest: string | null; gestDo: number; fotel: number; cele: P2[]; v: number; patrz: P2 | null; dl: { l?: V; r?: V } | null; /** co robi, gdy dojdzie na miejsce (scenka) */ po?: string; /** następna decyzja */ do: number; /** numer cięcia (przestawiony) */ nrC: number }
+export interface Czlowiek { id: string; sd: Strona; rola: "trener" | "rezerwowy"; c: Cialo; stan: StanLudzi; /** klip całego ciała */ poza: string | null; /** gest górą ciała (nogi idą dalej) */ gest: string | null; gestDo: number; fotel: number; cele: P2[]; v: number; patrz: P2 | null; dl: { l?: V; r?: V } | null; /** uścisk dłoni (układ obrazu) */ us?: UsciskOsoby | null; /** co robi, gdy dojdzie na miejsce (scenka) */ po?: string; /** następna decyzja */ do: number; /** numer cięcia (przestawiony) */ nrC: number }
 export interface Podajacy { x: number; z: number; kat: number; /** od kiedy znów ma piłkę */ od: number }
 const CIALO = { masa: 78, wzrost: 180, szyb: 55, przysp: 50, zwin: 50, sila: 55, rown: 55, wytrz: 60, skocz: 40 };
 
@@ -24,11 +25,13 @@ export class Ludzie {
   trener(sd: Strona) { return this.osoby.get(`trener|${sd}`); }
   /** punkt układu obrazu ↔ boiska silnika (ten sam obrót) */ naBoisko(p: P2): P2 { const f = this.od.f; return [p[0] * f, p[1] * f]; }
 
+  /** Spis osób przed pierwszym krokiem meczu: scena buduje je jeszcze pod ekranem składów. */
+  przygotuj() { const t = this.od.t; if (!this.podajacy.length) this.start(); if (t - this.spis > 1.5) { this.spis = t; this.przeglad(); } }
   krok(dt: number) {
-    const od = this.od, g = od.g, t = od.t, f = od.f; if (!this.podajacy.length) this.start(); if (t - this.spis > 1.5) { this.spis = t; this.przeglad(); }
+    const od = this.od, g = od.g, t = od.t, f = od.f; this.przygotuj();
     const bx = g.b.p[0] * f, bz = g.b.p[2] * f;
     const ch = od.przerwy.maChwyty; for (const q of this.osoby.values()) {
-      const c = q.c; q.dl = ch ? od.przerwy.dlonie(q.id) : null; if (q.stan === "scenka" && g.faza === "gra" && !q.cele.length && !od.przerwy.zajety(q.id)) this.zwolnij(q); if (q.stan === "siedzi") { if (q.gest && t > q.gestDo) q.gest = null; continue; }
+      const c = q.c; q.us = ch ? naObraz(od.przerwy.podanie(q.id), f) : null; q.dl = ch ? od.przerwy.dlonie(q.id) : null; if (q.us?.lewa) q.dl = { ...(q.dl ?? {}), l: q.us.lewa }; if (q.stan === "scenka" && g.faza === "gra" && !q.cele.length && !od.przerwy.zajety(q.id)) this.zwolnij(q); if (q.stan === "siedzi") { if (q.gest && t > q.gestDo) q.gest = null; continue; }
       if (t > q.do && q.stan !== "scenka") { if (q.rola === "trener") this.pomyslTrenera(q, bx); else this.pomyslRozgrzewki(q, bx); }
       if (q.gest && t > q.gestDo) q.gest = null; const k = q.cele[0]; if (k && !q.poza) { c.cel = [k[0], k[1]]; const d = H(k[0] - c.p[0], k[1] - c.p[1]); c.celV = d < 0.25 ? 0 : Math.min(q.v, 0.7 + d * 1.6); if (d < 0.35) { q.cele.shift(); if (!q.cele.length && q.po) { q.poza = q.po; q.po = undefined; } } } else c.celV = 0;
       krokCiala(c, dt); const v = H(c.v[0], c.v[1]); if (v < 0.6) { const p = q.patrz ?? [bx, bz], x = p[0] - c.p[0], y = p[1] - c.p[1], n = H(x, y); if (n > 0.3) obrocKu(c, x / n, y / n, Math.min(1, 5 * dt)); }
@@ -86,7 +89,7 @@ export class Ludzie {
   pokaz(q: Czlowiek | undefined, gest: string, ile: number, za = 0) { if (!q) return; q.gest = gest; q.gestDo = this.od.t + za + ile; }
   /** Trener i ławka przeżywają mecz: gol, zmarnowana okazja, faul, kartka. */
   reaguj(co: "gol" | "pudlo" | "faul" | "kartka", sd: Strona) {
-    const t = this.od.t; for (const q of this.osoby.values()) { if (q.stan === "scenka") continue; const moj = q.sd === sd, r = this.los(); if (co === "gol") { if (moj) { q.poza = q.rola === "trener" ? (r < 0.5 ? "radoscPiesc" : "lawkaRadosc") : q.stan === "siedzi" ? "lawkaRadosc" : "radosc"; q.do = t + 3.4 + r; } else if (q.rola === "trener" || r < 0.6) { q.gest = "lawkaZaGlowe"; q.gestDo = t + 2.2; } } else if (moj && co === "pudlo") { if (q.rola === "trener" || r < 0.4) { q.gest = "lawkaZaGlowe"; q.gestDo = t + 1.7; } } else if (moj && q.rola === "trener" && r < 0.55) { q.poza = null; q.gest = "trenerZlosc"; q.gestDo = t + 2.6; q.cele = [[q.c.p[0], HZ + 0.9]]; q.do = t + 3; } }
+    const t = this.od.t; for (const q of this.osoby.values()) { if (q.stan === "scenka") continue; const moj = q.sd === sd, r = this.los(); if (co === "gol") { if (moj) { q.poza = q.rola === "trener" ? (r < 0.6 ? "radoscPiesc" : "radosc") : q.stan === "siedzi" ? "lawkaRadosc" : "radosc"; q.do = t + 3.4 + r; } else if (q.rola === "trener" || r < 0.6) { q.gest = "lawkaZaGlowe"; q.gestDo = t + 2.2; } } else if (moj && co === "pudlo") { if (q.rola === "trener" || r < 0.4) { q.gest = "lawkaZaGlowe"; q.gestDo = t + 1.7; } } else if (moj && q.rola === "trener" && r < 0.55) { q.poza = null; q.gest = "trenerZlosc"; q.gestDo = t + 2.6; q.cele = [[q.c.p[0], HZ + 0.9]]; q.do = t + 3; } }
   }
   /** Przestawienie w cięciu obrazu (scenka): stoi w danym miejscu, patrzy w dany punkt. */
   ustaw(q: Czlowiek, p: P2, patrz: P2) { q.stan = "scenka"; q.po = undefined; q.c.p = [p[0], p[1]]; q.c.v = [0, 0]; const x = patrz[0] - p[0], y = patrz[1] - p[1], n = H(x, y) || 1; q.c.h = [x / n, y / n]; q.c.cel = [p[0], p[1]]; q.c.celV = 0; q.cele = []; q.poza = q.gest = null; q.patrz = patrz; q.nrC++; }

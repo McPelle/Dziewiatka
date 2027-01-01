@@ -35,6 +35,13 @@ obraz3d/pamiec.mjs --scen naglowek --profil ultra --razy 4 --test
 obraz3d/pamiec.mjs --scen druzyna --profil slaby --test
 obraz3d/pamiec.mjs --scen miniatury --profil ultra --telefon komputer --test
 jakosc4k/astc.test.ts
+jakosc4k/ciasneKsztalty.test.ts
+jakosc4k/naKarcie.test.ts
+jakosc4k/obrazyNaKarcie.test.ts
+stabilnosc/tester.ts
+kibice/halaPlazaBezUltrasow.ts
+kluby-uefa/karieryRynku.ts
+kluby-uefa/przynaleznosc.ts
 latka166/test_unikalnosc_swiata.ts
 kariera-zawodnika/test_rozwoj_juniorow.ts
 latka201/tester.ts

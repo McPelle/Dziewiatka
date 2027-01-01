@@ -5,6 +5,7 @@ import { obrocKu } from "../../../../src/ui/mecz3d/rdzen/ciala";
 import { R, type StanPilki, type V3 } from "../../../../src/ui/mecz3d/rdzen/pilka";
 import { H, kl, lin, type Cialo, type P2 } from "./model";
 import type { Akcja, Zaw } from "./stan";
+import type { Strona } from "../../../../src/ui/mecz3d/rdzen/ciala";
 
 // ——— piłka ———
 /** Powietrze: k = ½ρA/m, opór przed kryzysem i po nim, siła Magnusa, wygasanie rotacji [1/s]. */
@@ -98,6 +99,12 @@ export function zderzenia(l: Cialo[], dt: number, promien: number, prog: number)
     const nx = dx / d, ny = dy / d, wa = 1 / (a.masa * (0.6 + 0.8 * a.krzepa)), wb = 1 / (b.masa * (0.6 + 0.8 * b.krzepa)), ws = wa + wb, g = D - d; a.p[0] -= (nx * g * wa) / ws; a.p[1] -= (ny * g * wa) / ws; b.p[0] += (nx * g * wb) / ws; b.p[1] += (ny * g * wb) / ws; const vn = (b.v[0] - a.v[0]) * nx + (b.v[1] - a.v[1]) * ny; if (vn >= 0) continue;
     const pa = Math.min(m, (-1.15 * vn * wa) / ws), pb = Math.min(m, (-1.15 * vn * wb) / ws); a.v[0] -= pa * nx; a.v[1] -= pa * ny; b.v[0] += pb * nx; b.v[1] += pb * ny; if (-vn > prog && a.sd !== b.sd) w.push({ a: a.id, b: b.id, dv: -vn, wygral: wa < wb ? a.id : b.id }); } return w;
 }
+
+/** Karny w hali i na plaży: bramkarz rzuca się w jedną stronę już przy strzale (gracz wybiera ją gałką), rzadziej czeka pośrodku. Gdy wynik jest w zapisie rozgrywek, strona się z nim zgadza. MODEL częstości: jak w silniku 11 na 11. */
+export function zgadujeStrone(g: { czl: Strona | null; wyborBr: -1 | 0 | 1; losStrzalu: string | null; los: { n(): number } }, sd: Strona, tz: number): -1 | 0 | 1 {
+  if (g.czl === sd && g.wyborBr) return g.wyborBr; const s = tz > 0 ? 1 : -1; return g.losStrzalu === "gol" ? (g.los.n() < 0.7 ? (-s as 1 | -1) : 0) : g.losStrzalu === "obrona" ? s : g.los.n() < 0.86 ? (g.los.n() < 0.5 ? 1 : -1) : 0;
+}
+/** Seria karnych: drużyny czekają objęte ramionami — odstęp w rzędzie [m], bark przy barku. */ export const ODSTEP_SERII = 0.6;
 
 // ——— geometria ———
 /** Odległość punktu (px, pz) od odcinka A→B i miejsce rzutu na nim (0..1). */

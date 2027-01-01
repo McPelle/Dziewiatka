@@ -17,16 +17,18 @@ import { bramkarzeZ } from "../reprezentacje/strojeReprezentacji";
 import { zKompletemSedziow } from "../three/strojSedziego3d";
 
 const wz = (w?: string): Wzor => (w === "pasy" || w === "rekaw" ? w : "jednolity");
+/** Wzór kompletu kadry: prosty w `wzor`, bogatszy (szachownica Chorwacji, obręcze, szarfa, połówki) w `wzorSvg` — jak w 11 × 11, żeby doszedł na koszulkę. */
+const wzory = (w?: string): Pick<Kit, "wzor" | "wzorSvg"> => ({ wzor: wz(w), ...(w && w !== wz(w) ? { wzorSvg: w as Kit["wzorSvg"] } : {}) });
 /** Komplety kadry („Polska”, „Hiszpania U-19”, „Portugalia (kobiety)”) — te same dane co mecz reprezentacji 11 × 11; null — to nie kadra. */
 export function kompletyKadryFP(nazwa: string): { pole: Kit[]; bramkarz: Kit[] } | null {
   if (!kodKadry(nazwa)) return null;
   const kraj = nazwa.trim().replace(/\s*\((kobiety|K)\)$/i, "").replace(/\s+U-?\d{2}$/i, "").trim();
-  if (kraj === "Polska") { const k = KOMPLETY_2026.map((x) => ({ br: !!x.bramkarz, kit: { nazwa: x.nazwa, baza: x.baza, dodatek: x.dodatek, wzor: wz(x.wzor), spodenki: x.spodenki, getry: x.getry } as Kit })); return { pole: k.filter((x) => !x.br).map((x) => x.kit), bramkarz: k.filter((x) => x.br).map((x) => x.kit) }; }
-  const sr = strojeRywala(kraj, "A"), kit = (r: StrojRywala, n: string): Kit => ({ nazwa: n, baza: r.baza, dodatek: r.dodatek ?? r.spodenki, wzor: wz(r.wzor), spodenki: r.spodenki, getry: r.getry ?? r.baza });
+  if (kraj === "Polska") { const k = KOMPLETY_2026.map((x) => ({ br: !!x.bramkarz, kit: { nazwa: x.nazwa, baza: x.baza, dodatek: x.dodatek, ...wzory(x.wzor), spodenki: x.spodenki, getry: x.getry } as Kit })); return { pole: k.filter((x) => !x.br).map((x) => x.kit), bramkarz: k.filter((x) => x.br).map((x) => x.kit) }; }
+  const sr = strojeRywala(kraj, "A"), kit = (r: StrojRywala, n: string): Kit => ({ nazwa: n, baza: r.baza, dodatek: r.dodatek ?? r.spodenki, ...wzory(r.wzor), spodenki: r.spodenki, getry: r.getry ?? r.baza });
   const pole = [kit(sr.dom, "Domowy"), ...(sr.wyj ? [kit(sr.wyj, "Wyjazdowy")] : []), ...(sr.trzeci ? [kit(sr.trzeci, "Trzeci")] : [])];
   // 2.3.0: zawsze 3 komplety z pola — kadra bez danych (albo mecz otwarty, zanim się wczytały) dostaje rezerwowy tą samą regułą co kadry 11 × 11
   if (pole.length < 3) for (const r of uzupelnijDo3<KompletZ>(kraj, pole.map((k, i) => ({ koszulka: k.baza, spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza, kolor2: k.dodatek, rodzaj: (["domowy", "wyjazdowy"] as const)[i] })), [])) if (r.generowany) pole.push({ nazwa: "Rezerwowy", baza: r.koszulka, dodatek: r.kolor2 ?? r.spodenki, wzor: "jednolity", spodenki: r.spodenki, getry: r.getry, bezZrodla: true });
-  const br = sr.bramkarze?.length ? sr.bramkarze.map((b, i) => kit(b, `Bramkarski ${i + 1}`)) : bramkarzeZ(kraj, pole.map((p) => ({ ...p, zrodlo: "realny" }) as unknown as KompletGry), "A").map((b) => ({ nazwa: b.nazwa, baza: b.baza, dodatek: b.dodatek, wzor: wz(b.wzor), spodenki: b.spodenki, getry: b.getry }) as Kit);
+  const br = sr.bramkarze?.length ? sr.bramkarze.map((b, i) => kit(b, `Bramkarski ${i + 1}`)) : bramkarzeZ(kraj, pole.map((p) => ({ ...p, zrodlo: "realny" }) as unknown as KompletGry), "A").map((b) => ({ nazwa: b.nazwa, baza: b.baza, dodatek: b.dodatek, ...wzory(b.wzor), spodenki: b.spodenki, getry: b.getry }) as Kit);
   return { pole, bramkarz: br };
 }
 /** Komplety klubu na hali albo na plaży: najpierw prawdziwe (data/strojeHali), potem do 3 + 3 z doboru 11 × 11 — bez kompletów w barwie, którą klub już ma. */

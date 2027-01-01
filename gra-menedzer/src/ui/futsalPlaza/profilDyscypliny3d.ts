@@ -9,6 +9,7 @@
 // Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25 — 1, 2 (obwód 68–70 cm, masa 400–440 g, ciśnienie 0,4–0,6 atm), 3, 6, 7 (3 × 12 min).
 // Protokół (rezerwowi): engine/futsalPlaza/przepisyMeczu PROTOKOL. MODEL: podłoże plaży (odbicie, toczenie), ustawienia kamer, położenia ławek.
 import { PRZEPIS_1 } from "../../engine/futsalPlaza/obiekty";
+import { PILKI_PRZEPISOWE, type PilkaPrzepisowa } from "../../engine/przepisyIfab/wymiary";
 import { PROTOKOL, ROZSTRZYGNIECIE } from "../../engine/futsalPlaza/przepisyMeczu";
 import type { Dyscyplina } from "../../engine/futsalPlaza/typy";
 import { stadionFP, type StadionFP } from "./stadionFP";
@@ -33,7 +34,7 @@ export interface SzczegolyDyscypliny3D {
   /** skład: na boisku (z bramkarzem), rezerwowi w protokole, zmiany hokejowe (lotne) bez limitu */ sklad: { naBoisku: number; rezerwowiMax: number; zmianyLotne: true; limitZmian: null };
   /** obsada: role sędziów na boisku i przy stoliku (scena dobiera postacie sędziów; klipy gestów — gestSedziego) */ sedziowie: { naBoisku: ("sedzia" | "drugi")[]; przyStoliku: ("trzeci" | "czas")[] };
   /** czas gry: okresy czystej gry (zegar zatrzymywany), time-outy, dogrywka, faule akumulowane */ czas: { okresy: number; minut: number; czystyCzas: true; timeoutNaPolowe: number; dogrywka: number[]; fauleAkumulowane: number | null };
-  /** piłka (Przepis 2) */ pilka: { obwod: [number, number]; masa: [number, number]; cisnienieAtm: [number, number]; odbicieZ2m?: [number, number] };
+  /** piłka (Przepis 2; liczby z engine/przepisyIfab/wymiary) */ pilka: PilkaPrzepisowa;
   /** podłoże do fizyki piłki: współczynnik odbicia (e = √(h₂ / h₁) z badania odbicia z Przepisu 2 — futsal; plaża MODEL), toczenie (MODEL) */ podloze: { rodzaj: "parkiet" | "piasek"; odbicie: number; toczenie: number };
   /** strój wg Przepisu 4 i regulaminów (audyt strojów 2.1.20 — README „Stroje wg dyscypliny”); `model` — opcje dla stworzModel (sesja 5) */
   stroj: StrojDyscypliny;
@@ -67,7 +68,7 @@ export function szczegolyDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number
     const P = PRZEPIS_1.futsal, Z = P.znaki;
     const zona = (sx: -1 | 1): Strefa => ({ x0: sx < 0 ? -(Z.zmianaOd + Z.zmianaDl) : Z.zmianaOd, x1: sx < 0 ? -Z.zmianaOd : Z.zmianaOd + Z.zmianaDl, z0: S / 2, z1: S / 2 + 1 });
     const xs = Z.zmianaOd + Z.zmianaDl / 2, zL = S / 2 + 1 + 0.5 + 0.25; // hala3d: ławka (9 siedzisk co 0,575 m) przed strefą zmian, rząd 1,75 m od linii
-    const odb = [0.5, 0.65].map((h) => Math.sqrt(h / 2)); // Przepis 2: odbicie 50–65 cm z 2 m
+    const odb = PILKI_PRZEPISOWE.futsal.odbicieZ2m!.map((h) => Math.sqrt(h / 2)); // Przepis 2: odbicie 50–65 cm z 2 m
     return {
       dysc, boisko: { dl: L, szer: S, linie: P.linie, wyobrazone: false },
       bramka: { szer: P.bramka[0], wys: P.bramka[1], slupek: P.slupek, glebGora: P.siatka.glebGora, glebDol: P.siatka.glebDol },
@@ -77,7 +78,7 @@ export function szczegolyDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number
       sklad: { naBoisku: PROTOKOL.futsal.naBoisku, rezerwowiMax: PROTOKOL.futsal.rezerwowiMax, zmianyLotne: true, limitZmian: null },
       sedziowie: { naBoisku: ["sedzia", "drugi"], przyStoliku: ["trzeci", "czas"] },
       czas: { okresy: 2, minut: 20, czystyCzas: true, timeoutNaPolowe: 1, dogrywka: ROZSTRZYGNIECIE.futsal.dogrywka, fauleAkumulowane: 5 },
-      pilka: { obwod: [0.62, 0.64], masa: [0.4, 0.44], cisnienieAtm: [0.6, 0.9], odbicieZ2m: [0.5, 0.65] },
+      pilka: PILKI_PRZEPISOWE.futsal,
       podloze: { rodzaj: "parkiet", odbicie: Math.round(((odb[0] + odb[1]) / 2) * 1000) / 1000, toczenie: 0.02 },
       // Przepis 4 Futsal FIFA 2025/26: koszulka z rękawem, spodenki, getry, ochraniacze (zakryte getrami), obuwie; PZPN — Regulamin Futsal Ekstraklasy art. 32
     stroj: { obuwie: "halowe", model: { korki: "IC" }, getry: true, ochraniacze: true, opaskiStop: false, koszulkaZRekawem: true, termo: { podkoszulek: "kolor rękawa", spodenki: "kolor spodenek" },
@@ -98,7 +99,7 @@ export function szczegolyDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number
     sklad: { naBoisku: PROTOKOL.plaza.naBoisku, rezerwowiMax: PROTOKOL.plaza.rezerwowiMax, zmianyLotne: true, limitZmian: null },
     sedziowie: { naBoisku: ["sedzia", "drugi"], przyStoliku: ["trzeci", "czas"] },
     czas: { okresy: 3, minut: 12, czystyCzas: true, timeoutNaPolowe: 0, dogrywka: ROZSTRZYGNIECIE.plaza.dogrywka, fauleAkumulowane: null },
-    pilka: { obwod: [0.68, 0.7], masa: [0.4, 0.44], cisnienieAtm: [0.4, 0.6] },
+    pilka: PILKI_PRZEPISOWE.plaza,
     podloze: { rodzaj: "piasek", odbicie: 0.2, toczenie: 0.35 }, // MODEL: piasek ≥ 40 cm wytraca odbicie i toczenie (brak liczb w przepisach)
     // Przepis 4 Beach Soccer FIFA 2024/25: „Footwear is not permitted”, opaski elastyczne bez pełnego zakrycia pięty i palców; PZPN — Regulamin Rozgrywek Piłki Plażowej 2026 (boso lub w miękkich ściągaczach)
     stroj: { obuwie: "boso", model: { boso: true }, getry: false, ochraniacze: false, opaskiStop: true, koszulkaZRekawem: true, termo: { podkoszulek: "kolor rękawa", spodenki: "kolor spodenek" },
@@ -128,7 +129,7 @@ export interface ProfilDyscypliny3D {
 export function profilDyscypliny3d(dysc: "futsal" | "plaza", o: { obiekt: Obiekt }): ProfilDyscypliny3D {
   const ob = o.obiekt; const d = szczegolyDyscypliny3d(dysc, ob.dl, ob.szer); const fut = dysc === "futsal";
   const r = (d.pilka.obwod[0] + d.pilka.obwod[1]) / 2 / (2 * Math.PI), masa = Math.round((d.pilka.masa[0] + d.pilka.masa[1]) / 2 * 1000) / 1000;
-  const tv = d.kamery.tv; const fovB = 30 + Math.min(12, (ob.dl / 2) * 0.12); // fovBazowy (operatorTV, rusztowanie) przy bramce
+   // fovBazowy (operatorTV, rusztowanie) przy bramce
   return {
     dyscyplina: dysc, boisko: { dl: ob.dl, sz: ob.szer },
     bramka: { szer: d.bramka.szer, wys: d.bramka.wys, glebokosc: d.bramka.glebDol, slupek: d.bramka.slupek },
@@ -137,7 +138,7 @@ export function profilDyscypliny3d(dysc: "futsal" | "plaza", o: { obiekt: Obiekt
     sedziowie: [{ id: "s1", rola: "glowny" }, { id: "s2", rola: "drugi" }, { id: "s3", rola: "trzeci" }, { id: "s4", rola: "czasowy" }],
     obiekt: (lekka) => stadionFP(ob, lekka),
     gestSedziego: (wpis) => (typeof wpis === "string" ? stadionFP.gest(dysc, wpis) : undefined),
-    kamera: { wys: tv.poz[1], odl: tv.poz[2], fovPoz: tv.fov, wysPrzyBramce: tv.poz[1], odlPrzyBramce: tv.poz[2], fovPrzyBramce: Math.round(fovB * 10) / 10 },
+    kamera: fut ? { wys: 6.4, odl: ob.szer / 2 + 6.5, fovPoz: 26, wysPrzyBramce: 6.4, odlPrzyBramce: ob.szer / 2 + 6.5, fovPrzyBramce: 27 } : { wys: 7.4, odl: ob.szer / 2 + 9.5, fovPoz: 20.5, wysPrzyBramce: 7.4, odlPrzyBramce: ob.szer / 2 + 9.5, fovPrzyBramce: 21.5 },
     zrodla: fut
       ? "boisko, bramka, słupek: Futsal LotG 2025/26 P1; głębokość siatki: P1 (≥ 1 m przy ziemi); naStrone: P3; piłka r, masa: P2 (obwód 62–64 cm, 400–440 g); e: P2 (odbicie z 2 m 50–65 cm → √(h₂/h₁)); mu, crr: MODEL; sędziowie: P6; kamera: operatorTV (Mecz3D), MODEL położenia"
       : "boisko, bramka, słupek: Beach Soccer LotG 2024/25 P1; głębokość siatki: producent (MODEL); naStrone: P3; piłka r, masa: P2 (obwód 68–70 cm, 400–440 g); e, mu, crr: MODEL (piasek); sędziowie: P6; kamera: operatorTV (Mecz3D), MODEL położenia",
