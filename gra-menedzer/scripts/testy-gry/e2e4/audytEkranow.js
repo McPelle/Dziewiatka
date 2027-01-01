@@ -50,7 +50,7 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const wejdz = async () => {
       const kont = p.getByText(tryb === 'zawodnik' ? /^Kontynuuj karierę zawodnika$/ : /^Kontynuuj karierę$/).first();
       const juz = p.getByRole('tab', { name: 'Więcej' }).last();
-      if (tryb === 'zawodnik') { const przel = p.getByText(/^Zawodnik$/).first(); await przel.waitFor({ timeout: 60000 }).catch(() => {}); if (await przel.isVisible().catch(() => false)) await przel.click({ timeout: 5000 }).catch(() => {}); } // menu: przełącznik „Kariera Menedżer / Zawodnik”
+      if (tryb === 'zawodnik') { const przel = p.getByText(/^Zawodnik$/).first(); await p.getByText(/^(Zawodnik|Kontynuuj karierę zawodnika)$/).first().waitFor({ timeout: 60000 }).catch(() => {}); if (await przel.isVisible().catch(() => false)) await przel.click({ timeout: 5000 }).catch(() => {}); } // menu: przełącznik „Kariera Menedżer / Zawodnik”
       await Promise.race([kont.waitFor({ timeout: 120000 }), juz.waitFor({ timeout: 120000 })]).catch(() => {});
       if (await kont.isVisible().catch(() => false)) await kont.click({ timeout: 10000 }).catch(() => {});
       await juz.waitFor({ timeout: 180000 }); await p.waitForTimeout(2500); await nakladki();

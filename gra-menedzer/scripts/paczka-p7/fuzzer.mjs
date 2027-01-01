@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { playwright, serwer, ARGUMENTY_GL } from "../studio-meczu/urzadzenia.mjs";
+import { kartaZawodnika } from "../wejscie/menuTestow.mjs";
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : d; };
@@ -60,7 +61,7 @@ for (const z of ZIARNA) {
           r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"); tx.objectStore("kv").put(t, kz ? "zawodnik-zapis-1" : "menedzer-zapis-1"); tx.oncomplete = () => { r.result.close(); ok(); }; tx.onerror = () => zle(tx.error); }; });
       }, { t: tekst, kz });
       await p.reload({ waitUntil: "domcontentloaded" });
-      if (kz) { await p.getByText("Zawodnik", { exact: true }).first().click({ timeout: 60000 }); }
+      if (kz) await kartaZawodnika(p);
       const k = p.getByText(kz ? "Kontynuuj karierę zawodnika" : "Kontynuuj karierę").first(); await k.waitFor({ timeout: 90000 }); await k.click();
       slad.push(`zapis ${zZapisu}`);
     } else {

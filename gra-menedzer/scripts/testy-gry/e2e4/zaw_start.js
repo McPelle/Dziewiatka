@@ -3,7 +3,7 @@ module.exports = async (T, log) => {
   const { p, zrzut, teksty, klik } = T;
   await p.goto('http://localhost:8765/', { waitUntil: 'load', timeout: 120000 });
   await p.getByText('Nowa kariera').first().waitFor({ timeout: 90000 });
-  await zrzut('Z menu'); await klik(/^Zawodnik$/); await klik('Nowy zawodnik'); await p.waitForTimeout(2000);
+  await zrzut('Z menu'); if (await p.getByText(/^Zawodnik$/).count()) await klik(/^Zawodnik$/); /* dawne menu; od 2.4.0 „Nowy zawodnik” jest od razu na ekranie */ await klik('Nowy zawodnik'); await p.waitForTimeout(2000);
   await zrzut('Z kreator 1 start'); await klik('Amator w klasie A–C'); await klik(/^Małopolskie$/); await p.waitForTimeout(800);
   await klik(/^Kraków I$/); await p.waitForTimeout(3000);
   for (let krok = 2; krok <= 9; krok++) {

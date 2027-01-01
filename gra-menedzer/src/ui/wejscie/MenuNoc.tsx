@@ -20,7 +20,7 @@ import { LOGO_NAPIS, LOGO_NAPIS_WH } from "../zasoby/logo";
 import { silnikGry } from "../zapisMenu";
 import { RogDzwieku } from "./Przelaczniki";
 import { AKCENT, CZCIONKA_NAGLOWKA, Drobny, Naglowek, OBRAZY, Obrazek, SWIATY, TARCZA_PROPORCJE, Warstwa, ZLOTO, adresObrazu, ruchWejscia, useStrefy, wczytajZawczasu, type Swiat } from "./wspolne";
-import { ukladMenu, type UkladMenu } from "./uklad";
+import { pismoKarty, ukladMenu, type UkladMenu } from "./uklad";
 import { useZawodnikKlubu, ZawodnikMenu } from "./Zawodnik";
 import type { ArkuszKariery as ArkuszKarieryT, OknoKariery } from "./ArkuszKariery";
 import type { UstawieniaMenu as UstawieniaMenuT } from "./UstawieniaMenu";
@@ -38,14 +38,14 @@ const szklo = (s: StanPrzycisku, r: number, zloty = false) => ({ borderRadius: r
 
 /** Złota karta na samej górze: „Kontynuuj karierę” albo — bez zapisu — „Nowa kariera”. */
 function KartaGlowna({ u, nad, tytul, pod, znak, na, etykieta }: { u: UkladMenu; nad?: string; tytul: string; pod: string; znak: ReactNode; na: () => void; etykieta: string }) {
-  const g = u.glowna, miejsce = u.kolumna - 2 * g.wciecie - g.herb - g.graj - 1.5 * g.wciecie, slowo = Math.max(...tytul.split(/\s+/).map((x) => x.length)), f = tytul.length * 0.46 * g.nazwa <= miejsce ? g.nazwa : Math.max(15, Math.min(g.nazwa * 0.86, (1.7 * miejsce) / (0.46 * tytul.length), miejsce / (0.5 * slowo))); // długa nazwa: dwa wiersze i mniejsze pismo, bez łamania słów
-  return <Pressable onPress={na} accessibilityRole="button" accessibilityLabel={etykieta} {...WYBOR} style={(s: StanPrzycisku) => ({ minHeight: g.wys, flexDirection: "row", alignItems: "center", gap: g.wciecie * 0.75, paddingHorizontal: g.wciecie, ...szklo(s, Math.max(13, g.wys * 0.13), true) })}>
+  const g = u.glowna, f = pismoKarty(g, u.kolumna, tytul, pod, nad);
+  return <Pressable onPress={na} accessibilityRole="button" accessibilityLabel={etykieta} {...WYBOR} style={(s: StanPrzycisku) => ({ minHeight: g.wys, flexDirection: "row", alignItems: "center", gap: g.wciecie * 0.75, paddingHorizontal: g.wciecie, paddingVertical: 5, ...szklo(s, Math.max(13, g.wys * 0.13), true) })}>
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: Math.max(4, g.wys * 0.05), backgroundColor: AKCENT }} />
     <View style={{ width: g.herb, alignItems: "center", justifyContent: "center" }}>{znak}</View>
     <View style={{ flex: 1, minWidth: 0 }}>
-      {nad ? <Text numberOfLines={u.typ === "pion" ? 2 : 1} style={{ color: AKCENT, fontSize: g.nad, fontWeight: "800", letterSpacing: g.nad * (u.kolumna < 330 ? 0.08 : 0.16), textTransform: "uppercase", fontFamily: CZCIONKA }}>{nad}</Text> : null}
-      <Naglowek rozmiar={f} styl={{ marginTop: 2 }} wiersze={2}>{tytul}</Naglowek>
-      <Drobny rozmiar={g.pod} styl={{ marginTop: 2 }} wiersze={u.typ === "pion" ? 2 : 1}>{pod}</Drobny>
+      {nad ? <Text numberOfLines={2} style={{ color: AKCENT, fontSize: f.nad, lineHeight: Math.round(f.nad * 1.2), fontWeight: "700", letterSpacing: f.odstepNad, textTransform: "uppercase", fontFamily: CZCIONKA_NAGLOWKA }}>{nad}</Text> : null}
+      <Naglowek rozmiar={f.nazwa} styl={{ marginTop: 2 }} wiersze={2} cien={false}>{tytul}</Naglowek>
+      <Drobny rozmiar={f.pod} styl={{ marginTop: 2 }} wiersze={2}>{pod}</Drobny>
     </View>
     <View style={{ width: g.graj, height: g.graj, borderRadius: 99, alignItems: "center", justifyContent: "center", backgroundColor: AKCENT, ...web({ backgroundImage: ZLOTO, boxShadow: "0 4px 0 #9c6a07, 0 0 22px rgba(255,206,71,.38)" }) }}>{createElement("svg", { width: g.graj * 0.42, height: g.graj * 0.42, viewBox: "0 0 24 24", "aria-hidden": true }, createElement("path", { d: "M7 4l13 8-13 8z", fill: "#1d1405" }))}</View>
   </Pressable>;
@@ -58,7 +58,7 @@ function Kafel({ wys, pismo, pod, tytul, opis, ikona, obraz, poz, na, szer, u }:
     {wysoki ? <View style={{ position: "absolute", left: pismo * 0.6, top: pismo * 0.55, width: znak, height: znak, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(7,12,20,.62)", borderWidth: 1, borderColor: "rgba(255,255,255,.2)" }}><Ikona nazwa={ikona} rozmiar={pismo * 0.95} kolor={AKCENT} /></View> : null}
     <View style={{ position: "absolute", left: pismo * 0.65, right: pismo * 0.45, bottom: pismo * 0.5, flexDirection: u.kolumnyKafli === 4 ? "column" : "row", alignItems: u.kolumnyKafli === 4 ? "flex-start" : "center", gap: pismo * 0.4 }}>
       {wysoki ? null : <Ikona nazwa={ikona} rozmiar={pismo * 1.25} kolor={AKCENT} />}
-      <View style={{ flexShrink: 1, minWidth: 0 }}><Naglowek rozmiar={pismo} wiersze={2}>{tytul}</Naglowek>{opis && (wysoki ? u.typ !== "pion" || szer === "100%" : u.typ === "szeroki") ? <Drobny rozmiar={pod} styl={{ marginTop: 2 }}>{opis}</Drobny> : null}</View>
+      <View style={{ flexShrink: 1, minWidth: 0, ...web({ filter: "drop-shadow(0 2px 5px rgba(0,0,0,.8))" }) }}><Naglowek rozmiar={pismo} wiersze={2} cien={false}>{tytul}</Naglowek>{opis && (wysoki ? u.typ !== "pion" || szer === "100%" : u.typ === "szeroki") ? <Drobny rozmiar={pod} styl={{ marginTop: 2 }}>{opis}</Drobny> : null}</View>
     </View>
   </Pressable>;
 }
@@ -86,10 +86,10 @@ export function MenuNoc({ podStartem, stan, meta, czeka, naKontynuuj, naNowa, na
   // strzałki na klawiaturze: najbliższy przycisk w danym kierunku (Enter i spacja — jak wszędzie w grze)
   useEffect(() => { if (podStartem || arkusz) return; const f = (e: KeyboardEvent) => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k || e.metaKey || e.ctrlKey || e.altKey) return; const w = [...document.querySelectorAll<HTMLElement>('[data-dzw="wybor"]')], a = document.activeElement as HTMLElement | null; if (!w.length) return; e.preventDefault(); if (!a || !w.includes(a)) { w[0].focus(); return; }
     // odległość między brzegami: najpierw rząd tuż obok, w nim przycisk na wprost
-    const ra = a.getBoundingClientRect(), poz = !!k[0]; let naj: HTMLElement | null = null, ile = Infinity; for (const x of w) { if (x === a) continue; const r = x.getBoundingClientRect(), wzdl = poz ? (k[0] > 0 ? r.left - ra.right : ra.left - r.right) : k[1] > 0 ? r.top - ra.bottom : ra.top - r.bottom, bok = poz ? Math.max(0, r.top - ra.bottom, ra.top - r.bottom) : Math.max(0, r.left - ra.right, ra.left - r.right), srodki = poz ? Math.abs(r.top + r.height / 2 - ra.top - ra.height / 2) : Math.abs(r.left + r.width / 2 - ra.left - ra.width / 2), d = wzdl + bok * 3 + srodki * 0.05; if (wzdl > -4 && d < ile) { ile = d; naj = x; } } (naj as HTMLElement | null)?.focus(); }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, [podStartem, arkusz]);
+    const ra = a.getBoundingClientRect(), poz = !!k[0]; let naj: HTMLElement | null = null, ile = Infinity; for (const x of w) { if (x === a) continue; const r = x.getBoundingClientRect(), wzdl = poz ? (k[0] > 0 ? r.left - ra.right : ra.left - r.right) : k[1] > 0 ? r.top - ra.bottom : ra.top - r.bottom, bok = poz ? Math.max(0, r.top - ra.bottom, ra.top - r.bottom) : Math.max(0, r.left - ra.right, ra.left - r.right), srodki = poz ? Math.abs(r.top + r.height / 2 - ra.top - ra.height / 2) : Math.abs(r.left + r.width / 2 - ra.left - ra.width / 2), d = wzdl + bok * 3 + srodki * 0.05 + (poz ? 0 : r.left * 0.002) /* spod szerokiej karty: lewy kafel */; if (wzdl > -4 && d < ile) { ile = d; naj = x; } } (naj as HTMLElement | null)?.focus(); }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, [podStartem, arkusz]);
 
   const herb = (nazwa: string, plik: string | undefined, r: number) => <Herb klub={{ nazwa, herb: plik } as unknown as Klub} rozmiar={r} />;
-  const nazwaKZ = metaKZ?.nazwa ?? "", klubKZ = nazwaKZ.replace(/^.*\((.*)\)$/, "$1"), osobaKZ = nazwaKZ.replace(/\s*\([^()]*\)$/, ""), podKZ = metaKZ ? `${klubKZ !== nazwaKZ ? klubKZ + " · " : ""}${metaKZ.liga ? nazwaLigi(metaKZ.liga) : ""} · sezon\u00a0${metaKZ.sezon}` : "", podM = `${liga ? nazwaLigi(liga) : ""} · sezon\u00a0${sezon}${czeka ? " · wczytywanie…" : ""}`;
+  const nazwaKZ = metaKZ?.nazwa ?? "", klubKZ = nazwaKZ.replace(/^.*\((.*)\)$/, "$1"), osobaKZ = nazwaKZ.replace(/\s*\([^()]*\)$/, ""), podKZ = metaKZ ? `${klubKZ !== nazwaKZ ? klubKZ + "\u00a0· " : ""}${metaKZ.liga ? nazwaLigi(metaKZ.liga) : ""}\u00a0· sezon\u00a0${metaKZ.sezon}` : "", podM = `${liga ? nazwaLigi(liga) : ""}\u00a0· sezon\u00a0${sezon}${czeka ? "\u00a0· wczytywanie…" : ""}`;
   const karta = glowny === "zawodnik" ? <KartaGlowna u={u} nad="Kontynuuj karierę zawodnika" tytul={osobaKZ} pod={podKZ} znak={herb(klubKZ, metaKZ?.herb, u.glowna.herb)} na={() => { setTryb("zawodnik"); naKontynuujKZ?.(); }} etykieta={`Kontynuuj karierę zawodnika: ${nazwaKZ}`} />
     : glowny === "menedzer" ? <KartaGlowna u={u} nad="Kontynuuj karierę" tytul={klub!.nazwa} pod={podM} znak={<Herb klub={klub!} rozmiar={u.glowna.herb} />} na={() => { setTryb("menedzer"); naKontynuuj(); }} etykieta={`Kontynuuj karierę: ${klub!.nazwa}`} />
     : <KartaGlowna u={u} tytul="Nowa kariera" pod="Wybierz ligę, województwo i klub" znak={<Ikona nazwa="tarczaPlus" rozmiar={u.glowna.herb * 0.72} kolor={AKCENT} />} na={naNowa} etykieta="Nowa kariera" />;
@@ -114,6 +114,9 @@ export function MenuNoc({ podStartem, stan, meta, czeka, naKontynuuj, naNowa, na
   const zapisNadpis = glowny === "zawodnik" ? "Nowy zawodnik nadpisze autozapis kariery zawodnika (zapisy w „Wczytaj zawodnika” i kariera menedżera zostają)." : jestM ? "Nowa kariera nadpisze obecny autozapis (zapisy w „Wczytaj grę” zostają)." : null, szary = { color: "#a9b8c9", fontSize: 11, textAlign: "center" as const, fontFamily: CZCIONKA };
   const wysLogo = u.logo.napis * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], goraListy = pion ? Math.max(8, H - B.gora - B.dol - u.gora - Math.max(u.logo.tarcza / TARCZA_PROPORCJE, u.okragly) - u.spod - u.blok - 34) : u.typ === "szeroki" ? u.odstep * 1.3 : u.odstep;
   const maska = `linear-gradient(180deg, transparent 0, #000 12px, #000 calc(100% - ${B.dol + 14}px), transparent calc(100% - ${Math.round(B.dol * 0.35)}px))`;
+  // dymek „Teraz gra” (Odtwarzacz.tsx) w menu schodzi pod nagłówek: nie zasłania logo ani przycisków dźwięku
+  const podNaglowkiem = u.typ === "niski" ? 0 : Math.round(u.gora + Math.max(u.typ === "pion" ? u.logo.tarcza / TARCZA_PROPORCJE : 0, u.okragly) + 4);
+  useEffect(() => { const r = document.documentElement.style; r.setProperty("--dz-dymek-nizej", `${podNaglowkiem}px`); return () => { r.removeProperty("--dz-dymek-nizej"); }; }, [podNaglowkiem]);
   const wjazd = (i: number) => (podStartem ? { opacity: 0 } : ruch ? web({ animation: `dzw-wjazd .42s cubic-bezier(.2,.8,.2,1) ${i * 55}ms both` }) : {});
 
   return <View style={{ flex: 1, backgroundColor: "#060b13" }}>

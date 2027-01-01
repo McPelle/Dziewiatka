@@ -47,6 +47,15 @@ export function ukladMenu(W: number, H: number, B: { gora: number; dol: number; 
   return { typ, margines, odstep, gora, logo: { tarcza: px(38 * k), napis: px(168 * k) }, okragly: 44, kolumna, kolumnyKafli: 2, glowna, kafel, maly, zawodnik: { szer, wys, srodek: px(W / 2), dol: px(dol) }, blok, spod };
 }
 
+/** Pismo złotej karty: nazwa klubu albo zawodnika w jednym wierszu lub dwóch (łamana tylko między słowami) — to, co da większe litery i zostawi oddech od ramki (na małym telefonie karta rośnie najwyżej o kilkanaście px); podpis w jednym wierszu, jeśli zmieści się od 11 px. */
+export function pismoKarty(g: UkladMenu["glowna"], kolumna: number, tytul: string, pod: string, nad = ""): { nazwa: number; wiersze: 1 | 2; pod: number; wierszePod: 1 | 2; nad: number; odstepNad: number } {
+  const ZNAK = 0.485, ZNAK_POD = 0.545, miejsce = kolumna - 3.5 * g.wciecie - g.herb - g.graj, s = tytul.split(/\s+/), jedenPod = miejsce / (ZNAK_POD * Math.max(1, pod.length)), wierszePod = jedenPod >= 11 ? 1 : 2, fPod = wierszePod === 1 ? Math.min(g.pod, jedenPod) : g.pod;
+  let naj = tytul.length; for (let i = 1; i < s.length; i++) naj = Math.min(naj, Math.max(s.slice(0, i).join(" ").length, s.slice(i).join(" ").length)); // najdłuższy wiersz przy najlepszym podziale na dwa
+  const jeden = Math.min(g.nazwa, miejsce / (ZNAK * tytul.length)), dwa = Math.min(g.nazwa * 0.86, Math.max(18.5, (g.wys * 0.88 - g.nad * 1.25 - fPod * 1.3 * wierszePod - 4) / 2.24), miejsce / (ZNAK * naj)), wiersze = jeden >= dwa || naj === tytul.length ? 1 : 2;
+  const fNad = Math.max(12.5, g.nad * 1.14), odstepNad = zakres(miejsce / (Math.max(1, nad.length) * fNad) - 0.46, 0.02, 0.15); // napis nad nazwą wąskim pismem w jednym wierszu: litery rozsunięte tyle, ile jest miejsca
+  return { nazwa: px(Math.max(15, wiersze === 1 ? jeden : dwa)), wiersze, pod: Math.floor(fPod * 10) / 10, wierszePod, nad: fNad, odstepNad: Math.floor(odstepNad * fNad * 10) / 10 };
+}
+
 export interface PanelStartu {
   /** prostokąt panelu na ekranie */ x: number; y: number; w: number; h: number;
   /** ukośny obrys w układzie panelu */ obrys: Punkt[];

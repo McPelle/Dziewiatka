@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { playwright, serwer, ARGUMENTY_GL } from "../studio-meczu/urzadzenia.mjs";
+import { kartaZawodnika } from "../wejscie/menuTestow.mjs";
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
@@ -88,7 +89,7 @@ for (const u of URZ) {
   });
   // ——— kreator zawodnika (kariera zawodnika): do kroku z twarzą ———
   await sesja("kreator_zawodnika", async ({ p, klik, ocen, nakladki, skaner }) => {
-    await klik("Zawodnik", { dokladnie: true }); await klik("Nowy zawodnik", { pauza: 2500 });
+    await kartaZawodnika(p); await klik("Nowy zawodnik", { pauza: 2500 });
     await ocen("kreator_zawodnika");
     await klik("Wybierz", { dokladnie: true, pauza: 1200 });
     await klik(/^(Pomorskie|Pomorze|Mazowieckie|Mazowsze|Śląskie|Wielkopolska|Wielkopolskie)$/, { limit: 4000, pauza: 1500 });
