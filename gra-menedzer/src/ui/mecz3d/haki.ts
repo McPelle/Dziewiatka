@@ -33,6 +33,7 @@ export interface KontekstOtoczenia {
   /** scena powtórki akcji (druga MeczGrany3D nad meczem w MeczNaZywo / Analiza meczu) — bez dźwięku i ciężkiego otoczenia, mecz pod spodem już je ma */ powtorkaAkcji: boolean;
 }
 export interface OtoczenieSceny { klatka?: (t: number, dt: number, o: { m: MeczLive; powtorka: boolean; kamera: THREE.Camera; /** miejsce piłki — kamery telewizyjne obracają się za grą */ pilka?: THREE.Vector3 }) => void; zwolnij?: () => void; ustawJakosc?: (j: number, lekka: boolean) => void;
+  /** 2.4.0 (SW5): klatka w czasie wyprowadzenia drużyn, przed pierwszym gwizdkiem — pokaz spadochroniarza */ klatkaPrzed?: (t: number, dt: number, o: { m: MeczLive; kamera: THREE.Camera }) => void;
   /** 2.1.25 (S7): budowa porcjami — synchroniczne kroki, które scena wykona po kolei z porcją planera między nimi, przed pierwszą
    *  klatką (start bez długich zadań); nie wykonane kroki dokończy pierwsza klatka haka, jak dawniej */ kroki?: (() => void)[] }
 export type HakOtoczenia = (k: KontekstOtoczenia) => OtoczenieSceny | null | undefined;
@@ -94,6 +95,7 @@ export function zalozOtoczenie(k: KontekstOtoczenia): Required<OtoczenieSceny> {
   for (const f of hakiOtoczenia) { try { const o = f(k); if (o) lista.push(o); } catch (e) { console.warn("[mecz3d] hak otoczenia:", e); } }
   return {
     klatka: (t, dt, o) => { for (const x of lista) { try { x.klatka?.(t, dt, o); } catch { /* otoczenie nie zatrzymuje meczu */ } } },
+    klatkaPrzed: (t, dt, o) => { for (const x of lista) { try { x.klatkaPrzed?.(t, dt, o); } catch { /* przedmecz trwa dalej */ } } },
     ustawJakosc: (j, l) => { for (const x of lista) { try { x.ustawJakosc?.(j, l); } catch { /* — */ } } },
     zwolnij: () => { for (const x of lista.splice(0)) { try { x.zwolnij?.(); } catch { /* — */ } } },
     kroki: lista.flatMap((x) => (x.kroki ?? []).map((f) => () => { try { f(); } catch (e) { console.warn("[mecz3d] krok otoczenia:", e); } })),

@@ -60,7 +60,7 @@ void main() {
   vDir = dot(d, d) > 1e-6 ? normalize(d) : vec2(0.0, 1.0);
   vW = w; vE = 1.0 + 0.5 * w * (0.6 + 0.4 * aLos.y); // wydłużenie rośnie z wiekiem (kłąb rozciąga wiatr)
   vRot = aLos.y * 6.2832; vKsz = floor(fract(aLos.y * 7.13) * 3.999);
-  gl_PointSize = min(uEkran.y * 0.6, uRozm * (0.7 + 0.6 * w) * vE * uSkala / max(0.5, -mv.z));
+  gl_PointSize = min(uEkran.y * 0.6, uRozm * (0.7 + 2.1 * w * sqrt(w)) * vE * uSkala / max(0.5, -mv.z));
 }`;
 const DYM_FS = /* glsl */ `
 uniform sampler2D uAtlas; uniform float uKrycie, uPlomien, uNoc;
@@ -71,7 +71,8 @@ void main() {
   if (dot(l, l) > 1.0) discard;
   float c = cos(vRot), s = sin(vRot); vec2 r = mat2(c, s, -s, c) * l;
   vec2 uv = (r * 0.5 + 0.5 + vec2(mod(vKsz, 2.0), floor(vKsz / 2.0))) * 0.5;
-  float a = min(0.88, pow(texture2D(uAtlas, uv).a, 0.62) * 1.75) * smoothstep(0.0, 0.1, vW) * (1.0 - smoothstep(0.4, 1.0, vW)) * uKrycie; // gęsty kłąb: na tle pełnej trybuny rzadki dym znikał
+  float mg = 1.0 - smoothstep(0.0, 1.0, dot(l, l)), wys = smoothstep(0.25, 0.85, vW); // wyżej kłęby rosną, rzedną i zlewają się w mgiełkę — bez osobnych kulek
+  float a = mix(min(0.88, pow(texture2D(uAtlas, uv).a, 0.62) * 1.75), mg * mg * (0.3 + 0.35 * texture2D(uAtlas, uv).a), wys) * smoothstep(0.0, 0.1, vW) * (1.0 - smoothstep(0.35, 1.0, vW)) * uKrycie; // gęsty kłąb: na tle pełnej trybuny rzadki dym znikał
   if (a < 0.004) discard;
   // przy racach różowawy, wyżej jasnoszary (wg zdjęć; wcześniej ciemny dym ginął na tle trybuny); od dołu łuna płomienia
   vec3 kol = mix(vec3(0.5, 0.42, 0.42), vec3(0.74, 0.71, 0.73), smoothstep(0.05, 0.6, vW)) * mix(1.0, 0.5, uNoc);

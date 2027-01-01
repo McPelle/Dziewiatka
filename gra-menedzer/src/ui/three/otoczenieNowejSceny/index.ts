@@ -77,7 +77,7 @@ function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
   try { (globalThis as { __kibiceZBliska?: unknown }).__kibiceZBliska = kb.stan; } catch { /* diagnostyka */ }
   const obs = ludzieHali(k, bb); let j = 0; const krokO = () => { if (j < obs.kroki.length) obs.kroki[j++](); }; // stewardzi, fotoreporterzy i operator przy boisku (G137)
   const kroki = [...kb.kroki.map(() => krok), ...obs.kroki.map(() => krokO)];
-  return { kroki, klatka(_t, dt, { kamera, pilka, powtorka }) { while (i < kb.kroki.length) krok(); while (j < obs.kroki.length) krokO(); obs.klatka(dt, kamera, powtorka ? undefined : pilka); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, zwolnij: () => { bezDiagnostyki("__kibiceZBliska", kb.stan); kb.zwolnij(); obs.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } bb.clear(); kroki.length = 0; } };
+  return { kroki, klatka(_t, dt, { kamera, pilka, powtorka }) { while (i < kb.kroki.length) krok(); while (j < obs.kroki.length) krokO(); obs.klatka(dt, kamera, powtorka ? undefined : pilka); obs.koniecPokazu(); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, klatkaPrzed: (t, dt, { kamera }) => obs.przed(t, dt, kamera), zwolnij: () => { bezDiagnostyki("__kibiceZBliska", kb.stan); kb.zwolnij(); obs.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } bb.clear(); kroki.length = 0; } };
 }
 
 export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null {
@@ -144,6 +144,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   const wynik: OtoczenieSceny & { kroki: (() => void)[] } = {
     // kroki budowy dla sceny (S4: wykonywane między await porcja()); każdy wywołany raz, w kolejności — tu przez krok()
     kroki: kroki.map(() => () => { krok(); }),
+    klatkaPrzed(t, dt, { m: mm, kamera }) { if (ludzie && akcje) akcje.przed(mm, t, dt, kamera, ludzie); },
     klatka(t, dt, { m: mm, kamera, powtorka, pilka }) {
       while (krok()); // scena nie wykonała kroków — dokończ przed pierwszą klatką
       if (!ludzie) return;

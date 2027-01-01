@@ -107,6 +107,7 @@ export interface LudzieOtoczenia {
   kordon: (cel: THREE.Vector3 | null, dt: number) => void;
   /** ręczna tabliczka zmian u kierownika drużyny (niższe ligi, jak Mecz3D: 5 s nad głową) */ tabliczka: (sd: Sd, schodzi: string, wchodzi: string) => void;
   /** wtargnięcie na murawę: trzech stewardów dobiega do intruza i wyprowadza go (jak Mecz3D); null — wracają na miejsca */ gonitwa: (cel: THREE.Vector3 | null, dt: number) => void;
+  /** SW4: raca na dachu ławki — rezerwowi i sztab spod niej odchodzą; null: wracają. Zwraca, ilu jest poza miejscem */ odLawki: (cel: THREE.Vector3 | null, dt: number) => number;
   /** SW4: porządkowy nr 0/1 biegnie do miejsca na murawie (metr obok) i tam stoi; null — wraca. Zwraca jego położenie albo null, gdy nie ma kogo wysłać */ podejdz: (nr: number, cel: THREE.Vector3 | null, dt: number) => { x: number; z: number; ry: number } | null;
   ustawJakosc: (j: number, lekka: boolean) => void;
   /** przed sprzątaniem: odpięte (schowane) postacie wracają do drzewa otoczenia, żeby zwolnić ich zasoby razem z nim */
@@ -352,7 +353,8 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   const pokazOsobe = (o: Osoba) => { const rig = !!o.p && !tylkoSylwetki && !o.dal; if (o.p) wypalKsztaltLod(o.p.g); // 2.1.26: bez tekstury morfów na osobę
     if (o.p) { const v = o.widoczna && rig; o.p.g.visible = v; if (v && !o.p.g.parent) rigi.add(o.p.g); else if (!v && o.p.g.parent) rigi.remove(o.p.g); }
     sylw.ustaw(o.i, { widoczna: o.widoczna && !rig }); };
-  const sluzby = [...policja, ...stewardzi]; let rozproszeni = false, gonia = false; // po kordonie wracają na swoje miejsca
+  const sluzby = [...policja, ...stewardzi]; /** SW4: ludzie z ławki, nad którymi płonie raca: miejsce wyjściowe i droga odejścia */ const zLawki = new Map<Osoba, { x: number; z: number; ry: number; tx: number; tz: number; zw: number; siedzi?: boolean; rece?: Osoba["rece"] }>(); let lawkaT = 0;
+  let rozproszeni = false, gonia = false; const wyslani = new Map<number, number>(); // po kordonie wracają na swoje miejsca
   /** służba w ruchu (kordon / powrót): sylwetka i — jeśli jest — postać w tym samym miejscu */
   const przesun = (o: Osoba, z: { x?: number; z?: number; ry: number }) => { sylw.ustaw(o.i, z); if (!o.p) return; const c = sylw.polozenie(o.i); o.p.g.position.set(c.x, 0, c.z); o.p.g.rotation.y = c.ry; };
   const naLawce = (o: Osoba) => !o.idZaw || (o.sd ? m[o.sd].lawka.includes(o.idZaw) : true);
@@ -413,7 +415,16 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     gonitwa(cel, dt) { gonia = !!cel; if (!cel) return; rozproszeni = true;
       stewardzi.slice(0, 3).forEach(({ o }, i) => { const c = sylw.polozenie(o.i), kr = Math.min(1, dt * 1.1), x = c.x + (cel.x + i - 1 - c.x) * kr, z = c.z + (cel.z + 0.9 - c.z) * kr; przesun(o, { x, z, ry: Math.atan2(cel.x - x, cel.z - z) }); if (o.p?.g.visible) animuj(o.p, 6, dt); });
       sylw.odswiez(); },
-    podejdz(nr, cel, dt) { const x = stewardzi[nr]; if (!x) return null; if (nr === 0 || cel) gonia = !!cel || gonia && nr !== 0; rozproszeni = true; const c = sylw.polozenie(x.o.i); if (!cel) return { x: c.x, z: c.z, ry: c.ry }; const dx = cel.x - c.x, dz = cel.z - c.z, d = Math.hypot(dx, dz) || 1, kr = Math.min(Math.max(0, d - 1.1), 5.2 * dt), n = { x: c.x + (dx / d) * kr, z: c.z + (dz / d) * kr, ry: Math.atan2(dx, dz) }; przesun(x.o, n); if (x.o.p?.g.visible) animuj(x.o.p, kr > 0.001 ? 5 : 0, dt); sylw.odswiez(); return n; },
+    odLawki(cel, dt) { // wstają, wychodzą przed wiatę i odchodzą kilka metrów wzdłuż linii; po zgaszeniu wracają na swoje miejsca
+      if (cel && !zLawki.size) { lawkaT = 0; let i = 0; for (const o of osoby) { if (!o.sd || !o.widoczna || o.nr) continue; const c = sylw.polozenie(o.i), dx = c.x - cel.x; if (c.z * Math.sign(cel.z) < SZ / 2 + 0.5 || Math.abs(dx) > 7.5 || Math.abs(c.z - cel.z) > 5) continue; const zn = dx < 0 ? -1 : 1; zLawki.set(o, { x: c.x, z: c.z, ry: c.ry, tx: cel.x + zn * (5.2 + Math.abs(dx) * 0.55), tz: SZ / 2 + 0.7 + (i % 3) * 0.45, zw: 0.3 + ((i * 7) % 5) * 0.22, siedzi: o.siedzi, rece: o.rece }); i++; } }
+      if (!zLawki.size || dt <= 0) return zLawki.size; lawkaT = cel ? lawkaT + dt : Math.min(lawkaT, 9) - dt * 0; let zmiana = false;
+      for (const [o, q] of zLawki) { const c = sylw.polozenie(o.i), przed = SZ / 2 + 1.7; if (cel && lawkaT < q.zw) continue; const tx = cel ? (c.z > przed + 0.05 && q.z > przed ? c.x : q.tx) : q.x, tz = cel ? q.tz : Math.abs(c.x - q.x) > 0.15 ? Math.min(c.z, przed) : q.z, dx = tx - c.x, dz = tz - c.z, d = Math.hypot(dx, dz), v = cel ? 2.9 : 1.5, kr = Math.min(1, (v * dt) / Math.max(d, 1e-4));
+        if (!cel && d < 0.05 && Math.abs(c.x - q.x) < 0.1) { przesun(o, { x: q.x, z: q.z, ry: q.ry }); o.siedzi = q.siedzi; o.rece = q.rece; zLawki.delete(o); zmiana = true; continue; }
+        o.siedzi = false; o.rece = undefined; const idzie = d > 0.08; przesun(o, { x: c.x + dx * kr, z: c.z + dz * kr, ry: idzie ? Math.atan2(dx, dz) : cel ? Math.atan2(cel.x - c.x, cel.z - c.z) : q.ry }); if (o.p?.g.visible) { if (o.p.poza !== "bieg") o.p.pozaT = 0; animuj(o.p, idzie ? v : 0, dt); o.akum = 0; } zmiana = true; }
+      if (zmiana) sylw.odswiez(); return zLawki.size; },
+    podejdz(nr, cel, dt) { // najbliższy wolny porządkowy; przydział trwa do odwołania (dawniej zawsze pierwsi dwaj z listy, czasem z drugiego końca stadionu)
+      if (cel && !wyslani.has(nr)) { const zaj = new Set(wyslani.values()); let naj = -1, dn = 1e9; stewardzi.forEach((q, i) => { if (zaj.has(i)) return; const c = sylw.polozenie(q.o.i), e = Math.hypot(cel.x - c.x, cel.z - c.z); if (e < dn) { dn = e; naj = i; } }); if (naj >= 0) wyslani.set(nr, naj); }
+      const x = stewardzi[wyslani.get(nr) ?? nr]; if (!cel) wyslani.delete(nr); if (!x) return null; if (nr === 0 || cel) gonia = !!cel || gonia && nr !== 0; rozproszeni = true; const c = sylw.polozenie(x.o.i); if (!cel) return { x: c.x, z: c.z, ry: c.ry }; const dx = cel.x - c.x, dz = cel.z - c.z, d = Math.hypot(dx, dz) || 1, kr = Math.min(Math.max(0, d - 1.1), 5.2 * dt), n = { x: c.x + (dx / d) * kr, z: c.z + (dz / d) * kr, ry: Math.atan2(dx, dz) }; przesun(x.o, n); if (x.o.p?.g.visible) animuj(x.o.p, kr > 0.001 ? 5 : 0, dt); sylw.odswiez(); return n; },
     kordon(interwencja, dt) {
       if (interwencja) { rozproszeni = true;
       const grupa = interwencja.z < 0 && policja.length ? policja.map((x) => x.o) : stewardzi.slice(3, 9).map((x) => x.o);

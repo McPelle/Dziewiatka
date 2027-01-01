@@ -14,9 +14,13 @@ import { zbudujSprzetRealizacji, ZA_KAMERA } from "../sprzetRealizacji3d";
 import { OBNIZENIE_KLECZACEGO, rekiFotoreportera, rodzajStanowiska, stanowiskoFotoreportera } from "../otoczenieMeczu/sceneria3d";
 import { lodPostaci } from "./ludzie";
 import { planObslugiHali } from "./planHali";
+import { barwyKlubu } from "../../../data/barwy";
+import { osobaPilota, pilot3d, type Pilot3D } from "../otoczenieMeczu/pilot3d";
+import { planPilota } from "../otoczenieMeczu/pilotPlan";
+import { U_WZROK } from "../zasoby/kibic3d";
 
 interface Os { p: Postac; rodzaj: "steward" | "foto" | "operator"; y: number; akum: number }
-export interface LudzieHali { kroki: (() => void)[]; klatka: (dt: number, kamera: THREE.Camera, pilka?: THREE.Vector3) => void; zwolnij: () => void }
+export interface LudzieHali { kroki: (() => void)[]; klatka: (dt: number, kamera: THREE.Camera, pilka?: THREE.Vector3) => void; /** SW5: pokaz spadochroniarza — tylko plaża i tylko przed pierwszym gwizdkiem */ przed: (t: number, dt: number, kamera: THREE.Camera) => void; koniecPokazu: () => void; zwolnij: () => void }
 
 export function ludzieHali(k: KontekstOtoczenia, root: THREE.Object3D): LudzieHali {
   const L = k.boisko.dl / 2, S = k.boisko.sz / 2, plaza = k.boisko.sz > 25.5 /* hala do 25 m, plaża od 26 m (dawny próg 23 stawiał w hali porządkowych boso i w szortach) */, lekka = k.profil === "lekki", idM = `${k.m.dom.klubId}-${k.m.gosc.klubId}`, zi = [...idM].reduce((q, c) => (q * 31 + c.charCodeAt(0)) >>> 0, 7), w: WarunkiOsoby = { temp: plaza ? 26 : 20 } as WarunkiOsoby;
@@ -40,9 +44,16 @@ export function ludzieHali(k: KontekstOtoczenia, root: THREE.Object3D): LudzieHa
   // operator: kamera na statywie za linią końcową, człowiek za nią
   if (plan.operator) kroki.push(() => { for (const sx of [-1, 1]) for (const [dx, az] of [[1.0, 5.6], [1.0, -5.6], [1.0, 7.2], [1.0, -7.2], [1.0, 8.4], [1.0, -8.4], [0.7, 9], [0.7, -9], [0.7, S - 3], [0.7, 3 - S], [0.7, S - 1.5], [0.7, 1.5 - S]]) { const x = sx * (L + dx), rotY = Math.atan2(x, az * 0.6), ox = x + Math.sin(rotY) * ZA_KAMERA, oz = az + Math.cos(rotY) * ZA_KAMERA; if (osoby.some((o) => Math.hypot(o.p.g.position.x - x, o.p.g.position.z - az) < 2.2) || !wolne(x, az, 0.5) || !wolne(ox, oz, 0.32) || !droga(x, az, ox, oz)) continue; const sp = zbudujSprzetRealizacji({ kamery: [{ x, z: az, y: 0, rotY, rodzaj: "niska" }], skrzynie: [] }, { lekka }); sp.position.y = podloga(x, az); g.add(sp); kam = { obroc: sp.userData.obrocKamere as (i: number, kat: number) => void, x, z: az, rotY, kat: rotY }; dodaj("operator", 0, ox, oz, rotY + Math.PI, "operator", podloga(ox, oz)); return; } });
   const kp = new THREE.Vector3(); let nr = 0;
+  // SW5: pokaz na plaży — ta sama postać i czasza co na stadionie; ląduje na piasku przy linii bocznej, zanim ruszy gra. W hali nigdy.
+  let pokaz: Pilot3D | null = null, pokazByl = !plaza || k.powtorkaAkcji; const z2 = (zi ^ Math.floor((k.data?.getTime() ?? 0) / 864e5) * 7919) >>> 0;
+  const zacznij = () => { pokazByl = true; const dr = k.druzyny?.[0], b = barwyKlubu(dr?.nazwa ?? ""), km = [["#27406e", "#d8742a"], ["#2e5b46", "#d9dcdf"], ["#8c2f2a", "#23262b"]][z2 % 3]; pokaz = pilot3d({ ziarno: z2, barwy: [b[0], b[1], "#f4f5f6"], herb: dr?.herb ?? undefined, cel: new THREE.Vector3((z2 % 9) - 4, 0, -glowna * (S - 3.4)), wyjscie: new THREE.Vector3((z2 % 2 ? 1 : -1) * (L + 1), 0, -glowna * (S - 1)),
+    osoba: () => osobaPilota(`pilot-plaza-${idM}`, w, { dna: dnaTla("kibic", idM, 1201), budowa: osobaTla("kibic", idM, 1201).budowa, lekka, kolor: km[0], kolor2: km[1], kask: ["#e8e9ea", "#c9372c", "#e0a81c"][z2 % 3] }) }); g.add(pokaz.grupa); pokaz.start("pokaz"); };
+  /** studio: pokaz na żądanie i kamera na pilota */ const studio = () => (globalThis as { __pokazPlazy?: { poz?: [number, number, number]; cel?: [number, number, number]; przewin?: number; stan?: unknown } }).__pokazPlazy;
+  const koniecPokazu = () => { pokazByl = true; if (!pokaz) return; pokaz.zdejmij(); pokaz = null; U_WZROK.value.set(0, 0, 0, 0); };
   return { kroki: kroki.map((f) => () => { try { f(); } catch { /* bez tej osoby — mecz trwa */ } }),
     klatka(dt, kamera, pilka) { kamera.getWorldPosition(kp); nr++; if (kam && pilka) { let q = Math.atan2(kam.x - pilka.x, kam.z - pilka.z) - kam.rotY; q = Math.atan2(Math.sin(q), Math.cos(q)); q = kam.rotY + Math.max(-1, Math.min(1, q)) - kam.kat; if (Math.abs(q) > 0.004) { kam.kat += Math.max(-1.1 * dt, Math.min(1.1 * dt, q * Math.min(1, dt * 3))); kam.obroc(0, kam.kat); } }
       osoby.forEach((o, i) => { o.akum += dt; if ((nr + i) % 3 === 0) { if (o.rodzaj === "foto") { o.p.poza = "siedzi"; o.p.pozaT = 1; } animuj(o.p, 0, Math.min(0.4, o.akum)); o.akum = 0; o.p.g.position.y = o.y; if (nr % 9 < 3) lodPostaci(o.p, kp, kamera); }
         if (o.rodzaj === "foto") rekiFotoreportera(o.p); if (o.rodzaj === "operator" && kam) { o.p.g.position.x = kam.x + Math.sin(kam.kat) * ZA_KAMERA; o.p.g.position.z = kam.z + Math.cos(kam.kat) * ZA_KAMERA; o.p.g.rotation.y = kam.kat + Math.PI; gestZgiety(o.p, 0, [-0.12, -0.92, 0.32], [0.12, 0.3, 1]); gestZgiety(o.p, 1, [0.12, -0.92, 0.32], [-0.12, 0.3, 1]); } }); },
-    zwolnij() { g.removeFromParent(); setTimeout(() => { g.clear(); osoby.length = 0; siatki.length = 0; }); /* po zwolnijScene */ } };
+    koniecPokazu, przed(t, dt, kamera) { if (!pokazByl) { if (planPilota(z2, { poziom: 1, widzowie: widzow >= 250 ? 3000 : 0, opad: /deszcz|burza|snieg|śnieg/i.test(JSON.stringify(k.pogoda ?? "")), noc: k.noc })?.rodzaj === "pokaz" || studio()) zacznij(); else pokazByl = true; } if (!pokaz) return; { const q = studio(); if (q?.poz && q.cel) { kamera.position.set(...q.poz); kamera.lookAt(...q.cel); kamera.updateMatrixWorld(); } for (; q && (q.przewin ?? 0) > 0; q.przewin! -= 0.05) pokaz.klatka(0.05, { t, kam: kp, kamera }); } kamera.getWorldPosition(kp); pokaz.klatka(dt, { t, kam: kp, kamera }); { const q = studio(); if (q) q.stan = pokaz.stan(); } const u = pokaz.uwaga(); if (u) U_WZROK.value.set(u.x, u.y, u.z, u.moc * 0.9 + (u.brawa ? 2 : 0)); else koniecPokazu(); },
+    zwolnij() { koniecPokazu(); g.removeFromParent(); setTimeout(() => { g.clear(); osoby.length = 0; siatki.length = 0; }); /* po zwolnijScene */ } };
 }
