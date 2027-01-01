@@ -2,7 +2,7 @@
 // Kolejność dowolna i za każdym razem inna; następny odcinek zaczyna się z pozy, w której ciało jest przy dotknięciu. Podbicia z podłoża: PODBICIA w triki.ts. Wspólne dla trzech dyscyplin (wagi osobno), a także dla zabawy z piłką w rozgrzewce i w przerwie.
 // Źródła: podręcznik piłki plażowej (ćwiczenia stopa, udo, głowa, w miejscu i w biegu, na zmianę, odejście w bok), PBS 25–33 w docs/RUCHY_TRZY_DYSCYPLINY.md. Wysokości i kąty: MODEL na człowieku 180 cm.
 import { krokiCzas, miednicaIRece, obokCiala, pasujeKrok, planKrokow, stawiajKroki, type NogaLR, type TorCiala } from "./kroki";
-import { ILE, L0, lustroPozy, mieszaj, NR as NP, PAR, poza, R0, ST as SP, Uklad, type CzescCiala, type Dotyk, type Poza, type Ruch, type Uchwyt } from "./pozy";
+import { ILE, L0, lustroPozy, mieszaj, NR as NP, PAR, poza, R0, ST as SP, Uklad, type CzescCiala, type Dotyk, type Par, type Poza, type Ruch, type Uchwyt } from "./pozy";
 import type { Cechy, Los } from "./skladacz";
 import type { Dysc } from "./wybor";
 
@@ -81,14 +81,16 @@ export function torMiedzy(T: number, a: { l: number; f: number; k: number; vl: n
   return (t) => { const w: [number, number, number, number] = [0, 0, 0, 0]; if (t >= T) { w[0] = b.l + b.vl * (t - T); w[1] = b.f + b.vf * (t - T); w[3] = b.k; } else { const u = Math.max(0, t / T), u2 = u * u, u3 = u2 * u, h0 = 2 * u3 - 3 * u2 + 1, h1 = (u3 - 2 * u2 + u) * T, h2 = 3 * u2 - 2 * u3, h3 = (u3 - u2) * T; w[0] = h0 * a.l + h1 * a.vl + h2 * b.l + h3 * b.vl; w[1] = h0 * a.f + h1 * a.vf + h2 * b.f + h3 * b.vf; w[3] = a.k + (b.k - a.k) * u2 * (3 - 2 * u); } w[2] = w[3]; return w; };
 }
 /** ODCINKI JEDEN PO DRUGIM w jednym układzie miejsca: nowy przejmuje ciało od wybrzmienia poprzedniego w 0,15 s, więc noga po dotknięciu nie szarpie. `droga` — gdzie według ruchu jest ciało [w lewo, do tyłu]. */
-export interface Ciag { ruch: Ruch; droga(t: number): readonly [number, number]; przed: { ruch: Ruch; droga(t: number): readonly [number, number]; t: number } | null; /** noga dotykająca piłki (początek jej liczb w pozie) i chwila dotknięcia */ noga?: number; tK?: number }
+export interface Ciag { ruch: Ruch; droga(t: number): readonly [number, number]; przed: { ruch: Ruch; droga(t: number): readonly [number, number]; t: number; stopy?: Stopy } | null; /** przesunięcia stóp */ stopy?: Stopy; /** noga dotykająca piłki (początek jej liczb w pozie) i chwila dotknięcia */ noga?: number; tK?: number }
 const W0 = new Float32Array(ILE), PRZEJ = 0.15; /** od 0,18 s przed dotknięciem do 0,25 s po nim noga, która uderza, jedzie z ciałem */ export const zKopniecia = (t: number, tK: number): number => kl((t - tK + 0.18) / 0.08, 0, 1) * kl((tK + 0.25 - t) / 0.08, 0, 1);
+/** Przesunięcie każdej stopy względem planu [w lewo, do tyłu]: w powietrzu jedzie z ciałem, na podłożu zostaje takie, z jakim wylądowała — stopa ląduje tam, gdzie jest, a nie tam, gdzie miała. */
+export type Stopy = [number, number, number, number]; /** ruch zaczyna się bez przesunięcia */ export const stopyOd = (): Stopy => [0, 0, 0, 0];
 /** Ciało odjechało od zapowiedzi: tułów i noga w powietrzu jadą z nim, stopa na podłożu zostaje. */
-export function przesunPoze(W: Float32Array, ex: number, ey: number, /** noga, która zaraz dotknie piłki, i jak bardzo jedzie z ciałem mimo małej wysokości 0..1 */ noga = -1, ile = 0): void { W[NP.px] += ex; W[NP.py] += ey; for (const o of [L0, R0]) { const f = Math.max(o === noga ? ile : 0, W[o + SP.w], Math.min(1, W[o + SP.lift] / 0.05)); W[o + SP.gx] += ex * f; W[o + SP.gy] += ey * f; } }
+export function przesunPoze(W: Float32Array, ex: number, ey: number, /** pamięć przesunięcia stóp */ S: Stopy | null = null, /** noga, która zaraz dotknie piłki, i jak bardzo jedzie z ciałem mimo małej wysokości 0..1 */ noga = -1, ile = 0): void { W[NP.px] += ex; W[NP.py] += ey; for (const [i, o] of [[0, L0], [2, R0]] as const) { const f = Math.max(o === noga ? ile : 0, W[o + SP.w], Math.min(1, W[o + SP.lift] / 0.05)); if (S) { const dx = (ex - S[i]) * f, dy = (ey - S[i + 1]) * f, d = Math.hypot(dx, dy), m = d > 0.05 && !(o === noga && ile > 0.5) ? 0.05 / d : 1; /* stopa, która właśnie się odrywa, dogania ciało po trochu */ S[i] += dx * m; S[i + 1] += dy * m; W[o + SP.gx] += S[i]; W[o + SP.gy] += S[i + 1]; } else { W[o + SP.gx] += ex * f; W[o + SP.gy] += ey * f; } } }
 /** Liczby pozy w chwili t odcinka. `gdzie` — gdzie ciało jest naprawdę [w lewo, do tyłu]; null — tam, gdzie w planie. */
 export function pozaCiagu(q: Ciag, t: number, gdzie: readonly [number, number] | null, W: Float32Array): void {
-  const jedz = (d: readonly [number, number], w: Float32Array, n = -1, ile = 0): void => { if (gdzie) przesunPoze(w, kl(gdzie[0] - d[0], -0.45, 0.45), kl(gdzie[1] - d[1], -0.6, 0.6), n, ile); }; poza(q.ruch, Math.min(t, q.ruch.T), W); jedz(q.droga(t), W, q.noga, q.tK === undefined ? 0 : zKopniecia(t, q.tK));
-  const p = q.przed; if (p && t < PRZEJ) { poza(p.ruch, Math.min(p.t + t, p.ruch.T), W0); jedz(p.droga(p.t + t), W0); const u = kl(t / PRZEJ, 0, 1); mieszaj(W0, W, u * u * (3 - 2 * u), W); }
+  const jedz = (d: readonly [number, number], w: Float32Array, S: Stopy | null, n = -1, ile = 0): void => { if (gdzie) przesunPoze(w, kl(gdzie[0] - d[0], -0.45, 0.45), kl(gdzie[1] - d[1], -0.6, 0.6), S, n, ile); }; poza(q.ruch, Math.min(t, q.ruch.T), W); jedz(q.droga(t), W, (q.stopy ??= stopyOd()), q.noga, q.tK === undefined ? 0 : zKopniecia(t, q.tK));
+  const p = q.przed; if (p && t < PRZEJ) { poza(p.ruch, Math.min(p.t + t, p.ruch.T), W0); jedz(p.droga(p.t + t), W0, (p.stopy ??= stopyOd())); const u = kl(t / PRZEJ, 0, 1); mieszaj(W0, W, u * u * (3 - 2 * u), W); }
 }
 /** Liczby → poza, od której zaczyna się następny odcinek. */
 export const zLiczb = (W: Float32Array): Poza => Object.fromEntries(PAR.map((n, i) => [n, W[i]])) as Poza;

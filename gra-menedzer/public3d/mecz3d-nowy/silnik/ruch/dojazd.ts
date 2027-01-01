@@ -11,9 +11,9 @@ export interface Dojazd { nr: number; od: number; T: number; a: [number, number,
 /** Gdzie jest piłka względem ciała w chwili uderzenia z powietrza: przed ciałem i w bok nogi kopiącej [m, człowiek 180 cm] — jak we wzorach (uderzenia.ts). */
 const W_LOCIE: Record<string, readonly [number, number]> = { wolejWprost: [0.56, 0.1], wolejBok: [0.34, 0.6], polwolej: [0.44, 0.1], nozyceMiejsce: [0.5, 0.52], nozyceLot: [0.42, 0.5], przewrotka: [0.02, 0.1], glowaMiejsce: [0.2, 0], glowaWyskok: [0.2, 0] };
 
-/** Środek piłki za `t` s: z przewidzianego toru (z koziołkiem i oporem), a gdy go nie ma — lot bez oporu. */
-export function naTorze(g: StanMeczu, t: number): [number, number, number] {
-  const b = g.b, o = g.t - g.torT, s = (o + t) * 10, T = g.tor; if (g.torT < 0 || o > 0.11 || s >= NT - 1.01) return [b.p[0] + b.v[0] * t, Math.max(0.11, b.p[1] + b.v[1] * t - 4.903 * t * t), b.p[2] + b.v[2] * t];
+/** Środek piłki za `t` s: z przewidzianego toru (z koziołkiem i oporem), a gdy go nie ma — lot bez oporu. Silnik liczy tor na początku kroku, zanim piłka się ruszy; obraz pyta po kroku (`po`), gdy jest już o krok dalej. */
+export function naTorze(g: StanMeczu, t: number, po = false): [number, number, number] {
+  const b = g.b, o = g.t - g.torT + (po ? 1 / 60 : 0), s = (o + t) * 10, T = g.tor; if (g.torT < 0 || o > 0.13 || s >= NT - 1.01) return [b.p[0] + b.v[0] * t, Math.max(0.11, b.p[1] + b.v[1] * t - 4.903 * t * t), b.p[2] + b.v[2] * t];
   const i = Math.floor(s), u = s - i, j = i * 4, w: [number, number, number] = [0, 0, 0]; for (let k = 0; k < 3; k++) w[k] = T[j + k] + (T[j + 4 + k] - T[j + k]) * u; if (w[1] > 0.14) w[1] += 0.049 * u * (1 - u); return w;
 }
 const OBROT: Record<Dysc, readonly [number, number, number]> = { "11": [0.64, 7.6, 9.6], futsal: [0.66, 9, 11.5], plaza: [0.7, 6.5, 8.6] };
