@@ -8,6 +8,7 @@ const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL
 import { klonMaterialu } from "./klonMaterialu";
 import { szalikKibica } from "./szalikKibica3d";
 import { CzytnikPozy, drzewo, zawolaj, zawolajKroki } from "../mecz2/silnik/obraz/szybkieWczytanie";
+import { wTleMeczu } from "../mecz2/silnik/obraz/dobudowa";
 import { oddajWzorzec } from "../mecz2/silnik/obraz/oddajWzorzec";
 import * as THREE from "three";
 import { DOMKNIECIE, KOREKTA, OKO, domkniecieUst, zapasOka } from "./twarzMeczu/ksztaltTwarzy4k";
@@ -651,7 +652,7 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
         const vD = losMiejsca(z.poz[i * 3], z.poz[i * 3 + 2], ind, sty), d4 = fr(ind * 5.9 + vD * 3.1), d2 = fr(vD * 7.13 + ind), ja = (0.9 + 0.2 * d4) * 0.86; // 0,86 — średnie zacienienie tkaniny z shadera tłumu
         if (w.kurtka) kol.fromBufferAttribute(g.getAttribute("aKurtka") as THREE.BufferAttribute, i); else z.im.getColorAt(i, kol); const kmb = (g.getAttribute("aKurtka") as THREE.BufferAttribute).getX(i) < -0.5; if (kmb) { kol.fromBufferAttribute(g.getAttribute("aKurtka") as THREE.BufferAttribute, i); kol.r += 2; kol.g += 2; kol.b += 2; } /* PK40: kombinezon */ kol.multiplyScalar(ja).toArray(w.barwy.gora.array, n * 3);
         w.os.setXYZW(n, ind, vD, (w.kurtka ? 1 : 0) + (mlyn || gosc ? 2 : 0), gosc); const dl = dolKibica(ind, vD, d4, d2), s = dl.spodnie; if (kmb) w.barwy.spodnie.setXYZ(n, kol.r, kol.g, kol.b); else w.barwy.spodnie.setXYZ(n, s[0] * 1.1, s[1] * 1.1, s[2] * 1.1); w.barwy.buty.setXYZ(n, dl.buty[0], dl.buty[1], dl.buty[2]); }
-      for (const w of warianty) { if (w.n) { w.macierze.needsUpdate = true; w.morfy.needsUpdate = true; w.os.needsUpdate = true; for (const a of Object.values(w.barwy)) a.needsUpdate = true; } for (const c2 of w.czesci) { c2.im.count = w.n; c2.im.visible = w.n > 0; } }
+      let wracaja = 0; for (const w of warianty) { if (w.n && (w.czesci[0]?.im.geometry as unknown as { __kl?: number } | undefined)?.__kl === undefined && wTleMeczu() && ++wracaja > 3) w.n = 0; if (w.n) { w.macierze.needsUpdate = true; w.morfy.needsUpdate = true; w.os.needsUpdate = true; for (const a of Object.values(w.barwy)) a.needsUpdate = true; } for (const c2 of w.czesci) { c2.im.count = w.n; c2.im.visible = w.n > 0; } }
     },
     stan: () => ({ zrodel: zrodla.length, wariantow: warianty.length, trojkaty: warianty.map((w) => w.czesci.map((c) => `${c.im.name.slice(14)}:${(c.im.geometry.index?.count ?? 0) / 3}`).join(" ")), osob, wlosy: [...wlosy], zepsute, miary, bezListy: [...bezListy], promien: +promien.toFixed(1), ...(blad ? { blad } : {}) }),
     zwolnij() { for (const z of zrodla) z.d.uBlisko.value = 0; grupa.removeFromParent(); for (const w of warianty) { w.morfy.dispose(); for (const c of w.czesci) { c.im.geometry.dispose(); (c.im.material as THREE.Material).dispose(); c.im.dispose(); } } warianty.length = 0; zrodla.length = 0; grupa.clear(); kroki.length = 0; },

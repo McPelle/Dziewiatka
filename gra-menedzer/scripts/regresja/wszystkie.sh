@@ -27,6 +27,7 @@ latka204/tester.ts
 mecz3d/laboratorium.ts --mecze 40
 mecz3d/obrotPilki.ts
 mecz3d/kontrole.ts
+jakosc4k/tester.ts
 jakosc4k/morfy.test.ts
 grafika4k/bialka.mjs
 obraz3d/pamiec.mjs --scen awatary --profil ultra --ile 40 --test
@@ -158,6 +159,7 @@ kibice-kolory/tester.ts
 epoka/test-epoka.ts
 rozgrywki/baraze.ts
 mecz3d/nicNieGinie.ts
+mecz3d/strataGola.ts
 audyt-szkolenia/obozy.ts
 audyt-szkolenia/kondycjaAnalityk.ts
 audyt-szkolenia/skautingMlodziezy.ts
@@ -174,10 +176,10 @@ if [ $# -gt 0 ]; then F=$(printf '%s\n' "$@" | paste -sd'|'); LISTA=$(echo "$LIS
 jeden() { # $1 = wpis listy
   local w="$1" t s r o; t=${w%% *}; s=$(date +%s); o="$TMPR/$(echo "$t" | tr '/' '_').out"
   # 20 sezonów dzień po dniu trwa na 4 rdzeniach ok. 45 min — dłuższy limit zamiast skracania testu
-  local lim=1500; case "$t" in *test_starzenie.ts|*test-zycie-ciaglosc.ts|*skautingMlodziezy.ts|*stadion-baza/tester.ts|*twarze-mecz/tester.ts|taktyka/tester.ts|kalendarz-zmiana-klubu/tester.ts|*licencjeSztabu.ts) lim=4500 ;; *test-epoka.ts) lim=14400 ;; esac
+  local lim=1500; case "$t" in latka204/tester.ts|rezerwy/tester.ts) lim=3000 ;; *test_starzenie.ts|*test-zycie-ciaglosc.ts|*skautingMlodziezy.ts|*stadion-baza/tester.ts|*twarze-mecz/tester.ts|taktyka/tester.ts|kalendarz-zmiana-klubu/tester.ts|*licencjeSztabu.ts) lim=4500 ;; *test-epoka.ts) lim=14400 ;; esac
   # shellcheck disable=SC2086
   TMPDIR="$TMPR" KZ_TMP="$TMPR" timeout "$lim" npx tsx scripts/$w > "$o" 2>&1; r=$?
-  { echo "== $t EXIT $r ($(( $(date +%s)-s ))s)"; [ $r -ne 0 ] && { grep -E '✗|❌' "$o" | head -20; echo ...; tail -25 "$o"; } | sed 's/^/   | /'; } | tee -a "$LOG"
+  { echo "== $t EXIT $r ($(( $(date +%s)-s ))s)"; [ $r -ne 0 ] && { grep -E '✗|✘|❌' "$o" | head -20; echo ...; tail -25 "$o"; } | sed 's/^/   | /'; } | tee -a "$LOG"
   [ $r -eq 0 ] && echo "$w" >> "$LOG.zielone"
   rm -f "$o"; return 0
 }

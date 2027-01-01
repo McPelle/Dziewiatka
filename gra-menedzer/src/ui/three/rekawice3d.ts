@@ -139,9 +139,11 @@ export async function dodajMankietKroki(korzen: THREE.Object3D, o: MankietDane, 
 const jasnosc = (h: string) => { const c = new THREE.Color(h); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11; };
 /** Rysunek mankietu i paska: 9 rad obwodu w szerokości; 0–0,5 pasek (napis), 0,5–0,9 mankiet, 0,95 języczek. */
 import { mniejszePlotno } from "../jakosc4k/pamiecKarty";
+const WSPOLNE_MANKIETY = new Map<string, { t: THREE.Texture; f: THREE.Texture | null }>(); ((globalThis as { __poMeczu?: Set<() => void> }).__poMeczu ??= new Set()).add(() => WSPOLNE_MANKIETY.clear());
 function materialMankietu(o: MankietDane, lekka: boolean): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial, m = new M({ color: "#ffffff", side: THREE.DoubleSide }) as THREE.MeshStandardMaterial; if ("roughness" in m) { m.roughness = 0.78; m.metalness = 0; } m.userData.rekawice = true;
   const mk = o.detale?.mankiet ?? (o.bramkarskie ? o.kolor : o.akcent), ps = o.akcent, sz = o.detale?.szew ?? o.akcent; if (typeof document === "undefined") { m.color.set(mk); return m; }
+  const klM = [o.bramkarskie ? 1 : 0, mk, ps, sz, o.napis ?? "", o.marka ?? "", lekka ? 1 : 0].join("|"), byl = WSPOLNE_MANKIETY.get(klM); if (byl) { m.map = byl.t; if (byl.f) { m.bumpMap = byl.f; m.bumpScale = 0.6; } return m; }
   const W = o.bramkarskie ? 2048 : 1024, H = o.bramkarskie ? 512 : 256, c = document.createElement("canvas"), b = document.createElement("canvas"); c.width = b.width = W; c.height = b.height = H; const x = c.getContext("2d"), y = b.getContext("2d"); if (!x || !y) { m.color.set(mk); return m; }
   const Y = (v: number) => (1 - v) * H, ciemny = (k: string, f: number) => `#${new THREE.Color(k).multiplyScalar(f).getHexString()}`, kontr = (k: string) => jasnosc(k) > 0.42 ? "#141414" : "#f4f4f4";
   x.fillStyle = mk; x.fillRect(0, 0, W, H); y.fillStyle = "#808080"; y.fillRect(0, 0, W, H);
@@ -153,7 +155,7 @@ function materialMankietu(o: MankietDane, lekka: boolean): THREE.Material {
     x.fillStyle = sz; x.fillRect(0, Y(1), W, H * 0.098);
     if (o.napis) { x.save(); x.fillStyle = kontr(ps); x.textAlign = "center"; x.textBaseline = "middle"; x.font = 'italic 900 150px "Arial Black", Impact, "Helvetica Neue", sans-serif'; const k = Math.min(0.52, 318 / x.measureText(o.napis).width); x.translate(W / 2, Y(0.245)); x.scale(k, Math.max(0.72, Math.min(0.9, k * 1.8))); x.fillText(o.napis, 0, 0); x.restore(); } }
   else { x.fillStyle = ciemny(mk, 0.6); x.fillRect(0, Y(0.51), W, H * 0.012); }
-  const t = new THREE.CanvasTexture(mniejszePlotno(c, 1024)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.map = t; if (!lekka) { const f = new THREE.CanvasTexture(mniejszePlotno(b, 512)); f.anisotropy = 4; m.bumpMap = f; m.bumpScale = 0.6; }
+  const t = new THREE.CanvasTexture(mniejszePlotno(c, 1024)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.map = t; if (!lekka) { const f = new THREE.CanvasTexture(mniejszePlotno(b, 512)); f.anisotropy = 4; m.bumpMap = f; m.bumpScale = 0.6; } if (WSPOLNE_MANKIETY.size >= 24) WSPOLNE_MANKIETY.delete(WSPOLNE_MANKIETY.keys().next().value!); WSPOLNE_MANKIETY.set(klM, { t, f: m.bumpMap ?? null });
   if (o.bramkarskie && !o.napis && o.marka) { const lg = teksturaLogo(o.marka), rys = () => { const im = lg.image as CanvasImageSource | undefined; if (!im || !(im as HTMLCanvasElement).width || (im as HTMLCanvasElement).width < 8) return; const q = document.createElement("canvas"); q.width = q.height = 128; const z = q.getContext("2d")!; z.drawImage(im, 0, 0); z.globalCompositeOperation = "source-in"; z.fillStyle = kontr(ps); z.fillRect(0, 0, 128, 128); x.drawImage(q, W / 2 - 62, Y(0.43), 124, 190); t.needsUpdate = true; }; rys(); setTimeout(rys, 600); }
   return m;
 }

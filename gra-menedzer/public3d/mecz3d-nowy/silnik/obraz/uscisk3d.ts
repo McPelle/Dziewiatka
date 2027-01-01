@@ -6,6 +6,7 @@ import * as THREE from "three";
 import type { Postac } from "../../../../src/ui/three/zawodnik3d";
 import type { Rig } from "../../../../src/ui/three/pilkarzModel";
 import { celuj } from "./kosci";
+import { poOstatniejScenie, przyZapomnieniu } from "./koniecSceny";
 import { USCISK } from "./usciskDane";
 
 /** Uścisk na tę klatkę, w układzie sceny. Obie osoby mają ten sam `c`; `e` każdej z nich pokazuje drugą. */
@@ -32,7 +33,7 @@ const STYLE = Object.fromEntries((["zwykly", "kciuk"] as const).map((k) => [k, {
 interface Stan { d: DaneUscisku | null; rek: number }
 const stany = new WeakMap<Rig, Stan>();
 /** Grubość rękawicy na dłoni osoby: bramkarska 4,7 mm, zimowa 1,3 mm (jak w rekawice3d.ts). */
-const grub = new WeakMap<Rig, number>(), PARY = new Map<string, Map<Rig, number>>();
+const grub = new WeakMap<Rig, number>(), PARY = new Map<string, Map<Rig, number>>(); /* kto zszedł z boiska albo skończył mecz, nie zostaje tu z całym modelem */ poOstatniejScenie(() => PARY.clear()); przyZapomnieniu((p) => { const r = (p as Postac).rig; if (r) for (const [k, P2] of PARY) if (P2.delete(r) && !P2.size) PARY.delete(k); });
 function rekawica(p: Postac, r: Rig): number { let g = grub.get(r); if (g === undefined) { g = 0; p.g.traverse((x) => { const m = (x as THREE.Mesh).material as THREE.Material | undefined, D = m?.userData?.rekawiceDane as { bramkarskie?: boolean } | undefined; if (D) g = Math.max(g!, D.bramkarskie ? 0.0047 : 0.0013); }); grub.set(r, g); } return g; }
 /** Co klatkę, przed policzeniem pozy. `null` — ręka należy znowu do klipu. */
 export function uscisk(p: Postac, d: DaneUscisku | null | undefined): void {

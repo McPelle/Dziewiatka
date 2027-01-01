@@ -37,6 +37,9 @@ Ze wszystkich musi być „✓”. Próby na iPhonie udają też jego bezpieczny
 | `test-proporcji.mjs` | piłka z przepisów w każdej kamerze, wzrost, bramki, linie, kamera transmisji, stopy na podłożu (PR1) |
 | `po-gwizdku.mjs --cpu=2`, `ekran-skladow.mjs`, `palec.mjs`, `pelny-mecz.mjs --ekran` | żadne zadanie powyżej 200 ms, ekran składów, sterowanie palcami, cały mecz |
 | `test-zblizen.mjs` | kolejne zbliżenia na te same osoby: włosy i siatki wracają takie same, pamięć nie rośnie |
+| `pamiec-meczu.mjs --co=11\|futsal\|plaza --profil=iphone17promax\|slaby` | **cały mecz od wyjścia drużyn do końca, dwa razy z rzędu**, z pomiarem co ok. 10 minut gry (11 na 11: noc, śnieg, pełny stadion, 5 zmian, dogrywka): grafika do 620 MB (z płótnem do 650), na „Słabym” przyrost od 5. minuty do 30 MB, drugi mecz nie wyżej niż pierwszy; szczyty zbiera też w środku scen |
+| `pamiec-dawnego.mjs --strona=KATALOG` | to samo w dawnym meczu (przełącznik wyłączony), bo wspólne poprawki pamięci działają w obu |
+| `test-mapy.mjs`, `test-straty.mjs` | bez przeglądarki: kropki obu drużyn na małej mapie różnią się w każdej parze barw; po stracie gola sąsiedzi nigdy nie robią tego samego, losy są stałe |
 | `szczyt-pamieci.mjs --mecze=3`, `najciezszy.mjs`, `wyjscie-z-meczu.mjs` | grafika do 650 MB, kolejne mecze i wyjście w każdej chwili niczego nie zostawiają (ekran 956 × 440, gęstość 3) |
 | `szczyt-pamieci.mjs --mecze=6 --ci-sami` | ten sam mecz sześć razy z rzędu: co wtedy rośnie, jest wyciekiem, a nie nowymi ludźmi |
 | `test-jakosci.mjs` | jakość z Ustawień gry na iPhonie Pro Max: Słaby, Średni, Wysoki i 4K dają cztery różne rozdzielczości (11, hala, plaża) |

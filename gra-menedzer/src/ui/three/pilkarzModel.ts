@@ -1870,7 +1870,7 @@ function warstwaGorna(r: Rig, dt: number) {
   const cel = chce ? 1 : 0; r.wGora = (r.wGora ?? 0) + (cel - (r.wGora ?? 0)) * (dt > 0 ? 1 - Math.exp(-dt / 0.15) : 0);
   const a = r.akcje[r.gornaKlip];
   if (r.wGora < 0.01 && !chce) { a?.stop(); r.gornaKlip = r.gornaCel = undefined; r.wGora = 0; return; }
-  a?.setEffectiveWeight(4 * r.wGora);
+  a?.setEffectiveWeight(/^lawkaZaGlowe/.test(r.gornaKlip) ? r.wGora / (1.02 - r.wGora) : 4 * r.wGora);
 }
 
 /** Lokomocja z klipów generatora: stoi → chód → trucht → sprint (wagi z prędkości), bieg tyłem, krok dostawny (ruch w bok

@@ -221,5 +221,6 @@ export function kameraPrzedmeczu(p: PlanPrzedmeczu, t: number, srodekKolumny: (t
   // 2.1.27 (plaża): trybuna po stronie kamery TV ma front sz/2 + 6 (arena3d.ARENA.odLinii) — kamera 13–16 m od szeregu stała w pierwszych
   // rzędach (głowy kibiców w kadrze, ławki i bandy przed szeregiem); przed frontem trybuny, nad ławkami i bandami, z góry jak kamera TV
   if (ob.dyscyplina === "plaza") { const zP = ob.boisko.sz / 2 + 5.4; return { poz: [0, 4.4 + 0.4 * g, zP], cel: [0, 1.15, zS], fov: 41, uj: uj.rodzaj }; }
+  if (ob.dyscyplina === "futsal") { const zH = ob.boisko.sz / 2 + 2.8 /* trybuna zaczyna się 4 m za linią (arena3d.ARENA.odLinii), ławki kończą się niżej */, pol = Math.max(-p.szereg.xMin, p.szereg.xMax) + 0.8; return { poz: [0, 2.7 + 0.4 * g, zH], cel: [0, 1.5, zS] /* nisko: z góry skrajni zawodnicy pochylali się na boki */, fov: Math.max(41, Math.min(56, (360 / Math.PI) * Math.atan(pol / (zH - zS) / 2.1))), uj: uj.rodzaj }; }
   return { poz: [0, 3.2 + 1.2 * g, zS + 13 + 3 * g], cel: [0, 1.1, zS], fov: 40, uj: uj.rodzaj }; // oba składy w kadrze
 }
