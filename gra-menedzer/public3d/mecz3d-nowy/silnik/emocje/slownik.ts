@@ -70,6 +70,13 @@ export const RECE: readonly UlozenieReki[] = [
   { id: "palecDoUst", kotw: "glowa", p: [0.008, -0.045, 0.125], lok: [0.7, -0.9, 0.2], roz: 0.006, post: BIEG, znak: 1, waga: 3, role: ["strzelec"] },
   { id: "naBarku", kotw: "cel", cel: "kolega", p: [0, 0.12, 0], lok: [0.8, -0.6, 0], roz: 0.03, post: PION, znak: 0, waga: 6 },
   { id: "luzno", kotw: "biodra", p: [0.29, 0.02, 0.1], lok: [0.6, -0.2, -1], roz: 0.04, post: WSZ, znak: 0, waga: 10 },
+  { id: "notes", kotw: "barki", p: [0.04, -0.3, 0.3], lok: [0.9, -0.7, -0.1], roz: 0.01, fala: [0.015, 0.008, 0, 3.1], post: NISKO, znak: 0, para: true, waga: 0.01, role: ["sedzia", "techniczny", "trener", "sztab"] },
+  { id: "zegarek", kotw: "barki", p: [-0.06, -0.14, 0.32], lok: [1, -0.3, 0], roz: 0.01, post: BIEG, znak: 0, waga: 0.01, role: ["sedzia", "asystent", "techniczny"] },
+  { id: "mikrofon", kotw: "glowa", p: [0.07, -0.05, 0.1], lok: [0.8, -0.8, 0.2], roz: 0.01, post: BIEG, znak: 0, waga: 0.01, role: ["sedzia", "asystent", "techniczny"] },
+  { id: "aparat", kotw: "glowa", p: [0.06, 0.02, 0.17], lok: [0.8, -0.8, 0.1], roz: 0.008, post: NISKO, znak: 0, para: true, waga: 0.01, role: ["foto"] },
+  { id: "kamera", kotw: "barki", p: [0.16, -0.04, 0.34], lok: [0.8, -0.8, 0], roz: 0.015, post: NISKO, znak: 0, para: true, waga: 0.01, role: ["operator"] },
+  { id: "trabka", kotw: "glowa", p: [0.07, -0.06, 0.13], lok: [1, -0.4, 0.1], roz: 0.01, post: BIEG, znak: 0, para: true, waga: 2, role: ["trener", "sztab", "kapitan", "bramkarz"] },
+  { id: "butelka", kotw: "glowa", p: [0.03, -0.06, 0.15], lok: [0.9, -0.3, 0.2], roz: 0.01, post: NISKO, znak: -1, waga: 1.5, role: ["trener", "sztab", "rezerwowy"] },
   { id: "kieszen", kotw: "biodra", p: [0.17, -0.06, 0.07], lok: [0.9, 0.1, -0.6], roz: 0.01, post: PION, znak: -1, waga: 9, role: ["trener", "sztab"] },
   { id: "zalozone", kotw: "barki", p: [-0.12, -0.3, 0.19], lok: [0.9, -0.5, 0.2], roz: 0.01, post: PION, znak: 0, para: true, waga: 5, role: [...SZT, "strzelec"] },
 ];
@@ -160,6 +167,51 @@ export const KONCE: readonly Koniec[] = [
   { id: "klaszczeDoSwoich", znak: -1, rece: ["brawa", "brawa"], patrz: "kolega", dokad: "swojaPolowa", v: [0.2, 0.4], waga: 9 },
   { id: "poprawiaRekawice", znak: -1, rece: ["rekawice", "rekawice"], patrz: "ziemia", dokad: "swojaPolowa", v: [0.1, 0.2], waga: 9, role: ["bramkarz"] },
   { id: "rozmowaWDrodze", znak: 0, rece: ["pytanie", "luzno"], patrz: "kolega", dokad: "swojaPolowa", v: [0.18, 0.3], waga: 9 },
+];
+
+/** LUDZIE OBOK BOISKA: robią to, co robiliby w pracy. Sędziowie są neutralni, medycy spokojni i gotowi, fotoreporterzy i operatorzy idą za strzelcem, chłopcy od piłek cieszą się z gospodarzami. `dokad`: „linia” — podchodzi do linii,
+ *  „zaStrzelcem” — przesuwa się wzdłuż linii za tym, kto się cieszy, „srodek” — w stronę linii środkowej, „miejsce” — wraca do siebie. Ochronę, służby i trybuny robi moduł kibiców. */
+export interface RuchObok { id: string; role: readonly Rola[]; znak: -1 | 0 | 1 | null; klip?: string; postawa: Postawa; czas: readonly [number, number]; rece?: readonly string[]; /** klip prowadzi ręce sam */ zajete?: boolean; dokad?: "linia" | "zaStrzelcem" | "srodek" | "miejsce" | "obok"; v?: readonly [number, number]; patrz: readonly Cel[]; sila: readonly [number, number]; waga: number; raz?: boolean }
+export const OBOK: readonly RuchObok[] = [
+  // trenerzy i sztab
+  { id: "biegWzdluzLinii", role: SZT, znak: 1, postawa: "biegnie", czas: [1.2, 2.6], dokad: "zaStrzelcem", v: [3, 5.2], patrz: ["pilka", "trybuny"], sila: [0.55, 1], waga: 10, raz: true },
+  { id: "doLinii", role: SZT, znak: 1, postawa: "biegnie", czas: [0.8, 1.8], dokad: "linia", v: [2.4, 4.6], patrz: ["przed", "kolega"], sila: [0.3, 1], waga: 14, raz: true },
+  { id: "skokLawki", role: ["rezerwowy", "sztab"], znak: 1, klip: "lawkaRadosc", postawa: "stoi", czas: [1.2, 1.5], zajete: true, patrz: ["przed"], sila: [0.3, 1], waga: 12 },
+  { id: "objeciaLawki", role: SZT, znak: 1, postawa: "stoi", czas: [1.2, 3], rece: ["naBarku"], dokad: "obok", v: [1.2, 2.2], patrz: ["kolega"], sila: [0.25, 1], waga: 12 },
+  { id: "stoiRadosny", role: [...SZT, "podajacyPilki"], znak: 1, postawa: "stoi", czas: [1.2, 4], patrz: ["przed", "trybuny", "kolega"], sila: [0, 1], waga: 16 },
+  { id: "siada", role: SZT, znak: null, postawa: "siedzi", klip: "siedzi", czas: [2, 6], patrz: ["przed", "ziemia", "tablica"], sila: [0, 0.75], waga: 9 },
+  { id: "notuje", role: ["trener", "sztab"], znak: null, postawa: "stoi", czas: [1.8, 4], rece: ["notes", "notes"], patrz: ["ziemia"], sila: [0, 0.8], waga: 5 },
+  { id: "chodziNerwowo", role: ["trener", "sztab"], znak: -1, postawa: "idzie", czas: [1.6, 4.5], dokad: "obok", v: [0.8, 1.5], patrz: ["ziemia", "przed", "tablica"], sila: [0.2, 1], waga: 16 },
+  { id: "wolaDoDruzyny", role: ["trener", "sztab"], znak: -1, postawa: "stoi", czas: [1.4, 3.2], rece: ["trabka", "trabka"], dokad: "linia", v: [1.2, 2.4], patrz: ["kolega"], sila: [0.1, 1], waga: 10 },
+  { id: "wskazujeUstawienie", role: ["trener", "sztab"], znak: -1, klip: "trenerDyryguje", postawa: "stoi", czas: [1.6, 3.4], zajete: true, patrz: ["srodek", "kolega"], sila: [0, 1], waga: 10 },
+  { id: "nerwyNaLawce", role: ["rezerwowy", "sztab"], znak: -1, klip: "lawkaNerwy", postawa: "stoi", czas: [1.6, 3.2], zajete: true, patrz: ["przed"], sila: [0.3, 1], waga: 8 },
+  { id: "stoiZawiedziony", role: [...SZT, "podajacyPilki"], znak: -1, postawa: "stoi", czas: [1.6, 5], patrz: ["ziemia", "tablica", "przed", "niebo"], sila: [0, 1], waga: 20 },
+  { id: "kucaPrzyLinii", role: ["trener", "rezerwowy"], znak: -1, klip: "trenerKucki", postawa: "kuca", czas: [1.8, 5], patrz: ["ziemia", "przed"], sila: [0.3, 1], waga: 6, raz: true },
+  // medycy
+  { id: "siedziGotowy", role: ["medyk"], znak: null, klip: "siedzi", postawa: "siedzi", czas: [2.5, 7], patrz: ["przed", "pilka"], sila: [0, 1], waga: 20 },
+  { id: "wstajePatrzy", role: ["medyk"], znak: null, postawa: "stoi", czas: [1.8, 5], rece: ["luzno", "zalozone", "biodro"], patrz: ["przed", "kolega"], sila: [0, 1], waga: 14 },
+  { id: "sprawdzaTorbe", role: ["medyk"], znak: null, klip: "trenerKucki", postawa: "kuca", czas: [2, 5], rece: ["kolana"], patrz: ["ziemia"], sila: [0, 1], waga: 9, raz: true },
+  // chłopcy i dziewczynki od piłek
+  { id: "podskakuje", role: ["podajacyPilki"], znak: 1, klip: "radoscSkok", postawa: "stoi", czas: [1, 3], patrz: ["przed", "trybuny"], sila: [0.15, 1], waga: 16 },
+  { id: "piatkaZKolega", role: ["podajacyPilki"], znak: 1, postawa: "idzie", czas: [1, 2.2], rece: ["szerokoWysoko"], dokad: "obok", v: [1.4, 2.4], patrz: ["kolega"], sila: [0.1, 1], waga: 9, raz: true },
+  { id: "biegniePoPilke", role: ["podajacyPilki"], znak: null, postawa: "biegnie", czas: [1.2, 2.6], rece: ["luzno"], dokad: "obok", v: [2.2, 3.6], patrz: ["pilka"], sila: [0, 1], waga: 8, raz: true },
+  { id: "czekaNaSwoimMiejscu", role: ["podajacyPilki"], znak: null, postawa: "stoi", czas: [2, 6], rece: ["luzno", "zaPlecami", "biodro"], patrz: ["pilka", "przed"], sila: [0, 1], waga: 13 },
+  // fotoreporterzy i operatorzy
+  { id: "biegnieZaStrzelcem", role: ["foto"], znak: null, postawa: "biegnie", czas: [1.2, 3.2], rece: ["luzno"], dokad: "zaStrzelcem", v: [2.6, 4.4], patrz: ["przed"], sila: [0.15, 1], waga: 18, raz: true },
+  { id: "klekaIRobi", role: ["foto"], znak: null, klip: "trenerKucki", postawa: "kuca", czas: [2, 5.5], rece: ["aparat", "aparat"], patrz: ["przed"], sila: [0, 1], waga: 20 },
+  { id: "stoiIRobi", role: ["foto"], znak: null, postawa: "stoi", czas: [1.6, 4.5], rece: ["aparat", "aparat"], patrz: ["przed"], sila: [0, 1], waga: 18 },
+  { id: "cofaSieZAparatem", role: ["foto"], znak: null, postawa: "idzie", czas: [1.2, 2.4], rece: ["aparat", "aparat"], dokad: "obok", v: [0.7, 1.2], patrz: ["przed"], sila: [0.2, 1], waga: 7 },
+  { id: "ogladaZdjecie", role: ["foto"], znak: null, postawa: "stoi", czas: [1.4, 3], rece: ["notes", "notes"], patrz: ["ziemia"], sila: [0, 1], waga: 5 },
+  { id: "prowadziKamere", role: ["operator"], znak: null, postawa: "stoi", czas: [2.5, 8], rece: ["kamera", "kamera"], patrz: ["przed"], sila: [0, 1], waga: 22 },
+  { id: "podchodziZKamera", role: ["operator"], znak: null, postawa: "idzie", czas: [1.6, 3.6], rece: ["kamera", "kamera"], dokad: "zaStrzelcem", v: [1, 2], patrz: ["przed"], sila: [0.2, 1], waga: 12, raz: true },
+  // sędziowie: bez radości i bez smutku
+  { id: "wskazujeSrodek", role: ["sedzia"], znak: null, klip: "sedziaWskazanie", postawa: "stoi", czas: [1.2, 1.5], zajete: true, patrz: ["srodek"], sila: [0, 1], waga: 24, raz: true },
+  { id: "truchtDoSrodka", role: ["sedzia", "asystent"], znak: null, postawa: "biegnie", czas: [2.2, 5], rece: ["luzno"], dokad: "srodek", v: [2.2, 3.6], patrz: ["srodek", "przed"], sila: [0, 1], waga: 18, raz: true },
+  { id: "zapisuje", role: ["sedzia", "techniczny"], znak: null, postawa: "stoi", czas: [2, 4.5], rece: ["notes", "notes"], patrz: ["ziemia"], sila: [0, 1], waga: 12 },
+  { id: "patrzyNaZegarek", role: ["sedzia", "techniczny", "asystent"], znak: null, postawa: "stoi", czas: [1.2, 2.4], rece: ["zegarek", "luzno"], patrz: ["ziemia"], sila: [0, 1], waga: 10 },
+  { id: "mowiDoMikrofonu", role: ["sedzia", "techniczny", "asystent"], znak: null, postawa: "stoi", czas: [1.4, 3.4], rece: ["mikrofon", "luzno"], patrz: ["przed", "kolega"], sila: [0, 1], waga: 12 },
+  { id: "czekaSpokojnie", role: ["sedzia", "asystent", "techniczny", "medyk"], znak: null, postawa: "stoi", czas: [1.6, 5], rece: ["luzno", "zaPlecami", "biodro"], patrz: ["przed", "srodek", "kolega"], sila: [0, 1], waga: 14 },
+  { id: "uspokajaLawke", role: ["techniczny"], znak: null, postawa: "stoi", czas: [1.4, 3], rece: ["spokojnie"], patrz: ["lawka"], sila: [0.4, 1], waga: 8, raz: true },
 ];
 
 /** Głowa i mina do znaku emocji. Nazwy min te same, których używa reszta meczu (emocjePostaci). */
