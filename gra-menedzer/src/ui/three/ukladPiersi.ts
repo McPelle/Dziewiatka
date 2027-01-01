@@ -16,13 +16,15 @@ const HERB = { cx: 0.088, cy: 1.455, s: 0.085 } as const, PRODUCENT = { cx: -0.0
 /** Odstęp ochronny między elementami (m) — pole ochronne znaku (Podręcznik PZPN: „pola ochronne wokół śliniaczka”). */
 export const ODSTEP_PIERSI = 0.006;
 const nach = (a: ProstokatPiersi, b: ProstokatPiersi, m = 0) => Math.abs(a.cx - b.cx) < (a.w + b.w) / 2 + m && Math.abs(a.cy - b.cy) < (a.h + b.h) / 2 + m;
+/** Pas przez pierś (wzór „pasPiers”) na koszulce bez sponsora: środek i połowa wysokości (m). */
+export const PAS_PIERSI = { y: 1.335, pol: 0.05 } as const;
 /** Układ przodu koszulki — z góry na dół: kołnierz → śliniak → linia herbu i producenta (klatka) → sponsor główny.
  *  Śliniak (sponsor tytularny Betclic 1./2./3. Ligi, STS w PP/Superpucharze): Podręcznik marketingowy PZPN 1./2./3. Ligi, art. 6
  *  ust. 22 — „pod kołnierzykiem (centralnie z przodu)”, ≤ 96 cm² (np. 120 × 80 mm, 80 × 50 mm); u nas ≤ 9 cm szerokości. Zawsze NAD
  *  linią herbu i producenta: przy głębokim dekolcie (V, polo, stójka, listwa z guzikiem) herb i producent schodzą niżej (dalej na
  *  klatce), a sponsor główny — pod nimi z odstępem ≥ 1 cm. Znaki nad herbem (jubileusz, 11.11) nad herbem, obok śliniaka.
  *  Nic nie nachodzi na siebie ani na kołnierz/listwę; `kolizjePiersi` sprawdza też kolejność pionową. */
-export function ukladPiersi(p: Pick<ProjektStroju, "kolnierz" | "herb" | "sponsorzy" | "naszywki" | "naszywka" | "edycja">, o: { /** numer z przodu (zdjęcie drużyny: 9,5 cm pod sponsorem) */ numerPrzod?: number } = {}): { elementy: ProstokatPiersi[]; sliniak?: ProstokatPiersi; nadHerbem: ProstokatPiersi[]; sponsor?: ProstokatPiersi; numer?: ProstokatPiersi; herb: { cx: number; cy: number }; producent: { cx: number; cy: number } } {
+export function ukladPiersi(p: Pick<ProjektStroju, "kolnierz" | "herb" | "sponsorzy" | "naszywki" | "naszywka" | "edycja"> & { wzor?: string }, o: { /** numer z przodu (zdjęcie drużyny: 9,5 cm pod sponsorem) */ numerPrzod?: number } = {}): { elementy: ProstokatPiersi[]; sliniak?: ProstokatPiersi; nadHerbem: ProstokatPiersi[]; sponsor?: ProstokatPiersi; numer?: ProstokatPiersi; herb: { cx: number; cy: number }; producent: { cx: number; cy: number } } {
   const ed = p.edycja ?? {}, sp = p.sponsorzy ?? {}, M = ODSTEP_PIERSI;
   const el: ProstokatPiersi[] = [];
   const nzw = p.naszywki ?? { prawy: [], lewy: [], nadHerbem: [] };
@@ -66,7 +68,7 @@ export function ukladPiersi(p: Pick<ProjektStroju, "kolnierz" | "herb" | "sponso
   // 5) numer z przodu: reprezentacje (FIFA 13.4.2: 10–15 cm, strefa piersi, środek) — 12 cm pod linią herbu; zdjęcie drużyny — pod sponsorem
   let numer: ProstokatPiersi | undefined;
   const hN = o.numerPrzod ?? (nzw.numerPrzod ? 0.12 : 0);
-  if (hN > 0) { const gora = sponsor ? sponsor.cy - sponsor.h / 2 - 0.012 : dolLinii - 0.012; numer = { id: "numer", cx: 0, cy: gora - hN / 2, w: 0.16, h: hN }; el.push(numer); }
+  if (hN > 0) { const gora = sponsor ? sponsor.cy - sponsor.h / 2 - 0.012 : p.wzor === "pasPiers" ? Math.min(dolLinii, PAS_PIERSI.y - PAS_PIERSI.pol) - 0.012 : dolLinii - 0.012; /* pas przez pierś bez sponsora: numer pod pasem, nie na nim (biały numer ginął na białym pasie) */ numer = { id: "numer", cx: 0, cy: gora - hN / 2, w: 0.16, h: hN }; el.push(numer); }
   return { elementy: el, sliniak: sliniak ?? partner, nadHerbem, sponsor, numer, herb: herbC, producent };
 }
 /** Najwyższy punkt tkaniny wolnej od kołnierza nad punktem `x` (dolny brzeg ściągacza; V — skos dekoltu; listwa z guzikami). */

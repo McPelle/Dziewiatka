@@ -258,7 +258,7 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
         // stroje klubowe w meczu (naszywki rozgrywek podane) — numer na plecach i spodenkach, przód bez numeru
         // numer w kroju klubowym: obwódka w drugiej barwie stroju (gdy odróżnia się od tła i od cyfr), inaczej cienki cień
         const obw = wz !== "jednolity" || roznica(d, b) < 140 || roznica(d, napis) < 140 ? null : d;
-        const y = tyl ? (nazwisko ? 58 : 54) : 40, fs = tyl ? 30 : 14;
+        const y = tyl ? (nazwisko ? 58 : 54) : wz === "pasPiers" ? 65 : 40, /* pas przez pierś: numer pod pasem */ fs = tyl ? 30 : 14;
         return (
           <>
             {obw ? <SvgText x={50} y={y} fontSize={fs} fontWeight="900" fill={obw} stroke={obw} strokeWidth={tyl ? 2.6 : 1.4} strokeLinejoin="round" textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif">{String(numer)}</SvgText> : null}

@@ -11,7 +11,7 @@ import { tekstKrojem } from "./krojNapisu"; // 2.1.10
 import type { KrojNapisu } from "../../engine/wygladDodatki";
 import { kolorRekawa } from "../../engine/generatorUbioru";
 import { jestKodemKolnierza, krojBazowyZKodu } from "../../engine/generatorKolnierzy/kod";
-import { ukladPiersi } from "./ukladPiersi";
+import { PAS_PIERSI, ukladPiersi } from "./ukladPiersi";
 export { ukladPiersi, kolizjePiersi, KOLNIERZ_PRZOD, type ProstokatPiersi } from "./ukladPiersi";
 import type * as THREE from "three";
 import { kolorNadruku, uriLogo } from "../logoSponsora";
@@ -190,7 +190,7 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
       g.moveTo(px(P, pkt[0][0]), py(P, pkt[0][1])); for (const [x, y] of pkt.slice(1)) g.lineTo(px(P, x), py(P, y)); g.lineTo(px(P, -0.3), py(P, 1.52)); g.closePath(); g.fill(); break;
     }
     case "prazki": for (let i = -6; i <= 6; i++) prost(i * 0.04 - 0.004, 0.9, i * 0.04 + 0.004, 1.7); break; // cienkie prążki
-    case "pasPiers": if (!P.tyl) { const s = ukladPiersi(p).sponsor, y = s?.cy ?? 1.335, h = Math.max(0.05, (s?.h ?? 0) / 2 + 0.012); prost(-0.5, y - h, 0.5, y + h); } break; // 2.4.0: pas przez pierś (sponsor leży na nim); tył gładki pod numer — MODEL
+    case "pasPiers": if (!P.tyl) { const s = ukladPiersi(p).sponsor, y = s?.cy ?? PAS_PIERSI.y, h = Math.max(PAS_PIERSI.pol, (s?.h ?? 0) / 2 + 0.012); prost(-0.5, y - h, 0.5, y + h); } break; // 2.4.0: pas przez pierś (sponsor leży na nim); tył gładki pod numer — MODEL
     case "pasSrodek": if (!P.tyl) prost(-0.042, 0.9, 0.042, 1.7); break; // 2.4.0: jeden pionowy pas środkiem przodu, między herbem a znakiem producenta; tył gładki pod numer — MODEL
     case "gradient": { // przejście od barwy głównej (barki) do drugiej (dół koszulki)
       const gr = g.createLinearGradient(0, py(P, 1.3), 0, py(P, 0.95)); gr.addColorStop(0, p.baza); gr.addColorStop(1, d);

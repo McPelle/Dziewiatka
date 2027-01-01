@@ -6,6 +6,8 @@ import { klubyEuropejskie } from "../../src/data/kluby-europejskie";
 import { kompletyPola, kompletyBramkarzy } from "../../src/engine/klubyEuropejskieRealne";
 import { strojeEuroDoGry } from "../../src/engine/klubyEuropejskieRealne/gosc";
 
+import { PAS_PIERSI, ukladPiersi } from "../../src/ui/three/ukladPiersi";
+
 export function sprawdzStrojeEuro(ok: (w: boolean, opis: string) => void): string {
   let dobrze = 0, zle2 = 0; const test = (nazwa: string, w: boolean, info = ""): void => { w ? dobrze++ : zle2++; ok(w, w || !info ? nazwa : `${nazwa} — ${info}`); };
   const G = path.resolve(__dirname, "../.."), czytaj = (p: string) => fs.readFileSync(path.join(G, p), "utf8");
@@ -37,5 +39,8 @@ export function sprawdzStrojeEuro(ok: (w: boolean, opis: string) => void): strin
     if (gra.pole.length !== ile || gra.bramkarz.length !== (k.stroje?.bramkarz?.length ?? 0)) bl.push(`${id}: liczba kompletów w grze`);
   }
   test(`stroje Europy: ${n} wpisów ręcznych ma źródło z datą i jest w grze`, n >= 19 && !bl.length, bl.slice(0, 6).join(", "));
+  // pas przez pierś bez sponsora: numer z przodu w całości pod pasem (na pasie ginął — numer i pas bywają w tej samej barwie)
+  const naPasie = ["okragly", "V", "polo", "stojka"].filter((kolnierz) => { const q = ukladPiersi({ kolnierz, wzor: "pasPiers", herb: "x", naszywki: { prawy: [], lewy: [], nadHerbem: [], numerPrzod: true } } as never).numer; return !q || q.cy + q.h / 2 > PAS_PIERSI.y - PAS_PIERSI.pol || q.cy - q.h / 2 < 1.1; });
+  test("stroje Europy: numer z przodu pod pasem przez pierś", !naPasie.length, naPasie.join(", "));
   return `stroje klubów europejskich: ${dobrze} dobrze, ${zle2} źle`;
 }
