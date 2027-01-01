@@ -43,7 +43,7 @@ export interface Czeka { los: string; syt: Sytuacja; patrz(n: string): readonly 
 const czekali = new BezPowtorek();
 function zacznijCzekac(p: Postac, s: Stan, q: Czeka): void {
   const g = p.g, start = s.cialo.odczytaj(0.3); if (!start) return; s.czeka = q; s.zl = null; s.ud = null; s.wzor = null; s.droga = null; s.nr = ""; s.koniec = -1; s.w = 1; s.t = 0; s.odwr = 0; s.ax = g.position.x; s.az = g.position.z; s.ak = g.rotation.y; const y = g.position.y / (g.scale.y || 1) - (g.userData.podloze3d ?? 0), p0 = przenies(start.poza, 0, 0, 0, y), nr = s.nrCz++, T = 11 + new Los(`${q.los}|T|${nr}`).n() * 10;
-  const w = czekali.nowy(q.los, (i) => zloz(`${q.los}|${nr}|${i}`, T, CZEKANIE, GRUPY, s.c, q.syt, { start: p0, rece: start.rece, drobne: drobneCzekania(s.c, q.syt) })); s.ruch = w.ruch; statWarstwy.ostatni = `czeka|${w.uklad}`;
+  const w = czekali.nowy(q.los, (i) => zloz(`${q.los}|${nr}|${i}`, T, CZEKANIE, GRUPY, s.c, q.syt, { start: p0, rece: start.rece, drobne: drobneCzekania(s.c, q.syt), strona: (g) => (g === "rece" && q.syt.zajete ? (q.syt.zajete === "r" ? 1 : -1) : 0) })); s.ruch = w.ruch; statWarstwy.ostatni = `czeka|${w.uklad}`;
 }
 /** Co klatkę dla każdego, kto może stać: gdy stoi dłużej niż chwilę, ciało prowadzi czekanie złożone na żywo; gdy rusza, oddaje je biegowi. Ułożenia idą jedno po drugim bez przerwy i bez powtórek. */
 export function czekaZPoz(p: Postac, q: Czeka | null, f: number, v: number, dt: number, pilka: THREE.Vector3): void {

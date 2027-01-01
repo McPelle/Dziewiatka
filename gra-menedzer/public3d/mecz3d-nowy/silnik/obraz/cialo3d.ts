@@ -21,7 +21,7 @@ export { pilkaWDloniach } from "./chwytPilki";
 import { celuj } from "./kosci";
 import { receNaGlowie } from "./receNaGlowie";
 import { czySlizg, ustawSlizg } from "./slizg3d";
-import { czekaZPoz, ruchZPoz, type Czeka } from "./warstwaPoz";
+import { czekaZPoz, obokZPoz, ruchZPoz, stoiObok, type Czeka } from "./warstwaPoz";
 import { poOstatniejScenie, przyZapomnieniu } from "./koniecSceny";
 import { uscisk, type DaneUscisku } from "./uscisk3d";
 import { naObraz, type UsciskOsoby } from "../podanieReki";
@@ -113,6 +113,8 @@ export function obrazCiala(p: Postac, o: ObrazCiala, f: number, dt: number) {
 /** Sędzia podaje rękę (po meczu): jego pozę liczy scena, więc uścisk i spojrzenie dochodzą tu. */
 export function usciskSedziego(p: Postac, od: { przerwy?: { podanie(id: string): UsciskOsoby | null }; f?: number }, id: string) { const q = naObraz(od.przerwy?.podanie(id) ?? null, od.f ?? 1); uscisk(p, q?.d); if (q && p.rig) p.rig.patrz = WZROK_S.set(...q.patrzy); }
 const WZROK_S = new THREE.Vector3();
+/** Sędzia, który stoi i niczego nie pokazuje: czekanie złożone na żywo. Przy geście, biegu, powtórce i z kartką albo tablicą w dłoniach oddaje ciało. Asystent trzyma chorągiewkę, więc rąk nie splata. */
+export function sedziaStoi(p: Postac, id: string, v: number, dt: number, zajety: boolean, rk: { kartka?: THREE.Object3D; tablica?: { g: THREE.Object3D } } | undefined, pilka: THREE.Vector3): void { const stoi = !zajety && !rk?.kartka?.visible && !rk?.tablica?.g.visible && v < 0.3 && (!p.poza || /^(stoi|reke)/.test(p.poza)); obokZPoz(p, stoi ? stoiObok(p, `sedzia|${id}`, "sedzia", -1, /^A/.test(id) ? "r" : undefined) : null, v, dt, pilka); }
 /** Kontuzjowany leży, aż go opatrzą. Studio ruchu po każdym upadku samo podnosi postać, gdy poza nie nazywa się „lezy” — dlatego leżenie z bólu idzie jako „lezy” z klipem urazu, a klip upadku przenika w nie płynnie. */
 function lezenie(p: Postac, boli: boolean) {
   const r = p.rig!, ud = p.g.userData; if (!boli) { if (ud.uraz) ud.uraz = undefined; return; } p.poza = "lezy"; if (ud.uraz) return; ud.uraz = true; const j = r.jednorazowa; if (j && r.akcje[j]) { pusc(r); r.akcje._upadek = r.akcje[j]; r.jednorazowa = "_upadek"; }
