@@ -11,7 +11,7 @@
 // lajkry_masywny,lajkry_br (README).
 //   npx tsx scripts/latka166/test_lajkry.ts
 import { PILKARZ_GLB } from "../../src/ui/three/modelPilkarza";
-import { BRZEG_NOGAWKI, LAJKRY_NAD_BRZEGIEM, BRZEG_SPODENEK, CIECIE_LAJKR, ODSTEP_NOGAWKI, ODSTEP_REKAWA, ciecieLajkr, ciecieWPunkcie, brzegRekawa } from "../../src/ui/three/bielizna3d";
+import { BRZEG_NOGAWKI, LAJKRY_NAD_BRZEGIEM, LAJKRY_WYSTAJA_W_STANIU, BRZEG_SPODENEK, CIECIE_LAJKR, ODSTEP_NOGAWKI, ODSTEP_REKAWA, ciecieLajkr, ciecieWPunkcie, brzegRekawa } from "../../src/ui/three/bielizna3d";
 import { ubiorZawodnika } from "../../src/engine/generatorUbioru";
 import { POGODY_360 } from "../../src/ui/stroj360/typy";
 import { dluzszaNogawkaPunkt, krojSpodenekPunkt } from "../../src/ui/three/krojStroju"; // 2.1.11: współczesny krój spodenek — siatka po wydłużeniu (jak w grze)
@@ -92,7 +92,7 @@ const wys = (g: Geo, war: (v: V) => boolean): number[] => { const P = g.getAttri
       ok(wew.every((v) => v[1] >= Math.min(...hy) - 1e-4 && v[1] <= Math.max(...hy) + 0.002), `${o.opis}, ${strona > 0 ? "lewa" : "prawa"} nogawka (${siatka}): podwinięcie od środka nie niżej niż brzeg i do 2 mm wyżej (${wew.length} punktów)`);
     }
   }
-  ok(BRZEG_NOGAWKI.zapas >= 0 && LAJKRY_NAD_BRZEGIEM >= 0 && LAJKRY_NAD_BRZEGIEM <= 0.004, `krój: lajkry ${BRZEG_NOGAWKI.zapas * 1000} mm względem brzegu — nigdy niżej`);
+  ok(BRZEG_NOGAWKI.zapas >= 0 && LAJKRY_WYSTAJA_W_STANIU === 0 && LAJKRY_NAD_BRZEGIEM >= 0 && LAJKRY_NAD_BRZEGIEM <= 0.004, `krój: lajkry ${BRZEG_NOGAWKI.zapas * 1000} mm względem brzegu — nigdy niżej`);
   // odstęp nogawki od uda w 24 kierunkach: luźny otwór od 8 mm, średnio do 40 mm (dawniej mierzone 8 z 24 kierunków; z boku uda krój odstaje do 50 mm; 2.3.0: nogawka ma odstawać szerzej niż dotąd — decyzja gracza 31.12); z przodu i z boku (φ = +0,04 rad z góry) lajkr nie widać spod brzegu
   for (const o of OSOBY.filter((x) => /777|5$/.test(x.opis))) for (const strona of [1, -1]) {
     const pk = brzegGry(o.spod[1][1]).filter((v) => v[0] * strona > 0.02), cx = pk.reduce((a, v) => a + v[0], 0) / pk.length, cz = pk.reduce((a, v) => a + v[2], 0) / pk.length, N = 24, h = pk[0][1];
