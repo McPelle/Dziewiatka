@@ -334,7 +334,17 @@ Pomiar: `narzedzia/pamiec.mjs`.
 | `silnik/obraz/PanelKamer.tsx` | przycisk w meczu (`PrzyciskEkranu.tsx`) i panel: „Widok drużyny” (wysokość, zbliżenie) i „Kamera zawodnika” (wysokość, zbliżenie, szybkość obrotu, kołysanie; menedżer wskazuje jednego zawodnika). Gra w tym czasie zwalnia |
 | `silnik/obraz/znacznik.ts` | pierścień w barwie drużyny pod prowadzonym, strzałka, nazwisko i pasek kondycji nad nim; mini-mapa blednie, gdy ktoś pod nią wejdzie |
 
-Transmisja to dotychczasowa kamera i jest domyślna; powtórki, scenki i zbliżenia zostają takie same we wszystkich widokach.
+Transmisja jest domyślna; powtórki, scenki i zbliżenia zostają takie same we wszystkich widokach.
+
+**Transmisja na telefonie** (łatki `rdzen/rezyser.ts`, próba `node narzedzia/test-kamery.mjs`; liczone na prawdziwym silniku, ekran 956 × 440 z wcięciami iPhone'a):
+
+| | Zawodnik, % wysokości ekranu | Szerokość kadru | Piłka poza kadrem | Piłka pod mini-mapą | Wolni partnerzy do 25 m (hala, plaża: 12 m) widoczni |
+|---|---|---|---|---|---|
+| 11: przed → po | 9,5 → 11,4 | 41 → 34 m | 1,3 → 0,3% | 10,5 → 3,4% | 83 → 78% |
+| hala: przed → po | 21,3 → 21,0 | 19 → 20 m | 5,4 → 0,0% | 0,5 → 0,6% | 82 → 83% |
+| plaża: przed → po | 19,7 → 19,5 | 20 → 21 m | 2,9 → 0,1% | 0,6 → 0,8% | 81 → 82% |
+
+Piłka uciekała pod dolną krawędź przy bliższej linii bocznej. Teraz kamera pochyla się tylko tyle, ile trzeba, a przy linii kadr jest o 30% szerszy. Na dużym boisku kadr idzie za piłką także w poprzek i trzyma ją nad mini-mapą.
 
 ### Uściski dłoni
 
