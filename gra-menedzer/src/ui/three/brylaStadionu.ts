@@ -344,3 +344,68 @@ export function barwyBryly(b: BrylaStadionu, bok: BokTrybuny | null, n1: number,
     return los(Math.round(t * 200), nr) < (f - gr[i][0]) / (gr[i + 1][0] - gr[i][0]) ? gr[i + 1][1] : gr[i][1];
   };
 }
+
+/** Muszla z pikowanej membrany nad trzema trybunami (Lech): jedna łukowa połać od krawędzi otworu nad murawą aż po promenadę, od strony `otwarty` ucięta pionową płaszczyzną
+ *  x = `koniec`; tam nad starszą trybuną osobny, niższy dach na belkach wystających nad poszycie. Kształt z przekroju: y = H·(1 − ρᵖ)^(1/p), ρ — zaokrąglony prostokąt obrysu. */
+type Muszla = NonNullable<BrylaStadionu["muszla"]>;
+const P_MUSZLI = 4;
+export const roMuszli = (m: Muszla, x: number, z: number): number => { const a = Math.abs(z) / m.polSzer, b = Math.max(0, -x) / m.tyl; return Math.pow(a ** 4 + b ** 4, 0.25); };
+export const yMuszli = (m: Muszla, H: number, x: number, z: number): number => H * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, roMuszli(m, x, z)), P_MUSZLI)), 1 / P_MUSZLI);
+/** Wysokość szczytu: muszla przechodzi co najmniej 3 m nad ostatnim rzędem każdej trybuny, którą nakrywa (`pkt`: x, z, wysokość). */
+export const szczytMuszli = (m: Muszla, pkt: readonly V3[]): number => { let H = 30; for (const [x, y, z] of pkt) if (x < m.koniec) H = Math.max(H, (y + 3) / Math.max(0.3, yMuszli(m, 1, x, z))); return H; };
+
+export function dachMuszla(g: Geo, s: SciezkaBryly, uF: number, uT: number, gora: number, H: number, m: Muszla, bokOtwarty: boolean, snieg: boolean, lekka: boolean) {
+  const K = kolor(snieg ? "#f4f6f8" : m.kol).multiplyScalar(1.35), /* przeświecająca membrana jaśniejsza od matowej bieli (na zdjęciach prawie świeci) — MODEL */ D = kolor(m.dzwigar), beton = kolor("#a4a5a1"), szklo = kolor("#33424c"), N = lekka ? 2 : 4, OD = m.od;
+  const poz = (t: number, u: number): [number, number] => { const q = s.map(t, u, 0); return [q[0], q[2]]; };
+  const roKon = Math.pow(1 - Math.pow(OD / H, P_MUSZLI), 1 / P_MUSZLI);
+  /** odległość od frontu, w której promień t dochodzi do brzegu muszli (ρ = ro) albo do płaszczyzny ucięcia */
+  const doRo = (t: number, ro: number) => { let a = 0, b = 160; for (let i = 0; i < 26; i++) { const c = (a + b) / 2, [x, z] = poz(t, c); if (roMuszli(m, x, z) < ro) a = c; else b = c; } return a; };
+  const doKonca = (t: number) => { const [x0] = poz(t, 0), [x1] = poz(t, 1); return x1 - x0 > 1e-4 ? (m.koniec - x0) / (x1 - x0) : Infinity; };
+  const ts = podzial(s, lekka ? 11 : 7, 0.16), kon = ts.map(doKonca), ucieta = (t: number) => doKonca(t) < doRo(t, roKon);
+  const ro0 = (t: number) => { const [x, z] = poz(t, uF); return roMuszli(m, x, z); };
+  // ——— pikowana połać: poduszki ok. 7 × 7 m, każda lekko wypukła, szwy w zagłębieniach ———
+  const RZ = Math.max(3, Math.round((uT + 18 - uF) / (lekka ? 11 : 7)));
+  const pkt = (t: number, f: number, wyp: number): V3 => { // f: 0 — otwór, 1 — brzeg; gęściej przy brzegu, bo tam połać staje pionowo
+    const uk = doKonca(t), ur = doRo(t, roKon); let u: number;
+    if (uk < ur) u = uF + (uk - uF) * f; else { const r0 = ro0(t); u = f >= 1 ? ur : doRo(t, r0 + (roKon - r0) * (1 - (1 - f) ** 1.9)); if (f <= 0) u = uF; }
+    const [x, z] = poz(t, u), e = 0.4, h = (a: number, b: number) => yMuszli(m, H, a, b), nx = -(h(x + e, z) - h(x - e, z)) / (2 * e), nz = -(h(x, z + e) - h(x, z - e)) / (2 * e), d = Math.hypot(nx, 1, nz);
+    return [x + (nx / d) * wyp, h(x, z) + wyp / d, z + (nz / d) * wyp];
+  };
+  g.rodzaj = 4;
+  for (let i = 0; i < ts.length - 1; i++) {
+    if (Math.max(Math.min(kon[i], 999), Math.min(kon[i + 1], 999)) < uF + 0.5) continue;
+    const rz = s.luk && Math.min(kon[i], kon[i + 1]) < 30 ? Math.max(1, Math.round(RZ / 3)) : bokOtwarty ? 1 : RZ, dt = ts[i + 1] - ts[i];
+    for (let k = 0; k < rz; k++) {
+      const W = (a: number, b: number): V3 => pkt(ts[i] + dt * a, (k + b) / rz, 0.32 * Math.sin(Math.PI * a) * Math.sin(Math.PI * b));
+      const nor = (a0: number, b0: number): V3 => { const a = Math.max(0.05, Math.min(0.95, a0)), b = Math.max(0.05, Math.min(0.95, b0)), p = W(a - 0.05, b), q = W(a + 0.05, b), r = W(a, b - 0.05), w = W(a, b + 0.05); return normalna(q[0] - p[0], q[1] - p[1], q[2] - p[2], w[0] - r[0], w[1] - r[1], w[2] - r[2]); };
+      const V: V3[][] = [], NO: V3[][] = []; for (let a = 0; a <= N; a++) { V.push([]); NO.push([]); for (let b = 0; b <= N; b++) { V[a].push(W(a / N, b / N)); NO[a].push(nor(a / N, b / N)); } }
+      for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) quadN(g, V[a][b], V[a + 1][b], V[a + 1][b + 1], V[a][b + 1], NO[a][b], NO[a + 1][b], NO[a + 1][b + 1], NO[a][b + 1], K);
+    }
+  }
+  // ——— kratownica wokół otworu i wzdłuż uciętego brzegu ———
+  const krata = (A: (t: number) => V3, t0: number, t1: number, n: number, h: number) => { g.rodzaj = 1; for (let i = 0; i < n; i++) { const a = A(t0 + ((t1 - t0) * i) / n), b = A(t0 + ((t1 - t0) * (i + 1)) / n), a1: V3 = [a[0], a[1] - h, a[2]], b1: V3 = [b[0], b[1] - h, b[2]]; belka(g, a, b, 0.55, D); belka(g, a1, b1, 0.5, D); belka(g, a, a1, 0.3, D); belka(g, i % 2 ? a : a1, i % 2 ? b1 : b, 0.3, D); } };
+  const dl = Math.abs(s.t1 - s.t0) * (s.luk ? Math.max(3, s.r0 + uF) : 1), nk = Math.max(2, Math.round(dl / (lekka ? 9 : 5)));
+  krata((t) => { const [x, z] = poz(t, uF); return [x, yMuszli(m, H, x, z) - 0.3, z]; }, s.t0, s.t1, nk, 4);
+  { const kr = ts.filter(ucieta); if (kr.length > 1) for (let i = 0; i < kr.length - 1; i++) krata((t) => { const [x, z] = poz(t, doKonca(t)); return [x, yMuszli(m, H, x, z) - 0.3, z]; }, kr[i], kr[i + 1], lekka ? 1 : 2, 3); }
+  // ——— pod brzegiem muszli: słupy i cofnięty przeszklony parter przy promenadzie ———
+  for (let i = 0; i < ts.length - 1; i++) {
+    if (ucieta(ts[i]) || ucieta(ts[i + 1])) continue; const a = doRo(ts[i], roKon), b = doRo(ts[i + 1], roKon);
+    g.rodzaj = 2; g.quad(s.map(ts[i], uT, 0.04), s.map(ts[i + 1], uT, 0.04), s.map(ts[i + 1], b + 4, 0.04), s.map(ts[i], a + 4, 0.04), beton);
+    g.rodzaj = 6; g.quad(s.map(ts[i], a - 5, 0), s.map(ts[i + 1], b - 5, 0), s.map(ts[i + 1], b - 5, OD + 4), s.map(ts[i], a - 5, OD + 4), szklo); g.rodzaj = 0;
+    belka(g, s.map(ts[i], a - 0.8, 0), s.map(ts[i], a - 0.8, OD + 0.5), 0.7, beton); belka(g, s.map(ts[i], a - 0.5, OD), s.map(ts[i + 1], b - 0.5, OD), 0.5, beton);
+  }
+  // ——— starsza trybuna: osobny dach, belki nad poszyciem, za nią piętra z betonu ———
+  const xT = m.koniec + 0.5, yT = gora + 3, xB = m.tylStarej, yP = yT + 6, yE = (x: number) => yP + ((yT - yP) * (x - xT)) / (xB - xT);
+  const uA = (t: number) => { const [x0] = poz(t, 0), [x1] = poz(t, 1); return (xT - x0) / (x1 - x0); }, uZ = (t: number) => { const [x0] = poz(t, 0), [x1] = poz(t, 1); return Math.min((xB - x0) / (x1 - x0), uT + 5); };
+  const E = ts.filter((t) => { const [x0] = poz(t, 0), [x1] = poz(t, 1); return x1 - x0 > 0.05 && uZ(t) > uA(t) + 1; }); if (E.length < 2) return;
+  for (let i = 0; i < E.length - 1; i++) {
+    const a = E[i], b = E[i + 1], n = lekka ? 2 : 4, WZ = 0.9, p = (q: number, f: number): V3 => { const t = a + (b - a) * q, u = uA(t) + (uZ(t) - uA(t)) * f, r = s.map(t, u, 0); return [r[0], yE(r[0]) + WZ * Math.sin(Math.PI * q) * (0.4 + 0.6 * f), r[2]]; };
+    const nor = (q: number, f: number): V3 => { const c = Math.max(0.05, Math.min(0.95, q)), l = p(c - 0.05, f), r = p(c + 0.05, f), d = p(c, Math.max(0, f - 0.05)), e = p(c, Math.min(1, f + 0.05)); return normalna(r[0] - l[0], r[1] - l[1], r[2] - l[2], e[0] - d[0], e[1] - d[1], e[2] - d[2]); };
+    g.rodzaj = 4; for (let q = 0; q < n; q++) for (let f = 0; f < 3; f++) { const x = q / n, x1 = (q + 1) / n, y = f / 3, y1 = (f + 1) / 3; quadN(g, p(x, y), p(x1, y), p(x1, y1), p(x, y1), nor(x, y), nor(x1, y), nor(x1, y1), nor(x, y1), K); }
+    g.rodzaj = 1; for (const q of i === E.length - 2 ? [0, 1] : [0]) { const A = p(q, 0), B = p(q, 1); belka(g, [A[0], A[1] + 0.35, A[2]], [B[0], B[1] + 0.35, B[2]], 0.6, D); g.rodzaj = 0; belka(g, [B[0] - 1, 0, B[2]], [B[0] - 1, B[1] - 0.3, B[2]], 0.8, beton); g.rodzaj = 1; }
+    g.rodzaj = 0; const A = s.map(a, uZ(a) - 0.5, 0), B = s.map(b, uZ(b) - 0.5, 0), A1 = s.map(a, uZ(a) - 4, 0), B1 = s.map(b, uZ(b) - 4, 0);
+    for (let y = 3.6; y < yT - 2; y += 3.6) { g.quad([A1[0], y, A1[2]], [B1[0], y, B1[2]], [B[0], y, B[2]], [A[0], y, A[2]], beton); belka(g, [A[0], y, A[2]], [B[0], y, B[2]], 0.5, beton); if (!lekka) belka(g, [A[0], y + 1.1, A[2]], [B[0], y + 1.1, B[2]], 0.1, D); }
+    g.rodzaj = 6; if (i % 2) g.quad([A1[0], 0, A1[2]], [B1[0], 0, B1[2]], [B1[0], yT - 2, B1[2]], [A1[0], yT - 2, A1[2]], szklo);
+    g.rodzaj = 0;
+  }
+}

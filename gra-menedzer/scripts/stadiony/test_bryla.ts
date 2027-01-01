@@ -7,7 +7,7 @@ import { OBRYSY } from "../../src/data/obrysyStadionow";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { pojemnoscKlubu } from "../../src/data/pojemnosci";
 import { ksztaltRealny, ksztaltZDachami } from "../../src/ui/three/ksztaltTrybun";
-import { obrysMisy, uObrysu } from "../../src/ui/three/brylaStadionu";
+import { obrysMisy, szczytMuszli, uObrysu, yMuszli } from "../../src/ui/three/brylaStadionu";
 import { objmijCieniemStadion } from "../../src/ui/three/stadion3d";
 import { zbudujTrybuny } from "../../src/ui/three/trybuny3d";
 
@@ -44,6 +44,13 @@ for (const [nazwa, b] of Object.entries(BRYLY_STADIONOW)) {
         ok(L.length > 60 && przerwa < 9, `${nazwa}: przerwa w powłoce ${przerwa.toFixed(1)} m`); ok(obrot < 0.35, `${nazwa}: światło na powłoce skacze o ${((obrot * 180) / Math.PI).toFixed(0)}°`);
       }
       ok(skok < 0.05, `${nazwa}: dwa kierunki światła w jednym punkcie powłoki (${((skok * 180) / Math.PI).toFixed(0)}°)`);
+    }
+    if (b.muszla) { // muszla (Lech): wysokość jak na mapie (56 m ± 5), nad krzesełkami zawsze 2 m luzu, za płaszczyzną ucięcia osobny, niższy dach
+      const m = b.muszla; ok(pud.max.y > 51 && pud.max.y < 61, `${nazwa}: muszla ma ${pud.max.y.toFixed(1)} m`); let pod = 0, ile = 0; const q = new THREE.Vector3(), M = new THREE.Matrix4(); t.grupa.updateMatrixWorld(true);
+      const H = pud.max.y; t.grupa.traverse((x) => { const k = x as THREE.InstancedMesh; if (!k.isInstancedMesh) return; for (let i = 0; i < k.count; i++) { k.getMatrixAt(i, M); q.setFromMatrixPosition(M).applyMatrix4(k.matrixWorld); if (q.x > m.koniec) continue; ile++; if (q.y + 2 > yMuszli(m, H, q.x, q.z)) pod++; } });
+      ok(ile > 1000 && !pod, `${nazwa}: ${pod} z ${ile} miejsc wystaje przez muszlę`);
+      let wysE = 0; t.grupa.traverse((x) => { const k = x as THREE.Mesh, r = k.isMesh ? k.geometry.attributes.rodzaj : undefined; if (!r) return; const P = k.geometry.attributes.position; for (let i = 0; i < r.count; i++) if (r.getX(i) === 4 && P.getX(i) > m.koniec + 2) wysE = Math.max(wysE, P.getY(i)); });
+      ok(wysE > 20 && wysE < H - 6, `${nazwa}: dach starszej trybuny ${wysE.toFixed(1)} m przy muszli ${H.toFixed(1)} m`); ok(szczytMuszli(m, [[0, 200, 0]]) >= 203, "szczyt muszli nad najwyższym rzędem");
     }
     // obszar cienia słońca obejmuje całą budowlę o każdej porze (dawniej kończył się na dachu prostą granicą — trójkątne łaty o zmierzchu)
     if (!lekka) for (const [pora, x, y, z] of [["dzień", 92, 95, 93], ["zmierzch", 112, 24, -88], ["noc", 20, 90, 30]] as const) {

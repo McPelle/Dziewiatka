@@ -3,7 +3,7 @@
 // rysowania: na trybunę 2 siatki (dolna część + górny poziom z dachem — chowany, gdy kamera TV „siedzi" na trybunie).
 import * as THREE from "three";
 import type { BrylaStadionu } from "../../data/brylyStadionow";
-import { barwyBryly, budynekTrybuny, dachMembrany, dachPlaski, podstawaOtwarta, gladkiObrys, type KoniecElewacji, powloka, zasiegElewacji } from "./brylaStadionu";
+import { barwyBryly, budynekTrybuny, dachMembrany, dachMuszla, dachPlaski, szczytMuszli, yMuszli, podstawaOtwarta, gladkiObrys, type KoniecElewacji, powloka, zasiegElewacji } from "./brylaStadionu";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { BokTrybuny, KsztaltStadionu, TrybunaKsztalt } from "../../data/ksztaltyStadionow";
 import { R_ROGU, dlugoscBoku, frontTrybuny } from "../../engine/ukladTrybun";
@@ -816,7 +816,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   // jednobarwne sektory i pasy bez uśredniania z sąsiadami (rozmywało granice sektorów); mozaika i przejścia barw — jak dotąd
   const ostreKrz = (ks.wzor ?? "sektory") !== "mozaika";
   const plan = planTrybun(ks, poj);
-  const br = profil.bryla, obrys = br && narozniki ? (profil.obrysMisy && br.powloka?.typ === "siatka" ? gladkiObrys(profil.obrysMisy) : profil.obrysMisy) ?? (br.powloka || br.dachPlaski ? [] : undefined) : undefined; // prawdziwa bryła na obrysie z mapy (brylaStadionu.ts)
+  const br = profil.bryla, obrys = br && narozniki ? (profil.obrysMisy && br.powloka?.typ === "siatka" ? gladkiObrys(profil.obrysMisy) : profil.obrysMisy) ?? (br.powloka || br.dachPlaski || br.muszla ? [] : undefined) : undefined; // prawdziwa bryła na obrysie z mapy (brylaStadionu.ts)
   for (const st of boki) {
     const t = ks.trybuny[st]!;
     const { d, n1, n2, n3 } = plan.find((p) => p.st === st)!;
@@ -848,14 +848,16 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     if (br) prz.barwa = barwyBryly(br, null, r.n1, r.n2 + r.n3, 0, 0, sx > 0 ? "E" : "W");
     rogi.push({ sx, sz, prz, s: luk(sx * (L_SN / 2), sz * (L_WE / 2), R_ROGU, f0, f0 + Math.PI / 2), dach: !!(a.t.dach && b.t.dach) });
   }
+  // muszla: szczyt tak wysoko, żeby połać przeszła nad ostatnimi rzędami
+  const szczytM = br?.muszla ? szczytMuszli(br.muszla, [...lista, ...rogi].flatMap((b) => [0, 0.25, 0.5, 0.75, 1].map((f) => b.s.map(b.s.t0 + (b.s.t1 - b.s.t0) * f, b.prz.uTyl, b.prz.gora)))) : 0;
   // wspólna wysokość dachu w zamkniętej misie (ciągły pierścień)
   const zadaszone = lista.filter((b) => b.t.dach);
   const misa = narozniki && zadaszone.length === 4 && rogi.length === 4;
-  if (misa) { const yMax = Math.max(...lista.map((b) => b.yDach), ...rogi.map((r) => r.prz.gora + 4.5)); for (const b of lista) b.yDach = yMax; }
+  if (misa) { const yMax = br?.muszla ? yMuszli(br.muszla, szczytM, 0, F_SN + 2) - 4.8 : Math.max(...lista.map((b) => b.yDach), ...rogi.map((r) => r.prz.gora + 4.5)); for (const b of lista) b.yDach = yMax; }
   const yMisa = misa ? lista[0].yDach : 0;
   const zamknieta = misa && !!ks.elewacja; // elewacja domyka przestrzeń pod dachem (np. „bursztyn" w Gdańsku)
   const otok = misa && !!profil.bursztyn;
-  const mem = misa && obrys ? br?.membrana ?? br?.dachPlaski : undefined; // własny dach bryły zamiast dachu typowego
+  const mem = misa && obrys ? br?.membrana ?? br?.dachPlaski ?? br?.muszla : undefined; // własny dach bryły zamiast dachu typowego
   let zasiegObrysu = 0; if (misa && obrys) for (const [x, z] of obrys) zasiegObrysu = Math.max(zasiegObrysu, Math.hypot(x, z));
   /** podstawa i dach prawdziwej bryły na ścieżce boku albo narożnika */
   const bryla = (g: Geo, gP: Geo, s: Sciezka, prz: Przekroj, n: number, st?: Strona) => {
@@ -871,6 +873,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
       return null;
     }) as [KoniecElewacji, KoniecElewacji]);
     if (br.membrana) dachMembrany(g, matPrzezr ? gP : null, s, n, uF, prz.uTyl + 0.6, yMisa, prz.gora, br.membrana, o.snieg, o.lekka);
+    if (br.muszla) dachMuszla(g, s, uF, prz.uTyl, prz.gora, szczytM, br.muszla, st === "E", o.snieg, o.lekka);
     if (br.dachPlaski) dachPlaski(g, matPrzezr ? gP : null, s, obrys, uF, prz.uTyl, zapas, maks, br.powloka?.profil?.at(-1)?.[1] ?? 0, yMisa, !!st && !!br.dachPlaski.maszty?.boki.includes(st), st && br.dachPlaski.maszty?.nBoki?.[st] ? { ...br.dachPlaski, maszty: { ...br.dachPlaski.maszty, n: br.dachPlaski.maszty.nBoki[st]! } } : br.dachPlaski, o.snieg, o.lekka, konce);
     if (!st && br.masztyRogi) { // wysoki maszt za narożnikiem, pochylony ku boisku, na szczycie rama z lampami
       const t = (s.t0 + s.t1) / 2, u = prz.uTyl + 7, h = br.masztyRogi.h, K = kolor(br.masztyRogi.kol), A = s.map(t, u, 0.2), B = s.map(t, u - 5.5, h); belka(g, A, B, 1.1, K);

@@ -12,6 +12,9 @@ export interface BrylaStadionu {
   membrana?: { kol: string; dzwigar: string; /** ukośne nogi w kształcie litery V przed elewacją, od placu do krawędzi dachu */ nogi?: string; /** dźwigary na bok (w każdym narożniku jeden) */ n: Record<BokTrybuny, number>; /** część głębokości z poliwęglanu 0…1 */ poliweglan: number };
   /** dach płaski do obrysu na wspornikach: pas z poliwęglanu przy boisku, blacha za nim; `wznos` — o ile tył wyżej od przodu (m) */
   dachPlaski?: { kol: string; dzwigar: string; poliweglan: number; wznos: number; krok: number; /** zaplecze lub hala pod tym samym obrysem: od ilu m za trybuną, o ile niżej, barwa dachu */ zaplecze?: { od: number; nizej: number; kol: string }; /** wsporniki wystają nad dach (trójnogi z odciągami) */ nadDachem?: boolean; /** lampy na krótkich masztach nad krawędzią */ maszty?: { boki: BokTrybuny[]; n: number; /** inna liczba na danym boku */ nBoki?: Partial<Record<BokTrybuny, number>>; h: number } };
+  /** jedna łukowa połać z pikowanej membrany nad trybunami S, N i W (od otworu po promenadę na wysokości `od`), ucięta płaszczyzną x = `koniec`; za nią starsza trybuna E z osobnym, niższym
+   *  dachem do x = `tylStarej`. `polSzer` — pół szerokości budynku (z), `tyl` — odległość końca W od środka boiska */
+  muszla?: { kol: string; dzwigar: string; od: number; polSzer: number; tyl: number; koniec: number; tylStarej: number };
   /** powłoka elewacji wzdłuż obrysu od wysokości `od` do dachu; `profil` — [część wysokości, wychylenie na zewnątrz w m] */
   powloka?: { typ: "lamele" | "siatka" | "panele" | "szklo" | "stelaz" | "luski"; kol: string; od: number; /** dolna krawędź w łuk: w narożnikach na wysokości `od`, w środku boku o tyle metrów wyżej */ luk?: number; /** typ „luski”: poziome płytki losowo w tych barwach */ kolory?: string[]; profil?: [number, number][]; /** poziome pierścienie i pionowe podziały */ pierscienie?: number; podzial?: number; /** barwa podświetlenia po zmroku (tylko ze zdjęcia) */ podswietlenie?: string };
   /** odległość elewacji od tyłu trybuny (m), gdy mapa nie ma obrysu całej misy */
@@ -77,10 +80,12 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
     zrodla: [
       "inzynierbudownictwa.pl — Stadion Miejski w Poznaniu: kratownice oparte w narożnikach, membrana w kolorze naturalnego jedwabiu dzielona co kilka metrów, przechodzi z dachu na elewacje; promenada na ponad 6 m",
       "stadiumguide.com — INEA Stadion (zdjęcia): białe łukowe pasy membrany nad trybunami, pod nimi słupy; krzesełka niebieskie, na dolnym poziomie biały napis „POZnan*” z krzesełek",
-      "OpenStreetMap: obrys",
+      "OpenStreetMap: obrys (połowa szerokości 98 m, szczelina między muszlą a starszą trybuną 64,5 m od środka), wysokość 56 m",
+      "Wikimedia Commons — Stadion Miejski Poznań, zdjęcie z lotu ptaka 2011-08-23: biała pikowana muszla nad trzema trybunami, niebieskie kratownice wokół otworu i na uciętym brzegu, starsza trybuna za bramką z osobnym niskim dachem na niebieskich belkach, pod nim piętra z betonu",
+      "pl.wikipedia.org — Stadion Miejski w Poznaniu: starsza trybuna zbudowana przed muszlą",
     ],
-    powloka: { typ: "siatka", kol: "#eeece4", od: 6, profil: [[0, 0], [0.45, 0.6], [0.7, -1.5], [0.88, -6], [1, -13]], podzial: 6 },
-    dachPlaski: { kol: "#eeece4", dzwigar: "#c9cdcf", poliweglan: 0.25, wznos: 7, krok: 10 },
+    // MODEL: krzywizna przekroju muszli, wielkość poduszek, wysokość dachu starszej trybuny nad rzędami
+    muszla: { kol: "#ffffff", dzwigar: "#5d74a0", od: 6, polSzer: 98, tyl: 109, koniec: 64.5, tylStarej: 103 },
     napis: { bok: "N", tekst: "POZnan*", kol: "#f4f5f3", tlo: "#1f55a8" },
   },
   "Motor Lublin": {

@@ -14,7 +14,7 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 1 | Górnik Zabrze | Stadion im. Ernesta Pohla | tak | opis i wnętrze; MODEL: rytm i barwa okładziny, stan czwartej trybuny niejasny w źródłach |
 | 1 | Jagiellonia Białystok | Stadion Miejski w Białymstoku | tak | wnętrze porównane; MODEL: elewacja, brak obrysu misy |
 | 1 | Korona Kielce | Arena Kielce | tak | porównany; krzesełka szare według starszych zdjęć (zmiana na głównej od 2024) |
-| 1 | Lech Poznań | Stadion Poznań | tak | porównany; niższe trybuny za bramkami i łuki dachu uproszczone |
+| 1 | Lech Poznań | Stadion Poznań | tak | porównany ze zdjęciem z lotu (2011): muszla nad trzema trybunami, starsza trybuna za bramką z własnym dachem; MODEL: krzywizna przekroju, wielkość poduszek, zaokrąglone końce i liczba pięter starszej trybuny |
 | 1 | Legia Warszawa | Stadion Wojska Polskiego w Warszawie | tak | porównany; MODEL: wysokość starej fasady i układ okien |
 | 1 | Motor Lublin | Motor Lublin Arena | tak | porównany |
 | 1 | Piast Gliwice | Stadion Miejski w Gliwicach | tak | wnętrze porównane; MODEL: elewacja, brak obrysu misy |
