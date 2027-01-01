@@ -61,7 +61,7 @@ export const PARY_SPRAWDZANE: readonly (readonly [string, string, string, string
   ["Czarni Pruszcz Gdański", "Pomezania Malbork", "", "mecze przyjaźni"],
   ["Czarni Pyskowice", "ŁTS Łabędy", "", "mecze przyjaźni"],
   ["Czarni Rudzienice", "GKS Wikielec", "", "mecze przyjaźni"],
-  ["Czarni Słupsk", "Bytovia Bytów", "karta ekipy, stadionowioprawcy.net, odczyt 2026-12-03", "spis grup"],
+  ["Czarni Słupsk", "Bytovia Bytów", "karta ekipy, odczyt 2026-12-03", "spis grup"], // stadionowioprawcy.net
   ["Czarni Żagań", "Orzeł Międzyrzecz", "", "mecze przyjaźni"],
   ["DKS Dobre Miasto", "Lechia Gdańsk", "", "mecze przyjaźni"],
   ["DKS Dobre Miasto", "Polonia Lidzbark Warmiński", "", "mecze przyjaźni"],
@@ -234,7 +234,7 @@ export const PARY_SPRAWDZANE: readonly (readonly [string, string, string, string
   ["Pogoń Szczecin", "Sparta Gryfice", "", "mecze przyjaźni"],
   ["Pogoń Szczecin", "Unia Oświęcim", "", "mecze przyjaźni"],
   ["Pogoń Szczecin", "Światowid 63 Łobez", "", "mecze przyjaźni"],
-  ["Polonia Bydgoszcz", "GKM Grudziądz", "karta ekipy, stadionowioprawcy.net, odczyt 2026-12-03", "obozy, spis grup"],
+  ["Polonia Bydgoszcz", "GKM Grudziądz", "karta ekipy, odczyt 2026-12-03", "obozy, spis grup"], // stadionowioprawcy.net
   ["Polonia Bydgoszcz", "Sparta 1951 Szepietowo", "", "mecze przyjaźni"],
   ["Polonia Bystrzyca Kłodzka", "Start Namysłów", "", "mecze przyjaźni"],
   ["Polonia Bystrzyca Kłodzka", "Śląsk Wrocław", "", "mecze przyjaźni"],
@@ -276,7 +276,7 @@ export const PARY_SPRAWDZANE: readonly (readonly [string, string, string, string
   ["Unia Gniewkowo", "Unia Wąbrzeźno", "", "mecze przyjaźni"],
   ["Unia Janikowo", "Victoria Koronowo", "", "mecze przyjaźni"],
   ["Unia Janikowo", "Zawisza Bydgoszcz", "", "mecze przyjaźni"],
-  ["Unia Oświęcim", "Widzew Łódź", "widzewtomy.net, 05.2025, zaprzyjaźnione drużyny kibiców na turnieju 115-lecia", "mecze przyjaźni"],
+  ["Unia Oświęcim", "Widzew Łódź", "05.2025, zaprzyjaźnione drużyny kibiców na turnieju 115-lecia", "mecze przyjaźni"], // widzewtomy.net
   ["Unia Oświęcim", "Wisła Kraków", "", "mecze przyjaźni"],
   ["Unia Skierniewice", "Unia Wąbrzeźno", "", "mecze przyjaźni"],
   ["Unia Tarnów", "Wisła Szczucin", "", "mecze przyjaźni"],

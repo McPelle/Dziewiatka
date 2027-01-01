@@ -7,6 +7,7 @@
 import * as THREE from "three";
 
 const morfy = new WeakSet<object>(); let nasluch = false;
+/** Tablica kształtów: na karcie ma pusty bufor, więc nie da się jej stamtąd odczytać. */ export const jestKsztaltem = (T: object): boolean => morfy.has(T);
 type Atr = { array?: object; data?: { array: object } }; const tablica = (a: unknown): object | undefined => (a as Atr | undefined)?.data?.array ?? (a as Atr | undefined)?.array;
 
 // ——— wspólne zera ———

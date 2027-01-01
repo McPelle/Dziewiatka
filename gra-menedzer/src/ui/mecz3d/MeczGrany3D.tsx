@@ -88,7 +88,7 @@ import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel"
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../three/lodKsztalt";
 import { Zwalnianie } from "./zwolnieniePostaci";
 import { morfyPolowki } from "../jakosc4k/pamiecKarty";
-import { wspolneKsztalty } from "../jakosc4k/morfyBezBuforow";
+import { wspolneKsztalty } from "../jakosc4k/morfyBezBuforow"; import { NaKarcie, nieOddawaj, wolnoOddawac } from "../jakosc4k/naKarcie"; import { lekkaGlebiaCieni, ObrazyNaKarcie } from "../jakosc4k/obrazyNaKarcie"; import { zapiszTeraz } from "../stabilnosc/wznowienie";
 import { zwolnijFryzury } from "../three/wlosy/wlosyModelu";
 import { stylGry } from "../three/realizm3d/stylGry";
 import { ulepszObraz } from "../three/jakoscObrazu";
@@ -106,7 +106,7 @@ import { ObrotPilki } from "./obrotPilki";
 import { nawierzchnia } from "./rdzen/stale";
 import { odlegloscWolnego, ZASIEG_WOLNEGO, type Odgrywacz } from "./rdzen/odgrywacz";
 import { KLIP_GLOWKI, lotKlipuGlowki, przesuniecieGlowki } from "./rdzen/glowka"; // pojedynek główkowy: klip z wyskokiem w czasie lotu piłki
-import { bokMapyCieni, obnizkaPoAwariach, probkiMsaaEkranu, PROFILE, profilPoAwariach, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc";
+import { bokMapyCieni, obnizkaPoAwariach, probkiMsaaEkranu, PROFILE, profilPoAwariach, profilWgGracza, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc"; import { ustawienieProfilu } from "../jakosc4k/profil";
 import { historiaRestartow } from "../stabilnosc/czarnaSkrzynka";
 import { miejsceNaScene3D, TELEFON_APPLE } from "../obraz3d/renderer"; import { zajmijKarteMeczem } from "../obraz3d/wstrzymanie";
 import { MiniMapa, Tabelka, Znacznik, skrotKlubu, type StanTabelki } from "./hud/Hud";
@@ -262,7 +262,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
     // 2.3.0 (pamięć): każda część sceny zgłasza swoje sprzątanie w chwili powstania. Dawniej było ono podpinane dopiero po przedmeczu, więc wyjście w czasie wczytywania albo wyprowadzenia drużyn
     // zostawiało w pamięci cały mecz (ok. 450 MB za każdym razem). Błąd jednego kroku nie zatrzymuje pozostałych.
     const przedZwolnieniem: (() => void)[] = [], poZwolnieniu: (() => void)[] = [];
-    let oddajKarte: (() => void) | null = null;
+    let oddajKarte: (() => void) | null = null, naKarcie: NaKarcie | null = null;
     const posprzataj = () => { oddajKarte?.(); oddajKarte = null; const wolaj = (l: (() => void)[]) => { for (const f of l.splice(0)) try { f(); } catch (e) { console.warn("sprzątanie meczu", e); } };
       cancelAnimationFrame(raf); wolaj(przedZwolnieniem); try { u?.zwolnij(scena); } catch (e) { console.warn("sprzątanie meczu", e); } wolaj(poZwolnieniu); };
     const timerySpikera: ReturnType<typeof setTimeout>[] = []; // 2.1.25: powitanie spikera w przedmeczu (kwestie z opóźnieniem)
@@ -289,18 +289,22 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       fz("d_gpuWykryte");
       const profUrz = PROFILE[o.profil ?? wykryjProfil({ ua: navigator.userAgent, szer: innerWidth, wys: innerHeight, dpr: devicePixelRatio, rdzenie: navigator.hardwareConcurrency, pamiecGB: (navigator as { deviceMemory?: number }).deviceMemory, gpu })];
       // po awarii strony w meczu 3D (Safari zamknęło kartę) następny mecz zaczyna od lżejszej grafiki, zamiast paść drugi raz
-      const prof = o.profil || o.szczebel !== undefined ? profUrz : profilPoAwariach(profUrz, obnizkaPoAwariach(historiaRestartow(), (window as unknown as { __WERSJA?: string }).__WERSJA, Date.now()));
+      const prof = o.profil || o.szczebel !== undefined ? profUrz : profilPoAwariach(profilWgGracza(profUrz, ustawienieProfilu(), devicePixelRatio), obnizkaPoAwariach(historiaRestartow(), (window as unknown as { __WERSJA?: string }).__WERSJA, Date.now()));
       const reg = new RegulatorJakosci(prof); if (o.szczebel !== undefined) reg.st.szczebel = Math.max(0, Math.min(4, o.szczebel)); // narzędzia: szczebel na sztywno
       // Safari na iPhonie: główna ścieżka WebGL2 (decyzja: gracz gra w przeglądarce/PWA); WebGPU tam, gdzie stabilne (Chrome)
       const ios = /iPhone|iPad/.test(navigator.userAgent);
       try { void (navigator as Navigator & { storage?: { persist?: () => Promise<boolean> } }).storage?.persist?.(); } catch { /* bez trwałej pamięci */ }
       fz("d_przedRendererem"); miejsceNaScene3D("mecz"); if (TELEFON_APPLE) oddajKarte ??= zajmijKarteMeczem(); u = await utworzRenderer({ nazwa: "mecz-grany", antialias: reg.jakosc.cienie > 0 && !reg.jakosc.bloom /* z kompozytorem płótno dostaje gotowy obraz: jego wygładzanie nic nie daje, a na iPhonie bierze ok. 100 MB */, tylkoWebGL: true }); fz("d_rendererUtworzony");
       if (anul) { u.zwolnij(); return; }
+      if (TELEFON_APPLE && wolnoOddawac()) { // siatki tylko na karcie; wracają przed zamknięciem sceny i przed zejściem w tło
+        const nk = (naKarcie = new NaKarcie((u.renderer as THREE.WebGLRenderer).getContext() as WebGL2RenderingContext)), wr = u.renderer as THREE.WebGLRenderer, ob = new ObrazyNaKarcie(wr.getContext() as WebGL2RenderingContext, (t) => wr.properties.get(t) as { __webglTexture?: WebGLTexture; __version?: number }), wTle = () => { if (document.visibilityState === "hidden") { nk.wrocWszystko(); ob.wrocWszystko(); } }; nk.dodatek = (ms) => ob.porcja(ms);
+        document.addEventListener("visibilitychange", wTle); nk.pilnuj(scena); przedZwolnieniem.unshift(() => { document.removeEventListener("visibilitychange", wTle); nk.koniec(); ob.koniec(); naKarcie = null; }); }
+      if (TELEFON_APPLE) lekkaGlebiaCieni((u.renderer as THREE.WebGLRenderer).getContext() as WebGL2RenderingContext);
       const W = () => el.clientWidth || 390, H = () => el.clientHeight || 700;
       const dopasuj = () => { const r = reg.rozmiar(W(), H(), devicePixelRatio); u!.setPixelRatio(r.ratio); u!.setSize(W(), H()); };
       dopasuj(); el.appendChild(u.domElement); u.domElement.style.display = "block";
       // utrata kontekstu WebGL (słaby telefon, przełączenie aplikacji) — zapasowa scena po stronie MeczNaZywo
-      u.domElement.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); if (anul) return; try { oRef.current.onBlad?.(); } catch { /* */ } }, { once: true }); // własne zwolnienie (forceContextLoss przy odmontowaniu) to nie błąd — inaczej „↻ Jeszcze raz” (nowy klucz sceny powtórki) zamykał nową powtórkę
+      u.domElement.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); if (anul) return; if (naKarcie?.ile) { nieOddawaj(); void Promise.resolve(zapiszTeraz()).catch(() => undefined).then(() => location.reload()); return; } /* karta zabrana na ekranie razem z siatkami: zapis i start od tego samego miejsca */ try { oRef.current.onBlad?.(); } catch { /* */ } }, { once: true }); // własne zwolnienie (forceContextLoss przy odmontowaniu) to nie błąd — inaczej „↻ Jeszcze raz” (nowy klucz sceny powtórki) zamykał nową powtórkę
       // —— obraz: tonemapping Khronos PBR Neutral (barwy strojów i murawy bez przepaleń), miękkie cienie ——
       // najniższe szczeble (SE2/XR/Mali): bez mapy cieni — cienie kontaktowe postaci (ulepszObraz) zostają; mapa cieni rysowała
       // każdą postać drugi raz (pomiar CPU ×4: przebieg cieni ~1/3 wysyłania poleceń). Decyzja przy budowie (bez rekompilacji w grze)

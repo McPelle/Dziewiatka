@@ -3,8 +3,9 @@
 // („9 / Ładowanie gry…”), a gracz lądował w menu i tracił ostatnie dni. Ten moduł:
 //  • zapamiętuje, że gracz jest W KARIERZE i na której zakładce (localStorage „dz_wznow”) → po ponownym starcie gra
 //    wczytuje karierę sama i wraca na tę samą zakładkę (App.tsx);
-//  • pilnuje pętli awarii: jeśli dwa wznowienia z rzędu skończą się ponownym ubiciem w ciągu kilkunastu sekund, kolejny start
-//    pokazuje menu (z „Kontynuuj”), zamiast wznawiać w nieskończoność;
+//  • pilnuje pętli awarii: jeśli dwa wznowienia z rzędu skończą się ponownym ubiciem w ciągu kilkunastu sekund, kolejne dwa wracają
+//    do tej samej kariery na lekki pulpit, bez otwierania ostatniego okna (2.3.0, BL1 — gracz nie szuka zapisu po menu);
+//    dopiero piąty start z rzędu pokazuje menu (z „Kontynuuj”), zamiast wznawiać w nieskończoność;
 //  • daje autozapis z limitem czekania (`planujAutozapis`): zapis po 1,5 s spokoju, ale nie rzadziej niż co 8 s przy ciągłym
 //    klikaniu „Dalej”, oraz natychmiastowy zapis, gdy aplikacja idzie w tło / strona jest zamykana (iOS ubija karty w tle).
 // Bez react-native — testowalne w Node (scripts/stabilnosc).
@@ -14,9 +15,9 @@ import { zglosZmianeStanu } from "../zapisWKawalkach";
 
 const KLUCZ = "dz_wznow";
 const STABILNIE_MS = 15000; // tyle gry bez awarii = wznowienie udane (licznik prób zerowany)
-const MAX_PROB = 2;
+const MAX_PROB = 2, MAX_PROB_PULPIT = 4; // próby: na tę samą zakładkę / na sam pulpit
 
-export type Wznowienie = { ekran: "gra"; zakladka: string; t: number; proby?: number };
+export type Wznowienie = { ekran: "gra"; zakladka: string; t: number; proby?: number; lekko?: boolean }; // lekko: pulpit bez ostatniego okna
 
 function ls(): Storage | null { try { return typeof window !== "undefined" && window.localStorage ? window.localStorage : null; } catch { return null; } }
 function czytaj(): Wznowienie | null { try { const v = JSON.parse(ls()?.getItem(KLUCZ) ?? "null"); return v && v.ekran === "gra" && typeof v.zakladka === "string" ? v : null; } catch { return null; } }
@@ -26,9 +27,9 @@ function pisz(w: Wznowienie | null) { try { const l = ls(); if (!l) return; if (
 export function wznowienieNaStarcie(): Wznowienie | null {
   const w = czytaj(); if (!w) return null;
   const proby = (w.proby ?? 0) + 1;
-  if (proby > MAX_PROB) { pisz(null); return null; } // pętla awarii — tym razem menu
+  if (proby > MAX_PROB_PULPIT) { pisz(null); return null; } // pętla awarii — tym razem menu
   pisz({ ...w, proby });
-  return w;
+  return proby > MAX_PROB ? { ...w, zakladka: w.zakladka.startsWith("kz") ? w.zakladka : "pulpit", lekko: true } : w;
 }
 
 let stabilnyT: ReturnType<typeof setTimeout> | null = null;
