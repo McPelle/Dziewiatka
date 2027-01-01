@@ -85,6 +85,7 @@ import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/
 import { kontrastKolorow } from "../naszywkiWektorowe";
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel";
+import { modeleNaMecz } from "../three/pilkarzModel";
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../three/lodKsztalt";
 import { Zwalnianie } from "./zwolnieniePostaci";
 import { morfyPolowki } from "../jakosc4k/pamiecKarty";
@@ -283,6 +284,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const t = performance.now(), k = `czekanie_${ostFaza}`, pl = stanPlanera(); await wBezczynnosci(() => undefined, { scena: true, nazwa: "mecz 3D" });
         fazy[k] = (fazy[k] ?? 0) + Math.round(performance.now() - t); { const ms = Math.round(performance.now() - t); if (ms > 100) ((window as unknown as { __czekaniePlanera?: unknown[] }).__czekaniePlanera ??= []).push({ f: ostFaza, ms, prace: pl.prace.slice(0, 6), trwa: pl.trwa }); } /* kto trzymał slot */ if (pl.ciezkaTrwa || pl.kolejki.some((x) => x > 0)) fazy[`planer_${ostFaza}`] = pl.kolejki.reduce((a, b) => a + b, 0) + (pl.ciezkaTrwa ? 100 : 0); };
       await Promise.race([ladujModele().catch(() => false), new Promise((r) => setTimeout(r, 6000))]);
+      await modeleNaMecz(() => anul); // 2.3.0: wolny telefon — czeka dalej pod ekranem wczytywania, zamiast budować zawodników z brył
       if (anul) return; (diagStartu ? faza2 : faza)("modele"); await porcja(); if (anul) return;
       // GPU z WEBGL_debug_renderer_info (rozpoznanie najsłabszych Androidów: Mali-G52 itd.) — tymczasowy kontekst, od razu zwalniany
       const gpu = (() => { try { const c = document.createElement("canvas").getContext("webgl"); const e = c?.getExtension("WEBGL_debug_renderer_info"); const s = e && c ? String(c.getParameter(e.UNMASKED_RENDERER_WEBGL)) : undefined; c?.getExtension("WEBGL_lose_context")?.loseContext(); return s; } catch { return undefined; } })();
