@@ -99,6 +99,15 @@ Budżet gry dla iPhone'a to 512 MB obrazów (`jakosc4k/profil.ts`); strona, któ
 
 Hala i plaża kończą próbę na ekranie kariery zawodnika, który sam pokazuje postać 3D (ok. 90 MB). Przed poprawkami 11 w 4K: 984 + 539 po gwizdku i 560 po wyjściu.
 
+**Kilka meczów z rzędu w jednej karcie** (2.3.0, 4K, `narzedzia/pamiec-meczu.mjs`; grafika na końcu meczu bez płótna / z płótnem, MB):
+
+| | Mecz 1 | Mecz 2 | Mecz 3 | Ten sam mecz osobno | Ten sam mecz trzy razy |
+|---|---|---|---|---|---|
+| plaża | 419 / 448 | 449 / 478 | 405 / 434 | mecz 2: 464 / 493 | 406, 411, 401 |
+| hala | 391 / 420 | 415 / 444 | 440 / 469 | mecz 3: 444 / 473 | 363, 363, 360 (do 13. minuty) |
+
+Różne mecze mają różnych ludzi i różne areny, więc kolejny może skończyć wyżej niż pierwszy, choć nic nie zostaje w pamięci. Dlatego próba porównuje każdy mecz z nim samym granym osobno (najwyżej +20 MB), a z pierwszym tylko wtedy, gdy to ten sam mecz (`--ci-sami`). Granice się nie zmieniły: 620 MB, z płótnem 650 MB, na „Słabym” wzrost od 5. minuty do 30 MB.
+
 Zasady, które to trzymają (`silnik/obraz/naKarcie.ts`, `oddajWzorzec.ts`, `koniecSceny.ts`):
 - Siatka, która nie przeżywa meczu (trybuny, osoby, stroje, fryzury), po wysłaniu zostaje tylko na karcie; gdy ktoś ją czyta, wraca z karty. Siatki wspólne dla wszystkich meczów (drobne rzeczy, bryła widza z tłumu) mają tablice cały czas. `window.__naKarcie.brak` musi być zerem po kilku meczach z rzędu.
 - Człowiek z upieczoną pozą i widz z bliska oddają pełny model, gdy ich obraz jest gotowy: przez materiał stroju trzymały go do końca meczu.
