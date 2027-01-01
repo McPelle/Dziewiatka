@@ -229,7 +229,7 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
       for (let i = 0; i < w.nV; i++) {
         n.set(N.getX(i), N.getY(i), N.getZ(i)); t.set(w.tan[i * 3], w.tan[i * 3 + 1], w.tan[i * 3 + 2]); t.addScaledVector(n, -t.dot(n));
         if (!(t.lengthSq() > 1e-4)) { t.set(0, 1, 0).addScaledVector(n, -n.y); if (t.lengthSq() < 1e-4) t.set(1, 0, 0).addScaledVector(n, -n.x); }
-        t.normalize(); T[i * 4] = t.x; T[i * 4 + 1] = t.y; T[i * 4 + 2] = t.z; T[i * 4 + 3] = 1 + nas[i]; /* w: odległość od nasady (materialWlosow4k) */
+        t.normalize(); T[i * 4] = t.x; T[i * 4 + 1] = t.y; T[i * 4 + 2] = t.z; T[i * 4 + 3] = 1 + (w.dlP && w.dlP[i] <= -4 ? w.dist[i] / 0.02 /* meszek: krok do niższej powłoki */ : nas[i]); /* w: odległość od nasady (materialWlosow4k) */
       }
       geo.setAttribute("tangent", new THREE.BufferAttribute(T, 4));
     }
@@ -244,6 +244,7 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
           przod = sm(0.3, 0.75, qz / ql) * (1 - sm(0.6, 0.9, qy / ql)); if (spieteK) bokS = 1 - sm(0.15, 0.7, qy / ql); }
         const nas = spieteK ? 0.74 + 0.14 * przod : 0.38 + 0.47 * przod, gl = spieteK ? 0.93 : glab + (1 - glab) * przod /* włosy zaczesane do gumki leżą płasko przy głowie i są w świetle — przyciemnione jak głąb gęstwiny dawały jasny przód i ciemnobrązowy tył u blondyna */, kon = Math.min(1, Math.max(0, (t - 0.5) / 0.5));
         if (w.nor && w.jas) { c[i * 3] = 1.05; c[i * 3 + 1] = 0.45 + 0.5 * w.jas[i]; c[i * 3 + 2] = 2 + (p.fryzura3d === "dredy" ? 0.9 * Math.pow(t, 1.6) : 0); continue; } // dredy i warkoczyki: pełna bryła (b = 2: bez wycinania alfą)
+        if (w.dlP && w.dlP[i] <= -4) { const pw = -w.dlP[i] - 4; c[i * 3] = 0.88 + 0.18 * pw; c[i * 3 + 1] = w.jas![i]; c[i * 3 + 2] = 4 + pw; continue; } // meszek krótkich włosów (karty.meszek): wysokość powłoki i gęstość przy linii włosów
         if (w.dlP && w.dlP[i] <= -2) { const pw = -w.dlP[i] - 2; const gr = Math.min(1, w.dist[i] / 0.008); c[i * 3] = (0.40 + 0.72 * pw) * (0.72 + 0.28 * gr); c[i * 3 + 1] = gr; c[i * 3 + 2] = 4 + pw; continue; } // masa loków (lokiMasa.ts): wysokość powłoki 0–1 (głąb ciemna), g — grubość masy: przy jej brzegu wzór włosów rzednie
         if (w.jas && p.fryzura3d?.startsWith("afro")) { c[i * 3] = 0.5 + 0.6 * dz; c[i * 3 + 1] = w.jas[i]; c[i * 3 + 2] = w.dlP && w.dlP[i] < 0 ? 3 : 0; continue; } // afro: głąb ciemna, zewnętrzne sprężynki w świetle
         if (w.jas && w.dlP) { const dk = Math.min(1, Math.max(0, (w.dlP[i] - 0.007) / 0.016)), f = (1 - 0.34 * dk * (1 - Math.min(1, t / 0.5))) * (1 - 0.2 * dk * (1 - dz * dz * (3 - 2 * dz)) * (1 - 0.6 * przod)); c[i * 3] = f; c[i * 3 + 1] = w.jas[i]; c[i * 3 + 2] = Math.min(1, Math.max(0, (w.dlP[i] - 0.03) / 0.12)) * t * t * (/^(zaczes|undercut|przedzialek)$/.test(p.fryzura3d ?? "") ? 0.55 : 1); /* ułożone na żelu — ledwo drgają */ continue; } // krótkie boki w barwie farby pod nimi; w masie włosów na górze ciemniejsze nasady i głąb

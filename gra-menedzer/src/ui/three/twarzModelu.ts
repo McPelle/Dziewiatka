@@ -240,10 +240,14 @@ vec3 twarzKolor(vec3 alb){
       float kartW = smoothstep(uKartW.x, uKartW.y, elM) * (1.0 - smoothstep(uKartW.z, uKartW.w, cos(el) * sin(az))); // pod kartami (wypiek.py: strefa_kart)
       if (uKartW.x < 60.0) kartW = max(kartW, smoothstep(0.72, 0.90, q.y / r)); // czubek pod kartami: ta sama głębia co obok (bez jaśniejszego paska przedziałka)
 #ifdef SKORA_4K
+      float brazW = dot(kG, vec3(0.3, 0.55, 0.15)); brazW = smoothstep(0.016, 0.05, brazW) * (1.0 - 0.6 * smoothstep(0.09, 0.17, brazW)) * (1.0 - smoothstep(0.24, 0.36, brazW)) * (1.0 - kartW * mix(1.0, smoothstep(0.7, 0.98, gW), smoothstep(50.0, 70.0, azD))); // brązowe włosy poza strefą długich pasm: krótki bok ma barwę góry, nie czarnej czapki
       kartW = max(kartW, smoothstep(0.9, 1.0, uFrT.w) * smoothstep(0.2, 0.65, gW)); // dłuższe boki: farba przy uchu tak gęsta jak włosy obok — bez szarej łaty między czarnymi pasmami
 #endif
       float lysW = uszyM; if (uLinT.z > 0.0) lysW *= smoothstep(uLinT.z - 0.16, uLinT.z + 0.40, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)) + (szumT(p * 60.0) - 0.5) * 0.16 + (szumT(p * 190.0) - 0.5) * 0.08); // łysina: włosy rzedną ku czubkowi na kilku centymetrach, bez równego brzegu
       float jW = smoothstep(0.03, 0.14, dot(kG, vec3(0.3, 0.55, 0.15))); vec3 kM = kG * mix(uKartW.x < 60.0 ? 0.8 : 1.0, mix(0.46, 0.9, jW) /* pod jasną grzywką nie ma ciemnej łaty */, kartW) * (0.7 + 0.3 * aW); // pojedyncze włoski (niskie pokrycie) nieco ciemniejsze od gęstych
+#ifdef SKORA_4K
+      kM *= 1.0 + 0.75 * brazW + 0.28 * (1.0 - kartW) * (1.0 - smoothstep(0.012, 0.04, dot(kG, vec3(0.3, 0.55, 0.15))));
+#endif
       // jasne włosy (blond, rude): krótkie boki to ciemniejszy blond nad skórą, nie szary nalot (w świetle nieba robił się szarozielony)
       kM = mix(kM, vec3(dot(kM, vec3(0.3, 0.55, 0.15))), 0.25 * (1.0 - kartW) * (1.0 - jW)) * mix(vec3(1.0), vec3(1.26, 1.25, 1.18), jW * jW * (1.0 - siwF)) * (1.0 - 0.28 * siwF); // krótkie boki mniej nasycone (bez rudego połysku); jasne — cieplejsze, w cieniu nieba robiły się seledynowe
       kM = max(kM, vec3(0.029, 0.0248, 0.0225) * kartW); { float lM = dot(kM, vec3(0.3, 0.55, 0.15)); kM = max(mix(vec3(lM), kM, 1.0 + 0.2 * kartW * (1.0 - siwF) * smoothstep(0.012, 0.05, lM)), 0.0); } // pod pasmami: czarne włosy nie są czarną dziurą (zmierzone L* ok. 17, czyli 2–3% światła; krzywa obrazu gasi resztę), a głąb rudych i blond ma tę samą barwę co pasma

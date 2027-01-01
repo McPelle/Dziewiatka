@@ -188,3 +188,10 @@ Zrzuty tylko obejrzane; niczego nie kopiujemy, wspólny jest sam układ.
 - Football Manager 26: ekrany z kafli i kart, sześć działów na górze. Źródło: [footballmanager.com](https://www.footballmanager.com/fm26/features/fm26s-reimagined-user-interface).
 - Zrzutów samego ekranu tytułowego EA FC 27, eFootball i FC Mobile nie udało się znaleźć „?”.
 - Wniosek dla nas: jeden bohater i ciemne tło zamiast wielu małych obrazków, „Kontynuuj” jako pierwszy i największy kafel, najwyżej pięć głównych kafli, reszta mniejsza pod spodem.
+
+## Krótkie włosy po maszynce (2.4.0, 1.01.2027)
+
+- Z odległości portretu pojedynczego włosa (0,06–0,1 mm) nie widać; widać drobne, matowe ziarno i miękki, gęsty kontur wysoki na 2–4 mm (ocena ze zdjęć „?”).
+- Włosy na bokach leżą pod kątem ok. 25°, na czubku stoją ukośnie (30–45°). Prostopadłe włoski w konturze wyglądają jak szczotka.
+- Przy uszach i na karku włosy robią się stopniowo krótsze i rzadsze na 2–3 cm; u brunetów prześwituje tam skóra, więc dół jest brązowawy, nie czarny.
+- Bok ma tę samą barwę co góra, tylko trochę ciemniejszą. Czarny, gładki bok przy brązowej górze wygląda jak czapka.

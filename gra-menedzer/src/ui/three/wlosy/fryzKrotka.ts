@@ -30,7 +30,7 @@ export function fryzKrotka(styl: string, ziarno: number, dlugosc = 1): FryzKrotk
       const kat = x < 0.45 ? st * l(0, 0.45) : x < 0.75 ? st * l(0.7, 1.35) : st * l(2.3, 3.0), quiff = x >= 0.75;
       f = { kat, styl: l(0.75, 0.95), dl: mm(20, 38), przod: quiff ? l(1.2, 1.5) : l(1, 1.25), bok: mm(3, 8), cien: l(-0.1, 0.28), prog: l(0.1, 0.5), lift: quiff ? l(0.6, 0.8) : l(0.3, 0.55), masa: mm(3, 6.5), fala: l(0, 0.6), kepki: l(0.45, 0.85), rozrzut: 0.4, xp: null, opad: quiff ? 0.04 : l(0.12, 0.3), wir, bokiTyl: l(0, 0.4) }; }
   }
-  const mn = Math.max(0.42, Math.min(1.5, dlugosc)); f.dl *= mn; f.bok *= Math.min(1, 0.3 + 0.7 * mn); f.masa *= Math.min(1, mn); if (styl === "krotkie") f.lift = Math.min(0.9, f.lift + 0.45 * (1 - Math.min(1, mn))); /* najkrótsze włosy sterczą */ pamiec.set(kl, f); if (pamiec.size > 256) pamiec.delete(pamiec.keys().next().value!); return f;
+  const mn = Math.max(0.42, Math.min(1.5, dlugosc)); f.dl *= mn; f.bok *= Math.min(1, 0.3 + 0.7 * mn); f.masa *= Math.min(1, mn); if (styl === "krotkie" && mn < 0.8) f.lift = 0.34 + 0.3 * (f.lift - 0.35) / 0.3 * 0.6; /* maszynka: włos odchylony o 30–45°, zgodnie z kierunkiem wzrostu — prostopadłe włoski robiły z konturu głowy szczotkę */ pamiec.set(kl, f); if (pamiec.size > 256) pamiec.delete(pamiec.keys().next().value!); return f;
 }
 /** Progi przejścia boki → góra: elewacja [rad] i |x| kierunku od środka czaszki. */
 export const progiGory = (f: FryzKrotka): [number, number, number, number] => { const a = 0.16 + 0.22 * f.prog, sz = 0.62 - 0.44 * f.prog; return [a, a + sz, 0.56 + 0.06 * f.prog, 0.90 - 0.12 * f.prog]; };
