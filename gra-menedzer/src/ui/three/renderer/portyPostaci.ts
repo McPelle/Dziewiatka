@@ -597,7 +597,7 @@ function stroj(dane: unknown, m: THREE.Material): THREE.Material {
     const c0: W = vec4(materialColor); const c: W = vec3(c0.rgb).toVar();
     const ax: W = abs(p.x);
     const wzorZUniform = () => {
-      If(uWzor.greaterThan(0.5).and(uWzor.lessThan(1.5)).and(fract(p.x.add(0.5).mul(7.5)).greaterThan(0.5)).and(ax.lessThan(0.2)).or(uWzor.greaterThan(1.5).and(ax.greaterThan(p.y.sub(1.43).mul(-0.32).add(0.21))).and(p.y.greaterThan(1.352))), () => { c.assign(uDod); });
+      If(uWzor.greaterThan(0.5).and(uWzor.lessThan(1.5)).and(fract(p.x.add(0.5).mul(7.5)).greaterThan(0.5)).and(ax.lessThan(0.2)).or(uWzor.greaterThan(1.5).and(uWzor.lessThan(2.5)).and(ax.greaterThan(p.y.sub(1.43).mul(-0.32).add(0.21))).and(p.y.greaterThan(1.352))), () => { c.assign(uDod); });
     };
     if (proj) {
       If(proj.uProj.greaterThan(0.5), () => { // projekt kompletu (przód/tył z jednej tekstury, jak stroj3d)
@@ -904,7 +904,7 @@ function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
     const c: W = vec3(1.0).toVar(); // kolor wierzchołka mnoży wynik (korpus koszulki — biały)
     If(wzL.greaterThan(0.5), () => { // −1 — spodenki (numer na nogawce: tylko WebGL)
       const ax: W = abs(p.x); c.assign(uKosz);
-      If(uWzor.greaterThan(0.5).and(uWzor.lessThan(1.5)).and(fract(p.x.add(0.5).mul(7.5)).greaterThan(0.5)).and(ax.lessThan(0.2)).or(uWzor.greaterThan(1.5).and(ax.greaterThan(p.y.sub(1.43).mul(-0.32).add(0.21))).and(p.y.greaterThan(1.352))), () => { c.assign(uDod); });
+      If(uWzor.greaterThan(0.5).and(uWzor.lessThan(1.5)).and(fract(p.x.add(0.5).mul(7.5)).greaterThan(0.5)).and(ax.lessThan(0.2)).or(uWzor.greaterThan(1.5).and(uWzor.lessThan(2.5)).and(ax.greaterThan(p.y.sub(1.43).mul(-0.32).add(0.21))).and(p.y.greaterThan(1.352))), () => { c.assign(uDod); });
       if (proj) If(proj.uProj.greaterThan(0.5), () => {
         const [x0, y1, s0] = proj.r; const przod: W = smoothstep(-0.12, 0.12, p.z.sub(0.02).mul(3.0));
         const xW: W = select(p.y.lessThan(1.362).and(ax.lessThan(0.24)), clamp(p.x, -0.187, 0.187), p.x);
