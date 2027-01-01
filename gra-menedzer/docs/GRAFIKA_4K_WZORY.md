@@ -37,9 +37,11 @@ Krótko: jak to wygląda naprawdę, zanim powstanie w grze. Własne słowa, bez 
 - **Pot na twarzy:** najwięcej na czole (ok. 1710 g/m²/h przy dużym wysiłku), dużo mniej na brodzie (ok. 300) i policzkach (ok. 280). Najpierw błyszczący film, potem krople na czole i skroniach, na końcu strużki.
   [Mapa potu u sportowców](https://figshare.com/articles/journal_contribution/Body_mapping_of_sweating_patterns_in_male_athletes_in_mild_exercise-induced_hyperthermia/9348062), [streszczenie](https://pubmed.ncbi.nlm.nih.gov/21153660/)
 - **Para z ust:** widać ją poniżej ok. 7°C, mocniej w wilgotnym powietrzu; obłok żyje 1–2 s, rusza z ust i zostaje za biegnącym. [Dlaczego widać oddech](https://www.mentalfloss.com/article/611491/why-you-can-see-your-breath), [warunki](https://sciencenotes.org/why-do-you-see-your-breath-when-its-cold/)
-- **Luźna dłoń:** nadgarstek lekko wyprostowany (ok. 16°), palce ugięte coraz mocniej ku małemu, najmocniej w środkowym stawie, kciuk odstawiony. [Pozycja spoczynkowa dłoni](https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-785f4b91-56ad-477b-8b98-36d5dc7e344c/c/Lee.pdf) (kąt w kostkach: źródła podają różnie, „?”)
+- **Luźna dłoń (2.4.0):** kształt zależy od ciążenia. Bez niego palce są zgięte o ok. 40° w nasadzie, 50° w stawie środkowym i 35° w końcowym; w dłoni zwisającej przy udzie tylko o ok. 20°, 20–25° i 1–12°, bo ciężar palców je prostuje. Palce leżą prawie równolegle, kciuk blisko wskazującego.
+  [Neff, Seidel, Modeling Relaxed Hand Shape for Character Animation (AMDO 2006, tabela 2)](https://www.cs.ucdavis.edu/~neff/papers/amdo_06_NeffSeidel.pdf) — jedna badana osoba; ten sam artykuł podaje za NASA rozrzut między ludźmi 21–60°. Nadgarstek lekko wyprostowany (ok. 16°): [pozycja spoczynkowa dłoni](https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-785f4b91-56ad-477b-8b98-36d5dc7e344c/c/Lee.pdf).
+- **Dłoń w geście i na czymś (?):** bieg ze zgiętym łokciem — półzamknięta; ręka uniesiona — otwarta; na biodrze palce obejmują przód kurtki, kciuk idzie w górę wzdłuż pasa; na udzie płasko, na kolanie palce opadają za rzepkę. Sędzia trzyma kartkę jak klucz (kciuk na boku wskazującego), asystent chorągiewkę prawie wzdłuż przedramienia, gwizdek siedzi na palcu i trafia do ust dłonią zwróconą do twarzy. Kąty tych ułożeń to ocena ze zdjęć meczowych.
 - Wnętrze dłoni ciemnej skóry jest wyraźnie jaśniejsze i bardziej różowe niż grzbiet (?).
-- **W grze:** `twarzSkora4k.ts` (film, krople, strużki), `skoraJednolita.ts` (połysk rąk i nóg, wnętrze dłoni), `pogodaSwiatlo/paraZUst.ts` (9 miękkich kłębków na wydech), ugięcie palców w `pilkarzModel.ts`.
+- **W grze:** `twarzSkora4k.ts` (film, krople, strużki), `skoraJednolita.ts` (połysk rąk i nóg, wnętrze dłoni), `pogodaSwiatlo/paraZUst.ts` (9 miękkich kłębków na wydech), ułożenie dłoni `dlonie.ts`, przedmioty w dłoniach `chwyty.ts`.
 
 ## Nawierzchnia pod butem i piłką (2, 5.8, etap „żywa nawierzchnia”)
 - **Trawa:** nacisk kładzie źdźbła w stronę ruchu; zużycie to zgniecenie, rozdarcie i ścięcie blaszek. [Badania zużycia, Rutgers](https://turf.rutgers.edu/wp-content/uploads/2023/03/proceedings-2010-245.pdf). Czasu, po jakim wstaje jedno źdźbło, nie znalazłem: sucha ok. 3 s, mokra ok. 7 s to ocena (?).
@@ -169,3 +171,39 @@ Zdjęcia tylko obejrzane: [FashionBeans](https://www.fashionbeans.com/article/ma
 - Na grzbiecie nie ma jednej linii, tylko krótkie, płytkie zmarszczki w poprzek „?”. Z wiekiem bruzdy są głębsze „?”.
 - Przy ciemnej skórze wnętrze dłoni jest wyraźnie jaśniejsze, a przejście zaczyna się przy bruździe i trwa kilka centymetrów „?” — ostra granica wygląda jak rękawiczka.
 - Zdjęć w wolnych zbiorach nie udało się tym razem obejrzeć (limit zapytań), dlatego szczegóły bez źródła mają „?”.
+
+## Barwa i bryła warg (2.4.0, 31.12.2026)
+Miary z tych samych 28 oficjalnych portretów co wyżej (tylko obejrzane i zmierzone, nie ma ich w repo), w tym samym świetle, względem czoła i policzków (CIELAB).
+- **Jasna skóra:** górna warga ciemniejsza o 21 L*, o 13 a* bardziej czerwona i o 3 b* mniej żółta; dolna odpowiednio 11, 14 i 6. Z połową tej różnicy usta wyglądały jak silikon.
+- **Ciemna skóra:** górna ciemniejsza o 12 L*, o 5 a* mniej czerwona i o 10 b* mniej żółta; dolna tej samej jasności, o 3 a* bardziej czerwona i o 4 b* mniej żółta. Różowa warga przy ciemnej skórze i czarnej brodzie wygląda jak doklejona.
+- **Śniada skóra:** górna wyraźnie ciemniejsza, zwłaszcza pośrodku.
+- **Barwa przyjęta w grze (1.01.2027):** różnice z pomiaru wpisane wprost dawały na ekranie chłodny róż, jak pomadka. W grze nasycenie warg jest o ok. 17% mniejsze, a odcień o ok. 10° bliżej odcienia skóry tej osoby; jasność jak z pomiaru.
+- **Bryła:** warga i skóra wokół niej to jedna gładka powierzchnia. Uskok pod dolną wargą (u nas 4,5 mm) albo grzbiet nad górną (2 mm) rzuca cień jak kreska i robi z ust „dziubek”.
+- **Zarost** tuż przy czerwieni warg jest rzadszy i krótszy „?” (ocena, bez pomiaru).
+- **W grze:** `ksztaltTwarzy4k.ts` (`przekrojGornej`, `przekrojDolnej`, `gladkieWargi`), `twarzSkora4k.ts` (`kolW`), `twarzModelu.ts` (`usta_gorna`, `usta_dolna`).
+
+## Wejście do gry: ekran tytułowy i menu główne (EW1, 2.4.0, 31.12.2026)
+Zrzuty tylko obejrzane; niczego nie kopiujemy, wspólny jest sam układ.
+- EA FC 26: menu gry to zakładki na górze i mała siatka kafli pod każdą; pierwsza zakładka wraca do ostatniej gry („Continue Playing”). Ciemnogranatowe, rozmyte tło, duże białe nagłówki. Źródła: [RealSport101](https://realsport101.com/article/fc-26s-new-ui-a-deep-dive-into-the-redesigned-ultimate-team-menu), [FIFAUTeam](https://fifauteam.com/fc-26-screenshots/).
+- EA FC 27: do gry dochodzi otwarty świat The Grounds jako miejsce spotkań; czy zastąpi ekran startowy, nie wiadomo „?”. Źródło: [Dexerto](https://www.dexerto.com/ea-sports-fc/ea-fc-27-revealed-with-new-open-world-mode-the-grounds-thats-full-of-minigames-3390449/).
+- UFL: menu opisywane jako czyste i oszczędne; kadry promocyjne mają niską kamerę przy trawie, jednego bohatera i mocno rozmyty stadion. Źródła: [Pure Xbox](https://purexbox.com/features/ufl-open-beta-review-xbox-a-surprisingly-fun-football-game-with-a-lot-of-potential), [Gematsu](https://www.gematsu.com/gallery/ufl/august-6-2024/).
+- Football Manager 26: ekrany z kafli i kart, sześć działów na górze. Źródło: [footballmanager.com](https://www.footballmanager.com/fm26/features/fm26s-reimagined-user-interface).
+- Zrzutów samego ekranu tytułowego EA FC 27, eFootball i FC Mobile nie udało się znaleźć „?”.
+- Wniosek dla nas: jeden bohater i ciemne tło zamiast wielu małych obrazków, „Kontynuuj” jako pierwszy i największy kafel, najwyżej pięć głównych kafli, reszta mniejsza pod spodem.
+
+## Krótkie włosy po maszynce (2.4.0, 1.01.2027)
+
+- Z odległości portretu pojedynczego włosa (0,06–0,1 mm) nie widać; widać drobne, matowe ziarno i miękki, gęsty kontur wysoki na 2–4 mm (ocena ze zdjęć „?”).
+- Włosy na bokach leżą pod kątem ok. 25°, na czubku stoją ukośnie (30–45°). Prostopadłe włoski w konturze wyglądają jak szczotka.
+- Przy uszach i na karku włosy robią się stopniowo krótsze i rzadsze na 2–3 cm; u brunetów prześwituje tam skóra, więc dół jest brązowawy, nie czarny.
+- Bok ma tę samą barwę co góra, tylko trochę ciemniejszą. Czarny, gładki bok przy brązowej górze wygląda jak czapka.
+
+## Długie i upięte włosy kobiet (2.4.0, 1.01.2027)
+
+- Brzeg fryzury przylega do twarzy: ok. 6,8 cm od osi twarzy na wysokości oczu, 5,8 cm przy ustach, 5,2 cm przy brodzie, 3–4,7 cm na szyi. Zewnętrzny obrys: 8 cm przy linii włosów, 10,5 cm przy oczach, 11,5 cm przy ustach. Pomiar z jednego zdjęcia CC0 ([StockSnap](https://stocksnap.io)), więc jako norma „?”.
+- Między twarzą a zewnętrznym obrysem jest pełna masa włosów, bez prześwitów. Uszy są zakryte albo całe odsłonięte (włosy za uchem), nie wystają w połowie.
+- Łuk nad czołem jest zaokrąglony: od przedziałka skosem przez skroń. Przedziałek to jasna linia ok. 1–2 mm.
+- Włosy do ramion rozdzielają się na barku: bliższe twarzy spadają do przodu, dalsze na plecy (ocena ze zdjęć „?”).
+- Fala: sąsiednie pasma wyginają się razem co 6–8 cm. Losowe wygięcia każdego pasma wyglądają jak słoma.
+- Upięte włosy kobiet na boisku to najczęściej niski kok, kucyk albo warkocz z przedziałkiem (ocena „?”).
+- Kobieca twarz to mała żuchwa, mniejszy nos i łuk brwi; same średnie miary bez tych trzech cech dają twarz męską (porównanie trzech wersji tych samych sześciu kobiet).

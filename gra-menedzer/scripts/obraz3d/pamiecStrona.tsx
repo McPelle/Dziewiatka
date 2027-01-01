@@ -16,6 +16,9 @@ import { ScenaNaglowka } from "../../src/ui/tlo3d/ScenaNaglowka";
 import { ZdjecieDruzyny } from "../../src/ui/ZdjecieDruzyny";
 import { kadrZdjecia, zdjeciaDruzyny } from "../../src/engine/zdjeciaDruzyny";
 
+import { opcjeZawodnikaMenu, zdjecieMenu } from "../../src/ui/wejscie/zawodnikMenu";
+import { LOGO_TARCZA } from "../../src/ui/zasoby/logo";
+const dataUrl = async (u: string) => { const bl = await (await fetch(u)).blob(); return await new Promise<string>((ok) => { const f = new FileReader(); f.onload = () => ok(f.result as string); f.readAsDataURL(bl); }); };
 const s: any = (stan as any).stan, klub = s.kluby[s.mojKlub], kadra = (klub.zawodnicy ?? []).map((id: string) => s.zawodnicy[id]).filter(Boolean), pole = kadra.filter((z: any) => z.poz !== "BR"), br = kadra.filter((z: any) => z.poz === "BR");
 const BARWY = [["#c8102e", "#ffffff"], ["#0b3d91", "#ffffff"], ["#006b3f", "#ffd400"], ["#111111", "#c8102e"], ["#ffd400", "#111111"], ["#6a1b9a", "#ffffff"], ["#e65100", "#ffffff"], ["#00838f", "#ffffff"]], WZORY = ["jednolity", "pasy", "szarfa", "poziome", "polowki", "rekaw"];
 /** Komplety klubu nr n: trzy z pola i bramkarski — jak na karcie klubu. */
@@ -43,6 +46,11 @@ W.pam = {
   druzyna: async (limitMs = 240000) => { ustawDruzyne(true); const t0 = performance.now(), duzy = () => [...document.querySelectorAll<HTMLImageElement>("img")].find((o) => o.src.startsWith("blob:") && o.naturalWidth > 700); while (performance.now() - t0 < limitMs) { await czekaj(150); const o = duzy(); if (o) { W.pam.obrazDruzyny = o.src; return { ms: Math.round(performance.now() - t0), wymiary: `${o.naturalWidth}×${o.naturalHeight}` }; } } return null; }, zamknijDruzyne: () => ustawDruzyne(false),
   /** miniatury strojów (jak w tabelach i na listach) w podanej szerokości; dataURL do porównania przed/po */
   miniatury: async (ile: number, piksele: number) => { const w: string[] = []; for (let i = 0; i < ile; i++) { const k = komplety(i)[i % 4].kit; const u = await stroj3dTeraz({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry, numer: 9 + i, nazwisko: "KOWALSKI", tyl: i % 2 === 1, bramkarz: i % 4 === 3, piksele } as any); if (u) w.push(u); } return w; },
+  /** zawodnik klubu gracza z menu głównego (EW1) w podanej pozie; dataURL */
+  zawodnikMenu: async (poza: any, szer = 1080, wys = 1500) => { const o = opcjeZawodnikaMenu(s, szer, wys, poza); if (!o) return null; const u = await zdjecieMenu(o, () => true); return u ? await dataUrl(u) : null; },
+  /** „9” w stroju gry (menu bez kariery): biel, czerwień i granatowy numer z herbu, na plecach DZIEWIĄTKA; osoba wymyślona (dna). Wynik trafia do assets/wejscie/dziewiatka.webp */
+  dziewiatka: async (poza: any, kat: number, szer = 1080, wys = 1500, dna = 90909, herb = LOGO_TARCZA) => { const u = await zdjecieMenu({ stroj: { baza: "#f3f4f6", dodatek: "#c4303a", wzor: "jednolity", spodenki: "#c4303a", getry: "#f3f4f6", kolnierz: "okragly", numer: 9, nazwisko: "Dziewiątka", herb, sponsorzy: {}, wyglad: { kolorNumerow: "#1d3c86" } as any },
+    zawodnik: { id: "dziewiatka-" + dna, dna, imie: "", nazwisko: "Dziewiątka", wiek: 24, wzrost: 185, waga: 80, poz: "N", numer: 9, kraj: "Polska" } as any, poziom: 1, szer, wys, ujecie: "menu", poza, kat }, () => true); return u ? await dataUrl(u) : null; },
   zamknij: () => { ustaw(null); }, obraz: () => obraz()?.src ?? null, wymiary: () => { const o = obraz(); return o ? `${o.naturalWidth}×${o.naturalHeight}` : null; },
   okno: async () => { (document.querySelector('[aria-label*="obrócić o 360"]') as HTMLElement).click(); const t0 = performance.now(); while (performance.now() - t0 < 120000) { await czekaj(100); if (W.__stroj360?.staty?.gotowy && W.__stroj360.staty.widoki > 0) return Math.round(performance.now() - t0); } return -1; },
   zamknijOkno: () => { const p = [...document.querySelectorAll('[role="button"],button')].find((b) => /Zamknij/.test(b.textContent ?? "") || /Zamknij/.test(b.getAttribute("aria-label") ?? "")) as HTMLElement | undefined; p?.click(); return !!p; },

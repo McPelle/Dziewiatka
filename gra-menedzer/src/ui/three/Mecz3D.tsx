@@ -136,6 +136,7 @@ import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
 import type { KompletSedziego } from "../../engine/generatorSedziow/stroje";
 import { parametryKlubowegoAsystenta3d, parametrySedziego3d } from "./strojSedziego3d";
 import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
+import { dodajRekwizyty } from "../mecz3d/rekwizytySedziow";
 import { gestStudia } from "./sedziowie3d";
 import { klipyStudia, ladujRuchStudio } from "./ruchStudio"; // studio sędziów: gesty IFAB z klipów studia ruchu (rozgrzewka sędziów — Cwiczenia3D)
 import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ustawKamereDzwieku } from "../dzwiek/zgodnosc";
@@ -569,6 +570,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     // chorągiewki asystentów (podnoszone przy spalonym)
     const szachownica = () => { const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d")!; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? "#e6f52a" : "#ff6a00"; x.fillRect(i * 16, j * 16, 16, 16); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; return t; };
     const choragiewki = asystenci.map((a) => {
+      const wRece = dodajRekwizyty(a.g, a.rig, "A1").flaga; if (wRece) return wRece; // 2.4.0: ta sama chorągiewka co w nowej scenie, trzymana w dłoni
       const g = new THREE.Group();
       const kij = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.55), new THREE.MeshStandardMaterial({ color: 0x222222 })); kij.position.y = -0.3; g.add(kij);
       const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.2), new THREE.MeshStandardMaterial({ map: szachownica(), side: THREE.DoubleSide, emissive: new THREE.Color(0x221100) })); /* chorągiewka w szachownicę pomarańcz/żółty neon */ fl.position.set(0.14, -0.08, 0); g.add(fl);
@@ -585,8 +587,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     // m.var ustalany z rozgrywek w 1. minucie (przepisyIfab/var) — monitor budowany zawsze, widoczny wg bieżącego m.var (pętla)
     const monitorVar = (() => { const g = new THREE.Group(); const st = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, 0.1), new THREE.MeshLambertMaterial({ color: 0x222222 })); st.position.y = 0.65; g.add(st); const ek = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.06), new THREE.MeshBasicMaterial({ color: 0x1a3a6a })); ek.position.set(0, 1.45, -0.04); ek.rotation.x = -0.2; g.add(ek); g.position.set(4, 0, SZ / 2 + 1.6); g.rotation.y = Math.PI; g.visible = !!m.var; scena.add(g); return g; })();
     const linieVar = [0x3aa0ff, 0xff3b30].map((c) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.12, SZ), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, depthWrite: false })); l.rotation.x = -Math.PI / 2; l.position.y = 0.03; l.visible = false; scena.add(l); return l; });
-    const kartka = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.13), new THREE.MeshBasicMaterial({ color: 0xffd600, side: THREE.DoubleSide }));
-    kartka.visible = false; wDloni(sedzia, 0, kartka, 0.1); // kartka w prawej dłoni sędziego
+    const kartka = dodajRekwizyty(sedzia.g, sedzia.rig, "S").kartka ?? (() => { const k = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.13), new THREE.MeshBasicMaterial({ color: 0xffd600, side: THREE.DoubleSide })); k.visible = false; wDloni(sedzia, 0, k, 0.1); return k; })(); // kartka w palcach prawej dłoni sędziego
     // ——— losowanie stron przed meczem (Przepis 8.1 IFAB; engine/kapitanowie.losowanieKapitanow → m.losowanie): kapitanowie z opaską
     // i sędzia w kole środkowym, wymiana proporczyków (puchary, wyższe ligi), rzut monetą, wybór bramki/rozpoczęcia, uścisk dłoni ———
     const los = m.min === 0 && !m.koniec ? m.losowanie : undefined;
@@ -2005,7 +2006,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
           } else if (flagaT > 0 && flagaKto === i) { if (!gestKlip(a, "asystentSpalony", vA)) gest(a, 0, [0, 1, 0.1]); }
           else if (autKierT > 0 && autKto === i) { if (!gestKlip(a, autKier * (i === 0 ? -1 : 1) > 0 ? "asystentWrzutL" : "asystentWrzutP", vA)) gest(a, 0, [autKier * (i === 0 ? -1 : 1) * 0.75, 0.65, 0.1]); } // chorągiewka wskazuje kierunek wznowienia z autu
         });
-        choragiewki.forEach((c, i) => { c.rotation.z = flagaT > 0 && flagaKto === i ? Math.sin(czas * 18) * 0.25 : 0; });
+        choragiewki.forEach((c, i) => { if (!c.userData.wszystkieLod) c.rotation.z = flagaT > 0 && flagaKto === i ? Math.sin(czas * 18) * 0.25 : 0; }); // chorągiewka w dłoni ma tkaninę liczoną na żywo
         // trenerzy przy linii: chodzą po strefie technicznej, gestykulują; radość po golu, rezygnacja po straconym
         radoscT = Math.max(0, radoscT - dt);
         for (const { t, sd } of trenerzy) {

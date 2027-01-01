@@ -1,5 +1,6 @@
 // 2.2.0: RYNSZTUNEK ODDZIAŁU PREWENCJI — kask z przyłbicą i osłoną karku, kamizelka, naramienniki, ochraniacze przedramion, kolan i goleni, pałka przy
 // pasie i tarcza z napisem. Bryły przypięte do kości modelu zawodnika. Ubiór i kto stoi w szeregu — ui/ubiorOsob i plan meczu; tu tylko wygląd (MODEL).
+import { odchylDlon, wezDoReki, zacisnijNa } from "./chwyty";
 import * as THREE from "three";
 import { zalozOdziez } from "./odziez3d";
 import { naGlowie, wDloni, type Postac } from "./zawodnik3d";
@@ -60,16 +61,14 @@ export function rynsztunek(p: Postac, kolor: string, tarcza: boolean, lekka = fa
   p.g.traverse((o) => { if (o.name === "kaskPrewencji" || o.name === "tarczaPrewencji" || o === palka) o.traverse((x) => { x.userData.wszystkieLod = true; x.castShadow = false; }); });
   p.g.userData.rynsztunek = true;
 }
-/** Pałka leży w poprzek dłoni (oś od małego palca do wskazującego), chwyt przy końcu — dawniej tkwiła w dłoni środkiem. */
+/** Pałka w zaciśniętej dłoni, chwyt przy końcu, opuszczona wzdłuż nogi — dawniej tkwiła w dłoni środkiem, a palce jej nie obejmowały. */
 function palkaWGarsci(p: Postac, palka: THREE.Mesh): void {
-  const h = p.rig?.kosci.hand_r, k = p.rig?.korzen, w = k?.getObjectByName("index_01_r"), m = k?.getObjectByName("pinky_01_r"), s = k?.getObjectByName("middle_01_r"); if (!h || !w || !m || !s) { palka.rotation.x = 0.5; wDloni(p, 0, palka, 0.05); return; }
-  const W = h.worldToLocal(w.getWorldPosition(new THREE.Vector3())), M = h.worldToLocal(m.getWorldPosition(new THREE.Vector3())), S = h.worldToLocal(s.getWorldPosition(new THREE.Vector3())), os = W.clone().sub(M).normalize(), pal = S.clone().normalize(), sk = 1 / Math.max(1e-6, h.getWorldScale(new THREE.Vector3()).x);
-  const kc = h.worldToLocal(k!.getObjectByName("thumb_02_r")?.getWorldPosition(new THREE.Vector3()) ?? w.getWorldPosition(new THREE.Vector3())), wn = kc.sub(W).addScaledVector(os, -kc.dot(os)); wn.addScaledVector(pal, -wn.dot(pal)); if (wn.lengthSq() < 1e-10) wn.crossVectors(os, pal); wn.normalize(); // ku wnętrzu dłoni — tam, gdzie kciuk
-  palka.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), os.clone().addScaledVector(pal, 0.35).normalize()); palka.scale.setScalar(sk); palka.position.copy(S).multiplyScalar(0.98).addScaledVector(wn, 0.026 * sk).addScaledVector(os, 0.17 * sk); h.add(palka);
+  const r = p.rig; if (!r || !wezDoReki(p, 0, palka, "kij", { punkt: new THREE.Vector3(0, -0.205, 0), skos: 0.3 })) { palka.rotation.x = 0.5; wDloni(p, 0, palka, 0.05); return; }
+  const prev = r.poMikserze; r.poMikserze = (x) => { prev?.(x); odchylDlon(x, 0, 0.35); };
 }
 /** Tarcza stoi pionowo przed lewą stroną ciała (przypięta do tułowia), lewe przedramię w uchwycie na jej wewnętrznej stronie. */
 function trzymajTarcze(p: Postac, t: THREE.Mesh): void {
   const tul = p.rig?.korzen.getObjectByName("spine_02"); if (!tul || !p.rig) { t.rotation.set(Math.PI / 2, 0, 0); wDloni(p, 1, t, 0.07); return; }
   t.position.set(0.15, 0.98, 0.37); t.rotation.set(0.05, 0.2, 0); p.g.add(t); p.g.updateMatrixWorld(true); tul.attach(t);
-  p.rig.trzyma = { ob: t, l: new THREE.Vector3(-0.1, 0.1, -0.075), lokL: new THREE.Vector3(1, -0.7, -0.35), lokR: new THREE.Vector3(-1, -1, 0) };
+  p.rig.trzyma = { ob: t, l: new THREE.Vector3(-0.1, 0.1, -0.075), lokL: new THREE.Vector3(1, -0.7, -0.35), lokR: new THREE.Vector3(-1, -1, 0) }; zacisnijNa(p.rig, 1, "kij", t);
 }

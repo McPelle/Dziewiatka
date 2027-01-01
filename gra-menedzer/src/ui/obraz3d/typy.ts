@@ -10,5 +10,7 @@ export interface OpcjePostaci3D {
   /** trwały klucz postaci bez zawodnika (manekin klubu) */ osoba?: string;
   pogoda?: "lato" | "zima";
   /** obrót postaci (rad), domyślnie lekko z boku */ kat?: number;
+  /** 2.4.0 (EW1): „menu” — zawodnik na tle nocnego stadionu w menu głównym: od ud w górę, wzrok w obiektyw, chłodne światło z przodu i dwie kontry. Bez tego pola: cała postać w świetle studyjnym (karta klubu) */
+  ujecie?: "menu"; /** poza w ujęciu „menu” */ poza?: "rekeNaBiodrach" | "rekeSkrzyz" | "rekeZaPlecami" | "stoi";
   /** wymiary obrazu w pikselach URZĄDZENIA (CSS × DPR) */ szer: number; wys: number;
 }

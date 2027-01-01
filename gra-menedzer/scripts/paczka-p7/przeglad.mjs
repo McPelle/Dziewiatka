@@ -15,6 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { playwright, serwer, ARGUMENTY_GL } from "../studio-meczu/urzadzenia.mjs";
+import { kartaZawodnika } from "../wejscie/menuTestow.mjs";
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : d; };
@@ -246,7 +247,7 @@ for (const u of URZ) {
           r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"); tx.objectStore("kv").put(t, kz ? "zawodnik-zapis-1" : "menedzer-zapis-1"); tx.oncomplete = () => { r.result.close(); ok(); }; tx.onerror = () => zle(tx.error); }; });
       }, { t: tekst, kz });
       await p.reload({ waitUntil: "domcontentloaded" });
-      if (kz) await c.klik("Zawodnik", { dokladnie: true, limit: 60000 });
+      if (kz) await kartaZawodnika(p);
       await p.getByText(kz ? "Kontynuuj karierę zawodnika" : "Kontynuuj karierę").first().waitFor({ timeout: 90000 });
       await ocen(`${nazwaZ}_menu`, { pauza: 1500 });
       await p.getByText(kz ? "Kontynuuj karierę zawodnika" : "Kontynuuj karierę").first().click();
@@ -269,7 +270,7 @@ for (const u of URZ) {
   // ——— kariera zawodnika ———
   await sesja("zawodnik", async (c) => {
     const { p, klik, ocen, nakladki } = c;
-    await klik("Zawodnik", { dokladnie: true }); await ocen("menu_zawodnik");
+    await kartaZawodnika(p); await ocen("menu_zawodnik");
     await klik("Nowy zawodnik", { pauza: 2500 }); await ocen("kreator_zawodnika");
     const pole = p.locator("input").first(); if (await pole.isVisible().catch(() => false)) { await pole.fill("Jan"); const p2 = p.locator("input").nth(1); if (await p2.isVisible().catch(() => false)) await p2.fill("Testowy"); }
     for (let i = 0; i < 12; i++) {

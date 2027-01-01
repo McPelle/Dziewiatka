@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Platform, Pressable, SafeAreaView, Text, View } from "react-native";
 import type { StanGry } from "./src/engine/types";
 import { Herb } from "./src/ui/Herb";
-import { MenuGlowne } from "./src/ui/MenuGlowne";
+import { Wejscie } from "./src/ui/wejscie/Wejscie"; // 2.4.0 (EW1): ekran startowy i menu; dawne MenuGlowne zostaje w kodzie (przełącznik w Wejscie.tsx)
 import { TerazGra } from "./src/ui/Odtwarzacz";
 import { zainstalujMuzyke } from "./src/ui/muzyka";
 import { poprosOTrwalosc, strazMagazynu } from "./src/ui/magazyn/magazyn"; // 2.1.22
@@ -334,7 +334,7 @@ function AppGry() {
       {oknoPrzywr && stan && ekran === "gra" && !czekaNaZapis ? (oknoPrzywr.typ === "klub"
         ? <WidokKlubu s={stan} klubId={stan.kluby[oknoPrzywr.id] ? oknoPrzywr.id : null} onClose={() => setOknoPrzywr(null)} odswiez={odswiez} />
         : <ProfilZawodnika s={stan} zawodnikId={stan.zawodnicy[oknoPrzywr.id] ? oknoPrzywr.id : null} onClose={() => setOknoPrzywr(null)} odswiez={odswiez} />) : null}
-      {ekran === "menu" && <MenuGlowne stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => { startujSilnik(); if (laduje) setCzekaNaZapis(true); else wejdzDoGry(); }} naNowa={() => doEkranu("nowa", "Nowa kariera")} naWczytaj={() => doEkranu("wczytaj", "Wczytaj grę")} naSzybki={() => doEkranu("szybki", "Szybki mecz")} naWyzwania={() => doEkranu("wyzwania", "Wyzwania")}
+      {ekran === "menu" && <Wejscie bezStartu={!!wznowW} stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => { startujSilnik(); if (laduje) setCzekaNaZapis(true); else wejdzDoGry(); }} naNowa={() => doEkranu("nowa", "Nowa kariera")} naWczytaj={() => doEkranu("wczytaj", "Wczytaj grę")} naSzybki={() => doEkranu("szybki", "Szybki mecz")} naWyzwania={() => doEkranu("wyzwania", "Wyzwania")}
         metaKZ={metaMenuZawodnika()} naKontynuujKZ={kontynuujKZ} naNowyZawodnik={nowyZawodnik} naWczytajKZ={() => doEkranu("wczytajZawodnik", "Wczytaj zawodnika")} />}
       {/* ekrany spoza kariery na szerokim ekranie: wyśrodkowany panel (formularze i listy nie rozciągają się na 1920 px) */}
       {ekran === "szybki" && <ObszarTresci maks={1100}><SzybkiMecz onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}

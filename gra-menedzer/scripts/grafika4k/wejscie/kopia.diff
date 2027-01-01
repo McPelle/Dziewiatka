@@ -1,0 +1,189 @@
+--- a/src/ui/mecz3d/MeczGrany3D.tsx
++++ b/src/ui/mecz3d/MeczGrany3D.tsx
+@@ -66,7 +66,7 @@
+ import { powitanieSpikera } from "../three/realizm3d/powitanieSpikera"; // 2.1.25: powitanie spikera — wspólne ze starą sceną
+ import { grajMotywPrzedmeczu } from "../hymnPrzedmeczu"; // 2.1.25: motyw przedmeczowy — wspólny z ekranem „Rozpocznij mecz” // 2.1.25: jedna flaga „trwa przedmecz” (lekki plik, bez three.js)
+ import { dodajRekwizyty, type Rekwizyty } from "./rekwizytySedziow";
+-import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
++import { gestStudia, maKlipStudia } from "../three/sedziowie3d"; import { EMOCJE as __EM } from "../three/twarzModelu"; (window as any).__EMOCJE = __EM;
+ import { dresAsystenta } from "../ubior3d";
+ import { dnaOsoby } from "../../engine/dna";
+ import { parametryKlubowegoAsystenta3d, parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
+@@ -482,6 +482,7 @@
+         const n = HALA.h.projekt(sd);
+         const pr = projektZOpcji({ baza, dodatek, wzor: wzor ?? "jednolity", spodenki, getry, kolnierz, bramkarz: br, sponsorzy: n.sponsorzy, naszywki: n.naszywki, herb: n.herb ?? null });
+         const cR = document.createElement("canvas"), tR = new THREE.CanvasTexture(cR); tR.colorSpace = THREE.SRGBColorSpace; tR.anisotropy = 8; rekawyHali.set(pt, tR);
++        if ((window as any).__marka && sd === 0 && !br) (pr as any).wyglad = { ...((pr as any).wyglad ?? {}), kolorNumerow: "#1d3c86" }; /* EWNUM */
+         pt.napisy = napisyProjektu(pr); pr.nazwisko = " "; // 2.3.0: numer i nazwisko w tkaninie (nadrukKoszulki)
+         void Promise.all([malujProjekt(pr, 1024, cv, { rekawy: "osobno" }), malujRekawy(pr, 512, cR, { opaska3d: true, opaskiDrugie3d: true })]).then(async () => { for (const t of [tex, tR]) if (!(await skompresuj(t))) t.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
+         return pt;
+@@ -517,7 +518,7 @@
+           kit: { baza: kos, dodatek: dod, wzor: kit?.wzor, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, kolnierz: (kit as { kolnierz?: string } | undefined)?.kolnierz } };
+         const oh = { ...(!z && HALA ? wyglad3D(osobaBezKadry(id, br), { poziom: m.poziom }) : {}), ...opcjeZHakow(kh) }; /* 2.2.0: zawodnik AI hali i plaży — własna osoba */ // po wyglądzie, przed regułami dyscypliny (plaża boso, podeszwa halowa wygrywa), kolorami kompletu i numerem
+         const paraBr = !br ? {} : !zPara ? { rekawiczki: undefined, rekawiceBr: undefined } : oh.rekawiceBr ? { rekawiczki: oh.rekawiczki, rekawiceBr: oh.rekawiceBr, rekawiceMarka: oh.rekawiceMarka } : {};
+-        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...paraBr, ...((oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP ? { korki: (oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP } : {}), ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
++        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...paraBr, ...((oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP ? { korki: (oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP } : {}), ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), /* EWNR */ nr: (window as any).__marka && (window as any).__ster === id ? 9 : oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: (window as any).__marka && (window as any).__ster === id ? "Dziewiątka" : oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+         { const tR = pt && rekawyHali.get(pt); if (tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt!.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
+         // opaska kapitana (Przepis 4 — 11 × 11 i hala / plaża): 11 × 11 — hierarchia kapitanów silnika; hala — kapitan z protokołu
+         // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)
+@@ -831,7 +832,7 @@
+             if (sc && sc.sd === c.sd && Math.hypot(c.p[0] - sc.p[0], c.p[1] - sc.p[1]) < 2.6 && Math.hypot(c.v[0], c.v[1]) < 1.5) { p.poza = "radosc"; p.pozaT = Math.max(p.pozaT, 0.3); } } }
+           { const vw = Math.hypot(c.v[0], c.v[1]), tw = od.wolaPilke.get(id); if (tw !== undefined && od.t - tw < 1.4 && vw < 2.6) gestStudia(p, "wolaPilke", 0.2); }
+           if (p.rig) p.rig.zmeczenieTwarzy = Math.min(1, c.zmecz * 1.3 + Math.max(0, (m.min ?? 0) / (HALA ? 40 : 90) - 0.08) * 0.85); // pot, zadyszka i rumieniec twarzy (bez wpływu na ruch)
+-          animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
++          { const G = (window as any).__scenka?.o[id]; if (G?.klip) gestStudia(p, G.klip, 0.5); if (G && !G.klip) { p.poza = "stoi" as never; p.pozaT = 0; } animuj(p, G ? (G.v ?? 0) : Math.hypot(c.v[0], c.v[1]), dt); if (G?.klip && G.t !== undefined && p.rig?.jednorazowa) { const ak = p.rig.akcje[p.rig.jednorazowa]; if (ak) { ak.timeScale = 0; ak.time = Math.min(G.t, ak.getClip().duration - 0.01); } } }
+           // wysokość: animuj zeruje korzeń modelu (y = 0) — ciało w powietrzu z rdzenia (Cialo.y), minus lot zawarty w klipie „glowka”
+           // (bez podwójnego wyskoku); klip trzymany w czasie rdzenia (szczyt = kontakt), niezależnie od dopasowania startu akcji
+           if (p.rig) {
+@@ -852,6 +853,7 @@
+               if (d < R) { const k = (R - d) / Math.max(d, 0.05); tx += (d > 0.01 ? dx : 0.01) * k; tz += dz * k; } }
+             if (!u.odsun && !tx && !tz) continue; const o = u.odsun ?? [0, 0], w = Math.min(1, dt * 12); o[0] += (tx - o[0]) * w; o[1] += (tz - o[1]) * w;
+             if (Math.abs(o[0]) + Math.abs(o[1]) > 1e-3 || tx || tz) { u.odsun = o; p.g.position.x += o[0]; p.g.position.z += o[1]; } else delete u.odsun; } }
++        { const SC = (window as any).__scenka; if (SC) for (const [id, p] of postacie) { const G = SC.o[id]; if (!G) { if (SC.sami) p.g.visible = false; continue; } p.g.visible = true; p.g.position.set(G.x, G.y ?? 0, G.z); p.g.rotation.y = G.rot ?? 0; if (G.wzrok) (p.twarzM as any)?.zywa?.wymusWzrok(G.wzrok); if (G.mina && (p as any).__mina !== G.mina) { (p as any).__mina = G.mina; (p as any).emocjaT = G.mina; p.twarzM?.ustawEmocje((window as any).__EMOCJE[G.mina] ?? {}, 0.1); } } }
+         for (const [id, c] of od.sedziowie) {
+           const p = sedziowie3d.get(id) ?? dodajSedziego(id), it = od.intencjeSedziow.get(id), vs = Math.hypot(c.v[0], c.v[1]);
+           p.g.position.set(c.p[0] * f, 0, c.p[1] * f); p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
+@@ -894,6 +896,8 @@
+           // w powtórce przesunięcie z bufora (wyżej), a wygładzenie stoi — po powrocie do gry ciągnie się dalej bez skoku
+           if (!kl) { const ko = 1 - Math.exp(-dt * 10); oslP[0] += (ox - oslP[0]) * ko; oslP[1] += (oz - oslP[1]) * ko;
+             pilka.position.x += oslP[0] * f; pilka.position.z += oslP[1] * f; bufor.przesuniecie(Math.min(nrKl0, bufor.licznik - 1), oslP[0] * f, oslP[1] * f); } } // także bez kroku: klatka trzyma ostatni obraz
++        { const SC = (window as any).__scenka; if (SC?.dod) for (const D of SC.dod) { const p = D.p; if (!p.g.parent) scena.add(p.g); p.g.position.set(D.x, D.y ?? 0, D.z); if (D.klip) gestStudia(p, D.klip, 0.5); animuj(p, D.v ?? 0, dt); p.g.position.set(D.x, D.y ?? 0, D.z); p.g.rotation.y = D.rot ?? 0; if (D.klip && D.t !== undefined && p.rig?.jednorazowa) { const ak = p.rig.akcje[p.rig.jednorazowa]; if (ak) { ak.timeScale = 0; ak.time = Math.min(D.t, ak.getClip().duration - 0.01); } } if (D.wzrok) (p.twarzM as any)?.zywa?.wymusWzrok(D.wzrok); if (D.mina && (p as any).__mina !== D.mina) { (p as any).__mina = D.mina; p.twarzM?.ustawEmocje((window as any).__EMOCJE[D.mina] ?? {}, 0.1); } } if (SC?.skalaP) pilka.scale.setScalar(SC.skalaP); }
++        { const SC = (window as any).__scenka; if (SC?.pilka) pilka.position.set(SC.pilka[0], SC.pilka[1], SC.pilka[2]); if (SC?.sami) for (const [, p] of sedziowie3d) p.g.visible = false; }
+         if (narz.diagPilki) narz.diagPilki.push([kl ? nrOdtw : bufor.licznik - 1, pilka.position.x, pilka.position.y, pilka.position.z, kl ? (ogI >= 0 ? 2 : 1) : 0, kl ? Math.hypot(kl.osl[0], kl.osl[1]) : Math.hypot(oslP[0], oslP[1])]); // pomiar: piłka powtórki = piłka na żywo
+         obrotP.klatka(pilka, kl ? kl.t : od.t, R_PILKI * 1.6 * pilka.scale.x, R_PILKI * 1.6, kl ? null : od.pilka.w, f, !kl && !!od.przy && bp[1] > 0.3);
+         ustawCien(cienP, pilka.position, R_PILKI * 1.6, 1.6); // piłka rysowana 1,6 × R: plama w tej samej skali
+@@ -944,6 +948,7 @@
+         if (sc && !powt && rez.teraz.rodzaj === "tv") { pierscien.visible = true; pierscien.position.x = sc.p[0] * f; pierscien.position.z = sc.p[1] * f; pierscien.rotation.y = Math.atan2(sc.h[0] * f, sc.h[1] * f); } else pierscien.visible = false;
+         const zn = znacznik.current as unknown as HTMLElement | null;
+         if (zn && sc) { const v = new THREE.Vector3(sc.p[0] * f, 2.35, sc.p[1] * f).project(kamera); zn.style.transform = `translate(${((v.x + 1) / 2) * W() - zn.offsetWidth / 2}px, ${((1 - v.y) / 2) * H() - zn.offsetHeight}px)`; zn.style.opacity = v.z < 1 ? "1" : "0"; }
++        (window as any).__scenka?.rys?.(scena, kamera, u, THREE, narz);
+         cienieKadru(); // bez mapy cieni (szczebel „niska”, słaby telefon) — nic nie liczy
+         u!.renderer.info.autoReset = false; u!.renderer.info.reset(); // suma wszystkich przejść (kompozytor) w jednej klatce
+         zywa?.klatka({ t: kl ? kl.t : od.t, powtorka: !!powt, kamera, pilka: pilka.position, osoby: osobyNaw(), wysPx: u!.renderer.domElement.height });
+--- a/src/ui/mecz3d/ubiorPostaci.ts
++++ b/src/ui/mecz3d/ubiorPostaci.ts
+@@ -152,6 +152,7 @@
+  *  2.2.0: zasłony sponsorów UEFA i osobny wariant z naszywką debiutu w LM; opaska kapitana jest bryłą 3D sceny. Lekka scena i hala — bez projektu. */
+ function projektKompletu(k: KontekstPostaci): { pt: ProjektTekstura; rekawy: THREE.Texture } | null {
+   if (k.lekka || k.hala || typeof document === "undefined") return null;
++  if ((globalThis as any).__bezSponsora && k.sd === 0 && !k.bramkarz) k = { ...k, kit: { ...k.kit, baza: "#f3f4f6", dodatek: "#c4303a", wzor: "jednolity", spodenki: "#c4303a", getry: "#f3f4f6", kolnierz: undefined } } as never; /* __kitMarki */
+   const p = pamiecMeczu(k), kl = kluczProjektu(k, p);
+   if (p.projekty.has(kl)) return p.projekty.get(kl)!;
+   let wynik: { pt: ProjektTekstura; rekawy: THREE.Texture } | null = null;
+@@ -165,9 +166,10 @@
+       // sponsor na piersi rozmyty i nieczytelny, znak producenta jak dwa kwadraty.
+       const u4k = parametryAktywne().profil === "ultra", [Rp, Rr] = bokiKompletu(u4k, k.bramkarz, zrodlo4k);
+       if (u4k) { zarejestrujTeksture(tex, { nazwa: "stroj-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rp, 2 * Rp) }); zarejestrujTeksture(texR, { nazwa: "rekawy-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rr, Rr) }); }
+-      const pt: ProjektTekstura = { tex, gotowe: { value: 0 } };
++      const pt: ProjektTekstura = { tex, gotowe: { value: 0 } }; if (k.sd === 0) (globalThis as any).__kitDom = JSON.stringify({ kit: k.kit, ed: sm.edycjaProjektu }).slice(0, 900);
+       const pr = projektZOpcji({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: (k.kit.wzor ?? "jednolity") as never, spodenki: k.kit.spodenki || k.kit.dodatek, getry: k.kit.getry || k.kit.baza, kolnierz: k.kit.kolnierz,
+-        bramkarz: k.bramkarz, sponsorzy: sponsorzyNaMecz(k.s, k.m, k.sd, sm), naszywki: (kl.endsWith("|deb") && naszywkiDebiutu(sm)) || sm.projekt, edycja: k.bramkarz ? undefined : sm.edycjaProjektu, herb: sm.herb ?? herbDruzyny(k) ?? null });
++        bramkarz: k.bramkarz, sponsorzy: sponsorzyNaMecz(k.s, k.m, k.sd, sm), naszywki: (globalThis as any).__bezSponsora && k.sd === 0 ? undefined : (kl.endsWith("|deb") && naszywkiDebiutu(sm)) || sm.projekt, edycja: k.bramkarz || (globalThis as any).__bezSponsora ? undefined : sm.edycjaProjektu, herb: sm.herb ?? herbDruzyny(k) ?? null });
++      if ((globalThis as any).__bezSponsora && k.sd === 0 && !k.bramkarz) (pr as any).wyglad = { ...((pr as any).wyglad ?? {}), kolorNumerow: "#1d3c86" };
+       pt.napisy = napisyProjektu(pr); pr.nazwisko = " "; // 2.3.0: numer i nazwisko maluje tkanina każdego zawodnika (nadrukKoszulki); sponsor nad nazwiskiem zostawia na nie miejsce
+       void Promise.all([malujProjekt(pr, Rp, c, { rekawy: "osobno" }), malujRekawy(pr, Rr, cR, { opaska3d: true, opaskiDrugie3d: true })])
+         .then(async () => { for (const t of [tex, texR]) if (!(await skompresuj(t))) t.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
+--- a/src/ui/mecz3d/PowlokaPozioma.tsx
++++ b/src/ui/mecz3d/PowlokaPozioma.tsx
+@@ -33,7 +33,7 @@
+ 
+ export function PowlokaPozioma({ children }: { children: ReactNode }) {
+   const { width: sw, height: sh } = useWindowDimensions();
+-  const obrot = sh > sw; // pionowy ekran → układ poziomy obrócony o 90° zgodnie z ruchem wskazówek zegara
++  const obrot = sh > sw && !(globalThis as any).__bezObrotu; // pionowy ekran → układ poziomy obrócony o 90° zgodnie z ruchem wskazówek zegara
+   const W = obrot ? sh : sw, H = obrot ? sw : sh;
+   const [podpowiedz, setPodpowiedz] = useState(false);
+   const css = strefyCss();
+--- a/src/ui/mecz3d/realiaMeczu.ts
++++ b/src/ui/mecz3d/realiaMeczu.ts
+@@ -19,6 +19,7 @@
+ }
+ /** Sponsorzy na koszulce drużyny w tym meczu — bez zasłoniętych (UEFA, wyjazd do kraju z zakazem branży). */
+ export function sponsorzyNaMecz(s: StanGry, m: MeczLive, sd: 0 | 1, sm: StrojMeczu): StrojMeczu["reklamy"]["naKoszulce"] {
++  if ((globalThis as any).__bezSponsora && sd === 0) return {} as never;
+   const r = sm.reklamy;
+   try { if (sd === 1 && zaslonyDotycza(r.rozgrywki.rodzaj, m.gosc.klubId, s.mojKlub)) { const z = zaslonyUefa(s); if (z) return zaslonNaKoszulce(r.naKoszulce, r.ekspozycja, z.sponsorzy); } } catch { /* bez zasłon */ }
+   return r.naKoszulce;
+--- a/scripts/mecz3d/harness.tsx
++++ b/scripts/mecz3d/harness.tsx
+@@ -22,7 +22,7 @@
+ import { stworzWlasnyKlub } from "../../src/engine/wlasnyKlub";
+ import { rozpocznijKariere } from "../../src/engine/sezon";
+ import { barwyKlubu } from "../../src/data/barwy"; import { sektorGosci } from "../../src/engine/kibice"; import { ekipyWsparcia } from "../../src/engine/kibiceRelacje/wsparcie";
+-import { zKompletemSedziow } from "../../src/ui/three/strojSedziego3d";
++import { TARCZA_EW1 as LOGO_TARCZA } from "../../src/ui/zasoby/tarczaEw1"; import { zKompletemSedziow } from "../../src/ui/three/strojSedziego3d";
+ 
+ /** #hala=futsal|plaza: test ścieżki hali (mostFP) na prostym obiekcie testowym — właściwa hala / arena: sesja 3 (stadionFP). */
+ function profilTestowy(d: "futsal" | "plaza"): ProfilSceny {
+@@ -38,8 +38,11 @@
+       return { grupa: g, kibiceBaza: new Float32Array(0), reflektory: [], siatki: [], aktualizuj: () => {} }; } };
+ }
+ 
++import { stworzPostac as __sp, animuj as __an } from "../../src/ui/three/zawodnik3d"; import { opcjePostaciSztabu as __os, ubierzSztab as __us, ubiorSztabuZBarw as __ub } from "../../src/ui/ubiorSztabu3d"; import { budowaOsoby as __bo } from "../../src/engine/budowa"; import { ustawLodSceny as __ls } from "../../src/ui/three/lodKsztalt";
++(window as any).__EW = { ls: __ls, trener(nr: number, gora = "garnitur", temp = 12, wiek = 47) { for (let k = 0; k < 400; k++) { const id = `ew-${nr}-${k}`, ub: any = __ub(1, ["#0b1a3a", "#ffc93c"], { baza: "#0b1a3a", dodatek: "#ffc93c" }, "trener", id, temp); if (ub.gora !== gora) continue; const d = Math.imul(nr * 131 + 7, 2654435761) >>> 0; const p = __sp({ model: true, cywil: true, rola: "trener", seed: nr, dna: d, osoba: id, nr: 0, budowa: __bo({ id, dna: d, wzrost: 183, waga: 80 } as any, "trener" as any, { wiek }), ...__os(ub), twarzOs: { dna: d, seed: id, wiek, kraj: "Polska", rola: "trener", plec: "M" } } as never); __us(p, ub); return p; } return null; } };
+ const q = new URLSearchParams(location.hash.slice(1)); if (q.get("kombinezony")) (globalThis as any).__kombinezony = true; // #kombinezony=1 — cała grupa pirotechników w białych kombinezonach
+ let a = 42; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
++function __zmarka(x: any, tak: boolean) { if (tak) x.dom = { ...x.dom, pole: { ...x.dom.pole, baza: "#f3f4f6", dodatek: "#c4303a", wzor: "jednolity", wzorSvg: undefined, spodenki: "#c4303a", getry: "#f3f4f6", nazwa: "Dziewiątka", kolnierz: undefined } }; return x; }
+ async function start() {
+ // #kreator=slaskie-c-zabrze&barwy=7a1fa2-ffd400 — klub z kreatora w najniższej lidze ścieżki (dom), droga jak w grze: stworzWlasnyKlub → rozpocznijKariere; &poziom=N — ten sam klub po awansie
+ const sciezkaK = q.get("kreator") ? SCIEZKI.find((x) => x.id === q.get("kreator")) : undefined; let klubK: string | null = null;
+@@ -82,7 +85,9 @@
+ m.kultura ??= { dom: kulturaTrybun(s, s.kluby[m.dom.klubId]), gosc: kulturaTrybun(s, s.kluby[m.gosc.klubId]) }; // jak w grze (MeczNaZywo) — bez tego trybuny bez flag
+ if (q.get("bezpiro")) (m as any).oprawyPlan = []; /* sama płachta z części „s”, bez dymu z zaplanowanego pokazu */ (window as any).__mecz = { s, m }; /* po jednej oprawie kadry każdego rodzaju i wędrująca (zrzuty --akcje --czesc k) */ (window as any).__oprawyKadry = () => { const w = new Map<string, any>(); for (const r of ["Niemcy", "Holandia", "Litwa", "Malta", "Szkocja", "Walia", "Czechy", "Dania", "Austria", "Norwegia", "Francja", "Belgia", "Irlandia", "Turcja"]) for (const o of planKadryPolski(2026, r, "gospodarzy", 2)) if (!w.has(o.id.split("|")[1])) w.set(o.id.split("|")[1], o); const kl = s.ligi[0].kluby.map((id: number) => ({ klub: s.kluby[id].nazwa })); w.set("wedrujaca", projektWedrujacej(s, s.kluby[para[0]], 7, kl.slice(1, 5) as never)); return [...w]; }; (window as any).__oprawy = (n: number, wsz = false) => { const l: any[] = []; for (let i = 0; i < n * 6 && l.length < n; i++) for (const p of planOpraw(s, s.kluby[para[0]], s.kluby[para[1]], { derby: "Derby", zgoda: null, gosci: 800, silaD: 0.95, silaG: 0.7, widzowie: +(q.get("poziom") ?? "1") > 5 ? 180 : +(q.get("poziom") ?? "1") > 1 ? 5000 : 30000 } as any)) if (p.sektor === "gospodarzy" && (wsz ? !["szaliki", "flagi_na_kijach", "folie", "kartoniada"].includes(p.o.rodzaj) : p.o.rodzaj === "sektorowka")) l.push(p.o); return l; };
+ // stroje jak w grze (MeczNaZywo / PowtorkaSkrotu3D): dobór wg uchwały PZPN (bez kolizji barw, bramkarz kontrastuje) + komplet sędziów
+-const stroje = zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, m.puchar?.nazwa);
++const __marka = q.get("marka"); if (__marka) { const kd = s.kluby[para[0]]; kd.herbWlasny = LOGO_TARCZA; kd.barwyWlasne = ["#f3f4f6", "#c4303a"]; for (const id of m.dom.naBoisku) if (s.zawodnicy[id]?.numer === 9) s.zawodnicy[id].numer = 29; const h = s.zawodnicy[ster]; h.nazwisko = "Dziewiątka"; h.numer = 9; (window as any).__bezSponsora = true; }
++(window as any).__ster = ster;
++const stroje = __zmarka(zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, m.puchar?.nazwa), !!__marka);
+ createRoot(document.getElementById("root")!).render(
+   <div style={{ position: "absolute", inset: 0 }}>
+     <MeczGrany3D s={s} m={m} stroje={stroje} szczebel={q.get("szczebel") ? +q.get("szczebel")! : undefined} sterowany={ster} pogoda={(q.get("pogoda") as any) ?? undefined} data={q.get("data") ? new Date(q.get("data")!) : undefined} widzowie={q.get("widzowie") ? +q.get("widzowie")! : undefined} noc={q.get("noc") === "1" ? true : q.get("noc") === "auto" ? undefined : false} godz={q.get("godz") ?? undefined} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")} aiSesji6={q.get("ai6") !== "0"} regulatorStaly={q.get("staly") === "1"} czasNaKlatke={() => (window as any).__klatka ?? 0.05}
+--- a/scripts/futsalPlaza3d/harnessHali.tsx
++++ b/scripts/futsalPlaza3d/harnessHali.tsx
+@@ -15,7 +15,7 @@
+ import "../../src/ui/mecz3d/ubiorPostaci"; // haki ubioru i emocji jak w aplikacji (ui/leniwe/trojwymiar)
+ import "../../src/ui/mecz3d/emocjePostaci";
+ import "../../src/ui/three/otoczenieNowejSceny"; // jak w grze (leniwe/trojwymiar): hak otoczenia — kibice z bliska
+-import { ustawStroj } from "../../src/engine/futsalPlaza/stroje";
++import { TARCZA_EW1 as LOGO_TARCZA } from "../../src/ui/zasoby/tarczaEw1"; import { ustawStroj } from "../../src/engine/futsalPlaza/stroje";
+ import { scenaMeczuFP } from "../../src/ui/futsalPlaza/scenaMeczuFP";
+ import { HERBY_FUTSAL } from "../../src/data/herbyFutsal";
+ import { herbKadry, naszywkiProjektu } from "../../src/ui/naszywkiObraz"; import { kodKadry, wczytajHerbyFederacji } from "../../src/ui/reprezentacje/herbFederacji";
+@@ -29,6 +29,8 @@
+ import { TransmisjaFP } from "../../src/ui/futsalPlaza/transmisjaFP";
+ import { sluchajZdarzen3D } from "../../src/ui/three/zdarzenia3d";
+ 
++import { stworzPostac as __sp, animuj as __an } from "../../src/ui/three/zawodnik3d"; import { opcjePostaciSztabu as __os, ubierzSztab as __us, ubiorSztabuZBarw as __ub } from "../../src/ui/ubiorSztabu3d"; import { budowaOsoby as __bo } from "../../src/engine/budowa"; import { ustawLodSceny as __ls } from "../../src/ui/three/lodKsztalt";
++(window as any).__EW = { ls: __ls, trener(nr: number, gora = "garnitur", temp = 12, wiek = 47) { for (let k = 0; k < 400; k++) { const id = `ew-${nr}-${k}`, ub: any = __ub(1, ["#0b1a3a", "#ffc93c"], { baza: "#0b1a3a", dodatek: "#ffc93c" }, "trener", id, temp); if (ub.gora !== gora) continue; const d = Math.imul(nr * 131 + 7, 2654435761) >>> 0; const p = __sp({ model: true, cywil: true, rola: "trener", seed: nr, dna: d, osoba: id, nr: 0, budowa: __bo({ id, dna: d, wzrost: 183, waga: 80 } as any, "trener" as any, { wiek }), ...__os(ub), twarzOs: { dna: d, seed: id, wiek, kraj: "Polska", rola: "trener", plec: "M" } } as never); __us(p, ub); return p; } return null; } };
+ const q = new URLSearchParams(location.hash.slice(1));
+ let a = 42; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+ /** gotowa = scena 3D zbudowana (window.__rdzen — jak onGotowe w Mecz3DFP) */
+@@ -45,12 +47,14 @@
+   const dom = L.druzyny[m.a]; const ob = obiektDruzyny(s, dom.nazwa, dom.miasto ?? "", d, L.poziom); if (q.get("zapelnienie")) (ob as any).zapelnienie = +q.get("zapelnienie")!; // odbiór frekwencji
+   /* mecz kadr: ?nazwy=Polska,Hiszpania — stroje, herby i koło środkowe jak w Mecz3DFP */ const kadry = q.get("nazwy")?.split(",") as [string, string] | undefined; if (kadry) await wczytajHerbyFederacji();
+   const nz = kadry ?? [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const hu = (n: string) => { const kk = kodKadry(n); if (kk) return herbKadry(kk) ?? null; const x = HERBY_FUTSAL[n] as any; return typeof x === "string" ? x : x?.uri ?? x?.default ?? null; };
+-  const herbSrodka = d === "futsal" && q.get("herbSrodka") !== "0" ? hu(nz[0]) ?? undefined : undefined; // jak Mecz3DFP (2.1.27)
++  const herbSrodka = d === "futsal" && q.get("herbSrodka") !== "0" ? (q.get("marka") ? LOGO_TARCZA : hu(nz[0])) ?? undefined : undefined; // jak Mecz3DFP (2.1.27)
+   if (kadry) (ob as any).kadry = kadry.map((n) => ubiorKadry(n)); if (kadry) (ob as any).plotna = plotnaMeczuFP(kadry, d as any, q.get("mecz") ?? "1", Object.values(s.kluby));
+   const sc = scenaMeczuFP(s, L, 0, m, { ...(ob as any), ...(herbSrodka ? { herbSrodka } : {}) }, nz as [string, string], { faza: (q.get("faza") as any) ?? undefined, kadra: q.get("kadra") === "1" });
+   const p0 = sc.hala.projekt; sc.hala.projekt = (sd) => ({ ...(p0?.(sd) ?? {}), herb: hu(nz[sd]), naszywki: naszywkiProjektu(naszywkiFP(s, L, nz[sd])) });
+   if (q.get("stroj")) for (const id of [...sc.hala.zrodlo.sklady.flat(), ...(sc.hala.zrodlo.lawka ?? []).flat()]) ustawStroj(s, id, d, q.get("stroj")!, q.get("kolorStroju") ?? "czerwony"); // #stroj=halowki|halowkiTurf|boso|opaski&kolorStroju=… — wybór z zakładki „Hala i plaża” (H49)
+   if (q.get("lotny")) { const mi = sc.hala.zrodlo.minuta; sc.hala.zrodlo.minuta = (min) => ({ ...mi(min), lotny: [true, true] }); } // 2.2.0 #lotny=1: lotny bramkarz obu drużyn od pierwszej minuty (zrzuty stroju)
++  if (q.get("marka")) { const ewZaw = (sc.hala as any).zawodnik, H9 = (sc.hala as any).zrodlo.sklady[0][2]; (window as any).__ster = H9; (sc.hala as any).zawodnik = (id: string) => id === H9 ? { ...(ewZaw?.(id) ?? {}), numer: 9, nazwisko: "Dziewiątka" } : ewZaw?.(id); }
++  if (q.get("marka")) { const P0 = sc.hala.projekt!; sc.hala.projekt = (sd: any) => sd === 0 ? ({ ...(P0(sd) ?? {}), herb: LOGO_TARCZA, sponsorzy: {}, naszywki: undefined }) as any : P0(sd); const x = (sc as any).stroje; if (x?.dom?.pole) x.dom = { ...x.dom, pole: { ...x.dom.pole, baza: "#f3f4f6", dodatek: "#c4303a", wzor: "jednolity", wzorSvg: undefined, spodenki: "#c4303a", getry: "#f3f4f6" } }; (window as any).__marka = JSON.stringify(x)?.slice(0, 400); }
+   (window as any).__mecz = { s, L, m, ob };
+   // 2.1.27 (zrzuty nagrań MŚ, --nagrania): zdarzenia szyny 3D do okna i techniki goli z minut silnika (przewrotka / wolej wg relacji)
+   if (q.get("nagrania")) { const zd: any[] = ((window as any).__zd = []); sluchajZdarzen3D((z: any) => { zd.push({ ...z, tw: performance.now() }); if ((window as any).__pauza?.(z)) (window as any).__klatka = 0; }); // pauza w klatce zdarzenia
+--- a/src/ui/three/pilkarzModel.ts
++++ b/src/ui/three/pilkarzModel.ts
+@@ -1393,8 +1393,8 @@
+   const rig: Rig = { but: o.boso ? null : { model: kolB.spod?.model ?? podeszwaDomyslna(rodzajS, h0) }, przodGlowy, bokGlowy, syl, gen, faza: ((h0 >>> 9) % 1000) / 1000, czesci, korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, przyCiele, wStaniu, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, ...(dlonie ? { dlonie } : {}), stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr, skarpety: matSkarpet, skarpetyWKolorGetra: !!matSkarpet && skarp.kolor.toLowerCase() === o.getry.toLowerCase() }, falowanie };
+   // mikser z rysowania: haczyk na KAŻDEJ siatce ze szkieletem (raz na klatkę) — przy LOD 1/2 siatki LOD 0 są ukryte i sam
+   // haczyk na pierwszej z nich nie odpalał miksera (dalecy zawodnicy w kamerze TV bez animacji; poprawka S4, G4.25)
+-  { let klatka = -1; const hak = (rend: THREE.WebGLRenderer, _s: THREE.Scene, cam: THREE.Camera) => { const f = rend.info.render.frame; if (f === klatka) return; klatka = f; const n0 = statRigow.n; klatkaRig(rig, cam);
+-      if (statRigow.n !== n0) { const sz = new Set<THREE.Skeleton>(); korzen.traverse((x) => { const q = x as THREE.SkinnedMesh; if (q.isSkinnedMesh && q.visible) sz.add(q.skeleton); }); sz.forEach((q) => q.update()); } }; // three liczy macierze szkieletu przed tym hakiem: skóra była o klatkę starsza niż to, co przypięte do kości (włosy, plaster i opaska rozjeżdżały się z twarzą)
++  { let klatka = -1; const hak = (rend: THREE.WebGLRenderer, _s: THREE.Scene, cam: THREE.Camera) => { const f = rend.info.render.frame; if (f === klatka) return; klatka = f; const n0 = statRigow.n; klatkaRig(rig, cam); const ewP = (globalThis as any).__pozaPo?.(rig) === true;
++      if (statRigow.n !== n0 || ewP) { const sz = new Set<THREE.Skeleton>(); korzen.traverse((x) => { const q = x as THREE.SkinnedMesh; if (q.isSkinnedMesh && q.visible) sz.add(q.skeleton); }); sz.forEach((q) => q.update()); } }; // three liczy macierze szkieletu przed tym hakiem: skóra była o klatkę starsza niż to, co przypięte do kości (włosy, plaster i opaska rozjeżdżały się z twarzą)
+     korzen.traverse((x) => { if (!(x as THREE.SkinnedMesh).isSkinnedMesh) return; const kol = x.name === "kolnierzSzyi2118" ? x.onBeforeRender : null; /* kołnierz sam bierze kolor i budowę z koszulki */ x.onBeforeRender = (kol ? function (this: THREE.Object3D, ...a: unknown[]) { (kol as (...b: unknown[]) => void).apply(this, a); (hak as unknown as (...b: unknown[]) => void)(...a); } : hak) as unknown as THREE.Object3D["onBeforeRender"]; }); }
+   ustawLod(g, poziom);
+   return { g, rig };

@@ -227,6 +227,13 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
       const aK = mK[ik], aS = mS[dS[nm]], d = new Float32Array(zrodla.length * 3); let maks = 0;
       zrodla.forEach(([viK, viS, tK], i) => { for (let c = 0; c < 3; c++) { const v = (viK >= 0 ? aK.getComponent(viK, c) : 0) * tK + (viS >= 0 ? aS.getComponent(viS, c) : 0) * (1 - tK); d[i * 3 + c] = v; maks = Math.max(maks, Math.abs(v)); } });
       for (let j = 0; j < NR; j++) for (let c = 0; c < 3; c++) { const a = Array.from({ length: NA }, (_, k) => d[(k * NR + j) * 3 + c]); fourier(a, nm === "kobieta" ? 4 : 6); for (let k = 0; k <= NA; k++) d[(k * NR + j) * 3 + c] = a[k % NA]; }
+      if (nm === "kobieta") { // szyja kobiety idzie w morfie w górę, a koszulka w dół: górny brzeg rozciągał się po bokach w sterczące rogi. Cały ściągacz jedzie w pionie ze szwem na koszulce, a górny brzeg nie wchodzi w skórę i po bokach jest o 4 mm ciaśniejszy (skala kości szyi i tak go tam odsuwa)
+        const SX = Array.from({ length: SP.count }, (_, i) => [SP.getX(i) + aS.getX(i), SP.getY(i) + aS.getY(i), SP.getZ(i) + aS.getZ(i)] as const).filter((q) => q[1] > 1.45 && q[1] < 1.66 && Math.hypot(q[0] - cx, q[2] - cz) < 0.14), dr = new Array<number>(NA).fill(0);
+        for (let k = 0; k < NA; k++) { const a = (k / NA) * 2 * Math.PI - Math.PI, dy0 = d[k * NR * 3 + 1]; for (let j = 1; j < NR; j++) { const i = (k * NR + j) * 3; d[i + 1] = dy0 * 0.85 + d[i + 1] * 0.15; }
+          const i = (k * NR + ZEWN) * 3, x = poz[i] + d[i], y = poz[i + 1] + d[i + 1], z = poz[i + 2] + d[i + 2]; let rs = 0; for (const q of SX) { if (Math.abs(q[1] - y) > 0.009) continue; const e = Math.atan2(q[0] - cx, q[2] - cz) - a; if (Math.abs(Math.atan2(Math.sin(e), Math.cos(e))) < 0.17) rs = Math.max(rs, Math.hypot(q[0] - cx, q[2] - cz)); }
+          dr[k] = Math.min(0.008, Math.max(0, rs + 0.002 - Math.hypot(x - cx, z - cz))) - 0.0038 * Math.exp(-(((Math.abs(a) - 1.83) / 0.5) ** 2)); }
+        wygladz(dr, 5, 3); for (let k = 0; k < NA; k++) { const q = (k / NA) * 2 * Math.PI - Math.PI; for (let j = 1; j < NR; j++) { const i = (k * NR + j) * 3, w = Math.min(1, j / ZEWN); d[i] += Math.sin(q) * dr[k] * w; d[i + 2] += Math.cos(q) * dr[k] * w; } }
+        for (let j = 0; j < NR; j++) for (let c = 0; c < 3; c++) d[(NA * NR + j) * 3 + c] = d[j * 3 + c]; }
       if (maks > 1e-5) { nazwy.push(nm); morfy.push(new THREE.Float32BufferAttribute(d, 3)); }
     }
     if (morfy.length) { g.morphAttributes.position = morfy; g.morphTargetsRelative = kosz.geometry.morphTargetsRelative; g.userData.morfy = nazwy; } }

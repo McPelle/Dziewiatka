@@ -1,5 +1,6 @@
 // Zawodnik 3D z przegubami (biodra, kolana, ramiona) — animacja biegu, strzału, wślizgu, rzutu bramkarza i cieszynki.
 // Stroje: koszulka/spodenki/getry w barwach klubu, numer na plecach, osobny strój bramkarza; kolor skóry i włosów z nasionka.
+import { samChwyt } from "./chwyty";
 import * as THREE from "three";
 import { krojKolnierza3d } from "./krojKolnierza3d";
 import { dlugiRekaw3d } from "./rekawDlugi3d";
@@ -292,7 +293,7 @@ export function gest(p: Postac, reka: 0 | 1, kier: [number, number, number], w =
 /** Rekwizyt w dłoni (0 = prawa, 1 = lewa). Model: dziecko kości dłoni (oś +Y kości wzdłuż palców), postać proceduralna: przy dłoni stawu barku. */
 export function wDloni(p: Postac, reka: 0 | 1, ob: THREE.Object3D, wzdluz = 0.08) {
   const k = p.rig?.kosci[reka === 0 ? "hand_r" : "hand_l"];
-  if (k) { ob.position.y += wzdluz; k.add(ob); return; }
+  if (k) { if (samChwyt(p, reka, ob)) return; /* 2.4.0: palce trzymają przedmiot (chwyty.ts) */ ob.position.y += wzdluz; k.add(ob); return; }
   ob.position.y -= 0.56 + wzdluz; p.ramiona[reka].add(ob);
 }
 /** Rekwizyt na głowie (kask, kaptur). */

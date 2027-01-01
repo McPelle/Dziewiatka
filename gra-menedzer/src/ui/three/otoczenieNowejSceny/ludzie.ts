@@ -2,6 +2,7 @@
 // (index.ts). Moduły starej sceny podłączone bez kopii: realizm3d/lawkaMeczu3d, otoczenieMeczu (plan, sceneria3d, lawka),
 // osoby3d, ubiorSztabu3d, ubior3d, engine/ludzieSwiata (trwałe osoby świata), engine/generatorUbioru (wierzch rezerwowego).
 // Opis zasad i budżetu — nagłówek index.ts.
+import { zacisnijNa } from "../chwyty";
 import * as THREE from "three";
 import type { KontekstOtoczenia, KontekstPostaci } from "../../mecz3d/haki";
 import { strojRezerwowegoMeczu } from "../../mecz3d/ubiorPostaci";
@@ -211,7 +212,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       const id = `${rola === "lekarz" ? "lekarz" : "fizjo"}-${klubId}`, ub = ubiorSztabuSd(sd, rola, id);
       dodaj({ x: x0(sd) + (7 + i) * ROZ, z: zLaw, ry: Math.PI, siedzi: true, ...kolSztabu(ub) }, () => {
         const p = stworzPostac({ dna: osobaSztabuMeczu(s, klubId, rola === "lekarz" ? "lekarz" : "fizjo")?.dna ?? dnaOsoby("sztab", id), ...budowaSd(klubId, rola === "lekarz" ? "lekarz" : "fizjo", id), rola: "sztab", osoba: id, koszulka: "#1f8f4a", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 33 + i + (sd === "dom" ? 0 : 7), model: true, cywil: true, lekka: lekki, lod: 2, ...(ub ? opcjePostaciSztabu(ub, odzSd(sd)) : {}) });
-        if (ub) { ubierzSztab(p, ub, { ...odzSd(sd), lekka: lekki, mroz: Todcz < 2, koc: Todcz < -2 }); dodajAkcesoriaSztabu(p, ub); dodajCzapkeISzalik(p, ub); } return p; }, { siedzi: true, sd, karta: (roz) => { const os = osobaSztabuMeczu(s, klubId, rola === "lekarz" ? "lekarz" : "fizjo"); return akredytacjaOsoby({ id: os?.id ?? `${rola}-${klubId}`, imie: os?.imie, nazwisko: os?.nazwisko, rola }, roz); } });
+        if (ub) { ubierzSztab(p, ub, { ...odzSd(sd), lekka: lekki, mroz: Todcz < 2, koc: Todcz < -2 }); dodajAkcesoriaSztabu(p, ub, { siedzi: true }); dodajCzapkeISzalik(p, ub); } return p; }, { siedzi: true, sd, karta: (roz) => { const os = osobaSztabuMeczu(s, klubId, rola === "lekarz" ? "lekarz" : "fizjo"); return akredytacjaOsoby({ id: os?.id ?? `${rola}-${klubId}`, imie: os?.imie, nazwisko: os?.nazwisko, rola }, roz); } });
     });
     for (let i = 0; i < 2; i++) {
       const rola = i ? "asystent" : "kierownik", ub = ubiorSztabuSd(sd, rola, `sztab-${klubId}-${i}`);
@@ -271,7 +272,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     planSprzetuRealizacji(d.kamery, DL, SZ).kamery.forEach((kq, i) => {
       const opM = postacMeczu(s, m.dom.klubId, "operator", i), id = opM.osoba, sn = Math.sin(kq.rotY), cs = Math.cos(kq.rotY), y = kq.rodzaj === "rusztowanie" ? kq.y + 0.05 : 0;
       const os = dodaj({ x: kq.x + sn * ZA_KAMERA, z: kq.z + cs * ZA_KAMERA, ry: kq.rotY + Math.PI, ...(y ? { y } : {}), ...kolUbioru("operator", id, wOs) },
-        () => { const p = postacOsoby("operator", id, wOs, { dna: opM.dna, budowa: opM.budowa, seed: 1500 + i * 5, lekka: lekki, lod: 2 } as never, false); naGlowie(p, sluchawkiInterkomu()); return p; }); operatorzy.push({ os, x: kq.x, z: kq.z, rotY: kq.rotY, kat: kq.rotY, nr: (i + Math.floor(haszOsoby(idM) * 97)) % 3, i });
+        () => { const p = postacOsoby("operator", id, wOs, { dna: opM.dna, budowa: opM.budowa, seed: 1500 + i * 5, lekka: lekki, lod: 2 } as never, false); naGlowie(p, sluchawkiInterkomu()); zacisnijNa(p.rig, 0, "kij"); zacisnijNa(p.rig, 1, "kij"); return p; }); operatorzy.push({ os, x: kq.x, z: kq.z, rotY: kq.rotY, kat: kq.rotY, nr: (i + Math.floor(haszOsoby(idM) * 97)) % 3, i });
     });
   } catch { /* bez operatorów */ }
   const barwyDom = [kit("dom").baza, kit("dom").dodatek] as [string, string];

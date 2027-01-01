@@ -24,7 +24,7 @@ zarejestrujDiag("postacie", () => ({ kolejka: kolejka.dlugosc, pominiete, czasy:
 export function kluczPostaci(o: OpcjePostaci3D): string {
   const z = o.zawodnik;
   const os = z ? [z.id, z.dna, z.wiek, z.wzrost, z.waga, z.kraj, JSON.stringify(z.twarz ?? ""), wizerunekPoDna(z.dna)?.klucz ?? ""] : null;
-  return `p${WERSJA_OBRAZU_POSTACI}-${odciskZnany()}-` + haszKlucza(JSON.stringify([o.stroj, os, o.poziom ?? 0, o.osoba ?? "", o.pogoda ?? "lato", o.kat ?? null, o.szer, o.wys]));
+  return `p${WERSJA_OBRAZU_POSTACI}-${odciskZnany()}-` + haszKlucza(JSON.stringify([o.stroj, os, o.poziom ?? 0, o.osoba ?? "", o.pogoda ?? "lato", o.kat ?? null, o.szer, o.wys, ...(o.ujecie ? [o.ujecie, o.poza ?? ""] : [])]));
 }
 
 let odrzucone = 0;
@@ -36,6 +36,9 @@ export function obrazPostaciZPamieci(o: OpcjePostaci3D): string | null {
   const u = pamiec.zRam(kluczPostaci(o));
   return u && obrazSprawdzony(u) ? u : null;
 }
+
+/** Gotowy obraz o znanym kluczu (np. zapamiętany przy poprzednim uruchomieniu gry), bez liczenia nowego; null — już go nie ma. */
+export async function obrazPostaciPoKluczu(k: string): Promise<string | null> { const u = await pamiec.czytaj(k); return u && (await obrazWidoczny(u)) ? u : null; }
 
 /** Usuwa obraz z pamięci (RAM + IndexedDB) — następne obrazPostaci wyrenderuje go od nowa. */
 export function odrzucObrazPostaci(o: OpcjePostaci3D, u?: string | null) {

@@ -3,6 +3,7 @@
 //  • stojaki z zapasowymi piłkami (system wielu piłek w Ekstraklasie i I lidze: za bramkami i przy liniach),
 //  • pachołki strefy rozgrzewki rezerwowych (za linią końcową / przy linii),
 //  • płonąca raca na murawie (rzucona z sektora) — blask i dym, gaszona przez stewarda; czas życia sterowany z Mecz3D.
+import { zacisnijNa } from "../chwyty";
 import * as THREE from "three";
 import type { PlanOtoczenia } from "./plan";
 import { gestZgiety, type Postac } from "../zawodnik3d";
@@ -143,6 +144,7 @@ export function stanowiskoFotoreportera(postac: Postac, rodzaj: StanowiskoFoto =
   if (rodzaj !== "walizka") { const torba = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.24, 0.22), new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.95 })); torba.position.set(0.62, 0.12, -0.05); torba.rotation.y = 0.35; g.add(torba); } // torba ze sprzętem obok
   if (kleczy) g.position.y = OBNIZENIE_KLECZACEGO / (postac.g.scale.y || 1); // człowiek stoi niżej (y0), sprzęt zostaje na murawie
   g.traverse((o) => { o.castShadow = false; o.userData.wszystkieLod = true; }); // 2.2.0: plany średni i daleki chowały sprzęt, a człowiek siedział w powietrzu
+  zacisnijNa(postac.rig, 0, "telefon"); if (rodzaj !== "odpoczywa") zacisnijNa(postac.rig, 1, "obiektyw"); // 2.4.0: palce obejmują aparat i obiektyw
   postac.g.add(g); return g;
 }
 

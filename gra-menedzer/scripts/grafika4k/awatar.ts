@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { wczytajGlb } from "../silnik-ruchu/glbNode";
 import { PILKARZ_GLB } from "../../src/ui/three/modelPilkarza";
-import { poprawMorfyTwarzy } from "../../src/ui/three/twarzMeczu/ksztaltTwarzy4k";
+import { ksztaltPortretu, poprawMorfyTwarzy, ZASTAPIONE } from "../../src/ui/three/twarzMeczu/ksztaltTwarzy4k";
 import { parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "../../src/ui/three/twarzParametry";
 import { dnaOsoby } from "../../src/engine/dna";
 import { nowaGra } from "../../src/engine/swiat";
@@ -26,7 +26,9 @@ void (async () => {
     const P = sk!.geometry.getAttribute("position"), D = sk!.morphTargetDictionary!, M = sk!.geometry.morphAttributes.position!, K = 0.006, kl = (x: number, y: number, z: number) => `${Math.round(x / K)},${Math.round(y / K)},${Math.round(z / K)}`, U = (i: number) => [P.getX(i) * 0.9, (P.getY(i) - 1.7736) * 0.9, (P.getZ(i) - 0.1379) * 0.9], kosz = new Map<string, number[]>();
     for (let i = 0; i < P.count; i++) { const [x, y, z] = U(i); if (y > -0.16) { const k = kl(x, y, z); (kosz.get(k) ?? kosz.set(k, []).get(k)!).push(i); } }
     const para = (v: number) => { const x = B[v * 3], y = B[v * 3 + 1], z = B[v * 3 + 2]; let r = K * K, b = -1; if (y < -0.15) return b; for (let a = -1; a < 2; a++) for (let e = -1; e < 2; e++) for (let c = -1; c < 2; c++) for (const j of kosz.get(kl(x + a * K, y + e * K, z + c * K)) ?? []) { const u = U(j), q = (u[0] - x) ** 2 + (u[1] - y) ** 2 + (u[2] - z) ** 2; if (q < r) { r = q; b = j; } } return b; };
-    let ile = 0; for (const [n, m] of d.morfy) { if (n.startsWith("e_") || D[n] == null || /^(kobieta|mlody|azja|afryka|stary)$/.test(n)) continue; let ab = 0, aa = 0, bb = 0; const A = M[D[n]]; for (let j = 0; j < m.i.length; j++) { const p = para(m.i[j]); if (p < 0) continue; for (let c = 0; c < 3; c++) { const a = m.d[j * 3 + c], b = A.getComponent(p, c); ab += a * b; aa += a * a; bb += b * b; } } const r = ab / Math.sqrt(aa * bb || 1); ile++; ok(r > 0.2, `suwak ${n} działa na portrecie inaczej niż na postaci (zgodność ${r.toFixed(2)})`); }
+    /** suwak, którego kształt z pliku portretu jest zastąpiony (grubość warg): przesunięcia, jakie portret naprawdę robi */
+    const zastapiony = (n: string) => { const a = new Float32Array(B), b = new Float32Array(B), i: number[] = [], q: number[] = []; ksztaltPortretu(B, {}, a, d.nBaza); ksztaltPortretu(B, { [n]: 1 }, b, d.nBaza); for (let v = 0; v < B.length; v += 3) if (Math.hypot(b[v] - a[v], b[v + 1] - a[v + 1], b[v + 2] - a[v + 2]) > 1e-6) { i.push(v / 3); q.push(b[v] - a[v], b[v + 1] - a[v + 1], b[v + 2] - a[v + 2]); } return { i, d: q }; };
+    let ile = 0; for (const [n, m0] of d.morfy) { if (n.startsWith("e_") || D[n] == null || /^(kobieta|mlody|azja|afryka|stary)$/.test(n)) continue; let ab = 0, aa = 0, bb = 0; const A = M[D[n]], m = ZASTAPIONE.has(n) ? zastapiony(n) : m0; for (let j = 0; j < m.i.length; j++) { const p = para(m.i[j]); if (p < 0) continue; for (let c = 0; c < 3; c++) { const a = m.d[j * 3 + c], b = A.getComponent(p, c); ab += a * b; aa += a * a; bb += b * b; } } const r = ab / Math.sqrt(aa * bb || 1); ile++; ok(r > 0.2, `suwak ${n} działa na portrecie inaczej niż na postaci (zgodność ${r.toFixed(2)})`); }
     console.log(`suwaki twarzy: ${ile} sprawdzonych`);
   }
   { // 2) cała kartoteka

@@ -11,7 +11,7 @@ import { atlasWlosow } from "./wlosy/tekstura";
 import { teksturaNapisuMarki, logaGotowe, PROPORCJA_NAPISU_MARKI } from "./teksturaLogo";
 import { oznaczTSL } from "./renderer/zgodnosc"; // 2.1.14: logo marki butów na opasce na włosy
 import { barwaWlosow3D, kluczPortretu, parametryTwarzy, twarzZmierzona, wyrazistaTwarz, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
-import { ksztaltPortretu } from "./twarzMeczu/ksztaltTwarzy4k";
+import { ksztaltPortretu, ZASTAPIONE } from "./twarzMeczu/ksztaltTwarzy4k";
 import { profilAktywny } from "../jakosc4k/profil";
 import { GLSL_BREW } from "./twarzMeczu/ksztaltBrwi";
 import { ODWROCONE_W_PORTRECIE } from "../../data/znakiMorfow";
@@ -682,11 +682,11 @@ export function zwolnijSilnik() {
 export function ulozGlowe(p: ParametryTwarzy, pos: Float32Array, nor: Float32Array) {
   const d = daneGlowy(); pos.set(d.base);
   for (const [k, w] of Object.entries(p.morfy)) {
-    if (!w) continue; const m = d.morfy.get(k); if (!m) continue;
+    if (!w || ZASTAPIONE.has(k)) continue; const m = d.morfy.get(k); if (!m) continue;
     const I = m.i, D = m.d;
     for (let j = 0; j < I.length; j++) { const v = I[j] * 3; pos[v] += D[j * 3] * w; pos[v + 1] += D[j * 3 + 1] * w; pos[v + 2] += D[j * 3 + 2] * w; }
   }
-  ksztaltPortretu(d.base, p.morfy, pos); // żuchwa, wargi i nos według miar ludzi, jak na postaci 3D
+  ksztaltPortretu(d.base, p.morfy, pos, d.nBaza); // żuchwa, wargi i nos według miar ludzi, jak na postaci 3D
   // objętość fryzury i brody (wypchnięcie wzdłuż normalnej)
   const grubosc = p.fryzura3d ? 0.0012 : ([0.0035, 0.0012, 0.009, 0, 0.022, 0.02, 0.007, 0.011][p.fryzura] ?? 0.006) * (p.fryzura === 2 || p.fryzura === 7 ? 0.6 + p.dlugosc * 0.25 : 1);
   const broda = p.zarost === 3 ? 0.004 + p.zarostDl * 0.008 : p.zarost === 2 ? 0.0015 + p.zarostDl * 0.002 : 0;
@@ -888,7 +888,7 @@ interface FryzuraSiatka { nV: number; base: Float32Array; pos: Float32Array; sk:
 const pamiecKart = new Map<string, KartyWlosow>(); /** po meczu: karty włosów kilkudziesięciu osób nie czekają w pamięci */ export const zapomnijKarty = (): void => pamiecKart.clear();
 /** Klucz siatki kart: styl + to, co zmienia korzenie (linia włosów, zakola, łysina, gęstość, długość) + ziarno osoby. */
 export function kluczKart(p: ParametryTwarzy, lod = 1): string {
-  return `${p.fryzura3d}|${p.linia.toFixed(3)}|${p.zakola.toFixed(2)}|${p.lysina.toFixed(2)}|${p.gestosc.toFixed(2)}|${p.dlugosc.toFixed(2)}|${p.ziarno.toFixed(4)}|${lod}|${p.opaska > 0 ? "op" : ""}`;
+  return `${p.fryzura3d}|${p.linia.toFixed(3)}|${p.zakola.toFixed(2)}|${p.lysina.toFixed(2)}|${p.gestosc.toFixed(2)}|${p.dlugosc.toFixed(2)}|${p.ziarno.toFixed(4)}|${lod}|${p.opaska > 0 ? "op" : ""}${p.szalik ? "sz" : ""}${p.kibic ? "k" : ""}`;
 }
 /** Karty fryzury osoby (pamięć podręczna) — portret i modele w scenach 3D (wlosyModelu.ts). null — fryzura malowana. */
 export function kartyOsoby(p: ParametryTwarzy, lod = 1): KartyWlosow | null {

@@ -4,6 +4,7 @@
 // budowlany, kominiarka) i rekwizyty roli (aparat, telefon, megafon, raca, piłka, radio). Mecz, konferencja, losowanie, ceremonie,
 // budowa stadionu i menu wołają TO SAMO — LOD (sylwetka z daleka) jest wspólny dla wszystkich postaci w scenie.
 import { szalikKibica } from "./szalikKibica3d";
+import { zacisnijNa } from "./chwyty";
 import { ubranieOsoby } from "../ubranieOsob"; // plan 9.6: kurtki, bluzy, kamizelki, mundury, marynarki, spodnie
 import * as THREE from "three";
 import { luzneCzesci } from "./luzneUbranie";
@@ -111,7 +112,7 @@ function rekwizyt(a: UbiorOsoby["akcesoria"][number], u: UbiorOsoby): THREE.Obje
 function aparatWRekach(p: Postac, ap: THREE.Object3D): boolean {
   const r = p.rig, k = r?.kosci.spine_03; if (!r || !k) return false; let sk: THREE.SkinnedMesh | undefined; r.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!sk && m.isSkinnedMesh && m.userData.czesc === "Skora") sk = m; }); const i = sk ? sk.skeleton.bones.indexOf(k as THREE.Bone) : -1; if (!sk || i < 0) return false;
   ap.position.set(0, 1.285, 0.315); ap.rotation.set(0.16, 0, 0); ap.updateMatrix(); k.add(ap); sk.skeleton.boneInverses[i].clone().multiply(sk.bindMatrix).multiply(ap.matrix).decompose(ap.position, ap.quaternion, ap.scale);
-r.trzyma = { ob: ap, r: new THREE.Vector3(-0.074, -0.012, 0.020), l: new THREE.Vector3(0.012, -0.062, 0.150), lokR: new THREE.Vector3(-0.75, -1, -0.2), lokL: new THREE.Vector3(0.7, -1, -0.15) }; return true;
+r.trzyma = { ob: ap, r: new THREE.Vector3(-0.074, -0.012, 0.020), l: new THREE.Vector3(0.012, -0.062, 0.150), lokR: new THREE.Vector3(-0.75, -1, -0.2), lokL: new THREE.Vector3(0.7, -1, -0.15) }; zacisnijNa(r, 0, "telefon", ap); zacisnijNa(r, 1, "obiektyw", ap); return true;
 }
 
 export interface OpcjeOsoby3D { dna?: number; budowa?: BudowaCiala; osoba?: string; seed?: number; model?: boolean; lekka?: boolean; twarz?: boolean; siwy?: boolean; lysy?: boolean; twarzOs?: Parameters<typeof stworzPostac>[0]["twarzOs"] }

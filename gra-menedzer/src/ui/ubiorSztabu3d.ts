@@ -8,7 +8,8 @@
 //
 // Jedno miejsce dla scen poza meczem (szatnia, konferencja, zdjęcie drużyny); Mecz3D woła to samo przez hak (patrz raport/README).
 // Materiały i geometrie współdzielone (pamięć podręczna wg koloru) — zero alokacji na klatkę.
-import { lodowka3d, torbaMedyczna3d } from "./three/rzeczyLawki3d";
+import { lodowka3d, koszykBidonow3d, notatnik3d, tablet3d, torbaMedyczna3d } from "./three/rzeczyLawki3d";
+import { naKolanach, niechZwisa, wezDoReki } from "./three/chwyty";
 import { szafa4k, ubranieSztabu } from "./ubranieOsob"; // plan 9.6: prawdziwe ubrania sztabu
 import * as THREE from "three";
 import type { Klub, StanGry } from "../engine/types";
@@ -102,45 +103,40 @@ function prazekDzianiny(zeberka: number, wys: number): THREE.DataTexture {
   _prazki.set(zeberka, t); return t;
 }
 const box = (x: number, y: number, z: number) => { const k = `${x}|${y}|${z}`; let g = GEO.get(k); if (!g) { g = new THREE.BoxGeometry(x, y, z); GEO.set(k, g); } return g; };
-function teksturaEkranu(): THREE.Texture {
-  const c = document.createElement("canvas"); c.width = 96; c.height = 64; const g = c.getContext("2d")!;
-  g.fillStyle = "#0f2a1a"; g.fillRect(0, 0, 96, 64); g.strokeStyle = "#7fe0a0"; g.lineWidth = 1.5; g.strokeRect(4, 4, 88, 56); g.beginPath(); g.moveTo(48, 4); g.lineTo(48, 60); g.stroke();
-  g.fillStyle = "#ffd54f"; for (const [x, y] of [[20, 20], [20, 44], [34, 32], [60, 18], [62, 46], [76, 32]]) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+/** Boisko z ustawieniem (tablet, tablica magnetyczna); `pion` — tablica trzymana krótszym bokiem w górę. */
+function teksturaEkranu(pion = false): THREE.Texture {
+  const W = pion ? 384 : 480, H = pion ? 560 : 314, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d")!, L = pion ? H : W, S = pion ? W : H; if (pion) { g.translate(W, 0); g.rotate(Math.PI / 2); }
+  g.fillStyle = "#123524"; g.fillRect(0, 0, L, S); g.strokeStyle = "#9fe6b6"; g.lineWidth = 2.5; const x = (u: number) => 14 + u * (L - 28), y = (v: number) => 14 + v * (S - 28), ramka = (a: number, b: number, a2: number, b2: number) => g.strokeRect(x(a), y(b), x(a2) - x(a), y(b2) - y(b)); ramka(0, 0, 1, 1); g.beginPath(); g.moveTo(x(0.5), y(0)); g.lineTo(x(0.5), y(1)); g.stroke(); g.beginPath(); g.arc(x(0.5), y(0.5), S * 0.13, 0, 7); g.stroke(); ramka(0, 0.21, 0.157, 0.79); ramka(0.843, 0.21, 1, 0.79); ramka(0, 0.37, 0.052, 0.63); ramka(0.948, 0.37, 1, 0.63);
+  for (const [p, b, o] of [[[[0.05, 0.5], [0.2, 0.14], [0.17, 0.38], [0.17, 0.62], [0.2, 0.86], [0.34, 0.3], [0.31, 0.5], [0.34, 0.7], [0.46, 0.16], [0.47, 0.5], [0.46, 0.84]], "#ffd54f", 7], [[[0.95, 0.5], [0.79, 0.16], [0.82, 0.4], [0.82, 0.6], [0.79, 0.84], [0.68, 0.36], [0.68, 0.64], [0.58, 0.2], [0.6, 0.5], [0.58, 0.8], [0.53, 0.42]], "#ef5350", 7]] as [number[][], string, number][]) for (const [u, v] of p) { g.fillStyle = b; g.beginPath(); g.arc(x(u), y(v), o, 0, 7); g.fill(); g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = 1.5; g.stroke(); }
+  g.strokeStyle = "#ffffff"; g.lineWidth = 3; g.beginPath(); g.moveTo(x(0.47), y(0.5)); g.quadraticCurveTo(x(0.6), y(0.3), x(0.74), y(0.3)); g.stroke(); g.beginPath(); g.moveTo(x(0.74), y(0.3)); g.lineTo(x(0.715), y(0.26)); g.moveTo(x(0.74), y(0.3)); g.lineTo(x(0.715), y(0.34)); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-function przedmiot(rodzaj: UbiorSztabu["akcesoria"][number]): THREE.Object3D | null {
+function przedmiot(rodzaj: UbiorSztabu["akcesoria"][number], barwa?: string): THREE.Object3D | null {
   const g = new THREE.Group(); g.name = `akcesorium-${rodzaj}`;
   if (rodzaj === "torbaMedyczna") {
     g.add(torbaMedyczna3d());
-  } else if (rodzaj === "tablet") {
-    const ob = new THREE.Mesh(box(0.25, 0.012, 0.17), mat("czarny", () => new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.6 }))); g.add(ob);
-    const ek = new THREE.Mesh(box(0.23, 0.002, 0.15), mat("ekran", () => new THREE.MeshBasicMaterial({ map: teksturaEkranu() }))); ek.position.y = 0.007; g.add(ek);
-  } else if (rodzaj === "notatnik") {
-    const n = new THREE.Mesh(box(0.15, 0.014, 0.21), mat("notes", () => new THREE.MeshStandardMaterial({ color: 0x23272f, roughness: 0.8 }))); g.add(n);
+  } else if (rodzaj === "tablet") { g.add(tablet3d(mat("ekran", () => new THREE.MeshBasicMaterial({ map: teksturaEkranu() }))));
+  } else if (rodzaj === "notatnik") { g.add(notatnik3d());
   } else if (rodzaj === "tablicaTaktyczna") {
-    const t = new THREE.Mesh(box(0.3, 0.012, 0.44), mat("tablica", () => new THREE.MeshStandardMaterial({ map: teksturaEkranu(), roughness: 0.5 }))); g.add(t);
+    const t = new THREE.Mesh(box(0.3, 0.012, 0.44), mat("tablica", () => new THREE.MeshStandardMaterial({ map: teksturaEkranu(true), roughness: 0.5 }))); g.add(t);
   } else if (rodzaj === "bidony") {
-    const cyl = GEO.get("bidon") ?? (GEO.set("bidon", new THREE.CylinderGeometry(0.035, 0.035, 0.22, 10)), GEO.get("bidon")!);
-    for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(cyl, mat("bidon", () => new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.4 }))); b.position.set((i - 1) * 0.075, -0.13, 0); g.add(b); }
+    g.add(koszykBidonow3d(barwa));
   } else return null;
   return g;
 }
 
-/** Przedmioty z ubioru sztabu w dłoniach postaci (torba i bidony w prawej, tablet/notatnik/tablica w lewej). Koc i parasol — sceny
- *  (ławka) przez lawka3d. Bez szkieletu (postać proceduralna) — przy biodrze. Skala kości kompensowana (model w cm/m). */
-export function dodajAkcesoriaSztabu(p: Postac, ub: UbiorSztabu): THREE.Object3D[] {
-  const out: THREE.Object3D[] = [];
-  p.g.updateMatrixWorld(true);
-  const ws = new THREE.Vector3();
+/** Przedmioty z ubioru sztabu: torba i koszyk z bidonami wiszą na palcach prawej dłoni, tablet, notatnik i tablicę osoba niesie przy udzie w lewej (chwyty.ts). Siedzący: torba stoi między stopami,
+ *  notatki leżą na udach. Koc i parasol — sceny (ławka) przez lawka3d. Bez szkieletu (postać proceduralna) — przy biodrze. */
+export function dodajAkcesoriaSztabu(p: Postac, ub: UbiorSztabu, op: { siedzi?: boolean } = {}): THREE.Object3D[] {
+  const out: THREE.Object3D[] = [], V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   for (const a of ub.akcesoria) {
-    const o = przedmiot(a); if (!o) continue;
+    const o = przedmiot(a, ub.dodatek && !/^#(f{3}|f{6})$/i.test(ub.dodatek) ? ub.dodatek : ub.kolor); if (!o) continue;
     const prawa = a === "torbaMedyczna" || a === "bidony";
-    const kosc = p.rig?.kosci[prawa ? "hand_r" : "hand_l"];
-    if (kosc) {
-      kosc.getWorldScale(ws); const sk = p.g.scale.x || 1; o.scale.setScalar(sk / Math.max(1e-4, ws.x));
-      if (!prawa) o.rotation.set(Math.PI / 2, 0, 0); // płasko w dłoni, ekranem do osoby
-      kosc.add(o);
-    } else { o.position.set(prawa ? 0.28 : -0.28, prawa ? 0.95 : 1.05, 0.12); p.g.add(o); }
+    if (!p.rig?.dlonie) { o.position.set(prawa ? 0.28 : -0.28, prawa ? 0.95 : 1.05, 0.12); p.g.add(o); }
+    else if (op.siedzi && prawa) { o.position.set(0, a === "bidony" ? 0.275 : 0.302, 0.52); o.rotation.y = Math.PI / 2; p.g.add(o); }
+    else if (op.siedzi) naKolanach(p, o);
+    else if (prawa) { const punkt = V(0, a === "bidony" ? 0 : -0.014, 0); wezDoReki(p, 0, o, "ucho", { os: V(1, 0, 0), grubosc: V(0, 0, 1), punkt }); niechZwisa(p, 0, o, punkt); }
+    else wezDoReki(p, 1, o, "plytka", a === "tablet" ? { gora: V(0, 0, -1), wys: 0.176, gr: 0.0125, skos: 0.09 } : a === "notatnik" ? { gora: V(1, 0, 0), wys: 0.15, gr: 0.014, skos: 0.06 } : { gora: V(1, 0, 0), wys: 0.3, gr: 0.012, skos: 0.17 });
     out.push(o);
   }
   return out;

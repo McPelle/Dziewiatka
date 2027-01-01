@@ -54,12 +54,20 @@ const hasz = (p: ParametryTwarzy, s: number) => { const x = Math.sin((p.ziarno +
 export const liniaCzola = (p: ParametryTwarzy): { szczyt: number; rogi: number } => ({ szczyt: hasz(p, 7) * 5 - 1.5, rogi: 1 + 3.2 * hasz(p, 2) });
 /** 0–1: jak jasny jest zarost osoby (blond, rudy) — te same progi co `jasP` w shaderze zarostu. */
 const jasnyZarost = (p: ParametryTwarzy): number => { const w = barwaWlosow3D(p.wlosy); const t = Math.max(0, Math.min(1, (0.3 * w[0] * w[0] + 0.55 * w[1] * w[1] + 0.15 * w[2] * w[2] - 0.035) / 0.115)); return t * t * (3 - 2 * t) * (1 - p.siwizna); };
+/** Lekki makijaż kobiet z DNA: pomadka w jednym z czterech odcieni (barwa skóry warg, liniowo) u nieco ponad połowy dorosłych, zwykle delikatna, i ciemniejsza linia rzęs. Mężczyźni i dzieci: brak. */
+const POMADKI = [[0.46, 0.165, 0.165], [0.40, 0.070, 0.070], [0.43, 0.205, 0.160], [0.33, 0.085, 0.110]] as const;
+function makijaz(p: ParametryTwarzy, ciemna: number): { usta: THREE.Vector4; rzesy: number } {
+  if (p.plec !== "K" || p.dziecko) return { usta: new THREE.Vector4(0, 0, 0, 0), rzesy: 0 };
+  const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mk = hasz(p, 11), w = p.wiek ?? 30, doros = sm(15, 19, w), [r, g, b] = POMADKI[Math.floor(hasz(p, 12) * 3.999)], k = 1 - 0.5 * ciemna;
+  return { usta: new THREE.Vector4(r * k, g * k, b * k, sm(0.42, 1, mk) * doros * 0.62 * (1 - 0.35 * sm(62, 78, w))), rzesy: (0.45 + 0.55 * mk) * (0.55 + 0.45 * doros) };
+}
 /** Uniformy skóry osoby. */
 export function uniformySkory4k(p: ParametryTwarzy, karnacja: THREE.Color): Record<string, THREE.IUniform> {
   wczytaj(); for (const k of Object.keys(T) as Nazwa[]) T[k].value ??= pusta();
   const lum = karnacja.r * 0.2126 + karnacja.g * 0.7152 + karnacja.b * 0.0722, ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const wiek = Math.min(1, Math.max(0, ((p.wiek ?? 26) - 25) / 40)), typ = p.brwiGrub > 0.72 ? 1 : p.brwiGrub < 0.26 ? 2 : hasz(p, 3) < 0.28 ? 3 : 0;
-  return { ...T, uTwG, uTwO: { value: new THREE.Vector4(Math.min(1, wiek * 0.85 + p.zmarszczki * 0.2), 1 - ss(0.05, 0.24, lum), typ, hasz(p, 7)) }, uTwP: { value: new THREE.Vector4(hasz(p, 1), hasz(p, 2), 0.85 + 0.3 * hasz(p, 4), (0.8 + 0.4 * hasz(p, 5)) * (p.dziecko && p.dziecko < 13 ? 0.45 : p.plec === "K" ? 0.72 : 1) * (0.72 + 0.28 * ss(20, 38, p.wiek ?? 26)) /* młoda skóra gładsza */) }, uTwK: { value: p.plec === "K" || p.dziecko ? 1 : Math.max(0.8 * (1 - ss(12, 16, p.wiek ?? 26)), 0.8 * jasnyZarost(p)) } }; // blondyni: bez cienia po goleniu z mapy skór (oliwkowy dół twarzy)
+  const mk = makijaz(p, 1 - ss(0.05, 0.24, lum));
+  return { ...T, uTwG, uTwO: { value: new THREE.Vector4(Math.min(1, wiek * 0.85 + p.zmarszczki * 0.2), 1 - ss(0.05, 0.24, lum), typ, hasz(p, 7)) }, uTwP: { value: new THREE.Vector4(hasz(p, 1), hasz(p, 2), 0.85 + 0.3 * hasz(p, 4), (0.8 + 0.4 * hasz(p, 5)) * (p.dziecko && p.dziecko < 13 ? 0.45 : p.plec === "K" ? 0.72 : 1) * (0.72 + 0.28 * ss(20, 38, p.wiek ?? 26)) /* młoda skóra gładsza */) }, uTwK: { value: p.plec === "K" || p.dziecko ? 1 : Math.max(0.8 * (1 - ss(12, 16, p.wiek ?? 26)), 0.8 * jasnyZarost(p)) }, uTwM: { value: mk.usta }, uTwL: { value: mk.rzesy } }; // blondyni: bez cienia po goleniu z mapy skór (oliwkowy dół twarzy)
 }
 
 export const GLSL_SKORA_4K = /* glsl */ `
@@ -68,7 +76,8 @@ uniform sampler2D tTwM; uniform sampler2D tTwS; uniform sampler2D tTwC; uniform 
 uniform vec4 uTwO; // wiek skóry, ciemność karnacji, wzór brwi 0–3, los osoby
 uniform vec4 uTwP; // los 1, los 2, siła ukrwienia, siła faktury
 uniform float uTwK; // twarz bez zarostu (kobiety, dzieci): dół twarzy w barwie policzków
-vec2 gTwUv = vec2(0.5), gTwX = vec2(0.0), gTwY = vec2(0.0); float gTwPx = 0.0005 /* wielkość piksela na skórze [m] */, gTwW = 0.0, gTwF = 0.0, gTwAO = 1.0, gTwWl = 0.0, gTwJas = 0.0 /* jasne włosy malowane na skórze */, gTwGl = 0.0 /* skóra głowy zasłonięta dłuższymi włosami: bez własnego połysku */, gTwSt = 0.0 /* cień styku warg i kącików ust */; vec3 gTwNG = vec3(0.0, 0.0, 1.0); vec3 gTwN = vec3(0.5, 0.5, 1.0), gTwZ = vec3(0.5, 0.5, 0.0);
+uniform vec4 uTwM; uniform float uTwL; // kobiety: pomadka (barwa, siła), linia rzęs
+vec2 gTwUv = vec2(0.5), gTwX = vec2(0.0), gTwY = vec2(0.0); float gTwPx = 0.0005 /* wielkość piksela na skórze [m] */, gTwW = 0.0, gTwF = 0.0, gTwAO = 1.0, gTwWl = 0.0, gTwJas = 0.0 /* jasne włosy malowane na skórze */, gTwGl = 0.0 /* skóra głowy zasłonięta dłuższymi włosami: bez własnego połysku */, gTwSt = 0.0 /* cień styku warg i kącików ust */, gTwPom = 0.0; vec3 gTwNG = vec3(0.0, 0.0, 1.0); vec3 gTwN = vec3(0.5, 0.5, 1.0), gTwZ = vec3(0.5, 0.5, 0.0);
 const vec3 TW_MEL = vec3(0.4143, 0.3570, 0.8372), TW_KREW = vec3(0.2988, 0.6838, 0.6657);
 /** układ kątowy głowy — te same wzory co skora_twarzy.py */
 void twUklad(vec3 p) { gTwPx = max(length(dFdx(p)), length(dFdy(p)));
@@ -80,6 +89,10 @@ void twUklad(vec3 p) { gTwPx = max(length(dFdx(p)), length(dFdy(p)));
 float twFaldy(vec3 p, float ax) { float tw = smoothstep(-0.05, 0.0, p.z);
   float cz = smoothstep(0.02, 0.036, p.y), ku = exp(-pow((ax - 0.057) / 0.015, 2.0) - pow((p.y + 0.004) / 0.022, 2.0)), br = exp(-pow((ax - 0.03) / 0.015, 2.0) - pow((p.y + 0.058) / 0.026, 2.0)), lw = exp(-pow(ax / 0.013, 2.0) - pow((p.y - 0.016) / 0.016, 2.0));
   return clamp(uTwO.x * 0.8 + tw * (cz * (uZStarz.x * 0.6 + uZMim.x * 0.95) + ku * (uZStarz.y * 0.7 + uZMim.z * 0.95) + br * (uZStarz.z * 0.55 + uZMim.w * 0.8) + lw * (uZStarz.w * 0.6 + uZMim.y * 0.95)), 0.0, 1.25); }
+/** brzegi czerwieni warg (te same co w bryle: ksztaltTwarzy4k brzegGornej, brzegDolnej); zarost kończy się na nich. Górny: od szczytów łuku Kupidyna prosto ku kącikom (portrety); wysoki aż do boków robił z ust kopułę, „smutną podkówkę” */
+float twGornaW(float ax) { return -0.0663 + 0.0011 * exp(-pow((ax - 0.0057) / 0.0033, 2.0)) - 0.0006 * exp(-pow(ax / 0.0022, 2.0)) - 0.0066 * pow(clamp((ax - 0.0055) / 0.0197, 0.0, 1.0), 0.95); }
+/** dolny. POMIAR barwy na 10 portretach bez zarostu: czerwień dolnej wargi ma 10–12% szerokości ust pośrodku, 15% w jednej trzeciej i jeszcze 8% tuż przed kącikiem; u nas było 20–22% i urywała się wcześniej — romb zamiast ust */
+float twDolnaW(float ax) { return -0.0823 - 0.0006 * exp(-pow((ax - 0.009) / 0.005, 2.0)) + 0.0082 * pow(smoothstep(0.008, 0.0258, ax), 1.9); }
 /** skóra osoby: barwa bazowa × barwniki i szczegół z map */
 vec3 twSkora(vec3 baza, vec3 p, float ax) {
   gTwF = twFaldy(p, ax); gTwN = textureGrad(tTwN, gTwUv, gTwX, gTwY).rgb; gTwZ = textureGrad(tTwZ, gTwUv, gTwX, gTwY).rgb;
@@ -90,16 +103,22 @@ vec3 twSkora(vec3 baza, vec3 p, float ax) {
   { float wK = smoothstep(0.345, 0.395, abs(gTwUv.x - 0.5)) * smoothstep(0.58, 0.66, gTwUv.y); o *= 1.0 - wK; gTwN.xy = mix(gTwN.xy, vec2(0.5), 0.9 * wK); gTwZ.xy = mix(gTwZ.xy, vec2(0.5), wK); } // kark za uszami: w mapie były tam brązowe plamy (cień włosów ze skanów), rozciągnięte smugi i ostra granica w kształcie litery V z gładką skórą głowy; pory daje drobny kafel
   o.y *= uTwP.z; o.y = o.y > 0.3 ? 0.3 + (o.y - 0.3) * (mix(0.6, 0.42, uTwO.y) + 0.12 * uTwK) : o.y; // czerwień warg bez „szminki”
   vec3 kolW = vec3(1.0); { // czerwień warg: maska po brzegach czerwieni siatki (łuk Kupidyna u góry, łagodny łuk u dołu), barwa względem skóry osoby. POMIAR na zdjęciach i w pracach: jasna skóra — wargi o 11–14 L* ciemniejsze, a* +10, b* −4; było a* +3 i w słońcu meczu wargi zlewały się ze skórą w beżowy wałek
-    float ga = -0.0663 + 0.0011 * exp(-pow((ax - 0.0057) / 0.0033, 2.0)) - 0.0006 * exp(-pow(ax / 0.0022, 2.0)) - 0.0066 * pow(clamp((ax - 0.0055) / 0.0197, 0.0, 1.0), 0.95) /* od szczytów łuku Kupidyna prosto ku kącikom (portrety); wysoki aż do boków robił z ust kopułę, „smutną podkówkę” */, da = -0.0828 + 0.0010 * smoothstep(0.0, 0.007, ax) + 0.0088 * pow(smoothstep(0.006, 0.0262, ax), 1.6);
-    float szB = (szumT(p * 520.0) - 0.5) * 0.0011, wU = smoothstep(ga + 0.0011, ga - 0.0011, p.y + szB) * smoothstep(da - 0.0022, da + 0.0030, p.y + szB) * (1.0 - 0.42 * smoothstep(0.45, 1.0, (-0.0729 - p.y) / max(-0.0729 - da, 0.001))) /* dolna warga jaśnieje ku dołowi i miękko przechodzi w skórę — z ostrym brzegiem wyglądała na wydętą */ * (1.0 - mix(0.85, 0.6, step(0.95, uTwK)) * smoothstep(mix(0.0165, 0.0185, step(0.95, uTwK)), 0.0236, ax)) /* u kobiet czerwień sięga bliżej kącika — z męskim zanikaniem usta wychodziły wąskie i grube */ * smoothstep(0.0252, 0.0232, ax) /* czerwień blednie ku kącikowi i na nim się kończy */ * smoothstep(0.0, 0.02, p.z), sw = (0.80 + 1.35 * (uTwP.z - 0.85)) * (1.0 - 0.22 * uTwO.x) * mix(0.84, 0.74, uTwK) /* siła osoby 0,8–1,2; z wiekiem wargi bledną; na gładkiej, jasnej twarzy (kobiety, dzieci, blondyni) ta sama siła wyglądała jak szminka */, dolW = smoothstep(-0.0722, -0.0748, p.y);
-    kolW = mix(vec3(1.0), pow(mix(mix(vec3(0.60, 0.35, 0.45), vec3(0.76, 0.45, 0.60), dolW) /* POMIAR na 26 oficjalnych portretach (jasna skóra), w gotowym obrazie: górna o 20 L* ciemniejsza od policzka, dolna o 10, obie o 12 a* bardziej różowe i o 4–7 b* mniej żółte; z wcześniejszą barwą wychodziła połowa tego i usta wyglądały jak silikon */, mix(vec3(0.82, 0.70, 0.76), vec3(1.0, 0.82, 0.92), dolW), smoothstep(0.2, 0.8, uTwO.y)), vec3(sw)), wU); // ciemna karnacja: górna warga ciemniejsza, dolna różowawa i jasna
+    float ga = twGornaW(ax), da = twDolnaW(ax), kbW = step(0.95, uTwK); /* kobiety i dzieci */
+    float szB = (szumT(p * 520.0) - 0.5) * 0.0011, wU = smoothstep(ga + 0.0011, ga - 0.0011, p.y + szB) * smoothstep(da - 0.0022, da + 0.0030, p.y + szB) * (1.0 - mix(0.75, 0.60, kbW) * smoothstep(mix(0.28, 0.42, kbW), mix(0.86, 1.0, kbW), (-0.0729 - p.y) / max(-0.0729 - da, 0.001))) /* dolna warga jaśnieje ku dołowi i miękko przechodzi w skórę — z ostrym brzegiem wyglądała na wydętą */ * (1.0 - 0.6 * smoothstep(0.0212, 0.0252, ax)) * smoothstep(0.0262, 0.0240, ax) /* czerwień blednie ku kącikowi i na nim się kończy */ * smoothstep(0.0, 0.02, p.z), sw = (0.80 + 1.35 * (uTwP.z - 0.85)) * (1.0 - 0.22 * uTwO.x) * mix(0.84, 0.80, uTwK) /* siła osoby 0,8–1,2; z wiekiem wargi bledną; na gładkiej, jasnej twarzy (kobiety, dzieci, blondyni) ta sama siła wyglądała jak szminka */ * (1.0 + 0.16 * step(0.01, uTwL)), dolW = smoothstep(-0.0722, -0.0748, p.y);
+    float tW1 = smoothstep(0.05, 0.45, uTwO.y), tW2 = smoothstep(0.5, 1.0, uTwO.y);
+    vec3 gorW = mix(mix(vec3(0.586, 0.510, 0.634), vec3(0.346, 0.345, 0.465), tW1), vec3(0.471, 0.567, 0.728), tW2), dlW = mix(mix(vec3(0.650, 0.507, 0.613), vec3(0.648, 0.529, 0.678), tW1), vec3(0.960, 0.930, 1.149), tW2); /* 1.01.2027: wartości wprost z pomiaru (niżej) dawały w grze chłodny róż jak pomadka — na gotowym obrazie nasycenie mniejsze o ok. 18%, odcień o 12° bliżej skóry tej osoby (ciemna skóra: o połowę mniejsza zmiana) */
+    kolW = mix(vec3(1.0), pow(mix(gorW, dlW, dolW), vec3(sw)), wU); /* POMIAR na 28 oficjalnych portretach w tym samym świetle, względem czoła i policzków: jasna skóra — górna −21 L*, +13 a*, −3 b*, dolna −11, +14, −6; ciemna — górna −12, −5, −10, dolna o tej samej jasności, +3, −4; śniada pośrodku ma górną wyraźnie ciemniejszą. Z różową wargą na ciemnej skórze i przy czarnej brodzie usta wyglądały jak doklejone */
+    gTwPom = wU * uTwM.w;
     o = mix(o, vec3(0.25 * o.x, 0.3 * (o.y - 0.36), 0.4 * o.z), wU); gTwGl = max(gTwGl, 0.55 * wU); /* suche wargi: bez białego odblasku, który robił z nich silikon */
-    gTwSt = smoothstep(0.0, 0.02, p.z) * max(0.8 * exp(-pow((p.y + 0.0729 + 0.0003 * smoothstep(0.018, 0.0238, ax)) / 0.0018, 2.0)) * smoothstep(0.0262, 0.0215, ax), 0.85 * exp(-pow((ax - 0.0251) / 0.0026, 2.0) - pow((p.y + 0.0731) / 0.0018, 2.0))); } // styk warg i kąciki: miękki cień zamiast ostrej, jasnej krawędzi dolnej wargi
+    gTwSt = smoothstep(0.0, 0.02, p.z) * max(0.8 * exp(-pow((p.y + 0.0729 + 0.0003 * smoothstep(0.018, 0.0238, ax)) / 0.0018, 2.0)) * smoothstep(0.0262, 0.0215, ax), 0.62 * exp(-pow((ax - 0.0249) / 0.0021, 2.0) - pow((p.y + 0.0731) / 0.0019, 2.0))); } // styk warg i kąciki: miękki cień zamiast ostrej, jasnej krawędzi dolnej wargi
   { float dO = length(vec3(ax, p.y, p.z) - vec3(0.02844, -0.00315, 0.00207)) - 0.01503; gTwSt = max(gTwSt, 0.9 * smoothstep(0.0021, 0.0008, dO) * smoothstep(-0.0036, -0.0058, p.y) * step(0.0, p.z)); } // brzeg dolnej powieki: wilgotny, różowy i osłonięty rzęsami — słońce robiło z niego białą kreskę pod tęczówką
   { float mlT = 1.0 - smoothstep(0.08, 0.36, uTwO.x), prz = smoothstep(-0.005, 0.02, p.z), wM = mlT * prz * max(smoothstep(0.018, 0.034, p.y) * smoothstep(0.105, 0.085, p.y), max(exp(-pow((ax - 0.031) / 0.012, 2.0) - pow((p.y + 0.060) / 0.021, 2.0)), exp(-pow((ax - 0.031) / 0.018, 2.0) - pow((p.y + 0.0215) / 0.0085, 2.0)))); // młodzi (do ok. 32 lat): mapy skóry to średnia z dorosłych — linie na czole, bruzda od nosa i cień pod oczami dodawały 10 lat; zostają same pory
     if (wM > 0.01) { vec2 nb = textureLod(tTwN, gTwUv, log2(float(textureSize(tTwN, 0).x) / 143.0)).xy; gTwN.xy -= (nb - 0.5) * wM; gTwN.b = mix(gTwN.b, max(gTwN.b, 0.95), wM * 0.8); o.z = mix(o.z, min(o.z, 0.0), wM * 0.6); } }
   baza = mix(vec3(dot(baza, vec3(0.3, 0.55, 0.15))), baza, mix(1.0, 0.8, uTwO.y)); // ciemna karnacja: mniej pomarańczowa (melanina gasi czerwień)
-  return baza * kolW * exp(-(o.x * TW_MEL + o.y * mix(1.0, 0.62, uTwO.y) * TW_KREW + o.z * 0.62 * uTwP.w)) * mix(vec3(1.0), vec3(0.50, 0.40, 0.40), gTwSt); }
+  vec3 kolS = baza * kolW * exp(-(o.x * TW_MEL + o.y * mix(1.0, 0.62, uTwO.y) * TW_KREW + o.z * 0.62 * uTwP.w)); kolS = mix(kolS, uTwM.rgb * (0.72 + 0.28 * clamp(dot(kolS, vec3(0.6, 0.3, 0.1)) * 2.4, 0.0, 1.3)), gTwPom); // pomadka zachowuje rysunek warg
+  if (uTwL > 0.01 && p.y > -0.012 && p.y < 0.006 && ax > 0.014 && ax < 0.046) { float a4 = ax / 0.9, y4 = p.y / 0.9 + 1.7736, t4 = (a4 - 0.0325) / 0.0157, l4 = 1.0 - t4 * t4; if (l4 > 0.0) { float yp = 1.7652 + 0.0022 * smoothstep(0.018, 0.031, a4) - 0.001 * smoothstep(0.040, 0.048, a4) + 0.0041 * pow(l4, 0.75), gr = 0.0013 + 0.0009 * smoothstep(0.028, 0.045, a4);
+    kolS *= mix(vec3(1.0), vec3(0.20, 0.155, 0.14), uTwL * 0.72 * smoothstep(yp - 0.0009, yp - 0.0002, y4) * smoothstep(yp + gr, yp + gr * 0.25, y4) * smoothstep(0.0, 0.25, l4)); } } // linia rzęs: gęste nasady rzęs na brzegu górnej powieki
+  return kolS * mix(vec3(1.0), vec3(0.50, 0.40, 0.40), gTwSt); }
 ${GLSL_BREW}
 /** brwi z włosków: x pokrycie, y jasność włoska, z cień nasad; długość po łuku głowy (nie w rzucie z przodu — na skroni rzut rozciągał ogon brwi w kreskę) */
 vec3 twBrwi(vec3 p, float ax) {
@@ -142,11 +161,19 @@ vec3 twNormalna(vec3 N, vec3 vp) {
 export const GLSL_SWIATLO_SKORY = /* glsl */ `
 #ifdef SKORA_4K
   { vec3 nR = normalize(mix(gTwNG, geometryNormal, 0.45)); float nl = dot(nR, directLight.direction); vec3 w = vec3(0.125, 0.095, 0.082) * mix(1.0, 0.6, uTwO.y), d = clamp((nl + w) / (1.0 + w), 0.0, 1.0); d *= d * 0.35 + 0.65;
-    reflectedLight.directDiffuse += directLight.color * d * BRDF_Lambert(material.diffuseColor) * mix(1.0, gTwAO, 0.45); }
+    reflectedLight.directDiffuse += directLight.color * twZaslona(directLight.direction) * d * BRDF_Lambert(material.diffuseColor) * mix(1.0, gTwAO, 0.45); }
 #else
   reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
 #endif
 `;
+
+/** Światło zza głowy (jupitery po drugiej stronie boiska, lampy konturowe portretu) nie rzuca w grze cienia, więc padało na boki nosa przez policzek i oczodół i robiło po obu stronach grzbietu szare, błyszczące plamy.
+ *  `vTwF` — przód głowy w układzie kamery (po kościach). */
+export const GLSL_ZASLONA_NOSA = /* glsl */ `
+varying vec3 vTwF;
+float twZaslona(vec3 L) { float a = abs(vTw.x), m = smoothstep(0.0040, 0.0078, a) * smoothstep(0.0240, 0.0165, a) * smoothstep(-0.0530, -0.0410, vTw.y) * smoothstep(0.0060, -0.0070, vTw.y) * smoothstep(0.0, 0.012, vTw.z); return 1.0 - m * smoothstep(0.15, -0.20, dot(L, normalize(vTwF))); }
+`;
+export const GLSL_ZASLONA_WIERZCH = "#include <defaultnormal_vertex>\n#ifdef USE_SKINNING\n  vTwF = normalize((modelViewMatrix * vec4(mat3(skinMatrix) * vec3(0.0, 0.0, 1.0), 0.0)).xyz);\n#else\n  vTwF = normalize((modelViewMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz);\n#endif";
 
 /** Haczyk materiału głowy (kompilacja shadera): renderer znany jest dopiero tutaj. Gdy mapy z paczki jeszcze się wczytują, ostre ruszą zaraz po nich (`wczytaj`) — dotąd przy jednej, dwóch osobach w scenie nie wczytywały się wcale. */
 export function klatkaSkory4k(renderer: THREE.WebGLRenderer): void { if (ulepszone) return; if (uTwG.value) ulepsz(renderer); else karta = renderer; }
