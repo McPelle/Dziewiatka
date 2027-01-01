@@ -54,10 +54,10 @@ export function glslLinii(): string {
   float d = sdRamka(p, vec2(0.0), uPol - ${f(h)}); // uPol: połowa długości i szerokości boiska (Przepis 1: wymiary wg szczebla)
   d = min(d, abs(p.x));
   d = min(d, abs(length(p) - ${f(I.kolo - h)}));
-  d = min(d, max(length(p) - ${f(I.plamka.srodek)}, 0.0));
+  d = min(d, max(length(p) - ${f(I.plamka.srodek - h)}, 0.0));
   d = min(d, sdRamka(vec2(a.x, p.y), vec2(uPol.x - ${f(pk.glebokosc / 2)}, 0.0), vec2(${f(pk.glebokosc / 2 - h)}, ${f(pk.szerokosc / 2 - h)})));
   d = min(d, sdRamka(vec2(a.x, p.y), vec2(uPol.x - ${f(pb.glebokosc / 2)}, 0.0), vec2(${f(pb.glebokosc / 2 - h)}, ${f(pb.szerokosc / 2 - h)})));
-  d = min(d, max(length(vec2(a.x - (uPol.x - ${f(I.punktKarny)}), p.y)) - ${f(I.plamka.karny)}, 0.0));
+  d = min(d, max(length(vec2(a.x - (uPol.x - ${f(I.punktKarny)}), p.y)) - ${f(I.plamka.karny - h)}, 0.0));
   float luk = abs(length(vec2(a.x - (uPol.x - ${f(I.punktKarny)}), p.y)) - ${f(I.kolo - h)}); d = min(d, a.x < uPol.x - ${f(pk.glebokosc)} ? luk : 1e3);
   vec2 rog = vec2(a.x - uPol.x, a.y - uPol.y); d = min(d, (rog.x < 0.0 && rog.y < 0.0) ? abs(length(rog) - ${f(I.lukRozny - h)}) : 1e3);
   return d;

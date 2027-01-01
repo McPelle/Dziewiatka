@@ -5834,7 +5834,7 @@ async function sekcja100HalaSesja3() {
           const okSz = zaw.every((u) => { const q = kon(u); return q.naMiejscu && Math.abs(q.z - p.ob.zSzeregu) < 1e-6 && q.ry === 0 && Math.sign(q.x) === (u.kol ? 1 : -1) && Math.abs(q.x) > Math.max(...xS); })
             && ([0, 1] as const).every((sd) => { const t = zaw.filter((u) => u.kol === sd).map((u) => Math.abs(kon(u).x)); return t.every((x, i) => i === 0 || x > t[i - 1]); })
             && dzieci.every((u) => kon(u).z > p.ob.zSzeregu);
-          const rodz = p.ujecia.map((u) => u.rodzaj).join(","), okUj = rodz === "tunel,wyjscie,przejscie,szpaler,sklad" // 2.1.27 (G44): plaża też z tunelu (bez rangi — „krotszy”)
+          const rodz = p.ujecia.map((u) => u.rodzaj).join(","), okUj = rodz === "tunel,wyjscie,przejscie,szpaler,sklad,podanie" /* 2.3.0: po hymnie drużyny podają sobie ręce */ // 2.1.27 (G44): plaża też z tunelu (bez rangi — „krotszy”)
             && p.ujecia.every((u, i) => i === 0 || u.od === p.ujecia[i - 1].do) && p.belka[0] >= p.ujecia[1].od && p.T === p.ujecia.at(-1)!.do
             && Math.max(...kol.map((u) => u.start + u.droga.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - u.droga[i][0], q[1] - u.droga[i][1]), 0) / v)) <= p.ujecia.find((u) => u.rodzaj === "szpaler")!.od;
           const sp = p.ujecia.find((u) => u.rodzaj === "szpaler")!, xs = Array.from({ length: 11 }, (_, i) => PL.kameraPrzedmeczu(p, sp.od + ((sp.do - sp.od) * i) / 10.001, () => [0, 0]).poz[0]);
@@ -5939,7 +5939,7 @@ async function sekcja100HalaSesja3() {
       // dzieci: gotowa rola „eskorta” sesji 5 (ubiorOsoby „eskorta” → postacZUbioru; 2.1.26), warunki meczu z ubiorPostaci.warunkiOsobMeczu
       // (zimą kurtka i czapka); zapas (walec + kula) tylko w planie dalekim
       const okDz = /ubiorOsoby\("eskorta"/.test(sz) && /postacZUbioru\(/.test(sz) && /stworzEskorte\(/.test(sz) && /warunkiOsobMeczu\(m\)/.test(g3)
-        && JSON.stringify([...(await import("../../src/ui/mecz3d/przedmecz/szpaler")).UJECIA_BLISKIE]) === JSON.stringify(["tunel", "wyjscie", "szpaler"]) && /eskorta\.widoczne\(!UJECIA_BLISKIE\.includes\(kam\.uj\)\)/.test(ix);
+        && JSON.stringify([...(await import("../../src/ui/mecz3d/przedmecz/szpaler")).UJECIA_BLISKIE]) === JSON.stringify(["tunel", "wyjscie", "szpaler", "podanie"]) && /eskorta\.widoczne\(!UJECIA_BLISKIE\.includes\(kam\.uj\)\)/.test(ix);
       const okZr = !/\brnd\(|Math\.random|engine\/los\b|silnikSymulacja/.test(nowe);
       ok(bl.length === 0 && losowan === 0 && okFl && okFlU && okWsp && okDz && okZr, `przedmecz nowej sceny 3D (hymn, spiker, kapitanowie): losowanie stron w kole środkowym po szpalerze (moneta, proporczyki, choreografia i kadr — realizm3d/losowanie3d, wydzielone z Mecz3D; kapitan spoza boiska → z opaski), powitanie spikera przy wyjściu (realizm3d/powitanieSpikera — wspólne z Mecz3D), motyw przedmeczowy w szeregu (ui/hymnPrzedmeczu — wspólny z ekranem „Rozpocznij mecz”), jedna flaga „trwa przedmecz” (nakładki oprawy TV i komentarza milczą: ${nakl.length ? "brak w " + nakl.join(", ") : "6 nakładek"}), dzieci z eskorty z modelu podającego piłki bez twarzy (zapas walec + kula tylko w planie dalekim), nikt nie znika, bez rnd() i Math.random (losowań: ${losowan})${bl.length ? " — " + bl.join("; ") : ""}${okFl && okFlU ? "" : " — flaga"}${okWsp ? "" : " — wspólne moduły"}${okDz ? "" : " — dzieci"}${okZr ? "" : " — źródła"}`); }
     // 2.1.25 (przepisyMeczu podłączone): P123, P124, P127, P135, P143 wołane z silnika hali i plaży (dzien.przepisyMeczuLigi, skladyFP.protokolMeczuFP /
@@ -6198,17 +6198,18 @@ async function sekcja100HalaSesja3() {
     // 2.1.27 (nagrania transmisji MŚ w piłce plażowej, agent B): gol z przewrotki / woleja z relacji → minuta silnika → scena (klip studia),
     // bramkarz po paradzie na piasku, termin meczu plaży dla słońca, rozprysk piasku ze zdarzeń szyny (deterministyczny); RNG relacji bez zmian
     { const MF = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), LG = await import("../../src/engine/futsalPlaza/liga"), RL = await import("../../src/engine/futsalPlaza/relacja");
-      const MO = await import("../../src/ui/mecz3d/mostFP"), RP = await import("../../src/ui/futsalPlaza/rozpryskPiasku");
+      const MO = await import("../../src/ui/mecz3d/mostFP"), RP = await import("../../src/ui/futsalPlaza/rozpryskPiasku"), RZ = await import("../../src/ui/mecz2/rozstrzygniecie");
       const s2 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s2.futsalPlaza;
       const L = LG.ligaFP(s2, "pEkstra", s2.sezon, undefined); let golePrz = 0, tekstPrz = 0, minTech = 0, minZgodne = 0, scenaTech = 0, meczy = 0;
       for (let k = 0; k < L.terminarz.length && k < 9; k++) for (const [i, j] of L.terminarz[k]) { const m = LG.symulujMecz(s2, L, k, i, j); meczy++;
         const P = RL.planRelacjiFP(s2, L, k, m); golePrz += P.gole.filter((g) => g.technika === "przewrotka").length;
         tekstPrz += P.wpisy.filter((w) => w.gol && /— (przewrotka!|nożyce z powietrza)\./.test(w.tekst)).length;
+        const PG = RL.planRelacjiFP(s2, L, k, RZ.zRozstrzygnieciem(s2, L, k, m)); // 2.3.0: mecz z dogrywką — scena gra czas gry bez goli z dogrywki (osobne minuty po 36.)
         const sc = MF.scenaMeczuFP(s2, L, k, m, { nazwa: "Arena", dysc: "plaza", dl: 36, szer: 27, pojemnosc: 500 } as any, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]);
         const mh = MO.meczHali(sc.hala); mh.start();
         for (let t = 0; t < 36; t++) { const w: any = sc.hala.zrodlo.minuta(t); mh.nastepna();
           if (w.technika) { minTech++; const [kto, tech] = Object.entries(w.technika)[0] as [string, string]; const gp = w.sek[w.sek.length - 1];
-            if (gp.zdarzenie === "gol" && gp.nosnik === kto && P.gole.some((g) => Math.floor(g.t / 60) === t && g.technika === tech)) minZgodne++;
+            if (gp.zdarzenie === "gol" && gp.nosnik === kto && PG.gole.some((g) => Math.floor(g.t / 60) === t && g.technika === tech)) minZgodne++;
             if (mh.technikaStrzalu(kto) === tech) scenaTech++; } } }
       const sP = MF.scenaMeczuFP(s2, L, 2, LG.symulujMecz(s2, L, 2, ...L.terminarz[2][0] as [number, number]), { nazwa: "Arena", dysc: "plaza", dl: 36, szer: 27, pojemnosc: 500 } as any, ["A", "B"]);
       const F = LG.ligaFP(s2, "fEkstra", s2.sezon, undefined); const mF = LG.symulujMecz(s2, F, 0, ...F.terminarz[0][0] as [number, number]);
@@ -6362,7 +6363,7 @@ async function sekcja100HalaSesja3() {
         && /const tempDysc = dys && o\.temp != null \? \{ temp: o\.temp \} : \{\};/.test(g3) && /noc, wieczor, \.\.\.tempDysc,/.test(g3) && /godz: stu7\?\.godz \?\? o\.godz, \.\.\.tempDysc, strojS/.test(g3)
         && /if \(dys && o\.temp != null\) \{ U_UBIOR\.uZima\.value = o\.temp >= LATO_TLUMU \? 0 : zimaUbioru\(o\.temp, dataSceny\); U_UBIOR\.uCzapki\.value = 0; \}/.test(g3)
         && (hk.match(/temp\?: number;/g) ?? []).length === 2 && /if \(k\.temp != null\) pog = \{ temp: k\.temp, opad: null \};/.test(up) && /\.\.\.\(k\.temp != null \? \{ temp: k\.temp \} : \{\}\), noc: false,/.test(up);
-      const lod = /geo\.setIndex\(indeksLod\(src, c4k, !!o\.boso\)\)/.test(czytaj("src/ui/three/pilkarzModel.ts")); // G56 + scalenie S5 d01b7e9e2: LOD 1/2 boso bez getrów, skarpet i butów w siatce stroju
+      const lod = /geo\.setIndex\((?:skoraBezUkrytej\(src, )?indeksLod\(src, c4k, !!o\.boso\)/.test(czytaj("src/ui/three/pilkarzModel.ts")); // G56 + scalenie S5 d01b7e9e2: LOD 1/2 boso bez getrów, skarpet i butów w siatce stroju
       ok(okT && zLata === 0 && zZapasu > 0 && droga && lod && JSON.stringify(s) === s0,
         `plaża to lato (G58): temperatura ubioru z terminu plaży = temperaturaPlazy ${okT} (${tMin}–${Math.max(...tP.map(({ t }: any) => t.temp))} °C; futsal bez terminu); w najchłodniejszym terminie zawodnicy i sędziowie bez długich rękawów, rękawiczek, termo, czapek zimowych i długich lajkr: ${zLata} (dawny zapas 16 °C: ${zZapasu}); droga termin → scena (tylko z profilem dyscypliny — 11 × 11 bez zmian) → haki ubioru i tłum areny ${droga}; LOD boso ${lod}; zapis bez zmian`); }
     // 2.1.27 (G58 reszta, sesja 3): tłum plaży latem — szorty (goła łydka), klapki, więcej czapek z daszkiem przez wspólny uniform

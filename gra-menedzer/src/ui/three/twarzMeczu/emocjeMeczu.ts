@@ -25,17 +25,17 @@ export const EMOCJE_MECZU: Record<string, EmocjaZywa> = {
   gol: { radosc: 1, krzyk: 0.75, rumieniec: 0.55, bezPilki: true, przebieg: "gol" },
   /** euforia (cieszynka z krzykiem do trybun) */
   krzyk: { zlosc: 0.25, krzyk: 1, radosc: 0.35, rumieniec: 0.7, bezPilki: true, przebieg: "krzyk" },
-  radosc: { radosc: 0.85, rumieniec: 0.2 },
+  radosc: { radosc: 0.95, rumieniec: 0.25 },
   /** kartka: złość i protest — zmarszczone brwi i nos, zaciśnięte zęby, wyraźna lwia zmarszczka */
   kartka: { zlosc: 1, krzyk: 0.25, rumieniec: 0.45 },
-  zlosc: { zlosc: 0.9, rumieniec: 0.35 },
+  zlosc: { zlosc: 1, rumieniec: 0.4 },
   /** zmarnowana okazja: grymas niedowierzania — brwi do środka w górę, zaciśnięte usta, złość na siebie */
   frustracja: { zlosc: 0.55, smutek: 0.5, zdziwienie: 0.25, rumieniec: 0.3, bezPilki: true, przebieg: "frustracja" },
   /** stracony gol: rozpacz — opadające kąciki, brwi w górę do środka, wzrok w dół */
   rozpacz: { smutek: 1, zmeczenie: 0.35, zdziwienie: 0.2, krzyk: 0.12, wzrokDol: 0.8, bezPilki: true, przebieg: "rozpacz" },
-  porazka: { smutek: 0.9, zmeczenie: 0.3, wzrokDol: 0.4 },
+  porazka: { smutek: 1, wzrokDol: 0.9 },
   /** końcówka meczu: ciężkie powieki, usta otwarte do oddechu (oddech dokłada mowa ciała z wysiłku rig.wysilek) */
-  zmeczenie: { zmeczenie: 1, rumieniec: 0.35 },
+  zmeczenie: { zmeczenie: 1, rumieniec: 0.8 },
   /** kontuzja: zaciśnięte oczy, grymas, odsłonięte zęby, blada twarz */
   bol: { bol: 1, zlosc: 0.35, smutek: 0.45, krzyk: 0.25, bezPilki: true, przebieg: "bol" },
   /** przed karnym / przy murze: wpatrzenie, zmrużone oczy, zaciśnięte usta, rzadkie mruganie */
@@ -175,5 +175,5 @@ export function skoraWysilku(e: EmocjaZywa, wysilek: number, zmeczenie: number, 
 /** Oddech ustami przy zadyszce: otwarcie szczęki w rytmie oddechu (faza z rig.oddechF). */
 export function oddechUst(wysilek: number, zmeczenie: number, fazaOddechu: number): number {
   const z = cl((wysilek - 0.45) * 1.4 + zmeczenie * 0.6); if (z <= 0) return 0;
-  return z * (0.12 + 0.16 * Math.max(0, Math.sin(fazaOddechu)));
+  return z * (0.07 + 0.1 * Math.max(0, Math.sin(fazaOddechu)));
 }

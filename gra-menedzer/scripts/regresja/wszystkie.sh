@@ -27,6 +27,7 @@ latka204/tester.ts
 mecz3d/laboratorium.ts --mecze 40
 mecz3d/obrotPilki.ts
 mecz3d/kontrole.ts
+jakosc4k/tester.ts
 jakosc4k/morfy.test.ts
 grafika4k/bialka.mjs
 obraz3d/pamiec.mjs --scen awatary --profil ultra --ile 40 --test
@@ -35,6 +36,13 @@ obraz3d/pamiec.mjs --scen naglowek --profil ultra --razy 4 --test
 obraz3d/pamiec.mjs --scen druzyna --profil slaby --test
 obraz3d/pamiec.mjs --scen miniatury --profil ultra --telefon komputer --test
 jakosc4k/astc.test.ts
+jakosc4k/ciasneKsztalty.test.ts
+jakosc4k/naKarcie.test.ts
+jakosc4k/obrazyNaKarcie.test.ts
+stabilnosc/tester.ts
+kibice/halaPlazaBezUltrasow.ts
+kluby-uefa/karieryRynku.ts
+kluby-uefa/przynaleznosc.ts
 latka166/test_unikalnosc_swiata.ts
 kariera-zawodnika/test_rozwoj_juniorow.ts
 latka201/tester.ts
@@ -170,7 +178,7 @@ jeden() { # $1 = wpis listy
   local lim=1500; case "$t" in *test_starzenie.ts|*test-zycie-ciaglosc.ts|*skautingMlodziezy.ts|*stadion-baza/tester.ts|*twarze-mecz/tester.ts|taktyka/tester.ts|kalendarz-zmiana-klubu/tester.ts|*licencjeSztabu.ts) lim=4500 ;; *test-epoka.ts) lim=14400 ;; esac
   # shellcheck disable=SC2086
   TMPDIR="$TMPR" KZ_TMP="$TMPR" timeout "$lim" npx tsx scripts/$w > "$o" 2>&1; r=$?
-  { echo "== $t EXIT $r ($(( $(date +%s)-s ))s)"; [ $r -ne 0 ] && tail -25 "$o" | sed 's/^/   | /'; } | tee -a "$LOG"
+  { echo "== $t EXIT $r ($(( $(date +%s)-s ))s)"; [ $r -ne 0 ] && { grep -E '✗|❌' "$o" | head -20; echo ...; tail -25 "$o"; } | sed 's/^/   | /'; } | tee -a "$LOG"
   [ $r -eq 0 ] && echo "$w" >> "$LOG.zielone"
   rm -f "$o"; return 0
 }

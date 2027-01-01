@@ -2,7 +2,7 @@
 //   node scripts/straznik/polknietyKod.cjs $PWD     kod wyjścia 1, gdy znajdzie miejsce spoza listy ZNANE
 // ZNANE: obejrzane i świadomie zostawione (plik + początek instrukcji, bez numeru linii, bo linie się przesuwają).
 const ZNANE=[
- ["ui/mecz3d/MeczGrany3D.tsx","rez.wymus(\"zblizenie\""], // zastąpione nowszą cieszynką
+ ["ui/mecz3d/MeczGrany3D.tsx","rez.wymus(\"zblizenie\""], ["ui/mecz2/ekrany/ui/mecz3d/MeczGrany3D.tsx","rez.wymus(\"zblizenie\""], // zastąpione nowszą cieszynką (drugi: kopia tego samego ekranu dla nowego meczu)
  ["ui/three/Stadion3DMenu.tsx","renderer.toneMapping ="], // zmieniłoby wygląd menu, a menu zostaje bez zmian
  ["ui/three/wyglad3d2110.ts","if (r > med * 1.35) continue;"], // do decyzji po zdjęciach rękawa
 ]; let nowe=0;

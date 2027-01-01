@@ -43,7 +43,7 @@ function miara(g: CanvasRenderingContext2D, wzor: string, kroj: KrojNapisu | und
 /** Nadruk osoby. `lekka` — mniejsza maska (telefon, osoby w tle). */
 export function nowyNadruk(o: { lekka?: boolean; /** numer z przodu koszulki: środek i wysokość cyfr [m] */ przod?: { cx: number; cy: number; h: number } | null; /** numer na prawej nogawce */ nogawka?: string | null; waga?: () => number } = {}): NadrukKoszulki {
   const s = PX_CM * 100 * (o.lekka ? 0.6 : 1), W = Math.round((NADRUK.pole.szer * s) / 4) * 4, Hp = Math.round((NADRUK.pole.wys * s) / 4) * 4;
-  const tex = new THREE.DataTexture(new Uint8Array(W * Hp * 2), W, Hp, THREE.RGFormat, THREE.UnsignedByteType);
+  const tex = new THREE.DataTexture(new Uint8Array(W * Hp * 2), W, Hp, THREE.RGFormat, THREE.UnsignedByteType); { const G = globalThis as { __mecz3dTrwa?: boolean; __teksturaNaKarte?: (t: THREE.Texture) => void }; if (G.__mecz3dTrwa) G.__teksturaNaKarte?.(tex); }
   tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.anisotropy = 8; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.name = "nadruk"; zglosObraz(tex);
   const N = NADRUK, wP = N.pole.gora - N.numer.y; // odległość środka cyfr od góry pola
   const pole = (cx: number, cy: number, h: number) => { const k = h / N.numer.wys; return new THREE.Vector4(cx, cy + wP * k, N.pole.szer * k, N.pole.wys * k); };
@@ -61,7 +61,7 @@ export function nowyNadruk(o: { lekka?: boolean; /** numer z przodu koszulki: ś
         g.globalCompositeOperation = "lighter"; tekstKrojem(g, t, x, yy, H, p.kroj, "#ff0000", { maxW }); g.globalCompositeOperation = "source-over"; };
       if (p.nazwisko?.trim()) pisz(p.nazwisko.trim().toLocaleUpperCase("pl-PL"), "E", N.nazwisko, 0.12);
       if (p.tasma) { g.globalCompositeOperation = "lighter"; p.tasma(g, x, y(N.numer.y), N.numer.wys * s); g.globalCompositeOperation = "source-over"; } else pisz(String(p.nr), "0", N.numer, 0.06);
-      const D = g.getImageData(0, 0, W, Hp).data, M = tex.image.data as unknown as Uint8Array; for (let i = 0, j = 0; i < D.length; i += 4) { M[j++] = D[i]; M[j++] = D[i + 1]; }
+      const D = g.getImageData(0, 0, W, Hp).data, M = ((tex.image as { data: unknown }).data ??= new Uint8Array(W * Hp * 2)) as Uint8Array; for (let i = 0, j = 0; i < D.length; i += 4) { M[j++] = D[i]; M[j++] = D[i + 1]; }
       c.width = c.height = 0; tex.needsUpdate = true; kolorNadruku(n.kolor, p.kolor); if (p.obwodka) kolorNadruku(n.obwodka, p.obwodka);
       const zN = p.nazwisko?.trim() ? N.nazwisko : N.numer; n.ramka.set(p.pole && !p.tasma ? szer + PLECY.zapas : 0, zN.y + zN.wys / 2 + PLECY.zapas, N.numer.y - N.numer.wys / 2 - PLECY.zapas, PLECY.promien); if (p.pole) n.kolorRamki.set(p.pole);
     },

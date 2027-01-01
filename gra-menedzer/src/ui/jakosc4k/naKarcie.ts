@@ -1,7 +1,7 @@
 // 2.3.0 (pamięć iPhone'a): kształty zawodników, ludzi wokół boiska i trybun leżały dwa razy — na karcie graficznej i w pamięci strony (ok. 200 MB), a telefon zamyka grę za sumę obu.
 // Po wysłaniu kopia ze strony znika. Kto jej potrzebuje w trakcie meczu (pomiar, promień, zmiana siatki), dostaje ją z powrotem z karty i od tej chwili zostaje. Przed zamknięciem sceny i przed zejściem
 // gry w tło (system może wtedy zabrać kartę) wszystko wraca na miejsce, więc siatki wspólne dla kolejnych meczów są zawsze całe. Ten sam pomysł działa w nowym meczu 3D (silnik/obraz/naKarcie.ts).
-import * as THREE from "three"; import { jestKsztaltem } from "./morfyBezBuforow"; import { CiasneKsztalty } from "./ciasneKsztalty";
+import * as THREE from "three"; import { jestKsztaltem } from "./morfyBezBuforow"; import { schowajTablice, zwyklaTablica } from "./tablicaAtrybutu"; import { CiasneKsztalty } from "./ciasneKsztalty";
 
 type Tab = Float32Array | Int8Array | Uint8Array | Int16Array | Uint16Array | Uint32Array;
 type Zrodlo = { array: Tab; usage: number };
@@ -26,7 +26,7 @@ export class NaKarcie {
   private wroc(a: Zrodlo): Tab {
     const z = this.oddane.get(a)!, g = this.gl, byla = this.zKarty.get(z.b)?.deref(), ta = !!byla && byla.constructor === z.T && byla.length === z.n, w = ta ? byla : new z.T(z.n); this.oddane.delete(a);
     if (ta) stanNaKarcie.wrocilo++; else if (this.zyje) { const byl = g.getParameter(g.COPY_READ_BUFFER_BINDING) as WebGLBuffer | null; g.bindBuffer(g.COPY_READ_BUFFER, z.b); g.getBufferSubData(g.COPY_READ_BUFFER, 0, w); g.bindBuffer(g.COPY_READ_BUFFER, byl); this.bufory.set(w, z.b); this.zKarty.set(z.b, new WeakRef(w)); if (z.s !== undefined && suma(w) !== z.s) stanNaKarcie.rozne++; stanNaKarcie.wrocilo++; stanNaKarcie.mbWrocilo += w.byteLength / 1048576; } else stanNaKarcie.brak++;
-    Object.defineProperty(a, "array", { configurable: true, enumerable: true, writable: true, value: w }); return w;
+    zwyklaTablica(a, w); return w;
   }
   /** Stała, duża tablica, która leży już na karcie i nikt jej nie czyta. Bez pytań do karty. */
   private gotowa(a: Zrodlo): WebGLBuffer | undefined { if (this.oddane.has(a) || this.czytane.has(a) || a.usage !== THREE.StaticDrawUsage) return; const D = a.array, b = D?.byteLength >= NAJMNIEJ ? this.bufory.get(D) : undefined; return b && !this.skasowane.has(b) ? b : undefined; }
@@ -34,7 +34,7 @@ export class NaKarcie {
     const b = this.gotowa(a); if (!b) return; const D = a.array;
     let L = this.czyje.get(b); if (!L) this.czyje.set(b, (L = new Set())); L.add(a);
     this.oddane.set(a, { b, T: D.constructor as new (n: number) => Tab, n: D.length, ...(okno().__naKarcieSuma ? { s: suma(D) } : {}) }); stanNaKarcie.oddane++; stanNaKarcie.mb += D.byteLength / 1048576;
-    Object.defineProperty(a, "array", { configurable: true, enumerable: true, get: () => { this.czytane.add(a); return this.wroc(a); }, set: (w: Tab) => { this.oddane.delete(a); Object.defineProperty(a, "array", { configurable: true, enumerable: true, writable: true, value: w }); } });
+    schowajTablice<Tab>(a, () => { this.czytane.add(a); return this.wroc(a); }, (w) => { this.oddane.delete(a); zwyklaTablica(a, w); });
   }
   /** Oddaje stałe tablice wszystkich siatek sceny, które już leżą na karcie. Kończy po `ms` milisekundach i zwraca false, gdy coś zostało. */
   oddajScene(s: THREE.Object3D, ms = Infinity): boolean {

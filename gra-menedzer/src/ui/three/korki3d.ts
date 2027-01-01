@@ -9,12 +9,14 @@
 //     gęste — sztuczna trawa), TF (turfy — drobne ząbki); scena zostawia jeden wariant (kompletMeczowy: nogi.buty.korki);
 //  4. getry nachodzą na but: dolna krawędź siatki „Skarpety” (getr/skarpeta nad butem) zjeżdża ~1,3 cm na kołnierz buta.
 // Układ modelu: Y w górę, palce w +Z, stopa lewa x > 0 (kości foot_l, ball_l). Kolory: kompletMeczowy (kolekcje bez marek).
+import { pora, oddechKroku, petlaPo, poraP, miejsce } from "../mecz2/silnik/obraz/szybkieWczytanie";
+const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce();
 import * as THREE from "three";
 import { teksturaLogo } from "./teksturaLogo";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { modelPodeszwy, koloryPodeszwy, type KoloryPodeszwy, type ModelPodeszwy } from "../../engine/generatorKorkow/podeszwaModelu";
 import { materialySpodu } from "./podeszwy4k";
-import { materialButa4k, podmienButy, spodButa4k } from "./korki4k"; // grafika 4K: nowe kopyto, sznurówki, podeszwy i mapy cholewek
+import { materialButa4k, podmienButy, podmienButyKroki, spodButa4k } from "./korki4k"; // grafika 4K: nowe kopyto, sznurówki, podeszwy i mapy cholewek
 
 /** IC (2.1.20, futsal — Przepisy Futsalu FIFA, Przepis 4): płaska podeszwa halowa bez kołków (guma niebrudząca), sięga podłoża */
 export type RodzajKorkow = "FG" | "SG" | "AG" | "MG" | "TF" | "IC";
@@ -205,6 +207,27 @@ export function przebudujButy(scena: THREE.Object3D): boolean {
     buty.parent!.add(m); m.bind(sk, buty.bindMatrix);
   }
   return true;
+}
+/** przebudujButy w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function przebudujButyKroki(scena: THREE.Object3D): Promise<boolean> {
+  let buty: THREE.SkinnedMesh | undefined, skarpety: THREE.SkinnedMesh | undefined;
+  if (pora()) await oddechKroku(); scena.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || Array.isArray(m.material)) return; const nz = (m.material as THREE.Material).name; if ((m.geometry.userData.lod ?? 0) !== 0) return; /* 2.1.20: poziomy LOD bez własnej podeszwy */ if (nz === "Buty") buty = m; else if (nz === "Skarpety") skarpety = m; });
+  if (pora()) await oddechKroku(); if (!buty || buty.geometry.userData.korki3d) return false;
+  if (pora()) await oddechKroku(); const g = buty.geometry; if (pora()) await oddechKroku(); g.userData.korki3d = true;
+  if (pora()) await oddechKroku(); const prof = cholewka(g);
+  if (pora()) await oddechKroku(); if (skarpety && !skarpety.geometry.userData.korki3d) { if (pora()) await oddechKroku(); skarpety.geometry.userData.korki3d = true; if (pora()) await oddechKroku(); if (!g.userData.postac4k) nakladkaGetra(skarpety.geometry); } // postać 4K: skarpeta wchodzi DO buta (bez nakładki na kołnierz)
+  if (pora()) await oddechKroku(); const sk = buty.skeleton, kosci: Record<string, number> = {}; if (pora()) await oddechKroku(); (await petlaPo(sk.bones, (b, i) => { kosci[b.name] = i; }, kL0_));
+  // kość ball_* w pozycji spoczynkowej (przestrzeń siatki): odwrotność boneInverses × bindMatrixInverse
+  if (pora()) await oddechKroku(); const zBall = { [1]: prof[1].zMin + (prof[1].zMax - prof[1].zMin) * 0.7, [-1]: prof[-1].zMin + (prof[-1].zMax - prof[-1].zMin) * 0.7 } as Record<1 | -1, number>;
+  if (pora()) await oddechKroku(); for (const [s, st] of [[1, "l"], [-1, "r"]] as const) { if (poraP(kL3_)) await oddechKroku();  const i = kosci["ball_" + st]; if (i == null) continue; if (poraP(kL1_)) await oddechKroku(); const m = new THREE.Matrix4().copy(sk.boneInverses[i]).invert().premultiply(buty.bindMatrixInverse); if (poraP(kL2_)) await oddechKroku(); zBall[s] = new THREE.Vector3().setFromMatrixPosition(m).z; }
+  if (pora()) await oddechKroku(); if (g.userData.postac4k) { if (pora()) await oddechKroku(); try { if (pora()) await oddechKroku(); if ((await podmienButyKroki(scena, buty, kosci, zBall[1], RODZAJE_KORKOW))) return true; } catch (e) { if (pora()) await oddechKroku(); console.warn("[korki4k] nowe buty nie weszły — zostają dawne", e); } }
+  if (pora()) await oddechKroku(); for (const rodzaj of RODZAJE_KORKOW) { if (poraP(kL7_)) await oddechKroku(); 
+    const pm = new THREE.MeshStandardMaterial({ name: "Podeszwa" }), km = new THREE.MeshStandardMaterial({ name: "Kolki" });
+    if (poraP(kL4_)) await oddechKroku(); const m = new THREE.SkinnedMesh(podeszwa(prof, kosci, zBall, rodzaj, !!g.userData.postac4k), [pm, km]);
+    m.name = "Korki" + rodzaj; m.userData.rodzajKorkow = rodzaj; m.castShadow = false;
+    if (poraP(kL5_)) await oddechKroku(); buty.parent!.add(m); if (poraP(kL6_)) await oddechKroku(); m.bind(sk, buty.bindMatrix);
+  }
+  if (pora()) await oddechKroku(); return true;
 }
 
 // ——— materiały ———

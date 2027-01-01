@@ -492,6 +492,7 @@ const krotkoKlub = (n: string) => n.split(" ").filter((w) => w.length > 2 && !/^
 
 /** Jedna minuta meczu. Zwraca true, gdy padł gol. W `m.wazne` zostaje ważne zdarzenie (gol, czerwona, uraz, VAR…) do auto-pauzy. */
 /** Minuta meczu; z ziarnem meczu (P43), gdy mecz je ma (stare zapisy — Math.random jak dotąd). */
+import { boisko as boisko2, podlaczBoisko as podlaczBoisko2 } from "../ui/mecz2/hakBoiska";
 export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   const n0 = m.komentarz.length;
   const r = m.los ? zLosem(m.los, () => krokMinutyWew(s, m)) : krokMinutyWew(s, m);
@@ -503,6 +504,9 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   // VAR dla pucharu dopisanego po starcie meczu: P20 (ustalVarMeczu → varWMeczu, raz w pierwszej minucie) — jedno źródło z sesją 6 (obsada.varMeczu)
   if (m.koniec) return false;
   if (!m.varUst) ustalVar(s, m);
+  const b2m = boisko2(m), min2 = Math.max(1, m.polowa === 1 ? Math.min(45, m.min) : m.polowa === 3 ? Math.min(105, m.min) : m.polowa === 4 ? Math.min(120, m.min) : m.min), txt2 = tekstMinuty(m), api2 = { zapiszGol, dajKartke, ocena };
+  if (b2m && !b2m.gotowa) return false;
+  if (b2m && !m.karne && b2m.pilne()) { m.wazne = null; const r2 = b2m.akcja(s, m, api2, min2, txt2); for (const p of r2.sek) dotknij(m, p.nosnik); m.sekwencja = r2.sek; if (m.oczy) { sledzOczu(s, m, txt2); m.oczy.moment = undefined; } return r2.gol; }
   PEW = (m.pewnosc ??= {});
   m.wazne = null;
   if (m.sekwencjaKonca) m.sekwencjaKonca = undefined;
@@ -622,6 +626,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   const okr = okrz(m);
   const mojeAtak = (strona === "dom") === (m.moja === "dom");
   akcjaMinuty: {
+  if (b2m) { const r2 = b2m.akcja(s, m, api2, min2, txt2); sek.push(...r2.sek); gol = r2.gol; break akcjaMinuty; }
   if (wyborOczu) { if (akcjaOczu(s, m, wyborOczu.w, sek, minZap, minTxt)) gol = true; break akcjaMinuty; }
   // ciągłość gry: wznowienie wynikające z końca poprzedniej akcji (wybicie / wyrzut bramkarza po strzale, aut z miejsca autu)
   const poprz = m.sekwencja[m.sekwencja.length - 1];
@@ -886,10 +891,10 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     m.posStyl ??= (rnd() + rnd() + rnd() - 1.5) * POS_KAL.styl;
     const roz = Math.max(-2, Math.min(2, m.gd - m.gg));
     const t = Math.max(0.22, Math.min(0.78, 0.5 + POS_KAL.przewaga * (pD - 0.5) + m.posStyl + (NAST[m.dom.nastawienie] ?? 0) - (NAST[m.gosc.nastawienie] ?? 0) - POS_KAL.wynik * roz));
-    m.staty.posD += 10 * t; m.staty.posN += 10; }
+    m.staty.posD += 10 * (b2m ? b2m.posiadanie() : t); m.staty.posN += 10; }
   for (const p of sek) dotknij(m, p.nosnik);
   { const c = (m.cieplo ??= { dom: Array(96).fill(0), gosc: Array(96).fill(0) }); const arr = strona === "dom" ? c.dom : c.gosc;
-    for (const p of sek) { const gx = Math.max(0, Math.min(11, Math.floor(p.x / 8.34))), gy = Math.max(0, Math.min(7, Math.floor(p.y / 12.5))); arr[gy * 12 + gx]++; } }
+    for (const p of sek) { const gx = Math.max(0, Math.min(11, Math.floor(p.x / 8.34))), gy = Math.max(0, Math.min(7, Math.floor(p.y / 12.5))); (b2m && p.nosnik ? (m.dom.naBoisku.includes(p.nosnik) ? c.dom : c.gosc) : arr)[gy * 12 + gx]++; } }
   ruchZawodnikow(m, sek); // heatmapy zawodników (engine/realizmMeczu)
   if (!m.tlo) uzupelnijFizyke(s, sek); // fizyka zagrań (rodzaj, prędkość, rotacja) dla piłki w 3D — engine/silnikSymulacja
   { const z = sek.find((p) => p.zdarzenie === "gol" || p.zdarzenie === "slupek" || p.zdarzenie === "obrona" || p.zdarzenie === "karny");
@@ -903,15 +908,15 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     const moje = z.klubId === s.mojKlub;
     const mn = moje && okr === "spokojnie" ? 0.5 : moje && okr === "pressing" ? 1.3 : 1;
     const fRyw = mnoznikFauliRywala((z === m.dom ? m.gosc : m.dom).naBoisku.map((id) => s.zawodnicy[id])); // 2.1.11: dryblerzy rywala wymuszają faule (ten sam mnożnik co mecz w tle)
-    const faulTeraz = szansa(0.13 * mn * sL.faule * fRyw); let kartkaZaFaul = false;
-    if (faulTeraz) m.staty.faule[j]++; else { const kk = komentarzKorzysci(s, sL, (z === m.dom ? m.gosc : m.dom).klubId, `${m.polowa}|${m.min}`); if (kk) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: kk }); }
+    const faulTeraz = !b2m && szansa(0.13 * mn * sL.faule * fRyw); let kartkaZaFaul = false;
+    if (faulTeraz) m.staty.faule[j]++; else if (!b2m) { const kk = komentarzKorzysci(s, sL, (z === m.dom ? m.gosc : m.dom).klubId, `${m.polowa}|${m.min}`); if (kk) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: kk }); }
     if (!z.naBoisku.length) continue;
     const czasMn = prowadziGracz(s, z.klubId) ? (okr === "czas" ? KARTKI_GRY_NA_CZAS : 1) : graNaCzasAI(charakterTrenera(s, z.klubId), z === m.dom ? m.gd - m.gg : m.gg - m.gd, m.min) ? KARTKI_GRY_NA_CZAS : 1; // P36: Przepis 12.3 — AI tak samo jak okrzyk gracza
     const temp = temperaturaMeczu(`${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`); // rozrzut kartek między meczami (sędzia, stawka)
     // 2.1.10: charakter — średni mnożnik zawodników na boisku (jak suma szans indywidualnych w meczu w tle) i waga wyboru ukaranego
     const chMn = z.naBoisku.reduce((a, id) => a + (s.zawodnicy[id] ? mnoznikKartekCharakteru(s.zawodnicy[id]) * wplywStylu(s.zawodnicy[id]).kartki : 1), 0) / z.naBoisku.length * fRyw; // 2.1.11: + styl gry i faule wymuszane przez rywala
     const kTz = kartkiLive(s, m, z === m.dom ? "dom" : "gosc"); // sesja 6 P42/P31: kapitan, frustracja po straconym golu, krycie indywidualne
-    if (szansa(0.0175 * zSzczebla(KAL.kartkiNaZywo.zolteSzczebla, m.poziom) * temp * mn * czasMn * sL.kartki(z.klubId) * chMn * kTz)) {
+    if (!b2m && szansa(0.0175 * zSzczebla(KAL.kartkiNaZywo.zolteSzczebla, m.poziom) * temp * mn * czasMn * sL.kartki(z.klubId) * chMn * kTz)) {
       const id = wybierzZ(s, z.naBoisku, (p) => (z.zolte.includes(p.id) ? KAL.kartkiNaZywo.ostroznoscPoZoltej : 1) * (p.cechy?.includes("nerwowy") ? 1.55 : 1) * (p.cechy?.includes("profesjonalista") ? 0.8 : 1) * mnoznikKartekCharakteru(p) * wplywStylu(p).kartki * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1)
         * (0.75 + u(p, "agr") / 200) * (1.29 - u(p, "temper") / 200) * (1.168 - u(p, "sport") / 333))!.id;
       // P8 (Przepis 12): pełna lista powodów napomnień — ten sam model co mecz symulowany (engine/przepisyIfab/sytuacje)
@@ -924,7 +929,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
         const fz = z === m.dom ? m.gosc : m.dom; const tk = tekstKartkiPoKorzysci(dopKlubu(s.kluby[fz.klubId].nazwa));
         (m.przepisy ??= []).push({ min: minZap, klubId: fz.klubId, zawodnikId: id, opis: tk }); m.komentarz.unshift({ min: minTxt, typ: "info", strona: fz === m.dom ? "dom" : "gosc", tekst: `👐 Sędzia puścił korzyść — ${tk}.` });
       }
-    } else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * temp * mn * sL.kartki(z.klubId) * chMn * kTz)) {
+    } else if (!b2m && szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * temp * mn * sL.kartki(z.klubId) * chMn * kTz)) {
       faulPrzedKartka(s, m, z);
       const czerw = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.5 : 1) * mnoznikKartekCharakteru(p) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1))?.id ?? wybierz(z.naBoisku);
       const pc = powodCzerwonej(`ifab|kartka|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${m.polowa}|${m.min}|${czerw}`); kartkaZaFaul = pc.faul; // P8 (Przepis 12): powody wykluczenia
@@ -1065,7 +1070,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     m.wazne = { typ: "koniec", tekst: "Koniec meczu" };
   }
   // trybuny: reakcje na gole, przerwa, końcówka, protest, doping (dane/szablony), po ostatnim gwizdku — engine/generatorKibicow
-  if (m.oczy) sledzOczu(s, m, minTxt); // 2.0.3: nota na żywo i kluczowe momenty śledzonego zawodnika
+  if (m.oczy) sledzOczu(s, m, minTxt); if (b2m && m.oczy) m.oczy.moment = undefined; // 2.0.3: nota na żywo i kluczowe momenty śledzonego zawodnika
   if (m.tlo) return gol; // mecz tła: bez relacji pogody, ławki i trybun
   try { zapiszMinutePowtorki(m, m.sekwencja); } catch { /* 2.1.22 (sesja 2, P50): tor piłki do powtórki — nie zatrzymuje meczu */ }
   for (const k of realizmMinuty(s, m, m.koniec ? "FT" : tekstMinuty(m))) m.komentarz.unshift(k); // pogoda, sędziowie, ławka (engine/realizmMeczu)
@@ -1161,7 +1166,7 @@ function krokKarnych(s: StanGry, m: MeczLive) {
   const wk = m.oczy?.wybor && m.oczy.id === wid && czyKarny(m.oczy.wybor.rodzaj) ? m.oczy.wybor : undefined;
   let pG = p, pO = (1 - p) * 0.6;
   if (wk && wyk) { const sk = szansaKarnego(p, wk.rodzaj as WyborKarnego, wyk, gk, Math.min(1, 0.55 + nr * 0.1)); pG = sk.gol; pO = sk.obrona; }
-  const r = rnd(), gol = r < pG, obrona = !gol && r < pG + pO;
+  const k2 = boisko2(m)?.karny(), r = k2 ? (k2.gol ? -1 : k2.obrona ? pG + 1e-9 : 2) : rnd(), gol = r < pG, obrona = !gol && r < pG + pO;
   if (wk && m.oczy && wyk) { m.oczy.wybor = undefined; zapiszDecyzje(m, wk, pG, gol, gol ? "gol z karnego" : obrona ? "karny obroniony" : "karny zmarnowany", m.oceny[wid] ?? 6, gol ? 0.2 : -0.6); }
   (kolejD ? k.d : k.g).push(gol);
   const nazwa = s.kluby[(kolejD ? m.dom : m.gosc).klubId].nazwa;
@@ -1521,6 +1526,7 @@ export function podpowiedzi(s: StanGry, m: MeczLive): string[] {
 /** Dograj do końca bez oglądania (albo do przerwy), bez decyzji gracza. Sesja 6 (zgłoszenie sesji 3, 2.1.19): na czas autogry zmiany w drużynie gracza robi asystent
  *  jak trener AI (m.asystent → zmieniaGracz: planZmian, okienka minutyZmian, zmiany po urazie); taktyka zostaje z planów gracza. */
 export function dograjDoKonca(s: StanGry, m: MeczLive, doPrzerwy = false) {
+  podlaczBoisko2(m, null);
   const bylo = m.asystent, moj = m.moja ? (m.moja === "dom" ? m.dom : m.gosc).klubId : null;
   if (!bylo && m.moja && moj && prowadziGracz(s, moj)) m.asystent = m.moja;
   try { let n = 0; while (!m.koniec && n++ < 400) { krokMinuty(s, m); if (doPrzerwy && przerwa(m)) break; } } finally { m.asystent = bylo; }
