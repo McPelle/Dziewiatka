@@ -77,7 +77,10 @@ export function osobaTla(rola: "kibic" | "porzadkowy" | "policja", kontekst: str
   // generator starzenia (wiekTla): kibice 11% dzieci (6–14), 9% młodzież, dorośli do 78; służby 21–57 — ten sam wiek co twarz
   // (twarzParametry) i tłum na trybunach (kibic3d), bo liczony z tego samego DNA
   const wiek = wiekTla(dna, rolaDna as RolaTla);
-  return { dna, plec, wiek, budowa: budowaOsoby({ id: `${kontekst}:${nr}`, dna }, rola, { wiek, plec }) };
+  const budowa = budowaOsoby({ id: `${kontekst}:${nr}`, dna }, rola, { wiek, plec });
+  if (rola === "kibic" && wiek >= 18) { // dorośli na trybunach: najniższy 1% (mężczyzna poniżej 165 cm, kobieta poniżej 152) ściśnięty przy dolnej granicy — obok siedzących dzieci wyglądali jak dzieci
+    const d = plec === "k" ? 152 : 165, w0 = budowa.wzrost; if (w0 < d + 3) { const w = Math.round(d + Math.max(0, Math.min(3, ((w0 - (d - 9)) / 12) * 3))); return { dna, plec, wiek, budowa: { ...budowa, wzrost: w, waga: Math.round((budowa.bmi * w * w) / 1e3) / 10 } }; } }
+  return { dna, plec, wiek, budowa };
 }
 
 /** 2.2.0: numer osoby na miejscu w młynie. Młyn i sektor gości są młodsze niż reszta stadionu: ok. 85% ma 16–35 lat, siwi pojedynczo, dzieci brak, a dziewczyn i kobiet jest ok. 30% (MODEL —

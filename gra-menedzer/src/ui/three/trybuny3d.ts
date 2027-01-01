@@ -501,10 +501,10 @@ function geometrieKrzesla(): THREE.BufferGeometry[] {
   const czesc = (sx: number, sy: number, sz: number, mx: THREE.Matrix4, k = kolor(0xffffff)) => { const g = new Geo(); g.box(0, 0, 0, sx, sy, sz, k); const b = g.zbuduj(); b.applyMatrix4(mx); return b; };
   const T = (x: number, y: number, z: number) => new THREE.Matrix4().makeTranslation(x, y, z), OP = T(0, 0.66, -0.16).multiply(new THREE.Matrix4().makeRotationX(-0.16));
   const stal = kolor(0x2b2d30);
-  const l0 = mergeGeometries([czesc(0.44, 0.05, 0.36, T(0, 0.43, 0.04)), czesc(0.44, 0.07, 0.04, T(0, 0.45, 0.21)), czesc(0.44, 0.38, 0.045, OP),
-    ...[-1, 1].map((sx) => czesc(0.035, 0.16, 0.3, T(sx * 0.205, 0.5, -0.02))), czesc(0.04, 0.42, 0.04, T(0, 0.21, -0.02), stal), czesc(0.05, 0.03, 0.26, T(0, 0.015, -0.04), stal)])!;
+  const l0 = mergeGeometries([czesc(0.44, 0.05, 0.3, T(0, 0.43, 0.01)), czesc(0.44, 0.07, 0.035, T(0, 0.45, 0.148)) /* siedzisko 37 cm od tyłu oparcia, jak w krzesełkach stadionowych: stojący mieści się przed nim */, czesc(0.44, 0.38, 0.045, OP),
+    ...[-1, 1].map((sx) => czesc(0.035, 0.16, 0.26, T(sx * 0.205, 0.5, -0.02))), czesc(0.04, 0.42, 0.04, T(0, 0.21, -0.02), stal), czesc(0.05, 0.03, 0.26, T(0, 0.015, -0.04), stal)])!;
   const plaszczyzna = (w: number, h: number, mx: THREE.Matrix4) => { const g = new Geo(), b = kolor(0xffffff); g.quad([-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0], b); const x = g.zbuduj(); x.applyMatrix4(mx); return x; };
-  const siedz = () => plaszczyzna(0.44, 0.38, T(0, 0.455, 0.04).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)));
+  const siedz = () => plaszczyzna(0.44, 0.32, T(0, 0.455, 0.005).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)));
   const l1 = mergeGeometries([siedz(), plaszczyzna(0.44, 0.4, OP)])!;
   const l2 = plaszczyzna(0.54, 0.5, T(0, 0.62, -0.12).multiply(new THREE.Matrix4().makeRotationX(-0.5))); // pełna szerokość miejsca: z daleka rząd bez przerw
   for (const g of [l0, l1, l2]) g.computeBoundingSphere();

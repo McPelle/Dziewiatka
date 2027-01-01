@@ -8,6 +8,7 @@ import { GODLO_RP_URI } from "../../../data/godloRpDane";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
+import { PRZED_KRZESLEM } from "../zasoby/kibic3d";
 import type { Flaga, WygladFlagi } from "../../../engine/flagi";
 import { fontyFlagGotowe, kolorNapisu, rysujFlageZeZdjecia, naHerbFlagi, polaFlagi, rodzinaFontu, wczytajFontyFlag, wygladFlagi } from "../../flagaRysunek";
 import { PAS_ZA_BRAMKA } from "../../../engine/ukladTrybun";
@@ -213,7 +214,7 @@ vec3 punktFlagi(float u, float h) { // u — wzdłuż tkaniny (0 przy kiju), h �
 if (aFl.y > 0.5) { vec3 dU = punktFlagi(position.z + 0.04, position.y) - punktFlagi(max(0.001, position.z - 0.04), position.y), dH = punktFlagi(max(0.001, position.z), position.y + 0.1) - pF; objectNormal = normalize(cross(dU, dH) + vec3(0.0, 0.0, 1e-5)); }
 else { pF += vec3(cos(position.x), 0.0, sin(position.x)) * (0.012 + 0.004 * aFl.x); objectNormal = vec3(cos(position.x), 0.0, sin(position.x)); }
 float cY = cos(aBaza.w), sY = sin(aBaza.w); objectNormal = vec3(cY * objectNormal.x + sY * objectNormal.z, objectNormal.y, -sY * objectNormal.x + cY * objectNormal.z);`).replace("#include <begin_vertex>", `// dłonie kibica nad głową (kibic3d: trzymający flagę) ; trzymający nie podskakuje
-vec3 lok = pF + vec3(0.0, 1.36, 0.3); vec3 transformed = aBaza.xyz + vec3(cY * lok.x + sY * lok.z, lok.y, -sY * lok.x + cY * lok.z);`); };
+vec3 lok = pF + vec3(0.0, 1.36, ${(0.3 + PRZED_KRZESLEM).toFixed(2)}); vec3 transformed = aBaza.xyz + vec3(cY * lok.x + sY * lok.z, lok.y, -sY * lok.x + cY * lok.z);`); };
     m.customProgramCacheKey = () => "flagiKijeMlyna"; czytelnaZObuStron(m, true); const me = new THREE.Mesh(ge, m); me.name = "flagiKijeMlyna"; me.frustumCulled = false; m.transparent = true; m.depthWrite = true; me.renderOrder = 8.5; /* po łunie rac (zasoby/race: 7 i 8), przed płomieniem (9): płótno zasłania racę, która jest za nim */ cel.add(me); obiekty.push(me);
     // trzymający: ci sami ludzie w tłumie 3D dostają pozę „obie dłonie na kiju nad głową” (kibic3d: aPG.y + 4)
     trzymaja = kije.map((q) => q.m); pozaTrzymania(o.stadion, trzymaja, true); }

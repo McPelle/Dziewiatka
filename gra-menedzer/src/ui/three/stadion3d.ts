@@ -37,7 +37,7 @@ import { dodajSponsorowStadionu, ledBand, planBand, rotacjaBand, sponsorzyBand }
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
-import { GLSL_RUCH, GLSL_UKLAD_DEKL, U_UKLAD, U_CIEN, U_LATA, geometriaKibica3D, kibicElity, wybierzListe, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
+import { PRZED_KRZESLEM, GLSL_RUCH, GLSL_UKLAD_DEKL, U_UKLAD, U_CIEN, U_LATA, geometriaKibica3D, kibicElity, wybierzListe, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
 import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, rozroznijSasiadow, ubiorKibica, uniformyBarw, wielkoscMlyna, zimaZDaty, type BarwyKadryKibicow, type TypKibica } from "./zasoby/ubiorKibicow";
 import { kulturaTrybun } from "../../engine/flagi";
 import { dataGry } from "../../engine/extranet";
@@ -794,9 +794,9 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         const nrO = typy[k] === "mlyn" || typy[k] === "bojowka" || mlodzi.has(k) ? nrKibicaMlyna(`${klub.nazwa}:${z.klucz}:${gora}`, i) : i, zPuli = ++policzeni > OSOBNO && typy[k] === "zwykly", nrP = zPuli ? Math.floor((((Math.imul(i + 1, 2654435761) >>> 0) + zi * 7919) % 1000003) % PULA) : 0;
         let os = zPuli ? pulaOs.get(nrP) : undefined; if (!os) { const kl = zPuli ? `${klub.nazwa}:pula` : `${klub.nazwa}:${z.klucz}:${gora}`, nr = zPuli ? nrP : nrO, d = dnaTla("kibic", kl, nr); os = { dna: d, pw: profilWygladu(d, "kibic"), bd: osobaTla("kibic", kl, nr).budowa, ub: ubiorKibica(d, kibD1, kibD2, { kadra: !!o.kadry?.[0], mlyn: typy[k] === "mlyn", typ: typy[k] }) }; if (zPuli) pulaOs.set(nrP, os); }
         const { dna, pw } = os, rD = (dna >>> 8) / 16777216;
-        v.set(arr[i * 3] + (rD - 0.5) * 0.15, arr[i * 3 + 1], arr[i * 3 + 2]);
+        const wX = z.klucz === "E" || z.klucz === "W", wZ = z.klucz === "N" || z.klucz === "S", los15 = (rD - 0.5) * 0.15; /* rozrzut wzdłuż rzędu: w poprzek stojący wchodził w krzesełko */ v.set(arr[i * 3] + (wZ ? los15 : 0), arr[i * 3 + 1], arr[i * 3 + 2] + (wX ? los15 : 0));
         baza[k * 3] = v.x; baza[k * 3 + 1] = v.y; baza[k * 3 + 2] = v.z;
-        yaw[k] = Math.atan2(-v.x, -v.z) + (pw.postura.glowa + pw.postura.pochylenie) * 0.6 /* patrzą na boisko */; q.setFromAxisAngle(OS_Y, yaw[k]);
+        { const nap = wX ? (v.x > 0 ? -Math.PI / 2 : Math.PI / 2) : wZ ? (v.z > 0 ? Math.PI : 0) : NaN, dk = Math.atan2(-v.x, -v.z), d0 = Math.atan2(Math.sin(dk - nap), Math.cos(dk - nap)); yaw[k] = nap === nap ? nap + Math.max(-0.42, Math.min(0.42, d0)) : dk; } /* tułów najwyżej 24° od kierunku krzesełka, resztę dopatruje głowa */ yaw[k] += (pw.postura.glowa + pw.postura.pochylenie) * 0.6 /* patrzą na boisko */; q.setFromAxisAngle(OS_Y, yaw[k]);
         { const bd = os.bd, wz = bd.wzrost / 179, sz = Math.sqrt((bd.bmi / 26) * wz) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
         mtx.compose(v, q, sc); im.setMatrixAt(k, mtx);
         { const u = os.ub; im.setColorAt(k, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, k * 3); dnaK[k] = dna; } // koszulka + kurtka z DNA (pora roku wybiera warstwę w shaderze)
@@ -900,7 +900,7 @@ float kat = sin(uCzas * ${mlyn ? "5.0" : "8.0"} + aFaza) * 0.6; float ck = cos(k
 transformed.xy = vec2(ck * transformed.x - sk * transformed.y, sk * transformed.x + ck * transformed.y);
 transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
 // 2.2.0: szalik w górze tylko w chwilach śpiewu (początek meczu, co ok. minutę i po golu) i nie u wszystkich; poza tym na szyi (zwój w kibic3d)
-{ float hSz = aHs.x, spiew = max(smoothstep(0.86, 0.97, cos(uCzas * 0.1)) * 0.6, smoothstep(0.55, 0.9, uEmocje) * 0.45) + 0.03; if (uSzal > 0.5) spiew = 1.05; else if (uSzal > 0.2) spiew = max(spiew, 0.42) /* SW5: część wita pilota szalikiem nad głową */; vWz = fract(hSz * 17.3); vSzY = uv.y - 0.5; transformed *= smoothstep(hSz - 0.03, hSz + 0.03, spiew) * step(aHs.y + 0.5, uWid); }`);
+{ float hSz = aHs.x, spiew = max(smoothstep(0.86, 0.97, cos(uCzas * 0.1)) * 0.6, smoothstep(0.55, 0.9, uEmocje) * 0.45) + 0.03; if (uSzal > 0.5) spiew = 1.05; else if (uSzal > 0.2) spiew = max(spiew, 0.42) /* SW5: część wita pilota szalikiem nad głową */; vWz = fract(hSz * 17.3); vSzY = uv.y - 0.5; transformed *= smoothstep(hSz - 0.03, hSz + 0.03, spiew) * step(aHs.y + 0.5, uWid); transformed.z += ${PRZED_KRZESLEM.toFixed(2)}; }`);
         };
         mSz.customProgramCacheKey = () => "szalik2" + (mlyn ? "M" : "");
         szal = new THREE.InstancedMesh(gSz, mSz, ileSz);
