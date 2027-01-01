@@ -1,7 +1,7 @@
 // SILNIK PLAŻY: własny przebieg gry 5 na 5 na piasku — trzy tercje, wiatr i nierówny piasek, dużo gry w powietrzu, przewrotka i leżenie po niej, rzuty
 // wolne bez muru wykonuje sfaulowany, aut nogą albo ręką, pole karne na całą szerokość, strzał prosto z rozpoczęcia. Przepisy: Beach Soccer Laws of
 // the Game 2024/25. Fizyka: fizyka.ts · mechanika: mechanika.ts · decyzje: si.ts. Z halą i 11 × 11 wspólny jest tylko stan (stan.ts) i matematyka.
-import { krokZongl, krokTriku, przyjmuje, zapowiedzPrzyjecia } from "../../ruch/zwody";
+import { krokZongl, krokTriku, przyjmuje, uciekaGalka, zapowiedzPrzyjecia } from "../../ruch/zwody";
 import { chwilaKopu, krokDojazdu, obrotKopu, planDojazdu } from "../../ruch/dojazd";
 import { podPilke, nadajRodzaj } from "../../ruch/wybor";
 import { obrocKu, wyskok } from "../../../../../src/ui/mecz3d/rdzen/ciala";
@@ -22,7 +22,6 @@ export const PRZEPISY_PLAZY = { okresy: 3, minut: 12, sekundy: 4, odleglosc: 5, 
 export interface OpcjePlazy { ziarno: number; minuty: number; poziom: number; /** wiatr [m/s] wzdłuż i w poprzek boiska; brak — lekka bryza z losu */ wiatr?: P2 }
 const krokC = (v: number, w: number) => cyklKroku(v, w, dlKroku);
 
-/** gracz odchylił gałkę od piłki: nie chce jej przyjmować */ const uciekaGalka = (z: Zaw): boolean => { const c = z.c, x = c.cel[0] - c.p[0], y = c.cel[1] - c.p[1], px = z.prz.x - c.p[0], pz = z.prz.z - c.p[1]; return c.celV > 1.5 && x * px + y * pz < -0.2 * H(x, y) * H(px, pz); };
 export class GraPlazy extends StanMeczu {
   mozeDoBr: [boolean, boolean] = [true, true]; wznTyp: RodzajWzn | null = null; kary: { z: Zaw; do: number }[] = []; /** kto ma uderzyć prosto z rozpoczęcia */ zRozpoczecia: string | null = null; readonly wiatr: P2; /** ziarno nierówności piasku */ readonly mapa: number;
   constructor(readonly o: OpcjePlazy) { super(o.ziarno, "plaza", { mecz: 36, okres: PRZEPISY_PLAZY.minut, minuty: o.minuty }); const l = new Los(o.ziarno ^ 0x51ab), k = l.n() * 6.283, s = l.n() * l.n() * 4; this.wiatr = o.wiatr ?? [Math.cos(k) * s, Math.sin(k) * s]; this.mapa = (o.ziarno * 31 + 17) | 0; }

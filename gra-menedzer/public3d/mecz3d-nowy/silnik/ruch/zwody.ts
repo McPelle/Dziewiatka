@@ -1,7 +1,8 @@
 // ZWODY W GRZE: który trik w tej sytuacji, droga ciała i piłki w silniku. Plan (triki.ts) jest wspólny dla silnika i obrazu, więc piłka jest tam, gdzie widać stopę. Wynik pojedynku liczy dalej silnik dyscypliny.
 // Wybór z własnego ziarna (osoba, dotknięcie, chwila): nie przesuwa losów silnika. Wagi dyscyplin: MODEL z podstawą w docs/PLAN_240_RUCH.md — hala dużo podeszwy, duże boisko zmiany kierunku i przekładanki, plaża prosto (piach hamuje piłkę).
 import { H, kl, um, type P2, type Strona } from "../gra/model";
-import { NT, type Akcja, type StanMeczu, type Zaw } from "../gra/stan";
+import type { Akcja, StanMeczu, Zaw } from "../gra/stan";
+import { naTorze } from "./dojazd";
 import { Los } from "./skladacz";
 import { pilkaTriku, planTriku, PODBICIA, podbiciaIds, TRIKI, wagaPodbicia, wTorze, wysPodbicia, type PlanTriku } from "./triki";
 import type { Dysc } from "./wybor";
@@ -54,11 +55,17 @@ export function nastepnyOdcinek(g: StanMeczu, z: Zaw, dys: Dysc, o: { dotyka: bo
   if (o.dotyka) { const bx = o.wX(p[0] + hx * w.le + hz * s), bz = o.wZ(p[1] + hz * w.le - hx * s); b.v = [(bx - b.p[0]) / w.T + los.kolo(0, 2.4) * o.blad, (w.h - b.p[1]) / w.T + 4.903 * w.T, (bz - b.p[2]) / w.T + los.kolo(0, 2.4) * o.blad]; b.w = [0, 0, 0]; b.ziemia = false; } return P;
 }
 /** Zapowiada przyjęcie nadlatującej piłki: od tej chwili ciało jedzie dokładnie tam, gdzie klatka, udo, stopa albo głowa spotka piłkę. `a` — jak mocno może przyspieszyć [m/s²]. */
-export function zapowiedzPrzyjecia(g: StanMeczu, z: Zaw, dys: Dysc, a: number): void {
-  if (z.a || z.stun > 0 || z.cd > 0 || g.wl || g.trzyma || g.strzal || g.torT < 0 || (z.zongl && z.zongl.przyj === g.nrDotk)) return; const c = z.c, T = g.tor, o = g.t - g.torT, los = new Los(`przyj|${z.id}|${g.nrDotk}|${Math.round(g.t * 20)}`), n = rywalObok(g, z), q = wybierzPrzyjecie({ dys, umie: um(z.u.przyj), sk: z.wzrost / 180, lewa: z.lewa, p: [c.p[0], c.p[1]], v: [c.v[0], c.v[1]], h: [c.h[0], c.h[1]], a, maks: 0.46, pilka: (t) => { const w: [number, number, number] = [0, 0, 0], s = Math.min(NT - 1.01, (o + t) * 10), i = Math.floor(s), u = s - i, j = i * 4; for (let k = 0; k < 3; k++) w[k] = T[j + k] + (T[j + 4 + k] - T[j + k]) * u; if (w[1] > 0.14) w[1] += 0.049 * u * (1 - u); return w; } }, los); if (!q) return;
+export function zapowiedzPrzyjecia(g: StanMeczu, z: Zaw, dys: Dysc, a: number, /** jego własna piłka spada mu pod nogi */ swoja = false): void {
+  if (z.a || z.stun > 0 || (!swoja && (z.cd > 0 || g.wl || g.trzyma || g.strzal || g.torT < 0)) || (z.zongl && z.zongl.przyj === g.nrDotk)) return; const c = z.c, los = new Los(`przyj|${z.id}|${g.nrDotk}|${Math.round(g.t * 20)}`), n = rywalObok(g, z), q = wybierzPrzyjecie({ dys, umie: um(z.u.przyj), sk: z.wzrost / 180, lewa: z.lewa, p: [c.p[0], c.p[1]], v: [c.v[0], c.v[1]], h: [c.h[0], c.h[1]], a, maks: swoja ? 0.6 : 0.46, nisko: swoja, pilka: (t) => naTorze(g, t) }, los); if (!q) return;
   z.zongl = { nr: `${z.id}|p|${g.nrDotk}|${Math.round(g.t * 100)}`, ile: 0, od: g.t, T: q.T, czym: q.czym, noga: q.noga, le: q.le, bo: q.bo, h: q.wys, a: [c.p[0], c.p[1], c.h[0], c.h[1], c.v[0], c.v[1]], b: [q.x, q.z, q.hx, q.hz, q.vx, q.vz], nacisk: n.nacisk, rywal: n.r ? (n.r[0] > 0 ? 1 : -1) : 0, ost: [], przyj: g.nrDotk };
 }
+/** gracz odchylił gałkę od piłki: nie chce jej przyjmować */ export const uciekaGalka = (z: Zaw): boolean => { const c = z.c, x = c.cel[0] - c.p[0], y = c.cel[1] - c.p[1], px = z.prz.x - c.p[0], pz = z.prz.z - c.p[1]; return c.celV > 1.5 && x * px + y * pz < -0.2 * H(x, y) * H(px, pz); };
 /** Przyjęcie jest w trakcie (piłka jeszcze leci) — wtedy nikt inny w tej drużynie go nie poprawia. */ export const przyjmuje = (g: StanMeczu, z: Zaw): PlanZongl | null => (z.zongl && z.zongl.przyj === g.nrDotk && !z.zongl.minal && !z.a ? z.zongl : null);
+/** PIŁKA OPADA PRZY ZAWODNIKU (zgasił ją klatką, udem albo głową, w hali i na trawie): spada mu pod nogi, a on ją kładzie na ziemi zapowiedzianym dotknięciem — podeszwą, wewnętrzną albo zewnętrzną. Zwraca: „leci”, „lezy” (od teraz prowadzi ją jak zwykle), „kladzie” (właśnie jej dotknął), „ucieka”. */
+export function opadaPilka(g: StanMeczu, z: Zaw, dys: Dysc, a: number): "leci" | "lezy" | "kladzie" | "ucieka" {
+  const b = g.b, c = z.c; if (H(b.p[0] - c.p[0], b.p[2] - c.p[1]) > 1.5 || b.p[1] > 2.4) return "ucieka"; const P = z.zongl; if (b.p[1] < 0.15 && Math.abs(b.v[1]) < 0.6 && (!P || P.minal || P.przyj !== g.nrDotk)) return "lezy";
+  if (!P || P.przyj !== g.nrDotk) { zapowiedzPrzyjecia(g, z, dys, a, true); return "leci"; } if (P.minal || g.t - P.od < P.T - 1e-4) return "leci"; if (dosiega(g, z, P)) return "kladzie"; z.zongl = { ...P, minal: true }; return "leci";
+}
 /** Ciało w odcinku żonglerki jedzie po zapowiedzianej drodze (tak samo jak w triku), bo piłka jest już w powietrzu i spadnie tam, gdzie zapowiedziano. Kierunek, który wybierze gracz albo SI, działa od następnego dotknięcia. */
 export function krokZongl(g: StanMeczu, z: Zaw, dt: number): boolean {
   const P = z.zongl; if (!P || P.minal || z.a || !(z.niesie || P.przyj === g.nrDotk)) return false; const t = g.t - P.od, T = P.T; if (t > T + 0.02) return false; const u = kl(t / T, 0, 1), d = (i: 0 | 1): number => { const a = P.a[i], b = P.b[i], va = P.a[i + 4], vb = P.b[i + 4], u2 = u * u; return ((6 * u2 - 6 * u) * (a - b)) / T + (3 * u2 - 4 * u + 1) * va + (3 * u2 - 2 * u) * vb; }, c = z.c, s = u * u * (3 - 2 * u); c.v = [d(0), d(1)]; let hx = P.a[2] + (P.b[2] - P.a[2]) * s, hz = P.a[3] + (P.b[3] - P.a[3]) * s; const n = H(hx, hz); if (n > 0.2) { hx /= n; hz /= n; c.h = [hx, hz]; } void dt; return true;
