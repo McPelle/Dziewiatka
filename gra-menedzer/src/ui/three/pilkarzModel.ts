@@ -24,6 +24,7 @@ import { kolnierzWidoczny, materialKolnierzaButa, materialSznurowek, sznurowkiWi
 import { nalozMikrostruktureSkory, rozgrzejMapySkory } from "./postac4k/skora4k"; // 2.1.20 (sesja 5, E2): mikrostruktura skóry 4K // 2.1.20: postać 4K — dwa rodzaje korków
 import { swiatloKarnacji, PAS_NOGI, PAS_RAK, SZORSTKOSC_SKORY, sredniaTekstury, sredniaTeksturySkory } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
 import { wzorZPolem } from "./numerPlecow";
+import { RZUT_KLATKI_VAR, RZUT_KLATKI_VERT } from "./rzutKlatki"; // 2.3.0: nadruk przypięty do klatki
 import { szczegolyStrojuLod } from "./strojDaleki3d";
 import { celBioder, celKieszeni, kciukNaBoku, maKieszenie, plaskoNaBiodrze } from "./receNaBiodrach";
 import { celLawki, receRezerwowego, rozstawKolan, type ReceLawki } from "./receNaLawce"; import { receOdStroju } from "./receOdStroju"; // 2.2.0 (KB5): ręce poza strojem w każdej pozie
@@ -690,19 +691,20 @@ function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | 
     sh.uniforms.uDod = { value: kd }; sh.uniforms.uSk = uSk; sh.uniforms.uWzor = uWzor; sh.uniforms.uKol = uKol; sh.uniforms.uKolC = uKolC; sh.uniforms.uKol3d = uKol3d; sh.uniforms.uDlugiR = uDlugiR; Object.assign(sh.uniforms, { uKolP, uKolQ, uKolC2, uKolC3, uKolC4 });
     if (nadr) Object.assign(sh.uniforms, uniformyNadruku(nadr));
     if (projekt) { sh.uniforms.uWzorTex = { value: projekt.tex }; sh.uniforms.uProj = projekt.gotowe; sh.uniforms.uRzut = { value: new THREE.Vector3(RZUT_K.x0, RZUT_K.y1, RZUT_K.s) }; }
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM; uniform float uDlugiR;" + (projekt ? " varying vec3 vNorM;" : "")).replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;\nif (uDlugiR > 0.5 && abs(position.x) > 0.2) { vec3 wR = vec3(abs(position.x), position.yz) - vec3(0.236, 1.511, 0.024), oR = vec3(0.653, -0.757, -0.011); float sR = dot(wR, oR); vec3 rR = wR - oR * sR; float lR = length(rR); if (lR < 0.125) transformed -= rR * vec3(sign(position.x), 1.0, 1.0) / max(lR, 0.01) * 0.0085 * smoothstep(0.106, 0.122, sR); }\n" + (projekt ? " vNorM = normal;" : ""));
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM; " + RZUT_KLATKI_VAR + " uniform float uDlugiR;" + (projekt ? " varying vec3 vNorM;" : "")).replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;\nif (uDlugiR > 0.5 && abs(position.x) > 0.2) { vec3 wR = vec3(abs(position.x), position.yz) - vec3(0.236, 1.511, 0.024), oR = vec3(0.653, -0.757, -0.011); float sR = dot(wR, oR); vec3 rR = wR - oR * sR; float lR = length(rR); if (lR < 0.125) transformed -= rR * vec3(sign(position.x), 1.0, 1.0) / max(lR, 0.01) * 0.0085 * smoothstep(0.106, 0.122, sR); }\n" + (projekt ? " vNorM = normal;" : ""));
+    sh.vertexShader = sh.vertexShader.replace("#include <skinning_vertex>", "#include <skinning_vertex>" + RZUT_KLATKI_VERT); // nadruk prosty przy każdym ułożeniu rąk
     const proj = projekt ? `
 if (uProj > 0.5) { // projekt kompletu (przód/tył z jednej tekstury, jak stroj3d)
   float przod = smoothstep(-0.3, 0.3, normalize(vNorM).z * 1.4 + (vPozM.z - 0.02) * 3.0);
-  float xW = vPozM.y < 1.362 && abs(vPozM.x) < 0.24 ? clamp(vPozM.x, -0.187, 0.187) : vPozM.x; // bok luźnej koszulki pod pachą nie wchodzi w pas rękawa i wstawek (jasny klin w biegu i wślizgu)
-  vec2 uP = clamp(vec2((xW - uRzut.x) / uRzut.z, (uRzut.y - vPozM.y) / uRzut.z), 0.002, 0.998);
-  vec2 uT = clamp(vec2((-xW - uRzut.x) / uRzut.z, (uRzut.y - vPozM.y) / uRzut.z), 0.002, 0.998);
+  float xW = vPozM.y < 1.362 && abs(vPozM.x) < 0.24 ? clamp(vRzM.x, -0.187, 0.187) : vRzM.x; // bok luźnej koszulki pod pachą nie wchodzi w pas rękawa i wstawek (jasny klin w biegu i wślizgu)
+  vec2 uP = clamp(vec2((xW - uRzut.x) / uRzut.z, (uRzut.y - vRzM.y) / uRzut.z), 0.002, 0.998);
+  vec2 uT = clamp(vec2((-xW - uRzut.x) / uRzut.z, (uRzut.y - vRzM.y) / uRzut.z), 0.002, 0.998);
   vec3 cP = texture2D(uWzorTex, vec2(uP.x * 0.5, 1.0 - uP.y * 0.5)).rgb, cT = texture2D(uWzorTex, vec2(0.5 + uT.x * 0.5, 1.0 - uT.y * 0.5)).rgb;
   diffuseColor.rgb = mix(cT, cP, przod);
 } else` : "";
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor; uniform float uKol3d;\n" + UNIFORMY_KOLNIERZA_GLSL + "\n" + KOLNIERZ3D_GLSL + (nadr ? NADRUK_GLSL : "") + (projekt ? " varying vec3 vNorM; uniform sampler2D uWzorTex; uniform float uProj; uniform vec3 uRzut;" : ""))
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM; " + RZUT_KLATKI_VAR + "\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor; uniform float uKol3d;\n" + UNIFORMY_KOLNIERZA_GLSL + "\n" + KOLNIERZ3D_GLSL + (nadr ? NADRUK_GLSL : "") + (projekt ? " varying vec3 vNorM; uniform sampler2D uWzorTex; uniform float uProj; uniform vec3 uRzut;" : ""))
       .replace("#include <color_fragment>", `#include <color_fragment>${proj}
-if ((uWzor > 0.5 && uWzor < 1.5 && fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && abs(vPozM.x) > ${SZEW_REKAWA("vPozM")} && vPozM.y > 1.352)) diffuseColor.rgb = uDod;${nadr ? "\ndiffuseColor.rgb = nadruk(diffuseColor.rgb, vPozM, gl_FrontFacing ? 1.0 : 0.0);" : ""}
+if ((uWzor > 0.5 && uWzor < 1.5 && fract((vRzM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && abs(vPozM.x) > ${SZEW_REKAWA("vPozM")} && vPozM.y > 1.352)) diffuseColor.rgb = uDod;${nadr ? "\ndiffuseColor.rgb = nadruk(diffuseColor.rgb, vRzM, gl_FrontFacing ? 1.0 : 0.0);" : ""}
 if (uKol3d < 0.5 && vPozM.y > 1.47 && abs(vPozM.x) < 0.2) { // 2.1.18: przy kołnierzu 3D (kolnierzSzyja3d) bez malowania 2D — nadruk koszulki biegnie do szwu ściągacza
   // kołnierz przy szyi (kolnierz3d.ts): krawędź = elipsa wokół szyi, ściągacz o realnej szerokości (okrągły / V / polo / guzik / stójka);
   // w otworze (V, resztki siatki nad krawędzią) — skóra postaci (uSk)
@@ -718,7 +720,7 @@ if (!gl_FrontFacing && !faldP) diffuseColor.rgb = (vPozM.y > 1.555 && abs(vPozM.
   };
   m.side = THREE.DoubleSide; // szpara między kołnierzem a szyją: widać wnętrze koszulki, nie tło (tylne ściany zasłonięte — tani test głębi)
   if (projekt) { m.userData.uProj = projekt.gotowe; m.userData.wzorRzut = { tex: projekt.tex, rzut: new THREE.Vector3(RZUT_K.x0, RZUT_K.y1, RZUT_K.s) }; } // 2.1.18: wypełnienie kołnierza 3D w nadruku
-  m.customProgramCacheKey = () => (projekt ? "stroj|proj|kol6" : "stroj|kol6") + (nadr ? "|nadruk" : "");
+  m.customProgramCacheKey = () => (projekt ? "stroj|proj|kol9" : "stroj|kol9") + (nadr ? "|nadruk" : "");
   oznaczTSL(m, "stroj", { uSk, uDod: { value: kd }, uWzor, uKol3d, uKol, uKolC, uKolP, uKolQ, uKolC3, projekt, nadruk: nadr, rzut: [RZUT_K.x0, RZUT_K.y1, RZUT_K.s] }); // P16: port WebGPU
   return m;
 }
