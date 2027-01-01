@@ -4,14 +4,14 @@ W grze każda kadra i każdy klub ma 3 komplety w polu i 3 bramkarskie (podgląd
 
 ## Kadry (211)
 - Komplety w polu: 3 z danych u wszystkich 211.
-- Komplety bramkarskie: Polska — z danych; 23 kadry mają 40 kompletów ze źródła (`src/data/reprezentacje-zagraniczne/bramkarskie.ts`): trzy — Brazylia, Francja, Portugalia, Argentyna; dwa — Meksyk, Anglia, Stany Zjednoczone, Belgia, Norwegia, Kanada, Hiszpania, Niemcy, Japonia; jeden — Paragwaj, Maroko, Egipt, Szwajcaria, Kolumbia, Włochy, Chile, Urugwaj, Nigeria, Holandia.
-- Brakuje 590 z 630 (210 kadr × 3); 187 kadr bez żadnego ze źródła — układa je generator.
+- Komplety bramkarskie: Polska — z danych; 39 kadr ma 70 kompletów ze źródła (`src/data/reprezentacje-zagraniczne/bramkarskie.ts`): trzy — Argentyna, Belgia, Brazylia, Dania, Francja, Hiszpania, Portugalia; dwa — 17 kadr; jeden — 15 kadr (Austria, Chile, Chorwacja, Czechy, Egipt, Ghana, Holandia, Nigeria, Nowa Zelandia, Senegal, Szwajcaria, Turcja, Urugwaj, Włochy, Wybrzeże Kości Słoniowej).
+- Brakuje 560 z 630 (210 kadr × 3); 171 kadr bez żadnego ze źródła — układa je generator. Zielona koszulka bramkarska z kolekcji Pumy (herb nieczytelny) nieprzypisana; protechkitzone.com nie wpuszcza naszych robotów, worldsoccershop.com, shopuefa.com i mmsports.com odmawiają (403).
 - Koszulki ze zdjęć bez spodenek i getr (znaczniki N, A, AW, P): spodenki i getry w barwie koszulki — MODEL.
 - Karty kolorów FIFA dla fazy grupowej MŚ 2026 (wszystkie 48 kadr) są w pliku na serwerze, który nie wpuszcza robotów — nie pobierane; do uzupełnienia, gdy znajdzie się inne źródło.
 
 ## Kluby europejskie (433)
 - Komplety z pola ze źródła: 1120 z 1299; brakuje 179.
-- Komplety bramkarskie ze źródła: 67 z 1299; brakuje 1232 (3 komplety ma 10 klubów, 2 — 13, 1 — 11).
+- Komplety bramkarskie ze źródła: 69 z 1299; brakuje 1230 (3 komplety ma 10 klubów, 2 — 14, 1 — 11).
 - Pełne 3 + 3 ze źródła: GER Bayern Monachium, ENG Manchester City, ENG Manchester United, ITA AC Milan, RUS Spartak Moskwa, GRE Aris Thessaloniki, ISR Beitar Jerusalem, RUS Lokomotiw Moskwa.
 - Sezon kompletu: 2026/27 albo 2026 — 209 klubów; starszy — 72; nieopisany w źródle — 152 (do potwierdzenia).
 - Liczone po strojach: z bieżącego sezonu 560 z 1120 strojów z pola; wszystkie trzy bieżące ma 147 klubów, tylko część — 75 (do odświeżenia: POR Sporting Lizbona, ENG West Ham United, NOR Bodø/Glimt, POR SC Braga, CZE Viktoria Plzen, AUT FC Salzburg, CZE Sparta Praga, SVK Slovan Bratislava, AUT Rapid Wiedeń, CYP Pafos FC, SVN NK Celje, NOR Molde, CYP Omonia Nicosia, CYP AEK Larnaca, IRL Shamrock Rovers, GER VfL Wolfsburg, SVN Olimpija Ljubljana, UKR Dynamo Kijów, FRA Toulouse FC, FRA FC Nantes, POR FC Arouca, POR Paços de Ferreira, GIB Lincoln Red Imps, BIH Borac Banja Luka, BEL Cercle Brugge, BEL Charleroi, NOR SK Brann Bergen, UKR Zorya Luhansk, TUR Samsunspor, SWE IF Elfsborg, ARM FC Noah, CRO Hajduk Split, ARM Pyunik Yerevan, CZE Sigma Olomouc, CZE Baník Ostrava, CZE 1.FC Slovácko, DEN Brøndby IF, DEN FC Nordsjælland, DEN Viborg FF, NOR Tromsø IL, NOR Lillestrøm SK, RUS Zenit Petersburg, AND Inter Club d'Escaldes, CRO NK Osijek, CYP Aris Limassol, CYP AEL Limassol, ARM Ararat-Armenia, SCO St. Mirren, AZE Zira FK, UKR Kolos Kovalivka, ROU Farul Constanta, BIH FK Sarajevo, SVN Mura Murska Sobota, RUS FC Sochi, ALB Egnatia Rrogozhinë, BUL Botev Plovdiv, IRL Derry City, NIR Crusaders Belfast, NIR Cliftonville, IRL Dundalk, WAL Bala Town, FIN Inter Turku, KAZ Shakhtyor Karaganda, WAL Haverfordwest County, WAL Penybont, MLT Sliema Wanderers, SMR Folgore, SUI FC Thun, SWE Mjällby AIF, BEL Sint-Truiden, GRE OFI Kreta, CZE Hradec Králové, SUI FC Sion, SWE IFK Göteborg, MLT Valletta FC).
@@ -80,3 +80,4 @@ Barwy odczytane ze zdjęć źródła; źródła przy klubach w `scripts/kluby-eu
 - Czwarta porcja (10 klubów, zdjęcia klubów w jednym serwisie): z pola Genk (3), Heidenheim (3), Rosenborg (3), Braga (domowy, trzeci), West Ham (wyjazdowy); bramkarskie Manchester City (3), Bayern (3), Stuttgart (2), PSG (1), Chelsea (1). Rosenborg: jasna koszulka domowa bez zdjęcia spodenek — spodenki MODEL.
 - Ten sam serwis sprawdzony do końca (strony 249 klubów, przegląd sezonu 2026/27, strony 20 lig, kategoria bramkarskich): dla pozostałych klubów z gry nie ma w nim nowych strojów. Dalej potrzebne są strony klubów i sklepów.
 - Przecieki („leaked”) nie są źródłem: West Ham domowy i trzeci czekają na oficjalne zdjęcia.
+- Borussia Dortmund: dwa bramkarskie 2026/27 (pomarańczowy, różowy), ten sam serwis co czwarta porcja.

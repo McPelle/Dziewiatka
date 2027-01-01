@@ -4468,5 +4468,42 @@
    ],
    "data": "2027-01-01"
   }
+ },
+ "GER-borussia-dortmund": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#f06a38",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#f06a38",
+      "getry": "#f06a38",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#f27ad2",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#f27ad2",
+      "getry": "#f27ad2",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.footyheadlines.com/2026/05/new-dortmund-26-27-goalkeeper-kit.html"
+   ],
+   "data": "2027-01-01"
+  }
  }
 }

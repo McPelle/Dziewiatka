@@ -155,7 +155,7 @@ export function akcesoriaZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu, barwy?
   const opaskaWlosy = ow ? { rodzaj: ow.rodzaj === "frotka" ? "gumka" as const : "opaska" as const, kolor: ow.kolor, marka: ow.marka } : null;
   const t = u01(k + "|kin");
   const kinKol = wybierz(["#e8c9a8", "#111111", "#1e88e5"], k + "|kink2"); // P21: tejp z kreatora — czarny / beżowy / niebieski z nawyku
-  const tasmaKinezjo = wyb.tejpy === "lydka" || wyb.tejpy === "udo" ? { miejsce: wyb.tejpy, kolor: kinKol } : t < (p <= 3 ? 0.16 : 0.08) ? { miejsce: wybierz(["lydka", "udo", "bark", "kolano"] as const, k + "|kinm"), kolor: wybierz(["#e8c9a8", "#111111", "#1e88e5", "#ff4f8b"], k + "|kink") } : null;
+  const tasmaKinezjo = wyb.tejpy === "lydka" || wyb.tejpy === "udo" ? { miejsce: wyb.tejpy, kolor: kinKol } : t < (p <= 3 ? 0.07 : 0.035) ? /* rzadko i w spokojnych barwach (decyzja 1.01.2027: bez jaskrawego różu) — MODEL */ { miejsce: wybierz(["lydka", "udo", "bark", "kolano"] as const, k + "|kinm"), kolor: wybierz(["#e8c9a8", "#111111", "#2f4f78", "#d8b48f"], k + "|kink") } : null;
   const getryNaciete = u01(k + "|naciete") < (p <= 2 ? 0.14 : p <= 5 ? 0.07 : 0.03) && wiek < 34;
   const bizuteria: string[] = [];
   if (pw?.detale.kolczyk) bizuteria.push("kolczyk");
