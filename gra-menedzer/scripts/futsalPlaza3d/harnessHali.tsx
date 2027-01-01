@@ -62,7 +62,7 @@ async function start() {
       czasNaKlatke={() => (window as any).__klatka ?? 0.05} onGotowe={(u) => { (window as any).__rdzen = u; }} />
     {/* nakładka 2D oprawy TV jak w Mecz3DFP (tablica po całej relacji — zrzut belki) */}
     {(() => { const mo = { dysc: d, poziom: L.poziom ?? 1, nazwa: L.nazwa, faza: "liga" as const, etap: "1. KOLEJKA", sezon: s.sezon }; const w = relacjaMeczu(s, L, 0, m);
-      const tb = tablicaTV(L, m.a, m.b, w, w.length) as any;
+      const tb = tablicaTV(L, m.a, m.b, w, q.get("przed") ? 0 : w.length) as any /* #przed=1: belka z początku meczu (zdjęcia przedmeczu) */;
       // 2.1.27 #plansze=sklady|koniec: grafiki zdarzeń jak Mecz3DFP (OprawaZdarzenFP + TransmisjaFP) — plansza składów przed meczem
       // albo statystyki po meczu (wszystkie minuty silnika hali przez TransmisjaFP, jak tester sekcji 100)
       const pl = q.get("plansze"); let op: React.ReactNode = null;

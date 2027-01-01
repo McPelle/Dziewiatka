@@ -33,6 +33,7 @@ import type { PlotnaMeczu } from "../otoczenieMeczu/plotnaMlyna";
 import { barwyKlubu } from "../../../data/barwy";
 import { krokOpraw, oprawyMeczu } from "../otoczenieMeczu/oprawyKibicow";
 import { napiecieSektora } from "../reakcjeTrybun3d";
+import { U_WZROK } from "../zasoby/kibic3d";
 import { akcjeKibicow } from "../otoczenieMeczu/akcjeKibicow";
 import type { OprawaGen } from "../../../engine/generatorKibicow/typy";
 import { pozycjeRac, stworzRace, type Race } from "../zasoby/race";
@@ -181,7 +182,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       if (raceZa > 0) { raceZa -= dt; if (raceZa <= 0) { raceT = Math.max(raceT, raceNa); raceNa = 0; } }
       const zak = akcje.klatka({ t, dt, m: mL, kam, kamera, ludzie, raceT, raceZa, srodki, race: race?.punkty.geometry.getAttribute("position") as THREE.BufferAttribute | undefined }).race; if (zak > 0) odpal(zak);
       if (raceT <= 0 && raceZa <= 0) { if ((srodkiT -= dt) <= 0) srodki = undefined; } else srodkiT = 6;
-      if (szalUklad) uniformyTlumu().uSzal.value = 1; /* krokOpraw wyżej zeruje */ if (raceT > 0) napiecieSektora("dom", 0.5); if (plotR) { const U = uniformyTlumu(); plotR.klatka({ t: U.uCzas.value, dt, pali: raceT > 0, gosc: !!pokaz?.gosc, golD: U.uGolD.value, golG: U.uGolG.value, k: U.uPlotK.value }); }
+      if (szalUklad) uniformyTlumu().uSzal.value = 1; else { const wz = U_WZROK.value.w, uS = uniformyTlumu().uSzal; if (wz > 2 && wz < 4 && uS.value < 0.3) uS.value = 0.4; else if (uS.value === 0.4) uS.value = 0; } /* krokOpraw wyżej zeruje */ if (raceT > 0) napiecieSektora("dom", 0.5); if (plotR) { const U = uniformyTlumu(); plotR.klatka({ t: U.uCzas.value, dt, pali: raceT > 0, gosc: !!pokaz?.gosc, golD: U.uGolD.value, golG: U.uGolG.value, k: U.uPlotK.value }); }
       if (race) { raceT = Math.max(0, raceT - dt); raceWidac = raceT > 0 ? 9 : Math.max(0, raceWidac - dt); // dym wygasa ~8 s po zgaszeniu
         race.grupa.visible = raceWidac > 0; if (raceWidac > 0) race.aktualizuj(dt, raceT > 0); }
     },

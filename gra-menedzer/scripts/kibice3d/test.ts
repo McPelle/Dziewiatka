@@ -273,5 +273,7 @@ ok(/warstwy\.includes\("kamizelka"\) && !bryly && !szafa\) dolKamizelki/.test(O)
 { // PK42: rezerwy mają przyśpiewki pierwszej drużyny; każdy tekst przechodzi filtr treści
   const { przyspiewkiKlubu } = await import("../../src/engine/generatorKibicow/doping"), n = (k: string) => przyspiewkiKlubu({ nazwa: k }).map((p) => p.tekst).join("|");
   ok(n("Legia II Warszawa").length > 0 && n("Legia II Warszawa") === n("Legia Warszawa") && n("Śląsk II Wrocław") === n("Śląsk Wrocław") && n("Lech II Poznań") === n("Lech Poznań") && n("KSZO Ostrowiec Świętokrzyski").length > 0, "rezerwy śpiewają to samo co kibice pierwszej drużyny"); }
-console.log(`${bl} błędów`); process.exit(bl ? 1 : 0);
+{ const K = await import("../../src/ui/three/zasoby/kibic3d"), dal = (g: { getAttribute: (n: string) => unknown }) => { const P = g.getAttribute("position") as { count: number; getZ: (i: number) => number }; let p = -9; for (let i = 0; i < P.count; i++) p = Math.max(p, P.getZ(i)); return p; }, z = dal(geometriaKibica3D()), e = dal(K.kibicElity()!.geo);
+    ok(z <= 0.46 && z > 0.449 && e <= 0.46, `siedzący nie sięga w pas bezpieczeństwa: zwykły ${z.toFixed(3)} m (cofanie stóp z 2.3.0 nic tu nie rusza), młyn ${e.toFixed(3)} m`); }
+  console.log(`${bl} błędów`); process.exit(bl ? 1 : 0);
 })();
