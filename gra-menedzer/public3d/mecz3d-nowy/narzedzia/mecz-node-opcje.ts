@@ -1,0 +1,2 @@
+/** minut w okresie */ export const PORA = { "11": 45, futsal: 20, plaza: 12 } as const;
+export interface Opcje { nr: number; /** ile minut gry */ minut: number; /** które zlecenia pokazać na arkuszu: rodzaj zlecenia i wyrażenie na „ruch|noga” */ co: string; rodzaj: string; wierszy: number; kol: number; coIle: number; odSek: number; kat: number; odl: number; fov: number; cel: number; w: number; h: number; tylko: string; /** osoba:od:do — wypisz klatka po klatce */ slad: string }
