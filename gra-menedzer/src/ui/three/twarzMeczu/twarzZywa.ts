@@ -244,7 +244,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
     sprawdzLod(r, cam) {
       nr++;
       // poziom szczegółu z wielkości głowy na ekranie (co 4. klatkę; głowa z macierzy kości — bez przeliczeń)
-      if (lod === 0 || nr % 4 === 1 || wymus != null) {
+      if (nr % 4 === 1 || wymus != null) {
         let l: LodTwarzy;
         if (wymus != null) l = wymus;
         else {
@@ -296,7 +296,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       // głowa dogania wzrok w zbliżeniu (lekko, tylko gdy cel poza wygodnym zakresem oka)
       if (lod === 2 && rig) {
         const yH = cel ? Math.max(-0.45, Math.min(0.45, (cel.yaw - Math.sign(cel.yaw) * ZAKRES_OKA.yaw * 0.6) * 0.6)) * (Math.abs(cel.yaw) > ZAKRES_OKA.yaw * 0.6 ? 1 : 0) : 0;
-        const pH = -(e.wzrokDol ?? 0) * 0.42 + (cel ? Math.max(-0.25, Math.min(0.2, (cel.pitch - Math.sign(cel.pitch) * ZAKRES_OKA.pitch * 0.6) * 0.5)) * (Math.abs(cel.pitch) > ZAKRES_OKA.pitch * 0.6 ? 1 : 0) : 0);
+        const pH = -(e.wzrokDol ?? 0) * 0.3 + (cel ? Math.max(-0.25, Math.min(0.2, (cel.pitch - Math.sign(cel.pitch) * ZAKRES_OKA.pitch * 0.6) * 0.5)) * (Math.abs(cel.pitch) > ZAKRES_OKA.pitch * 0.6 ? 1 : 0) : 0);
         const a = 1 - Math.exp(-dt * 4); glowaYaw += (yH - glowaYaw) * a; glowaPitch += (pH - glowaPitch) * a;
         if (glowaWpis === undefined) { const wp = rig.postawa.find(([k]) => k.name === "head"); glowaWpis = wp ? { q: wp[1], baza: wp[1].clone() } : null; }
         if (glowaWpis) { _e.set(-glowaPitch, glowaYaw, 0); glowaWpis.q.copy(glowaWpis.baza).multiply(_q.setFromEuler(_e)); }

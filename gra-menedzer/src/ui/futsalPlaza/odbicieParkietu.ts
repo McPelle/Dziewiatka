@@ -45,10 +45,9 @@ export function mapaZuzycia(dl: number, sz: number, L: number, S: number, cx: nu
   for (let i = 0; i < 8; i++) plama((r() - 0.5) * 12, S / 2 + 0.5, 0.8 + r() * 1.5, 0.2 * zuzycie); // przy strefie zmian
   const t = new THREE.CanvasTexture(c); return t;
 }
-import { oszczedneOdbicie } from "../mecz2/silnik/obraz/oszczednosc";
 export function odbicieParkietu(dl: number, sz: number, rozdz = 1024, sila = 0.5, zuzycie: THREE.Texture | null = null): THREE.Mesh {
   const r = new Reflector(new THREE.PlaneGeometry(dl, sz, 24, 24), { // gęsta siatka — poprawna interpolacja rzutu przy kamerze nad płaszczyzną
     textureWidth: rozdz, textureHeight: Math.round(rozdz * sz / dl), clipBias: 0.003, multisample: naTelefonie(4, 0), color: 0xd8c8b0, shader: SHADER });
   const m = r.material as THREE.ShaderMaterial; m.transparent = true; m.depthWrite = false; m.uniforms.sila.value = sila; if (zuzycie) { m.uniforms.tZuzycie.value = zuzycie; m.uniforms.maZuzycie.value = 1; }
-  r.rotation.x = -Math.PI / 2; r.position.y = 0.002; r.renderOrder = 1; r.name = "odbicieParkietu"; oszczedneOdbicie(r); return r;
+  r.rotation.x = -Math.PI / 2; r.position.y = 0.002; r.renderOrder = 1; r.name = "odbicieParkietu"; return r;
 }

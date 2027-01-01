@@ -20,7 +20,6 @@ import { BelkaEkranu } from "./src/ui/ds/naglowki";
 import { KurtynaPrzejsc, MOTYW_GRY, przejdz, PrzejscieZakladki, type MotywPrzejscia } from "./src/ui/ds/przejscia";
 import { wlaczPauzePortretow } from "./src/ui/ds/pauzaPrzewijania";
 import { leniwy } from "./src/ui/leniwe/leniwy";
-import { nowyMeczWlaczony, TreningNowy } from "./src/ui/mecz2/przelacznik"; // 2.3.0: trening na nowym silniku
 import { uriHerbu } from "./src/ui/Herb";
 // menu bez silnika gry: wizytówki zapisów z localStorage, a silnik i ciężka część zapisu (ui/zapis.ts) leniwie (ui/zapisMenu.ts)
 import { metaMenu, metaMenuZawodnika, poStarcieSilnika, przygotujNowaGrePozniej, silnikGry, startujSilnik, usunZapis, wczytaj, wczytajDaneGry, wczytajKarieraZawodnika, zaladujSilnik, zapisz } from "./src/ui/zapisMenu"; // B5: przygotujNowaGrePozniej
@@ -107,7 +106,7 @@ const EKRANY_W_TLE = [Pulpit, Sklad, Tabela, Terminarz, Transfery];
 const ZAKLADKA_KZ = "kz:zawodnik";
 
 type Zakladka = ZakMenedzera;
-type Ekran = "trening" | "szybki" | "wyzwania" | "menu" | "nowa" | "gra" | "wczytaj" | "nowyZawodnik" | "zawodnik" | "wczytajZawodnik";
+type Ekran = "szybki" | "wyzwania" | "menu" | "nowa" | "gra" | "wczytaj" | "nowyZawodnik" | "zawodnik" | "wczytajZawodnik";
 const ZAKLADKI = MENU_MENEDZERA; // menu kariery — wspólne źródło z karierą zawodnika (ds/menuKariery)
 
 // ikony 3D z Blendera dla zakładek dolnego paska
@@ -335,11 +334,10 @@ function AppGry() {
       {oknoPrzywr && stan && ekran === "gra" && !czekaNaZapis ? (oknoPrzywr.typ === "klub"
         ? <WidokKlubu s={stan} klubId={stan.kluby[oknoPrzywr.id] ? oknoPrzywr.id : null} onClose={() => setOknoPrzywr(null)} odswiez={odswiez} />
         : <ProfilZawodnika s={stan} zawodnikId={stan.zawodnicy[oknoPrzywr.id] ? oknoPrzywr.id : null} onClose={() => setOknoPrzywr(null)} odswiez={odswiez} />) : null}
-      {ekran === "menu" && <MenuGlowne stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => { startujSilnik(); if (laduje) setCzekaNaZapis(true); else wejdzDoGry(); }} naNowa={() => doEkranu("nowa", "Nowa kariera")} naWczytaj={() => doEkranu("wczytaj", "Wczytaj grę")} naSzybki={() => doEkranu("szybki", "Szybki mecz")} naWyzwania={() => doEkranu("wyzwania", "Wyzwania")} naTrening={nowyMeczWlaczony() ? () => doEkranu("trening", "Trening") : undefined}
+      {ekran === "menu" && <MenuGlowne stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => { startujSilnik(); if (laduje) setCzekaNaZapis(true); else wejdzDoGry(); }} naNowa={() => doEkranu("nowa", "Nowa kariera")} naWczytaj={() => doEkranu("wczytaj", "Wczytaj grę")} naSzybki={() => doEkranu("szybki", "Szybki mecz")} naWyzwania={() => doEkranu("wyzwania", "Wyzwania")}
         metaKZ={metaMenuZawodnika()} naKontynuujKZ={kontynuujKZ} naNowyZawodnik={nowyZawodnik} naWczytajKZ={() => doEkranu("wczytajZawodnik", "Wczytaj zawodnika")} />}
       {/* ekrany spoza kariery na szerokim ekranie: wyśrodkowany panel (formularze i listy nie rozciągają się na 1920 px) */}
       {ekran === "szybki" && <ObszarTresci maks={1100}><SzybkiMecz onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
-      {ekran === "trening" && <ObszarTresci maks={1100}><TreningNowy kariera={stan ?? stanKZ} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
       {ekran === "wyzwania" && <ObszarTresci maks={1100}><Wyzwania ukonczone={stan?.osiagnieciaFlagi} onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { przygotujNowaGrePozniej(s); setStan(s); zapisz(s); wejdzDoGry(s); }} /></ObszarTresci>}
       {ekran === "wczytaj" && <ObszarTresci maks={1100}><WczytajGre onWczytaj={wczytanoStan} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
       {ekran === "wczytajZawodnik" && <ObszarTresci maks={1100}><WczytajGre tryb="zawodnik" onWczytaj={wczytanoStan} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}

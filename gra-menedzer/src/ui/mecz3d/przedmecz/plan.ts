@@ -5,7 +5,6 @@
 // dziecko z eskorty (gdy rozgrywki je mają), drużyny dwiema kolumnami. Potem szereg (szpaler) twarzą do kamery głównej i przejazd
 // kamery wzdłuż zawodników. Bez rnd() silnika i bez Math.random (kolejność i gesty z tożsamości zawodników): wynik meczu nietknięty.
 
-import { CZAS_POWITANIA, KONIEC_LOSOWANIA, kadrPowitania } from "../../mecz2/silnik/obraz/usciskiPrzedmeczu";
 export type Dyscyplina3D = "11" | "futsal" | "plaza";
 export type Punkt = [number, number];
 
@@ -54,7 +53,7 @@ export function wylotPlazy(boisko: { dl: number; sz: number }): { wylot: Punkt; 
  *  tymczasowymi, długość wg rangi rozgrywek, najniższe szczeble — brama wejściowa (bez korytarza). MODEL. */
 export function obiektPrzedmeczu(d: Dyscyplina3D, boisko: { dl: number; sz: number }, /** 2.1.27: plaża — ranga wyjścia (rangaPrzedmeczuPlazy); bez — „krotszy” */ ranga?: RangaPrzedmeczu): ObiektPrzedmeczu {
   const { dl, sz } = boisko;
-  if (d === "futsal") return { dyscyplina: d, boisko, wylot: [-(dl / 4) - 3.4, sz / 2 + 3.2], kierunek: [0, -1], korytarz: { szer: 2.4, wys: 2.6, dl: 6 },
+  if (d === "futsal") return { dyscyplina: d, boisko, wylot: [-(dl / 4), sz / 2 + 3.2], kierunek: [0, -1], korytarz: { szer: 2.4, wys: 2.6, dl: 6 },
     zSzeregu: sz / 2 - 4, rozstaw: 0.95, v: 1.9, odstep: 1.15, nazwaWyjscia: "drzwi" };
   if (d === "plaza") { // 2.1.27 (G44): tunel plażowy wg rangi rozgrywek w narożnej przerwie między trybunami tymczasowymi (wylotPlazy)
     const r = ranga ?? "krotszy", W = WYJSCIE_PLAZY[r], { wylot, kierunek } = wylotPlazy(boisko);
@@ -83,7 +82,7 @@ export function kolumnaPlazy(ids: readonly string[], rezerwowi: readonly string[
 }
 
 /** Ujęcie kamery sekwencji (czasy względem początku przedmeczu). */
-export interface UjeciePrzedmeczu { rodzaj: "tunel" | "wyjscie" | "przejscie" | "szpaler" | "sklad" | "podanie" | "losowanie"; od: number; do: number }
+export interface UjeciePrzedmeczu { rodzaj: "tunel" | "wyjscie" | "przejscie" | "szpaler" | "sklad" | "losowanie"; od: number; do: number }
 export interface PlanPrzedmeczu { ob: ObiektPrzedmeczu; uczestnicy: Uczestnik[]; ujecia: UjeciePrzedmeczu[]; T: number; belka: [number, number]; szereg: { xMin: number; xMax: number };
   /** 2.1.25: chwila powitania spikera (drużyny wychodzą — jak w starej scenie: tuż po starcie wyjścia) */ powitanie: number;
   /** 2.1.25: motyw przedmeczowy / hymn — drużyny w szeregu (szpaler i oba składy), cichnie przed losowaniem / gwizdkiem */ hymn: [number, number];
@@ -91,7 +90,7 @@ export interface PlanPrzedmeczu { ob: ObiektPrzedmeczu; uczestnicy: Uczestnik[];
 
 /** Czas ceremonii losowania w przedmeczu [s] — ta sama liczba co realizm3d/losowanie3d.LOS_KONIEC_CEREMONII (plan bez three.js;
  *  test sekcji 100 pilnuje równości). Po uścisku dłoni — cięcie do pierwszego gwizdka (kapitanów na pozycje ustawia rdzeń). */
-export const CZAS_LOSOWANIA = KONIEC_LOSOWANIA;
+export const CZAS_LOSOWANIA = 7.6;
 
 
 const dlugosc = (d: Punkt[]) => { let s = 0; for (let i = 1; i < d.length; i++) s += Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]); return s; };
@@ -152,7 +151,7 @@ export function planPrzedmeczu(ob: ObiektPrzedmeczu, druzyny: [readonly string[]
   const tPrz = Math.max(t + 3, koniecMarszu + 0.8); ujecia.push({ rodzaj: "przejscie", od: t, do: tPrz }); t = tPrz;
   const dlSzer = xMax - xMin, tSz = t + Math.max(6, Math.min(11, dlSzer / 2.3)); ujecia.push({ rodzaj: "szpaler", od: t, do: tSz }); t = tSz;
   ujecia.push({ rodzaj: "sklad", od: t, do: t + 3.2 }); t += 3.2;
-  const hymn: [number, number] = [tPrz, t]; ujecia.push({ rodzaj: "podanie", od: t, do: t + CZAS_POWITANIA }); t += CZAS_POWITANIA;
+  const hymn: [number, number] = [tPrz, t];
   // 2.1.25: losowanie stron (stara scena: po ustawieniu przy linii, przed pierwszym gwizdkiem) — sędzia i kapitanowie w kole środkowym
   const los: [number, number] | null = losowanie ? [t, t + CZAS_LOSOWANIA] : null; if (los) { ujecia.push({ rodzaj: "losowanie", od: los[0], do: los[1] }); t = los[1]; }
   const belka: [number, number] = [ujecia[ob.korytarz ? 1 : 0].od + 0.8, tPrz];
@@ -211,7 +210,6 @@ export function kameraPrzedmeczu(p: PlanPrzedmeczu, t: number, srodekKolumny: (t
     const d = ob.boisko.sz, x0 = wx - ob.boisko.dl * 0.16 + ob.boisko.dl * 0.1 * g, zc = zS + (wz - zS) * 0.35 * (1 - g);
     return { poz: [x0, 3 + d * 0.09, zS + d * 0.36], cel: [wx * 0.5 * (1 - g), 0.6, zc], fov: 40, uj: uj.rodzaj };
   }
-  if (uj.rodzaj === "podanie") return { ...kadrPowitania(p, k), uj: uj.rodzaj };
   if (uj.rodzaj === "losowanie") // zbliżenie z boku koła środkowego jak w starej scenie (realizm3d/losowanie3d.kadrLosowania; lot monety — index.ts)
     return { poz: [0.9, 1.7, 4.6], cel: [0, 1.05, -0.35], fov: 40, uj: uj.rodzaj };
   if (uj.rodzaj === "szpaler") { // przejazd wzdłuż szeregu: twarze zawodników z bliska, od gospodarzy do gości

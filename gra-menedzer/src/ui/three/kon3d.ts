@@ -11,7 +11,6 @@
 // w 512 / 1024 / 2048. Dopóki model się nie wczyta (pierwsze wejście bez pamięci podręcznej), koń i jeździec są niewidoczni
 // — nigdy model zastępczy.
 import * as THREE from "three";
-import { oddajPlik } from "../mecz2/silnik/obraz/szybkieWczytanie";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -149,7 +148,7 @@ export function ladujModelKonia(): Promise<GLTF | null> {
     await czekajRenderer; const buf = await pobierz(plik); if (!buf || !renderer) { modele.delete(plik); return null; } /* brak pliku teraz — następny mecz spróbuje znowu */
     const ktx = new KTX2Loader().setTranscoderPath(new URL(BASIS_SCIEZKA, document.baseURI).href).detectSupport(renderer);
     const l = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
-    return await new Promise<GLTF | null>((ok) => l.parse(buf, "", (g) => { oddajPlik(g); ok(g); }, () => ok(null)));
+    return await new Promise<GLTF | null>((ok) => l.parse(buf, "", (g) => ok(g), () => ok(null)));
   })();
   modele.set(plik, p); return p;
 }

@@ -10,7 +10,6 @@ import { ubiorOsoby, type WarunkiOsoby } from "../../ubiorOsob";
 import { rytualPrzyLinii } from "../../three/realizm3d/wyjscieDruzyn";
 import type { Zawodnik } from "../../../engine/types";
 import { polozenie, type PlanPrzedmeczu } from "./plan";
-import { powitanieDruzyn } from "../../mecz2/silnik/obraz/usciskiPrzedmeczu";
 
 export interface UczestnicyScena {
   postacie: Map<string, Postac>; sedziowie: Map<string, Postac>;
@@ -59,16 +58,15 @@ export function eskortaPlanu(p: PlanPrzedmeczu, barwy: [string, string], scena: 
 }
 
 /** 2.1.25: ujęcia bliskie przedmeczu — dzieci bez modelu (zapasowa sylwetka) nie mogą być w nich w kadrze. */
-export const UJECIA_BLISKIE: readonly string[] = ["tunel", "wyjscie", "szpaler", "podanie"];
+export const UJECIA_BLISKIE: readonly string[] = ["tunel", "wyjscie", "szpaler"];
 
 /** Klatka: położenie i animacja wszystkich uczestników w chwili t; poza planem (rezerwowi itp.) — ukryci do startu meczu. */
 export function klatkaUczestnikow(p: PlanPrzedmeczu, sc: UczestnicyScena, t: number, czas: number, dt: number, szpaler: boolean, /** 2.1.25: prowadzone osobno (losowanie) */ pomin?: ReadonlySet<string>) {
   const v = p.ob.v, nrKol = new Map<string, number>(), ile = [0, 0]; // miejsce w kolumnie drużyny (jak `i` w starej scenie)
   for (const u of p.uczestnicy) if (u.kol !== -1 && u.rola !== "dziecko") nrKol.set(u.id, ile[u.kol]++);
-  const powit = powitanieDruzyn(p, t, (id) => sc.postacie.get(id) ?? sc.sedziowie.get(id));
   for (const u of p.uczestnicy) {
-    const q = (powit && u.rola !== "dziecko" ? powit(u.id) : null) ?? polozenie(u, v, t);
-    if (u.rola === "dziecko") { sc.eskorta?.ustaw(u.esk ?? 0, q.x, powit ? q.z - 1.9 : q.z, q.naMiejscu ? 0 : q.ry, q.v, dt); continue; }
+    const q = polozenie(u, v, t);
+    if (u.rola === "dziecko") { sc.eskorta?.ustaw(u.esk ?? 0, q.x, q.z, q.naMiejscu ? 0 : q.ry, q.v, dt); continue; }
     if (pomin?.has(u.id)) continue;
     const pc = u.kol === -1 ? sc.sedziowie.get(u.id) : sc.postacie.get(u.id); if (!pc) continue;
     pc.g.visible = true; pc.g.position.set(q.x, sc.podloze?.(q.x, q.z) ?? 0, q.z); pc.g.rotation.y = q.ry;

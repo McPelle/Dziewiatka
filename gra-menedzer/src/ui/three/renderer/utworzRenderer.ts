@@ -29,7 +29,7 @@ export type { TrybRenderera } from "./ustawienia";
 export interface OpcjeRenderera {
   /** nazwa sceny (diagnostyka, licznik FPS, pamięć scen niezgodnych z WebGPU), np. "menu-stadion" */
   nazwa: string;
-  /** false — płótno dostaje tylko gotowy obraz z kompozytora i głębi nie potrzebuje */ glebia?: boolean; antialias?: boolean; alpha?: boolean; powerPreference?: "high-performance" | "low-power" | "default";
+  antialias?: boolean; alpha?: boolean; powerPreference?: "high-performance" | "low-power" | "default";
   preserveDrawingBuffer?: boolean; premultipliedAlpha?: boolean; failIfMajorPerformanceCaveat?: boolean;
   canvas?: HTMLCanvasElement;
   /** scena wymaga WebGL (EffectComposer, PMREM z WebGL, odczyt pikseli, własny GLSL bez portu) — bez próby WebGPU */
@@ -114,10 +114,10 @@ if (typeof window !== "undefined") (window as unknown as { __dzRenderer?: unknow
 
 function nowyWebGL(o: OpcjeRenderera, canvas?: HTMLCanvasElement): THREE.WebGLRenderer {
   const r = new THREE.WebGLRenderer({
-    canvas, depth: o.glebia ?? true, antialias: o.antialias, alpha: o.alpha, powerPreference: o.powerPreference ?? "default", preserveDrawingBuffer: o.preserveDrawingBuffer,
+    canvas, antialias: o.antialias, alpha: o.alpha, powerPreference: o.powerPreference ?? "default", preserveDrawingBuffer: o.preserveDrawingBuffer,
     premultipliedAlpha: o.premultipliedAlpha, failIfMajorPerformanceCaveat: o.failIfMajorPerformanceCaveat,
   });
-  (globalThis as { __sluchaczeKarty?: (r: object) => void }).__sluchaczeKarty?.(r); morfyBezBuforow(r); return r; // kształty osób tylko jako tekstura (three.js wysyłał je drugi raz jako nieczytane bufory)
+  morfyBezBuforow(r); return r; // kształty osób tylko jako tekstura (three.js wysyłał je drugi raz jako nieczytane bufory)
 }
 
 /** Przenosi stan renderera (rozmiar, piksele, ton, kolory, cienie) na nowy — przy przejściu WebGPU → WebGL. */

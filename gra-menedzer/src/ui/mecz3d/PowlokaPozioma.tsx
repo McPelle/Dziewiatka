@@ -36,7 +36,6 @@ export function PowlokaPozioma({ children }: { children: ReactNode }) {
   const obrot = sh > sw; // pionowy ekran → układ poziomy obrócony o 90° zgodnie z ruchem wskazówek zegara
   const W = obrot ? sh : sw, H = obrot ? sw : sh;
   const [podpowiedz, setPodpowiedz] = useState(false);
-  const [, obrocono] = useState(0); useEffect(() => { if (Platform.OS !== "web" || typeof window === "undefined") return; const f = () => { for (const t of [0, 300]) setTimeout(() => obrocono((x) => x + 1), t); }; window.addEventListener("orientationchange", f); return () => window.removeEventListener("orientationchange", f); }, []);
   const css = strefyCss();
   // obrót 90° CW: lewa krawędź układu = góra ekranu w pionie (wycięcie / Dynamic Island), prawa = dół (pasek home),
   // góra układu = prawy bok ekranu, dół układu = lewy bok ekranu
