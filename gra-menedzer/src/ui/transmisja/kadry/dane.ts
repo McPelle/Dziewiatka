@@ -47,7 +47,7 @@ export function profilKadr(o: OprawaRozgrywek, sk: SkorkaKadr): ProfilOprawyTV {
     statystyki: sk.statystykiXg ? "pelne" : "podstawowe", zawodnikMeczu: sk.zawodnikMeczu, napisPowtorki: false, znakRealizatora: "nadawca" };
 }
 
-const kosz = (x?: { baza: string; dodatek: string; wzor?: string }): KoszulkaTV | undefined => x ? { baza: x.baza, dodatek: x.dodatek, wzor: x.wzor ?? "jednolity" } : undefined;
+const kosz = (x?: { baza: string; dodatek: string; wzor?: string; wzorSvg?: string }): KoszulkaTV | undefined => x ? { baza: x.baza, dodatek: x.dodatek, wzor: x.wzor ?? "jednolity", ...(x.wzorSvg ? { wzorSvg: x.wzorSvg } : {}) } : undefined;
 /** Komplet meczowy kadry (pierwszy komplet ze słownika strojów — świat meczu rejestruje prawdziwe stroje kadr; gość w kolizji barw —
  *  komplet wyjazdowy). */
 export function kompletKadry(nazwa: string, wyjazd = false): { pole: KoszulkaTV; br: KoszulkaTV } | undefined {
