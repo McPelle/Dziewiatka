@@ -24,3 +24,11 @@ export function kameraMeczu(d: Dyscyplina, nr: number, sek = 180): WynikKamery {
       if (z.sd === sd && z !== z0 && !z.br) { if (widac) par++; const o = Math.hypot(z.c.p[0] - bx, z.c.p[1] - bz), wolny = g.zaw.every((q) => q.sd === z.sd || q.poza || Math.hypot(q.c.p[0] - z.c.p[0], q.c.p[1] - z.c.p[1]) > 2.5); if (wolny && o < (mala ? 12 : 25)) { w.wolni++; if (widac) w.wolniWidac++; } } } w.partnerzy.push(par);
   } return w;
 }
+
+/** Piłka stoi w różnych miejscach boiska (także w narożnikach i przy liniach): gdzie jest na ekranie po 3 s. Zwraca miejsca poza bezpiecznym polem. */
+export function miejscaKamery(d: Dyscyplina): { ile: number; zle: string[] } {
+  wymiary(d); const mala = d !== "11", [HX, HZ] = d === "11" ? [52.5, 34] : d === "futsal" ? [20, 10] : [18, 13.5], k = new THREE.PerspectiveCamera(30, W / H, 0.3, 500), V = new THREE.Vector3(), zle: string[] = []; let ile = 0;
+  for (const fx of [-1, -0.75, -0.4, 0.1, 0.4, 0.75, 1]) for (const fz of [-1, -0.6, 0, 0.6, 0.85, 1]) { const rez = new Rezyser(1, mala ? KAMERY[d as "futsal"] : undefined); rez.aspekt = W / H; const b: [number, number, number] = [fx * (HX - 0.2), 0.11, fz * (HZ - 0.2)]; let u = rez.krok({ pilka: b, vPilki: [0, 0, 0], atak: 0 }, 1 / 60); for (let i = 0; i < 180; i++) u = rez.krok({ pilka: b, vPilki: [0, 0, 0], atak: 0 }, 1 / 60);
+    k.fov = u.fov; k.position.set(...u.poz); k.lookAt(...u.cel); k.updateProjectionMatrix(); k.updateMatrixWorld(true); V.set(...b).project(k); const x = (V.x + 1) * 0.5, y = (1 - V.y) * 0.5; ile++; if (x < 0.04 || x > 0.96 || y < 0.05 || y > (mala ? 0.95 : 0.86) || KOLA.some(([a, c, r]) => Math.hypot(x * W - a, y * H - c) < r)) zle.push(`(${b[0].toFixed(0)}, ${b[2].toFixed(0)}) → ${Math.round(x * 100)}%, ${Math.round(y * 100)}%`); }
+  return { ile, zle };
+}
