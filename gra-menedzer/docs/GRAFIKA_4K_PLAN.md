@@ -237,4 +237,16 @@ Układ liczy `uklad.ts` (telefon w pionie i poziomie, tablet, komputer, 4K): nic
 
 Koszt: po cięciu na zbliżenie przez kilka do kilkunastu klatek widać rzadszą fryzurę, zanim gęsta policzy się w tle (dotąd w tym czasie była średnia). Żeby tego nie było, reżyser ujęć musiałby zamówić włosy osoby chwilę przed cięciem (`userData.przygotujGestosc`, wersja w krokach już jest). Łatka na gałąź 2.3.0: `docs/latki/230-wlosy-slaby.patch` (`git am`); wersja źródłowa jest w tej gałęzi i nakłada się na `claude/mecz3d-silnik2`. Zdjęcie `31-wlosy-slaby-przed-po.jpg` (ta sama zatrzymana klatka, „Słaby” i 4K).
 
+**Ludzie poza kadrem w nowym meczu na „Słabym” (1.01.2027, pilne do 2.3.0, druga łatka).** Karta trzymała do końca meczu siatki wszystkich, których kamera choć raz pokazała z bliska: korki, dłonie i strój bliskiego planu grających (ok. 24 MB, choć z kamery TV rysuje się ich uproszczony plan), upieczonych ludzi przy boisku (do 9 MB) i rzadkie włosy. Porządki karty (`silnik/obraz/porzadki.ts`) pomijały je celowo: dane leżały już tylko na karcie. Teraz siatka osoby nierysowana od 60 s schodzi, dane wracają w tle do pamięci strony, a na kartę idą w tej samej klatce, w której ktoś znów jest rysowany. Najwyżej jedna siatka na klatkę, tylko w nowym meczu. Przełącznik profilu: `LUDZIE_POZA_KADREM` (Słaby 60 s, reszta 0).
+Mapy wypukłości ubrań sztabu i służb oraz cholewek butów mają na „Słabym” połowę boku (`pamiecKarty.polowaNaSlabym`); maski zostają w pełnym rozmiarze, bo zmniejszone rozmywały brzegi kamizelki. Gęste włosy na planie średnim są dopiero od głowy wysokiej na 40 px, a kto od 3 s nie jest w kadrze, oddaje je od razu (`twarzModelu.gestoscZaPlanem`, przełącznik `WLOSY_POZA_KADREM`).
+
+| Cały mecz 11 ze scenami, „Słaby” jak w grze (`dz_profil=slaby`), bez płótna | przed | po |
+|---|---|---|
+| dzień, 32 tys.: początek → koniec, szczyt | 135 → 172 MB, 219 MB | 134 → 132 MB, 203 MB (pierwszy gwizdek) |
+| noc ze śniegiem, 43 tys.: początek → koniec, szczyt | 138 → 167 MB, 218 MB | 136 → 149 MB, 203 MB (od 5. minuty 186) |
+
+Próba silnika `pamiec-meczu.mjs` z samym `#profil=slaby` zawyżała „Słabego”: strona udaje iPhone'a Pro Max, więc rozmiary obrazów i czas porządków szły jak w 4K. Trzeba ustawić też `localStorage.dz_profil`. Dane siatek po powrocie na kartę są takie same jak przed zejściem (sumy kontrolne: hala 2700, plaża 2347, duże boisko 4401 tablic).
+
+**Ludzie z pierwszego meczu w drugim (1.01.2027, ta sama łatka).** W 4K po pełnym meczu w pamięci strony zostawała cała zamknięta scena (53 osoby, ok. 310 MB). Trzymały ją funkcje zawieszone na siatce włosów: pamiętają całą osobę. Teraz `zapomnijWlosy` odpina je wszystkie, a woła je też koniec meczu i zejście zawodnika. Po poprawce w drugim meczu nie zostaje nikt, strona ma 790 MB w pierwszym i w drugim meczu. Łatka na gałąź 2.3.0: `docs/latki/230-slaby-ludzie-poza-kadrem.patch` (dwa commity, `git am`). Zdjęcie `33-slaby-mapy-przed-po.jpg`.
+
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).

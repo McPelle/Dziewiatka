@@ -2,6 +2,7 @@
 // odblaskowa, mundur, marynarka i cztery rodzaje spodni to wymienne części: kształt liczony z siatki koszulki / rękawa / spodni postaci (te same wagi, morfy budowy
 // i poziomy szczegółów), wypukłości i strefy barw z map własnego projektu (scripts/postac4k/odziez_mapy.py), barwy z ubioru osoby (ui/ubiorOsob.ts, ui/ubiorSztabu3d.ts).
 import * as THREE from "three";
+import { polowaNaSlabym } from "../jakosc4k/pamiecKarty";
 import type { Rig } from "./pilkarzModel";
 import { DOPAS_S, DOPAS_T, glowaKart4k, przyczepDoGlowy, wagiTozsamosci } from "./wlosy/wlosyModelu";
 import { anizotropia4k, zarejestrujTeksture } from "../jakosc4k/tekstury3d";
@@ -153,7 +154,7 @@ function mapy(n: string): Mapy { let m = MAPY.get(n); if (!m) MAPY.set(n, (m = {
 function wczytaj(n: string, r: THREE.WebGLRenderer, lekka: boolean): void {
   const w = mapy(n); if (w.stan || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return; w.stan = 1; let ile = 0;
   for (const k of ["n", "m"] as const) { const got = (t: THREE.Texture) => { if (!(t as THREE.CompressedTexture).isCompressedTexture) t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = lekka ? 2 : Math.min(8, anizotropia4k()); t.userData.wspolna = true; t.needsUpdate = true; zarejestrujTeksture(t, { nazwa: `odziez-${n}-${k}`, scena: "wspolne" }); w[k].value = t; if (++ile === 2) w.g.value = 1; };
-    const zl = () => { w.stan = 0; }; if (lekka) new THREE.TextureLoader().loadAsync(`3d/tekstury/odziez/${n}-${k}.webp`).then(got).catch(zl); else void ladujTeksture({ ktx2: `3d/tekstury/odziez/${n}-${k}.ktx2`, zapas: `3d/tekstury/odziez/${n}-${k}.webp` }, r, { srgb: false, scena: "wspolne", nazwa: `odziez-${n}-${k}` }).then(got).catch(zl); }
+    const zl = () => { w.stan = 0; }; if (lekka) new THREE.TextureLoader().loadAsync(`3d/tekstury/odziez/${n}-${k}.webp`).then((t) => got(k === "n" ? polowaNaSlabym(t) : t)).catch(zl); else void ladujTeksture({ ktx2: `3d/tekstury/odziez/${n}-${k}.ktx2`, zapas: `3d/tekstury/odziez/${n}-${k}.webp` }, r, { srgb: false, scena: "wspolne", nazwa: `odziez-${n}-${k}` }).then(got).catch(zl); }
 }
 export type Tkanina = "splot" | "dzianina" | "welna" | "denim" | "ortalion"; const KAFLE = new Map<Tkanina, THREE.DataTexture>(), MMK = 16;
 /** kafel 16 × 16 mm: RG — nachylenia tkaniny, B — jasność nitki */

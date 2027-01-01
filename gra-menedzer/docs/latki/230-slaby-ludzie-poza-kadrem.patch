@@ -1,0 +1,407 @@
+From a251bed30ed1ec4cb01f33a4f365dc265dbe02f7 Mon Sep 17 00:00:00 2001
+From: McPelle <McPelle@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 22:46:06 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?Nowy=20mecz=20na=20=E2=80=9ES=C5=82abym?=
+ =?UTF-8?q?=E2=80=9D:=20ludzie=20spoza=20kadru=20schodz=C4=85=20z=20karty,?=
+ =?UTF-8?q?=20mniejsze=20mapy=20wypuk=C5=82o=C5=9Bci,=20g=C4=99ste=20w?=
+ =?UTF-8?q?=C5=82osy=20tylko=20z=20bliska?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Karta trzymała do końca meczu siatki wszystkich, których kamera choć raz pokazała z bliska: bliski plan grających
+i sztabu (ok. 24 MB, choć z kamery TV rysuje się plan uproszczony), upieczonych ludzi przy boisku i rzadkie włosy.
+
+• porządki karty: siatka osoby nierysowana od 60 s schodzi z karty także wtedy, gdy strona nie ma już jej kopii; dane
+  wracają w tle do pamięci strony, a na kartę w tej samej klatce, w której ktoś znów jest rysowany. Najwyżej jedna
+  siatka na klatkę. Przełącznik profilu LUDZIE_POZA_KADREM: Słaby 60 s, reszta 0 (4K: wpisać 60 przy „ultra”)
+• mapy wypukłości ubrań sztabu i służb oraz cholewek butów w połowie boku (maski w pełnym rozmiarze)
+• gęste włosy: na planie średnim od głowy 40 px, a kto od 3 s nie jest w kadrze, oddaje je od razu
+  (przełącznik WLOSY_POZA_KADREM)
+
+Tylko nowy mecz i tylko „Słaby”; wyższe poziomy i dawny mecz bez zmian. Te same zmiany w źródłach silnika
+(public3d/mecz3d-nowy/silnik/obraz).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GmL7GPscBwPmGA3AHrLLUx
+---
+ .../mecz3d-nowy/silnik/obraz/naKarcie.ts      |  1 +
+ .../mecz3d-nowy/silnik/obraz/porzadki.ts      | 31 +++++++++++--------
+ gra-menedzer/src/ui/jakosc4k/pamiecKarty.ts   |  8 +++++
+ .../src/ui/mecz2/silnik/obraz/naKarcie.ts     |  1 +
+ .../src/ui/mecz2/silnik/obraz/porzadki.ts     | 31 +++++++++++--------
+ gra-menedzer/src/ui/three/korki4k.ts          |  3 +-
+ gra-menedzer/src/ui/three/odziez4k.ts         |  3 +-
+ gra-menedzer/src/ui/three/twarzModelu.ts      | 14 ++++++---
+ 8 files changed, 59 insertions(+), 33 deletions(-)
+
+diff --git a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/naKarcie.ts b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/naKarcie.ts
+index 018c30930..f8f5dbe39 100644
+--- a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/naKarcie.ts
++++ b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/naKarcie.ts
+@@ -30,6 +30,7 @@ const atrybuty = (g: THREE.BufferGeometry, co?: RegExp): Zrodlo[] => [...Object.
+ 
+ /** Tablica atrybutu znika, jeśli leży już na karcie meczu; pierwszy odczyt sprowadza ją z powrotem. */
+ let oddane = new WeakMap<object, NaKarcie>(), zwrot = false; /** długość w bajtach i rodzaj oddanej tablicy */ const dlugosc = new WeakMap<object, number>(), rodzaj = new WeakMap<object, new (b: ArrayBuffer) => Tab>(); const czytane = new WeakSet<object>(), wroc = (a: Zrodlo): void => { const z = oddane.get(a); if (z && !wPamieci(a) && zyje(z)) { zwrot = true; try { void a.array; } finally { zwrot = false; } } };
++/** ile bajtów ma tablica leżąca tylko na karcie (bez sprowadzania jej z powrotem) */ export const bajtyNaKarcie = (a: object): number => dlugosc.get(a) ?? 0;
+ /** Bufor na przepisanie danych z innego. WebGL nie miesza list trójkątów z resztą danych: kopia listy do zwykłego bufora zostawała samymi zerami. Lista dostaje więc bufor zaczęty jako lista (przy odpiętym zestawie buforów, żeby nie ruszyć cudzego). */
+ function zapasowy(g: WebGL2RenderingContext, n: number, lista: boolean): WebGLBuffer | null {
+   const b = g.createBuffer(); if (!b) return null; if (lista) { const v = g.getParameter(g.VERTEX_ARRAY_BINDING) as WebGLVertexArrayObject | null; g.bindVertexArray(null); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, b); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, null); g.bindVertexArray(v); }
+diff --git a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/porzadki.ts b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/porzadki.ts
+index 04cd04c84..0ced5e9c0 100644
+--- a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/porzadki.ts
++++ b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/porzadki.ts
+@@ -3,14 +3,18 @@
+ // ma u siebie. Przy następnym ujęciu idą na kartę jeszcze raz, tak samo jak za pierwszym razem, więc obraz się nie zmienia. Co wraca co chwilę, ma coraz dłuższy czas, żeby nie wysyłać w kółko tego samego.
+ // Działa przy silniku rysowania sceny „mecz-grany” (three/renderer/utworzRenderer.ts), więc w nowym i w dawnym meczu, na dużym boisku, w hali i na plaży.
+ import * as THREE from "three";
+-import { profilAktywny } from "../../../../src/ui/jakosc4k/profil";
++import { profilAktywny, type ProfilGrafiki } from "../../../../src/ui/jakosc4k/profil";
+ import { wPamieci } from "./leniwaTablica";
++import { bajtyNaKarcie } from "./naKarcie";
+ 
+ /** po ilu sekundach niewidoczności, najdłużej, co ile nowy przegląd [s], czas pracy w klatce [ms], mniejszych rzeczy nie rusza [B] */
+ const PRZERWA = 3, BUDZET = 1.2, KLATEK = 10, MIN_SIATKA = 8192, MIN_OBRAZ = 49152; let CZEKA = 14, NAJDLUZEJ = 240;
++/** Ludzie poza kadrem: po ilu sekundach niewidoczna siatka osoby (upieczeni przy boisku, a u grających i sztabu siatki planu, którego kamera teraz nie używa) schodzi z karty także wtedy, gdy strona nie ma już jej kopii. Dane
++ *  wracają w tle do pamięci strony (naKarcie.naBok), a na kartę idą w tej samej klatce, w której ktoś znów jest rysowany. PRZEŁĄCZNIK PROFILU: 0 — nigdy. W 4K wystarczy wpisać 60 przy `ultra`. */
++export const LUDZIE_POZA_KADREM: Record<ProfilGrafiki, number> = { slaby: 60, sredni: 0, wysoki: 0, ultra: 0 }; /** ile siatek na klatkę: odbiór danych z karty nie może zatrzymać obrazu */ const LUDZI_NA_KLATKE = 1;
+ /** znaki na siatce i materiale: kiedy ostatnio rysowane (zegar rysowania), w której klatce, ile ma czekać, kiedy oddane */ interface Znaki { __kl?: number; __nr?: number; __cz?: number; __od?: number }
+ type Silnik = THREE.WebGLRenderer & { renderBufferDirect: (k: THREE.Camera, s: THREE.Scene | null, g: THREE.BufferGeometry, m: THREE.Material, o: THREE.Object3D, gr: unknown) => void };
+-export const stanPorzadkow = { siatki: 0, obrazy: 0, mb: 0, wrocilo: 0, przegladow: 0, najdluzszy: 0 }; if (typeof window !== "undefined") (window as unknown as { __porzadki?: unknown }).__porzadki = stanPorzadkow;
++export const stanPorzadkow = { /** z tego siatki ludzi, których strona nie miała już u siebie */ ludzie: 0, siatki: 0, obrazy: 0, mb: 0, wrocilo: 0, przegladow: 0, najdluzszy: 0 }; if (typeof window !== "undefined") (window as unknown as { __porzadki?: unknown }).__porzadki = stanPorzadkow;
+ 
+ const baza = (a: unknown): THREE.BufferAttribute => ((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as THREE.InterleavedBufferAttribute).data : a) as THREE.BufferAttribute;
+ /** Obrazy materiału: zwykłe pola i to, co dokłada shader (nadruki, twarz, brud). */
+@@ -27,32 +31,33 @@ function zrodlo(r: THREE.WebGLRenderer, t: THREE.Texture): number {
+ }
+ 
+ export function porzadkiKarty(r0: THREE.WebGLRenderer): void {
+-  const r = r0 as Silnik & { __porzadki?: boolean }; if (r.__porzadki || typeof r.renderBufferDirect !== "function") return; r.__porzadki = true; /* „Słaby”: telefon z najmniejszą pamięcią — to, co było tylko do jednej sceny, schodzi z karty szybciej i nigdy nie zostaje na długo; rzeczy są tu małe, więc ponowne wysłanie nic nie kosztuje */ { const sl = profilAktywny().profil === "slaby"; CZEKA = sl ? 9 : 14; NAJDLUZEJ = sl ? 14 : 240; }
+-  let zegar = 0, nr = 0, ost = 0, glebokosc = 0, scena: THREE.Object3D | null = null, praca: Generator<void> | null = null, nast = 20; const czekaO = new WeakMap<THREE.Texture, { cz: number; od: number }>(), st = stanPorzadkow;
++  const r = r0 as Silnik & { __porzadki?: boolean }; if (r.__porzadki || typeof r.renderBufferDirect !== "function") return; r.__porzadki = true; /* „Słaby”: telefon z najmniejszą pamięcią — to, co było tylko do jednej sceny, schodzi z karty szybciej i nigdy nie zostaje na długo; rzeczy są tu małe, więc ponowne wysłanie nic nie kosztuje */ { const sl = profilAktywny().profil === "slaby"; CZEKA = sl ? 9 : 14; NAJDLUZEJ = sl ? 14 : 240; } const GT = globalThis as { __ludziePozaKadrem?: number; __mecz3dTrwa?: boolean }, POZA = GT.__ludziePozaKadrem ?? LUDZIE_POZA_KADREM[profilAktywny().profil]; let LUDZIE = 0;
++  let zegar = 0, nr = 0, ost = 0, glebokosc = 0, scena: THREE.Object3D | null = null, praca: Generator<void> | null = null, nast = 20, zKarty = 0; const czekaO = new WeakMap<THREE.Texture, { cz: number; od: number }>(), st = stanPorzadkow;
+   const rysuj = r.renderBufferDirect; r.renderBufferDirect = function (k, s, g, m, o, gr) {
+     const z = g as unknown as Znaki; if (z.__od !== undefined) { st.wrocilo++; if (zegar - z.__od < 90) z.__cz = Math.min(NAJDLUZEJ, (z.__cz ?? CZEKA) * 2); z.__od = undefined; } z.__kl = zegar; z.__nr = nr; (m as unknown as Znaki).__kl = zegar; (m as unknown as Znaki).__nr = nr; rysuj.call(r, k, s, g, m, o, gr); };
+-  const stare = (z: Znaki, cz = z.__cz ?? CZEKA): boolean => z.__kl !== undefined && zegar - z.__kl > cz && nr - z.__nr! > KLATEK;
++  const stare = (z: Znaki, cz = z.__cz ?? CZEKA): boolean => z.__kl !== undefined && zegar - z.__kl > cz && nr - z.__nr! > KLATEK, budzet = (): number => (globalThis as { __budzetPorzadkow?: number }).__budzetPorzadkow ?? BUDZET;
+   function* przeglad(s: THREE.Object3D): Generator<void> {
+-    const A = new Map<object, THREE.BufferGeometry[]>(), G = new Set<THREE.BufferGeometry>(), M = new Set<THREE.Material>(), T = new Map<THREE.Texture, THREE.Material[]>(), stos: THREE.Object3D[] = [s]; let n = 0; if ((s as THREE.Scene).environment) T.set((s as THREE.Scene).environment!, []);
++    LUDZIE = GT.__mecz3dTrwa ? POZA : 0; /* dawny mecz bez zmian */
++    const A = new Map<object, THREE.BufferGeometry[]>(), G = new Set<THREE.BufferGeometry>(), M = new Set<THREE.Material>(), T = new Map<THREE.Texture, THREE.Material[]>(), stos: THREE.Object3D[] = [s], LU = new Set<THREE.BufferGeometry>(), luS: boolean[] = [false]; let n = 0; if ((s as THREE.Scene).environment) T.set((s as THREE.Scene).environment!, []);
+     while (stos.length) {
+-      const o = stos.pop()!; for (let i = 0; i < o.children.length; i++) stos.push(o.children[i]); if ((++n & 31) === 0) yield;
+-      const m = o as THREE.Mesh, g = m.geometry as THREE.BufferGeometry | undefined; if (!g?.isBufferGeometry || !m.material) continue;
++      const o = stos.pop()!, lu = luS.pop()! || (LUDZIE > 0 && (o.userData.lodAkt !== undefined || o.name === "ludzie-upieczeni")); for (let i = 0; i < o.children.length; i++) { stos.push(o.children[i]); luS.push(lu); } if ((++n & 31) === 0) yield;
++      const m = o as THREE.Mesh, g = m.geometry as THREE.BufferGeometry | undefined; if (!g?.isBufferGeometry || !m.material) continue; if (lu) LU.add(g);
+       if (!G.has(g)) { G.add(g); for (const k in g.attributes) { const a = baza(g.attributes[k]), l = A.get(a); if (l) l.push(g); else A.set(a, [g]); } if (g.index) { const l = A.get(g.index); if (l) l.push(g); else A.set(g.index, [g]); } }
+       for (const q of Array.isArray(m.material) ? m.material : [m.material]) if (!M.has(q)) { M.add(q); if ((q as unknown as Znaki).__kl !== undefined) obrazy(r, q, (t) => { const l = T.get(t); if (l) { if (l[l.length - 1] !== q) l.push(q); } else T.set(t, [q]); }); }
+     }
+     yield; // siatki: znika tylko to, czego nie używa żadna siatka rysowana ostatnio; wspólne tablice zostają na karcie
+-    const wolna = (a: THREE.BufferAttribute): boolean => wPamieci(a) && a.usage === THREE.StaticDrawUsage && (A.get(a) ?? []).every((g) => { const z = g as unknown as Znaki; return z.__kl === undefined || stare(z); });
++    const wolna = (a: THREE.BufferAttribute, dawno: boolean): boolean => (dawno || wPamieci(a)) && a.usage === THREE.StaticDrawUsage && (A.get(a) ?? []).every((g) => { const z = g as unknown as Znaki; return z.__kl === undefined || stare(z, dawno ? LUDZIE : undefined); }), waga = (a: THREE.BufferAttribute): number => (wPamieci(a) ? (a.array as unknown as ArrayBufferView).byteLength : bajtyNaKarcie(a));
+     for (const g of G) {
+-      if ((++n & 7) === 0) yield; const z = g as unknown as Znaki; if (!stare(z) || g.attributes.skinIndex || (g.morphAttributes.position?.length ?? 0) > 12 /* ciało i strój żywej osoby: potrzebne przy każdym zbliżeniu, a tekstura kształtów liczy się za długo */) continue;
+-      const zost: [string, THREE.BufferAttribute | THREE.InterleavedBufferAttribute][] = []; let b = 0; for (const k in g.attributes) { const a = baza(g.attributes[k]); if (wolna(a)) b += (a.array as unknown as ArrayBufferView).byteLength; else zost.push([k, g.attributes[k] as THREE.BufferAttribute]); } const I = g.index, zI = !!I && !wolna(I); if (I && !zI) b += (I.array as unknown as ArrayBufferView).byteLength; if (b < MIN_SIATKA) continue;
+-      for (const [k] of zost) delete g.attributes[k]; if (zI) g.index = null; try { g.dispose(); } finally { for (const [k, a] of zost) g.attributes[k] = a; if (zI) g.index = I; } z.__kl = undefined; z.__od = zegar; st.siatki++; st.mb += b / 1048576;
++      if ((++n & 7) === 0) yield; const z = g as unknown as Znaki, dawno = LUDZIE > 0 && LU.has(g) && stare(z, LUDZIE); if (!stare(z) || (g.attributes.skinIndex && !dawno) || (g.morphAttributes.position?.length ?? 0) > 12 /* ciało i strój żywej osoby: potrzebne przy każdym zbliżeniu, a tekstura kształtów liczy się za długo */) continue;
++      const zost: [string, THREE.BufferAttribute | THREE.InterleavedBufferAttribute][] = []; let b = 0, tk = false; for (const k in g.attributes) { const a = baza(g.attributes[k]); if (wolna(a, dawno)) { b += waga(a); tk ||= !wPamieci(a); } else zost.push([k, g.attributes[k] as THREE.BufferAttribute]); } const I = g.index, zI = !!I && !wolna(I, dawno); if (I && !zI) { b += waga(I); tk ||= !wPamieci(I); } if (b < (dawno ? MIN_SIATKA / 8 : MIN_SIATKA)) continue;
++      for (const [k] of zost) delete g.attributes[k]; if (zI) g.index = null; try { g.dispose(); } finally { for (const [k, a] of zost) g.attributes[k] = a; if (zI) g.index = I; } z.__kl = undefined; z.__od = zegar; st.siatki++; st.mb += b / 1048576; if (tk) { st.ludzie++; zKarty++; yield; }
+     }
+     yield; // obrazy
+     for (const [t, L] of T) { if ((++n & 7) === 0) yield; if (!L.length) continue; const c = czekaO.get(t), jest = !!(r.properties.get(t) as { __webglTexture?: unknown }).__webglTexture; if (c && c.od >= 0 && jest) { st.wrocilo++; if (zegar - c.od < 180) c.cz = Math.min(NAJDLUZEJ, c.cz * 4); c.od = -1; }
+       if (!jest || !L.every((m) => stare(m as unknown as Znaki, c?.cz ?? CZEKA))) continue; const b = zrodlo(r, t); if (b < MIN_OBRAZ || (b > 2e6 && L.length >= 12) /* skóra i twarze wszystkich: przy zbliżeniu musiałoby wejść naraz kilkadziesiąt MB */) continue; t.dispose(); czekaO.set(t, { cz: c?.cz ?? CZEKA, od: zegar }); st.obrazy++; st.mb += b / 1048576; }
+     st.przegladow++;
+   }
+-  const sprzataj = (): void => { const t0 = performance.now(); try { while (praca && performance.now() - t0 < ((globalThis as { __budzetPorzadkow?: number }).__budzetPorzadkow ?? BUDZET) /* próba ma kilka klatek na sekundę zamiast 60, więc w jednej klatce robi tyle, co telefon w dwudziestu */) if (praca.next().done) { praca = null; nast = zegar + PRZERWA; } } catch { praca = null; nast = zegar + 30; } st.najdluzszy = Math.max(st.najdluzszy, performance.now() - t0); };
++  const sprzataj = (): void => { const t0 = performance.now(), B = budzet(); zKarty = 0; try { while (praca && zKarty < (LUDZI_NA_KLATKE * B) / BUDZET && performance.now() - t0 < B /* próba ma kilka klatek na sekundę zamiast 60, więc w jednej klatce robi tyle, co telefon w dwudziestu */) if (praca.next().done) { praca = null; nast = zegar + PRZERWA; } } catch { praca = null; nast = zegar + 30; } st.najdluzszy = Math.max(st.najdluzszy, performance.now() - t0); };
+   const render = r.render; r.render = function (s: THREE.Object3D, k: THREE.Camera) {
+     if (!glebokosc) { const t = performance.now(); if (t - ost > 6) { zegar += Math.min(1, (t - ost) / 1000); /* gra zatrzymana albo w tle: czas stoi */ ost = t; nr++; } } glebokosc++; try { render.call(r, s as THREE.Scene, k); } finally { glebokosc--; }
+     if (glebokosc || !(s as THREE.Scene).isScene || !(k as THREE.PerspectiveCamera).isPerspectiveCamera || s.children.length < 8) return; if (scena !== s) { scena = s; praca = null; nast = zegar + 20; } if (!praca && zegar >= nast) praca = przeglad(s); if (praca) sprzataj();
+diff --git a/gra-menedzer/src/ui/jakosc4k/pamiecKarty.ts b/gra-menedzer/src/ui/jakosc4k/pamiecKarty.ts
+index 7e2e449cf..c54b2df89 100644
+--- a/gra-menedzer/src/ui/jakosc4k/pamiecKarty.ts
++++ b/gra-menedzer/src/ui/jakosc4k/pamiecKarty.ts
+@@ -4,6 +4,7 @@
+ // to ok. 1700–2200 px ekranu, a panel 1536 px daje ok. 2800 px na metr — nadruk jest ostrzejszy niż ekran.
+ import * as THREE from "three";
+ import { urzadzenieMobilne } from "../three/wzorStroju";
++import { profilAktywny } from "./profil";
+ 
+ /** Bok panelu koszulki i rękawów kompletu 11 × 11 (atlas ma dwa panele w boku). */
+ export function bokiKompletu(ultra: boolean, bramkarz: boolean, zrodlo: (proporcja?: number) => number): [number, number] { return !ultra ? [256, 256] : !urzadzenieMobilne() ? [zrodlo() / 2, zrodlo(0.5) / 2] : bramkarz ? [Math.min(1024, zrodlo() / 2), 512] : [Math.min(1536, zrodlo() / 2), Math.min(1024, zrodlo(0.5) / 2)]; }
+@@ -11,6 +12,13 @@ export function bokiKompletu(ultra: boolean, bramkarz: boolean, zrodlo: (proporc
+ export const naTelefonie = <T,>(pelny: T, telefon: T): T => (urzadzenieMobilne() ? telefon : pelny);
+ /** Ten sam rysunek w mniejszym płótnie (tylko telefon), najwyżej `bok` px w poziomie. */
+ export function mniejszePlotno(c: HTMLCanvasElement, bok: number): HTMLCanvasElement { if (!urzadzenieMobilne() || c.width <= bok) return c; const m = document.createElement("canvas"); m.width = bok; m.height = Math.max(1, Math.round((c.height * bok) / c.width)); const x = m.getContext("2d")!; x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, m.width, m.height); return m; }
++/** 2.3.0, tylko nowy mecz na „Słabym”: wczytana mapa wypukłości (ubranie sztabu i służb, cholewka buta) w połowie boku, czyli cztery razy mniej na karcie; z bliska nie widać różnicy. Masek (taśmy i krój kamizelki, dwubarwne kurtki)
++ *  nie zmniejszać: ich brzegi robią się rozmyte. Tylko mapy bez kanału A (płótno kasuje kolor pod przezroczystością). */
++export function polowaNaSlabym<T extends THREE.Texture>(t: T): T {
++  const im = t.image as HTMLImageElement | null; if (!im?.width || !(globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa || profilAktywny().profil !== "slaby") return t;
++  const c = document.createElement("canvas"), w = (c.width = Math.max(1, im.width >> 1)), h = (c.height = Math.max(1, im.height >> 1)), x = c.getContext("2d", { willReadFrequently: true }); if (!x) return t;
++  x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, w, h); (t as THREE.Texture).image = x.getImageData(0, 0, w, h); c.width = c.height = 0; t.needsUpdate = true; return t;
++}
+ /** UWAGA: obrazu oka z modelu NIE wolno przerysować na płótno 2D — kanał A to maska tęczówki, a płótno kasuje kolor tam, gdzie A = 0 (czarne białka). Mniejszy obraz jest w samym modelu (2048 → 1024 px, 21 → 5,6 MB: scripts/postac4k/oko_mniejsze.py). */
+ /** Kształty osób (morfy) w połowie precyzji: przesunięcie 10 cm z dokładnością 0,05 mm, a na karcie dwa razy mniej (telefon). Wołać raz na renderer, przed postaciami. */
+ export function morfyPolowki(r: THREE.WebGLRenderer): void {
+diff --git a/gra-menedzer/src/ui/mecz2/silnik/obraz/naKarcie.ts b/gra-menedzer/src/ui/mecz2/silnik/obraz/naKarcie.ts
+index 018c30930..f8f5dbe39 100644
+--- a/gra-menedzer/src/ui/mecz2/silnik/obraz/naKarcie.ts
++++ b/gra-menedzer/src/ui/mecz2/silnik/obraz/naKarcie.ts
+@@ -30,6 +30,7 @@ const atrybuty = (g: THREE.BufferGeometry, co?: RegExp): Zrodlo[] => [...Object.
+ 
+ /** Tablica atrybutu znika, jeśli leży już na karcie meczu; pierwszy odczyt sprowadza ją z powrotem. */
+ let oddane = new WeakMap<object, NaKarcie>(), zwrot = false; /** długość w bajtach i rodzaj oddanej tablicy */ const dlugosc = new WeakMap<object, number>(), rodzaj = new WeakMap<object, new (b: ArrayBuffer) => Tab>(); const czytane = new WeakSet<object>(), wroc = (a: Zrodlo): void => { const z = oddane.get(a); if (z && !wPamieci(a) && zyje(z)) { zwrot = true; try { void a.array; } finally { zwrot = false; } } };
++/** ile bajtów ma tablica leżąca tylko na karcie (bez sprowadzania jej z powrotem) */ export const bajtyNaKarcie = (a: object): number => dlugosc.get(a) ?? 0;
+ /** Bufor na przepisanie danych z innego. WebGL nie miesza list trójkątów z resztą danych: kopia listy do zwykłego bufora zostawała samymi zerami. Lista dostaje więc bufor zaczęty jako lista (przy odpiętym zestawie buforów, żeby nie ruszyć cudzego). */
+ function zapasowy(g: WebGL2RenderingContext, n: number, lista: boolean): WebGLBuffer | null {
+   const b = g.createBuffer(); if (!b) return null; if (lista) { const v = g.getParameter(g.VERTEX_ARRAY_BINDING) as WebGLVertexArrayObject | null; g.bindVertexArray(null); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, b); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, null); g.bindVertexArray(v); }
+diff --git a/gra-menedzer/src/ui/mecz2/silnik/obraz/porzadki.ts b/gra-menedzer/src/ui/mecz2/silnik/obraz/porzadki.ts
+index b539e64af..fcd5ca014 100644
+--- a/gra-menedzer/src/ui/mecz2/silnik/obraz/porzadki.ts
++++ b/gra-menedzer/src/ui/mecz2/silnik/obraz/porzadki.ts
+@@ -3,14 +3,18 @@
+ // ma u siebie. Przy następnym ujęciu idą na kartę jeszcze raz, tak samo jak za pierwszym razem, więc obraz się nie zmienia. Co wraca co chwilę, ma coraz dłuższy czas, żeby nie wysyłać w kółko tego samego.
+ // Działa przy silniku rysowania sceny „mecz-grany” (three/renderer/utworzRenderer.ts), więc w nowym i w dawnym meczu, na dużym boisku, w hali i na plaży.
+ import * as THREE from "three";
+-import { profilAktywny } from "../../../jakosc4k/profil";
++import { profilAktywny, type ProfilGrafiki } from "../../../jakosc4k/profil";
+ import { wPamieci } from "./leniwaTablica";
++import { bajtyNaKarcie } from "./naKarcie";
+ 
+ /** po ilu sekundach niewidoczności, najdłużej, co ile nowy przegląd [s], czas pracy w klatce [ms], mniejszych rzeczy nie rusza [B] */
+ const PRZERWA = 3, BUDZET = 1.2, KLATEK = 10, MIN_SIATKA = 8192, MIN_OBRAZ = 49152; let CZEKA = 14, NAJDLUZEJ = 240;
++/** Ludzie poza kadrem: po ilu sekundach niewidoczna siatka osoby (upieczeni przy boisku, a u grających i sztabu siatki planu, którego kamera teraz nie używa) schodzi z karty także wtedy, gdy strona nie ma już jej kopii. Dane
++ *  wracają w tle do pamięci strony (naKarcie.naBok), a na kartę idą w tej samej klatce, w której ktoś znów jest rysowany. PRZEŁĄCZNIK PROFILU: 0 — nigdy. W 4K wystarczy wpisać 60 przy `ultra`. */
++export const LUDZIE_POZA_KADREM: Record<ProfilGrafiki, number> = { slaby: 60, sredni: 0, wysoki: 0, ultra: 0 }; /** ile siatek na klatkę: odbiór danych z karty nie może zatrzymać obrazu */ const LUDZI_NA_KLATKE = 1;
+ /** znaki na siatce i materiale: kiedy ostatnio rysowane (zegar rysowania), w której klatce, ile ma czekać, kiedy oddane */ interface Znaki { __kl?: number; __nr?: number; __cz?: number; __od?: number }
+ type Silnik = THREE.WebGLRenderer & { renderBufferDirect: (k: THREE.Camera, s: THREE.Scene | null, g: THREE.BufferGeometry, m: THREE.Material, o: THREE.Object3D, gr: unknown) => void };
+-export const stanPorzadkow = { siatki: 0, obrazy: 0, mb: 0, wrocilo: 0, przegladow: 0, najdluzszy: 0 }; if (typeof window !== "undefined") (window as unknown as { __porzadki?: unknown }).__porzadki = stanPorzadkow;
++export const stanPorzadkow = { /** z tego siatki ludzi, których strona nie miała już u siebie */ ludzie: 0, siatki: 0, obrazy: 0, mb: 0, wrocilo: 0, przegladow: 0, najdluzszy: 0 }; if (typeof window !== "undefined") (window as unknown as { __porzadki?: unknown }).__porzadki = stanPorzadkow;
+ 
+ const baza = (a: unknown): THREE.BufferAttribute => ((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as THREE.InterleavedBufferAttribute).data : a) as THREE.BufferAttribute;
+ /** Obrazy materiału: zwykłe pola i to, co dokłada shader (nadruki, twarz, brud). */
+@@ -27,32 +31,33 @@ function zrodlo(r: THREE.WebGLRenderer, t: THREE.Texture): number {
+ }
+ 
+ export function porzadkiKarty(r0: THREE.WebGLRenderer): void {
+-  const r = r0 as Silnik & { __porzadki?: boolean }; if (r.__porzadki || typeof r.renderBufferDirect !== "function") return; r.__porzadki = true; /* „Słaby”: telefon z najmniejszą pamięcią — to, co było tylko do jednej sceny, schodzi z karty szybciej i nigdy nie zostaje na długo; rzeczy są tu małe, więc ponowne wysłanie nic nie kosztuje */ { const sl = profilAktywny().profil === "slaby"; CZEKA = sl ? 9 : 14; NAJDLUZEJ = sl ? 14 : 240; }
+-  let zegar = 0, nr = 0, ost = 0, glebokosc = 0, scena: THREE.Object3D | null = null, praca: Generator<void> | null = null, nast = 20; const czekaO = new WeakMap<THREE.Texture, { cz: number; od: number }>(), st = stanPorzadkow;
++  const r = r0 as Silnik & { __porzadki?: boolean }; if (r.__porzadki || typeof r.renderBufferDirect !== "function") return; r.__porzadki = true; /* „Słaby”: telefon z najmniejszą pamięcią — to, co było tylko do jednej sceny, schodzi z karty szybciej i nigdy nie zostaje na długo; rzeczy są tu małe, więc ponowne wysłanie nic nie kosztuje */ { const sl = profilAktywny().profil === "slaby"; CZEKA = sl ? 9 : 14; NAJDLUZEJ = sl ? 14 : 240; } const GT = globalThis as { __ludziePozaKadrem?: number; __mecz3dTrwa?: boolean }, POZA = GT.__ludziePozaKadrem ?? LUDZIE_POZA_KADREM[profilAktywny().profil]; let LUDZIE = 0;
++  let zegar = 0, nr = 0, ost = 0, glebokosc = 0, scena: THREE.Object3D | null = null, praca: Generator<void> | null = null, nast = 20, zKarty = 0; const czekaO = new WeakMap<THREE.Texture, { cz: number; od: number }>(), st = stanPorzadkow;
+   const rysuj = r.renderBufferDirect; r.renderBufferDirect = function (k, s, g, m, o, gr) {
+     const z = g as unknown as Znaki; if (z.__od !== undefined) { st.wrocilo++; if (zegar - z.__od < 90) z.__cz = Math.min(NAJDLUZEJ, (z.__cz ?? CZEKA) * 2); z.__od = undefined; } z.__kl = zegar; z.__nr = nr; (m as unknown as Znaki).__kl = zegar; (m as unknown as Znaki).__nr = nr; rysuj.call(r, k, s, g, m, o, gr); };
+-  const stare = (z: Znaki, cz = z.__cz ?? CZEKA): boolean => z.__kl !== undefined && zegar - z.__kl > cz && nr - z.__nr! > KLATEK;
++  const stare = (z: Znaki, cz = z.__cz ?? CZEKA): boolean => z.__kl !== undefined && zegar - z.__kl > cz && nr - z.__nr! > KLATEK, budzet = (): number => (globalThis as { __budzetPorzadkow?: number }).__budzetPorzadkow ?? BUDZET;
+   function* przeglad(s: THREE.Object3D): Generator<void> {
+-    const A = new Map<object, THREE.BufferGeometry[]>(), G = new Set<THREE.BufferGeometry>(), M = new Set<THREE.Material>(), T = new Map<THREE.Texture, THREE.Material[]>(), stos: THREE.Object3D[] = [s]; let n = 0; if ((s as THREE.Scene).environment) T.set((s as THREE.Scene).environment!, []);
++    LUDZIE = GT.__mecz3dTrwa ? POZA : 0; /* dawny mecz bez zmian */
++    const A = new Map<object, THREE.BufferGeometry[]>(), G = new Set<THREE.BufferGeometry>(), M = new Set<THREE.Material>(), T = new Map<THREE.Texture, THREE.Material[]>(), stos: THREE.Object3D[] = [s], LU = new Set<THREE.BufferGeometry>(), luS: boolean[] = [false]; let n = 0; if ((s as THREE.Scene).environment) T.set((s as THREE.Scene).environment!, []);
+     while (stos.length) {
+-      const o = stos.pop()!; for (let i = 0; i < o.children.length; i++) stos.push(o.children[i]); if ((++n & 31) === 0) yield;
+-      const m = o as THREE.Mesh, g = m.geometry as THREE.BufferGeometry | undefined; if (!g?.isBufferGeometry || !m.material) continue;
++      const o = stos.pop()!, lu = luS.pop()! || (LUDZIE > 0 && (o.userData.lodAkt !== undefined || o.name === "ludzie-upieczeni")); for (let i = 0; i < o.children.length; i++) { stos.push(o.children[i]); luS.push(lu); } if ((++n & 31) === 0) yield;
++      const m = o as THREE.Mesh, g = m.geometry as THREE.BufferGeometry | undefined; if (!g?.isBufferGeometry || !m.material) continue; if (lu) LU.add(g);
+       if (!G.has(g)) { G.add(g); for (const k in g.attributes) { const a = baza(g.attributes[k]), l = A.get(a); if (l) l.push(g); else A.set(a, [g]); } if (g.index) { const l = A.get(g.index); if (l) l.push(g); else A.set(g.index, [g]); } }
+       for (const q of Array.isArray(m.material) ? m.material : [m.material]) if (!M.has(q)) { M.add(q); if ((q as unknown as Znaki).__kl !== undefined) obrazy(r, q, (t) => { const l = T.get(t); if (l) { if (l[l.length - 1] !== q) l.push(q); } else T.set(t, [q]); }); }
+     }
+     yield; // siatki: znika tylko to, czego nie używa żadna siatka rysowana ostatnio; wspólne tablice zostają na karcie
+-    const wolna = (a: THREE.BufferAttribute): boolean => wPamieci(a) && a.usage === THREE.StaticDrawUsage && (A.get(a) ?? []).every((g) => { const z = g as unknown as Znaki; return z.__kl === undefined || stare(z); });
++    const wolna = (a: THREE.BufferAttribute, dawno: boolean): boolean => (dawno || wPamieci(a)) && a.usage === THREE.StaticDrawUsage && (A.get(a) ?? []).every((g) => { const z = g as unknown as Znaki; return z.__kl === undefined || stare(z, dawno ? LUDZIE : undefined); }), waga = (a: THREE.BufferAttribute): number => (wPamieci(a) ? (a.array as unknown as ArrayBufferView).byteLength : bajtyNaKarcie(a));
+     for (const g of G) {
+-      if ((++n & 7) === 0) yield; const z = g as unknown as Znaki; if (!stare(z) || g.attributes.skinIndex || (g.morphAttributes.position?.length ?? 0) > 12 /* ciało i strój żywej osoby: potrzebne przy każdym zbliżeniu, a tekstura kształtów liczy się za długo */) continue;
+-      const zost: [string, THREE.BufferAttribute | THREE.InterleavedBufferAttribute][] = []; let b = 0; for (const k in g.attributes) { const a = baza(g.attributes[k]); if (wolna(a)) b += (a.array as unknown as ArrayBufferView).byteLength; else zost.push([k, g.attributes[k] as THREE.BufferAttribute]); } const I = g.index, zI = !!I && !wolna(I); if (I && !zI) b += (I.array as unknown as ArrayBufferView).byteLength; if (b < MIN_SIATKA) continue;
+-      for (const [k] of zost) delete g.attributes[k]; if (zI) g.index = null; try { g.dispose(); } finally { for (const [k, a] of zost) g.attributes[k] = a; if (zI) g.index = I; } z.__kl = undefined; z.__od = zegar; st.siatki++; st.mb += b / 1048576;
++      if ((++n & 7) === 0) yield; const z = g as unknown as Znaki, dawno = LUDZIE > 0 && LU.has(g) && stare(z, LUDZIE); if (!stare(z) || (g.attributes.skinIndex && !dawno) || (g.morphAttributes.position?.length ?? 0) > 12 /* ciało i strój żywej osoby: potrzebne przy każdym zbliżeniu, a tekstura kształtów liczy się za długo */) continue;
++      const zost: [string, THREE.BufferAttribute | THREE.InterleavedBufferAttribute][] = []; let b = 0, tk = false; for (const k in g.attributes) { const a = baza(g.attributes[k]); if (wolna(a, dawno)) { b += waga(a); tk ||= !wPamieci(a); } else zost.push([k, g.attributes[k] as THREE.BufferAttribute]); } const I = g.index, zI = !!I && !wolna(I, dawno); if (I && !zI) { b += waga(I); tk ||= !wPamieci(I); } if (b < (dawno ? MIN_SIATKA / 8 : MIN_SIATKA)) continue;
++      for (const [k] of zost) delete g.attributes[k]; if (zI) g.index = null; try { g.dispose(); } finally { for (const [k, a] of zost) g.attributes[k] = a; if (zI) g.index = I; } z.__kl = undefined; z.__od = zegar; st.siatki++; st.mb += b / 1048576; if (tk) { st.ludzie++; zKarty++; yield; }
+     }
+     yield; // obrazy
+     for (const [t, L] of T) { if ((++n & 7) === 0) yield; if (!L.length) continue; const c = czekaO.get(t), jest = !!(r.properties.get(t) as { __webglTexture?: unknown }).__webglTexture; if (c && c.od >= 0 && jest) { st.wrocilo++; if (zegar - c.od < 180) c.cz = Math.min(NAJDLUZEJ, c.cz * 4); c.od = -1; }
+       if (!jest || !L.every((m) => stare(m as unknown as Znaki, c?.cz ?? CZEKA))) continue; const b = zrodlo(r, t); if (b < MIN_OBRAZ || (b > 2e6 && L.length >= 12) /* skóra i twarze wszystkich: przy zbliżeniu musiałoby wejść naraz kilkadziesiąt MB */) continue; t.dispose(); czekaO.set(t, { cz: c?.cz ?? CZEKA, od: zegar }); st.obrazy++; st.mb += b / 1048576; }
+     st.przegladow++;
+   }
+-  const sprzataj = (): void => { const t0 = performance.now(); try { while (praca && performance.now() - t0 < ((globalThis as { __budzetPorzadkow?: number }).__budzetPorzadkow ?? BUDZET) /* próba ma kilka klatek na sekundę zamiast 60, więc w jednej klatce robi tyle, co telefon w dwudziestu */) if (praca.next().done) { praca = null; nast = zegar + PRZERWA; } } catch { praca = null; nast = zegar + 30; } st.najdluzszy = Math.max(st.najdluzszy, performance.now() - t0); };
++  const sprzataj = (): void => { const t0 = performance.now(), B = budzet(); zKarty = 0; try { while (praca && zKarty < (LUDZI_NA_KLATKE * B) / BUDZET && performance.now() - t0 < B /* próba ma kilka klatek na sekundę zamiast 60, więc w jednej klatce robi tyle, co telefon w dwudziestu */) if (praca.next().done) { praca = null; nast = zegar + PRZERWA; } } catch { praca = null; nast = zegar + 30; } st.najdluzszy = Math.max(st.najdluzszy, performance.now() - t0); };
+   const render = r.render; r.render = function (s: THREE.Object3D, k: THREE.Camera) {
+     if (!glebokosc) { const t = performance.now(); if (t - ost > 6) { zegar += Math.min(1, (t - ost) / 1000); /* gra zatrzymana albo w tle: czas stoi */ ost = t; nr++; } } glebokosc++; try { render.call(r, s as THREE.Scene, k); } finally { glebokosc--; }
+     if (glebokosc || !(s as THREE.Scene).isScene || !(k as THREE.PerspectiveCamera).isPerspectiveCamera || s.children.length < 8) return; if (scena !== s) { scena = s; praca = null; nast = zegar + 20; } if (!praca && zegar >= nast) praca = przeglad(s); if (praca) sprzataj();
+diff --git a/gra-menedzer/src/ui/three/korki4k.ts b/gra-menedzer/src/ui/three/korki4k.ts
+index 171c9518a..a5a5fe959 100644
+--- a/gra-menedzer/src/ui/three/korki4k.ts
++++ b/gra-menedzer/src/ui/three/korki4k.ts
+@@ -4,6 +4,7 @@
+ import { pora, oddechKroku, poraP, miejsce, petlaPo, mapaPo } from "../mecz2/silnik/obraz/szybkieWczytanie";
+ const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce(), kL28_ = miejsce(), kL29_ = miejsce(), kL30_ = miejsce(), kL31_ = miejsce(), kL32_ = miejsce(), kL33_ = miejsce(), kL34_ = miejsce(), kL35_ = miejsce(), kL36_ = miejsce(), kL37_ = miejsce();
+ import * as THREE from "three";
++import { polowaNaSlabym } from "../jakosc4k/pamiecKarty";
+ import type { ModelPodeszwy } from "../../engine/generatorKorkow/podeszwaModelu";
+ import type { Podeszwa } from "../../engine/generatorKorkow/typy";
+ import { zwezNosek, geometriaPodeszwy, podeszwaDomyslna } from "./podeszwy4k";
+@@ -213,7 +214,7 @@ function ustaw(t: THREE.Texture, nazwa: string): THREE.Texture { t.colorSpace =
+ function mapyCholewki(r: string): Mapy {
+   let m = mapy.get(r); if (m) return m; const w: Mapy = { n: { value: pusta(128, 128, 255) }, m: { value: pusta(0, 0, 0) }, gotowe: { value: 0 }, stan: 0 }; mapy.set(r, w); m = w;
+   dane ??= import("./zasoby/korkiMapyDane").then((x) => x.KORKI_MAPY);
+-  void dane.then(async (d) => { const l = async (k: string) => { const t = await new THREE.TextureLoader().loadAsync(d[`${r}-${k}`]); t.flipY = false; return ustaw(t, `but-${r}-${k}`); }; const [a, b] = await Promise.all([l("n"), l("m")]); if (w.stan < 1) { w.n.value = a; w.m.value = b; w.stan = 1; } w.gotowe.value = 1; }).catch(() => { dane = null; });
++  void dane.then(async (d) => { const l = async (k: string) => { const t0 = await new THREE.TextureLoader().loadAsync(d[`${r}-${k}`]), t = k === "n" ? polowaNaSlabym(t0) : t0; t.flipY = false; return ustaw(t, `but-${r}-${k}`); }; const [a, b] = await Promise.all([l("n"), l("m")]); if (w.stan < 1) { w.n.value = a; w.m.value = b; w.stan = 1; } w.gotowe.value = 1; }).catch(() => { dane = null; });
+   return m;
+ }
+ /** Mapy 1024 px z pliku (KTX2 / WebP) na wysokim poziomie — przy pierwszej kompilacji materiału. */
+diff --git a/gra-menedzer/src/ui/three/odziez4k.ts b/gra-menedzer/src/ui/three/odziez4k.ts
+index df2ef07f9..4145c4e39 100644
+--- a/gra-menedzer/src/ui/three/odziez4k.ts
++++ b/gra-menedzer/src/ui/three/odziez4k.ts
+@@ -4,6 +4,7 @@
+ import { pora, oddechKroku, poraP, miejsce, petlaPo, mapaPo } from "../mecz2/silnik/obraz/szybkieWczytanie";
+ const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce(), kL28_ = miejsce(), kL29_ = miejsce(), kL30_ = miejsce(), kL31_ = miejsce(), kL32_ = miejsce(), kL33_ = miejsce(), kL34_ = miejsce(), kL35_ = miejsce(), kL36_ = miejsce(), kL37_ = miejsce(), kL38_ = miejsce(), kL39_ = miejsce(), kL40_ = miejsce(), kL41_ = miejsce(), kL42_ = miejsce(), kL43_ = miejsce(), kL44_ = miejsce(), kL45_ = miejsce(), kL46_ = miejsce(), kL47_ = miejsce(), kL48_ = miejsce(), kL49_ = miejsce(), kL50_ = miejsce(), kL51_ = miejsce(), kL52_ = miejsce(), kL53_ = miejsce(), kL54_ = miejsce(), kL55_ = miejsce(), kL56_ = miejsce(), kL57_ = miejsce(), kL58_ = miejsce(), kL59_ = miejsce(), kL60_ = miejsce(), kL61_ = miejsce(), kL62_ = miejsce(), kL63_ = miejsce(), kL64_ = miejsce(), kL65_ = miejsce(), kL66_ = miejsce(), kL67_ = miejsce(), kL68_ = miejsce(), kL69_ = miejsce(), kL70_ = miejsce(), kL71_ = miejsce(), kL72_ = miejsce(), kL73_ = miejsce(), kL74_ = miejsce(), kL75_ = miejsce(), kL76_ = miejsce(), kL77_ = miejsce(), kL78_ = miejsce(), kL79_ = miejsce(), kL80_ = miejsce(), kL81_ = miejsce(), kL82_ = miejsce(), kL83_ = miejsce(), kL84_ = miejsce(), kL85_ = miejsce(), kL86_ = miejsce(), kL87_ = miejsce(), kL88_ = miejsce(), kL89_ = miejsce(), kL90_ = miejsce(), kL91_ = miejsce(), kL92_ = miejsce(), kL93_ = miejsce(), kL94_ = miejsce(), kL95_ = miejsce(), kL96_ = miejsce(), kL97_ = miejsce(), kL98_ = miejsce(), kL99_ = miejsce(), kL100_ = miejsce(), kL101_ = miejsce(), kL102_ = miejsce(), kL103_ = miejsce(), kL104_ = miejsce(), kL105_ = miejsce(), kL106_ = miejsce(), kL107_ = miejsce(), kL108_ = miejsce(), kL109_ = miejsce(), kL110_ = miejsce(), kL111_ = miejsce(), kL112_ = miejsce(), kL113_ = miejsce(), kL114_ = miejsce(), kL115_ = miejsce(), kL116_ = miejsce(), kL117_ = miejsce(), kL118_ = miejsce(), kL119_ = miejsce(), kL120_ = miejsce(), kL121_ = miejsce(), kL122_ = miejsce(), kL123_ = miejsce(), kL124_ = miejsce(), kL125_ = miejsce(), kL126_ = miejsce(), kL127_ = miejsce(), kL128_ = miejsce(), kL129_ = miejsce(), kL130_ = miejsce(), kL131_ = miejsce(), kL132_ = miejsce(), kL133_ = miejsce(), kL134_ = miejsce(), kL135_ = miejsce(), kL136_ = miejsce(), kL137_ = miejsce(), kL138_ = miejsce(), kL139_ = miejsce(), kL140_ = miejsce(), kL141_ = miejsce(), kL142_ = miejsce(), kL143_ = miejsce(), kL144_ = miejsce(), kL145_ = miejsce(), kL146_ = miejsce(), kL147_ = miejsce(), kL148_ = miejsce(), kL149_ = miejsce(), kL150_ = miejsce(), kL151_ = miejsce(), kL152_ = miejsce(), kL153_ = miejsce(), kL154_ = miejsce(), kL155_ = miejsce(), kL156_ = miejsce(), kL157_ = miejsce(), kL158_ = miejsce(), kL159_ = miejsce(), kL160_ = miejsce(), kL161_ = miejsce(), kL162_ = miejsce(), kL163_ = miejsce(), kL164_ = miejsce(), kL165_ = miejsce(), kL166_ = miejsce(), kL167_ = miejsce(), kL168_ = miejsce(), kL169_ = miejsce(), kL170_ = miejsce(), kL171_ = miejsce(), kL172_ = miejsce(), kL173_ = miejsce(), kL174_ = miejsce(), kL175_ = miejsce(), kL176_ = miejsce(), kL177_ = miejsce(), kL178_ = miejsce(), kL179_ = miejsce(), kL180_ = miejsce(), kL181_ = miejsce(), kL182_ = miejsce();
+ import * as THREE from "three";
++import { polowaNaSlabym } from "../jakosc4k/pamiecKarty";
+ import { najblizszyZ } from "../mecz2/silnik/obraz/szybkieWczytanie";
+ import type { Rig } from "./pilkarzModel";
+ import { DOPAS_S, DOPAS_T, glowaKart4k, przyczepDoGlowy, wagiTozsamosci } from "./wlosy/wlosyModelu";
+@@ -232,7 +233,7 @@ function mapy(n: string): Mapy { let m = MAPY.get(n); if (!m) MAPY.set(n, (m = {
+ function wczytaj(n: string, r: THREE.WebGLRenderer, lekka: boolean): void {
+   const w = mapy(n); if (w.stan || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return; w.stan = 1; let ile = 0;
+   for (const k of ["n", "m"] as const) { const got = (t: THREE.Texture) => { if (!(t as THREE.CompressedTexture).isCompressedTexture) t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = lekka ? 2 : Math.min(8, anizotropia4k()); t.userData.wspolna = true; t.needsUpdate = true; zarejestrujTeksture(t, { nazwa: `odziez-${n}-${k}`, scena: "wspolne" }); w[k].value = t; if (++ile === 2) w.g.value = 1; };
+-    const zl = () => { w.stan = 0; }; if (lekka) new THREE.TextureLoader().loadAsync(`3d/tekstury/odziez/${n}-${k}.webp`).then(got).catch(zl); else void ladujTeksture({ ktx2: `3d/tekstury/odziez/${n}-${k}.ktx2`, zapas: `3d/tekstury/odziez/${n}-${k}.webp` }, r, { srgb: false, scena: "wspolne", nazwa: `odziez-${n}-${k}` }).then(got).catch(zl); }
++    const zl = () => { w.stan = 0; }; if (lekka) new THREE.TextureLoader().loadAsync(`3d/tekstury/odziez/${n}-${k}.webp`).then((t) => got(k === "n" ? polowaNaSlabym(t) : t)).catch(zl); else void ladujTeksture({ ktx2: `3d/tekstury/odziez/${n}-${k}.ktx2`, zapas: `3d/tekstury/odziez/${n}-${k}.webp` }, r, { srgb: false, scena: "wspolne", nazwa: `odziez-${n}-${k}` }).then(got).catch(zl); }
+ }
+ export type Tkanina = "splot" | "dzianina" | "welna" | "denim" | "ortalion"; const KAFLE = new Map<Tkanina, THREE.DataTexture>(), MMK = 16;
+ /** kafel 16 × 16 mm: RG — nachylenia tkaniny, B — jasność nitki */
+diff --git a/gra-menedzer/src/ui/three/twarzModelu.ts b/gra-menedzer/src/ui/three/twarzModelu.ts
+index b707c96a0..df8f77571 100644
+--- a/gra-menedzer/src/ui/three/twarzModelu.ts
++++ b/gra-menedzer/src/ui/three/twarzModelu.ts
+@@ -12,7 +12,7 @@ import * as THREE from "three";
+ import { GLSL_NORMALNE, GLSL_NORMALNE_DEKL, KOREKTA, OKO, POWIEKI, RZESY_KR, zapasOka, NORMALNE_MATERIALU, uniformyNormalnych, wpiszNormalne } from "./twarzMeczu/ksztaltTwarzy4k";
+ import { mapaTwarzyOsoby, type MapaTwarzyLod } from "./twarzMeczu/wypiekTwarzy";
+ import { pikseleGlowy } from "./twarzMeczu/emocjeMeczu";
+-import { profilAktywny } from "../jakosc4k/profil";
++import { profilAktywny, type ProfilGrafiki } from "../jakosc4k/profil";
+ import { klonMaterialu } from "./klonMaterialu"; // 2.2.0 WY2: bez zamiany tekstur na tekst
+ import { maskaBrody, zbudujOkulary } from "./twarz3d";
+ import { oznaczTSL } from "./renderer/zgodnosc"; // P16
+@@ -542,13 +542,17 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
+ const _gW = new THREE.Vector3();
+ /** 2.3.0 (pamięć nowego meczu, „Słaby”): gęsta fryzura (1–3 MB na osobę) leży na karcie tylko, dopóki ktoś ją ogląda. Podmieniał ją wyłącznie krok twarzy, a ten rusza przy rysowaniu głowy z bliska; z kamery TV tej głowy nie ma
+  *  w kadrze, więc gęste włosy z rozgrzewki i ze zbliżeń zostawały do końca meczu (22 zawodników: ok. 28 MB od pierwszego gwizdka). Plan ogólny chowa włosy (pilkarzModel.ustawLod) i od razu oddaje gęste. Na planie średnim ciało
+- *  jest już uproszczone, ale włosy nadal z kart: gęste od głowy wysokiej na 29 px (niżej różnicy nie widać), a schodzą poniżej 23 px. Siatkę zwalnia jak dotąd naKarcie.odlozGeste, czyli dopiero gdy nikt nie ma jej na głowie. */
++ *  jest już uproszczone, ale włosy nadal z kart: gęste od głowy wysokiej na 29 px (niżej różnicy nie widać), a schodzą poniżej 23 px. Siatkę zwalnia jak dotąd naKarcie.odlozGeste, czyli dopiero gdy nikt nie ma jej na głowie.
++ *  „Słaby” (telefon z najmniejszą pamięcią): na planie średnim dopiero od 40 px, a kto od 3 s nie był w kadrze (stoi obok albo za kamerą, która pokazuje kogoś innego), oddaje gęstą fryzurę od razu, nie po zmianie planu.
++ *  PRZEŁĄCZNIK PROFILU jak w porządkach karty (LUDZIE_POZA_KADREM): czas w ms, 0 — nigdy. W 4K osoba wracająca w kadr miałaby przez kilka klatek rzadsze włosy, dlatego domyślnie wyłączone. */
++const GESTE_PLAN1: [number, number] = [29, 23], GESTE_PLAN1_SLABY: [number, number] = [40, 33], WLOSY_POZA_KADREM: Record<ProfilGrafiki, number> = { slaby: 3000, sredni: 0, wysoki: 0, ultra: 0 }; interface GesteGlowy { g: Map<THREE.Mesh, { t: number; oddaj: () => void }>; /** ostatni przegląd i ostatnie rysowanie */ t: number; r: number }
+ function gestoscZaPlanem(w: THREE.Mesh, glowa: THREE.Mesh, zywa: () => TwarzZywa | null, ustaw: (l: number) => void): void {
+-  const rzadka = w.geometry, trwa = () => !!(globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa; let nr = 0; w.userData.wlosyUkryte = () => { if (trwa()) ustaw(0); };
+-  w.onBeforeRender = (r, _s, c) => { const z = zywa(); if (!z || !trwa()) return; const geste = ((w.userData.geoPrzedCzapka as THREE.BufferGeometry | undefined) ?? w.geometry) !== rzadka;
++  const rzadka = w.geometry, trwa = () => !!(globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa; const prof = profilAktywny().profil, [odPx, doPx] = prof === "slaby" ? GESTE_PLAN1_SLABY : GESTE_PLAN1, poza = (globalThis as { __wlosyPozaKadrem?: number }).__wlosyPozaKadrem ?? WLOSY_POZA_KADREM[prof]; let nr = 0; w.userData.wlosyUkryte = () => { if (trwa()) ustaw(0); };
++  w.onBeforeRender = (r, s, c) => { const z = zywa(); if (!z || !trwa()) return; const geste = ((w.userData.geoPrzedCzapka as THREE.BufferGeometry | undefined) ?? w.geometry) !== rzadka;
++    if (poza > 0) { const t = performance.now(), K = (s.userData.gesteGlowy ??= { g: new Map(), t, r: t }) as GesteGlowy; if (t - K.r > 1500) for (const q of K.g.values()) q.t = t; /* gra stała: czas poza kadrem nie biegnie */ K.r = t; if (geste || z.lod > 0) K.g.set(w, { t, oddaj: () => ustaw(0) }); if (t - K.t > 500) { K.t = t; for (const [m, q] of K.g) if (t - q.t > poza) { K.g.delete(m); q.oddaj(); } } }
+     if (glowa.visible) { if (!geste && z.lod > 0) ustaw(z.lod); return; } // znów z bliska: rządzi krok twarzy
+     if (z.lod > 0 || nr++ % 8) return; const k = c as THREE.PerspectiveCamera, px = pikseleGlowy(_gW.setFromMatrixPosition(w.matrixWorld).distanceTo(c.position), k.isPerspectiveCamera ? k.fov / Math.max(0.01, k.zoom) : 30, r.domElement.height || 800);
+-    if (px >= (geste ? 23 : 29) !== geste) ustaw(geste ? 0 : 1); };
++    if (px >= (geste ? doPx : odPx) !== geste) ustaw(geste ? 0 : 1); };
+ }
+ 
+ /**
+-- 
+2.43.0
+
+
+From 089ec564b75b57400758a38dc6b016409cda01aa Mon Sep 17 00:00:00 2001
+From: McPelle <McPelle@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 23:16:04 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?Nowy=20mecz:=20ludzie=20z=20pierwszego=20me?=
+ =?UTF-8?q?czu=20nie=20zostaj=C4=85=20w=20pami=C4=99ci=20strony=20w=20drug?=
+ =?UTF-8?q?im?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Funkcje, które łatka gęstych włosów (0f958cf92) wiesza na siatce włosów, pamiętają całą osobę. W 4K po pełnym meczu
+zostawała przez nie w pamięci cała zamknięta scena (53 osoby, ok. 310 MB) i drugi mecz z rzędu przekraczał próg strony.
+
+• zapomnijWlosy odpina od siatki włosów wszystkie takie funkcje (w zwykłej funkcji i w wersji w krokach)
+• woła je koniec ostatniej sceny (sprzatanie.ts, także w źródle silnika) i zejście zawodnika z boiska
+  (zwolnieniePostaci.ts); ludzie upieczeni i widzowie z bliska wołali je już wcześniej (oddajWzorzec.ts)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GmL7GPscBwPmGA3AHrLLUx
+---
+ .../public3d/mecz3d-nowy/silnik/obraz/sprzatanie.ts         | 2 +-
+ gra-menedzer/src/ui/mecz2/silnik/obraz/sprzatanie.ts        | 2 +-
+ gra-menedzer/src/ui/mecz3d/zwolnieniePostaci.ts             | 2 +-
+ gra-menedzer/src/ui/three/twarzModelu.ts                    | 6 ++++--
+ 4 files changed, 7 insertions(+), 5 deletions(-)
+
+diff --git a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/sprzatanie.ts b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/sprzatanie.ts
+index f9776fd05..a3e4cad6e 100644
+--- a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/sprzatanie.ts
++++ b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/sprzatanie.ts
+@@ -14,7 +14,7 @@ export const scenaRusza = (s: THREE.Object3D): void => { zyje.add(s); mecz(true)
+ export function scenaZamknieta(s: THREE.Object3D, silnik: unknown, oddaj: () => void): void {
+   zyje.delete(s); const W = globalThis as unknown as Record<string, unknown>, jej = (n: string) => { const q = W[n] as { scena?: unknown } | undefined; return q === s || (!!silnik && q === silnik) || q?.scena === s; };
+   if (silnik) (silnik as { maPostac?: unknown }).maPostac = undefined; /* silnik zostaje przy meczu (wynik, statystyki), scena — nie */
+-  wykonajKoniec(s); const czesci = [...s.children]; if (!zyje.size) zamykanie.zacznij(); zamykanie.trwa = !zyje.size; oddaj();
++  wykonajKoniec(s); const czesci = [...s.children]; if (!zyje.size) zamykanie.zacznij(); zamykanie.trwa = !zyje.size; oddaj(); if (!zyje.size) for (const o of czesci) o.traverse((x) => { (x.userData.zapomnijWlosy as (() => void) | undefined)?.(); }); /* funkcje wieszane na włosach pamiętają całą osobę, a materiał włosów przeżywa mecz */
+   for (const n of OKIENKA) if (W[n] !== undefined && (!zyje.size || jej(n))) W[n] = undefined;
+   if (!zyje.size || zywi.scena === s) { zywi.rysuje = null; zywi.scena = null; } if (!zyje.size) { mecz(false); poLudziach.length = 0; zObiektu.length = 0; wykonajPoOstatniej(); }
+   for (const o of czesci) if (o.parent === s) o.parent = null; s.children = []; s.userData = {}; if (zamykanie.trwa) zamykanie.koniec(); // zapomniany uchwyt do jednej części nie trzyma całej sceny
+diff --git a/gra-menedzer/src/ui/mecz2/silnik/obraz/sprzatanie.ts b/gra-menedzer/src/ui/mecz2/silnik/obraz/sprzatanie.ts
+index f9776fd05..a3e4cad6e 100644
+--- a/gra-menedzer/src/ui/mecz2/silnik/obraz/sprzatanie.ts
++++ b/gra-menedzer/src/ui/mecz2/silnik/obraz/sprzatanie.ts
+@@ -14,7 +14,7 @@ export const scenaRusza = (s: THREE.Object3D): void => { zyje.add(s); mecz(true)
+ export function scenaZamknieta(s: THREE.Object3D, silnik: unknown, oddaj: () => void): void {
+   zyje.delete(s); const W = globalThis as unknown as Record<string, unknown>, jej = (n: string) => { const q = W[n] as { scena?: unknown } | undefined; return q === s || (!!silnik && q === silnik) || q?.scena === s; };
+   if (silnik) (silnik as { maPostac?: unknown }).maPostac = undefined; /* silnik zostaje przy meczu (wynik, statystyki), scena — nie */
+-  wykonajKoniec(s); const czesci = [...s.children]; if (!zyje.size) zamykanie.zacznij(); zamykanie.trwa = !zyje.size; oddaj();
++  wykonajKoniec(s); const czesci = [...s.children]; if (!zyje.size) zamykanie.zacznij(); zamykanie.trwa = !zyje.size; oddaj(); if (!zyje.size) for (const o of czesci) o.traverse((x) => { (x.userData.zapomnijWlosy as (() => void) | undefined)?.(); }); /* funkcje wieszane na włosach pamiętają całą osobę, a materiał włosów przeżywa mecz */
+   for (const n of OKIENKA) if (W[n] !== undefined && (!zyje.size || jej(n))) W[n] = undefined;
+   if (!zyje.size || zywi.scena === s) { zywi.rysuje = null; zywi.scena = null; } if (!zyje.size) { mecz(false); poLudziach.length = 0; zObiektu.length = 0; wykonajPoOstatniej(); }
+   for (const o of czesci) if (o.parent === s) o.parent = null; s.children = []; s.userData = {}; if (zamykanie.trwa) zamykanie.koniec(); // zapomniany uchwyt do jednej części nie trzyma całej sceny
+diff --git a/gra-menedzer/src/ui/mecz3d/zwolnieniePostaci.ts b/gra-menedzer/src/ui/mecz3d/zwolnieniePostaci.ts
+index 599cd2a0e..99a636110 100644
+--- a/gra-menedzer/src/ui/mecz3d/zwolnieniePostaci.ts
++++ b/gra-menedzer/src/ui/mecz3d/zwolnieniePostaci.ts
+@@ -23,7 +23,7 @@ export function zwolnijPostac(r: THREE.WebGLRenderer, scena: THREE.Object3D, p:
+   p.g.traverse((o) => { for (const g of siatkiOsoby(o)) if (!G.has(g)) g0.add(g); for (const m of materialy(o)) if (!M.has(m)) { m0.add(m); obrazy(r, m, (t) => { if (!T.has(t)) t0.add(t); }); } const s = (o as THREE.SkinnedMesh).skeleton; if (s && !SK.has(s)) s0.add(s); });
+   for (const g of g0) { const komplet = { ...g.attributes }, lista = g.index, ksztalty = { ...g.morphAttributes }; // wspólne atrybuty zostają na karcie: przed zwolnieniem schodzą z tej geometrii
+     for (const [n, a] of Object.entries(g.attributes)) if (A.has((a as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as unknown as THREE.InterleavedBufferAttribute).data : a)) g.deleteAttribute(n); if (g.index && A.has(g.index)) g.index = null; for (const [n, l] of Object.entries(g.morphAttributes)) if (l?.some((a) => A.has(a))) delete g.morphAttributes[n as "position"]; try { g.dispose(); } finally { Object.assign(g.attributes, komplet); g.index = lista; Object.assign(g.morphAttributes, ksztalty); } siatki++; }
+-  for (const t of t0) { t.dispose(); ob++; } for (const m of m0) m.dispose(); for (const s of s0) s.dispose(); return { siatki, obrazy: ob };
++  for (const t of t0) { t.dispose(); ob++; } for (const m of m0) m.dispose(); for (const s of s0) s.dispose(); p.g.traverse((o) => { (o.userData.zapomnijWlosy as (() => void) | undefined)?.(); }); /* funkcje na włosach trzymałyby całą osobę */ return { siatki, obrazy: ob };
+ }
+ 
+ /** Pilnuje, kto zszedł na dobre (tylko 11 na 11: w hali i na plaży zawodnik może wrócić). */
+diff --git a/gra-menedzer/src/ui/three/twarzModelu.ts b/gra-menedzer/src/ui/three/twarzModelu.ts
+index df8f77571..87d028852 100644
+--- a/gra-menedzer/src/ui/three/twarzModelu.ts
++++ b/gra-menedzer/src/ui/three/twarzModelu.ts
+@@ -546,6 +546,8 @@ const _gW = new THREE.Vector3();
+  *  „Słaby” (telefon z najmniejszą pamięcią): na planie średnim dopiero od 40 px, a kto od 3 s nie był w kadrze (stoi obok albo za kamerą, która pokazuje kogoś innego), oddaje gęstą fryzurę od razu, nie po zmianie planu.
+  *  PRZEŁĄCZNIK PROFILU jak w porządkach karty (LUDZIE_POZA_KADREM): czas w ms, 0 — nigdy. W 4K osoba wracająca w kadr miałaby przez kilka klatek rzadsze włosy, dlatego domyślnie wyłączone. */
+ const GESTE_PLAN1: [number, number] = [29, 23], GESTE_PLAN1_SLABY: [number, number] = [40, 33], WLOSY_POZA_KADREM: Record<ProfilGrafiki, number> = { slaby: 3000, sredni: 0, wysoki: 0, ultra: 0 }; interface GesteGlowy { g: Map<THREE.Mesh, { t: number; oddaj: () => void }>; /** ostatni przegląd i ostatnie rysowanie */ t: number; r: number }
++const PUSTE = (): void => undefined; /** Kto zszedł z boiska, skończył mecz albo został już tylko obrazem (człowiek upieczony, widz z bliska), nie może być trzymany przez własne włosy: materiał włosów pamięta ich siatkę, a te funkcje całą osobę. */
++const odepnijWlosy = (w: THREE.Mesh): void => { w.onBeforeRender = PUSTE; for (const k of ["wlosyUkryte", "siatkiWlosow", "przygotujGestosc", "zapomnijWlosy"]) delete w.userData[k]; };
+ function gestoscZaPlanem(w: THREE.Mesh, glowa: THREE.Mesh, zywa: () => TwarzZywa | null, ustaw: (l: number) => void): void {
+   const rzadka = w.geometry, trwa = () => !!(globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa; const prof = profilAktywny().profil, [odPx, doPx] = prof === "slaby" ? GESTE_PLAN1_SLABY : GESTE_PLAN1, poza = (globalThis as { __wlosyPozaKadrem?: number }).__wlosyPozaKadrem ?? WLOSY_POZA_KADREM[prof]; let nr = 0; w.userData.wlosyUkryte = () => { if (trwa()) ustaw(0); };
+   w.onBeforeRender = (r, s, c) => { const z = zywa(); if (!z || !trwa()) return; const geste = ((w.userData.geoPrzedCzapka as THREE.BufferGeometry | undefined) ?? w.geometry) !== rzadka;
+@@ -737,7 +739,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
+     if (pora()) await oddechKroku(); if (g) { if (pora()) await oddechKroku(); kartyW.geometry = g; if (pora()) await oddechKroku(); const rd = kartyW.getObjectByName("wlosyRdzen") as THREE.Mesh | undefined; if (pora()) await oddechKroku(); if (rd) rd.geometry = g; } }) : () => undefined;
+   const naLod = kartyW ? (l: number, poprz: number) => { if (gestosc(l) !== gestosc(poprz)) czekaLod = l; } : undefined;
+   if (kartyW) gestoscZaPlanem(kartyW, glowy[0], () => zywa, (l) => { czekaLod = null; podmienWlosy(l); });
+-  if (kartyW) { kartyW.userData.zapomnijWlosy = () => { wlosyG.clear(); }; /* kto zszedł, oddaje z karty wszystkie gęstości włosów, nie tylko tę, którą ma na głowie */ kartyW.userData.siatkiWlosow = () => [...wlosyG.values()]; }
++  if (kartyW) { kartyW.userData.zapomnijWlosy = () => { wlosyG.clear(); odepnijWlosy(kartyW); }; /* kto zszedł, oddaje z karty wszystkie gęstości włosów, nie tylko tę, którą ma na głowie */ kartyW.userData.siatkiWlosow = () => [...wlosyG.values()]; }
+   if (kartyW) kartyW.userData.przygotujGestosc = zKrokami((l: number) => { if (!wlosyG.has(gestosc(l)) || wlosyG.get(gestosc(l))?.userData.oddana) wlosyG.set(gestosc(l), lzejszaGeometria(geometriaWlosow(p, gestosc(l), glowaZnow), true)); }, async (l: number) => { if (!wlosyG.has(gestosc(l)) || wlosyG.get(gestosc(l))?.userData.oddana) wlosyG.set(gestosc(l), lzejszaGeometria((await geometriaWlosowKroki(p, gestosc(l), glowaZnow)), true)); });
+   const zywa = skoraM && matSkory ? twarzZywa({ p, skora: skoraM, baza, ustaw, uni: zu, S: DOPAS_S, T: DOPAS_T, naLod, potCiala: stanSkory(root).pot }) : null;
+   if (zywa && emocja) zywa.emocja = emocja;
+@@ -959,7 +961,7 @@ export async function ustawTwarzKroki(obiekt: THREE.Object3D | { g: THREE.Object
+     if (pora()) await oddechKroku(); if (g) { if (pora()) await oddechKroku(); kartyW.geometry = g; if (pora()) await oddechKroku(); const rd = kartyW.getObjectByName("wlosyRdzen") as THREE.Mesh | undefined; if (pora()) await oddechKroku(); if (rd) rd.geometry = g; } }) : () => undefined;
+   if (pora()) await oddechKroku(); const naLod = kartyW ? (l: number, poprz: number) => { if (gestosc(l) !== gestosc(poprz)) czekaLod = l; } : undefined;
+   if (pora()) await oddechKroku(); if (kartyW) gestoscZaPlanem(kartyW, glowy[0], () => zywa, (l) => { czekaLod = null; podmienWlosy(l); });
+-  if (pora()) await oddechKroku(); if (kartyW) { if (pora()) await oddechKroku(); kartyW.userData.zapomnijWlosy = () => { wlosyG.clear(); }; /* kto zszedł, oddaje z karty wszystkie gęstości włosów, nie tylko tę, którą ma na głowie */ if (pora()) await oddechKroku(); kartyW.userData.siatkiWlosow = () => [...wlosyG.values()]; }
++  if (pora()) await oddechKroku(); if (kartyW) { if (pora()) await oddechKroku(); kartyW.userData.zapomnijWlosy = () => { wlosyG.clear(); odepnijWlosy(kartyW); }; /* kto zszedł, oddaje z karty wszystkie gęstości włosów, nie tylko tę, którą ma na głowie */ if (pora()) await oddechKroku(); kartyW.userData.siatkiWlosow = () => [...wlosyG.values()]; }
+   if (pora()) await oddechKroku(); if (kartyW) kartyW.userData.przygotujGestosc = zKrokami((l: number) => { if (!wlosyG.has(gestosc(l)) || wlosyG.get(gestosc(l))?.userData.oddana) wlosyG.set(gestosc(l), lzejszaGeometria(geometriaWlosow(p, gestosc(l), glowaZnow), true)); }, async (l: number) => { if (!wlosyG.has(gestosc(l)) || wlosyG.get(gestosc(l))?.userData.oddana) wlosyG.set(gestosc(l), lzejszaGeometria((await geometriaWlosowKroki(p, gestosc(l), glowaZnow)), true)); });
+   if (pora()) await oddechKroku(); const zywa = skoraM && matSkory ? twarzZywa({ p, skora: skoraM, baza, ustaw, uni: zu, S: DOPAS_S, T: DOPAS_T, naLod, potCiala: stanSkory(root).pot }) : null;
+   if (pora()) await oddechKroku(); if (zywa && emocja) zywa.emocja = emocja;
+-- 
+2.43.0
+

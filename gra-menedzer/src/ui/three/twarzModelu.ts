@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { GLSL_NORMALNE, GLSL_NORMALNE_DEKL, KOREKTA, OKO, POWIEKI, RZESY_KR, zapasOka, NORMALNE_MATERIALU, uniformyNormalnych, wpiszNormalne } from "./twarzMeczu/ksztaltTwarzy4k";
 import { mapaTwarzyOsoby, type MapaTwarzyLod } from "./twarzMeczu/wypiekTwarzy";
 import { pikseleGlowy } from "./twarzMeczu/emocjeMeczu";
-import { profilAktywny } from "../jakosc4k/profil";
+import { profilAktywny, type ProfilGrafiki } from "../jakosc4k/profil";
 import { klonMaterialu } from "./klonMaterialu"; // 2.2.0 WY2: bez zamiany tekstur na tekst
 import { maskaBrody, zbudujOkulary } from "./twarz3d";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
@@ -561,13 +561,19 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
 const _gW = new THREE.Vector3();
 /** 2.3.0 (pamięć nowego meczu, „Słaby”): gęsta fryzura (1–3 MB na osobę) leży na karcie tylko, dopóki ktoś ją ogląda. Podmieniał ją wyłącznie krok twarzy, a ten rusza przy rysowaniu głowy z bliska; z kamery TV tej głowy nie ma
  *  w kadrze, więc gęste włosy z rozgrzewki i ze zbliżeń zostawały do końca meczu (22 zawodników: ok. 28 MB od pierwszego gwizdka). Plan ogólny chowa włosy (pilkarzModel.ustawLod) i od razu oddaje gęste. Na planie średnim ciało
- *  jest już uproszczone, ale włosy nadal z kart: gęste od głowy wysokiej na 29 px (niżej różnicy nie widać), a schodzą poniżej 23 px. Siatkę zwalnia jak dotąd naKarcie.odlozGeste, czyli dopiero gdy nikt nie ma jej na głowie. */
+ *  jest już uproszczone, ale włosy nadal z kart: gęste od głowy wysokiej na 29 px (niżej różnicy nie widać), a schodzą poniżej 23 px. Siatkę zwalnia jak dotąd naKarcie.odlozGeste, czyli dopiero gdy nikt nie ma jej na głowie.
+ *  „Słaby” (telefon z najmniejszą pamięcią): na planie średnim dopiero od 40 px, a kto od 3 s nie był w kadrze (stoi obok albo za kamerą, która pokazuje kogoś innego), oddaje gęstą fryzurę od razu, nie po zmianie planu.
+ *  PRZEŁĄCZNIK PROFILU jak w porządkach karty (LUDZIE_POZA_KADREM): czas w ms, 0 — nigdy. W 4K osoba wracająca w kadr miałaby przez kilka klatek rzadsze włosy, dlatego domyślnie wyłączone. */
+const GESTE_PLAN1: [number, number] = [29, 23], GESTE_PLAN1_SLABY: [number, number] = [40, 33], WLOSY_POZA_KADREM: Record<ProfilGrafiki, number> = { slaby: 3000, sredni: 0, wysoki: 0, ultra: 0 }; interface GesteGlowy { g: Map<THREE.Mesh, { t: number; oddaj: () => void }>; /** ostatni przegląd i ostatnie rysowanie */ t: number; r: number }
+const PUSTE = (): void => undefined; /** Kto zszedł z boiska, skończył mecz albo został już tylko obrazem (człowiek upieczony, widz z bliska), nie może być trzymany przez własne włosy: materiał włosów pamięta ich siatkę, a te funkcje całą osobę. Woła też silnik (userData.zapomnijWlosy). */
+const odepnijWlosy = (w: THREE.Mesh): void => { w.onBeforeRender = PUSTE; for (const k of ["wlosyUkryte", "siatkiWlosow", "przygotujGestosc", "zapomnijWlosy"]) delete w.userData[k]; };
 function gestoscZaPlanem(w: THREE.Mesh, glowa: THREE.Mesh, zywa: () => TwarzZywa | null, ustaw: (l: number) => void): void {
-  const rzadka = w.geometry, trwa = () => !!(globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa; let nr = 0; w.userData.wlosyUkryte = () => { if (trwa()) ustaw(0); };
-  w.onBeforeRender = (r, _s, c) => { const z = zywa(); if (!z || !trwa()) return; const geste = ((w.userData.geoPrzedCzapka as THREE.BufferGeometry | undefined) ?? w.geometry) !== rzadka;
+  const rzadka = w.geometry, trwa = () => !!(globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa; const prof = profilAktywny().profil, [odPx, doPx] = prof === "slaby" ? GESTE_PLAN1_SLABY : GESTE_PLAN1, poza = (globalThis as { __wlosyPozaKadrem?: number }).__wlosyPozaKadrem ?? WLOSY_POZA_KADREM[prof]; let nr = 0; w.userData.wlosyUkryte = () => { if (trwa()) ustaw(0); };
+  w.onBeforeRender = (r, s, c) => { const z = zywa(); if (!z || !trwa()) return; const geste = ((w.userData.geoPrzedCzapka as THREE.BufferGeometry | undefined) ?? w.geometry) !== rzadka;
+    if (poza > 0) { const t = performance.now(), K = (s.userData.gesteGlowy ??= { g: new Map(), t, r: t }) as GesteGlowy; if (t - K.r > 1500) for (const q of K.g.values()) q.t = t; /* gra stała: czas poza kadrem nie biegnie */ K.r = t; if (geste || z.lod > 0) K.g.set(w, { t, oddaj: () => ustaw(0) }); if (t - K.t > 500) { K.t = t; for (const [m, q] of K.g) if (t - q.t > poza) { K.g.delete(m); q.oddaj(); } } }
     if (glowa.visible) { if (!geste && z.lod > 0) ustaw(z.lod); return; } // znów z bliska: rządzi krok twarzy
     if (z.lod > 0 || nr++ % 8) return; const k = c as THREE.PerspectiveCamera, px = pikseleGlowy(_gW.setFromMatrixPosition(w.matrixWorld).distanceTo(c.position), k.isPerspectiveCamera ? k.fov / Math.max(0.01, k.zoom) : 30, r.domElement.height || 800);
-    if (px >= (geste ? 23 : 29) !== geste) ustaw(geste ? 0 : 1); };
+    if (px >= (geste ? doPx : odPx) !== geste) ustaw(geste ? 0 : 1); };
 }
 
 /**
@@ -778,7 +784,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     mrugnij() { mrug = 0.16; zywa?.mrugnij(); },
     zywa: zywa ?? undefined,
     ustawMowe(w) { mowa = w; },
-    zwolnij() { mapaLod?.zwolnij(); glowna.onBeforeRender = stary; budzik.removeFromParent(); naBark?.zwolnij(); kartyW?.removeFromParent(); for (const m of nowe) m.dispose(); },
+    zwolnij() { mapaLod?.zwolnij(); glowna.onBeforeRender = stary; budzik.removeFromParent(); naBark?.zwolnij(); if (kartyW) { odepnijWlosy(kartyW); kartyW.removeFromParent(); } for (const m of nowe) m.dispose(); },
   };
 }
 
