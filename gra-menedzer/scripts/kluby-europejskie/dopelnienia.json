@@ -724,12 +724,23 @@
       "spodenki",
       "getry"
      ]
-    }
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#54d08c",
+      "kolor2": "#1c2440",
+      "kolnierz": "okragly",
+      "spodenki": "#54d08c",
+      "getry": "#54d08c",
+      "opis": "Bramkarski 2026/27"
+     }
+    ]
    },
    "zr": [
     "https://www.footyheadlines.com/2026/05/new-fenerbahce-rejected-this-26-27-home-kit-prototype.html",
     "https://www.footyheadlines.com/2025/11/fenerbahce-26-27-away-kit.html",
-    "https://www.footyheadlines.com/2025/07/fenerbahce-26-27-kits.html"
+    "https://www.footyheadlines.com/2025/07/fenerbahce-26-27-kits.html",
+    "https://www.gornikzabrze.pl/aktualnosci/mecz-z-fenerbahce-w-obiektywie-foto"
    ],
    "data": "2027-01-01"
   }
@@ -3030,6 +3041,22 @@
        "spodenki",
        "getry"
       ]
+     },
+     {
+      "koszulka": "#e0e02c",
+      "kolor2": "#e0902c",
+      "kolnierz": "okragly",
+      "spodenki": "#e0e02c",
+      "getry": "#e0e02c",
+      "opis": "Bramkarski 2026/27"
+     },
+     {
+      "koszulka": "#6cec6c",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#6cec6c",
+      "getry": "#6cec6c",
+      "opis": "Bramkarski 2026/27"
      }
     ],
     "domowy": {
@@ -3043,10 +3070,19 @@
       "spodenki",
       "getry"
      ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#20284c",
+     "kolor2": "#ec5a24",
+     "kolnierz": "okragly",
+     "spodenki": "#20284c",
+     "getry": "#20284c",
+     "opis": "Wyjazdowy 2026/27"
     }
    },
    "zr": [
-    "https://ibfk.com.tr/a-takim"
+    "https://ibfk.com.tr/a-takim",
+    "https://cracovia.pl/posts/cracovia-31-istanbul-basaksehir-galeria/6147"
    ],
    "data": "2027-01-01"
   }
@@ -4019,10 +4055,30 @@
      "spodenki": "#f7f7f5",
      "getry": "#f7f7f5",
      "opis": "Trzeci 2026/27"
-    }
+    },
+    "domowy": {
+     "koszulka": "#74b0e0",
+     "wzor": "polowki",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27"
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#ecb81c",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#ecb81c",
+      "getry": "#ecb81c",
+      "opis": "Bramkarski 2026/27"
+     }
+    ]
    },
    "zr": [
-    "https://www.footyheadlines.com/6437971308/pafos-fc-26-27-away-third-kits-revealed.html"
+    "https://www.footyheadlines.com/6437971308/pafos-fc-26-27-away-third-kits-revealed.html",
+    "https://cracovia.pl/posts/cracovia-12-pafos-fc-galeria/6138"
    ],
    "data": "2027-01-01"
   }
