@@ -56,13 +56,16 @@ export function kartaKompresji(r: THREE.WebGLRenderer): void {
 const umie = (r: THREE.WebGLRenderer): boolean => !wylaczona && !(globalThis as { __bezKompresji?: boolean }).__bezKompresji && urzadzenieMobilne() && !!r.getContext().getExtension("WEBGL_compressed_texture_astc");
 /** Podgląd dla narzędzi: ile obrazów, MB przed i po, wynik próby na tej karcie (różnica średnia i największa, bloki wzorca). */
 export const statKompresji = { skrot: skrotKodera(), obrazy: 0, przed: 0, po: 0, ms: 0, proba: null as null | { ok: boolean; srednia: number; najwieksza: number; /** średnia na poziomach: sRGB 0–2, liniowa 0–2 */ poziomy: number[]; ms: number; blad?: string; bloki?: Record<"srgb" | "liniowa", number[]> }, bledy: [] as string[], pominiete: [] as string[], /** zdjęcie przed/po na tej samej klatce (narzedzia/kompresja-awarie.mjs) */ zrob: null as null | ((t: THREE.Texture) => Promise<boolean>) }; if (typeof window !== "undefined") (window as unknown as { __kompresja: unknown }).__kompresja = statKompresji;
-const zLimitem = <T,>(p: Promise<T>, ms: number): Promise<T> => new Promise((ok, zle) => { const z = setTimeout(() => zle(new Error("karta nie odpowiada")), ms); p.then((v) => { clearTimeout(z); ok(v); }, (e) => { clearTimeout(z); zle(e ?? new Error("odczyt z karty przerwany")); }); });
+/** Karta zajęta (wczytywanie meczu na słabszym telefonie) to nie wada kodera: obraz idzie jeszcze raz po chwili, najwyżej trzy razy. Wcześniej jedno przekroczenie limitu wyłączało kompresję do końca gry (stroje i skóra o ok. 60 MB większe). */
+const ZAJETA = "karta nie odpowiada", PROB_ZAJETEJ = 3, PRZERWA_MS = 5000, ponowienia = new WeakMap<THREE.Texture, number>(), zajeta = (e: unknown): boolean => String((e as Error)?.message ?? e).includes(ZAJETA);
+function ponow(t: THREE.Texture): void { const n = (ponowienia.get(t) ?? 0) + 1; ponowienia.set(t, n); if (n > PROB_ZAJETEJ) return; const w = new WeakRef(t); setTimeout(() => { const q = w.deref(); if (q) void skompresuj(q); }, PRZERWA_MS * n); }
+const zLimitem = <T,>(p: Promise<T>, ms: number): Promise<T> => new Promise((ok, zle) => { const z = setTimeout(() => zle(new Error(ZAJETA)), ms); p.then((v) => { clearTimeout(z); ok(v); }, (e) => { clearTimeout(z); zle(e ?? new Error("odczyt z karty przerwany")); }); });
 
 type Plansza = { sc: THREE.Scene; kam: THREE.Camera; mat: THREE.RawShaderMaterial }; let koder: Plansza | null = null, roznica: Plansza | null = null;
 const plansza = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>): Plansza => { const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: WIERZ, fragmentShader, depthTest: false, depthWrite: false, uniforms }), g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; const sc = new THREE.Scene(); sc.add(m); return { sc, kam: new THREE.Camera(), mat }; };
 /** Rysuje planszę do celu i zamawia odczyt, dopóki cel jest podpięty (karta podaje format odczytu podpiętego celu); scena gry nie zauważa zmiany ustawień. */
 function odczyt(r: THREE.WebGLRenderer, p: Plansza, cel: THREE.WebGLRenderTarget, w: number, h: number, d: Uint32Array | Uint8Array): Promise<unknown> { const popC = r.getRenderTarget(), auto = r.autoClear, cien = r.shadowMap.autoUpdate; cel.viewport.set(0, 0, w, h); cel.scissor.set(0, 0, w, h); cel.scissorTest = true; try { r.autoClear = false; r.shadowMap.autoUpdate = false; r.setRenderTarget(cel); r.render(p.sc, p.kam); return zLimitem(r.readRenderTargetPixelsAsync(cel, 0, 0, w, h, d), LIMIT_MS); } finally { r.setRenderTarget(popC); r.autoClear = auto; r.shadowMap.autoUpdate = cien; } }
-const LIMIT_MS = 8000;
+const LIMIT_MS = (globalThis as { __limitKompresji?: number }).__limitKompresji ?? 8000; // pomiary na komputerze bez karty graficznej podają własny limit
 
 interface Poziom { data: Uint8Array; width: number; height: number }
 /** Bloki ASTC wszystkich poziomów obrazu (od największego). */
@@ -93,9 +96,10 @@ async function zrobProbe(r: THREE.WebGLRenderer): Promise<boolean> {
       for (const l of [0, 1, 2]) { const w = W >> l, h = H >> l, d = new Uint8Array(w * h * 4); p.mat.uniforms.tA.value = a; p.mat.uniforms.tB.value = b; p.mat.uniforms.uPoziom.value = l; p.mat.uniforms.uSRGB.value = srgb; await odczyt(r, p, cel, w, h, d); let s = 0, m = 0; for (const v of d) { s += v; if (v > m) m = v; } st.poziomy.push(Math.round((s / d.length) * 100) / 100); if (!l) { st.srednia = Math.max(st.srednia, s / d.length); st.najwieksza = Math.max(st.najwieksza, m); } } }
     p.mat.uniforms.tA.value = p.mat.uniforms.tB.value = null; const blad = gl.getError(); if (blad !== gl.NO_ERROR) throw new Error(`błąd WebGL ${blad}`); if (gl.isContextLost()) throw new Error("karta utracona w trakcie próby"); st.ok = st.srednia <= PROG_PROBY.srednia && st.najwieksza <= PROG_PROBY.najwieksza && st.poziomy.every((q) => q <= PROG_PROBY.sredniaMniejszych); if (!st.ok) st.blad = "za duża różnica";
   } catch (e) { st.blad = String((e as Error)?.message ?? e).slice(0, 200); }
-  for (const q of smieci) q.dispose(); st.ms = performance.now() - t0; statKompresji.proba = st; if (!st.ok) { if (gl.isContextLost()) proby.delete(r); /* utrata karty to nie wina kodera: po powrocie jeszcze raz */ else wylaczona = true; } return st.ok;
+  for (const q of smieci) q.dispose(); st.ms = performance.now() - t0; statKompresji.proba = st; if (!st.ok) { if (gl.isContextLost() || (zajeta(st.blad) && ++probyZajetej < PROB_ZAJETEJ)) proby.delete(r); /* utrata karty i karta zajęta to nie wina kodera: jeszcze raz później */ else wylaczona = true; } return st.ok;
 }
 
+let probyZajetej = 0;
 let kolejka: Promise<unknown> = Promise.resolve();
 /** Zamienia zawartość tekstury na ASTC (ten sam obiekt, więc materiały zostają). `false` — karta tego nie umie albo coś poszło źle: obraz zostaje bez kompresji i trzeba go wysłać zwyczajnie (`needsUpdate`).
  *  Gdy nie ma jeszcze sceny, też `false`, a kompresja ruszy razem z nią. Wołać, gdy obraz już się nie zmieni (płótno po zamianie znika). Obrazy idą po kolei: na raz na karcie jest najwyżej jeden pełny. */
@@ -104,13 +108,13 @@ statKompresji.zrob = skompresuj;
 async function jeden(t: THREE.Texture): Promise<boolean> {
   const r = zywa(), im = t.image as (CanvasImageSource & { width: number; height: number; dataset?: DOMStringMap }) | undefined, W = im?.width ?? 0, H = im?.height ?? 0, srgb = t.colorSpace === THREE.SRGBColorSpace;
   if (!r) { if (!wylaczona && urzadzenieMobilne()) odlozone.push(new WeakRef(t)); return false; }
-  if (!im || !W || !H || !umie(r) || (t as { isCompressedTexture?: boolean }).isCompressedTexture || (t.format !== THREE.RGBAFormat && t.format !== undefined) || t.type !== THREE.UnsignedByteType || !(await proba(r))) { if (statKompresji.pominiete.length < 12) statKompresji.pominiete.push(`${W}×${H} umie ${umie(r)} format ${t.format} typ ${t.type}`); return false; }
+  if (!im || !W || !H || !umie(r) || (t as { isCompressedTexture?: boolean }).isCompressedTexture || (t.format !== THREE.RGBAFormat && t.format !== undefined) || t.type !== THREE.UnsignedByteType || !(await proba(r))) { if (!wylaczona && umie(r) && zajeta(statKompresji.proba?.blad)) ponow(t); if (statKompresji.pominiete.length < 12) statKompresji.pominiete.push(`${W}×${H} umie ${umie(r)} format ${t.format} typ ${t.type}`); return false; }
   const t0 = performance.now(), wersja = t.version, zr = new THREE.Texture(im as unknown as HTMLCanvasElement); zr.colorSpace = t.colorSpace; zr.flipY = t.flipY; zr.premultiplyAlpha = t.premultiplyAlpha; zr.generateMipmaps = true; zr.minFilter = THREE.LinearMipmapLinearFilter; zr.needsUpdate = true;
   try {
     const mips = await bloki(r, zr, W, H, srgb); if (t.image !== im || t.version !== wersja) return false; /* ktoś przemalował obraz w trakcie */ if (t.version > 0) t.dispose(); // pełny obraz schodzi z karty
     const p = im instanceof HTMLCanvasElement ? im : null; wstaw(t, mips, W, H, p ? { ...p.dataset } : undefined); if (p) { p.width = 1; p.height = 1; }
     statKompresji.obrazy++; statKompresji.przed += (W * H * 4 * 4) / 3 / 1048576; statKompresji.po += mips.reduce((a, q) => a + q.data.byteLength, 0) / 1048576; statKompresji.ms += performance.now() - t0; return true;
-  } catch (e) { if (statKompresji.bledy.length < 5) statKompresji.bledy.push(String((e as Error)?.message ?? e).slice(0, 300)); if (!r.getContext().isContextLost() && ++potkniecia >= 2) wylaczona = true; return false; } finally { zr.dispose(); }
+  } catch (e) { if (statKompresji.bledy.length < 5) statKompresji.bledy.push(String((e as Error)?.message ?? e).slice(0, 300)); if (zajeta(e)) ponow(t); else if (!r.getContext().isContextLost() && ++potkniecia >= 2) wylaczona = true; return false; } finally { zr.dispose(); }
 }
 /** Zdjęcia wbudowane w model (skóra 2048 × 2048: 21 MB) i inne duże obrazy z plików, które leżą na karcie bez kompresji. Bez obrazów z przezroczystością: włosy i siatki potrzebują dokładnych krawędzi. */
 export function skompresujZdjecia(scena: THREE.Object3D): void {
