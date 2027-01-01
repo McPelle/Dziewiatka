@@ -7,14 +7,14 @@ W grze każda kadra i każdy klub ma 3 komplety w polu i 3 bramkarskie (podgląd
 - Komplety bramkarskie: Polska — z danych; pozostałe 210 — generator (brak publicznego zestawienia z kolorami).
 
 ## Kluby europejskie (433)
-- Komplety z pola ze źródła: 1110 z 1299; brakuje 189.
-- Komplety bramkarskie ze źródła: 49 z 1299; brakuje 1250 (3 komplety ma 7 klubów, 2 — 12, 1 — 4).
+- Komplety z pola ze źródła: 1120 z 1299; brakuje 179.
+- Komplety bramkarskie ze źródła: 53 z 1299; brakuje 1246 (3 komplety ma 7 klubów, 2 — 12, 1 — 8).
 - Pełne 3 + 3 ze źródła: ENG Manchester United, ITA AC Milan, RUS Spartak Moskwa, GRE Aris Thessaloniki, RUS Lokomotiw Moskwa.
-- Sezon kompletu: 2026/27 albo 2026 — 172 klubów; starszy — 93; nieopisany w źródle — 168 (do potwierdzenia).
+- Sezon kompletu: 2026/27 albo 2026 — 188 klubów; starszy — 87; nieopisany w źródle — 158 (do potwierdzenia).
 - Bez żadnego kompletu: —.
 - Bez domowego: UKR Kolos Kovalivka, RUS FC Sochi.
 - Bez wyjazdowego: SVN Olimpija Ljubljana, SMR Folgore.
-- Bez trzeciego (185):
+- Bez trzeciego (175):
   - ALB: KF Laçi, Teuta Durrës, AF Elbasani
   - AND: Atlètic Club d'Escaldes, FC Santa Coloma, UE Santa Coloma, Sant Julià
   - ARM: FC Noah, Pyunik Yerevan, Ararat-Armenia, Urartu FC
@@ -26,19 +26,19 @@ W grze każda kadra i każdy klub ma 3 komplety w polu i 3 bramkarskie (podgląd
   - CRO: NK Rijeka, NK Osijek
   - CYP: AEK Larnaca, Anorthosis Famagusta, AEL Limassol
   - CZE: Sparta Praga, Sigma Olomouc, Mladá Boleslav, Bohemians Praha, Hradec Králové
-  - DEN: Brøndby IF, Silkeborg IF, Viborg FF
+  - DEN: Brøndby IF, Viborg FF
   - EST: Flora Tallinn, Levadia Tallinn, Paide Linnameeskond, Kalju Nomme, Kalev Tallinn, Trans Narva
-  - FIN: Honka Espoo, Haka Valkeakoski, Inter Turku
+  - FIN: Honka Espoo, Haka Valkeakoski
   - FRA: Toulouse FC, FC Nantes
   - FRO: KI Klaksvik, HB Tórshavn, Víkingur, B36 Torshavn, NSI Runavik
   - GEO: Dila Gori, Iberia 1999, Dinamo Tbilisi, Torpedo Kutaisi, Gagra Tbilisi
   - GIB: Lincoln Red Imps, St Joseph's FC, FCB Magpies, Europa FC, Mons Calpe
-  - HUN: FC Fehérvár, Paksi FC, Zalaegerszegi TE, Kisvárda FC
+  - HUN: FC Fehérvár, Zalaegerszegi TE, Kisvárda FC
   - IRL: Derry City, Dundalk, Sligo Rovers
   - ISL: Valur Reykjavik, KA Akureyri, Stjarnan FC, KR Reykjavik, Vestri
   - ISR: Maccabi Petah-Tikva
   - KAZ: Astana, FK Aktobe, Ordabasy Shymkent, FK Kyzylzhar, Shakhtyor Karaganda, Jelimaj Semej
-  - KOS: FC Prishtina, KF Malisheva, KF Dukagjini, SC Gjilani
+  - KOS: FC Prishtina, KF Malisheva, KF Dukagjini
   - LTU: Žalgiris Wilno, FK Panevezys, Suduva Marijampole, FC Hegelmann, Banga Gargzdai, Transinvest Vilnius, FA Siauliai
   - LUX: F91 Dudelange, Differdange 03, Racing Union Luxembourg, Progrès Niederkorn, UNA Strassen, Atert Bissen, US Mondorf-les-Bains
   - LVA: Valmieras FK, BFC Daugavpils
@@ -48,16 +48,15 @@ W grze każda kadra i każdy klub ma 3 komplety w polu i 3 bramkarskie (podgląd
   - MNE: Buducnost Podgorica, Sutjeska Niksic, Mornar Bar, Arsenal Tivat, Iskra Danilovgrad, FK Podgorica
   - NED: Vitesse Arnhem
   - NIR: Linfield Belfast, Larne FC, Crusaders Belfast, Cliftonville, Glentoran, Dungannon Swifts, Coleraine
-  - NOR: Viking Stavanger, Tromsø IL, Vålerengens IF
+  - NOR: Viking Stavanger, Vålerengens IF
   - ROU: Sepsi OSK
   - RUS: Zenit Petersburg
-  - SCO: Dundee United, St. Mirren, Motherwell
+  - SCO: St. Mirren
   - SMR: Tre Penne, Tre Fiori, Folgore, Cosmos
   - SRB: Cukaricki Belgrade, Vojvodina Novi Sad, Radnicki 1923, Železničar Pančevo
-  - SUI: FC Zurych, FC Thun
   - SVK: Spartak Trnava, DAC Dunajska Streda, MFK Ruzomberok
   - SVN: NK Celje, Olimpija Ljubljana, NK Bravo, Mura Murska Sobota, Aluminij
-  - SWE: BK Häcken, Hammarby IF, Mjällby AIF, IFK Göteborg
+  - SWE: BK Häcken, Hammarby IF, IFK Göteborg
   - TUR: Samsunspor
   - UKR: Dynamo Kijów, SC Dnipro-1, Zorya Luhansk, FC Oleksandriya, Vorskla Poltava, Kolos Kovalivka
   - WAL: Connah's Quay, Bala Town, Haverfordwest County, Penybont, Caernarfon Town
@@ -70,3 +69,6 @@ Barwy odczytane ze zdjęć źródła; źródła przy klubach w `scripts/kluby-eu
 - Bramkarskie Osijeku: sezon 2025/26, nadal w oficjalnym sklepie.
 - footballkitarchive.com, sivasspor.org.tr, samsungazetesi.com, gov.kz: nie wpuszczają naszych robotów — nieużywane jako źródło pobierane.
 - Trzecie komplety dopisane (9): Real Madryt, Athletic Bilbao (także bramkarski), OGC Nice, Shamrock Rovers, Santa Clara, Gil Vicente, Charleroi, Maribor, Jablonec. Jedno źródło (opis i zdjęcia klubu), drugie do znalezienia: OGC Nice, Gil Vicente, Charleroi, Maribor, Jablonec.
+- Druga porcja (35 klubów, zdjęcia klubów w jednym serwisie): odświeżone komplety 2026/27 oraz trzecie: Dundee United, Motherwell (jubileuszowy), Silkeborg, Zurych (130 lat), Gjilani, Paks (ubiegłoroczny, nadal używany), Inter Turku, a także pucharowe Tromsø, Thun i Mjällby wpisane jako trzecie — MODEL (rola). Nazwane trzecim przez klub: tylko Dundee United i Inter Turku.
+- Derry, Göteborg, domowy Nantes, Dynamo Kijów, trzeci Motherwell: barwy z opisu słownego, bez zdjęcia.
+- Drugie źródło do znalezienia: wszystkie kluby z drugiej porcji oraz Kolos, Olimpija.

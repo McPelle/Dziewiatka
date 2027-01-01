@@ -30,13 +30,19 @@ def js(x):
 
 
 def dopisz_stroje(r, d):
-    """Komplety z dopelnienia.json — tylko te, których klub nie ma (domowy, wyjazdowy, trzeci, bramkarskie). Zwraca liczbę dopisanych."""
+    """Komplety z dopelnienia.json — sprawdzone na zdjęciach zastępują odczytane z Wikipedii (domowy, wyjazdowy, trzeci, bramkarskie). Zwraca liczbę dopisanych."""
     w = d.get("stroje")
     if not w: return 0
     st, n = r.get("stroje") or {"sezon": w["v"]["sezon"]}, 0
     for k in ("domowy", "wyjazdowy", "trzeci", "bramkarz"):
-        if w["v"].get(k) and not st.get(k): st[k] = w["v"][k]; n += len(st[k]) if k == "bramkarz" else 1
+        nowy = w["v"].get(k); stary = st.get(k)
+        if not nowy: continue
+        # strój sprawdzony na zdjęciu ma pierwszeństwo; części, których zdjęcie nie pokazuje („model”), zostają z danych tego samego sezonu
+        if k != "bramkarz" and stary and nowy.get("model") and not stary.get("model") and "2026" in (stary.get("opis") or st.get("sezon") or ""):
+            nowy = {a: (stary[a] if a in nowy["model"] else b) for a, b in nowy.items() if a != "model"}
+        if not stary or (k != "bramkarz" and stary != nowy): st[k] = nowy; n += len(nowy) if k == "bramkarz" else 1
     if n:
+        if "2026" in ((st.get("domowy") or {}).get("opis") or "") or "domowy" not in st: st["sezon"] = w["v"]["sezon"]
         r["stroje"] = st
         for z in w["zr"]:
             z = f"{z} — stroje, {w['data']}"
