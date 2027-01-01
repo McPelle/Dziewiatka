@@ -7,6 +7,7 @@ import { U_UBIOR } from "../zasoby/ubiorKibicow";
 import { GODLO_RP_URI } from "../../../data/godloRpDane";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
 import type { Flaga, WygladFlagi } from "../../../engine/flagi";
 import { fontyFlagGotowe, kolorNapisu, rysujFlageZeZdjecia, naHerbFlagi, polaFlagi, rodzinaFontu, wczytajFontyFlag, wygladFlagi } from "../../flagaRysunek";
 import { PAS_ZA_BRAMKA } from "../../../engine/ukladTrybun";
@@ -148,8 +149,9 @@ export function plotnaMlyna(cel: THREE.Object3D, o: OpcjePlocien, barierka?: Rza
   for (; ppm > 20; ppm *= 0.93) { let x = 0, y = 8, hh = 0, ok = true; for (const q of kol) { let sk = Math.min(ppm, (AW - 4) / q.w); if (q.rodzaj === "kij") sk = Math.min(sk, 150 / q.h); const w = Math.floor(q.w * sk), h = Math.floor(q.h * sk); if (x + w + 4 > AW) { x = 0; y += hh + 4; hh = 0; } if (y + h > AH0) { ok = false; break; } q.ax = x + 2; q.ay = y; q.aw = w; q.ah = h; x += w + 4; hh = Math.max(hh, h); } if (ok) break; }
   const AH = Math.min(AH0, Math.ceil((Math.max(...wsz.map((q) => q.ay! + q.ah!)) + 2) / 64) * 64); // płótno tylko do ostatniej zajętej półki: ta sama ostrość, mniej pamięci
   const c = document.createElement("canvas"); c.width = AW; c.height = AH; const g = c.getContext("2d")!, tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const obrazy = new Map<string, HTMLImageElement>(), odrysuj = () => { g.fillStyle = "#d8d6cf"; g.fillRect(0, 0, AW, AH); for (const q of wsz) { g.save(); g.translate(q.ax!, q.ay!); rysuj(g, q.p, q.aw!, q.ah!, q.herb ? obrazy.get(q.herb) : null, q.rodzaj); g.restore(); } g.fillStyle = "#d8d6cf"; g.fillRect(0, 0, AW, 7); tex.needsUpdate = true; };
-  odrysuj(); if (!fontyFlagGotowe()) void wczytajFontyFlag().then(odrysuj); for (const h of new Set(wsz.map((q) => q.herb).filter((x): x is string => !!x))) naHerbFlagi({ tekst: "", typ: "klub", kolory: ["", ""], wyglad: { u: "gladka", k: [], sym: "herb" } }, h, (im) => { obrazy.set(h, im); odrysuj(); });
+  const obrazy = new Map<string, HTMLImageElement>(), odrysuj = () => { if (c.width !== AW) return; g.fillStyle = "#d8d6cf"; g.fillRect(0, 0, AW, AH); for (const q of wsz) { g.save(); g.translate(q.ax!, q.ay!); rysuj(g, q.p, q.aw!, q.ah!, q.herb ? obrazy.get(q.herb) : null, q.rodzaj); g.restore(); } g.fillStyle = "#d8d6cf"; g.fillRect(0, 0, AW, 7); tex.needsUpdate = true; };
+  odrysuj(); let brakuje = 0; /* telefon: gotowe płótna (czcionki i wszystkie herby są) idą na kartę skompresowane, 4,5 MB zamiast 18 */ const gotowe = () => { odrysuj(); if (--brakuje === 0) void skompresuj(tex).then((ok) => { if (!ok) tex.needsUpdate = true; }); }, herbyP = new Set(wsz.map((q) => q.herb).filter((x): x is string => !!x)); brakuje = herbyP.size + 1;
+  if (fontyFlagGotowe()) queueMicrotask(gotowe); else void wczytajFontyFlag().then(gotowe, gotowe); for (const h of herbyP) naHerbFlagi({ tekst: "", typ: "klub", kolory: ["", ""], wyglad: { u: "gladka", k: [], sym: "herb" } }, h, (im) => { const nowy = !obrazy.has(h); obrazy.set(h, im); if (nowy) gotowe(); else odrysuj(); });
   for (const q of wsz) q.u = [(q.ax! + 1) / AW, 1 - (q.ay! + q.ah! - 1) / AH, (q.ax! + q.aw! - 1) / AW, 1 - (q.ay! + 1) / AH];
   for (const { q } of kije) if (q.wzor) q.u = q.wzor.u;
   const BIALY: [number, number] = [0.5, 1 - 3 / AH];

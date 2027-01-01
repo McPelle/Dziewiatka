@@ -44,6 +44,8 @@ import { sprawdzPrzyleganie } from "./test_przyleganie";
 import { sprawdzPasKoszulki } from "./test_pasKoszulki";
 import { sprawdzBielizneFP } from "./test_bieliznaFP";
 import { sprawdzKontrast } from "./test_kontrast";
+import { sprawdzLajkryRuch } from "./test_lajkryRuch"; // BL6
+import { sprawdzRzutKlatki } from "./test_rzutKlatki"; // 2.3.0
 import { sprawdzZnaki } from "./test_znaki"; // BL4
 import { sprawdzKompletyFP } from "./test_kompletyFP"; // SK1
 import { przepisKoloruSkarpet } from "../../src/engine/kompletMeczowy/getry";
@@ -252,6 +254,8 @@ for (const [nz, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === nz)
 // 2.2.0: maska ochronna (reguła i skorupa 3D), brak biżuterii na modelach meczu, getr nad brzegiem znika także w deszczu
 async function stroj3d() {
   if (tryb === "wszystko" || tryb === "kompletyFP") console.log(`════════ ${await sprawdzKompletyFP(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "lajkryRuch") console.log(`════════ ${await sprawdzLajkryRuch(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "rzutKlatki") console.log(`════════ ${await sprawdzRzutKlatki(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "wymiana") console.log(`════════ ${await sprawdzWymiane(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "nadgarstek") console.log(`════════ ${await sprawdzNadgarstek(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "kostka") console.log(`════════ ${await sprawdzKostke(ok)} ════════`);
