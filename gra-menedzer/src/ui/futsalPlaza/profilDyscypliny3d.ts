@@ -129,7 +129,7 @@ export interface ProfilDyscypliny3D {
 export function profilDyscypliny3d(dysc: "futsal" | "plaza", o: { obiekt: Obiekt }): ProfilDyscypliny3D {
   const ob = o.obiekt; const d = szczegolyDyscypliny3d(dysc, ob.dl, ob.szer); const fut = dysc === "futsal";
   const r = (d.pilka.obwod[0] + d.pilka.obwod[1]) / 2 / (2 * Math.PI), masa = Math.round((d.pilka.masa[0] + d.pilka.masa[1]) / 2 * 1000) / 1000;
-  const tv = d.kamery.tv; const fovB = 30 + Math.min(12, (ob.dl / 2) * 0.12); // fovBazowy (operatorTV, rusztowanie) przy bramce
+   // fovBazowy (operatorTV, rusztowanie) przy bramce
   return {
     dyscyplina: dysc, boisko: { dl: ob.dl, sz: ob.szer },
     bramka: { szer: d.bramka.szer, wys: d.bramka.wys, glebokosc: d.bramka.glebDol, slupek: d.bramka.slupek },
@@ -138,7 +138,7 @@ export function profilDyscypliny3d(dysc: "futsal" | "plaza", o: { obiekt: Obiekt
     sedziowie: [{ id: "s1", rola: "glowny" }, { id: "s2", rola: "drugi" }, { id: "s3", rola: "trzeci" }, { id: "s4", rola: "czasowy" }],
     obiekt: (lekka) => stadionFP(ob, lekka),
     gestSedziego: (wpis) => (typeof wpis === "string" ? stadionFP.gest(dysc, wpis) : undefined),
-    kamera: { wys: tv.poz[1], odl: tv.poz[2], fovPoz: tv.fov, wysPrzyBramce: tv.poz[1], odlPrzyBramce: tv.poz[2], fovPrzyBramce: Math.round(fovB * 10) / 10 },
+    kamera: fut ? { wys: 6.4, odl: ob.szer / 2 + 6.5, fovPoz: 26, wysPrzyBramce: 6.4, odlPrzyBramce: ob.szer / 2 + 6.5, fovPrzyBramce: 27 } : { wys: 7.4, odl: ob.szer / 2 + 9.5, fovPoz: 20.5, wysPrzyBramce: 7.4, odlPrzyBramce: ob.szer / 2 + 9.5, fovPrzyBramce: 21.5 },
     zrodla: fut
       ? "boisko, bramka, słupek: Futsal LotG 2025/26 P1; głębokość siatki: P1 (≥ 1 m przy ziemi); naStrone: P3; piłka r, masa: P2 (obwód 62–64 cm, 400–440 g); e: P2 (odbicie z 2 m 50–65 cm → √(h₂/h₁)); mu, crr: MODEL; sędziowie: P6; kamera: operatorTV (Mecz3D), MODEL położenia"
       : "boisko, bramka, słupek: Beach Soccer LotG 2024/25 P1; głębokość siatki: producent (MODEL); naStrone: P3; piłka r, masa: P2 (obwód 68–70 cm, 400–440 g); e, mu, crr: MODEL (piasek); sędziowie: P6; kamera: operatorTV (Mecz3D), MODEL położenia",

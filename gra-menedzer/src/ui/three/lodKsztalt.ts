@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { ustawLod } from "./pilkarzModel";
+import { wypalonaSzybko } from "../mecz2/silnik/obraz/szybkieWczytanie";
 import { normalneOsoby } from "./twarzMeczu/ksztaltTwarzy4k";
 
 /** 2.1.26 — kształt osoby (budowa ciała, twarz, wiek) wpisany raz w pozycje siatek planu średniego i dalekiego (SkoraLod, StrojLod).
@@ -18,7 +19,8 @@ export const WYPALANE_BLISKO = new Set(["Koszulka", "Spodenki", "Spodnie", "Buty
 export function wypalKsztaltBlisko(g: THREE.Object3D): number { if (g.userData.lodDziecka) return 0; return wypalKsztalt(g, (cz) => WYPALANE_BLISKO.has(cz)); }
 
 /** Kopia geometrii z kształtem osoby wpisanym w pozycje (bez morfów); reszta atrybutów wspólna. */
-function wypalona(geo: THREE.BufferGeometry, mp: (THREE.BufferAttribute | THREE.InterleavedBufferAttribute)[], wagi: readonly number[]): THREE.BufferGeometry {
+const wypalona = wypalonaSzybko;
+function wypalonaDawna(geo: THREE.BufferGeometry, mp: (THREE.BufferAttribute | THREE.InterleavedBufferAttribute)[], wagi: readonly number[]): THREE.BufferGeometry {
   const P = geo.getAttribute("position"), n = P.count, d = new Float32Array(n * 3), rel = geo.morphTargetsRelative; let suma = 0;
   for (let i = 0; i < n; i++) { d[i * 3] = P.getX(i); d[i * 3 + 1] = P.getY(i); d[i * 3 + 2] = P.getZ(i); }
   for (let j = 0; j < mp.length; j++) {

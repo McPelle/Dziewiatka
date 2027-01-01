@@ -551,7 +551,7 @@ export class Komentator {
   /** Zegar (≈ 4 Hz z widoku): odłożone dopowiedzenia i komentarz w ciszy. */
   tik(t: number) {
     if (this.czekajace.length) { const gotowe = this.czekajace.filter((c) => c.t <= t); this.czekajace = this.czekajace.filter((c) => c.t > t); for (const c of gotowe) c.f(); }
-    if (t - this.ostT < 20000 || t - this.ruszyl < 12000) return; // w ciszy — dopiero gdy mecz ruszył (nie przed pierwszym gwizdkiem)
+    if (t - this.ostT < 20000 || t - this.ruszyl < 12000 || (globalThis as unknown as { __boisko?: { g?: { seria?: unknown } } }).__boisko?.g?.seria) return; // w ciszy — dopiero gdy mecz ruszył (nie przed pierwszym gwizdkiem)
     const zap = this.k.widzow / Math.max(1, this.k.pojemnosc), roz = Math.abs(this.gd - this.gg);
     let kat: KategoriaFrazy = "cisza";
     const r = this.los.f();

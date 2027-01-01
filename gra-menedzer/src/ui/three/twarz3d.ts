@@ -558,7 +558,7 @@ function zbuduj(): Silnik | null {
     const d = daneGlowy();
     const canvas = document.createElement("canvas"); canvas.width = canvas.height = ROZMIAR_PORTRETU;
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: false, powerPreference: "low-power" });
-    renderer.setPixelRatio(1); renderer.setSize(ROZMIAR_PORTRETU, ROZMIAR_PORTRETU, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    (globalThis as { __sluchaczeKarty?: (r: object) => void }).__sluchaczeKarty?.(renderer); renderer.setPixelRatio(1); renderer.setSize(ROZMIAR_PORTRETU, ROZMIAR_PORTRETU, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
     if (renderer.getContext().isContextLost()) throw new Error("kontekst portretów utracony przy starcie");
     // utrata kontekstu (iOS: limit kontekstów, mecz 3D, aplikacja w tle): zwalniamy silnik, następny portret zbuduje nowy po przerwie;
@@ -900,7 +900,7 @@ export function kartyOsoby(p: ParametryTwarzy, lod = 1): KartyWlosow | null {
   const dlug = p.fryzura >= 10 ? 1 : p.fryzura === 7 || p.fryzura === 2 ? 0.75 + p.dlugosc * 0.15 : 1;
   const w = kartyWlosow({ base: d.base, nBaza: d.nBaza, idx: d.idx, nSk: d.grupy[0][1] }, p.fryzura3d,
     { maska: (x, y, z) => maskaWlosow(x, y, z, p), ziarno: p.ziarno, gestosc: p.gestosc, dlugosc: dlug, lod, opaska: p.opaska > 0 });
-  pamiecKart.set(k, w); if (pamiecKart.size > 48) pamiecKart.delete(pamiecKart.keys().next().value as string);
+  pamiecKart.set(k, w); for (const n = (globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa ? 4 : 48; pamiecKart.size > n; ) pamiecKart.delete(pamiecKart.keys().next().value as string);
   return w;
 }
 let texFrotki: THREE.CanvasTexture | null | undefined;
