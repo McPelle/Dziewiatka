@@ -17,6 +17,7 @@ import * as THREE from "three";
 import type { Rig } from "./pilkarzModel";
 import { wygladOsoby, wyborSprzetu } from "../../engine/wygladOsoby";
 import { koszulkaWpuszczona } from "../../engine/generatorUbioru";
+import { wagiCale } from "./wagiKosci";
 import { wariantGetrow, WYSOKOSC_GETRA } from "../../engine/kompletMeczowy/getry";
 import { bieliznaWSkorze } from "./bielizna3d";
 import { cechyWygladu } from "../../engine/wygladDodatki";
@@ -199,7 +200,8 @@ function gumkaPasa(g: THREE.BufferGeometry, zr: THREE.BufferGeometry, dol: Obwod
   // kości: średnia z sąsiednich kierunków, jedna dla całej wysokości taśmy — inaczej w pozie brzeg gumki łamał się w ząbki
   const SI = zr.getAttribute("skinIndex"), SW = zr.getAttribute("skinWeight"), kosci = new Float32Array(ile * 4), wagi = new Float32Array(ile * 4);
   if (SI && SW) for (let k = 0; k < NG; k++) { const m = new Map<number, number>(); for (let q = -5; q <= 5; q++) { const c = wz[2 * NG + ((k + q + NG) % NG)], wg = 6 - Math.abs(q); for (let e = 0; e < 4; e++) { const w = SW.getComponent(c, e); if (w > 0) m.set(SI.getComponent(c, e), (m.get(SI.getComponent(c, e)) ?? 0) + w * wg); } }
-    const t = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), su = t.reduce((x, y) => x + y[1], 0) || 1; for (let w = 0; w < W; w++) t.forEach(([b, v], e) => { kosci[(w * NG + k) * 4 + e] = b; wagi[(w * NG + k) * 4 + e] = SW.normalized ? Math.round((v / su) * 255) : v / su; }); }
+    const t = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), su = t.reduce((x, y) => x + y[1], 0) || 1, cale = wagiCale(t.map(([, v]) => v / su), SW.normalized); for (let w = 0; w < W; w++) t.forEach(([b, v], e) => { kosci[(w * NG + k) * 4 + e] = b; wagi[(w * NG + k) * 4 + e] = cale[e]; }); }
+  g.userData.kosciGumki = { k: kosci.slice(0, NG * 4), w: Float32Array.from(wagi.subarray(0, NG * 4), (v) => (SW?.normalized ? v / 255 : v)) };
   // tkanina schowana pod gumką nie jest rysowana, a jej wierzchołki przejmuje gumka — liczba wierzchołków (i pamięć tekstury morfów) prawie bez zmian
   const PG = g.getAttribute("position"), I0 = g.index.array, I: number[] = [], uz = new Uint8Array(n0), gora0 = Y - 0.029; for (let t = 0; t + 2 < I0.length; t += 3) { if (PG.getY(I0[t]) > gora0 && PG.getY(I0[t + 1]) > gora0 && PG.getY(I0[t + 2]) > gora0) continue; for (let k = 0; k < 3; k++) { I.push(I0[t + k]); uz[I0[t + k]] = 1; } }
   const wolne: number[] = []; for (let i = 0; i < n0 && wolne.length < ile; i++) if (!uz[i] && PG.getY(i) > gora0) wolne.push(i); const ub = wolne.length, nr = (i: number) => (i < ub ? wolne[i] : n0 + i - ub), n1 = n0 + ile - ub, zera = new Map<number, Float32Array>();
@@ -223,7 +225,8 @@ export async function gumkaPasaKroki(g: THREE.BufferGeometry, zr: THREE.BufferGe
   // kości: średnia z sąsiednich kierunków, jedna dla całej wysokości taśmy — inaczej w pozie brzeg gumki łamał się w ząbki
   if (pora()) await oddechKroku(); const SI = zr.getAttribute("skinIndex"), SW = zr.getAttribute("skinWeight"), kosci = new Float32Array(ile * 4), wagi = new Float32Array(ile * 4);
   if (pora()) await oddechKroku(); if (SI && SW) for (let k = 0; k < NG; k++) { if (poraP(kL37_)) await oddechKroku();  const m = new Map<number, number>(); if (poraP(kL33_)) await oddechKroku(); for (let q = -5; q <= 5; q++) { const c = wz[2 * NG + ((k + q + NG) % NG)], wg = 6 - Math.abs(q); if (poraP(kL32_)) await oddechKroku(); for (let e = 0; e < 4; e++) { const w = SW.getComponent(c, e); if (w > 0) m.set(SI.getComponent(c, e), (m.get(SI.getComponent(c, e)) ?? 0) + w * wg); } }
-    if (poraP(kL34_)) await oddechKroku(); const t = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), su = t.reduce((x, y) => x + y[1], 0) || 1; if (poraP(kL36_)) await oddechKroku(); for (let w = 0; w < W; w++) (await petlaPo(t, ([b, v], e) => { kosci[(w * NG + k) * 4 + e] = b; wagi[(w * NG + k) * 4 + e] = SW.normalized ? Math.round((v / su) * 255) : v / su; }, kL35_)); }
+    if (poraP(kL34_)) await oddechKroku(); const t = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), su = t.reduce((x, y) => x + y[1], 0) || 1, cale = wagiCale(t.map(([, v]) => v / su), SW.normalized); if (poraP(kL36_)) await oddechKroku(); for (let w = 0; w < W; w++) (await petlaPo(t, ([b, v], e) => { kosci[(w * NG + k) * 4 + e] = b; wagi[(w * NG + k) * 4 + e] = cale[e]; }, kL35_)); }
+  g.userData.kosciGumki = { k: kosci.slice(0, NG * 4), w: Float32Array.from(wagi.subarray(0, NG * 4), (v) => (SW?.normalized ? v / 255 : v)) };
   // tkanina schowana pod gumką nie jest rysowana, a jej wierzchołki przejmuje gumka — liczba wierzchołków (i pamięć tekstury morfów) prawie bez zmian
   if (pora()) await oddechKroku(); const PG = g.getAttribute("position"), I0 = g.index.array, I: number[] = [], uz = new Uint8Array(n0), gora0 = Y - 0.029; if (pora()) await oddechKroku(); for (let t = 0; t + 2 < I0.length; t += 3) { if (poraP(kL39_)) await oddechKroku();  if (PG.getY(I0[t]) > gora0 && PG.getY(I0[t + 1]) > gora0 && PG.getY(I0[t + 2]) > gora0) continue; if (poraP(kL38_)) await oddechKroku(); for (let k = 0; k < 3; k++) { I.push(I0[t + k]); uz[I0[t + k]] = 1; } }
   if (pora()) await oddechKroku(); const wolne: number[] = []; if (pora()) await oddechKroku(); for (let i = 0; i < n0 && wolne.length < ile; i++) { if (poraP(kL40_)) await oddechKroku(); if (!uz[i] && PG.getY(i) > gora0) wolne.push(i); } if (pora()) await oddechKroku(); const ub = wolne.length, nr = (i: number) => (i < ub ? wolne[i] : n0 + i - ub), n1 = n0 + ile - ub, zera = new Map<number, Float32Array>();
@@ -234,6 +237,18 @@ export async function gumkaPasaKroki(g: THREE.BufferGeometry, zr: THREE.BufferGe
   if (pora()) await oddechKroku(); for (const [k, L] of Object.entries(g.morphAttributes)) { if (poraP(kL43_)) await oddechKroku(); g.morphAttributes[k] = (L as THREE.BufferAttribute[]).map((A, j) => { if (k !== "position" || mor[j]) return dopisz(A, k === "position" ? mor[j] : null); let o = zera.get(A.itemSize); if (!o) zera.set(A.itemSize, (o = new Float32Array(n1 * A.itemSize))); const q = new THREE.BufferAttribute(o, A.itemSize); q.name = A.name; return q; }); }
   if (pora()) await oddechKroku(); for (let w = 0; w + 1 < W; w++) { if (poraP(kL45_)) await oddechKroku(); for (let k = 0; k < NG; k++) { const p = nr(w * NG + k), q = nr(w * NG + ((k + 1) % NG)), p2 = nr((w + 1) * NG + k), q2 = nr((w + 1) * NG + ((k + 1) % NG)); if (poraP(kL44_)) await oddechKroku(); I.push(p, q, p2, q, q2, p2); } }
   if (pora()) await oddechKroku(); g.setIndex(I); if (pora()) await oddechKroku(); g.clearGroups(); if (pora()) await oddechKroku(); g.userData.gumkaOd = I.length - (W - 1) * NG * 6; if (pora()) await oddechKroku(); czynneMorfy.delete(g); if (pora()) await oddechKroku(); g.computeBoundingBox(); if (pora()) await oddechKroku(); g.computeBoundingSphere(); if (pora()) await oddechKroku(); return g;
+}
+/** Styk w pasie: dół koszulki włożonej i spodenki tuż pod gumą dostają te same kości co guma (przejście na kilku centymetrach). Każda warstwa miała własne wagi, więc w biegu i przysiadzie
+ *  rozjeżdżały się o kilka milimetrów i brzeg gumy raz chował się w spodenkach, raz przepuszczał koszulkę — poszarpana linia. Raz na siatkę. */
+function wspolneKosciPasa(rig: Rig): void {
+  const Y = PAS_SPODENEK_4K + PODNIES_4K, wez = (cz: string) => { const s = new Set<THREE.BufferGeometry>(); rig.korzen.traverse((o) => { const m = o as THREE.Mesh, u = m.userData as { czesc?: string; geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry }; if (m.isMesh && u.czesc === cz) for (const g of [m.geometry, u.geoHD, u.geoBaza]) if (g) s.add(g); }); return [...s]; };
+  const sp = wez("Spodenki"), G = sp.find((g) => g.userData.kosciGumki)?.userData.kosciGumki as { k: Float32Array; w: Float32Array } | undefined; if (!G) return;
+  for (const [L, t] of [[sp, (y: number) => ss(Y - 0.08, Y - 0.04, y)], [wez("Koszulka"), (y: number) => ss(Y + 0.06, Y + 0.012, y)]] as [THREE.BufferGeometry[], (y: number) => number][]) for (const g of L) {
+    if (!g.userData.wariantP21 || g.userData.kosciPasa) continue; g.userData.kosciPasa = true; const P = g.getAttribute("position"), J = g.getAttribute("skinIndex"), W = g.getAttribute("skinWeight"); if (!J || !W) continue;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), q = t(P.getY(i)); if (q <= 0 || Math.abs(x) > 0.32) continue; const m = new Map<number, number>(), dod = (b: number, v: number) => { if (v > 0) m.set(b, (m.get(b) ?? 0) + v); };
+      for (let e = 0; e < 4; e++) dod(J.getComponent(i, e), W.getComponent(i, e) * (1 - q)); const kt = (kier(x, P.getZ(i)) / NK) * NG, k0 = Math.floor(kt), f = kt - k0; for (let e = 0; e < 4; e++) { const a = (k0 % NG) * 4 + e, b = ((k0 + 1) % NG) * 4 + e; dod(G.k[a], G.w[a] * q * (1 - f)); dod(G.k[b], G.w[b] * q * f); }
+      const l = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), su = l.reduce((a, b) => a + b[1], 0) || 1, w = wagiCale(l.map((a) => a[1] / su), W.normalized); for (let e = 0; e < 4; e++) { J.setComponent(i, e, l[e]?.[0] ?? 0); W.setComponent(i, e, W.normalized ? (w[e] ?? 0) / 255 : w[e] ?? 0); } }
+    J.needsUpdate = W.needsUpdate = true; }
 }
 const rawSkl = (A: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, i: number, c: number) => { const L = A as THREE.InterleavedBufferAttribute; return L.isInterleavedBufferAttribute ? L.data.array[i * L.data.stride + L.offset + c] : A.array[i * A.itemSize + c]; };
 /** Spodenki pod koszulką włożoną: od bioder do pasa równa powierzchnia, brzeg na jednej wysokości, 2 cm wyżej. */
@@ -262,7 +277,7 @@ export function ustawKoszulke(rig: Rig, wpuszczona: boolean) {
     if (cz === "Koszulka") sm.geometry = wpuszczona ? przeksztalc(zr, "wpuszczona", koszulkaWpuszczonaGeo) : przeksztalc(zr, "naWierzchu", koszulkaNaWierzchu);
     else sm.geometry = wpuszczona ? przeksztalc(zr, "pasWyzej", pasSpodenekWyzej) : przeksztalc(zr, "pasNizej", pasSpodenekPodKoszulka);
   });
-  rig.korzen.userData.koszulkaWpuszczona = wpuszczona;
+  if (wpuszczona) wspolneKosciPasa(rig); rig.korzen.userData.koszulkaWpuszczona = wpuszczona; const pod = rig.korzen.userData.pasPodKoszulka as { value: number } | undefined; if (pod) pod.value = wpuszczona ? 0 : 1; // słaby telefon: pas cofnięty tylko pod koszulką wypuszczoną (pilkarzModel.spodenkiPodKoszulka)
 }
 /** ustawKoszulke w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
 export async function ustawKoszulkeKroki(rig: Rig, wpuszczona: boolean) {
@@ -283,7 +298,7 @@ export async function ustawKoszulkeKroki(rig: Rig, wpuszczona: boolean) {
     if (pora()) await oddechKroku(); if (cz === "Koszulka") sm.geometry = wpuszczona ? przeksztalc(zr, "wpuszczona", koszulkaWpuszczonaGeo) : przeksztalc(zr, "naWierzchu", koszulkaNaWierzchu);
     else sm.geometry = wpuszczona ? przeksztalc(zr, "pasWyzej", pasSpodenekWyzej) : przeksztalc(zr, "pasNizej", pasSpodenekPodKoszulka);
   }));
-  if (pora()) await oddechKroku(); rig.korzen.userData.koszulkaWpuszczona = wpuszczona;
+  if (pora()) await oddechKroku(); if (wpuszczona) wspolneKosciPasa(rig); rig.korzen.userData.koszulkaWpuszczona = wpuszczona; const pod = rig.korzen.userData.pasPodKoszulka as { value: number } | undefined; if (pod) pod.value = wpuszczona ? 0 : 1; // słaby telefon: pas cofnięty tylko pod koszulką wypuszczoną (pilkarzModel.spodenkiPodKoszulka)
 }
 
 /** 2.1.11: wierzch (kurtka, bluza, parka, znacznik) na ławce i rozgrzewce — zakładany NA spodenki, nigdy wpuszczony w nie: tułów

@@ -29,7 +29,7 @@ function wystaje(p: THREE.Vector3, w: Pow): number {
 
 export async function sprawdzPasKoszulki(ok: (w: boolean, opis: string) => void, ile = 200, gadaj = false): Promise<string> {
   await rekaWStroju([], []); const Z = await import("../../src/ui/three/zawodnik3d"), { ustawKoszulke, sklejPunkty } = await import("../../src/ui/three/sprzet3d"), { budowaOsoby } = await import("../../src/engine/budowa");
-  const wyn: Record<string, { max: number; punkty: number; osoby: number; opis: string }> = {}; let pomiarow = 0, otwory = 0;
+  const wyn: Record<string, { max: number; punkty: number; osoby: number; opis: string }> = {}; let pomiarow = 0, otwory = 0; const wagiZle = new Map<string, number>(); let cofniecieZle = 0, bezWspolnych = 0;
   for (let i = 0; i < ile; i++) {
     const dna = (i * 2654435761 + 977) >>> 0, wiek = 16 + (i % 22), kob = i % 4 === 3, budowa = i % 10 === 0 ? { ...budowaOsoby({ id: `pa${dna}`, dna }, "zawodnik", { wiek }), waga: 98 + (i % 30) } : budowaOsoby({ id: `pa${dna}`, dna }, "zawodnik", { wiek }); // co dziesiąta sylwetka mocno zbudowana
     for (const lekka of [false, true]) { if (lekka && i % 4) continue; // tryb lekki: ta sama siatka zwykła — co czwarta osoba
@@ -37,6 +37,11 @@ export async function sprawdzPasKoszulki(ok: (w: boolean, opis: string) => void,
       Z.ustawPozeZdjecia(p, "stoi" as never, 0.3); p.g.updateMatrixWorld(true); const M = new Map<string, THREE.SkinnedMesh>(); p.rig!.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && !m.userData.lod && !M.has(String(m.userData.czesc))) M.set(String(m.userData.czesc), m); });
       const ko = M.get("Koszulka"), sp = M.get("Spodenki"); if (!ko || !sp) continue;
       for (const wp of [true, false]) { ustawKoszulke(p.rig!, wp);
+        // słaby telefon cofa pas spodenek tylko pod koszulką wypuszczoną; przy włożonej guma leży na koszulce (cofnięta dawała ząbkowany styk i wąską talię)
+        if (lekka) { const pod = p.rig!.korzen.userData.pasPodKoszulka as { value: number } | undefined; if (!pod || pod.value !== (wp ? 0 : 1)) cofniecieZle++; }
+        if (wp) for (const g of new Set([ko.geometry, ko.userData.geoHD, ko.userData.geoBaza, sp.geometry])) if (g && !(g as THREE.BufferGeometry).userData.kosciPasa) bezWspolnych++;
+        // wagi kości każdej części stroju razem dokładnie 1: bez tego punkt ucieka tym dalej, im dalej od środka boiska stoi zawodnik (poszarpana guma pasa)
+        p.rig!.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh, W = m.isSkinnedMesh ? m.geometry.getAttribute("skinWeight") : undefined; if (!W) return; const cz = String(m.userData.czesc); for (const q of new Set(m.geometry.index?.array ?? [])) if (Math.abs(W.getX(q) + W.getY(q) + W.getZ(q) + W.getW(q) - 1) > 1e-3) wagiZle.set(cz, (wagiZle.get(cz) ?? 0) + 1); });
         for (const lod of lekka ? ["lekki"] : ["gęsta", "zwykła"]) { // jak pilkarzModel.lodPostaci: kamera wybiera siatkę z userData
           const g = lod === "gęsta" ? ko.userData.geoHD : lod === "zwykła" ? ko.userData.geoBaza : undefined; if (lod !== "lekki" && !g) continue; if (g) { ko.geometry = g; if (g.morphAttributes.position?.length && !ko.morphTargetInfluences) ko.updateMorphTargets(); }
           const PK = poSkorowaniu(ko), PS = poSkorowaniu(sp), e = `${wp ? "włożona" : "wypuszczona"}, ${lod}`, w = (wyn[e] ??= { max: 0, punkty: 0, osoby: 0, opis: "" }); pomiarow++; let zle = 0, mx = 0, opisZ = "";
@@ -54,6 +59,8 @@ export async function sprawdzPasKoszulki(ok: (w: boolean, opis: string) => void,
     }
   }
   for (const [e, w] of Object.entries(wyn)) { if (gadaj) console.log(e, `osób z przebiciem ${w.osoby}, punktów ${w.punkty}, najdalej ${(w.max * 1000).toFixed(1)} mm (${w.opis})`); ok(w.punkty === 0, `koszulka ${e}: bez przebić w pasie (${w.osoby} osób, ${w.punkty} punktów, do ${(w.max * 1000).toFixed(1)} mm — ${w.opis})`); }
+  ok(cofniecieZle === 0, `pas cofnięty tylko pod koszulką wypuszczoną (złe: ${cofniecieZle})`); ok(bezWspolnych === 0, `koszulka włożona, guma i spodenki mają w pasie te same kości (siatki bez nich: ${bezWspolnych})`);
+  ok(wagiZle.size === 0, `wagi kości dają razem 1 (złe punkty: ${[...wagiZle].map(([k, n]) => `${k} ${n}`).join(", ")})`);
   ok(otwory === 0, `spodenki bez dziurek (${otwory} wolnych krawędzi)`);
   return `KOSZULKA W PASIE: ${ile} sylwetek, ${pomiarow} pomiarów`;
 }

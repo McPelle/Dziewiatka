@@ -70,6 +70,7 @@ import { brzegNogawkiOsoby, gladkiStroj, koszulkaNaUdzie, nogawkaOsoby, rownyDol
 import { poprawMorfyTwarzyKroki } from "./twarzMeczu/ksztaltTwarzy4k"; // grafika 4K: żuchwa, wargi i nos według miar ludzi
 import { RABEK_KOSZULKI, rabekModelu } from "./rabekKoszulki";
 import { plaskaKlatka } from "./klatkaKoszulki";
+import { rowneWagi } from "./wagiKosci";
 import { skoraUda } from "./skoraUda";
 import { gladkiBark, gladkiBarkKroki } from "./wagiBarku";
 void gladkiBark;
@@ -147,7 +148,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
         dopasujKrojStroju(g.scene); await nowyTakt(); // 2.1.11: współczesna długość spodenek (krojStroju)
         await krok(luznyStroj); try { await poKolei(() => gladkiStrojKroki(g.scene)); } catch { /* strój z rzeźbą ciała jak dotąd */ } await nowyTakt(); await krok(plaskaKlatka); await krok(skoraUda);
         await poKolei(() => przygotujKoszulkeKroki(g.scene)); await nowyTakt();
-        try { await poKolei(() => gladkiBarkKroki(g.scene)); } catch { /* wagi barku jak w pliku */ } await nowyTakt(); await krok(rownyDolKoszulki); await krok(rabekModelu); await krok(zeraWPostaci); (g as { parser?: unknown }).parser = undefined; // 2.3.0: puste kształty na wspólnych zerach (46 MB) i plik modelu (7 MB) nie leżą w pamięci
+        try { await poKolei(() => gladkiBarkKroki(g.scene)); } catch { /* wagi barku jak w pliku */ } await nowyTakt(); await krok(rownyDolKoszulki); await krok(rabekModelu); await krok(rowneWagi); await krok(zeraWPostaci); (g as { parser?: unknown }).parser = undefined; // 2.3.0: puste kształty na wspólnych zerach (46 MB) i plik modelu (7 MB) nie leżą w pamięci
         try { await poKolei(() => zageszczSkoreKolanaKroki(g.scene)); while (!krokMapySkory(24)) await oddech(); } catch { /* policzy się przy pierwszej postaci */ }
         gltf = g; oddajPlik(g); odchudzModel(g.scene); ok(true);
         try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); zeraWPostaci(c.scene); gltfCywil = c; oddajPlik(c); }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
@@ -377,12 +378,13 @@ function ruchWtorny(r: Rig, dt: number, wSt: number) {
 }
 
 /** 2.2.0: słaby telefon (bez fałd i gęstej siatki) — pas spodenek pod koszulką cofnięty ku osi ciała: rzadkie siatki przenikały się i dół
- *  koszulki wychodził poszarpany, z plamami spodenek. Poniżej rąbka koszulki kształt bez zmian. */
-function spodenkiPodKoszulka(m: THREE.Material) {
+ *  koszulki wychodził poszarpany, z plamami spodenek. Poniżej rąbka koszulki kształt bez zmian. `ile` = 0 przy koszulce włożonej w spodenki
+ *  (sprzet3d.ustawKoszulke): tam pas ma leżeć NA koszulce, a cofnięty chował się pod nią i styk był ząbkowany. */
+function spodenkiPodKoszulka(m: THREE.Material, ile: { value: number }) {
   const poprz = m.onBeforeCompile.bind(m), klucz = m.customProgramCacheKey.bind(m);
-  m.onBeforeCompile = (sh, r) => { poprz(sh, r); sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
-{ vec2 osP = vec2(position.x, position.z - 0.035); transformed.xz -= osP / max(0.02, length(osP)) * 0.024 * smoothstep(${(RABEK_KOSZULKI - 0.012).toFixed(4)}, ${(RABEK_KOSZULKI + 0.02).toFixed(4)}, position.y); }`); };
-  m.customProgramCacheKey = () => klucz() + "|podKosz1";
+  m.onBeforeCompile = (sh, r) => { poprz(sh, r); sh.uniforms.uPasPod = ile; sh.vertexShader = "uniform float uPasPod;\n" + sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+{ vec2 osP = vec2(position.x, position.z - 0.035); transformed.xz -= osP / max(0.02, length(osP)) * 0.024 * uPasPod * smoothstep(${(RABEK_KOSZULKI - 0.012).toFixed(4)}, ${(RABEK_KOSZULKI + 0.02).toFixed(4)}, position.y); }`); };
+  m.customProgramCacheKey = () => klucz() + "|podKosz2";
 }
 /** Falowanie koszulki w shaderze (przed kośćmi, wzdłuż normalnej): dół koszulki i rękawy luźniej, tułów mniej. */
 export function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }, spodenki = false) {
@@ -1406,7 +1408,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   else if (c4k && !lekka) { nalozTkanine(matKosz, "koszulka", { sponsor: undefined }); if (matRekawaC) nalozTkanine(matRekawaC, "koszulka", { sponsor: undefined }); if (matSpod) nalozTkanine(matSpod, "spodenki"); } // G5.19: tkaniny 4K (mipmapy, UV 1 = 1 m) — proceduralna faktura cywilna dawała morę na nowym UV
   else if (o.cywil) { const tk = tkaninaDlaRoli(o.rola, !!o.odziez); nalozTkanineCywilna(matKosz, tk); nalozTkanineCywilna(matSpod, tk === "dres" ? "dres" : "welna"); if (matRekawaC) nalozTkanineCywilna(matRekawaC, tk); }
   const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) { dodajFalowanie(matKosz, falowanie); const ruch = { get value() { return Math.max(0, Math.min(1, (falowanie.value.y - 0.0025) / 0.0075)); } }; matKosz.userData.uTkRuch = ruch; if (matSpod) dodajFalowanie(matSpod, falowanie, true); if (matSpod) matSpod.userData.uTkRuch = ruch; } { const ruchU = nowyRuchStroju(); ruchStroju(matKosz, "koszulka", ruchU); if (!c4k) ruchStroju(matSpod, "spodenki", ruchU); for (const sm of lodScalone) if (sm.userData.czesc === "StrojLod") ruchStroju(sm.material as THREE.Material, c4k ? "koszulka" : "lod", ruchU); g.userData.ruchStroju = ruchU; } // fałdy stroju rosną z prędkością
-  if (lekka && matSpod && !o.cywil) spodenkiPodKoszulka(matSpod);
+  if (lekka && matSpod && !o.cywil) spodenkiPodKoszulka(matSpod, (korzen.userData.pasPodKoszulka = { value: 1 }));
   { const uda = (sm: THREE.SkinnedMesh) => ["thigh_l", "thigh_r", "pelvis"].map((n) => sm.skeleton.bones.findIndex((b) => b.name === n)) as [number, number, number]; korzen.traverse((x) => { const sm = x as THREE.SkinnedMesh; if (sm.isSkinnedMesh && (sm.material === matKosz || sm.userData.czesc === "StrojLod" || sm.userData.czesc === "Koszulka") && !Array.isArray(sm.material) && sm.geometry.getAttribute("aUdo")) koszulkaNaUdzie(sm.material as THREE.Material, uda(sm)); }); } // grafika 4K: dół koszulki kładzie się na podniesionym udzie
   // łatka 1.6.2 (bielizna3d): brzeg krótkiego rękawa i nogawki (lamówka, nitka, grubość, odstawanie), termo w dekolcie; skórę
   // (lajkry na udzie, termo/golf przy szyi) nakłada stworzPostac po twarzy — nalozBieliznePostaci(g.userData.bielizna)
@@ -1717,7 +1719,7 @@ export async function stworzModelKroki(o: OpcjeModelu): Promise<{ g: THREE.Group
   else if (c4k && !lekka) { if (pora()) await oddechKroku(); nalozTkanine(matKosz, "koszulka", { sponsor: undefined }); if (pora()) await oddechKroku(); if (matRekawaC) nalozTkanine(matRekawaC, "koszulka", { sponsor: undefined }); if (pora()) await oddechKroku(); if (matSpod) nalozTkanine(matSpod, "spodenki"); } // G5.19: tkaniny 4K (mipmapy, UV 1 = 1 m) — proceduralna faktura cywilna dawała morę na nowym UV
   else if (o.cywil) { if (pora()) await oddechKroku(); const tk = tkaninaDlaRoli(o.rola, !!o.odziez); if (pora()) await oddechKroku(); nalozTkanineCywilna(matKosz, tk); if (pora()) await oddechKroku(); nalozTkanineCywilna(matSpod, tk === "dres" ? "dres" : "welna"); if (pora()) await oddechKroku(); if (matRekawaC) nalozTkanineCywilna(matRekawaC, tk); }
   if (pora()) await oddechKroku(); const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (pora()) await oddechKroku(); if (falowanie) { if (pora()) await oddechKroku(); dodajFalowanie(matKosz, falowanie); if (pora()) await oddechKroku(); const ruch = { get value() { return Math.max(0, Math.min(1, (falowanie.value.y - 0.0025) / 0.0075)); } }; if (pora()) await oddechKroku(); matKosz.userData.uTkRuch = ruch; if (pora()) await oddechKroku(); if (matSpod) dodajFalowanie(matSpod, falowanie, true); if (pora()) await oddechKroku(); if (matSpod) matSpod.userData.uTkRuch = ruch; } if (pora()) await oddechKroku(); { if (pora()) await oddechKroku(); const ruchU = nowyRuchStroju(); if (pora()) await oddechKroku(); ruchStroju(matKosz, "koszulka", ruchU); if (pora()) await oddechKroku(); if (!c4k) ruchStroju(matSpod, "spodenki", ruchU); if (pora()) await oddechKroku(); for (const sm of lodScalone) { if (poraP(kL47_)) await oddechKroku(); if (sm.userData.czesc === "StrojLod") ruchStroju(sm.material as THREE.Material, c4k ? "koszulka" : "lod", ruchU); } if (pora()) await oddechKroku(); g.userData.ruchStroju = ruchU; } // fałdy stroju rosną z prędkością
-  if (pora()) await oddechKroku(); if (lekka && matSpod && !o.cywil) spodenkiPodKoszulka(matSpod);
+  if (pora()) await oddechKroku(); if (lekka && matSpod && !o.cywil) spodenkiPodKoszulka(matSpod, (korzen.userData.pasPodKoszulka = { value: 1 }));
   if (pora()) await oddechKroku(); { if (pora()) await oddechKroku(); const uda = (sm: THREE.SkinnedMesh) => ["thigh_l", "thigh_r", "pelvis"].map((n) => sm.skeleton.bones.findIndex((b) => b.name === n)) as [number, number, number]; if (pora()) await oddechKroku(); korzen.traverse((x) => { const sm = x as THREE.SkinnedMesh; if (sm.isSkinnedMesh && (sm.material === matKosz || sm.userData.czesc === "StrojLod" || sm.userData.czesc === "Koszulka") && !Array.isArray(sm.material) && sm.geometry.getAttribute("aUdo")) koszulkaNaUdzie(sm.material as THREE.Material, uda(sm)); }); } // grafika 4K: dół koszulki kładzie się na podniesionym udzie
   // łatka 1.6.2 (bielizna3d): brzeg krótkiego rękawa i nogawki (lamówka, nitka, grubość, odstawanie), termo w dekolcie; skórę
   // (lajkry na udzie, termo/golf przy szyi) nakłada stworzPostac po twarzy — nalozBieliznePostaci(g.userData.bielizna)
