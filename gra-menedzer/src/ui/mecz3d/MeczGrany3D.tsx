@@ -106,7 +106,7 @@ import { ObrotPilki } from "./obrotPilki";
 import { nawierzchnia } from "./rdzen/stale";
 import { odlegloscWolnego, ZASIEG_WOLNEGO, type Odgrywacz } from "./rdzen/odgrywacz";
 import { KLIP_GLOWKI, lotKlipuGlowki, przesuniecieGlowki } from "./rdzen/glowka"; // pojedynek główkowy: klip z wyskokiem w czasie lotu piłki
-import { bokMapyCieni, obnizkaPoAwariach, probkiMsaaEkranu, PROFILE, profilPoAwariach, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc";
+import { bokMapyCieni, obnizkaPoAwariach, probkiMsaaEkranu, PROFILE, profilPoAwariach, profilWgGracza, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc"; import { ustawienieProfilu } from "../jakosc4k/profil";
 import { historiaRestartow } from "../stabilnosc/czarnaSkrzynka";
 import { miejsceNaScene3D, TELEFON_APPLE } from "../obraz3d/renderer"; import { zajmijKarteMeczem } from "../obraz3d/wstrzymanie";
 import { MiniMapa, Tabelka, Znacznik, skrotKlubu, type StanTabelki } from "./hud/Hud";
@@ -289,7 +289,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       fz("d_gpuWykryte");
       const profUrz = PROFILE[o.profil ?? wykryjProfil({ ua: navigator.userAgent, szer: innerWidth, wys: innerHeight, dpr: devicePixelRatio, rdzenie: navigator.hardwareConcurrency, pamiecGB: (navigator as { deviceMemory?: number }).deviceMemory, gpu })];
       // po awarii strony w meczu 3D (Safari zamknęło kartę) następny mecz zaczyna od lżejszej grafiki, zamiast paść drugi raz
-      const prof = o.profil || o.szczebel !== undefined ? profUrz : profilPoAwariach(profUrz, obnizkaPoAwariach(historiaRestartow(), (window as unknown as { __WERSJA?: string }).__WERSJA, Date.now()));
+      const prof = o.profil || o.szczebel !== undefined ? profUrz : profilPoAwariach(profilWgGracza(profUrz, ustawienieProfilu(), devicePixelRatio), obnizkaPoAwariach(historiaRestartow(), (window as unknown as { __WERSJA?: string }).__WERSJA, Date.now()));
       const reg = new RegulatorJakosci(prof); if (o.szczebel !== undefined) reg.st.szczebel = Math.max(0, Math.min(4, o.szczebel)); // narzędzia: szczebel na sztywno
       // Safari na iPhonie: główna ścieżka WebGL2 (decyzja: gracz gra w przeglądarce/PWA); WebGPU tam, gdzie stabilne (Chrome)
       const ios = /iPhone|iPad/.test(navigator.userAgent);
