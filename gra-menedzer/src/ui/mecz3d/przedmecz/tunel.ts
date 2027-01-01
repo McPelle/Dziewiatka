@@ -136,19 +136,22 @@ export function tunelWidoczny(m: THREE.Mesh, kamera: THREE.Vector3): boolean {
 export function przycinanieKorytarza(scena: THREE.Scene, m: THREE.Mesh, wlacz?: (on: boolean) => void) {
   const w = m.userData.korytarz as { S: number; H: number; dl: number } | undefined; if (!w || !wlacz) return null;
   m.updateMatrixWorld(); const inv = m.matrixWorld.clone().invert(), mats = new Set<THREE.Material>(), bb = new THREE.Box3();
+  const chowane: THREE.Object3D[] = [], maski = new Map<THREE.Object3D, number>(), ks = new THREE.Sphere(); { const zb = scena.getObjectByName("kibiceZBliska"); if (zb) chowane.push(zb); } let schowane = false;
+  const schowaj = (tak: boolean): void => { if (tak === schowane) return; schowane = tak; for (const o of chowane) if ((o as THREE.Mesh).isMesh) { if (tak) { maski.set(o, o.layers.mask); o.layers.mask = 0; } else o.layers.mask = maski.get(o) ?? 1; } else o.visible = !tak; };
   scena.traverse((x) => { const o = x as THREE.Mesh; if (!o.isMesh || o === m || o.parent === m) return;
     for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.userData?.lodAkt !== undefined || p.name === "przedmecz:eskorta") return;
     if (!o.geometry.attributes.position?.count) return; // pusta siatka nie liczy się do obrysu
+    { const im = o as unknown as THREE.InstancedMesh; if (im.isInstancedMesh) { if (/^kibicZBliska/.test(o.name)) return; if (!im.boundingSphere && im.count > 0) im.computeBoundingSphere(); if (!im.boundingSphere || im.boundingSphere.radius <= 0) return; ks.copy(im.boundingSphere).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (ks.center.z > 0 /* stoi za licem wylotu; rzeczy całej hali mają środek nad boiskiem */ && ks.center.z - ks.radius < w.dl && Math.abs(ks.center.x) - ks.radius < w.S && ks.center.y - ks.radius < w.H) chowane.push(o); return; } }
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.copy(o.geometry.boundingBox!).applyMatrix4(o.matrixWorld).applyMatrix4(inv);
     if (bb.max.x > -w.S && bb.min.x < w.S && bb.min.y < w.H && bb.max.z > 0.05 && bb.min.z < w.dl) for (const mt of ([] as THREE.Material[]).concat(o.material)) if (!mt.clipIntersection) mats.add(mt); }); // klin kamery TV (clipIntersection) — bez zmian
-  if (!mats.size) return null;
+  if (!mats.size && !chowane.length) return null;
   // normalna w stronę boiska (lokalne −z tunelu): zostaje to, co przed licem wylotu
   const nrm = new THREE.Vector3(0, 0, -1).transformDirection(m.matrixWorld), pkt = new THREE.Vector3(0, 0, 0.05).applyMatrix4(m.matrixWorld);
   const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(nrm, pkt), c0 = pl.constant, DALEKO = 1e6;
   const stare = new Map<THREE.Material, THREE.Plane[] | null>(); for (const mt of mats) { stare.set(mt, mt.clippingPlanes); mt.clippingPlanes = [...(mt.clippingPlanes ?? []), pl]; mt.needsUpdate = true; }
   wlacz(true); pl.constant = DALEKO;
-  return { ile: mats.size, ustaw: (tunel: boolean) => { pl.constant = tunel ? c0 : DALEKO; },
-    zdejmij: () => { for (const [mt, st] of stare) { mt.clippingPlanes = st; mt.needsUpdate = true; } wlacz(false); } };
+  return { ile: mats.size, ustaw: (tunel: boolean) => { pl.constant = tunel ? c0 : DALEKO; schowaj(tunel); },
+    zdejmij: () => { schowaj(false); for (const [mt, st] of stare) { mt.clippingPlanes = st; mt.needsUpdate = true; } wlacz(false); } };
 }
 
 /** Zdjęcie tunelu ze sceny i zwolnienie geometrii, materiałów i tekstury poświaty. */

@@ -8,6 +8,7 @@
 // Hak nie woła rnd() silnika (generator ubioru jest deterministyczny z id osoby i klucza meczu); błąd nie zatrzymuje meczu.
 import { skompresuj } from "../jakosc4k/kompresjaNaKarcie";
 import { dnaOsoby } from "../../engine/dna";
+import { oddajPoMeczu } from "../mecz2/silnik/obraz/koniecSceny";
 import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
 import { budowaSedziego } from "../../engine/budowaGra";
 import { planSprzetu, sprzetSedziego3d } from "../three/sprzetSedziego3d";
@@ -62,9 +63,9 @@ function pamiecMeczu(k: KontekstPostaci): PamiecMeczu {
   if (!p) {
     const [d, g] = klubyMeczu(k.m);
     p = { producent: [producentKlubu(k.s, k.s.kluby[d]), producentKlubu(k.s, k.s.kluby[g])], ubiory: new Map(), projekty: new Map(), postacie: new Set(), wyjscie: new Map(), pogoda: k.pogoda };
-    pamiec.set(k.m, p);
+    pamiec.set(k.m, p); const q = p; (p as unknown as { clear(): void }).clear = () => { q.postacie.clear(); q.wyjscie.clear(); q.komplety?.clear(); q.plaza?.clear(); q.projekty.clear(); };
   }
-  return p;
+  oddajPoMeczu(p as unknown as { clear(): void }); return p;
 }
 
 /** Warunki ubioru meczu (raz na mecz): pogoda z planu pogody stadionu gospodarza (jak stara scena), organizator z rozgrywek meczu. */

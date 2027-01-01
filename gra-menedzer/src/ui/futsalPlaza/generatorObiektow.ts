@@ -8,6 +8,7 @@
 // pojemność UEFA U-19 (500 / 1000 / 2500), piasek ≥ 40 cm, ziarno 0,2–0,3 mm (BSWW), reklamy ≥ 1 m od linii, siatki za bramkami (FIFA).
 // Wszystko inne (kolory, układy, kształty dachu, otoczenie) — MODEL w granicach powyższych.
 import { PRZEPIS_1 } from "../../engine/futsalPlaza/obiekty";
+import { malowanieHali, type Malowanie } from "../mecz2/silnik/obraz/podlogiFP";
 
 export interface ObiektWe { nazwa: string; ziarno?: string; poziom?: number; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number; piasekCm?: number }
 
@@ -24,7 +25,7 @@ const hsl = (h: number, s: number, l: number): number => { const a = s * Math.mi
 
 // ——————————————————— HALA ———————————————————
 export type Drewno = "klon" | "buk" | "dab";
-export interface PodlogaHali {
+export interface PodlogaHali { malowanie?: Malowanie;
   typ: "drewno" | "pu"; // PU / winyl sportowy (Taraflex i in.) — dopuszczalny (PZPN zakazuje tylko betonu, asfaltu, sztucznej trawy)
   drewno: Drewno; odcien: [number, number, number]; klepka: { szer: number; rzedy: number; dlDeski: number; dlKlepki: [number, number] };
   polysk: number; // 0..1 — lakier (Ultra Matt … połysk)
@@ -63,6 +64,7 @@ export function projektHali(o: ObiektWe): ProjektHali {
   const zp = P.wybierz(ZESTAWY_PU); const dh = () => (P.f() - 0.5) * 0.03, ds = () => (P.f() - 0.5) * 0.1, dl = () => (P.f() - 0.5) * 0.06;
   const puBoisko = hsl((zp[0] + dh() + 1) % 1, zp[1] + ds(), zp[2] + dl()); const puObrzeze = hsl((zp[3] + dh() + 1) % 1, zp[4] + ds(), zp[5] + dl());
   const podloga: PodlogaHali = { typ, drewno, odcien, klepka, polysk: r2(P.zakres(0.45, 1)), zuzycie: r2(P.zakres(0.05, poziom <= 2 ? 0.35 : 0.8)), puBoisko: typ === "pu" ? puBoisko : undefined, puObrzeze: typ === "pu" ? puObrzeze : undefined, linieInne, liniaFutsal: 0xf7f7f3 };
+  podloga.malowanie = malowanieHali(strumien(ziarno, "malowanie"), typ === "drewno", !!linieInne);
   // bramka (producenci: Kübler / Stadia / FORZA / Sodex / Marty — README)
   const B = strumien(ziarno, "bramka"); const profil = B.wybierz(["kwadrat", "zaokraglony", "okragly"] as const);
   const PASY: ([number, number] | null)[] = [[0xd62828, 0xf4f4f2], [0x1b4f9c, 0xf4f4f2], [0x111111, 0xf4f4f2], null, null];
@@ -83,6 +85,7 @@ export function projektHali(o: ObiektWe): ProjektHali {
   return { rodzaj: "hala", ziarno, poziom, podloga, bramka, trybuny, budynek };
 }
 
+import { maMolo, miejsceAreny, miejscowoscAreny } from "../mecz2/silnik/obraz/miejsca";
 // ——————————————————— ARENA PLAŻOWA ———————————————————
 export interface PiasekAreny { odcien: [number, number, number]; ziarnoMm: number; grabienie: number; odciski: number; kopki: number; mokre: number; brzeg: "drewno" | "plaza" | "worki" }
 export interface TrybunyAreny { wyblakniecie: number; boki: ("N" | "S" | "E" | "W")[]; rzedy: number[]; kolory: number[]; dach: boolean; baner: number }
@@ -99,6 +102,7 @@ export function projektAreny(o: ObiektWe): ProjektAreny {
   const G = strumien(ziarno, "otoczenie");
   const otoczenie: OtoczenieAreny = { tlo: G.wybierz(["morze", "morze", "promenada", "park", "jezioro"] as const), maszty: G.wybierz([0, 4, 4, 6]), namioty: G.int(0, 5), flagi: G.int(0, 10), niebo: { chmury: r2(G.zakres(0, 0.8)), slonce: r2(G.zakres(0.25, 0.9)) },
     bandy: Array.from({ length: 4 }, () => hsl(G.f(), G.zakres(0.4, 0.85), G.zakres(0.3, 0.6))) };
+  { const m = miejscowoscAreny(ziarno, o.nazwa), M = miejsceAreny(m); otoczenie.tlo = M.tlo === "morze" ? (maMolo(m, ziarno) ? "promenada" : "morze") : M.tlo; } // tło losowane z nazwy dawało morze w głębi kraju
   const B = strumien(ziarno, "bramka");
   const blak = B.zakres(0, 0.35); const kolS = B.wybierz([[245, 205, 60], [250, 250, 248], [245, 205, 60]]).map((c) => Math.round(c + (250 - c) * blak)).join(","); // siatka płowieje na słońcu (MODEL)
   const bramka: BramkaAreny = { zuzycie: r4(B.zakres(0, 1)), profil: B.f() < 0.75 ? "owal" : "okragly", siatka: { kolor: kolS, oczko: B.wybierz([10, 12, 12]) } };

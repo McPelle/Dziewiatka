@@ -18,18 +18,21 @@ import * as THREE from "three";
 import "../sprzatanie"; // bezpieczne compileAsync (stabilnosc/kompilacja.ts) dla rendererów WebGL z fabryki
 import { zwolnijWidok } from "../sprzatanie";
 import { morfyBezBuforow } from "../../jakosc4k/morfyBezBuforow";
+import { porzadkiKarty } from "../../mecz2/silnik/obraz/porzadki";
 import {
   ustawienieRenderera, webgpuZablokowanePoAwarii, zapiszAwarieWebGPU, zapiszOstatniWybor, maNavigatorGpu, licznikFpsWlaczony, type TrybRenderera,
 } from "./ustawienia";
 import { ocenZgodnosc, opisZgodnosci, PORTY_ZNANE, type RaportZgodnosci } from "./zgodnosc";
 import { zglosKlatke, odswiezLicznikFps } from "./licznikFps";
+import { wykonajPoOstatniej } from "../../mecz2/silnik/obraz/koniecSceny";
+/** otwarte sceny meczu (powtórka akcji ma własną nad meczem) */ let scenyMeczu = 0; const poMeczu = (nazwa: string): void => { if (nazwa === "mecz-grany" && --scenyMeczu <= 0 && !(globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa) { scenyMeczu = 0; wykonajPoOstatniej(); } };
 
 export type { TrybRenderera } from "./ustawienia";
 
 export interface OpcjeRenderera {
   /** nazwa sceny (diagnostyka, licznik FPS, pamięć scen niezgodnych z WebGPU), np. "menu-stadion" */
   nazwa: string;
-  antialias?: boolean; alpha?: boolean; powerPreference?: "high-performance" | "low-power" | "default";
+  /** false — płótno dostaje tylko gotowy obraz z kompozytora i głębi nie potrzebuje */ glebia?: boolean; antialias?: boolean; alpha?: boolean; powerPreference?: "high-performance" | "low-power" | "default";
   preserveDrawingBuffer?: boolean; premultipliedAlpha?: boolean; failIfMajorPerformanceCaveat?: boolean;
   canvas?: HTMLCanvasElement;
   /** scena wymaga WebGL (EffectComposer, PMREM z WebGL, odczyt pikseli, własny GLSL bez portu) — bez próby WebGPU */
@@ -114,10 +117,10 @@ if (typeof window !== "undefined") (window as unknown as { __dzRenderer?: unknow
 
 function nowyWebGL(o: OpcjeRenderera, canvas?: HTMLCanvasElement): THREE.WebGLRenderer {
   const r = new THREE.WebGLRenderer({
-    canvas, antialias: o.antialias, alpha: o.alpha, powerPreference: o.powerPreference ?? "default", preserveDrawingBuffer: o.preserveDrawingBuffer,
+    canvas, depth: o.glebia ?? true, antialias: o.antialias, alpha: o.alpha, powerPreference: o.powerPreference ?? "default", preserveDrawingBuffer: o.preserveDrawingBuffer,
     premultipliedAlpha: o.premultipliedAlpha, failIfMajorPerformanceCaveat: o.failIfMajorPerformanceCaveat,
   });
-  morfyBezBuforow(r); return r; // kształty osób tylko jako tekstura (three.js wysyłał je drugi raz jako nieczytane bufory)
+  (globalThis as { __sluchaczeKarty?: (r: object) => void }).__sluchaczeKarty?.(r); morfyBezBuforow(r); if (o.nazwa === "mecz-grany") porzadkiKarty(r); return r; // kształty osób tylko jako tekstura (three.js wysyłał je drugi raz jako nieczytane bufory)
 }
 
 /** Przenosi stan renderera (rozmiar, piksele, ton, kolory, cienie) na nowy — przy przejściu WebGPU → WebGL. */
@@ -186,7 +189,7 @@ class Uchwyt implements UchwytRenderera {
   private sceny = new Set<THREE.Object3D>(); private ostPrzeglad = new WeakMap<THREE.Object3D, number>();
   private klatki = 0; private zwolniony = false; private wpis: WpisDiag;
   constructor(private o: OpcjeRenderera, tryb: TrybRenderera, powod: string, r: THREE.WebGLRenderer, private t0: number, private modul: ModulWebGPU | null) {
-    this.tryb = tryb; this.renderer = r; this.powod = powod; this.nazwa = o.nazwa;
+    this.tryb = tryb; this.renderer = r; this.powod = powod; this.nazwa = o.nazwa; if (o.nazwa === "mecz-grany") scenyMeczu++;
     this.czasStartuMs = Math.round(performance.now() - t0);
     this.wpis = { nazwa: o.nazwa, tryb, powod, startMs: this.czasStartuMs, pierwszaKlatkaMs: null, klatki: 0, zgodnosc: "", zywy: true, przelaczenia: [] };
     diag.wpisy.push(this.wpis); if (diag.wpisy.length > 40) diag.wpisy.shift();
@@ -248,7 +251,7 @@ class Uchwyt implements UchwytRenderera {
   zwolnij(scena?: THREE.Object3D, composer?: { dispose?: () => void; passes?: { dispose?: () => void }[] }) {
     if (this.zwolniony) return; this.zwolniony = true; this.wpis.zywy = false;
     if (scena && this.tryb === "webgpu") { try { przywrocWebGL(scena); } catch { /* */ } }
-    if (this.tryb === "webgl") { zwolnijWidok(this.renderer, scena, composer); return; }
+    if (this.tryb === "webgl") { zwolnijWidok(this.renderer, scena, composer); poMeczu(this.nazwa); return; }
     // WebGPU: te same zasoby sceny (zwolnijScene przez zwolnijWidok bez renderera), potem renderer i urządzenie
     zwolnijWidok(undefined, scena, composer);
     const r = this.renderer as unknown as { dispose?: () => void; backend?: { device?: { destroy?: () => void } }; domElement: HTMLCanvasElement };

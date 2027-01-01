@@ -42,7 +42,7 @@ export function zywaNawierzchnia(o: OpcjeNawierzchni): ZywaNawierzchnia {
   const czastki = zbudujCzastki(o.lekka ? 2048 : 4096), odciski = zbudujOdciskiKorkow(o.lekka ? 384 : 1024); o.scena.add(czastki.obiekt); if (tr || szt) o.scena.add(odciski.obiekt); czastki.ustawKolory({ trawa: o.trawa, piasek: o.piasek });
   if (pias || park) o.scena.traverse((x) => { const ms = x as THREE.Mesh; if (!ms.isMesh) return; if (x.name === "piasekBoiska") { ozywPiasek(ms, mapa.mx, !o.lekka); const k = (ms.material as THREE.MeshPhysicalMaterial).color; if (!o.piasek) czastki.ustawKolory({ piasek: new THREE.Color(0.86, 0.76, 0.58).lerp(k, k.r + k.g + k.b < 2.9 ? 1 : 0).multiply(new THREE.Color(0.74, 0.57, 0.38)) /* piasek w locie: strona w cieniu, wilgotny — ciemniejszy i cieplejszy od wierzchu */ }); } else if (x.name === "podlogaHali") ozywParkiet(ms); else if (x.name === "odbicieParkietu") ozywOdbicie(ms); });
   const osoby = new Map<string, Osoba>(), box = new THREE.Box2(), poz = new THREE.Vector2(), pomiar = { ms: 0, bajty: 0, odciski: 0 }; let ostT = -1, wPowt = false, pierwsza = true, okres = ZEGAR[rm].jedn * 256;
-  const pil = { x: 0, y: 9, z: 0, vy: 0, t: -1, dol: false };
+  const pil = { x: 0, y: 9, z: 0, vy: 0, t: -1, dol: false }; let nrPrz = 0;
 
   const wyslij = () => { const q = mapa.brudne; if (!q.length || tex.version === 0) return; pomiar.bajty = 0;
     if (pierwsza || q.length > 40) { tex.needsUpdate = true; pierwsza = false; pomiar.bajty = mapa.d.byteLength; q.length = 0; return; } // początek i skok powtórki (pod planszą): cała mapa naraz
@@ -110,6 +110,7 @@ export function zywaNawierzchnia(o: OpcjeNawierzchni): ZywaNawierzchnia {
       if (k.powtorka) { if (!wPowt || dt < -1e-4) mapa.cofnij(t); wPowt = true; mapa.odtworz(t); uZywa.uPilkaN.value.set(k.pilka.x, k.pilka.y - o.rPilki, k.pilka.z, o.rPilki); }
       else { if (wPowt) { wPowt = false; mapa.odtworz(Infinity); for (const q of osoby.values()) { q.t = -1; q.lezy = false; for (const s of q.stopy) s.dol = true; } pil.t = -1; }
         if (ostT >= 0 && dt > 1e-4) { const dtk = Math.min(dt, 0.2); pilka(k.pilka, t, dtk); mapa.sprzataj(t, dtk);
+          if (osoby.size > 24 && ((nrPrz = (nrPrz + 1) % 90) === 0)) for (const [id, q] of osoby) if (q.rig?.g && !q.rig.g.parent) osoby.delete(id);
           for (const { id, g, rig } of k.osoby) { if (!g.visible) continue; let q = osoby.get(id) ?? null; if (!q || q.rig !== (rig ?? null)) q = nowaOsoba(id, g, rig ?? null); if (!q) continue;
             const gx = e(g)[12], gz = e(g)[14], skok = Math.hypot(gx - q.px, gz - q.pz); if (q.t < 0 || skok > 2.5) { q.px = gx; q.pz = gz; q.t = t; for (const s of q.stopy) s.dol = true; continue; }
             const vx = (gx - q.px) / dtk, vz = (gz - q.pz) / dtk, prz = Math.hypot(vx - q.vx, vz - q.vz) / dtk, v = Math.hypot(vx, vz); q.vx += (vx - q.vx) * 0.6; q.vz += (vz - q.vz) * 0.6; q.px = gx; q.pz = gz; q.t = t; const y0 = e(g)[13], sk = q.sk;

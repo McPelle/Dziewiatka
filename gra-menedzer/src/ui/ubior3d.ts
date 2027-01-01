@@ -9,13 +9,15 @@
 //
 // Wydajność: materiały wierzchu i warstw w pamięci podręcznej wg koloru (współdzielone przez wszystkich), shader lajkr ma jeden
 // klucz programu (jedna kompilacja), wszystko liczone RAZ przy tworzeniu postaci — zero alokacji na klatkę.
+import { pora, oddechKroku, drzewoKroki, poraP, miejsce } from "./mecz2/silnik/obraz/szybkieWczytanie";
+const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce();
 import { nadrukPlecowKurtki, znakNaPiersi } from "./three/nadrukKurtki"; // 2.2.0 (RZ1): herb i nazwa klubu na plecach kurtki
 import { klubowyAsystent } from "../engine/generatorSedziow/stroje";
 import { ubiorSedziego } from "../engine/generatorUbioru/sedzia";
 import * as THREE from "three";
 import type { Rig } from "./three/pilkarzModel";
 import { bieliznaWSkorze, ciecieLajkr } from "./three/bielizna3d";
-import { GLSL_WYPUKLOSC, OPASKA_GLSL, materialPierscienia, zageszczonyGetr, geometriaOpasek, naKsztaltOsoby, type PasOpaski } from "./three/opaski3d";
+import { GLSL_WYPUKLOSC, OPASKA_GLSL, materialPierscienia, zageszczonyGetr, zageszczonyGetrKroki, geometriaOpasek, naKsztaltOsoby, type PasOpaski } from "./three/opaski3d";
 import { zakresOchraniacza, pozycjeOpasek, nogiZawodnika, WYSOKOSC_GETRA } from "../engine/kompletMeczowy/getry";
 import { oznaczTSL } from "./three/renderer/zgodnosc";
 import { koszulkaPodWierzchem } from "./three/sprzet3d";
@@ -28,7 +30,7 @@ import { brzegCzapki, czapkaZimowaGlowy, limitPodCzapka, SRODEK_CZASZKI, type Cz
 import { glowaKart4k, wagiTozsamosci, przyczepDoGlowy, DOPAS_S, DOPAS_T } from "./three/wlosy/wlosyModelu";
 import { daneGlowy } from "./three/twarz3d";
 import { getryNadKolanemWariantu, getrZeSkory4k, goraGetra4k, ochraniaczeKolanZeSkory, pasGetraNaSkorze } from "./three/wyglad3d2110";
-import { koloryOdziezy, odcienSpodni, wierzchniaOdziez, zalozOdziez, zdejmijOdziez, type KrojOdziezy } from "./three/odziez3d";
+import { koloryOdziezy, odcienSpodni, wierzchniaOdziez, zalozOdziez, zalozOdziezKroki, zdejmijOdziez, type KrojOdziezy } from "./three/odziez3d";
 import { maskaOchronna3d, plasterNaLuku } from "./three/maska3d";
 import { opatrunek3d } from "./three/pilkarzModel";
 import { ulozSiedzace } from "./three/odziezSiedzaca";
@@ -178,6 +180,24 @@ export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
     if (sm.userData.czesc === "Getry" && !getrZeSkory4k(rig)) /* 2.2.0: przy getrze z powierzchni nogi lajkry rysuje sama skóra — druga warstwa świeciła na szaro */ (sm.material as THREE.Material).userData.uLajG?.value.set(c.r, c.g, c.b, ciecie);
   });
 }
+/** warstwyPoUtworzeniu w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function warstwyPoUtworzeniuKroki(rig: Rig | undefined, ub: Ubior) {
+  if (!rig) return;
+  if (pora()) await oddechKroku(); if (ub.nogi && !rig.korzen.userData.boso) { if (pora()) await oddechKroku(); synchronizujProgGetrow(rig, ub.nogi.getry); if (pora()) await oddechKroku(); (await getryKompletuKroki(rig, ub)); } // 2.1.20 (sesja 5): plaża boso — bez getrów, ochraniaczy i ich opasek
+  if (pora()) await oddechKroku(); if (ub.maska !== undefined) maskaOchronna3d(rig, ub.maska); // 2.2.0: maska po złamaniu nosa
+  if (pora()) await oddechKroku(); if (ub.czapka?.rodzaj === "zimowa") czapkaZimowa3d(rig, ub.czapka.kolor); else czapkaBramkarza(rig, ub.czapka?.kolor ?? null); // 1.19 C: czapka zimowa z nawyku
+  if (pora()) await oddechKroku(); const dl = ub.spodnieBramkarza ? "spodnie" : ub.lajkry?.dlugosc;
+  if (pora()) await oddechKroku(); if (!dl || dl === "krotkie" || dl === "udo") return; // 1.6.6: krótkie i do połowy uda kończą się równo z nogawką (cięcie z stworzModel)
+  if (pora()) await oddechKroku(); const kolor = (ub.spodnieBramkarza ?? ub.lajkry)!.kolor;
+  if (pora()) await oddechKroku(); const ciecie = ciecieLajkr(ub.sedzia ? "spodnie" : dl, Math.round((rig.faza ?? 0) * 1e6)); // długość z DNA (faza ruchu = hasz osoby); 2.2.0: zawodnik — nigdy spod spodenek, sędzia w chłodzie — do kostki
+  if (pora()) await oddechKroku(); const c = new THREE.Color(kolor);
+  if (pora()) await oddechKroku(); rig.korzen.traverse((o) => {
+    const sm = o as THREE.Mesh; if (!sm.isMesh) return;
+    if (sm.userData.czesc === "Skora" || sm.userData.czesc === "SkoraLod") { const U = lajkryWSkorze(sm.material as THREE.Material); U.uLajk.value.copy(c); U.uCut.value = ciecie; }
+    // 1.6.3: getr opuszczony/zrolowany — nad nim lajkry (długie do kostki), nie skóra łydki
+    if (sm.userData.czesc === "Getry" && !getrZeSkory4k(rig)) /* 2.2.0: przy getrze z powierzchni nogi lajkry rysuje sama skóra — druga warstwa świeciła na szaro */ (sm.material as THREE.Material).userData.uLajG?.value.set(c.r, c.g, c.b, ciecie);
+  });
+}
 
 // ——— wierzch: kurtka / parka / bluza / bezrękawnik / znacznik (wspólne materiały wg koloru) ———
 const matWierzchu = new Map<string, THREE.Material>();
@@ -219,6 +239,33 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
   koszulkaPodWierzchem(rig, true); // 2.1.11: kurtka / znacznik na spodenkach, nie wpuszczone w spodenki jak koszulka meczowa
   znakiWierzchu(rig, w, herb);
   wierzchZDaleka(rig, w); // 2.2.0: znacznik i kurtka także z daleka
+}
+/** nalozWierzch w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function nalozWierzchKroki(rig: Rig | undefined, w: Wierzch | null, lekka = false, herb?: string, /** rezerwowy na ławce: długi płaszcz zastępuje pikowana kurtka do bioder — widać oba kolana */ siedzi = false) {
+  if (!rig) return;
+  if (pora()) await oddechKroku(); if (!w) { if (pora()) await oddechKroku(); zdejmijWierzch(rig); if (pora()) await oddechKroku(); return; }
+  if (pora()) await oddechKroku(); usunZnakiWierzchu(rig); if (pora()) await oddechKroku(); zdejmijOdziez(rig);
+  // 2.2.0: prawdziwa bryła (kurtka, płaszcz ławkowy, bluza, siatkowa kamizelka bez rękawów); słaby telefon i dawny model — jak dotąd kolor siatki
+  if (pora()) await oddechKroku(); if ((!lekka || w.rodzaj === "znacznik") && (await zalozOdziezKroki(rig, siedzi && w.rodzaj === "parka" ? "kurtkaLawka" : KROJ_WIERZCHU[w.rodzaj], koloryOdziezy(w.kolor, w.dodatek)))) {
+    if (pora()) await oddechKroku(); if (w.pod && !lekka) (await zalozOdziezKroki(rig, w.pod.rodzaj === "bluza" ? "bluza" : "kurtka", koloryOdziezy(w.pod.kolor, w.pod.kolor)));
+    // scalona siatka z daleka: kolor tego, co leży na ciele — pod kamizelką bez rękawów koszulka albo bluza, nie sama kamizelka
+    if (pora()) await oddechKroku(); const bez = w.rodzaj === "znacznik" || w.rodzaj === "bezrekawnik"; if (pora()) await oddechKroku(); wierzchZDaleka(rig, !bez ? w : w.pod ? { ...w, rodzaj: "bluza", kolor: w.pod.kolor, rekaw: "dlugi", pod: null } : null); if (pora()) await oddechKroku(); nadrukPlecowPodWierzchem(rig, true); if (pora()) await oddechKroku(); koszulkaPodWierzchem(rig, true); if (pora()) await oddechKroku(); znakiWierzchu(rig, w, herb);
+    if (pora()) await oddechKroku(); const gps = rig.korzen.getObjectByName("modulGps"); if (pora()) await oddechKroku(); if (gps) gps.visible = false; if (pora()) await oddechKroku(); return;
+  }
+  if (pora()) await oddechKroku(); const mat = materialWierzchu(w, lekka);
+  // 1.6.3: znacznik na bluzie/kurtce (chłód) — tułów w kolorze znacznika, rękawy w kolorze warstwy pod spodem
+  if (pora()) await oddechKroku(); const matRek = w.pod ? materialWierzchu({ ...w, rodzaj: w.pod.rodzaj, kolor: w.pod.kolor, pod: null }, lekka) : mat;
+  if (pora()) await oddechKroku(); rig.korzen.traverse((o) => {
+    const sm = o as THREE.Mesh; const cz = sm.userData?.czesc as string | undefined; if (!sm.isMesh || !cz || !CZESCI_WIERZCHU.has(cz)) return;
+    const orig = (sm.userData.matOrig ??= sm.material) as THREE.Material;
+    const zakryj = cz === "Koszulka" || cz === "LacznikRekawa" || (cz === "Przedramie" && w.rekaw === "dlugi") || (w.dlugi && (cz === "Spodenki" || cz === "Lajkry"));
+    sm.material = zakryj ? (cz === "Przedramie" ? matRek : mat) : orig;
+  });
+  if (pora()) await oddechKroku(); const gps = rig.korzen.getObjectByName("modulGps"); if (pora()) await oddechKroku(); if (gps) gps.visible = false; // 1.19 C: moduł GPS pod kurtką niewidoczny
+  if (pora()) await oddechKroku(); nadrukPlecowPodWierzchem(rig, true);
+  if (pora()) await oddechKroku(); koszulkaPodWierzchem(rig, true); // 2.1.11: kurtka / znacznik na spodenkach, nie wpuszczone w spodenki jak koszulka meczowa
+  if (pora()) await oddechKroku(); znakiWierzchu(rig, w, herb);
+  if (pora()) await oddechKroku(); wierzchZDaleka(rig, w); // 2.2.0: znacznik i kurtka także z daleka
 }
 /** 2.2.0: wierzch na planie średnim i dalekim (kamera TV) — kolory scalonych siatek osoby (wierzchLod); null — z powrotem strój meczowy. */
 function wierzchZDaleka(rig: Rig, w: Wierzch | null): void {
@@ -444,6 +491,50 @@ function getryKompletu(rig: Rig, ub: Ubior) {
 
   });
 }
+/** getryKompletu w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function getryKompletuKroki(rig: Rig, ub: Ubior) {
+  const n = ub.nogi!; if (pora()) await oddechKroku(); const kolor = new THREE.Color(ub.getry.kolor);
+  // 2.1.26 [postac] (G47): siatki getra nad kolanem z wariantu UBIORU (nawyk z sprzet3d tylko, gdy ubioru nie ma) — dodawane i usuwane razem z wariantem
+  if (pora()) await oddechKroku(); { if (pora()) await oddechKroku(); let lekka = false; if (pora()) await oddechKroku(); rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.czesc === "Skora") lekka = (m.material as THREE.Material).type === "MeshLambertMaterial"; });
+    if (pora()) await oddechKroku(); getryNadKolanemWariantu(rig, ub.getry.kolor, n.getry.wariant, n.getry.gora, lekka); }
+  if (pora()) await oddechKroku(); (await drzewoKroki(rig.korzen, async (o) => {
+    const sm = o as THREE.Mesh; if (pora()) await oddechKroku(); if (!sm.isMesh) return;
+    if (pora()) await oddechKroku(); const cz = sm.userData.czesc as string | undefined;
+    if (pora()) await oddechKroku(); if (cz === "Skora") { if (pora()) await oddechKroku(); const U = lajkryWSkorze(sm.material as THREE.Material); if (pora()) await oddechKroku(); const pas = pasGetraNaSkorze(rig, n.getry.wariant, n.getry.gora); if (pora()) await oddechKroku(); U.uGetUkryj.value = pas?.ukryj ? 1 : 0; if (pora()) await oddechKroku(); if (pas) { if (pora()) await oddechKroku(); U.uGetK.value.copy(kolor); if (pora()) await oddechKroku(); U.uGetOd.value = pas.od; if (pora()) await oddechKroku(); U.uGetDo.value = pas.do; } /* 2.1.11: do kolana (tuż pod rzepką) i nad kolano — nad siatką getra */ else { if (pora()) await oddechKroku(); U.uGetOd.value = 9; if (pora()) await oddechKroku(); U.uGetDo.value = 9; } }
+    // 2.2.0: plan średni i daleki (kamera TV) pokazuje TEN SAM ubiór nóg co zbliżenie: brzeg getra na wysokości wariantu, dzianina nad
+    // kolanem, długie lajkry (dawniej z daleka każdy miał getr do 0,506 m i gołe kolana — ubiór „przeskakiwał” przy zmianie planu)
+    if (pora()) await oddechKroku(); if (cz === "StrojLod" && getrZeSkory4k(rig)) goraGetraLod(sm.material as THREE.Material).value = Math.min(9, n.getry.wariant === "nadKolano" ? 9 : goraGetra4k(n.getry.wariant, n.getry.gora));
+    if (pora()) await oddechKroku(); if (cz === "SkoraLod") { if (pora()) await oddechKroku(); const L = lajkryWSkorze(sm.material as THREE.Material), nad = n.getry.wariant === "nadKolano"; if (pora()) await oddechKroku(); L.uGetUkryj.value = nad ? 0 : 1; /* skóra pod getrem nie przebija kropkami */ if (pora()) await oddechKroku(); L.uGetK.value.copy(kolor).multiplyScalar(1 / 0.86); if (pora()) await oddechKroku(); L.uGetOd.value = nad ? 0.21 : 0.2; if (pora()) await oddechKroku(); L.uGetDo.value = nad ? n.getry.gora : goraGetra4k(n.getry.wariant, n.getry.gora) - 0.012; }
+    if (pora()) await oddechKroku(); if (cz !== "Getry") return;
+    if (pora()) await oddechKroku(); const U = getryWMaterial(sm.material as THREE.Material);
+    if (pora()) await oddechKroku(); const prog = (rig as { styl?: { getry?: number } }).styl?.getry ?? 9; // próg getra opuszczonego w modelu (DNA) — ten sam co w pilkarzModel
+    if (pora()) await oddechKroku(); const zr = n.getry.wariant === "zrolowane" && prog < 1;
+    if (pora()) await oddechKroku(); const z = zakresNagolennika(n, prog);
+    if (pora()) await oddechKroku(); U.uNag.value.set(z.od, z.do, z.krawedz?.[0] ?? 9, z.krawedz?.[1] ?? 9); if (pora()) await oddechKroku(); U.uNagK.value.set(n.nagolenniki.kolor);
+    // wypukłość (płytka wygięta wokół goleni + pianka): bramkarz 6 mm, mini (≤ 12 cm) 7 mm, pozostali 9 mm — zawsze pod getrem (Przepis 4)
+    if (pora()) await oddechKroku(); U.uNagG.value = ub.rola === "bramkarz" ? 0.006 : n.nagolenniki.wysokoscCm <= 12 ? 0.007 : 0.009; // P20b: wyraźnie wypukła płytka
+    // ochraniacz widoczny nad wałkiem: nadruk, akcent, rękaw/pasek (wsuwany — przezroczysta taśma mocująca u części zawodników)
+    if (pora()) await oddechKroku(); const och = n.nagolenniki, top = z.krawedz?.[1] ?? 9, wsuw = och.model === "wsuwany";
+    if (pora()) await oddechKroku(); const pasekY = !z.krawedz ? 9 : och.model === "zRekawem" ? 9 : wsuw ? ((och.wysokoscCm * 10) % 10 < 5 ? top - 0.018 : 9) : top - 0.022;
+    if (pora()) await oddechKroku(); U.uNagP.value.set(pasekY > (z.krawedz?.[0] ?? 9) + 0.006 ? pasekY : 9, och.model === "zRekawem" && z.krawedz ? 1 : 0, KOD_NADRUKU[och.nadruk ?? "gladki"], (och.model === "zOpaska" || och.model === "zRzepem") && n.markaOpasek ? 1 : 0);
+    if (pora()) await oddechKroku(); U.uNagA.value.set(och.akcent ?? "#ffffff"); if (pora()) await oddechKroku(); U.uPasK.value.set(och.pasek ?? "#d9dde2");
+    if (pora()) await oddechKroku(); U.uBrzeg.value = getrZeSkory4k(rig) && !zr ? goraGetra4k(n.getry.wariant, n.getry.gora) : 9;
+    if (pora()) await oddechKroku(); if (zr) { if (pora()) await oddechKroku(); U.uWal.value.set(prog - 0.018, prog); /* 2.2.0: wałek schodzi do nogi na samym brzegu */ if (pora()) await oddechKroku(); U.uWalK.value.copy(kolor).multiplyScalar(0.74); } else U.uWal.value.set(9, 9);
+    // taśma: na zrolowanym getrze tuż pod wałkiem (trzyma nagolennik mini), inaczej pod kolanem albo przy kostce
+    // 1.6.3: opaska (sock tie) / taśma — nad kostką zawsze, pod kolanem z nawyku; przy zrolowanym getrze tuż pod wałkiem
+    if (pora()) await oddechKroku(); const op = n.opaski, ust = (V: THREE.Vector4, K: THREE.Color, o: typeof op.kolano, y: number) => { if (!o) { V.set(9, 9, 0, 0); return 1; } V.set(y, y + o.szerCm / 100, o.rodzaj === "opaska" ? 1 : 2, o.koniec); K.set(o.kolor); return o.zwoje; };
+    // P20: nadruk marki (opaska — tak, taśma — gładka); tekstura z pamięci podręcznej na markę
+    if (pora()) await oddechKroku(); U.uOpLogo.value = teksturaNapisuMarki(n.markaOpasek ?? op?.kolano?.marka ?? op?.kostka.marka ?? null);
+    // marka TYLKO na opasce; taśma (także ta trzymająca ochraniacz) zawsze gładka — w kolorze części getra (Przepis 4)
+    if (pora()) await oddechKroku(); U.uOpM.value.x = op?.kolano?.rodzaj === "opaska" && op.kolano.marka ? 1 : 0; if (pora()) await oddechKroku(); U.uOpM.value.y = op?.kostka?.rodzaj === "opaska" && op.kostka.marka ? 1 : 0;
+    // P20b: wysokości pasów z płytki ochraniacza (silnik: pozycjeOpasek) — z bieżącym progiem zrolowanego getra postaci
+    if (pora()) await oddechKroku(); const poz = pozycjeOpasek(n, prog);
+    if (pora()) await oddechKroku(); U.uOpZ.value.set(ust(U.uOpN.value, U.uOpNK.value, op?.kolano ?? null, poz.kolano ?? 9), ust(U.uOpK.value, U.uOpKK.value, op?.kostka ?? null, poz.kostka));
+    if (pora()) await oddechKroku(); if (ub.sedzia) { if (pora()) await oddechKroku(); U.uNag.value.set(9, 9, 9, 9); if (pora()) await oddechKroku(); U.uNagG.value = 0; if (pora()) await oddechKroku(); U.uNagP.value.set(9, 0, 0, 0); if (pora()) await oddechKroku(); U.uOpK.value.set(9, 9, 0, 0); if (pora()) await oddechKroku(); U.uOpN.value.set(9, 9, 0, 0); if (pora()) await oddechKroku(); U.uOpM.value.x = U.uOpM.value.y = 0; if (pora()) await oddechKroku(); for (const st of sm.children.filter((c) => c.name === "opaskiP20b")) { if (poraP(kL0_)) await oddechKroku(); sm.remove(st); } if (pora()) await oddechKroku(); return; } // 2.2.0: gładki getr sędziego
+    if (pora()) await oddechKroku(); (await zalozOpaskiKroki(sm as THREE.SkinnedMesh, U, n, poz, z, (sm.material as THREE.Material).type === "MeshLambertMaterial"));
+
+  }));
+}
 
 // ——— P20b: opaska/taśma jako odstająca siatka-pierścień (opaski3d.ts) — materiał rysuje ten sam OPASKA_GLSL z tych samych uniformów ———
 /** Materiał pierścienia opasek postaci (uniformy wspólne z getrem — kolor, marka, rzep, zwoje) — opaski3d.materialPierscienia
@@ -472,6 +563,29 @@ function zalozOpaski(sm: THREE.SkinnedMesh, U: UniformyGetrow, n: NonNullable<Ub
   r.frustumCulled = sm.frustumCulled; r.boundingSphere = sm.boundingSphere?.clone() ?? null; r.castShadow = false; r.receiveShadow = sm.receiveShadow;
   r.userData.czesc = "Opaski";
   sm.add(r);
+}
+/** zalozOpaski w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function zalozOpaskiKroki(sm: THREE.SkinnedMesh, U: UniformyGetrow, n: NonNullable<Ubior["nogi"]>, poz: { kolano: number | null; kostka: number }, z: { od: number; do: number }, lekka: boolean) {
+  for (const st of sm.children.filter((c) => c.name === "opaskiP20b") as THREE.SkinnedMesh[]) { if (poraP(kL2_)) await oddechKroku();  sm.remove(st); if (poraP(kL1_)) await oddechKroku(); if (st.geometry.userData.osobista) st.geometry.dispose(); }
+  if (pora()) await oddechKroku(); if (!sm.isSkinnedMesh || !sm.skeleton) return;
+  if (pora()) await oddechKroku(); const zrodlo = (sm.geometry.userData.zageszczona as THREE.BufferGeometry | undefined) ?? sm.geometry;
+  if (pora()) await oddechKroku(); if (!zrodlo.getAttribute("skinIndex")) return;
+  if (pora()) await oddechKroku(); const gesty = (await zageszczonyGetrKroki(zrodlo, zrodlo.userData.zeSkory ? 2 : lekka ? 4 : 5)); // G135 cz. 5: getr z powierzchni nogi jest już gęsty (skóra LOD 0)
+  // 2.2.0: budowa osoby (te same morfy co skóra) także na zagęszczonym getrze i opasce — bez niej getr odstawał od umięśnionej nogi
+  if (pora()) await oddechKroku(); const ud = sm.userData as { wplywyBudowy?: number[] }; if (pora()) await oddechKroku(); if (sm.geometry === zrodlo || !ud.wplywyBudowy) ud.wplywyBudowy = Array.from(sm.morphTargetInfluences ?? []);
+  if (pora()) await oddechKroku(); const ksztalt = (m: THREE.SkinnedMesh, g: THREE.BufferGeometry) => { const o = naKsztaltOsoby(g, zrodlo, ud.wplywyBudowy); if (m.geometry !== o && m.geometry?.userData.osobista) m.geometry.dispose(); m.geometry = o; m.morphTargetDictionary = {}; m.morphTargetInfluences = o === g ? [] : [1]; };
+  if (pora()) await oddechKroku(); ksztalt(sm, gesty);
+  if (pora()) await oddechKroku(); const pasy: PasOpaski[] = [];
+  if (pora()) await oddechKroku(); const dodaj = (o: NonNullable<typeof n.opaski.kolano>, y: number, i: 0 | 1) => pasy.push({ y0: y, y1: y + o.szerCm / 100, rodzaj: o.rodzaj === "opaska" ? 1 : 2, zw: o.zwoje, i });
+  if (pora()) await oddechKroku(); if (n.opaski.kolano && poz.kolano != null) dodaj(n.opaski.kolano, poz.kolano, 0);
+  if (pora()) await oddechKroku(); dodaj(n.opaski.kostka, poz.kostka, 1);
+  if (pora()) await oddechKroku(); const geo = geometriaOpasek(gesty, pasy, { od: z.od, do: z.do, g: U.uNagG.value });
+  if (pora()) await oddechKroku(); if (!geo) return;
+  if (pora()) await oddechKroku(); const r = new THREE.SkinnedMesh(geo, materialOpasek(U, lekka)); if (pora()) await oddechKroku(); r.name = "opaskiP20b"; if (pora()) await oddechKroku(); ksztalt(r, geo);
+  if (pora()) await oddechKroku(); r.bind(sm.skeleton, sm.bindMatrix); if (pora()) await oddechKroku(); r.bindMode = sm.bindMode;
+  if (pora()) await oddechKroku(); r.frustumCulled = sm.frustumCulled; if (pora()) await oddechKroku(); r.boundingSphere = sm.boundingSphere?.clone() ?? null; if (pora()) await oddechKroku(); r.castShadow = false; if (pora()) await oddechKroku(); r.receiveShadow = sm.receiveShadow;
+  if (pora()) await oddechKroku(); r.userData.czesc = "Opaski";
+  if (pora()) await oddechKroku(); sm.add(r);
 }
 
 // ——— czapka z daszkiem bramkarza (razące słońce; IFAB 4.4): półkula + daszek przypięte do kości głowy ———
