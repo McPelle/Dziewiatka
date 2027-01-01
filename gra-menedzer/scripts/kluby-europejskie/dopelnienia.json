@@ -1402,7 +1402,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f4d81c",
+     "kolor2": "#1a1a1c",
+     "kolnierz": "okragly",
+     "spodenki": "#f4d81c",
+     "getry": "#f4d81c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.footyheadlines.com/6733567023/mjallby-aif-26-27-europa-kits-released.html",
@@ -2969,7 +2981,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f0641c",
+     "kolor2": "#1c2448",
+     "kolnierz": "v",
+     "spodenki": "#f0641c",
+     "getry": "#f0641c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://ibfk.com.tr/a-takim"
@@ -3143,7 +3167,20 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#1c8a40",
+     "wzor": "pasy",
+     "kolor2": "#1a1a1c",
+     "kolnierz": "polo",
+     "spodenki": "#1c8a40",
+     "getry": "#1c8a40",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.gais.se/vara-lag/laget"
@@ -3478,7 +3515,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#e8281c",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#e8281c",
+     "getry": "#e8281c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://fkvelez.ba/prvi-tim/"
@@ -3713,6 +3762,28 @@
   "miasto": {
    "v": "Borysów",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#2a50c8",
+     "wzor": "pasy",
+     "kolor2": "#f0d83c",
+     "kolnierz": "v",
+     "spodenki": "#2a50c8",
+     "getry": "#2a50c8",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://fcbate.by/team/base"
+   ],
+   "data": "2027-01-01"
   }
  },
  "AND-atletic-club-d-escaldes": {
@@ -6462,7 +6533,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f4d81c",
+     "kolor2": "#1a1a1c",
+     "kolnierz": "v",
+     "spodenki": "#f4d81c",
+     "getry": "#f4d81c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.footyheadlines.com/9880978945/if-elfsborg-2026-away-kit-released.html",
@@ -6555,6 +6638,27 @@
   "miasto": {
    "v": "Solna",
    "zr": "https://en.wikipedia.org/wiki/AIK_Fotboll (siedziba klubu)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#1a1a1c",
+     "kolor2": "#e0c03c",
+     "kolnierz": "polo",
+     "spodenki": "#1a1a1c",
+     "getry": "#1a1a1c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.aikfotboll.se/herrar/truppen"
+   ],
+   "data": "2027-01-01"
   }
  },
  "BLR-shakhtior-saligorsk": {
@@ -7527,7 +7631,20 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f0b83c",
+     "wzor": "pasy",
+     "kolor2": "#2a5ab0",
+     "kolnierz": "v",
+     "spodenki": "#f0b83c",
+     "getry": "#f0b83c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://apoelfc.com.cy/podosfairistes"
@@ -11214,7 +11331,20 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#d01c30",
+     "wzor": "rekawy",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#d01c30",
+     "getry": "#d01c30",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.footyheadlines.com/2026/05/nike-az-alkmaar-26-27-away-kit.html",
@@ -11235,10 +11365,24 @@
      "spodenki": "#f7f7f5",
      "getry": "#f7f7f5",
      "opis": "Wyjazdowy 2026/27"
+    },
+    "domowy": {
+     "koszulka": "#d0a03c",
+     "wzor": "pasy",
+     "kolor2": "#1a1a1c",
+     "kolnierz": "polo",
+     "spodenki": "#d0a03c",
+     "getry": "#d0a03c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
     }
    },
    "zr": [
-    "https://www.footyheadlines.com/7590916641/vitesse-26-27-away-kit-released.html"
+    "https://www.footyheadlines.com/7590916641/vitesse-26-27-away-kit-released.html",
+    "https://www.vitesse.nl/teams/eerste-selectie"
    ],
    "data": "2027-01-01"
   }
@@ -12115,7 +12259,20 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#1a1a1c",
+     "wzor": "pasy",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#1a1a1c",
+     "getry": "#1a1a1c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.paokfc.gr/a-omada/a-omada/a-team-roster/"
@@ -12190,7 +12347,20 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#d8242c",
+     "wzor": "polowki",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#d8242c",
+     "getry": "#d8242c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.fkvojvodina.rs/prvi-tim/igraci/"
@@ -12215,7 +12385,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#1c2a50",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#1c2a50",
+     "getry": "#1c2a50",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.fktsc.com/a-tim/"
@@ -12240,7 +12422,20 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#3aa0e0",
+     "wzor": "pasy",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#3aa0e0",
+     "getry": "#3aa0e0",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.ucv1948.ro/echipa"
@@ -12264,7 +12459,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasyPoziome",
+     "kolor2": "#2a9a4a",
+     "kolnierz": "polo",
+     "spodenki": "#1a1a1c",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://chernomorepfc.bg/otborat/"
@@ -12289,7 +12496,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#d81c2c",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#d81c2c",
+     "getry": "#d81c2c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.sligorovers.com/list/mens/"
@@ -12314,7 +12533,20 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#b8e03c",
+     "wzor": "rekawy",
+     "kolor2": "#1a7a4a",
+     "kolnierz": "v",
+     "spodenki": "#b8e03c",
+     "getry": "#b8e03c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.aek.com.cy/podosfairo/roster"
@@ -12339,7 +12571,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f4e02c",
+     "kolor2": "#1a1a1c",
+     "kolnierz": "okragly",
+     "spodenki": "#f4e02c",
+     "getry": "#f4e02c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://fc-sheriff.com/ru/team/sheriff"
@@ -12364,7 +12608,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#1e1e20",
+     "kolor2": "#d0b070",
+     "kolnierz": "v",
+     "spodenki": "#1e1e20",
+     "getry": "#1e1e20",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://valmierafc.com/team/"
@@ -12389,7 +12645,20 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasy",
+     "kolor2": "#1a1a1c",
+     "kolnierz": "v",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.vepsu.fi/joukkueet/joukkue-miehet/"
@@ -12414,7 +12683,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#1c8a50",
+     "kolnierz": "polo",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://tnsfc.co.uk/player-profiles/"
@@ -12443,6 +12724,98 @@
    },
    "zr": [
     "https://fk-buducnost.me/prvi-tim/"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "BEL-sint-truiden": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#f4e02c",
+     "wzor": "prazki",
+     "kolor2": "#1c6ab8",
+     "kolnierz": "v",
+     "spodenki": "#1c6ab8",
+     "getry": "#f4e02c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.stvv.com/nl/teams?team=first_team"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "NOR-molde-fk": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#1c34b8",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#1c34b8",
+     "getry": "#1c34b8",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.moldefk.no/lag"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "NOR-fredrikstad-fk": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#d8242c",
+     "kolnierz": "polo",
+     "spodenki": "#d8242c",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.fredrikstadfk.no/lag"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "FIN-hjk-helsinki": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#2a4ac0",
+     "wzor": "pasy",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#2a4ac0",
+     "getry": "#2a4ac0",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.hjk.fi/miehet/"
    ],
    "data": "2027-01-01"
   }
