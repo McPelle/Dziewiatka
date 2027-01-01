@@ -17,6 +17,16 @@ export function meczeDomowe(s: StanGry, k: Klub, kolejka: number): { pierwszy: b
   return { pierwszy: kolejka <= dom[0], ostatni: kolejka >= dom[dom.length - 1], nr, ile: dom.length };
 }
 
+const _pkt = new WeakMap<object, { n: number; m: Map<string, [number, number]> }>();
+/** PK38: mecz o coś w tabeli — od dwóch piątych sezonu, gdy obie drużyny są obok siebie na szczycie albo na dole i dzieli je najwyżej 6 punktów (próg: MODEL). */
+export function stawkaTabeli(s: StanGry, k: Klub, rywal: Klub): string | null {
+  const l = s.ligi[k.poziom - 1]; if (!l || k.poziom !== rywal.poziom || !l.wyniki?.length || !l.terminarz?.length || l.wyniki.length < l.terminarz.length * 0.4) return null;
+  let c = _pkt.get(l); if (!c || c.n !== l.wyniki.length) { const m = new Map<string, [number, number]>(l.kluby.map((id) => [id, [0, 0]])); for (const kol of l.wyniki) for (const w of kol) { if (w.anulowany) continue; const d = m.get(w.dom), g = m.get(w.gosc); if (!d || !g) continue; const r = Math.sign(w.gd - w.gg); d[0] += r > 0 ? 3 : r ? 0 : 1; g[0] += r < 0 ? 3 : r ? 0 : 1; d[1] += w.gd - w.gg; g[1] += w.gg - w.gd; } c = { n: l.wyniki.length, m }; _pkt.set(l, c); }
+  const a = c.m.get(k.id), b = c.m.get(rywal.id); if (!a || !b || Math.abs(a[0] - b[0]) > 6) return null;
+  const msc = (x: [number, number]) => { let n = 1; for (const y of c!.m.values()) if (y[0] > x[0] || (y[0] === x[0] && y[1] > x[1])) n++; return n; }, pa = msc(a), pb = msc(b), ile = l.kluby.length;
+  if (pa <= 4 && pb <= 4) return k.poziom === 1 ? `mecz na szczycie tabeli ${zKlubem(rywal.nazwa)}` : `mecz o awans ${zKlubem(rywal.nazwa)}`;
+  return ile >= 10 && pa > ile - 5 && pb > ile - 5 ? `mecz o utrzymanie ${zKlubem(rywal.nazwa)}` : null; }
+
 export interface OpcjeOkazji { derby?: string | null; zgoda?: string | null; puchar?: boolean; /** mecz finałowy pucharu */ final?: boolean; wyjazd?: boolean; kolejka?: number; legenda?: Okazja["legenda"] }
 
 /** Legenda kończąca karierę: z muzeum klubu (gracz) albo weteran 34+ z dorobkiem 150+ meczów w klubie (każdy klub). */
@@ -61,6 +71,7 @@ export function okazjeMeczu(s: StanGry, k: Klub, rywal: Klub, o: OpcjeOkazji = {
   if (dm.pierwszy || kol === 0) out.push({ typ: "start_sezonu", opis: "pierwszy mecz sezonu", waga: 0.55 });
   if (o.puchar) out.push({ typ: "puchar", opis: `${o.final ? "finał pucharu" : "mecz pucharowy"} ${zKlubem(rywal.nazwa)}`, waga: o.final ? 1.1 : rywal.poziom < k.poziom ? 0.85 : 0.45, rywal: rywal.nazwa });
   else if (rywal.poziom < k.poziom || ((rywal.renoma ?? 0) > 0.75 && (rywal.renoma ?? 0) > (k.renoma ?? 0) + 0.15)) out.push({ typ: "wielki_mecz", opis: `wielki mecz ${zKlubem(rywal.nazwa)}`, waga: 0.6, rywal: rywal.nazwa });
+  else { const st = stawkaTabeli(s, k, rywal); if (st) out.push({ typ: "wielki_mecz", opis: st, waga: 0.65, rywal: rywal.nazwa }); }
   if (hasz(`pam:${k.id}:${s.sezon}:${kol}`) % 40 === 0) out.push({ typ: "pamiec", opis: "pamięć zmarłego kibica", waga: 0.8 });
   out.push({ typ: "prezentacja", opis: "mecz ligowy — prezentacja barw", waga: 0.1 });
   return out.sort((a, b) => b.waga - a.waga);

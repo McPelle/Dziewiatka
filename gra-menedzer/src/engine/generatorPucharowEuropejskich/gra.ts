@@ -41,6 +41,8 @@ import { kalendarzKMS } from "../klubowyMs";
 import { przedMeczemUefa } from "./przedmeczowe";
 import { asystentMeczu } from "../generatorTaktyki"; // asystent AUTO na mecz UEFA
 import { imieINazwisko } from "../odmiana";
+import { planOpraw } from "../oprawy";
+import { kulturaTrybun } from "../flagi";
 import { kompaktZdarzen } from "../zdarzeniaKompakt";
 import { odmSlowo } from "../losuj";
 import { bezImiennika } from "../osobyGenerowane/realne";
@@ -465,6 +467,9 @@ function grajGraczaMecz(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst, rywId:
   try { generujKonferencje(s, my, oni, false, w); } catch { /* konferencja UEFA */ }
   const kl = s.kluby[moj]; kl.renoma = Math.min(1, kl.renoma + (my > oni ? 0.004 : my === oni ? 0.002 : 0.001));
   if (s.zaufanieKibicow != null) s.zaufanieKibicow = Math.max(0, Math.min(100, s.zaufanieKibicow + (my > oni ? 2 : my < oni ? -1 : 0)));
+  if (!liveOk && (m.widzowie ?? 0) > 0) { // PK38: oprawy także w meczu rozegranym bez oglądania (na żywo układa je MeczNaZywo); kary UEFA liczy uzupelnijMecz — tu sam pokaz
+    const kd = s.kluby[domId], kg = s.kluby[goscId], zakaz = !uSiebie && zakazWyjazduUefa(s, moj);
+    if (kd && kg) for (const p of planOpraw(s, kd, kg, { derby: null, zgoda: null, puchar: true, final: m.e === "F", gosci: zakaz ? 0 : Math.round(kd.pojemnosc * 0.05), silaD: kulturaTrybun(s, kd).pirotechnika, silaG: kulturaTrybun(s, kg).pirotechnika, widzowie: m.widzowie })) if ((p.sektor === "gospodarzy") === uSiebie) wiad(s, `🎆 ${p.min >= 46 ? "Po przerwie — " : ""}Oprawa naszych kibiców (${NAZWA_R[m.r]}): ${p.o.opis}`); }
   if (!uSiebie && m.e !== "F" && zakazWyjazduUefa(s, moj)) wiad(s, `🚫 Wyjazd kibiców: zakaz UEFA — bez biletów do sektora gości na ten mecz.`);
   else if (!uSiebie && m.e !== "F") { const kr = klubPoId(rk); const pojR = kr?.pojemnosc ?? s.kluby[rywId]?.pojemnosc ?? 20000; const sektor = Math.ceil(pojR * ZASADY_MECZU.sektorGosci); const jedzie = Math.min(sektor, Math.round(sektor * (0.3 + Math.random() * 0.7))); wiad(s, `🚌 Wyjazd kibiców: ${jedzie.toLocaleString("pl-PL")} ${odmSlowo(jedzie, "fan", "fanów", "fanów")} w sektorze gości (UEFA: min. 5% pojemności = ${sektor.toLocaleString("pl-PL")} ${odmSlowo(sektor, "miejsce", "miejsca", "miejsc")}, bilet maks. ${ZASADY_MECZU.maksBiletGosci} €).`); }
   const rywN = sz.uczestnicy[rk]?.nazwa ?? s.kluby[rywId]?.nazwa;

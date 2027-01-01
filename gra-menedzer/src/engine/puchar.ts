@@ -609,6 +609,10 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
       wiadomosc(s, `🚌 Kibicowski wyjazd życia ${s.kluby[rywalId].miasto ? doMiejscowosci(s.kluby[rywalId].miasto) : `na mecz ${zKlubem(s.kluby[rywalId].nazwa)}`} (${d} km) na Puchar Polski — gorący doping z sektora gości (zaufanie +3, koszt oprawy/dojazdu ${zl(koszt)}).`);
     }
   }
+  { // PK38: oprawy w głównej fazie pucharu z rywalem z tej samej albo wyższej ligi, u siebie i na wyjeździe (wielki mecz u siebie — wyżej; na żywo układa je MeczNaZywo)
+    const kd = s.kluby[uSiebie ? s.mojKlub : rywalId], kg = s.kluby[uSiebie ? rywalId : s.mojKlub], rw = s.kluby[rywalId], mk = s.kluby[s.mojKlub];
+    if (!liveOk && p.faza === "glowny" && kd && kg && rw.poziom <= mk.poziom && !(uSiebie && rw.poziom < mk.poziom) && !kd.sankcje?.stadionZamkniety && !(uSiebie && (s.zakazTrybun ?? 0) > 0)) for (const o of planOpraw(s, kd, kg, { derby: null, zgoda: zgodaKibicow(s, kd, kg), puchar: true, final: finalGracza(s, p), gosci: Math.round(kd.pojemnosc * 0.06), silaD: kulturaTrybun(s, kd).pirotechnika, silaG: kulturaTrybun(s, kg).pirotechnika })) if ((o.sektor === "gospodarzy") === uSiebie) { const kara = o.o.pirotechnika ? karaZaOprawe(s, kd, kg, mk, o.min, przerwaPokazu(o.o)) : 0;
+      wiadomosc(s, `🎆 ${o.min >= 46 ? "Po przerwie — " : ""}Oprawa naszych kibiców w pucharze: ${o.o.opis}${kara ? ` Kara za pirotechnikę: ${zl(kara)}.` : ""}`); } }
   { // ZG3: zgody i kosy na trybunach także w pucharze (ta sama lista co na żywo i w 3D); finał główny — odległości do Warszawy
     const kd = s.kluby[uSiebie ? s.mojKlub : rywalId], kg = s.kluby[uSiebie ? rywalId : s.mojKlub];
     if (!liveOk && kd && kg && !kd.sankcje?.stadionZamkniety && !(uSiebie && (s.zakazTrybun ?? 0) > 0)) { const op = opisWsparcia(kd, kg, wsparcieMeczu(s, kd, kg, finalGlowny ? { miejsce: { miasto: "Warszawa", woj: "mazowieckie" } } : {})); if (op) wiadomosc(s, op); } }
