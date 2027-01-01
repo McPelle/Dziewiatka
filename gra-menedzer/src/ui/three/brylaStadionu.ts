@@ -123,23 +123,25 @@ export function dachMembrany(g: Geo, gP: Geo | null, s: SciezkaBryly, n: number,
 /** Dach płaski od krawędzi trybuny do elewacji: poliwęglan przy boisku, dalej blacha; pod spodem wsporniki kratowe. */
 export function dachPlaski(g: Geo, gP: Geo | null, s: SciezkaBryly, obrys: P2[], uF: number, uT: number, zapas: number, maks: number, wych: number, yF: number, maszty: boolean, d: NonNullable<BrylaStadionu["dachPlaski"]>, snieg: boolean, lekka: boolean, konce?: [KoniecElewacji, KoniecElewacji]) {
   const K = kolor(snieg ? "#f1f4f7" : d.kol), S = kolor(d.kol).multiplyScalar(0.86), D = kolor(d.dzwigar), P = kolor(snieg ? "#eef2f5" : "#cfd9de"), ts = podzial(s, 6), zas = zasiegElewacji(s, obrys, uT, zapas, maks, konce), ob = (t: number) => Math.max(zas.tyl(t), zas.ob(t) + wych), uZ = ts.map(ob);
-  const y = (u: number, z: number) => yF + (d.wznos * (u - uF)) / Math.max(1, z - uF), uM = uF + (uT - uF) * d.poliweglan;
+  const y = (u: number, z: number) => yF + (d.wznos * (u - uF)) / Math.max(1, z - uF);
+  /** granica poliwęglanu i blachy: w narożniku przechodzi płynnie między głębokościami sąsiednich boków (dawniej schodek na styku) */
+  const uMt = ts.map((t) => uF + (zas.tyl(t) - 1 - uF) * d.poliweglan);
   // światło połaci ze spadku dachu i kierunku obrysu (jak na powłoce), nie z płaskich trójkątów — na łuku narożnika niskie słońce robiło duże trójkątne łaty
   const nor = ts.map((t, i): V3 => { const m = s.map(t, uT, 0), [x, z] = kierunekObrysu(obrys, m[0], m[2]), sp = d.wznos / Math.max(1, uZ[i] - uF), l = Math.hypot(sp, 1); return [(-sp * x) / l, 1 / l, (-sp * z) / l]; });
   for (let i = 0; i < ts.length - 1; i++) {
-    const nA = nor[i], nB = nor[i + 1];
+    const nA = nor[i], nB = nor[i + 1], uMa = uMt[i], uMb = uMt[i + 1];
     const a = ts[i], b = ts[i + 1], za = uZ[i], zb = uZ[i + 1], p = (t: number, u: number, z: number, o = 0) => s.map(t, u, y(u, z) + o);
-    if (uM > uF + 0.1) quadN(gP ?? g, p(a, uF, za), p(b, uF, zb), p(b, uM, zb), p(a, uM, za), nA, nB, nB, nA, P);
+    if (Math.max(uMa, uMb) > uF + 0.1) quadN(gP ?? g, p(a, uF, za), p(b, uF, zb), p(b, uMb, zb), p(a, uMa, za), nA, nB, nB, nA, P);
     // połać z płyt: pasy w poprzek o lekko różnych odcieniach, rynna przy elewacji i przy pasie przezroczystym; zaplecze — osobny, niższy dach
     const gz = d.zaplecze ? uT + d.zaplecze.od : Infinity, ka = Math.min(za, gz), kb = Math.min(zb, gz), PAS = lekka ? 2 : 4; g.rodzaj = 1;
-    for (let q = 0; q < PAS; q++) { const f0 = q / PAS, f1 = (q + 1) / PAS, ton = K.clone().multiplyScalar(0.93 + 0.07 * (((i * 7 + q * 3) % 5) / 4)); quadN(g, p(a, uM + (ka - uM) * f0, za), p(b, uM + (kb - uM) * f0, zb), p(b, uM + (kb - uM) * f1, zb), p(a, uM + (ka - uM) * f1, za), nA, nB, nB, nA, ton); }
+    for (let q = 0; q < PAS; q++) { const f0 = q / PAS, f1 = (q + 1) / PAS, ton = K.clone().multiplyScalar(0.93 + 0.07 * (((i * 7 + q * 3) % 5) / 4)); quadN(g, p(a, uMa + (ka - uMa) * f0, za), p(b, uMb + (kb - uMb) * f0, zb), p(b, uMb + (kb - uMb) * f1, zb), p(a, uMa + (ka - uMa) * f1, za), nA, nB, nB, nA, ton); }
     if (za > gz || zb > gz) {
       const Z = kolor(snieg ? "#eef1f4" : d.zaplecze!.kol), n = d.zaplecze!.nizej; quadN(g, p(a, ka, za, -n), p(b, kb, zb, -n), p(b, zb, zb, -n), p(a, za, za, -n), nA, nB, nB, nA, Z); g.rodzaj = 0; g.quad(p(a, ka, za, -n), p(b, kb, zb, -n), p(b, kb, zb), p(a, ka, za), K);
     } else if (!lekka) { g.rodzaj = 0; const R = K.clone().multiplyScalar(0.55); g.quad(p(a, za - 1, za, 0.03), p(b, zb - 1, zb, 0.03), p(b, zb - 0.4, zb, 0.03), p(a, za - 0.4, za, 0.03), R); }
-    if (!lekka) { g.rodzaj = 0; belka(g, p(a, uM, za, 0.05), p(a, ka, za, 0.05), 0.14, K.clone().multiplyScalar(0.72)); }
-    g.rodzaj = 1; quadN(g, p(a, za, za, -0.5), p(b, zb, zb, -0.5), p(b, uM, zb, -0.5), p(a, uM, za, -0.5), nA, nB, nB, nA, S); g.rodzaj = 0;
+    if (!lekka) { g.rodzaj = 0; belka(g, p(a, uMa, za, 0.05), p(a, ka, za, 0.05), 0.14, K.clone().multiplyScalar(0.72)); }
+    g.rodzaj = 1; quadN(g, p(a, za, za, -0.5), p(b, zb, zb, -0.5), p(b, uMb, zb, -0.5), p(a, uMa, za, -0.5), nA, nB, nB, nA, S); g.rodzaj = 0;
     g.quad(p(a, uF, za, -0.55), p(b, uF, zb, -0.55), p(b, uF, zb, 0.15), p(a, uF, za, 0.15), K); g.quad(p(a, za, za, -0.55), p(b, zb, zb, -0.55), p(b, zb, zb, 0.3), p(a, za, za, 0.3), K);
-    belka(g, p(a, uM, za, -0.3), p(b, uM, zb, -0.3), 0.3, D);
+    belka(g, p(a, uMa, za, -0.3), p(b, uMb, zb, -0.3), 0.3, D);
     if (!lekka) for (const f of [0.3, 0.6]) { const u = uF + (uT - uF) * f; belka(g, p(a, u, za, -0.65), p(b, u, zb, -0.65), 0.2, D); }
   }
   // wsporniki: pas dolny schodzi ku słupowi za ostatnim rzędem
