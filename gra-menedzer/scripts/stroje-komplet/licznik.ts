@@ -36,5 +36,6 @@ export function tabela(L = licz()): string {
 }
 if (process.argv[1]?.endsWith("licznik.ts")) {
   const t = tabela(); console.log(t);
+  const zK = Object.entries(STROJE_BRAMKARZY).flatMap(([n, L]) => L.filter((x) => x.zKoszulki).map(() => n)); console.log(`bramkarskie polskich klubów ze zdjęcia samej koszulki (spodenki i getry przyjęte): ${zK.length} — ${[...new Set(zK)].join(", ")}`);
   if (process.argv.includes("--zapisz")) writeFileSync(path.resolve(__dirname, "../../docs/LICZBY_STROJOW.md"), `# Stroje w grze — ile prawdziwych (3 z pola i 3 bramkarskie na drużynę)\n\nLiczone z danych: \`npx tsx scripts/stroje-komplet/licznik.ts --zapisz\`. „Zdjęcie” — barwy i wzór porównane ze zdjęciem prawdziwego stroju (spodenki i getry bywają dobrane, gdy zdjęcie ich nie pokazuje). „Dane bez zdjęcia” — opis, Wikipedia albo dawne dane bez źródła przy stroju. „Brak” — gra układa strój z barw klubu albo kraju. III liga i niżej: liczone tylko kluby z wpisem, pozostałe mają stroje z barw.\n\n${t}\n`);
 }
