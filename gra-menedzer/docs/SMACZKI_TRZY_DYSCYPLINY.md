@@ -172,9 +172,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 - <a id="fbp"></a>**FBP** FIFA Training Centre: MŚ w futsalu 2024, podania i gole wg fazy: https://www.fifatrainingcentre.com/en/game/tournaments/ffwc/2024/performance-blueprint-fifa-futsal-world-cup-2024.php
 - <a id="fgr"></a>**FGR** FIFA Training Centre: faza grupowa MŚ w futsalu 2024: https://www.fifatrainingcentre.com/en/game/tournaments/ffwc/2024/group-stage-review.php
 - <a id="yia"></a>**YIA** Yiannaki i in. 2020, reprezentacja w turnieju futsalu (wartości jednej drużyny × 2): https://pmc.ncbi.nlm.nih.gov/articles/PMC7249802/
-- <a id="esp"></a>**ESP** gole w ligach hiszpańskiej i włoskiej futsalu 2014/15 (2490 goli): https://pmc.ncbi.nlm.nih.gov/articles/PMC8046907/
 - <a id="wc18"></a>**WC18** gole na 14 mistrzostwach świata 1966–2018: https://pmc.ncbi.nlm.nih.gov/articles/PMC9846231/
-- <a id="pus"></a>**PUS** 43 techniki strzeleckie, nominacje do nagrody Puskása: https://pmc.ncbi.nlm.nih.gov/articles/PMC9394376/
 - <a id="wc26"></a>**WC26** FIFA: raport z MŚ 2026: https://inside.fifa.com/media-releases/comprehensive-post-tournament-report-fifa-world-cup-2026
 - <a id="pl25"></a>**PL25** Premier League 2025/26: wyrzuty z autu w pole karne i długie podania (Opta): https://www.premierleague.com/en/news/4426039/opta-analyst-on-long-balls-long-throws-key-tactical-trends-spotted-in-2025-26-season
 - <a id="sia"></a>**SIA** siatki: najlepsi zawodnicy Premier League 2022/23 mieli po 8 w sezonie: https://www.goal.com/en-au/news/brenden-aaronson-usmnt-most-nutmegged-players-premier-league-2022-23-season/blt4d4c007445aa63f4
@@ -184,3 +182,6 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 - <a id="futs"></a>**FUTS** Ribeiro i in. 2020: profil ruchu w elitarnym futsalu (progi prędkości; 3750 m, w tym 135 m sprintem; 5 przyspieszeń i 5 hamowań na minutę): https://pmc.ncbi.nlm.nih.gov/articles/PMC7393767/
 - <a id="futs2"></a>**FUTS2** Dogramaci i in.: analiza czasu i ruchu w futsalu (zmiana aktywności co 8–9 s): https://opus.lib.uts.edu.au/handle/10453/18628
 - <a id="plab"></a>**PLAB** profil ruchu elitarnych zawodników plażowych, 2024 (100 m na minutę, praca do odpoczynku 4:1): https://pmc.ncbi.nlm.nih.gov/articles/PMC11645014/
+- <a id="pus"></a>**PUS** Zhang i Shan 2021: 43 techniki strzeleckie i ich udział wśród 579 najładniejszych goli: https://www.physactiv.eu/index.php/par/article/view/270
+- <a id="taj"></a>**TAJ** Abdel-Hakim 2014: 349 goli MŚ w futsalu 2012: https://dergipark.org.tr/en/download/article-file/191814
+- <a id="pzpn"></a>**PZPN** regulaminy rozgrywek PZPN (delegat meczowy i obserwator): https://www.pzpn.pl/federacja/dokumenty
