@@ -10,15 +10,15 @@ W grze każda kadra i każdy klub ma 3 komplety w polu i 3 bramkarskie (podgląd
 - Karty kolorów FIFA dla fazy grupowej MŚ 2026 (wszystkie 48 kadr) są w pliku na serwerze, który nie wpuszcza robotów — nie pobierane; do uzupełnienia, gdy znajdzie się inne źródło.
 
 ## Kluby europejskie (433)
-- Komplety z pola ze źródła: 1121 z 1299; brakuje 178.
-- Komplety bramkarskie ze źródła: 148 z 1299; brakuje 1151 (3 komplety ma 29 klubów, 2 — 22, 1 — 17).
-- Pełne 3 + 3 ze źródła: GER Bayern Monachium, ENG Manchester City, ENG Manchester United, BEL Club Brugge, ESP Real Betis, NED Feyenoord, ITA AC Milan, POR SC Braga, ITA Napoli, SCO Rangers, FRA Olympique Marsylia, SCO Celtic, ESP Athletic Bilbao, ISR Maccabi Tel Awiw, ENG Newcastle United, ENG Nottingham Forest, FRA RC Strasbourg, ESP Celta de Vigo, NED FC Twente Enschede, SUI Servette Genewa, RUS Spartak Moskwa, SCO Hearts FC, GRE Aris Thessaloniki, DEN AGF Aarhus, ISR Beitar Jerusalem, RUS Lokomotiw Moskwa, NED NEC Nijmegen.
-- Sezon kompletu: 2026/27 albo 2026 — 213 klubów; starszy — 69; nieopisany w źródle — 151 (do potwierdzenia).
-- Liczone po strojach: z bieżącego sezonu 571 z 1121 strojów z pola; wszystkie trzy bieżące ma 150 klubów, tylko część — 76 (do odświeżenia: POR Sporting Lizbona, ENG West Ham United, NOR Bodø/Glimt, POR SC Braga, CZE Viktoria Plzen, AUT FC Salzburg, CZE Sparta Praga, SVK Slovan Bratislava, AUT Rapid Wiedeń, CYP Pafos FC, SVN NK Celje, NOR Molde, CYP Omonia Nicosia, CYP AEK Larnaca, IRL Shamrock Rovers, GER VfL Wolfsburg, SVN Olimpija Ljubljana, UKR Dynamo Kijów, FRA Toulouse FC, FRA FC Nantes, POR FC Arouca, POR Paços de Ferreira, GIB Lincoln Red Imps, BIH Borac Banja Luka, BEL Cercle Brugge, BEL Charleroi, NOR SK Brann Bergen, UKR Zorya Luhansk, TUR Samsunspor, SWE IF Elfsborg, ARM FC Noah, CRO Hajduk Split, ARM Pyunik Yerevan, CZE Sigma Olomouc, CZE Baník Ostrava, CZE 1.FC Slovácko, DEN Brøndby IF, NIR Linfield Belfast, DEN FC Nordsjælland, DEN Viborg FF, NOR Tromsø IL, NOR Lillestrøm SK, RUS Zenit Petersburg, AND Inter Club d'Escaldes, CRO NK Osijek, CYP Aris Limassol, CYP AEL Limassol, ARM Ararat-Armenia, SCO St. Mirren, AZE Zira FK, UKR Kolos Kovalivka, ROU Farul Constanta, BIH FK Sarajevo, SVN Mura Murska Sobota, RUS FC Sochi, ALB Egnatia Rrogozhinë, BUL Botev Plovdiv, IRL Derry City, NIR Crusaders Belfast, NIR Cliftonville, IRL Dundalk, WAL Bala Town, FIN Inter Turku, KAZ Shakhtyor Karaganda, WAL Haverfordwest County, WAL Penybont, MLT Sliema Wanderers, SMR Folgore, SUI FC Thun, SWE Mjällby AIF, BEL Sint-Truiden, GRE OFI Kreta, CZE Hradec Králové, SUI FC Sion, SWE IFK Göteborg, MLT Valletta FC).
+- Komplety z pola ze źródła: 1123 z 1299; brakuje 176.
+- Komplety bramkarskie ze źródła: 192 z 1299; brakuje 1107 (3 komplety ma 37 klubów, 2 — 29, 1 — 23).
+- Pełne 3 + 3 ze źródła: GER Bayern Monachium, ENG Manchester City, ENG Manchester United, BEL Club Brugge, ESP Real Betis, NED PSV Eindhoven, NED Feyenoord, ENG West Ham United, ITA AC Milan, POR SC Braga, ITA Napoli, SCO Rangers, FRA Olympique Marsylia, SCO Celtic, ESP Athletic Bilbao, SUI FC Bazylea, ISR Maccabi Tel Awiw, ENG Newcastle United, BEL Racing Genk, GER VfB Stuttgart, ENG Nottingham Forest, FRA RC Strasbourg, ESP Celta de Vigo, NED FC Twente Enschede, SUI Servette Genewa, RUS Spartak Moskwa, SCO Hearts FC, SCO Aberdeen, CRO Hajduk Split, GRE Aris Thessaloniki, DEN AGF Aarhus, SUI FC Zurych, ISR Beitar Jerusalem, RUS Lokomotiw Moskwa, NED NEC Nijmegen.
+- Sezon kompletu: 2026/27 albo 2026 — 216 klubów; starszy — 67; nieopisany w źródle — 150 (do potwierdzenia).
+- Liczone po strojach: z bieżącego sezonu 580 z 1123 strojów z pola; wszystkie trzy bieżące ma 154 klubów, tylko część — 73 (do odświeżenia: POR Sporting Lizbona, NOR Bodø/Glimt, POR SC Braga, CZE Viktoria Plzen, AUT FC Salzburg, CZE Sparta Praga, SVK Slovan Bratislava, AUT Rapid Wiedeń, CYP Pafos FC, SVN NK Celje, NOR Molde, CYP Omonia Nicosia, CYP AEK Larnaca, IRL Shamrock Rovers, GER VfL Wolfsburg, SVN Olimpija Ljubljana, UKR Dynamo Kijów, FRA Toulouse FC, FRA FC Nantes, POR FC Arouca, POR Paços de Ferreira, GIB Lincoln Red Imps, BIH Borac Banja Luka, BEL Cercle Brugge, NOR SK Brann Bergen, UKR Zorya Luhansk, TUR Samsunspor, SWE IF Elfsborg, ARM FC Noah, CRO Hajduk Split, ARM Pyunik Yerevan, CZE Sigma Olomouc, CZE Baník Ostrava, CZE 1.FC Slovácko, DEN Brøndby IF, NIR Linfield Belfast, DEN FC Nordsjælland, DEN Viborg FF, NOR Lillestrøm SK, RUS Zenit Petersburg, AND Inter Club d'Escaldes, CRO NK Osijek, CYP Aris Limassol, CYP AEL Limassol, ARM Ararat-Armenia, SCO St. Mirren, AZE Zira FK, UKR Kolos Kovalivka, ROU Farul Constanta, BIH FK Sarajevo, SVN Mura Murska Sobota, RUS FC Sochi, ALB Egnatia Rrogozhinë, BUL Botev Plovdiv, IRL Derry City, NIR Crusaders Belfast, NIR Cliftonville, IRL Dundalk, WAL Bala Town, FIN Inter Turku, KAZ Shakhtyor Karaganda, WAL Haverfordwest County, WAL Penybont, MLT Sliema Wanderers, SMR Folgore, SUI FC Thun, SWE Mjällby AIF, BEL Sint-Truiden, GRE OFI Kreta, CZE Hradec Králové, SUI FC Sion, SWE IFK Göteborg, MLT Valletta FC).
 - Bez żadnego kompletu: —.
 - Bez domowego: UKR Kolos Kovalivka, RUS FC Sochi.
-- Bez wyjazdowego: SVN Olimpija Ljubljana, SMR Folgore.
-- Bez trzeciego (174):
+- Bez wyjazdowego: SMR Folgore.
+- Bez trzeciego (173):
   - ALB: KF Laçi, Teuta Durrës, AF Elbasani
   - AND: Atlètic Club d'Escaldes, FC Santa Coloma, UE Santa Coloma, Sant Julià
   - ARM: FC Noah, Pyunik Yerevan, Ararat-Armenia, Urartu FC
@@ -59,7 +59,7 @@ W grze każda kadra i każdy klub ma 3 komplety w polu i 3 bramkarskie (podgląd
   - SMR: Tre Penne, Tre Fiori, Folgore, Cosmos
   - SRB: Cukaricki Belgrade, Vojvodina Novi Sad, Radnicki 1923, Železničar Pančevo
   - SVK: Spartak Trnava, DAC Dunajska Streda, MFK Ruzomberok
-  - SVN: NK Celje, Olimpija Ljubljana, NK Bravo, Mura Murska Sobota, Aluminij
+  - SVN: NK Celje, NK Bravo, Mura Murska Sobota, Aluminij
   - SWE: BK Häcken, Hammarby IF, IFK Göteborg
   - TUR: Samsunspor
   - UKR: Dynamo Kijów, SC Dnipro-1, Zorya Luhansk, FC Oleksandriya, Vorskla Poltava, Kolos Kovalivka
@@ -85,9 +85,12 @@ Barwy odczytane ze zdjęć źródła; źródła przy klubach w `scripts/kluby-eu
 - Szósta porcja (9 klubów, oficjalne sklepy): bramkarskie Celta, Hearts, NEC (po 3), Barcelona, Lucerna, Gent (po 2), Sporting, FCSB, Dundalk (po 1); Gent także trzy stroje z pola (zastępują 2024/25).
 - Oficjalne sklepy, które nie wpuszczają robotów (nieużywane): aikshop.se, fanshop.slavia.cz, boutique.rclens.fr, shop.rcdespanyol.com, shop.rsca.be, laziostylestore.com, gsstore.org, fenerium.com, kartalyuvasi.com.tr, redstore.gr, store.inter.it, store.juventus.com, shop.cerclebrugge.be, loja.scbraga.pt, macron.com, 11teamsports.com, medium.com.
 
+## Kluby europejskie — próby bez wyniku
+- Nie użyte (1.01.2027): Szachtar Donieck — koszulki bramkarskie w sklepie klubu bez herbu (ogólny model producenta); Dinamo Zagrzeb — fioletowy i błękitny 2025/26 znane tylko ze spodenek albo getr; Olympique Lyon, Aston Villa, Paris Saint-Germain — sklepy odmawiają (403); Bayer Leverkusen — poczekalnia; Rapid Wiedeń, Werder — karta bramkarska bez zdjęcia w kodzie strony.
+
 ## Hala i plaża — polskie kluby (1.01.2027)
-- Futsal Ekstraklasa (16 klubów, 96 kompletów): 34 ze źródła (17 z pola, 17 bramkarskich; oficjalna strona ligi, zdjęcia zawodników 2026/27), brakuje 62. Każdy klub ma prawdziwy strój z pola; bez bramkarskiego ze źródła: Eurobus Przemyśl (bramkarze sfotografowani w koszulce z pola).
-- Ekstraklasa plażowa (10 klubów, 60 kompletów): 5 ze źródła (Termy Poddębice 2 + 1, Zgoda Chodecz 1 + 1), brakuje 55. Nie znaleziono: KP Łódź, Laktoza, Hemako, Red Devils Dragon, Włókniarz, 13F, Currenda, Gubernatorzy.
+- Futsal Ekstraklasa (16 klubów, 96 kompletów): 44 ze źródła (24 z pola, 20 bramkarskich; oficjalna strona ligi i zdjęcia meczowe 2026/27 w galeriach klubów), brakuje 52. Komplet z pola 3 z 3: Constract. Tylko jeden z pola: Toruń, Wiara Lecha, Świecie, Leszno, Jagiellonia, Motus, Rekord, Eurobus, We-Met. Bez bramkarskiego ze źródła: Eurobus Przemyśl.
+- Ekstraklasa plażowa (10 klubów, 60 kompletów): 9 ze źródła (Termy Poddębice 3 + 2, Zgoda Chodecz 1 + 1, Hemako 1, Currenda 1), brakuje 51. Nie znaleziono (1.01.2027): KP Łódź, Laktoza, Red Devils Dragon, Włókniarz, 13F, Gubernatorzy. Herby: wszystkie 10 klubów.
 - I i II liga futsalu, III liga: 0 ze źródła — stroje z barw klubu.
 - Brakujące komplety układa dobór z barw klubu (sekcje klubów 11-osobowych: z kompletów klubu). Spodenki i getry w barwie koszulki — MODEL.
 - Galerie na stronie ligi futsalu są z lat 2022–2023, dlatego nieużywane. Nie wpuszczają naszych robotów: naszemiasto.pl, lowiczanin.info, eurobusprzemysl.pl, mojwloclawek.pl, laczynaspilka.pl, storage.sbmsvc.com.

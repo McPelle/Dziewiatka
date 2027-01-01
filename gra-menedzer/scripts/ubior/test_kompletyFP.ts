@@ -1,5 +1,6 @@
 // SK1: hala i plaża — każdy klub i każda kadra ma 3 komplety z pola i 3 bramkarskie; do każdego kompletu z pola jest bramkarski, który się z nim nie zlewa; w meczu bramkarz
 // odróżnia się od obu drużyn i od sędziów (jak pkt 71 parytetu dla 11 × 11; przepisy: źródła przy ui/futsalPlaza/strojeFP.ts).   npx tsx scripts/ubior/tester.ts kompletyFP
+import { existsSync, readFileSync } from "node:fs";
 import { nowaGra } from "../../src/engine/swiat";
 import { ligaFP } from "../../src/engine/futsalPlaza/liga";
 import { EWC, FEDERACJE_FUTSAL, FEDERACJE_PLAZA, GRUPA_PIASTA_2026, ZGLOSZENIA_UFCL_2026, zgloszeniaEWC, zgloszeniaUFCL } from "../../src/engine/futsalPlaza/europa";
@@ -29,6 +30,12 @@ function sprawdz(ok: (w: boolean, opis: string) => void): string {
   const bezHali = KLUBY_FE_2026.filter((k) => { const w = STROJE_HALI[k.nazwa], h = kompletyKlubuFP(k.nazwa, "futsal"); return !w?.pole.length || h.pole[0].baza !== w.pole[0][0] || h.pole.filter((x) => x.prawdziwy).length < w.pole.length || w.bramkarz.some(([b], i) => h.bramkarz[i]?.baza !== b) || JSON.stringify(kompletyKlubuFP(k.nazwa, "plaza")) !== JSON.stringify(kity({ nazwa: k.nazwa } as Klub)); }).map((k) => k.nazwa);
   const obce = [...Object.keys(STROJE_HALI).filter((n) => !KLUBY_FE_2026.some((k) => k.nazwa === n)), ...Object.keys(STROJE_PLAZY).filter((n) => !KLUBY_PE_2026.some((k) => k.nazwa === n) || kompletyKlubuFP(n, "plaza").pole[0].baza !== STROJE_PLAZY[n].pole[0][0])]; ok(!obce.length, `stroje hali i plaży bez klubu w lidze: ${obce.join(", ")}`);
   ok(strojeMeczuFP(["BSC Termy Poddębice", "Zgoda Chodecz BST"], "Ekstraklasa piłki plażowej", 1, "plaza")?.gosc.pole.baza === STROJE_PLAZY["Zgoda Chodecz BST"].pole[0][0], "gość na plaży gra w prawdziwym stroju, gdy nie zlewa się z gospodarzem");
+  { // SK1: herb na koszulce — obie Ekstraklasy komplet z plików; pozostałe kluby hali i plaży mają herb albo są na liście luk (bez herbu na stroju, nic nie zmyślamy)
+    const H = readFileSync(new URL("../../src/data/herbyFutsal.ts", import.meta.url), "utf8"), luki = readFileSync(new URL("../../docs/LUKI_HALA_PLAZA.md", import.meta.url), "utf8");
+    const plik = new Map([...H.matchAll(/^ {2}"([^"]+)": require\("([^"]+)"\)/gm)].map((m) => [m[1], m[2]])), wKodzie = (n: string) => H.includes(`"${n}"`), bez = [...KLUBY_FE_2026, ...KLUBY_PE_2026].filter((k) => !plik.has(k.nazwa) || !existsSync(new URL(`../../src/data/${plik.get(k.nazwa)}`, import.meta.url))).map((k) => k.nazwa);
+    const reszta = [KLUBY_FI_2026, KLUBY_FII_2026, KLUBY_FZPN_2026].flatMap((o) => Object.values(o).flat()).map((k) => k.nazwa), zgubione = reszta.filter((n) => { const w = luki.split("\n").find((x) => x.startsWith(`| ${n} |`))?.split("|")[4]?.trim(); return w !== (wKodzie(n) ? "P" : "—"); });
+    ok(!bez.length, `Ekstraklasa futsalu i plażowa — kluby bez herbu na koszulce: ${bez.join(", ")}`); ok(reszta.length > 50 && !zgubione.length, `herby niższych lig hali niezgodne z listą luk: ${zgubione.slice(0, 8).join(", ")}`);
+    ok(/herb: herbDruzyny\(s, mecz\.nazwy\[sd\]\)/.test(readFileSync(new URL("../../src/ui/futsalPlaza/Mecz3DFP.tsx", import.meta.url), "utf8")), "herb drużyny trafia na koszulkę w meczu hali i plaży"); }
   ok(!bezHali.length, `Futsal Ekstraklasa bez stroju ze źródła: ${bezHali.join(", ")}`);
   ok(kluby.size > 150 && !zle.kluby.length, `kluby hali i plaży 3 + 3: ${zle.kluby.length} złych z ${kluby.size} (${zle.kluby.slice(0, 6).join("; ")})`);
   ok(kadry.size > 45 && !zle.kadry.length, `kadry hali i plaży 3 + 3: ${zle.kadry.length} złych z ${kadry.size} (${zle.kadry.slice(0, 6).join("; ")})`);

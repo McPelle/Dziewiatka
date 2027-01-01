@@ -85,6 +85,40 @@
   "miasto": {
    "v": "Liverpool",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#0e6a60",
+      "kolor2": "#7fc8b8",
+      "kolnierz": "okragly",
+      "spodenki": "#1a1a1c",
+      "getry": "#0e6a60",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#7a3a90",
+      "wzor": "rekawy",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#2a2a30",
+      "getry": "#7a3a90",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://store.liverpoolfc.com/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "ENG-manchester-city": {
@@ -323,11 +357,23 @@
        "spodenki",
        "getry"
       ]
+     },
+     {
+      "koszulka": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#1a1a1c",
+      "getry": "#1a1a1c",
+      "opis": "Bramkarski (3) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
      }
     ]
    },
    "zr": [
-    "https://www.footyheadlines.com/0818672717/striking-stuttgart-26-27-goalkeeper-kits-released.html"
+    "https://www.footyheadlines.com/0818672717/striking-stuttgart-26-27-goalkeeper-kits-released.html",
+    "https://shop.vfb.de/"
    ],
    "data": "2027-01-01"
   }
@@ -522,6 +568,41 @@
   "miasto": {
    "v": "Nikozja",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#58e85a",
+      "kolor2": "#157a3a",
+      "kolnierz": "okragly",
+      "spodenki": "#58e85a",
+      "getry": "#58e85a",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#3a3c40",
+      "kolor2": "#d8dadc",
+      "kolnierz": "okragly",
+      "spodenki": "#3a3c40",
+      "getry": "#3a3c40",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://shop.omonoiafc.com.cy/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "SWE-mjallby-aif": {
@@ -555,6 +636,29 @@
   "miasto": {
    "v": "Zagrzeb",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#f4dc28",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#f4dc28",
+      "getry": "#f4dc28",
+      "opis": "Bramkarski 2025/26",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://shop.gnkdinamo.hr/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "SVN-nk-celje": {
@@ -1017,6 +1121,41 @@
   "miasto": {
    "v": "Herning",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#c8107a",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#c8107a",
+      "getry": "#c8107a",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#4a2026",
+      "kolor2": "#8a3a2a",
+      "kolnierz": "okragly",
+      "spodenki": "#4a2026",
+      "getry": "#4a2026",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.fcmshop.dk/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "SWE-hammarby-if": {
@@ -1200,6 +1339,29 @@
   "miasto": {
    "v": "Brighton",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#f0406e",
+      "kolor2": "#7a4ac0",
+      "kolnierz": "okragly",
+      "spodenki": "#f0406e",
+      "getry": "#f0406e",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://shop.brightonandhovealbion.com/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "SUI-fc-lugano": {
@@ -2238,10 +2400,27 @@
       "spodenki",
       "getry"
      ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#161616",
+     "kolor2": "#9ae83a",
+     "kolnierz": "v",
+     "spodenki": "#161616",
+     "getry": "#161616",
+     "opis": "Wyjazdowy 2026/27"
+    },
+    "trzeci": {
+     "koszulka": "#f0682c",
+     "kolor2": "#178a68",
+     "kolnierz": "v",
+     "spodenki": "#128a68",
+     "getry": "#128a68",
+     "opis": "Trzeci 2025/26"
     }
    },
    "zr": [
-    "https://www.footyheadlines.com/2263337713/nk-olimpija-ljubljana-26-27-home-kit-released.html (grafiki klubu „Domači dres za sezono 2026/27”)"
+    "https://www.footyheadlines.com/2263337713/nk-olimpija-ljubljana-26-27-home-kit-released.html (grafiki klubu „Domači dres za sezono 2026/27”)",
+    "https://shop.nkolimpija.si/"
    ],
    "data": "2027-01-01"
   }
@@ -3254,11 +3433,24 @@
       "spodenki",
       "getry"
      ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#b8862a",
+     "kolor2": "#161616",
+     "kolnierz": "okragly",
+     "spodenki": "#b8862a",
+     "getry": "#b8862a",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
     }
    },
    "zr": [
     "https://www.footyheadlines.com/3765079182/no-more-decathlon-eldera-charleroi-26-27-third-kit-released.html",
-    "https://www.footyheadlines.com/6633879313/eldera-royal-charleroi-26-27-home-kit-released-no-more-declathon.html"
+    "https://www.footyheadlines.com/6633879313/eldera-royal-charleroi-26-27-home-kit-released-no-more-declathon.html",
+    "https://shop.sporting-charleroi.be/"
    ],
    "data": "2027-01-01"
   }
@@ -3656,10 +3848,42 @@
       "spodenki",
       "getry"
      ]
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#5a2a90",
+      "kolor2": "#3a8a90",
+      "kolnierz": "okragly",
+      "spodenki": "#4a2280",
+      "getry": "#4a2280",
+      "opis": "Bramkarski 2026"
+     }
+    ],
+    "domowy": {
+     "koszulka": "#d81f2a",
+     "wzor": "pasy",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#f7f7f5",
+     "getry": "#d81f2a",
+     "opis": "Domowy 2026",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#26324a",
+     "kolor2": "#8fb0c8",
+     "kolnierz": "okragly",
+     "spodenki": "#1f2b40",
+     "getry": "#1f2b40",
+     "opis": "Wyjazdowy 2026"
     }
    },
    "zr": [
-    "https://www.footyheadlines.com/8116474340/tromso-il-26-27-european-kits-released.html"
+    "https://www.footyheadlines.com/8116474340/tromso-il-26-27-european-kits-released.html",
+    "https://shop.til.no/"
    ],
    "data": "2027-01-01"
   }
@@ -3740,11 +3964,41 @@
       "spodenki",
       "getry"
      ]
-    }
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#dcec4a",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#e0ea3a",
+      "getry": "#c8dc2a",
+      "opis": "Bramkarski 2026/27"
+     },
+     {
+      "koszulka": "#4a5270",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#4a5270",
+      "getry": "#1e1f2a",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki"
+      ]
+     },
+     {
+      "koszulka": "#ff9a3c",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#ff9a30",
+      "getry": "#ff9a2c",
+      "opis": "Bramkarski (3) 2026/27"
+     }
+    ]
    },
    "zr": [
     "https://www.footyheadlines.com/0871373969/fc-zurich-26-27-home-away-kits-released.html",
-    "https://www.footyheadlines.com/7443052713/fc-zurich-26-27-130th-anniversary-kit-released.html"
+    "https://www.footyheadlines.com/7443052713/fc-zurich-26-27-130th-anniversary-kit-released.html",
+    "https://www.fcz.ch/"
    ],
    "data": "2027-01-01"
   }
@@ -4273,6 +4527,53 @@
   "miasto": {
    "v": "Aberdeen",
    "zr": "https://en.wikipedia.org/wiki/Aberdeen_F.C. (siedziba klubu)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#c4ec10",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#c4ec10",
+      "getry": "#c4ec10",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#6aa2dc",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#6aa2dc",
+      "getry": "#6aa2dc",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#241f2b",
+      "kolor2": "#a8d8c8",
+      "kolnierz": "okragly",
+      "spodenki": "#241f2b",
+      "getry": "#241f2b",
+      "opis": "Bramkarski (3) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://shop.afc.co.uk/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "ENG-newcastle-united": {
@@ -4399,6 +4700,28 @@
   "miasto": {
    "v": "Londyn",
    "zr": "https://en.wikipedia.org/wiki/Tottenham_Hotspur_F.C. (siedziba klubu)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#ff4a9a",
+      "kolor2": "#a85ad0",
+      "kolnierz": "okragly",
+      "spodenki": "#1a1a1c",
+      "getry": "#ff4a9a",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://shop.tottenhamhotspur.com/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "ENG-west-ham-united": {
@@ -4420,10 +4743,63 @@
       "spodenki",
       "getry"
      ]
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#16a04e",
+      "kolor2": "#3a8ad0",
+      "kolnierz": "okragly",
+      "spodenki": "#0f9a50",
+      "getry": "#16a04e",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#1c3a9a",
+      "kolor2": "#4a9ae0",
+      "kolnierz": "okragly",
+      "spodenki": "#1048a8",
+      "getry": "#1c3a9a",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#f8683c",
+      "kolor2": "#6ab0d8",
+      "kolnierz": "okragly",
+      "spodenki": "#ff6a4a",
+      "getry": "#f8683c",
+      "opis": "Bramkarski (3) 2026/27",
+      "model": [
+       "getry"
+      ]
+     }
+    ],
+    "domowy": {
+     "koszulka": "#5a1428",
+     "wzor": "rekawy",
+     "kolor2": "#62aadc",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27"
+    },
+    "trzeci": {
+     "koszulka": "#bfe6ea",
+     "kolor2": "#0f90a4",
+     "kolnierz": "okragly",
+     "spodenki": "#169ab4",
+     "getry": "#1490a8",
+     "opis": "Trzeci 2026/27"
     }
    },
    "zr": [
-    "https://www.footyheadlines.com/3742473340/no-more-umbro-new-balance-west-ham-26-27-away-kit-released.html"
+    "https://www.footyheadlines.com/3742473340/no-more-umbro-new-balance-west-ham-26-27-away-kit-released.html",
+    "https://shop.whufc.com/"
    ],
    "data": "2027-01-01"
   }
@@ -4444,6 +4820,39 @@
   "miasto": {
    "v": "Berlin",
    "zr": "https://en.wikipedia.org/wiki/1._FC_Union_Berlin (siedziba klubu)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#3a9ade",
+      "kolor2": "#1f5aa8",
+      "kolnierz": "okragly",
+      "spodenki": "#f7f7f5",
+      "getry": "#3a9ade",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#2f9ae0",
+      "kolor2": "#1f2f6a",
+      "kolnierz": "okragly",
+      "spodenki": "#1a1a1c",
+      "getry": "#2f9ae0",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://fanartikel.union-zeughaus.de/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "CZE-bohemians-praha": {
@@ -4719,6 +5128,47 @@
   "przydomek": {
    "v": "Bili, Majstori s mora",
    "zr": "https://en.wikipedia.org/wiki/HNK_Hajduk_Split (przydomek)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#b03a90",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#c04aa4",
+      "getry": "#b03a90",
+      "opis": "Bramkarski 2025/26"
+     },
+     {
+      "koszulka": "#3a9ae0",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#5aaee8",
+      "getry": "#3a9ae0",
+      "opis": "Bramkarski (2) 2025/26",
+      "model": [
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#f0e040",
+      "kolor2": "#d8402c",
+      "kolnierz": "okragly",
+      "spodenki": "#e4ee9a",
+      "getry": "#f0e040",
+      "opis": "Bramkarski (3) 2025/26",
+      "model": [
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://shop.hajduk.hr/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "KAZ-fk-astana": {
@@ -5208,11 +5658,48 @@
      "spodenki": "#5aa6d6",
      "getry": "#5aa6d6",
      "opis": "Trzeci 2026/27"
-    }
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#26303a",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#26303a",
+      "getry": "#26303a",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#2fb052",
+      "kolor2": "#e0f030",
+      "kolnierz": "okragly",
+      "spodenki": "#1a1a1c",
+      "getry": "#2fb052",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#f8d81e",
+      "kolor2": "#f0a020",
+      "kolnierz": "okragly",
+      "spodenki": "#1a1a1c",
+      "getry": "#f8d81e",
+      "opis": "Bramkarski (3) 2026/27",
+      "model": [
+       "getry"
+      ]
+     }
+    ]
    },
    "zr": [
     "https://www.footyheadlines.com/3967056568/krc-genk-26-27-home-away-kits-released.html",
-    "https://www.footyheadlines.com/1772413056/nike-krc-genk-26-27-third-kit-released-under-a-solar-eclipse.html"
+    "https://www.footyheadlines.com/1772413056/nike-krc-genk-26-27-third-kit-released-under-a-solar-eclipse.html",
+    "https://webshop.krcgenk.be/"
    ],
    "data": "2027-01-01"
   }
@@ -5878,6 +6365,372 @@
    },
    "zr": [
     "https://webshop.kaagent.be/"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "GER-sc-freiburg": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#5a3a9a",
+      "kolor2": "#1c1c28",
+      "kolnierz": "okragly",
+      "spodenki": "#5a3a9a",
+      "getry": "#5a3a9a",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#23262c",
+      "kolor2": "#3a6a78",
+      "kolnierz": "okragly",
+      "spodenki": "#23262c",
+      "getry": "#23262c",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://shop.scfreiburg.com/"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "NOR-bod-glimt": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#22262b",
+      "kolor2": "#f4e22a",
+      "kolnierz": "okragly",
+      "spodenki": "#1c1e22",
+      "getry": "#22262b",
+      "opis": "Bramkarski",
+      "model": [
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#4a9ad8",
+      "kolor2": "#1d3a5a",
+      "kolnierz": "okragly",
+      "spodenki": "#4a9ad8",
+      "getry": "#4a9ad8",
+      "opis": "Bramkarski (2)",
+      "model": [
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://shop.glimt.no/"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "GER-fsv-mainz-05": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#7fb5ae",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#7fb5ae",
+      "getry": "#7fb5ae",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#1e3358",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#1e3358",
+      "getry": "#1e3358",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://shop.mainz05.de/"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "NED-psv-eindhoven": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#e08ae0",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#e48ae4",
+      "getry": "#e8a0e8",
+      "opis": "Bramkarski 2026/27"
+     },
+     {
+      "koszulka": "#a8ee5a",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#a8ee5a",
+      "getry": "#a8ee5a",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#f06a2a",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#1a1a1c",
+      "getry": "#f06a2a",
+      "opis": "Bramkarski (3) 2026/27",
+      "model": [
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.psvfanstore.nl/"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "GER-vfl-wolfsburg": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#2a2a2c",
+      "kolor2": "#6a6a6c",
+      "kolnierz": "okragly",
+      "spodenki": "#2a2a2c",
+      "getry": "#2a2a2c",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://shop.vfl-wolfsburg.de/"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "SUI-fc-basel": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#c8f01c",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#c8f01c",
+      "getry": "#dcf400",
+      "opis": "Bramkarski 2026/27"
+     },
+     {
+      "koszulka": "#4a4a58",
+      "kolor2": "#d8f01c",
+      "kolnierz": "okragly",
+      "spodenki": "#58585f",
+      "getry": "#3a3438",
+      "opis": "Bramkarski (2) 2026/27"
+     },
+     {
+      "koszulka": "#f03a1c",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#ff3c14",
+      "getry": "#ff3c14",
+      "opis": "Bramkarski (3) 2026/27"
+     }
+    ],
+    "domowy": {
+     "koszulka": "#1a4bdc",
+     "wzor": "rekawy",
+     "kolor2": "#d8202a",
+     "kolnierz": "v",
+     "spodenki": "#1040c4",
+     "getry": "#d80a3c",
+     "opis": "Domowy 2026/27"
+    },
+    "wyjazdowy": {
+     "koszulka": "#f4f0a8",
+     "wzor": "rekawy",
+     "kolor2": "#f4f4f8",
+     "kolnierz": "v",
+     "spodenki": "#f4f4f8",
+     "getry": "#f4e63a",
+     "opis": "Wyjazdowy 2026/27"
+    },
+    "trzeci": {
+     "koszulka": "#2a1f3e",
+     "wzor": "prazki",
+     "kolor2": "#2f5ad0",
+     "kolnierz": "polo",
+     "spodenki": "#2a1f3e",
+     "getry": "#2a2a46",
+     "opis": "Trzeci 2026/27"
+    }
+   },
+   "zr": [
+    "https://fcb.ch/"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "NED-ajax": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#1e1f22",
+      "kolor2": "#d8dadc",
+      "kolnierz": "okragly",
+      "spodenki": "#1a1a1c",
+      "getry": "#232427",
+      "opis": "Bramkarski 2026/27"
+     }
+    ]
+   },
+   "zr": [
+    "https://www.ajax.nl/shop/wedstrijd/keeperstenue"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "POR-vitoria-guimaraes": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#d81a7a",
+      "kolor2": "#5a2a6a",
+      "kolnierz": "okragly",
+      "spodenki": "#d81a7a",
+      "getry": "#d81a7a",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#1f5468",
+      "kolor2": "#c8dc3a",
+      "kolnierz": "okragly",
+      "spodenki": "#1f5468",
+      "getry": "#1f5468",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ],
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#141414",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27"
+    },
+    "wyjazdowy": {
+     "koszulka": "#161616",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#161616",
+     "getry": "#161616",
+     "opis": "Wyjazdowy 2026/27"
+    },
+    "trzeci": {
+     "koszulka": "#eed81e",
+     "wzor": "rekawy",
+     "kolor2": "#161616",
+     "kolnierz": "okragly",
+     "spodenki": "#161616",
+     "getry": "#eed81e",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://loja.vitoriasc.pt/"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "ESP-real-sociedad": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#1f6fe0",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#1f6fe0",
+      "getry": "#1f6fe0",
+      "opis": "Bramkarski 2025/26",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#c8ec1c",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#c8ec1c",
+      "getry": "#c8ec1c",
+      "opis": "Bramkarski (2) 2025/26",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://rsstore.realsociedad.eus/es/f/portero"
    ],
    "data": "2027-01-01"
   }

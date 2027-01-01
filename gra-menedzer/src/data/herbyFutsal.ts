@@ -22,6 +22,19 @@ export const HERBY_FUTSAL: Record<string, ImageSourcePropType> = {
   "Rekord Bielsko-Biała": require("../../assets/herby/futsal/rekord-bielsko-biala.png"),
   "TEXOM EUROBUS PRZEMYŚL": require("../../assets/herby/futsal/texom-eurobus-przemysl.png"),
   "We-Met Futsal Club Gmina Sierakowice": require("../../assets/herby/futsal/we-met-futsal-club-gmina-sierakowice.png"),
+  // Ekstraklasa piłki plażowej 2026 — herby z terminarza i grafik wyników na stronie klubu ligi bscpoddebice.pl (odczyt 1.01.2027; robots.txt dopuszcza), wycięte z tła;
+  // 13F, Gubernatorzy i Red Devils Dragon tylko w małym rozmiarze (ok. 120 px) — większego pliku nie znaleziono. Ostatni: klub I ligi futsalu, tarcza z tej samej grafiki.
+  "KP Łódź": require("../../assets/herby/plaza/kp-lodz.png"),
+  "BSC Laktoza Łyszkowice": require("../../assets/herby/plaza/laktoza-lyszkowice.png"),
+  "BSC Hemako Sztutowo": require("../../assets/herby/plaza/hemako-sztutowo.png"),
+  "BSC Termy Poddębice": require("../../assets/herby/plaza/termy-poddebice.png"),
+  "Red Devils Dragon Chojnice/Bojano": require("../../assets/herby/plaza/red-devils-dragon.png"),
+  "MUKS Włókniarz Pabianice": require("../../assets/herby/plaza/wlokniarz-pabianice.png"),
+  "Zgoda Chodecz BST": require("../../assets/herby/plaza/zgoda-chodecz.png"),
+  "13F Kostrzyn nad Odrą": require("../../assets/herby/plaza/13f-kostrzyn.png"),
+  "BS Currenda Sopot": require("../../assets/herby/plaza/currenda-sopot.png"),
+  "Gubernatorzy Zgierz": require("../../assets/herby/plaza/gubernatorzy-zgierz.png"),
+  "Red Devils Chojnice": require("../../assets/herby/plaza/red-devils-chojnice.png"),
 };
 
 /** 2.2.0 (FP2): kluby futsalu o tej samej nazwie i miejscowości co klub 11-osobowy w grze — ten sam herb klubu (data/herbyNazwy.ts),

@@ -37,7 +37,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 | AZS UW Warszawa | P | P | — | M | — | — | M | — |
 | KS Dąbrówka | P | P | — | M | — | — | M | — |
 | Futsal Szczecin | P | P | — | M | — | — | M | — |
-| Red Devils Chojnice | P | P | — | M | — | — | M | — |
+| Red Devils Chojnice | P | P | P | M (z herbu) | — | — | M | — |
 | Dragon Bojano | P | P | — | M | — | — | M | — |
 | KS Gniezno | P | P | — | M | — | — | M | — |
 
@@ -245,16 +245,16 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| KP Łódź | P | P | — | M | — | — | P* (część — kadra turnieju) | P* |
-| BSC Laktoza Łyszkowice | P | P | — | M | — | — | M | — |
-| BSC Hemako Sztutowo | P | P | — | M | — | — | M | — |
-| BSC Termy Poddębice | P | P | — | M | — | — | M | — |
-| Red Devils Dragon Chojnice/Bojano | P | P | — | M | — | — | M | — |
-| MUKS Włókniarz Pabianice | P | P | — | M | — | — | M | — |
-| Zgoda Chodecz BST | P | P | — | M | — | — | M | — |
-| 13F Kostrzyn nad Odrą | P | P | — | M | — | — | M | — |
-| BS Currenda Sopot | P | P | — | M | — | — | M | — |
-| Gubernatorzy Zgierz | P | P | — | M | — | — | M | — |
+| KP Łódź | P | P | P | M (z herbu) | — | — | P* (część — kadra turnieju) | P* |
+| BSC Laktoza Łyszkowice | P | P | P | M (z herbu) | — | — | M | — |
+| BSC Hemako Sztutowo | P | P | P | M (z herbu) | — | — | M | — |
+| BSC Termy Poddębice | P | P | P | M (z herbu) | — | — | M | — |
+| Red Devils Dragon Chojnice/Bojano | P | P | P | M (z herbu) | — | — | M | — |
+| MUKS Włókniarz Pabianice | P | P | P | M (z herbu) | — | — | M | — |
+| Zgoda Chodecz BST | P | P | P | M (z herbu) | — | — | M | — |
+| 13F Kostrzyn nad Odrą | P | P | P | M (z herbu) | — | — | M | — |
+| BS Currenda Sopot | P | P | P | M (z herbu) | — | — | M | — |
+| Gubernatorzy Zgierz | P | P | P | M (z herbu) | — | — | M | — |
 
 ## Kompletność pól (odsetek prawdziwych)
 
@@ -262,7 +262,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 |---|---|---|
 | Nazwa | 100% | 100% |
 | Miasto | 100% | 100% |
-| Herb | 32% | 0% |
+| Herb | 33% | 100% |
 | Barwy | 0% | 0% |
 | Hala / arena | 10% | 0% |
 | Adres | 10% | 0% |
@@ -282,7 +282,7 @@ P* — prawdziwe dane zapisane w plikach danych (src/data/kadryFutsalFE.ts), jes
 | Powołania plaża (prawdziwi zawodnicy) | P* częściowo — skład meczowy z oficjalnego serwisu BSWW (24.05.2026, EBSL El Puerto de Santa María): 12 nazwisk, imię tylko u bramkarza (F. Mańka), bez klubów — src/data/kadryPolskiFP.ts |
 | Trener kadry plażowej | P* — Andrzej Szłapa (BSWW beachsoccer.com/teams/Poland i Wikipedia pl, zgodne) — src/data/kadryPolskiFP.ts |
 
-**Razem:** 1264 pól, z czego nie-prawdziwych (M lub —): **870**. Po każdej łatce podać, ile ubyło.
+**Razem:** 1264 pól, z czego nie-prawdziwych (M lub —): **859**. Po każdej łatce podać, ile ubyło.
 
 ## Próby (źródła, data)
 
