@@ -235,6 +235,6 @@ Układ liczy `uklad.ts` (telefon w pionie i poziomie, tablet, komputer, 4K): nic
 | włosy: na starcie / średnio / najwięcej / na końcu | 34 / 41 / 53 / 45 MB | 7 / 4 / 13 / 5 MB |
 | pięć zbliżeń i powrót do kamery TV: włosy | 36 → 44 MB | 2 → 3 MB |
 
-Koszt: po cięciu na zbliżenie przez kilka do kilkunastu klatek widać rzadszą fryzurę, zanim gęsta policzy się w tle (dotąd w tym czasie była średnia). Żeby tego nie było, reżyser ujęć musiałby zamówić włosy osoby chwilę przed cięciem (`userData.przygotujGestosc`, wersja w krokach już jest). Łatka na gałąź 2.3.0: `docs/latki/230-wlosy-slaby.patch` (`git am`); wersja źródłowa jest w tej gałęzi i nakłada się na `claude/mecz3d-silnik2`.
+Koszt: po cięciu na zbliżenie przez kilka do kilkunastu klatek widać rzadszą fryzurę, zanim gęsta policzy się w tle (dotąd w tym czasie była średnia). Żeby tego nie było, reżyser ujęć musiałby zamówić włosy osoby chwilę przed cięciem (`userData.przygotujGestosc`, wersja w krokach już jest). Łatka na gałąź 2.3.0: `docs/latki/230-wlosy-slaby.patch` (`git am`); wersja źródłowa jest w tej gałęzi i nakłada się na `claude/mecz3d-silnik2`. Zdjęcie `31-wlosy-slaby-przed-po.jpg` (ta sama zatrzymana klatka, „Słaby” i 4K).
 
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
