@@ -14,7 +14,7 @@ import { NT, StanMeczu, type LosKarnego, type Plan, type RodzajWzn, type Rozbieg
 import type { Polecenie, Wejscie } from "../wejscie";
 import { krokGracza, planGracza } from "./gracz";
 import { krokPilki, PIASEK } from "./fizyka";
-import { bramkarz, cyklKroku, czasDo, klad, kontakty, MP, odbior, prowadz, slizgTrafia, uderz, wslizg, zamach, zwod } from "./mechanika";
+import { brakujePlazy, bramkarz, cyklKroku, czasDo, klad, kontakty, MP, obronaPlazy, odbior, prowadz, slizgTrafia, uderz, wslizg, zamach, zwod } from "./mechanika";
 import { krokPomocy } from "../polecenia";
 import { odlicza, zaDlugo } from "../odliczanie";
 import { decyzja, dokad, naciska, planStrzalu, radosc, ruch, szansa, ustawienie, wykonawca, wyrzut, zagranie, zPierwszej } from "./si";
@@ -24,6 +24,7 @@ export interface OpcjePlazy { ziarno: number; minuty: number; poziom: number; /*
 const krokC = (v: number, w: number) => cyklKroku(v, w, dlKroku);
 
 export class GraPlazy extends StanMeczu {
+  override obrona(z: Zaw, y: number, dz: number, t: number) { return obronaPlazy(this, z, y, dz, t); } override brakuje(z: Zaw, a: Parameters<typeof brakujePlazy>[1], t: number, bok: number, y: number): number { return brakujePlazy(z, a, t, bok, y); }
   mozeDoBr: [boolean, boolean] = [true, true]; wznTyp: RodzajWzn | null = null; kary: { z: Zaw; do: number }[] = []; /** kto ma uderzyć prosto z rozpoczęcia */ zRozpoczecia: string | null = null; readonly wiatr: P2; /** ziarno nierówności piasku */ readonly mapa: number;
   constructor(readonly o: OpcjePlazy) { super(o.ziarno, "plaza", { mecz: 36, okres: PRZEPISY_PLAZY.minut, minuty: o.minuty }); const l = new Los(o.ziarno ^ 0x51ab), k = l.n() * 6.283, s = l.n() * l.n() * 4; this.wiatr = o.wiatr ?? [Math.cos(k) * s, Math.sin(k) * s]; this.mapa = (o.ziarno * 31 + 17) | 0; }
   dodaj(z: Zaw) { super.dodaj(z); cialoNa(z.c, z.u, z.br, PIASEK.ruch); }

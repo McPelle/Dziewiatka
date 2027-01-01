@@ -16,7 +16,7 @@ import { G as GRAW, nawierzchnia } from "../../../../src/ui/mecz3d/rdzen/stale";
 import { BY, BZ, bladZagrania, czasDo, czasGora, H, HX, HZ, KARNY, kl, KOLO, lin, Los, podanieZiemia, POLE_KARNE, POLE_KARNE_Z, rampa, STROJ, STYL_ZWYKLY, um, xG, znak, type Cialo, type P2, type Strona, type Styl, type Umiejetnosci } from "./model";
 import { doskok, ruchBezPilki } from "./siBezPilki";
 import { decyzjaZPilka, kierunekPrzyjecia, wykonawcaSfg, wZonglerce, zagranieWznowienia, zPierwszej } from "./siPilka";
-import { ruchBramkarza, rekceBramkarza } from "./siBramkarz";
+import { brakuje11, obrona11, ruchBramkarza, rekceBramkarza } from "./siBramkarz";
 import { krokGracza, type Wejscie } from "./gracz";
 import { dlKroku, doNogi, FAZA, krokRuchu, przewidz, zerujRuch } from "./ruch";
 import { akcjaSlizgu, leciPoPodcieciu, odLezacego, odLezacegoRywala, ODSTEP_SERII, pozniSlizg, vSlizgu, type Slizg } from "./pomoc";
@@ -31,6 +31,7 @@ const kierGracza = (z: Zaw): P2 => { const x = z.c.cel[0] - z.c.p[0], y = z.c.ce
 const L2 = (a: ArrayLike<number>, b: ArrayLike<number>) => H(a[0] - b[0], a[1] - b[1]);
 
 export class Gra extends StanMeczu {
+  override obrona(z: Zaw, y: number, dz: number, t: number) { return obrona11(this, z, y, dz, t); } override brakuje(z: Zaw, a: Parameters<typeof brakuje11>[1], t: number, bok: number, y: number): number { return brakuje11(z, a, t, bok, y); }
   private przedZ = new Float64Array(64);
   bezSpalonego = false; W: WarunkiLotu; op: number;
   constructor(readonly o: OpcjeGry2) {

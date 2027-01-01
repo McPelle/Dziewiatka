@@ -17,6 +17,17 @@ const vRzutu = (z: Zaw) => lin(3, 4.4, 0.6 * um(z.u.ref) + 0.4 * um(z.u.skocz)),
 /** Ile metrów przed linią stoi, gdy piłka jest L metrów od bramki (z bliska skraca kąt). */
 export const wyjscie = (L: number) => (L < 17 ? kl(1.5 + L * 0.1, 1.7, 3.2) : lin(3.2, 1.6, rampa(L, 17, 30))); // z daleka bliżej linii — opadający strzał nie przelobuje
 
+type Parada = Extract<NonNullable<Zaw["a"]>, { r: "parada" }>;
+/** Jaka obrona, gdy piłka za t sekund minie bramkarza dz metrów obok niego na wysokości y; null — krok dostawny, dopóki jest czas: rzut dopiero tak, żeby ręce były przy piłce na czas. Ta sama reguła zapowiada obrazowi ruch, który dopiero się zacznie. */
+export function obrona11(g: Gra, z: Zaw, y: number, dz: number, t: number, trZ = z.c.p[1] + dz): Parada | null {
+  const s = znak(dz) as 1 | -1, ad = Math.abs(dz), vR = vRzutu(z) * (g.wzn?.typ === "karny" ? (z.zgad && Math.abs(trZ) > 0.6 && znak(trZ) === z.zgad ? RZUT_KARNY : 0.74) : 1 / (1 + 0.3 * (skutecznosc(g, z) - 1))), potrz = Math.max(0, ad - rece(z) * 0.8) / Math.max(0.08, t - 0.06);
+  if (y < 0.55 && ad > 0.3 && ad < 1.05 && t < 0.3 && !z.zgad) return { r: "parada", t: 0, koniec: 0.62, s, y, v: kl((ad - 0.55) / Math.max(0.1, t), 0.2, 2.4), tk: t, noga: true }; // niski strzał blisko ciała: noga, na rzut nie ma czasu
+  return ad > 0.45 && (t < 0.44 || (potrz > vR * 0.92 && t < 0.62)) ? { r: "parada", t: 0, koniec: 0.95, s, y, v: kl(potrz, 0.6, vR), tk: t, przerzut: y > 1.6 && ad < 1.5 } : null;
+}
+/** Ile zabraknie rękom albo nodze do piłki, która w t sekundzie obrony minie ciało `bok` metrów obok na wysokości y; 0 — sięgnie (odcinek tułów–dłonie jak w rekceBramkarza). */
+export function brakuje11(z: Zaw, a: Parada, t: number, bok: number, y: number): number {
+  let ay: number, kz: number, ky: number, pr: number; if (a.noga) { ay = 0.75; kz = a.s * kl(t / 0.16, 0, 1) * 0.98; ky = 0.18; pr = 0.5; } else { const e = kl(t / 0.3, 0, 1); ay = lin(1, 0.5 + a.y * 0.3, e); kz = a.s * e * (rece(z) + 0.32); ky = lin(1.1, kl(a.y, 0.12, BY + 0.1), kl(t / 0.26, 0, 1)); pr = 0.33; } const uy = ky - ay, w = kl(((y - ay) * uy + bok * kz) / (uy * uy + kz * kz || 1), 0, 1); return Math.max(0, H(y - ay - uy * w, bok - kz * w) - pr);
+}
 /** skuteczność strzałów rywala tego bramkarza (strojenie całej gry × przewaga drużyny) */
 const skutecznosc = (g: Gra, z: Zaw) => lin(STROJ.skut * g.przewaga[1 - z.sd], 1, 0.75 * rampa(g.strzal?.dg ?? 10, 13, 24));
 export function ruchBramkarza(g: Gra, z: Zaw, dt: number) {
@@ -29,9 +40,8 @@ export function ruchBramkarza(g: Gra, z: Zaw, dt: number) {
     if (tr && Math.abs(tr.z) < BZ + 1 && tr.y < BY + 0.55) {
       if (z.proba !== -g.nrDotk) { z.proba = -g.nrDotk; const kar = g.wzn?.typ === "karny" || H(bp[0] - gx, bp[2]) < 12; z.tReak = g.tKop + 0.07 * (skutecznosc(g, z) - 1) + lin(0.31, 0.18, um(z.u.ref)) + Math.abs(g.los.g()) * 0.03 + (g.strzal ? 0 : 0.05) - rampa(16 - H(bp[0] - gx, bp[2]), 2, 9) * lin(0.05, 0.15, um(z.u.jeden)); z.zgad = 0; if (kar && g.wzn?.typ === "karny") { z.zgad = g.czl === z.sd && g.wyborBr ? g.wyborBr : g.los.n() < 0.86 ? (g.los.n() < 0.5 ? 1 : -1) : 0; z.tReak = g.tKop + 0.03 + (z.zgad ? 0 : 0.24); } }
       if (g.t < z.tReak) { c.celV = 0; return; } let cel = tr.z; if (z.zgad) cel = Math.abs(tr.z) > 0.6 && znak(tr.z) !== z.zgad ? z.zgad * 2.2 : tr.z; // karny: rzuca się w wybraną stronę
-      const dz = cel - c.p[1], t = Math.max(0.03, tr.t), vR = vRzutu(z) * (g.wzn?.typ === "karny" ? (z.zgad && Math.abs(tr.z) > 0.6 && znak(tr.z) === z.zgad ? RZUT_KARNY : 0.74) : 1 / (1 + 0.3 * (skutecznosc(g, z) - 1))), potrz = Math.max(0, Math.abs(dz) - rece(z) * 0.8) / Math.max(0.08, t - 0.06); // krok dostawny, dopóki jest czas; rzut dopiero tak, żeby ręce były przy piłce na czas
-      if (tr.y < 0.55 && Math.abs(dz) > 0.3 && Math.abs(dz) < 1.05 && t < 0.3 && !z.zgad) { z.a = { r: "parada", t: 0, koniec: 0.62, s: znak(dz) as 1 | -1, y: tr.y, v: kl((Math.abs(dz) - 0.55) / Math.max(0.1, t), 0.2, 2.4), tk: t, noga: true }; c.h = [k, 0]; g.zd.push({ r: "parada", kto: z }); return; } // niski strzał blisko ciała: noga, na rzut nie ma czasu
-      if (Math.abs(dz) > 0.45 && (t < 0.44 || (potrz > vR * 0.92 && t < 0.62))) { z.a = { r: "parada", t: 0, koniec: 0.95, s: znak(dz) as 1 | -1, y: tr.y, v: kl(potrz, 0.6, vR), tk: t, przerzut: tr.y > 1.6 && Math.abs(dz) < 1.5 }; c.h = [k, 0]; g.zd.push({ r: "parada", kto: z }); return; }
+      const dz = cel - c.p[1], t = Math.max(0.03, tr.t); // krok dostawny, dopóki jest czas
+      const ob = obrona11(g, z, tr.y, dz, t, tr.z); if (ob) { z.a = ob; c.h = [k, 0]; g.zd.push({ r: "parada", kto: z }); return; }
       g.idz(z, c.p[0], cel, kl(Math.abs(dz) / Math.max(0.1, t), 0.6, 3.6), 1); return;
     } }
   if (wyjscieBramkarza(g, z, 30, 1.7)) return; // przycisk WYJŚCIE

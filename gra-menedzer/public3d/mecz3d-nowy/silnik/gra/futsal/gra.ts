@@ -15,7 +15,7 @@ import { NT, StanMeczu, type LosKarnego, type Plan, type RodzajWzn, type Rozbieg
 import type { Polecenie, Wejscie } from "../wejscie";
 import { krokGracza, planGracza } from "./gracz";
 import { HALA, krokPilki } from "./fizyka";
-import { bramkarz, czasDo, klad, kontakty, MH, odbior, prowadz, slizgTrafia, uderz, wslizg, zamach, zwod } from "./mechanika";
+import { brakujeHali, bramkarz, czasDo, klad, kontakty, MH, obronaHali, odbior, prowadz, slizgTrafia, uderz, wslizg, zamach, zwod } from "./mechanika";
 import { krokPomocy } from "../polecenia";
 import { odlicza, zaDlugo } from "../odliczanie";
 import { decyzja, dokad, naciska, lotny, radosc, ruch, szansa, ustawienie, wykonawca, wyrzut, wZonglerce, zagranie, zPierwszej } from "./si";
@@ -24,6 +24,7 @@ export const PRZEPISY_HALI = { okresy: 2, minut: 20, sekundy: 4, odleglosc: 5, f
 export interface OpcjeHali { ziarno: number; minuty: number; /** 0..1 — jak dobrze myśli SI rywala gracza */ poziom: number }
 
 export class GraHali extends StanMeczu {
+  override obrona(z: Zaw, y: number, dz: number, t: number) { return obronaHali(this, z, y, dz, t); } override brakuje(z: Zaw, a: Parameters<typeof brakujeHali>[1], t: number, bok: number, y: number): number { return brakujeHali(z, a, t, bok, y); }
   /** czy bramkarz może znowu dostać piłkę na własnej połowie (rywal jej dotknął) */ mozeDoBr: [boolean, boolean] = [true, true]; /** rodzaj ostatniego wznowienia */ wznTyp: RodzajWzn | null = null; /** wykluczeni: do kiedy drużyna gra w osłabieniu [s zegara] */ kary: { z: Zaw; do: number }[] = [];
   constructor(readonly o: OpcjeHali) { super(o.ziarno, "futsal", { mecz: 40, okres: PRZEPISY_HALI.minut, minuty: o.minuty }); }
   dodaj(z: Zaw) { super.dodaj(z); cialoNa(z.c, z.u, z.br, HALA.ruch); }
