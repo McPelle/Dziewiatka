@@ -227,4 +227,14 @@ Układ liczy `uklad.ts` (telefon w pionie i poziomie, tablet, komputer, 4K): nic
 
 **WebGPU.** Twarz i włosy 4K celowo nie mają portu: scena z taką postacią zostaje na WebGL i wygląda wszędzie tak samo (`renderer/zgodnosc.ts`).
 
+**Włosy w nowym meczu na „Słabym” (1.01.2027, pilne do 2.3.0).** Gęstą fryzurę na rzadką podmieniał tylko krok twarzy, a ten rusza przy rysowaniu głowy z bliska. Z kamery TV tej głowy nie ma w kadrze, więc gęste siatki z rozgrzewki i ze zbliżeń zostawały na karcie do końca meczu. Teraz plan ogólny, który chowa włosy, od razu oddaje gęstą siatkę (`pilkarzModel.ustawLod`), a na planie średnim gęstość idzie za wielkością głowy na ekranie (`twarzModelu.gestoscZaPlanem`: gęste od 29 px, rzadkie poniżej 23 px). Siatki używanej przez kogokolwiek nie zwalnia nikt. Dawny mecz, menu i portrety bez zmian.
+
+| Cały mecz 11 ze scenami, „Słaby” (956×440, gęstość 3, bez płótna) | bez poprawki | z poprawką |
+|---|---|---|
+| szczyt karty | 272 MB | 218 MB |
+| włosy: na starcie / średnio / najwięcej / na końcu | 34 / 41 / 53 / 45 MB | 7 / 4 / 13 / 5 MB |
+| pięć zbliżeń i powrót do kamery TV: włosy | 36 → 44 MB | 2 → 3 MB |
+
+Koszt: po cięciu na zbliżenie przez kilka do kilkunastu klatek widać rzadszą fryzurę, zanim gęsta policzy się w tle (dotąd w tym czasie była średnia). Żeby tego nie było, reżyser ujęć musiałby zamówić włosy osoby chwilę przed cięciem (`userData.przygotujGestosc`, wersja w krokach już jest). Łatka na gałąź 2.3.0: `docs/latki/230-wlosy-slaby.patch` (`git am`); wersja źródłowa jest w tej gałęzi i nakłada się na `claude/mecz3d-silnik2`.
+
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
