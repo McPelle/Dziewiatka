@@ -40,7 +40,7 @@ def dopisz_stroje(r, d):
         # strój sprawdzony na zdjęciu ma pierwszeństwo; części, których zdjęcie nie pokazuje („model”), zostają z danych tego samego sezonu
         if k != "bramkarz" and stary and nowy.get("model") and not stary.get("model") and "2026" in (stary.get("opis") or st.get("sezon") or ""):
             nowy = {a: (stary[a] if a in nowy["model"] else b) for a, b in nowy.items() if a != "model"}
-        if not stary or (k != "bramkarz" and stary != nowy): st[k] = nowy; n += len(nowy) if k == "bramkarz" else 1
+        if not stary or (stary != nowy and (k != "bramkarz" or len(nowy) >= len(stary))): st[k] = nowy; n += len(nowy) if k == "bramkarz" else 1
     if n:
         if "2026" in ((st.get("domowy") or {}).get("opis") or "") or "domowy" not in st: st["sezon"] = w["v"]["sezon"]
         r["stroje"] = st

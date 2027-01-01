@@ -5,9 +5,10 @@
 // [P] …/2025/09/portugal-2026-gk-kit.html — zdjęcia samych koszulek: spodenki i getry w barwie koszulki = MODEL. Barwy odczytane ze zdjęć (przybliżenie).
 // [D] thedassler.substack.com/p/2026-fifa-world-cup-adidas-kits-review (opis i zdjęcia obu bramkarskich 14 kadr; RPA pierwszy i Curaçao drugi — cały strój)
 // [U] unisportstore.com/football-shirts/… (sklep: Dania, Turcja, Chorwacja, Wybrzeże Kości Słoniowej, Senegal; 2026/27) · [B] footyheadlines.com/2026/05/puma-x-salehe-bembury-pack.html (kraj rozpoznany po herbie)
+// [S] footyheadlines.com/0663273708/no-more-adidas-sudu-wales-2026-28-goalkeeper-kits-released.html (Walia: trzy całe stroje)
 // Kadry bez wpisu i brakujące do trzech — generator (ui/reprezentacje/strojeReprezentacji.bramkarzeZ). Braki: docs/LUKI_STROJOW_KADR_I_EUROPY.md.
 /** [koszulka, druga barwa, spodenki, getry, źródło] */
-export type BramkarskiKadry = readonly [baza: string, dodatek: string, spodenki: string, getry: string, zrodlo: "F" | "N" | "A" | "AW" | "P" | "D" | "U" | "B"];
+export type BramkarskiKadry = readonly [baza: string, dodatek: string, spodenki: string, getry: string, zrodlo: "F" | "N" | "A" | "AW" | "P" | "D" | "U" | "B" | "S"];
 const j = (b: string, d: string, z: BramkarskiKadry[4]): BramkarskiKadry => [b, d, b, b, z];
 export const BRAMKARSKIE_KADR: Record<string, readonly BramkarskiKadry[]> = {
   "Meksyk": [["#e6208a", "#7a2a9a", "#c02a90", "#e6208a", "F"], j("#7a64c8", "#40307e", "AW")],
@@ -49,4 +50,5 @@ export const BRAMKARSKIE_KADR: Record<string, readonly BramkarskiKadry[]> = {
   "Czechy": [j("#e3e6c6", "#c0303a", "B")],
   "Austria": [j("#58a2dc", "#f2f2f2", "B")],
   "Nowa Zelandia": [j("#e22a86", "#f29ac4", "B")],
+  "Walia": [["#2e3034", "#8c8c8e", "#26282c", "#1c1e24", "S"], ["#1f5fc4", "#3f9ae8", "#1f5fc4", "#1c4ab8", "S"], ["#7fd88a", "#dff0a8", "#7fd88a", "#4fc87a", "S"]],
 };
