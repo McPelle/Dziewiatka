@@ -34,7 +34,7 @@ const sek = (t: string) => console.log(`\n—— ${t} ——`);
 (async () => {
   // ——— 1. stroje 3 + 3 ———
   sek("1. Stroje: 3 z pola + 3 bramkarskie, każda federacja i kategoria");
-  const kraje = await krajeZ(); let kadr = 0, rez = 0, z3 = 0;
+  const kraje = await krajeZ(); let kadr = 0, rez = 0, z3 = 0, wyjatki = 0;
   for (const kraj of kraje) {
     const r = (await reprezentacjaZ(kraj))!;
     rez += (r.kategorie.A?.pole ?? []).filter((c) => c.generowany).length;
@@ -46,9 +46,13 @@ const sek = (t: string) => console.log(`\n—— ${t} ——`);
       // dobrane przez grę (rezerwowy z barw / z kadry A do własnych kompletów młodzieżówki) muszą się odróżniać; pary realne — jak w źródle
       for (let i = 0; i < pk.length; i++) for (let j = i + 1; j < pk.length; j++) if (pk[i].zrodlo === "generowany" || pk[j].zrodlo === "generowany" || !!pk[i].zKadryA !== !!pk[j].zKadryA) ok(roznicaKolorow(pk[i].baza, pk[j].baza) >= 120, `${kraj} ${kat}: komplety ${pk[i].nazwa} i ${pk[j].nazwa} zlewają się`);
       ok(br.length === 3, `${kraj} ${kat}: ${br.length} bramkarskie`);
-      for (const b of br) for (const p of pk) ok(roznicaKolorow(b.baza, p.baza) >= 150, `${kraj} ${kat}: bramkarski ${b.baza} zlewa się z ${p.nazwa}`);
+      // 2.4.0 (zgoda koordynatora 1.01.2027): dobrany przez grę bramkarski odróżnia się od KAŻDEGO kompletu z pola; prawdziwy (ze źródłem) może być podobny do jednego
+      // z nich (np. Argentyna: czarny bramkarski i czarny wyjazdowy), ale do każdego kompletu z pola musi być choć jeden, który się z nim nie zlewa (Przepis 4)
+      for (const b of br) for (const p of pk) { const w = roznicaKolorow(b.baza, p.baza) >= 150; if (!w && b.zrodlo === "realny") { wyjatki++; continue; } ok(w, `${kraj} ${kat}: bramkarski ${b.baza} zlewa się z ${p.nazwa}`); }
+      for (const p of pk) ok(br.some((b) => roznicaKolorow(b.baza, p.baza) >= 150), `${kraj} ${kat}: żaden bramkarski nie odróżnia się od ${p.nazwa}`);
     }
   }
+  console.log(`   Prawdziwe bramkarskie podobne do jednego z kompletów z pola (dopuszczone, w meczu wybierany jest inny): ${wyjatki}.`);
   await wczytajStrojeRywali();
   const gen = (KRAJE as { n: string }[]).map((k) => k.n).filter((n) => n !== "Polska");
   for (const n of gen) ok(!!strojeRywala(n, "A").trzeci, `${n}: rywal Polski bez trzeciego kompletu w generatorze`);

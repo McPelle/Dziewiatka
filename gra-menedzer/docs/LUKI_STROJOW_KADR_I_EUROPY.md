@@ -4,13 +4,17 @@ W grze każda kadra i każdy klub ma 3 komplety w polu i 3 bramkarskie (podgląd
 
 ## Kadry (211)
 - Komplety w polu: 3 z danych u wszystkich 211.
-- Komplety bramkarskie: Polska — z danych; pozostałe 210 — generator (brak publicznego zestawienia z kolorami).
+- Komplety bramkarskie: Polska — z danych; 23 kadry mają 40 kompletów ze źródła (`src/data/reprezentacje-zagraniczne/bramkarskie.ts`): trzy — Brazylia, Francja, Portugalia, Argentyna; dwa — Meksyk, Anglia, Stany Zjednoczone, Belgia, Norwegia, Kanada, Hiszpania, Niemcy, Japonia; jeden — Paragwaj, Maroko, Egipt, Szwajcaria, Kolumbia, Włochy, Chile, Urugwaj, Nigeria, Holandia.
+- Brakuje 590 z 630 (210 kadr × 3); 187 kadr bez żadnego ze źródła — układa je generator.
+- Koszulki ze zdjęć bez spodenek i getr (znaczniki N, A, AW, P): spodenki i getry w barwie koszulki — MODEL.
+- Karty kolorów FIFA dla fazy grupowej MŚ 2026 (wszystkie 48 kadr) są w pliku na serwerze, który nie wpuszcza robotów — nie pobierane; do uzupełnienia, gdy znajdzie się inne źródło.
 
 ## Kluby europejskie (433)
 - Komplety z pola ze źródła: 1120 z 1299; brakuje 179.
-- Komplety bramkarskie ze źródła: 53 z 1299; brakuje 1246 (3 komplety ma 7 klubów, 2 — 12, 1 — 8).
-- Pełne 3 + 3 ze źródła: ENG Manchester United, ITA AC Milan, RUS Spartak Moskwa, GRE Aris Thessaloniki, RUS Lokomotiw Moskwa.
-- Sezon kompletu: 2026/27 albo 2026 — 188 klubów; starszy — 87; nieopisany w źródle — 158 (do potwierdzenia).
+- Komplety bramkarskie ze źródła: 57 z 1299; brakuje 1242 (3 komplety ma 8 klubów, 2 — 12, 1 — 9).
+- Pełne 3 + 3 ze źródła: ENG Manchester United, ITA AC Milan, RUS Spartak Moskwa, GRE Aris Thessaloniki, ISR Beitar Jerusalem, RUS Lokomotiw Moskwa.
+- Sezon kompletu: 2026/27 albo 2026 — 205 klubów; starszy — 75; nieopisany w źródle — 153 (do potwierdzenia).
+- W tym tylko część strojów ze zdjęć z bieżącego sezonu (53), pozostałe mogą być starsze — do odświeżenia: ESP Real Madryt, ESP Athletic Bilbao, SVK Slovan Bratislava, AUT Rapid Wiedeń, CYP Pafos FC, SVN NK Celje, FRA OGC Nice, IRL Shamrock Rovers, SVN Olimpija Ljubljana, UKR Dynamo Kijów, FRA Toulouse FC, FRA FC Nantes, POR CD Santa Clara, POR FC Arouca, POR Paços de Ferreira, GIB Lincoln Red Imps, BEL Cercle Brugge, BEL Charleroi, UKR Zorya Luhansk, TUR Samsunspor, SWE IF Elfsborg, ARM FC Noah, CZE Baník Ostrava, DEN Brøndby IF, DEN FC Nordsjælland, DEN Viborg FF, NOR Tromsø IL, NOR Lillestrøm SK, RUS Zenit Petersburg, CRO NK Osijek, CYP Aris Limassol, CYP AEL Limassol, SCO St. Mirren, AZE Zira FK, UKR Kolos Kovalivka, BIH FK Sarajevo, SVN Mura Murska Sobota, RUS FC Sochi, BUL Botev Plovdiv, IRL Derry City, NIR Cliftonville, IRL Dundalk, WAL Bala Town, FIN Inter Turku, KAZ Shakhtyor Karaganda, WAL Haverfordwest County, WAL Penybont, SMR Folgore, SUI FC Thun, SWE Mjällby AIF, CZE Hradec Králové, SWE IFK Göteborg, MLT Valletta FC.
 - Bez żadnego kompletu: —.
 - Bez domowego: UKR Kolos Kovalivka, RUS FC Sochi.
 - Bez wyjazdowego: SVN Olimpija Ljubljana, SMR Folgore.
@@ -72,3 +76,4 @@ Barwy odczytane ze zdjęć źródła; źródła przy klubach w `scripts/kluby-eu
 - Druga porcja (35 klubów, zdjęcia klubów w jednym serwisie): odświeżone komplety 2026/27 oraz trzecie: Dundee United, Motherwell (jubileuszowy), Silkeborg, Zurych (130 lat), Gjilani, Paks (ubiegłoroczny, nadal używany), Inter Turku, a także pucharowe Tromsø, Thun i Mjällby wpisane jako trzecie — MODEL (rola). Nazwane trzecim przez klub: tylko Dundee United i Inter Turku.
 - Derry, Göteborg, domowy Nantes, Dynamo Kijów, trzeci Motherwell: barwy z opisu słownego, bez zdjęcia.
 - Drugie źródło do znalezienia: wszystkie kluby z drugiej porcji oraz Kolos, Olimpija.
+- Trzecia porcja (20 klubów, zdjęcia klubów w jednym serwisie): Rapid i Austria Wiedeń, Ludogorec (3 + 1), Pafos, Malmö, Arouca, Paços, Go Ahead Eagles, Antwerp, Elfsborg, Slovan, Baník, Vaduz, Nordsjælland, Lillestrøm, Aris Limassol, CSKA i CSKA 1948 Sofia, Beitar (3 + 3), Botew. Malmö domowy i wyjazdowy z samego opisu. Ludogorec: role ze zdjęcia zespołu — MODEL. Elfsborg, Botew: tylko wyjazdowy, Aris Limassol: tylko domowy.

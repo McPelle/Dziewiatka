@@ -49,6 +49,7 @@ import { sprawdzRzutKlatki } from "./test_rzutKlatki"; // 2.3.0
 import { sprawdzZnaki } from "./test_znaki"; // BL4
 import { sprawdzKompletyFP } from "./test_kompletyFP"; // SK1
 import { sprawdzKolnierzSzyja } from "./test_kolnierzSzyja"; // 2.4.0
+import { sprawdzBramkarzeKadr } from "./test_bramkarzeKadr"; // SK1, 2.4.0
 import { sprawdzStrojeEuro } from "./test_strojeEuro"; // SK1, 2.4.0
 import { przepisKoloruSkarpet } from "../../src/engine/kompletMeczowy/getry";
 
@@ -259,6 +260,7 @@ async function stroj3d() {
   if (tryb === "wszystko" || tryb === "lajkryRuch") console.log(`════════ ${await sprawdzLajkryRuch(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "strojeEuro") console.log(`════════ ${sprawdzStrojeEuro(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "kolnierzSzyja") console.log(`════════ ${await sprawdzKolnierzSzyja(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "bramkarzeKadr") console.log(`════════ ${await sprawdzBramkarzeKadr(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "rzutKlatki") console.log(`════════ ${await sprawdzRzutKlatki(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "wymiana") console.log(`════════ ${await sprawdzWymiane(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "nadgarstek") console.log(`════════ ${await sprawdzNadgarstek(ok)} ════════`);

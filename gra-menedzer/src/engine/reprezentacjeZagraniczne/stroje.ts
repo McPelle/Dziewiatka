@@ -1,7 +1,7 @@
 // Prawdziwe stroje kadr rywali (2026) dla generatora reprezentacji: rejestruje dostawcę w generatorReprezentacji
 // (rejestrujStrojeRywali → strojeRywala/kompletNaMecz — kontrast z Polską). Dane (data/reprezentacje-zagraniczne/stroje.ts)
 // wczytywane LENIWIE przy pierwszym imporcie; zanim dojdą, generator używa zapasu z barw flagi (jak dotąd).
-// Komplety bramkarskie rywali: brak publicznego źródła → generowane w UI (ui/reprezentacje/strojeReprezentacji.bramkarzeZ).
+// Komplety bramkarskie rywali: prawdziwe w data/reprezentacje-zagraniczne/bramkarskie, brakujące generowane w UI (ui/reprezentacje/strojeReprezentacji.bramkarzeZ).
 // Trzeci komplet z pola: z en.wikipedii / innych wersji (trzeci_stroj.py), a bez źródła — rezerwowy gry z barw flagi (buduj.py).
 import type { KompletEuro } from "../../data/kluby-europejskie/typy";
 import type { KatZ } from "../../data/reprezentacje-zagraniczne/typy";

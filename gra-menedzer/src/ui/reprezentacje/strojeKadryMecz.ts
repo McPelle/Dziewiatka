@@ -5,7 +5,7 @@ import { KOMPLETY_2026, strojeRywala, type KompletR, type MeczR, type StrojRywal
 import { zlewaSie, type Kit, type StrojeMeczu, type Wzor } from "../strojeDane";
 import { zKompletemSedziow } from "../three/strojSedziego3d";
 import { kolnierzeKadry } from "../../engine/generatorKolnierzy/kadry";
-import { bramkarzeZ, bramkarzMeczuZ } from "./strojeReprezentacji";
+import { bramkarzeZ, bramkarzMeczuZ, paraBramkarzyZ } from "./strojeReprezentacji";
 import type { KompletGry } from "../../engine/klubyEuropejskieRealne";
 
 const wz = (w?: string): Wzor => (w === "pasy" || w === "rekaw" ? w : "jednolity");
@@ -36,11 +36,11 @@ export function strojeMeczuKadry(m: MeczR, baza: StrojeMeczu): StrojeMeczu {
   const poleR = [gry(sr.dom, "Domowy"), ...(sr.wyj ? [gry(sr.wyj, "Wyjazdowy")] : []), ...(sr.trzeci ? [gry(sr.trzeci, "Trzeci")] : [])];
   const plG = gry({ baza: pl.baza, dodatek: pl.dodatek, wzor: pl.wzor, spodenki: pl.spodenki, getry: pl.getry }, pl.nazwa), ichG = gry(ich, rywal);
   const gkPl = KOMPLETY_2026.filter((k) => k.bramkarz);
-  const gkWybor = bramkarzMeczuZ([gk, ...gkPl.filter((k) => k !== gk)].map((k) => ({ ...gry({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry }, k.nazwa), id: k.id })), [plG, ichG], [], "Polska");
+  const listaR = sr.bramkarze?.length ? sr.bramkarze.map((b, i) => gry(b, `${rywal} — bramkarz ${i + 1}`)) : bramkarzeZ(rywal, poleR, String(m.kat));
+  const listaPl = [gk, ...gkPl.filter((k) => k !== gk)].map((k) => ({ ...gry({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry }, k.nazwa), id: k.id }));
+  const para = paraBramkarzyZ(listaPl, listaR, [plG, ichG]), gkWybor = para?.[0] ?? bramkarzMeczuZ(listaPl, [plG, ichG], [], "Polska"), brRG = para?.[1] ?? bramkarzMeczuZ(listaR, [plG, ichG], [gkWybor], rywal);
   const gkK = KOMPLETY_2026.find((k) => k.id === (gkWybor as { id?: string }).id);
   const brPl: Kit = gkK ? zKompletu(gkK, String(m.kat)) : { ...zKompletu(gk, String(m.kat)), baza: gkWybor.baza, dodatek: gkWybor.dodatek, wzor: "rekaw", spodenki: gkWybor.spodenki, getry: gkWybor.getry, nazwa: gkWybor.nazwa, bezZrodla: true };
-  const listaR = sr.bramkarze?.length ? sr.bramkarze.map((b, i) => gry(b, `${rywal} — bramkarz ${i + 1}`)) : bramkarzeZ(rywal, poleR, String(m.kat));
-  const brRG = bramkarzMeczuZ(listaR, [plG, ichG], [brPl as unknown as KompletGry], rywal);
   const brR: Kit = { nazwa: `${rywal} — bramkarz`, baza: brRG.baza, dodatek: brRG.dodatek, wzor: wz(brRG.wzor), spodenki: brRG.spodenki, getry: brRG.getry, ...(brRG.kolnierz ? { kolnierz: brRG.kolnierz } : kolR(sr.bramkarze?.[0]) ? { kolnierz: kolR(sr.bramkarze?.[0]) } : {}), ...(brRG.zrodlo === "generowany" ? { bezZrodla: true as const } : {}) };
   const polska = { pole: zKompletu(pl, String(m.kat)), br: brPl }, oni = { pole: zRywala(ich, rywal, kolR(ich)), br: brR };
   const wynik: StrojeMeczu = { ...baza, dom: m.dom === "Polska" ? polska : oni, gosc: m.dom === "Polska" ? oni : polska, kolizja: false };
