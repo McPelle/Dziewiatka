@@ -27,7 +27,8 @@ def naloz(pole, d):
     """Koszulka ze zdjęcia; spodenki i getry w barwie starej koszulki (Wikipedia: czysta #ff0000) dostają barwę nowej, pozostałe bez zmian."""
     n = 0
     for i, r in enumerate(("domowy", "wyjazdowy", "trzeci")):
-        if r not in d or len(pole) <= i: continue
+        if r not in d or len(pole) < i: continue
+        if len(pole) == i: pole.append({"koszulka": d[r]["koszulka"], "spodenki": d[r]["koszulka"], "getry": d[r]["koszulka"]})  # nowy komplet ze zdjęcia koszulki; spodenki i getry, gdy ich nie widać — w jej barwie (MODEL)
         x, nowy = pole[i], d[r]; stara, przed = x["koszulka"], json.dumps(x); x.pop("zdj", None)
         for k in ("spodenki", "getry"):
             if x.get(k) and min(rozne(x[k], stara), rozne(x[k], nowy["koszulka"])) < 60: x[k] = nowy["koszulka"]
