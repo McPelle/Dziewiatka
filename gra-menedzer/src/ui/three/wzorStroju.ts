@@ -19,7 +19,7 @@ import type { SponsorzyStroju } from "../sponsorzyStroju";
 import { obwodkaHaftu, rysujZnakBezTla, wariantNaPodloze } from "../naszywkiWektorowe";
 import { kontrast as kontrastWcag, planRekawow, REKAW, type ElementRekawa, type PlanRekawow, type WejscieRekawow } from "../../engine/generatorNaszywek/rekawy";
 
-export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "pasPiers" | "pasSrodek" | "gradient" | "tonalny";
+export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "pasPiers" | "pasSrodek" | "pasSzeroki" | "gradient" | "tonalny";
 export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; prop: number; promien: number; /** id naszywki z generatora (klucz pamięci tekstur stroju) */ id?: string;
   /** naszywka BEZ TŁA: kolor dominujący znaku (obwódka haftu, gdy zlewa się z tkaniną) */ kolor?: string; /** warianty koloru znaku (np. Betclic czerwony/biały/czarny) — wybór wg podłoża */ warianty?: { kolor: string; uri: string }[];
   /** znak z własnym polem (cała naszywka = kształt znaku): bez obwódki haftu, z cieniem grubości materiału */ pole?: boolean; /** PK101: w linii herbu i producenta (partner główny Ekstraklasy) — ukladPiersi */ liniaHerbu?: boolean }
@@ -191,6 +191,7 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
     }
     case "prazki": for (let i = -6; i <= 6; i++) prost(i * 0.04 - 0.004, 0.9, i * 0.04 + 0.004, 1.7); break; // cienkie prążki
     case "pasPiers": if (!P.tyl) { const s = ukladPiersi(p).sponsor, y = s?.cy ?? PAS_PIERSI.y, h = Math.max(PAS_PIERSI.pol, (s?.h ?? 0) / 2 + 0.012); prost(-0.5, y - h, 0.5, y + h); } break; // 2.4.0: pas przez pierś (sponsor leży na nim); tył gładki pod numer — MODEL
+    case "pasSzeroki": if (!P.tyl) prost(-0.085, 0.9, 0.085, 1.7); break; // 2.4.0: pas na ok. 42% szerokości przodu (zdjęcia strojów PSG, Ajax, CFR Cluj, Go Ahead Eagles 2026/27)
     case "pasSrodek": if (!P.tyl) prost(-0.042, 0.9, 0.042, 1.7); break; // 2.4.0: jeden pionowy pas środkiem przodu, między herbem a znakiem producenta; tył gładki pod numer — MODEL
     case "gradient": { // przejście od barwy głównej (barki) do drugiej (dół koszulki)
       const gr = g.createLinearGradient(0, py(P, 1.3), 0, py(P, 0.95)); gr.addColorStop(0, p.baza); gr.addColorStop(1, d);
@@ -319,7 +320,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   }
   const sp = p.sponsorzy ?? {};
   const kolW = p.wyglad?.kolorNumerow, kolN = ed.kolorNapisow && roznica(ed.kolorNapisow, p.baza) > 200 ? ed.kolorNapisow : kolW && kontrastWcag(kolW, p.baza) >= 2.5 ? kolW : kolorNapisow(p); // numer kontrastowy (Podręcznik art. 6 ust. 12)
-  const wzorzysty = wzorZPolem(p.wzor) || p.wzor === "pasSrodek", tloSponsora = p.wzor === "pasPiers" ? p.dodatek : p.baza;
+  const wzorzysty = wzorZPolem(p.wzor) || p.wzor === "pasSrodek" || p.wzor === "pasSzeroki", tloSponsora = p.wzor === "pasPiers" ? p.dodatek : p.baza;
   const obwNapisu = wzorzysty ? (jasnosc(kolN) > 0.5 ? "#151515" : "#ffffff") : roznica(p.dodatek, p.baza) > 200 && roznica(p.dodatek, kolN) > 200 ? p.dodatek : null;
   // ——— przód: herb (lewa pierś zawodnika = +x), producent (prawa pierś), sponsor główny, naszywka ligi (prawy rękaw = −x), sponsor rękawa (lewy) ———
   const uk = ukladPiersi(p); // jedno źródło położeń przodu (ukladPiersi.ts): kołnierz → śliniak → herb i producent → sponsor; malowanie i tester kolizji

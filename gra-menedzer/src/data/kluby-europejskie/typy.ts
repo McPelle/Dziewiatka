@@ -27,7 +27,7 @@ export interface OsobaKlubuEuro { imie: string; nazwisko: string; kraj?: string;
 /** Komplet stroju (rysowany generatorem 3D strojów — bez logotypów marek i sponsorów). */
 export interface KompletEuro {
   koszulka: string;          // kolor główny #rrggbb
-  wzor?: "gladki" | "pasy" | "pasyPoziome" | "polowki" | "szarfa" | "kratka" | "rekawy" | "prazki" | "pasPiers" | "pasSrodek" | "gradient"; // pasPiers — pas przez pierś, pasSrodek — pas pionowy środkiem
+  wzor?: "gladki" | "pasy" | "pasyPoziome" | "polowki" | "szarfa" | "kratka" | "rekawy" | "prazki" | "pasPiers" | "pasSrodek" | "pasSzeroki" | "gradient"; // pasPiers — pas przez pierś, pasSrodek — pas pionowy środkiem, pasSzeroki — szeroki pas środkiem (ok. 42% przodu)
   kolor2?: string;           // kolor wzoru / detali
   kolnierz?: "okragly" | "v" | "polo" | "stojka";
   spodenki: string;

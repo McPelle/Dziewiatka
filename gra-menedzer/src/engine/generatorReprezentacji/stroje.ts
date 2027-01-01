@@ -11,7 +11,7 @@ import type { Kat } from "./typy";
 
 export type Pewnosc = "V" | "V2" | "NV" | "brak";
 /** Wzory obsługiwane przez generator strojów 3D (src/ui/three/wzorStroju.ts). */
-export type WzorK = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "pasPiers" | "pasSrodek" | "gradient";
+export type WzorK = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "pasPiers" | "pasSrodek" | "pasSzeroki" | "gradient";
 
 export interface KompletR {
   id: string; nazwa: string; rola: "domowy" | "wyjazdowy" | "trzeci" | "bramkarz1" | "bramkarz2" | "bramkarz3";

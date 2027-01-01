@@ -24,7 +24,7 @@
     ],
     "domowy": {
      "koszulka": "#1c3a9a",
-     "wzor": "pasSrodek",
+     "wzor": "pasSzeroki",
      "kolor2": "#d82c34",
      "kolnierz": "okragly",
      "spodenki": "#1c3a9a",
@@ -37,7 +37,7 @@
     },
     "wyjazdowy": {
      "koszulka": "#f7f7f5",
-     "wzor": "pasSrodek",
+     "wzor": "pasSzeroki",
      "kolor2": "#8a1c3c",
      "kolnierz": "okragly",
      "spodenki": "#f7f7f5",
@@ -7137,7 +7137,7 @@
     "sezon": "2026/27",
     "domowy": {
      "koszulka": "#d3202c",
-     "wzor": "pasSrodek",
+     "wzor": "pasSzeroki",
      "kolor2": "#f4c42a",
      "kolnierz": "v",
      "spodenki": "#d3202c",
@@ -8998,7 +8998,7 @@
     ],
     "domowy": {
      "koszulka": "#f7f7f5",
-     "wzor": "pasSrodek",
+     "wzor": "pasSzeroki",
      "kolor2": "#d0142c",
      "kolnierz": "okragly",
      "spodenki": "#f7f7f5",
@@ -10115,7 +10115,7 @@
     "sezon": "2026/27",
     "domowy": {
      "koszulka": "#8a1c30",
-     "wzor": "pasSrodek",
+     "wzor": "pasSzeroki",
      "kolor2": "#f7f7f5",
      "kolnierz": "okragly",
      "spodenki": "#8a1c30",
