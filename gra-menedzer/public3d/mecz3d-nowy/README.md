@@ -31,5 +31,6 @@ Ze wszystkich musi być „✓”. Te z przeglądarką idą na świeżej budowie
 | `test-silnika.mjs`, `test-dyscyplin.mjs` (`--wznowienia --seria --sytuacje --izolacja`), `test-rozgrywek.mjs`, `test-obiektow.mjs`, `test-przyciskow.mjs` | zasady, statystyki trzech silników, rozgrywki hali i plaży, obiekty, podpisy i położenie przycisków |
 | `test-proporcji.mjs` | piłka z przepisów w każdej kamerze, wzrost, bramki, linie, kamera transmisji, stopy na podłożu (PR1) |
 | `po-gwizdku.mjs --cpu=2`, `ekran-skladow.mjs`, `palec.mjs`, `pelny-mecz.mjs --ekran` | żadne zadanie powyżej 200 ms, ekran składów, sterowanie palcami, cały mecz |
+| `test-zblizen.mjs` | kolejne zbliżenia na te same osoby: włosy i siatki wracają takie same, pamięć nie rośnie |
 | `szczyt-pamieci.mjs --mecze=3`, `najciezszy.mjs`, `wyjscie-z-meczu.mjs` | grafika do 650 MB, kolejne mecze i wyjście w każdej chwili niczego nie zostawiają (ekran 956 × 440, gęstość 3) |
 | `mecz-z-menu.mjs --dysc=…`, `trening-z-menu.mjs` | cała gra od menu głównego |

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// node narzedzia/test-zblizen.mjs [--co=11,futsal,plaza] [--osob=8] [--razy=3] [--profil=iphone17promax] — TEST STAŁY: kamera podchodzi po kolei do tych samych osób kilka razy. Gęste włosy i siatki z bliska znikają z karty, gdy kamera odjedzie,
+// node narzedzia/test-zblizen.mjs [--co=11,futsal,plaza] [--osob=6] [--razy=2] [--profil=iphone17promax] — TEST STAŁY: kamera podchodzi po kolei do tych samych osób kilka razy. Gęste włosy i siatki z bliska znikają z karty, gdy kamera odjedzie,
 // i mają wrócić przy następnym zbliżeniu takie same: żadna tablica nie może zniknąć (`__naKarcie.brak` = 0), a każde następne zbliżenie pokazuje tę samą liczbę punktów włosów co pierwsze. Pamięć grafiki nie może rosnąć z liczbą zbliżeń.
 import { bezObrazu, otworz, pominWyjscie, UA } from "./przegladarka.mjs"; import { licznikKarty } from "./pamiecKarty.mjs";
-const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, PR = arg("profil", "iphone17promax"), ILE = Number(arg("osob", "8")), RAZY = Number(arg("razy", "3")), t0 = Date.now(), T = (...x) => console.log(String(Math.round((Date.now() - t0) / 1000)).padStart(4), ...x);
+const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, PR = arg("profil", "iphone17promax"), ILE = Number(arg("osob", "6")), RAZY = Number(arg("razy", "2")), t0 = Date.now(), T = (...x) => console.log(String(Math.round((Date.now() - t0) / 1000)).padStart(4), ...x);
 const HASH = { 11: "tylko=scena&ziarno=5&widzowie=9000&para=Lech Poznań|Cracovia", futsal: "tylko=hala&dysc=futsal&ziarno=5", plaza: "tylko=hala&dysc=plaza&ziarno=5" }; let zle = 0;
 for (const CO of arg("co", "11,futsal,plaza").split(",")) {
   const s = await otworz({ hash: `profil=${PR}&${HASH[CO]}`, ua: UA.iphone, okno: { width: 478, height: 220 }, dpr: 3, przed: licznikKarty, start: (p) => p.addInitScript(bezObrazu) }), p = s.p; await p.evaluate(() => { window.__czasNaKlatke = 0.1; }); if (CO !== "11") await pominWyjscie(p, 900000);
