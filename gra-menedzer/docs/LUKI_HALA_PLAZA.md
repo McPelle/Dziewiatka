@@ -49,12 +49,12 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 | Górnik Polkowice | P | P | P | M (z herbu) | — | — | M | — |
 | Sośnica Gliwice | P | P | P | M (z herbu) | — | — | M | — |
 | Moravia Obice | P | P | — | M | — | — | M | — |
-| AZS AWF Wrocław | P | P | — | M | — | — | M | — |
+| AZS AWF Wrocław | P | P | P | M (z herbu) | — | — | M | — |
 | GKS Tychy | P | P | P | M (z herbu) | — | — | M | — |
 | Polonia Bielany Wrocławskie | P | P | P | M (z herbu) | — | — | M | — |
 | Futsal Team Brzeg | P | P | — | M | — | — | M | — |
-| Futsal Club Tarnów | P | P | — | M | — | — | M | — |
-| Gwiazda Ruda Śląska | P | P | — | M | — | — | M | — |
+| Futsal Club Tarnów | P | P | P | M (z herbu) | — | — | M | — |
+| Gwiazda Ruda Śląska | P | P | P | M (z herbu) | — | — | M | — |
 | Orzeł Futsal Jelcz-Laskowice | P | P | — | M | — | — | M | — |
 | Futsal Team Busko Zdrój | P | P | — | M | — | — | M | — |
 
@@ -77,12 +77,12 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 |---|---|---|---|---|---|---|---|---|
 | KKF Konin | P | P | — | M | — | — | M | — |
 | SAF Szczecin | P | P | — | M | — | — | M | — |
-| Futsal Piła | P | P | — | M | — | — | M | — |
-| Jaguar Gdańsk AP | P | P | — | M | — | — | M | — |
+| Futsal Piła | P | P | P | M (z herbu) | — | — | M | — |
+| Jaguar Gdańsk AP | P | P | P | M (z herbu) | — | — | M | — |
 | Futsal Gostyń | P | P | — | M | — | — | M | — |
 | Hetman Gniew | P | P | — | M | — | — | M | — |
 | TAF Toruń | P | P | — | M | — | — | M | — |
-| Futsal Kościan | P | P | — | M | — | — | M | — |
+| Futsal Kościan | P | P | P | M (z herbu) | — | — | M | — |
 
 ## II liga futsalu, G3 (7 drużyn)
 
@@ -100,12 +100,12 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| AZS UE Kraków | P | P | — | M | — | — | M | — |
-| Warriors Słomniki | P | P | — | M | — | — | M | — |
+| AZS UE Kraków | P | P | P | M (z herbu) | — | — | M | — |
+| Warriors Słomniki | P | P | P | M (z herbu) | — | — | M | — |
 | Calcio Vazoni Lublin | P | P | — | M | — | — | M | — |
 | Karpatia Zaczernie | P | P | — | M | — | — | M | — |
-| Futsal Nowiny | P | P | — | M | — | — | M | — |
-| Heiro Rzeszów | P | P | — | M | — | — | M | — |
+| Futsal Nowiny | P | P | P | M (z herbu) | — | — | M | — |
+| Heiro Rzeszów | P | P | P | M (z herbu) | — | — | M | — |
 
 ## III liga futsalu, dolnośląskie (5 drużyn)
 
@@ -168,7 +168,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
 | ZMM Maxpol Rzeszów | P | P | — | M | — | — | M | — |
-| Futsal Aniela Nowa Sarzyna | P | P | — | M | — | — | M | — |
+| Futsal Aniela Nowa Sarzyna | P | P | P | M (z herbu) | — | — | M | — |
 | Futsal Zarzecze | P | P | — | M | — | — | M | — |
 | I Love This Game Przeworsk | P | P | — | M | — | — | M | — |
 | Stal Mielec | P | P | P | M (z herbu) | — | — | M | — |
@@ -262,7 +262,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 |---|---|---|
 | Nazwa | 100% | 100% |
 | Miasto | 100% | 100% |
-| Herb | 33% | 100% |
+| Herb | 41% | 100% |
 | Barwy | 0% | 0% |
 | Hala / arena | 10% | 0% |
 | Adres | 10% | 0% |
@@ -282,7 +282,7 @@ P* — prawdziwe dane zapisane w plikach danych (src/data/kadryFutsalFE.ts), jes
 | Powołania plaża (prawdziwi zawodnicy) | P* częściowo — skład meczowy z oficjalnego serwisu BSWW (24.05.2026, EBSL El Puerto de Santa María): 12 nazwisk, imię tylko u bramkarza (F. Mańka), bez klubów — src/data/kadryPolskiFP.ts |
 | Trener kadry plażowej | P* — Andrzej Szłapa (BSWW beachsoccer.com/teams/Poland i Wikipedia pl, zgodne) — src/data/kadryPolskiFP.ts |
 
-**Razem:** 1264 pól, z czego nie-prawdziwych (M lub —): **859**. Po każdej łatce podać, ile ubyło.
+**Razem:** 1264 pól, z czego nie-prawdziwych (M lub —): **848**. Po każdej łatce podać, ile ubyło.
 
 ## Próby (źródła, data)
 

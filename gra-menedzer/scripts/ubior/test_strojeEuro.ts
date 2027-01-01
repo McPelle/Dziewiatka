@@ -3,13 +3,30 @@
 import fs from "fs";
 import path from "path";
 import { klubyEuropejskie } from "../../src/data/kluby-europejskie";
+import { STROJE_RYWALI } from "../../src/data/reprezentacje-zagraniczne/stroje";
 import { kompletyPola, kompletyBramkarzy } from "../../src/engine/klubyEuropejskieRealne";
 import { strojeEuroDoGry } from "../../src/engine/klubyEuropejskieRealne/gosc";
 
+import { pelnyWzor } from "../../src/ui/strojeDane";
 import { PAS_PIERSI, ukladPiersi } from "../../src/ui/three/ukladPiersi";
 
 export function sprawdzStrojeEuro(ok: (w: boolean, opis: string) => void): string {
   let dobrze = 0, zle2 = 0; const test = (nazwa: string, w: boolean, info = ""): void => { w ? dobrze++ : zle2++; ok(w, w || !info ? nazwa : `${nazwa} — ${info}`); };
+  { // SK1: białe „rękawy” tylko potwierdzone zdjęciem (dopelnienia.json) — z Wikipedii wchodziło białe tło obrazka rękawa; kadry: biel tylko, gdy podaje ją infobox albo strój ułożył generator
+    const dop = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../kluby-europejskie/dopelnienia.json"), "utf8")), bialy = (h?: string): boolean => !!h && [1, 3, 5].every((i) => parseInt(h.slice(i, i + 2), 16) > 225);
+    const zle = klubyEuropejskie().flatMap((k) => (["domowy", "wyjazdowy", "trzeci"] as const).filter((r) => { const x = k.stroje?.[r]; return x?.wzor === "rekawy" && bialy(x.kolor2) && dop[k.id]?.stroje?.v?.[r]?.wzor !== "rekawy"; }).map((r) => `${k.nazwa} ${r}`));
+    test("białe rękawy klubów Europy tylko ze zdjęcia", !zle.length, zle.slice(0, 6).join(", "));
+    const kadry = Object.entries(STROJE_RYWALI).flatMap(([n, o]) => Object.values(o).flat().filter((x) => { const y = x as { wzor?: string; kolor2?: string; rekawy?: string; generowany?: unknown }; return y.wzor === "rekawy" && bialy(y.kolor2) && !bialy(y.rekawy) && !y.generowany; }).map(() => n));
+    test("białe rękawy kadr tylko z infoboksu", !kadry.length, kadry.slice(0, 6).join(", "));
+    // pełny wzór dochodzi na boisko: obręcze, szarfa, połówki i szachownica ginęły, bo sceny brały uproszczony `wzor` (pasy / rękaw / jednolity)
+    const sceny = ["mecz3d/MeczGrany3D.tsx", "mecz3d/ubiorPostaci.ts", "three/Mecz3D.tsx", "three/strojSceny.ts", "three/otoczenieNowejSceny/ludzie.ts"].filter((f) => { const kod = fs.readFileSync(path.resolve(__dirname, "../../src/ui", f), "utf8"); return !/pelnyWzor\(|wzorSvg \?\?|wzorSvg: \(kz/.test(kod) || /projektZOpcji\(\{[^\n]*wzor: \(?k(?:it)?\.(?:kit\.)?wzor\b/.test(kod); });
+    test("sceny 3D malują pełny wzór koszulki", !sceny.length, sceny.join(", "));
+    const bezWzoru = klubyEuropejskie().filter((k) => { const d = k.stroje?.domowy; if (!d?.wzor || d.wzor === "gladki") return false; const g = strojeEuroDoGry(k.stroje).pole[0]; return pelnyWzor(g as { wzor?: string; wzorSvg?: string }) === "jednolity"; });
+    test("wzór domowej koszulki klubów Europy nie ginie w słowniku strojów gry", !bezWzoru.length, bezWzoru.slice(0, 6).map((k) => k.nazwa).join(", "));
+    const wz = (kraj: string): string | undefined => (STROJE_RYWALI[kraj]?.A?.[0] as { wzor?: string } | undefined)?.wzor; // poprawki_strojow.json nałożone (po buduj.py trzeba uruchomić popraw_rekawy.py)
+    test("kadry w swoich wzorach: Chorwacja szachownica, Argentyna pasy, Hiszpania rękawy", wz("Chorwacja") === "kratka" && wz("Argentyna") === "pasy" && wz("Hiszpania") === "rekawy");
+    const celtic = klubyEuropejskie().find((k) => k.id === "SCO-celtic")?.stroje?.domowy; test("Celtic w poziome biało-zielone pasy", celtic?.wzor === "pasyPoziome" && bialy(celtic.koszulka));
+  }
   const G = path.resolve(__dirname, "../.."), czytaj = (p: string) => fs.readFileSync(path.join(G, p), "utf8");
   const K = klubyEuropejskie(), po = new Map(K.map((k) => [k.id, k]));
   const bez = K.filter((k) => !kompletyPola(k.stroje).length).map((k) => k.nazwa);

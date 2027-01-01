@@ -1,0 +1,320 @@
+{
+ "_opis": "Stroje kadr A 2026 (domowy, wyjazdowy) poprawione wg zdjęć oficjalnych koszulek — footyheadlines.com (jedno źródło, odczyt 1.01.2027). Barwy odczytane ze zdjęcia (sRGB, przybliżenie), wzór — najbliższy z listy generatora (fale USA = obręcze, krzyż Norwegii = pas przez pierś: MODEL). Spodenki i getry zostają z dotychczasowych danych. Stosuje popraw_rekawy.py. „trzeci” z polem generowany = MODEL: dawny komplet z generatora zlewał się z prawdziwym domowym.",
+ "Algieria": {
+  "wyjazdowy": {
+   "koszulka": "#1a9a72",
+   "kolor2": "#f7f7f5"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/10/algeria-2026-kits.html"
+  ]
+ },
+ "Argentyna": {
+  "domowy": {
+   "koszulka": "#f7f7f5",
+   "wzor": "pasy",
+   "kolor2": "#74b4e4"
+  },
+  "wyjazdowy": {
+   "koszulka": "#14182c",
+   "kolor2": "#3a6ab8"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/02/argentina-2026-home-kit.html",
+   "https://www.footyheadlines.com/2025/01/argentina-2026-away-kit.html"
+  ]
+ },
+ "Austria": {
+  "domowy": {
+   "koszulka": "#c81c30",
+   "wzor": "rekawy",
+   "kolor2": "#1c1c24"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/12/puma-austria-2026-world-cup-home-kit.html"
+  ]
+ },
+ "Belgia": {
+  "domowy": {
+   "koszulka": "#c8201c",
+   "kolor2": "#f0b428"
+  },
+  "wyjazdowy": {
+   "koszulka": "#cfe0ea",
+   "kolor2": "#e88aa0"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/01/belgium-2026-home-kit.html",
+   "https://www.footyheadlines.com/2025/01/belgium-2026-away-kit.html"
+  ]
+ },
+ "Brazylia": {
+  "domowy": {
+   "koszulka": "#f4dc28",
+   "kolor2": "#1c7a4a"
+  },
+  "wyjazdowy": {
+   "koszulka": "#141a4a",
+   "kolor2": "#2a5ac8"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/04/brazils-2026-home-kit.html",
+   "https://www.footyheadlines.com/2025/06/brazil-2026-away-kit.html"
+  ]
+ },
+ "Kanada": {
+  "domowy": {
+   "koszulka": "#c8141c",
+   "kolor2": "#f7f7f5"
+  },
+  "wyjazdowy": {
+   "koszulka": "#1a1a1e",
+   "kolor2": "#f7f7f5"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/11/nike-canada-2026-world-cup-home-kit.html"
+  ]
+ },
+ "Kolumbia": {
+  "domowy": {
+   "koszulka": "#f4cc1c",
+   "kolor2": "#1c3a8a"
+  },
+  "wyjazdowy": {
+   "koszulka": "#1c4a5a",
+   "kolor2": "#d8e03c"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/08/colombia-2026-home-kit.html",
+   "https://www.footyheadlines.com/2025/08/colombia-2026-away-kit.html"
+  ]
+ },
+ "Chorwacja": {
+  "domowy": {
+   "koszulka": "#f7f7f5",
+   "wzor": "kratka",
+   "kolor2": "#d8202c"
+  },
+  "wyjazdowy": {
+   "koszulka": "#1c4ac8",
+   "wzor": "kratka",
+   "kolor2": "#14286a"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/06/croatia-2026-kits.html"
+  ]
+ },
+ "Niemcy": {
+  "domowy": {
+   "koszulka": "#f7f7f5",
+   "kolor2": "#1a1a1c"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/02/dfb-2026-home-kit.html"
+  ]
+ },
+ "Anglia": {
+  "wyjazdowy": {
+   "koszulka": "#d81c48",
+   "kolor2": "#1c2448"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/09/new-england-2026-world-cup-away-kit.html"
+  ]
+ },
+ "Francja": {
+  "domowy": {
+   "koszulka": "#1c2f6a",
+   "kolor2": "#f7f7f5"
+  },
+  "wyjazdowy": {
+   "koszulka": "#bfe8d8",
+   "kolor2": "#b07a3a"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/02/france-2026-home-kit.html",
+   "https://www.footyheadlines.com/2025/04/france-2026-away-kit.html"
+  ]
+ },
+ "Japonia": {
+  "domowy": {
+   "koszulka": "#1c3a9a",
+   "kolor2": "#f7f7f5"
+  },
+  "wyjazdowy": {
+   "koszulka": "#f4f0e6",
+   "wzor": "prazki",
+   "kolor2": "#c83a3a"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/08/japan-2026-home-kit.html",
+   "https://www.footyheadlines.com/2025/02/japan-2026-away-kit.html"
+  ]
+ },
+ "Meksyk": {
+  "domowy": {
+   "koszulka": "#14604a",
+   "kolor2": "#f7f7f5"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/01/mexico-2026-home-kit.html"
+  ]
+ },
+ "Holandia": {
+  "domowy": {
+   "koszulka": "#f26a1c",
+   "kolor2": "#f7f7f5"
+  },
+  "wyjazdowy": {
+   "koszulka": "#f7f7f5",
+   "wzor": "pasPiers",
+   "kolor2": "#f0641c"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/02/netherlands-2026-home-kit.html",
+   "https://www.footyheadlines.com/2025/05/netherlands-2026-away-kit.html"
+  ]
+ },
+ "Norwegia": {
+  "domowy": {
+   "koszulka": "#d8202c",
+   "wzor": "pasPiers",
+   "kolor2": "#1c2a5a"
+  },
+  "wyjazdowy": {
+   "koszulka": "#1a1a1c",
+   "kolor2": "#4a4a50"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/12/nike-norway-2026-world-cup-home-kit.html",
+   "https://www.footyheadlines.com/2025/12/nike-norway-2026-world-cup-away-kit.html"
+  ]
+ },
+ "Portugalia": {
+  "domowy": {
+   "koszulka": "#c01c2c",
+   "kolor2": "#1c6a4a"
+  },
+  "wyjazdowy": {
+   "koszulka": "#eef4f2",
+   "kolor2": "#2a8a80"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/05/portugal-2026-home-kit.html",
+   "https://www.footyheadlines.com/2025/05/portugal-2026-away-kit.html"
+  ]
+ },
+ "Katar": {
+  "domowy": {
+   "koszulka": "#7a1c30",
+   "kolor2": "#f7f7f5"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/10/qatar-2026-world-cup-home-kit.html"
+  ]
+ },
+ "Arabia Saudyjska": {
+  "domowy": {
+   "koszulka": "#1c4a38",
+   "kolor2": "#5a4ab0"
+  },
+  "wyjazdowy": {
+   "koszulka": "#f7f7f5",
+   "kolor2": "#b89a5a"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/11/saudi-arabia-2026-world-cup-home-kit.html",
+   "https://www.footyheadlines.com/2025/11/saudi-arabia-2026-world-cup-away-kit.html"
+  ],
+  "trzeci": {
+   "koszulka": "#5a4ab0",
+   "kolor2": "#f7f7f5",
+   "generowany": true
+  }
+ },
+ "Szkocja": {
+  "domowy": {
+   "koszulka": "#141c3c",
+   "kolor2": "#f7f7f5"
+  },
+  "wyjazdowy": {
+   "koszulka": "#f0705a",
+   "wzor": "prazki",
+   "kolor2": "#1c2448"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/11/scotland-2026-home-kit.html",
+   "https://www.footyheadlines.com/2025/08/scotland-2026-away-kit.html"
+  ]
+ },
+ "Senegal": {
+  "domowy": {
+   "koszulka": "#f7f7f5",
+   "kolor2": "#1c8a5a"
+  },
+  "wyjazdowy": {
+   "koszulka": "#147a5a",
+   "kolor2": "#f0d028"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/10/new-senegal-2026-world-cup-home-.html",
+   "https://www.footyheadlines.com/2025/10/senegal-2026-away-kit.html"
+  ]
+ },
+ "RPA": {
+  "domowy": {
+   "koszulka": "#f4d01c",
+   "kolor2": "#147a4a"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/10/south-africa-2026-kits.html"
+  ]
+ },
+ "Korea Południowa": {
+  "domowy": {
+   "koszulka": "#d8182c",
+   "kolor2": "#1a1a1c"
+  },
+  "wyjazdowy": {
+   "koszulka": "#b49ad8",
+   "kolor2": "#3a2a6a"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/12/nike-south-korea-2026-world-cup-home-kit.html",
+   "https://www.footyheadlines.com/2025/12/south-korea-2026-world-cup-away-kit.html"
+  ]
+ },
+ "Hiszpania": {
+  "domowy": {
+   "koszulka": "#d01c24",
+   "wzor": "rekawy",
+   "kolor2": "#1c2448"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/08/spain-2026-home-kit.html"
+  ]
+ },
+ "Szwajcaria": {
+  "domowy": {
+   "koszulka": "#d01c24",
+   "kolor2": "#f7f7f5"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/09/switzerland-2026-kits.html"
+  ]
+ },
+ "Stany Zjednoczone": {
+  "domowy": {
+   "koszulka": "#f7f7f5",
+   "wzor": "pasyPoziome",
+   "kolor2": "#c01c34"
+  },
+  "wyjazdowy": {
+   "koszulka": "#161c3a",
+   "kolor2": "#c01c34"
+  },
+  "zr": [
+   "https://www.footyheadlines.com/2025/06/usa-2026-home-kit.html"
+  ]
+ }
+}

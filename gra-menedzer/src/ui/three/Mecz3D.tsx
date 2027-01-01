@@ -48,7 +48,7 @@ import { osobaSztabuMeczu } from "../../engine/generatorSztabu/sztabWGrze";
 import { numeryMeczowe, sliniakUZawodnika } from "../../engine/kompletMeczowy/nadruki"; // 1.15: numery wg protokołu (ligi ZPN), śliniak nie u niepełnoletnich (PP/SP) // 1.15: ludzie sztabu na ławce = osoby z karty sztabu
 import { napisNaKoszulce } from "../../engine/napisKoszulki";
 import { krojNaKoszulce } from "../../engine/wygladDodatki"; // 2.1.10: krój napisu (krój drużyny wg przepisów rozgrywek) // łatka 1.12: napis nad numerem wybrany przez zawodnika (przepisy szczebla meczu)
-import type { StrojeMeczu } from "../strojeDane";
+import { pelnyWzor, type StrojeMeczu } from "../strojeDane";
 import { klinKameryTV } from "./klinKameryTV";
 import { DL, SZ, mrozDachu, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zuzycieMurawy } from "./stadion3d";
 import { kartkiSztabuTeraz, oprawaMeczuLive, pilkaZimowaMeczu, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
@@ -465,7 +465,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       pt = { tex, gotowe: { value: 0 } }; projekty.set(kl, pt); const p0 = pt;
       // rękawy: osobna tekstura (naszywka rozgrywek, sponsor rękawa, opaska kapitana — wzorStroju.malujRekawy), wspólna dla drużyny
       const cR = document.createElement("canvas"), texR = new THREE.CanvasTexture(cR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = tex.anisotropy; rekawyTex.set(kl, texR);
-      const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, herb: smSd[sd].herb ?? null, sponsorzy: sponsorzySd[sd], naszywki: (() => { const n = deb ? naszywkiDebiutuSd[sd] ?? naszywkiSd[sd] : naszywkiSd[sd]; return bezSliniaka && n ? { ...n, sliniak: undefined } : n; })(), edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: wlasna ? { ...smSd[sd].opaski(kap), wlasna } : smSd[sd].opaski(kap) });
+      const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: pelnyWzor(k), wyglad: (k as { wyglad?: never }).wyglad, spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, herb: smSd[sd].herb ?? null, sponsorzy: sponsorzySd[sd], naszywki: (() => { const n = deb ? naszywkiDebiutuSd[sd] ?? naszywkiSd[sd] : naszywkiSd[sd]; return bezSliniaka && n ? { ...n, sliniak: undefined } : n; })(), edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: wlasna ? { ...smSd[sd].opaski(kap), wlasna } : smSd[sd].opaski(kap) });
       // 2.1.18 4K: atlas drużyny 2×1536 (rękawy 2×1024) — w budżecie pamięci (kolejne drużyny/bramkarze mniejsze, gdy brak miejsca); inne profile jak dotąd (256 → podnoszone w bokPaneluStroju)
       const u4k = parametryAktywne().profil === "ultra", [Rp, Rr] = bokiKompletu(u4k, br, zrodlo4k); // źródło 4K: atlas 4096×4096, rękawy 4096×2048 (telefon: pamiecKarty.ts)
       if (u4k) { zarejestrujTeksture(tex, { nazwa: "stroj-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rp, 2 * Rp) }); zarejestrujTeksture(texR, { nazwa: "rekawy-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rr, Rr) }); } // rezerwacja od razu — następne atlasy widzą zajęte miejsce
@@ -511,7 +511,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const opaskaKap3d = (sd: "dom" | "gosc", id: string, kap: boolean, pp?: Postac) => {
       const rig = (pp ?? postacie.get(id))?.rig; if (!rig) return;
       const br = s.zawodnicy[id]?.poz === "BR", k = br ? stroje[sd].br : stroje[sd].pole;
-      try { opaskaKapitana3D(rig, kap ? smSd[sd].opaski(true)?.kapitan ?? null : null, !!ust.lekka, kolorRekawaProjektu({ wzor: k.wzor ?? "jednolity", baza: k.baza, dodatek: k.dodatek }), zalobaSd[sd] ? { kolor: "#111111" } : null); } catch { /* model bez rig */ }
+      try { opaskaKapitana3D(rig, kap ? smSd[sd].opaski(true)?.kapitan ?? null : null, !!ust.lekka, kolorRekawaProjektu({ wzor: pelnyWzor(k), baza: k.baza, dodatek: k.dodatek }), zalobaSd[sd] ? { kolor: "#111111" } : null); } catch { /* model bez rig */ }
     };
     const rekawKapitana = (sd: "dom" | "gosc", id: string, kap: boolean) => {
       opaskaKap3d(sd, id, kap);

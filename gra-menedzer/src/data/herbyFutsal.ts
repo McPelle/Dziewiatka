@@ -35,6 +35,19 @@ export const HERBY_FUTSAL: Record<string, ImageSourcePropType> = {
   "BS Currenda Sopot": require("../../assets/herby/plaza/currenda-sopot.png"),
   "Gubernatorzy Zgierz": require("../../assets/herby/plaza/gubernatorzy-zgierz.png"),
   "Red Devils Chojnice": require("../../assets/herby/plaza/red-devils-chojnice.png"),
+  // Niższe ligi futsalu — herby ze stron klubów (odczyt 1.01.2027): futsalkoscian.pl, futsalpila.pl, jaguargdansk.pl, orleta.wroclaw.pl (sekcja AZS AWF Wrocław);
+  // pozostałe z terminarzy drużyn młodzieżowych BSF Bochnia (bsfbochnia.pl/games — herby rywali).
+  "Warriors Słomniki": require("../../assets/herby/futsal-nizsze/warriors-slomniki.png"),
+  "AZS UE Kraków": require("../../assets/herby/futsal-nizsze/azs-ue-krakow.png"),
+  "Futsal Nowiny": require("../../assets/herby/futsal-nizsze/futsal-nowiny.png"),
+  "Futsal Club Tarnów": require("../../assets/herby/futsal-nizsze/futsal-club-tarnow.png"),
+  "Heiro Rzeszów": require("../../assets/herby/futsal-nizsze/heiro-rzeszow.png"),
+  "Gwiazda Ruda Śląska": require("../../assets/herby/futsal-nizsze/gwiazda-ruda-slaska.png"),
+  "Futsal Aniela Nowa Sarzyna": require("../../assets/herby/futsal-nizsze/futsal-aniela.png"),
+  "Futsal Kościan": require("../../assets/herby/futsal-nizsze/futsal-koscian.png"),
+  "Futsal Piła": require("../../assets/herby/futsal-nizsze/futsal-pila.png"),
+  "Jaguar Gdańsk AP": require("../../assets/herby/futsal-nizsze/jaguar-gdansk.png"),
+  "AZS AWF Wrocław": require("../../assets/herby/futsal-nizsze/azs-awf-wroclaw.png"),
 };
 
 /** 2.2.0 (FP2): kluby futsalu o tej samej nazwie i miejscowości co klub 11-osobowy w grze — ten sam herb klubu (data/herbyNazwy.ts),

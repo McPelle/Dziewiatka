@@ -29,6 +29,22 @@ def js(x):
     return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 
 
+def rozne(a, b):
+    """Suma różnic kanałów dwóch barw #rrggbb."""
+    return sum(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) for i in (1, 3, 5))
+
+
+def popraw_rekawy(r, d):
+    """Białe „rękawy” z Wikipedii to przeważnie białe TŁO obrazka rękawa (kity_klas.py liczył cały prostokąt): z 35 sprawdzonych w sklepach klubów prawdziwe były 2.
+    Zostają tylko potwierdzone zdjęciem (dopelnienia.json). Zwraca liczbę usuniętych."""
+    zdj, n = ((d.get("stroje") or {}).get("v") or {}), 0
+    st = r.get("stroje") or {}
+    for k, x in [(k, st.get(k)) for k in ("domowy", "wyjazdowy", "trzeci")] + [("bramkarz", x) for x in st.get("bramkarz") or []]:
+        if x and x.get("wzor") == "rekawy" and not zdj.get(k) and rozne(x.get("kolor2") or "#000000", "#ffffff") < 90:
+            del x["wzor"]; n += 1
+    return n
+
+
 def dopisz_stroje(r, d):
     """Komplety z dopelnienia.json — sprawdzone na zdjęciach zastępują odczytane z Wikipedii (domowy, wyjazdowy, trzeci, bramkarskie). Zwraca liczbę dopisanych."""
     w = d.get("stroje")
@@ -39,7 +55,9 @@ def dopisz_stroje(r, d):
         if not nowy: continue
         # strój sprawdzony na zdjęciu ma pierwszeństwo; części, których zdjęcie nie pokazuje („model”), zostają z danych tego samego sezonu
         if k != "bramkarz" and stary and nowy.get("model") and not stary.get("model") and "2026" in (stary.get("opis") or st.get("sezon") or ""):
-            nowy = {a: (stary[a] if a in nowy["model"] else b) for a, b in nowy.items() if a != "model"}
+            # część w barwie starej koszulki (Wikipedia: czysta #ff0000) dostaje barwę koszulki ze zdjęcia; stara koszulka zupełnie inna = inny strój, jego spodenki nie pasują
+            if rozne(stary["koszulka"], nowy["koszulka"]) < 200:
+                nowy = {a: ((nowy["koszulka"] if rozne(stary[a], stary["koszulka"]) < 90 else stary[a]) if a in nowy["model"] and stary.get(a) else b) for a, b in nowy.items() if a != "model"}
         if not stary or (stary != nowy and (k != "bramkarz" or len(nowy) >= len(stary))): st[k] = nowy; n += len(nowy) if k == "bramkarz" else 1
     if n:
         if "2026" in ((st.get("domowy") or {}).get("opis") or "") or "domowy" not in st: st["sezon"] = w["v"]["sezon"]
@@ -61,6 +79,8 @@ def main():
     for i, l in enumerate(wiersze):
         if not l.strip().startswith('{"id"'): continue
         r = json.loads(l.strip().rstrip(",")); znane.add(r["id"]); d = dop.get(r["id"])
+        n = popraw_rekawy(r, d or {})
+        if n: zm["rekawy"] = zm.get("rekawy", 0) + n; wiersze[i] = "  " + js(r) + ("," if l.rstrip().endswith(",") else "")
         if not d: continue
         # sesja 7 (24.12.2026): trener pierwszej drużyny — cały obiekt zastępowany (nowa osoba: bez danych poprzednika)
         if "trener" in d and r.get("trener") != d["trener"]["v"]:

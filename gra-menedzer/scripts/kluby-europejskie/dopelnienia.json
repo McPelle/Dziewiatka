@@ -113,7 +113,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#b01c2c",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#b01c2c",
+     "getry": "#b01c2c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://store.liverpoolfc.com/"
@@ -178,6 +190,65 @@
   "miasto": {
    "v": "Londyn",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#e01c28",
+     "wzor": "rekawy",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#e01c28",
+     "getry": "#e01c28",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#1c2a5c",
+     "kolor2": "#e03a3a",
+     "kolnierz": "v",
+     "spodenki": "#1c2a5c",
+     "getry": "#1c2a5c",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#cbcbcb",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#f7f7f5",
+      "getry": "#f7f7f5",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki"
+      ]
+     },
+     {
+      "koszulka": "#2e9be0",
+      "kolor2": "#1d2a4a",
+      "kolnierz": "okragly",
+      "spodenki": "#2e9be0",
+      "getry": "#2e9be0",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://arsenaldirect.arsenal.com/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "ESP-fc-barcelona": {
@@ -209,7 +280,30 @@
       "getry": "#1c1c1e",
       "opis": "Bramkarski (2) 2026/27"
      }
-    ]
+    ],
+    "wyjazdowy": {
+     "koszulka": "#15141c",
+     "wzor": "gradient",
+     "kolor2": "#5a2ac8",
+     "kolnierz": "okragly",
+     "spodenki": "#4a2ab8",
+     "getry": "#15141c",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#8fdcd0",
+     "kolor2": "#1c2a4a",
+     "kolnierz": "okragly",
+     "spodenki": "#1c2a4a",
+     "getry": "#8fdcd0",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://store.fcbarcelona.com/"
@@ -238,7 +332,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "wyjazdowy": {
+     "koszulka": "#d0a85a",
+     "kolor2": "#161618",
+     "kolnierz": "v",
+     "spodenki": "#d0a85a",
+     "getry": "#d0a85a",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://lojaverde.sporting.pt/"
@@ -256,6 +362,26 @@
   "miasto": {
    "v": "Manchester",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "wyjazdowy": {
+     "koszulka": "#1c3fb0",
+     "kolor2": "#d8242c",
+     "kolnierz": "v",
+     "spodenki": "#1c3fb0",
+     "getry": "#1c3fb0",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://store.manutd.com/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "FRA-lille-osc": {
@@ -297,7 +423,44 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f8ec10",
+     "kolor2": "#1c2c50",
+     "kolnierz": "v",
+     "spodenki": "#f8ec10",
+     "getry": "#f8ec10",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#c9cad2",
+     "wzor": "rekawy",
+     "kolor2": "#3a6ac8",
+     "kolnierz": "v",
+     "spodenki": "#c9cad2",
+     "getry": "#c9cad2",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#1fb0a4",
+     "kolor2": "#d8ec3a",
+     "kolnierz": "v",
+     "spodenki": "#1fb0a4",
+     "getry": "#1fb0a4",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.villarrealcf.es/"
@@ -321,6 +484,40 @@
   "miasto": {
    "v": "Praga",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "wyjazdowy": {
+     "koszulka": "#1e1c22",
+     "wzor": "gradient",
+     "kolor2": "#e8382c",
+     "kolnierz": "v",
+     "spodenki": "#1e1c22",
+     "getry": "#1e1c22",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#f4f0a0",
+     "kolor2": "#1c2444",
+     "kolnierz": "v",
+     "spodenki": "#f4f0a0",
+     "getry": "#f4f0a0",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://castore.com/"
+   ],
+   "data": "2027-01-01"
   }
  },
  "GER-vfb-stuttgart": {
@@ -411,7 +608,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "wyjazdowy": {
+     "koszulka": "#17181a",
+     "kolor2": "#f0d820",
+     "kolnierz": "v",
+     "spodenki": "#17181a",
+     "getry": "#17181a",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.aekfc.gr/"
@@ -458,7 +667,31 @@
       "getry": "#26262a",
       "opis": "Bramkarski (3) 2026/27"
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasyPoziome",
+     "kolor2": "#12804a",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#173a34",
+     "wzor": "pasy",
+     "kolor2": "#101c1a",
+     "kolnierz": "polo",
+     "spodenki": "#141618",
+     "getry": "#173a34",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://store.celticfc.com/"
@@ -529,7 +762,33 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "prazki",
+     "kolor2": "#2a2f55",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#1b1f4e",
+     "wzor": "prazki",
+     "kolor2": "#8a90b0",
+     "kolnierz": "polo",
+     "spodenki": "#1b1f4e",
+     "getry": "#1b1f4e",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.agf.dk/"
@@ -653,7 +912,31 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#1c4a9e",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#1c4a9e",
+     "getry": "#1c4a9e",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#17181a",
+     "kolor2": "#d8242c",
+     "kolnierz": "v",
+     "spodenki": "#17181a",
+     "getry": "#17181a",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.gnkdinamo.hr/"
@@ -898,7 +1181,31 @@
       "getry": "#f2ee30",
       "opis": "Bramkarski (3) 2026/27"
      }
-    ]
+    ],
+    "wyjazdowy": {
+     "koszulka": "#23262f",
+     "kolor2": "#5ab0b8",
+     "kolnierz": "okragly",
+     "spodenki": "#23262f",
+     "getry": "#23262f",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#a0a8ee",
+     "kolor2": "#1c1c24",
+     "kolnierz": "okragly",
+     "spodenki": "#a0a8ee",
+     "getry": "#a0a8ee",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://boutique.om.fr/"
@@ -1150,7 +1457,46 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#17141a",
+     "wzor": "prazki",
+     "kolor2": "#a81c24",
+     "kolnierz": "okragly",
+     "spodenki": "#17141a",
+     "getry": "#17141a",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "prazki",
+     "kolor2": "#c09a9a",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#6c4a78",
+     "wzor": "pasPiers",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#6c4a78",
+     "getry": "#6c4a78",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.fcmshop.dk/"
@@ -1285,7 +1631,20 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "wyjazdowy": {
+     "koszulka": "#1a6a7c",
+     "wzor": "rekawy",
+     "kolor2": "#0f3a4a",
+     "kolnierz": "okragly",
+     "spodenki": "#1a6a7c",
+     "getry": "#1a6a7c",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.footyheadlines.com/8048167681/braga-26-27-home-kit-released.html",
@@ -1315,7 +1674,45 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#e0202a",
+     "wzor": "polowki",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "polo",
+     "spodenki": "#e0202a",
+     "getry": "#e0202a",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#5a2a34",
+     "kolor2": "#c8a06a",
+     "kolnierz": "okragly",
+     "spodenki": "#5a2a34",
+     "getry": "#5a2a34",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#8fd0c4",
+     "wzor": "prazki",
+     "kolor2": "#f0f5f2",
+     "kolnierz": "v",
+     "spodenki": "#8fd0c4",
+     "getry": "#8fd0c4",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.asmonaco.com/"
@@ -1356,7 +1753,45 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#1c48b0",
+     "wzor": "prazki",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#1c48b0",
+     "getry": "#1c48b0",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "prazki",
+     "kolor2": "#4a9ad8",
+     "kolnierz": "v",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#0c3c40",
+     "kolor2": "#5ad8c8",
+     "kolnierz": "v",
+     "spodenki": "#0c3c40",
+     "getry": "#0c3c40",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.brightonandhovealbion.com/"
@@ -1401,7 +1836,19 @@
       "getry": "#1a5a34",
       "opis": "Bramkarski (2) 2026/27"
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#17181a",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#17181a",
+     "getry": "#17181a",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.fclugano.com/"
@@ -2038,7 +2485,44 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f0201c",
+     "kolor2": "#161618",
+     "kolnierz": "okragly",
+     "spodenki": "#f0201c",
+     "getry": "#f0201c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasSrodek",
+     "kolor2": "#1c1a1a",
+     "kolnierz": "v",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#f0a8c8",
+     "kolor2": "#1a1a1a",
+     "kolnierz": "okragly",
+     "spodenki": "#f0a8c8",
+     "getry": "#f0a8c8",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://boutique.staderennais.com/"
@@ -2135,7 +2619,44 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#4a8ab8",
+     "kolor2": "#c8b48a",
+     "kolnierz": "polo",
+     "spodenki": "#4a8ab8",
+     "getry": "#4a8ab8",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "prazki",
+     "kolor2": "#2a9ad8",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#1c1d22",
+     "kolor2": "#b89060",
+     "kolnierz": "v",
+     "spodenki": "#1c1d22",
+     "getry": "#1c1d22",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://store.sscnapoli.it/"
@@ -4568,7 +5089,31 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#d0142c",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#d0142c",
+     "getry": "#d0142c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#eeb0a2",
+     "kolor2": "#3a3238",
+     "kolnierz": "okragly",
+     "spodenki": "#eeb0a2",
+     "getry": "#eeb0a2",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.afc.co.uk/"
@@ -4612,7 +5157,44 @@
       "getry": "#24754e",
       "opis": "Bramkarski (3) 2026/27"
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#161618",
+     "wzor": "pasy",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#161618",
+     "getry": "#161618",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#1b2740",
+     "kolor2": "#6aa0d0",
+     "kolnierz": "v",
+     "spodenki": "#1b2740",
+     "getry": "#1b2740",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#cdb4e0",
+     "kolor2": "#2a2438",
+     "kolnierz": "okragly",
+     "spodenki": "#cdb4e0",
+     "getry": "#cdb4e0",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.newcastleunited.com/"
@@ -4659,7 +5241,42 @@
       "getry": "#cc8cd4",
       "opis": "Bramkarski (3) 2026/27"
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#d01c28",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#d01c28",
+     "getry": "#d01c28",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#1f3530",
+     "kolor2": "#c8283a",
+     "kolnierz": "v",
+     "spodenki": "#1f3530",
+     "getry": "#1f3530",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#8ccaf0",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#8ccaf0",
+     "getry": "#8ccaf0",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.nottinghamforest.co.uk/"
@@ -4716,7 +5333,31 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "wyjazdowy": {
+     "koszulka": "#16203c",
+     "kolor2": "#e0604a",
+     "kolnierz": "okragly",
+     "spodenki": "#16203c",
+     "getry": "#16203c",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#5a2ab0",
+     "kolor2": "#2a1a4a",
+     "kolnierz": "polo",
+     "spodenki": "#5a2ab0",
+     "getry": "#5a2ab0",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.tottenhamhotspur.com/"
@@ -4847,7 +5488,31 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#e8302a",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#e8302a",
+     "getry": "#e8302a",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#453c42",
+     "kolor2": "#c8282a",
+     "kolnierz": "v",
+     "spodenki": "#453c42",
+     "getry": "#453c42",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://fanartikel.union-zeughaus.de/"
@@ -5163,7 +5828,18 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "wyjazdowy": {
+     "koszulka": "#a82440",
+     "kolor2": "#2a3f9a",
+     "kolnierz": "okragly",
+     "spodenki": "#1c3f9e",
+     "getry": "#a82440",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.hajduk.hr/"
@@ -5733,10 +6409,48 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f8dc00",
+     "kolor2": "#161618",
+     "kolnierz": "v",
+     "spodenki": "#f8dc00",
+     "getry": "#f8dc00",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#2a2a2c",
+     "kolor2": "#dcdcdc",
+     "kolnierz": "polo",
+     "spodenki": "#2a2a2c",
+     "getry": "#2a2a2c",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#7a4ab0",
+     "wzor": "prazki",
+     "kolor2": "#d8f03c",
+     "kolnierz": "v",
+     "spodenki": "#7a4ab0",
+     "getry": "#7a4ab0",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
-    "https://www.footyheadlines.com/2026/05/new-dortmund-26-27-goalkeeper-kit.html"
+    "https://www.footyheadlines.com/2026/05/new-dortmund-26-27-goalkeeper-kit.html",
+    "https://shop.bvb.de/"
    ],
    "data": "2027-01-01"
   }
@@ -5770,7 +6484,45 @@
       "getry": "#c060d0",
       "opis": "Bramkarski (3) 2026/27"
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#14389a",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#14389a",
+     "getry": "#14389a",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f9fb",
+     "wzor": "pasPiers",
+     "kolor2": "#2a62b8",
+     "kolnierz": "polo",
+     "spodenki": "#f7f9fb",
+     "getry": "#f7f9fb",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#1c2a5a",
+     "wzor": "pasy",
+     "kolor2": "#121316",
+     "kolnierz": "polo",
+     "spodenki": "#1c2a5a",
+     "getry": "#1c2a5a",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://boutique.rcstrasbourgalsace.fr/"
@@ -5883,7 +6635,33 @@
       "getry": "#12703f",
       "opis": "Bramkarski (2) 2026/27"
      }
-    ]
+    ],
+    "wyjazdowy": {
+     "koszulka": "#e6e4e0",
+     "wzor": "pasyPoziome",
+     "kolor2": "#a8a49c",
+     "kolnierz": "okragly",
+     "spodenki": "#e6e4e0",
+     "getry": "#e6e4e0",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#14284a",
+     "wzor": "rekawy",
+     "kolor2": "#e8bc6a",
+     "kolnierz": "okragly",
+     "spodenki": "#14284a",
+     "getry": "#14284a",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.bscyb.ch/"
@@ -5969,7 +6747,33 @@
       "getry": "#c0309a",
       "opis": "Bramkarski (3) 2026/27"
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#1f9a4c",
+     "wzor": "pasy",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "polo",
+     "spodenki": "#1f9a4c",
+     "getry": "#1f9a4c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#14161c",
+     "wzor": "pasy",
+     "kolor2": "#1c3fa8",
+     "kolnierz": "okragly",
+     "spodenki": "#14161c",
+     "getry": "#14161c",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.realbetisbalompie.es/"
@@ -6018,7 +6822,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#7a1c2c",
+     "kolor2": "#6ab0d8",
+     "kolnierz": "okragly",
+     "spodenki": "#7a1c2c",
+     "getry": "#7a1c2c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.servettefc.ch/"
@@ -6039,7 +6855,31 @@
       "getry": "#e85ac8",
       "opis": "Bramkarski 2026/27"
      }
-    ]
+    ],
+    "wyjazdowy": {
+     "koszulka": "#a8101c",
+     "wzor": "szarfa",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#a8101c",
+     "getry": "#a8101c",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#17181c",
+     "kolor2": "#f08a5a",
+     "kolnierz": "okragly",
+     "spodenki": "#17181c",
+     "getry": "#17181c",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.sevillafc.es/"
@@ -6075,7 +6915,44 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#8a1020",
+     "kolor2": "#e8a01c",
+     "kolnierz": "v",
+     "spodenki": "#8a1020",
+     "getry": "#8a1020",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#e8dfd6",
+     "wzor": "pasPiers",
+     "kolor2": "#f0a01c",
+     "kolnierz": "okragly",
+     "spodenki": "#e8dfd6",
+     "getry": "#e8dfd6",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#5c5c62",
+     "kolor2": "#e8a01c",
+     "kolnierz": "okragly",
+     "spodenki": "#5c5c62",
+     "getry": "#5c5c62",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://store.asroma.com/"
@@ -6213,7 +7090,43 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#8fc4f0",
+     "kolor2": "#c8283a",
+     "kolnierz": "okragly",
+     "spodenki": "#8fc4f0",
+     "getry": "#8fc4f0",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#1b2340",
+     "kolor2": "#f0c8b8",
+     "kolnierz": "okragly",
+     "spodenki": "#1b2340",
+     "getry": "#1b2340",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#e01c30",
+     "kolor2": "#1a1a2c",
+     "kolnierz": "polo",
+     "spodenki": "#e01c30",
+     "getry": "#e01c30",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.rccelta.es/"
@@ -6253,7 +7166,32 @@
       "getry": "#d84a82",
       "opis": "Bramkarski (3) 2026/27"
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#5c1f30",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "polo",
+     "spodenki": "#5c1f30",
+     "getry": "#5c1f30",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#14161c",
+     "wzor": "pasy",
+     "kolor2": "#1c3c8c",
+     "kolnierz": "okragly",
+     "spodenki": "#14161c",
+     "getry": "#14161c",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.heartsdirect.co.uk/"
@@ -6302,7 +7240,32 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#e0241c",
+     "wzor": "pasPiers",
+     "kolor2": "#0f8a4a",
+     "kolnierz": "okragly",
+     "spodenki": "#e0241c",
+     "getry": "#e0241c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#17181a",
+     "kolor2": "#c82828",
+     "kolnierz": "okragly",
+     "spodenki": "#17181a",
+     "getry": "#17181a",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.necfanshop.nl/"
@@ -6398,7 +7361,33 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "prazki",
+     "kolor2": "#c8242c",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#141216",
+     "wzor": "gradient",
+     "kolor2": "#5a1420",
+     "kolnierz": "okragly",
+     "spodenki": "#141216",
+     "getry": "#141216",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.scfreiburg.com/"
@@ -6470,7 +7459,31 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#e82c24",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#e82c24",
+     "getry": "#e82c24",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#454246",
+     "kolor2": "#e8a090",
+     "kolnierz": "v",
+     "spodenki": "#454246",
+     "getry": "#454246",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.mainz05.de/"
@@ -6514,7 +7527,30 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#e0242c",
+     "wzor": "pasy",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#1a1a1c",
+     "getry": "#e0242c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#16305c",
+     "kolor2": "#2a9ac0",
+     "kolnierz": "okragly",
+     "spodenki": "#16254a",
+     "getry": "#16305c",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://www.psvfanstore.nl/"
@@ -6539,7 +7575,19 @@
        "getry"
       ]
      }
-    ]
+    ],
+    "wyjazdowy": {
+     "koszulka": "#c4d0d0",
+     "kolor2": "#1c4a3a",
+     "kolnierz": "okragly",
+     "spodenki": "#c4d0d0",
+     "getry": "#c4d0d0",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
     "https://shop.vfl-wolfsburg.de/"
@@ -6624,10 +7672,48 @@
       "getry": "#232427",
       "opis": "Bramkarski 2026/27"
      }
-    ]
+    ],
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasSrodek",
+     "kolor2": "#d0142c",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#17181a",
+     "kolor2": "#d89a3a",
+     "kolnierz": "v",
+     "spodenki": "#17181a",
+     "getry": "#17181a",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#d4e2f2",
+     "kolor2": "#1c2a4a",
+     "kolnierz": "okragly",
+     "spodenki": "#d4e2f2",
+     "getry": "#d4e2f2",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
    },
    "zr": [
-    "https://www.ajax.nl/shop/wedstrijd/keeperstenue"
+    "https://www.ajax.nl/shop/wedstrijd/keeperstenue",
+    "https://www.ajax.nl/shop/"
    ],
    "data": "2027-01-01"
   }
@@ -6731,6 +7817,28 @@
    },
    "zr": [
     "https://rsstore.realsociedad.eus/es/f/portero"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "ITA-ac-milan": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "trzeci": {
+     "koszulka": "#2a2430",
+     "kolor2": "#e8503a",
+     "kolnierz": "okragly",
+     "spodenki": "#2a2430",
+     "getry": "#2a2430",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://store.acmilan.com/"
    ],
    "data": "2027-01-01"
   }
