@@ -648,10 +648,6 @@ export const LATY = {
     { opis: "wspólne zera: pilnowanie zapisu: import", szukaj: 'import * as THREE from "three";\n', zamien: `import * as THREE from "three";\nimport { wspolneZera as pilnujZer } from ${JSON.stringify(LENIWA)};\n` },
     { opis: "zwykłe atrybuty: tablic leżących tylko na karcie nie czyta", szukaj: "zwykle ??= new Set(Object.values(this.attributes).map(tablica));", zamien: "zwykle ??= new Set(Object.values(this.attributes).filter((q) => (((q as unknown as { data?: object }).data ?? q) as { _t?: unknown })._t !== null).map(tablica));" },
   ],
-  "src/ui/jakosc4k/profil.ts": [ // trybuny: komplet widzów ma wyglądać jak komplet (kibic = 2 trójkąty i ~116 B; ruch liczy karta graficzna)
-    { opis: "więcej rysowanych kibiców na lekkim profilu (9000 → 24 000)", szukaj: "if (lekka) return { ...PARAMETRY.slaby.tlum };", zamien: "if (lekka) return { ...PARAMETRY.slaby.tlum, maks: 24000 };" },
-    { opis: "więcej rysowanych kibiców na wysokim profilu (32 000 → 48 000)", szukaj: ": { ...p.tlum }; // ręcznie", zamien: ": { ...p.tlum, maks: Math.max(p.tlum.maks, 48000) }; // ręcznie" },
-  ],
   "src/engine/meczNaZywo.ts": [
     { opis: "import haka", szukaj: "export function krokMinuty(s: StanGry, m: MeczLive): boolean {", zamien: `import { boisko as boisko2, podlaczBoisko as podlaczBoisko2 } from ${JSON.stringify(HAK)};\nexport function krokMinuty(s: StanGry, m: MeczLive): boolean {` },
     { opis: "minuta trwa na boisku / zapis pilny (gol, czerwona)", szukaj: "  if (!m.varUst) ustalVar(s, m);\n", zamien: `  if (!m.varUst) ustalVar(s, m);
