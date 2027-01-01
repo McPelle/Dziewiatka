@@ -207,3 +207,16 @@ Zrzuty tylko obejrzane; niczego nie kopiujemy, wspólny jest sam układ.
 - Fala: sąsiednie pasma wyginają się razem co 6–8 cm. Losowe wygięcia każdego pasma wyglądają jak słoma.
 - Upięte włosy kobiet na boisku to najczęściej niski kok, kucyk albo warkocz z przedziałkiem (ocena „?”).
 - Kobieca twarz to mała żuchwa, mniejszy nos i łuk brwi; same średnie miary bez tych trzech cech dają twarz męską (porównanie trzech wersji tych samych sześciu kobiet).
+
+## Garnitur i płaszcz (2.4.0, 1.01.2027)
+
+Liczby pochodzą ze streszczeń wyszukiwania, stron nie otwierałem po kolei, więc jako norma „?”.
+- Klapa ma 7,5–9 cm w najszerszym miejscu, a krawat podobną szerokość. Wcięcie dzieli ją od kołnierza pod kątem ok. 60–90°. Źródła: [Gentleman's Gazette](https://www.gentlemansgazette.com/the-anatomy-suit-jacket/), [The Rake](https://therake.com/stories/the-noble-ninefold-path-to-suit-enlightenment-steps-iv-and-v-the-lapels-gorge-and-chest).
+- Górny guzik leży w najwęższym miejscu tułowia, dół marynarki zakrywa pośladki, a poły pod guzikiem rozchodzą się łukiem. Źródło: [A Tailored Suit](https://atailoredsuit.com/proper-proportion-mens-clothing.html).
+- Mankiet koszuli wystaje spod rękawa 1–1,5 cm, kołnierzyk nad kołnierzem marynarki na karku podobnie (ocena ze zdjęć „?”).
+- Płaszcz na garnitur kończy się przy kolanie. Źródła: [Real Men Real Style](https://www.realmenrealstyle.com/long-vs-short-overcoat/), [Harry Rosen](https://www.harryrosen.com/en/editorial/how-long-should-your-winter-coat-be).
+- Spodnie: kant biegnie środkiem nogawki z przodu i z tyłu, nogawka ma ok. 21 cm w kolanie i 19 cm u dołu (płasko, „?”), a dół jest podszyty bez widocznej nici.
+- **W grze:** `three/marynarka4k.ts` (`KROJ_MARYNARKI`, `KROJ_PLASZCZA`).
+
+## Ślad stopy w piasku (1.01.2027)
+Kąt zsypu suchego piasku to ok. 34° (https://en.wikipedia.org/wiki/Angle_of_repose), ściany krateru 35–39° (https://cushman.host.dartmouth.edu/books/PracticalFM/Chap16.pdf); mokry trzyma ściany bardziej strome. Dlatego dołek ma osypane zbocze, a nie pionową ścianę. Głębokość 3–5 cm i proporcje stopy: MODEL (?).

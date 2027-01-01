@@ -12,6 +12,7 @@
 import * as THREE from "three";
 import { klonMaterialu } from "./klonMaterialu";
 import { daneTSL, oznaczTSL } from "./renderer/zgodnosc"; // P16
+import { ODNIESIENIE_SKORY } from "./twarzSkora4k";
 
 /** Szorstkość skóry (materiał „Skora”, przedramiona, dłonie, łydka nad getrem). */
 export const SZORSTKOSC_SKORY = 0.75;
@@ -140,9 +141,10 @@ export function ujednolicSkore(korzen: THREE.Object3D): void {
     const jas = (pas: ObszarSkory) => { const c = (sredniaTekstury(ms.geometry, mapa, pas) ?? wzor).clone().multiply((ms.material as THREE.MeshStandardMaterial).color); return c.r * 0.3 + c.g * 0.55 + c.b * 0.15; }; u.uSkoraL.value.copy(plaski(wzor)); u.uSrL.value.set(jas(PAS_TWARZY_LOD), jas(PAS_RAK), jas(PAS_NOGI)); });
   korzen.traverse((o) => {
     const ud = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData; if (!ud) return;
-    const noga = ud.kolorSkoryNogi as { value: THREE.Color } | undefined, dekolt = ud.kolorSkoryDekoltu as { value: THREE.Color } | undefined;
+    const noga = ud.kolorSkoryNogi as { value: THREE.Color } | undefined, dekolt = ud.kolorSkoryDekoltu as { value: THREE.Color } | undefined, dolek = ud.kolorSkoryDolka as { value: THREE.Color } | undefined;
     if (noga) noga.value.copy(plaski(wzor));
     if (dekolt) dekolt.value.copy(plaski(sSzyi));
+    if (dolek) dolek.value.copy(plaski((matS.defines as Record<string, unknown> | undefined)?.SKORA_4K !== undefined ? new THREE.Color(...ODNIESIENIE_SKORY) : sSzyi)); // 2.4.0: dołek szyjny w rozpiętym kołnierzyku — szyja postaci 4K ma barwę odniesienia map, nie średnią starej tekstury
   });
   // 2.1.26 (sesja 5, plaża — zgłoszenia S3): boso na LOD 1/2 stopa i kostka zostają w scalonej siatce stroju (części 7–8 dają kształt
   // stopy; skóra LOD stopy nie ma), ale w kolorze skóry nóg tej postaci (ta sama płaska karnacja co skóra nad skarpetą), a nie z palety

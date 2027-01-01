@@ -25,7 +25,7 @@ import { uriObrazka } from "../Konferencja3D";
 import { dobierzStroje } from "../../strojeDane";
 import { ubiorOsoby, type RolaOsobyTla, type WarunkiOsoby } from "../../ubiorOsob";
 import { ulozSiedzace } from "../odziezSiedzaca";
-import { receRezerwowego, type ReceLawki } from "../receNaLawce";
+import { receRezerwowego, wyzejNaUdach, type ReceLawki } from "../receNaLawce";
 import { spodenkiSiedzacego } from "../strojGladki4k"; import { lodPostaci } from "../lodPostaci"; export { lodPostaci };
 import { nalozWierzch, rekawiczkiRezerwowego, strojUbioru, warunkiUbioru, zimaRezerwowego } from "../../ubior3d";
 import { budowaOsoby } from "../../../engine/budowa";
@@ -328,7 +328,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   const zbudujJedna = () => { const x = kolejkaPostaci.shift(); if (!x) return; const { os, w } = x;
     try { const q = x.p(); if (!q) return;
       q.g.position.set(w.x, w.y ?? 0, w.z); q.g.rotation.y = w.ry; q.g.traverse((c) => { c.castShadow = false; });
-      if (q.rig) q.rig.maniera = !os.siedzi; if (os.siedzi && os.idZaw) spodenkiSiedzacego(q.rig?.korzen); if (q.rig && os.rece) { q.rig.receLawki = os.rece; q.rig.receLawkiWyzej = q.rig.korzen.getObjectByName("odziez-spodnie") ? 0.03 : 0; }
+      if (q.rig) q.rig.maniera = !os.siedzi; if (os.siedzi && os.idZaw) spodenkiSiedzacego(q.rig?.korzen); if (q.rig && os.rece) { q.rig.receLawki = os.rece; q.rig.receLawkiWyzej = wyzejNaUdach(q.rig.korzen); }
       rigi.add(q.g); os.p = q; postacie.push(os); if (os.foto) fotoreporterzy.push(os);
       if (os.siedzi) { q.poza = os.pozaS ?? "siedzi"; q.pozaT = 1; } animuj(q, 0, 0.5); if (os.y0) q.g.position.y = os.y0; rekiFoto(os);
       // 2.2.0: kurtka i spodnie rezerwowego układają się w jego prawdziwej pozie siedzącej (barki, pas, dwa kolana)

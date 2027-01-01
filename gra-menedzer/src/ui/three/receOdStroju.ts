@@ -7,7 +7,7 @@ import type { Rig } from "./pilkarzModel";
 const KATY = 32, Y0 = 0.64, DY = 0.02, WYS = 40, OS_Z = 0.022;
 /** Kości tułowia z zakresem wysokości w spoczynku (m), w którym prowadzą tkaninę. */
 const TULOW: [string, number, number][] = [["pelvis", 0.8, 1.03], ["spine_01", 1.03, 1.13], ["spine_02", 1.13, 1.25], ["spine_03", 1.25, 1.6]];
-interface Bryla { kosci: { k: THREE.Bone; inv: THREE.Matrix4; od: number; do: number }[]; ox: number; oz: number; dx: number; dz: number; y0: number; R: Float32Array; min: number; max: number }
+interface Bryla { kosci: { k: THREE.Bone; inv: THREE.Matrix4; od: number; do: number }[]; ox: number; oz: number; dx: number; dz: number; y0: number; R: Float32Array; min: number; max: number; /** długość uda w spoczynku */ dl?: number }
 interface Profil { bryly: Bryla[]; dl: Record<"l" | "r", THREE.Object3D[]> }
 const profile = new WeakMap<Rig, Profil | null>();
 
@@ -20,15 +20,21 @@ function promienie(P: (i: number, o: THREE.Vector3) => boolean, n: number, b: Pi
   return { R, min, max };
 }
 function zbuduj(r: Rig): Profil | null {
-  const cz: Record<string, THREE.SkinnedMesh> = {}; r.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && !m.userData.lod && ["Koszulka", "Spodenki"].includes(m.userData.czesc as string)) cz[m.userData.czesc as string] ??= m; }); const ko = cz.Koszulka, sp = cz.Spodenki; if (!ko || !sp) return null;
+  const cz: Record<string, THREE.SkinnedMesh> = {}; r.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && !m.userData.lod && ["Koszulka", "Spodenki"].includes(m.userData.czesc as string)) cz[m.userData.czesc as string] ??= m; if (m.isSkinnedMesh && m.userData.czesc === "Spodnie" && ((m.userData.widocznyL0 as boolean | undefined) ?? m.visible)) cz.Spodnie ??= m; if (m.isSkinnedMesh && m.name === "odziez-garnitur" && !m.userData.lod) cz.garnitur ??= m; }); if (cz.Spodnie) cz.Spodenki = cz.Spodnie; /* 2.4.0: sztab i służby mają długie spodnie — dotąd liczyły się schowane pod nimi spodenki */ const ko = cz.Koszulka, sp = cz.Spodenki; if (!ko || !sp) return null;
   const punkt = (m: THREE.SkinnedMesh) => { const g = (m.userData.geoBaza as THREE.BufferGeometry | undefined) ?? m.geometry, P = g.getAttribute("position"), M = g.morphAttributes.position, W = m.morphTargetInfluences, wz = g.morphTargetsRelative; return { n: P.count, f: (i: number, o: THREE.Vector3) => { o.fromBufferAttribute(P, i); if (M && W && wz) for (let k = 0; k < M.length; k++) if (W[k]) { o.x += M[k].getX(i) * W[k]; o.y += M[k].getY(i) * W[k]; o.z += M[k].getZ(i) * W[k]; } return o; } }; };
-  const K = punkt(ko), S = punkt(sp), kosc = (m: THREE.SkinnedMesh, n: string, od: number, d: number) => { const i = m.skeleton.bones.findIndex((b) => b.name === n); return i < 0 ? null : { k: m.skeleton.bones[i], inv: m.skeleton.boneInverses[i], od, do: d }; };
+  const K = punkt(ko), S = punkt(sp), G = cz.garnitur ? punkt(cz.garnitur) : undefined, kosc = (m: THREE.SkinnedMesh, n: string, od: number, d: number) => { const i = m.skeleton.bones.findIndex((b) => b.name === n); return i < 0 ? null : { k: m.skeleton.bones[i], inv: m.skeleton.boneInverses[i], od, do: d }; };
   const bryly: Bryla[] = [], tk = TULOW.map(([n, a, b]) => kosc(ko, n, a, b)); if (tk.some((x) => !x)) return null;
-  { const os = { ox: 0, oz: OS_Z, dx: 0, dz: 0, y0: 1 }, a = promienie((i, v) => { if (i < K.n) { K.f(i, v); return Math.abs(v.x) < 0.27 && v.y < 1.36; } S.f(i - K.n, v); return Math.abs(v.x) < 0.27 && v.y > 0.93 && v.y < 1.12; /* koszulka wpuszczona: na biodrach wierzchem idzie pas spodenek */ }, K.n + S.n, os); bryly.push({ ...os, ...a, kosci: tk as Bryla["kosci"] }); }
+  { const os = { ox: 0, oz: OS_Z, dx: 0, dz: 0, y0: 1 }, a = promienie((i, v) => { if (i < K.n) { K.f(i, v); return Math.abs(v.x) < 0.27 && v.y < 1.36; } if (i >= K.n + S.n) { G!.f(i - K.n - S.n, v); return Math.abs(v.x) < 0.3 && v.y > 0.8 && v.y < 1.36; } S.f(i - K.n, v); return Math.abs(v.x) < 0.27 && v.y > 0.93 && v.y < 1.12; /* koszulka wpuszczona: na biodrach wierzchem idzie pas spodenek; marynarka i płaszcz: poły */ }, K.n + S.n + (G?.n ?? 0), os); bryly.push({ ...os, ...a, kosci: tk as Bryla["kosci"] }); }
   for (const [n, zn] of [["thigh_l", 1], ["thigh_r", -1]] as const) { const u = kosc(sp, n, 0, 2), l = kosc(sp, n.replace("thigh", "calf"), 0, 2); if (!u || !l) return null; const A = new THREE.Vector3().setFromMatrixPosition(u.inv.clone().invert()), B = new THREE.Vector3().setFromMatrixPosition(l.inv.clone().invert()), d = A.y - B.y || 0.4;
-    const os = { ox: A.x, oz: A.z, dx: (B.x - A.x) / d, dz: (B.z - A.z) / d, y0: A.y }, a = promienie((i, v) => { S.f(i, v); return v.x * zn > 0.012 && v.y < 0.93; }, S.n, os); bryly.push({ ...os, ...a, kosci: [u] }); }
+    const os = { ox: A.x, oz: A.z, dx: (B.x - A.x) / d, dz: (B.z - A.z) / d, y0: A.y }, SI = cz.garnitur?.geometry.getAttribute("aSiad"), a = promienie((i, v) => { if (i < S.n) { S.f(i, v); return v.x * zn > 0.012 && v.y < 0.93; } G!.f(i - S.n, v); v.z += SI!.getX(i - S.n); return v.x * zn > 0.012 && v.y < 0.9 && v.z > os.oz; /* poła leżąca na udzie */ }, S.n + (G && SI ? G.n : 0), os); bryly.push({ ...os, ...a, dl: d, kosci: [u] }); }
   const palce = (st: "l" | "r") => { const d = r.kosci["hand_" + st], w: THREE.Object3D[] = []; d?.traverse((x) => { if (/^(index|middle|ring|pinky)_0[123]_|^thumb_0[123]_/.test(x.name)) w.push(x); }); return w; };
   return { bryly, dl: { l: palce("l"), r: palce("r") } };
+}
+/** 2.4.0: promień uda od przodu (w siadzie: od góry) w ułamku `f` jego długości, w układzie postaci: z budową osoby, spodniami i połą płaszcza — na tej wysokości leży dłoń siedzącego (receNaLawce). null — postać bez siatek stroju. */
+export function gruboscUda(r: Rig, st: "l" | "r", f: number): number | null {
+  let pr = profile.get(r); if (pr === undefined) profile.set(r, (pr = zbuduj(r))); const b = pr?.bryly[st === "l" ? 1 : 2]; if (!b?.dl) return null;
+  const h = Math.round((b.y0 - f * b.dl - Y0) / DY); if (h < b.min || h > b.max) return null; let n = 0; for (let k = -2; k <= 2; k++) n = Math.max(n, b.R[h * KATY + ((KATY * 3) / 4 + k)]);
+  _m[0].multiplyMatrices(b.kosci[0].k.matrixWorld, b.kosci[0].inv); return n * _p.setFromMatrixColumn(_m[0], 2).length() / Math.max(1e-6, _q.setFromMatrixColumn(r.g!.matrixWorld, 2).length()); // grubość nóg tęgiego idzie ze skali kości
 }
 const _m: THREE.Matrix4[] = Array.from({ length: 6 }, () => new THREE.Matrix4()), _n: THREE.Matrix4[] = Array.from({ length: 6 }, () => new THREE.Matrix4()), _p = new THREE.Vector3(), _q = new THREE.Vector3(), _s = new THREE.Vector3(), _w = new THREE.Vector3();
 /** Brakujące przesunięcie punktu `p` (świat) o promieniu `gr` poza strój; dodaje do `o` największe. Zwraca głębokość (m). */

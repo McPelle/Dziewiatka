@@ -1,7 +1,7 @@
 # Szafa osób na meczu (plan 9.6): mapy ubrań cywilnych i służbowych — własny projekt od zera, bez wzorów prawdziwych marek. Dla każdego rodzaju dwie mapy wspólne
 # dla wszystkich osób: „n” (normalna + zagłębienia) i „m” (R — druga barwa, G — taśma odblaskowa / metal, B — nić i szczelina). Barwy, napisy i numery daje gra.
 # Układ góry: przód (640 px) | tył (640 px) | rękaw (256 px) × 768 px; x ±0,30 m, y 0,90–1,62 m; rękaw: od barku (góra) do nadgarstka, dookoła osi ramienia.
-# Układ spodni: przód (320) | tył (320) × 1024 px; jedna nogawka od środka kroku na zewnątrz 0–0,32 m, y 0,06–1,084 m. Użycie: python3 odziez_mapy.py <katalog wyjściowy>
+# Układ spodni: przód (320) | tył (320) × 1024 px; jedna nogawka od środka kroku na zewnątrz 0–0,32 m, y 0,06–1,084 m. Użycie: python3 odziez_mapy.py <katalog wyjściowy> [rodzaj …]
 import sys, os, numpy as np
 from PIL import Image
 WY = sys.argv[1]; os.makedirs(WY, exist_ok=True)
@@ -27,9 +27,9 @@ def gora(z): return Pole(640, 768, -SX, SX, Y0, Y1, z), Pole(640, 768, -SX, SX, 
 def szwy_gory(F, T, zamek=True):
     for P in (F, T): a = np.abs(P.X); P.szew(a - (.197 - .02 * sm(1.30, 1.48, P.Y)), m=sm(1.30, 1.34, P.Y) * (P.Y < 1.56)); P.szew(P.Y - (1.545 - .32 * a), gl=.4, m=(a > .06) * (a < .21)) # wszycie rękawa, szew barku
     if zamek: a = np.abs(F.X); F.plat(.0062 - a, .5, .0); F.szew(a - .0062, .4, .0009); f = (F.Y / .0030) % 1; z = a < .0021; F.H += z * (.8 * (np.abs(f - .5) < .27)); F.G = np.maximum(F.G, z * .8); F.B = np.maximum(F.B, (a > .0021) * (a < .0060) * .5)
-def luzne_faldy(F, T, R, k=1.0):
+def luzne_faldy(F, T, R, k=1.0, dol=True): # dol — poziome fałdy nad ściągaczem albo brzegiem kurtki; marynarka i płaszcz ich nie mają
     for zn in (-1, 1): F.faldy(7, (min(zn * .06, zn * .17), max(zn * .06, zn * .17), 1.12, 1.34), (90 - zn * 34, 9), (.10, .22), (.006, .013), (.8 * k, 2.2 * k)); T.faldy(6, (min(zn * .05, zn * .16), max(zn * .05, zn * .16), 1.08, 1.32), (90 + zn * 26, 10), (.10, .24), (.006, .014), (.8 * k, 2.0 * k))
-    for P in (F, T): P.faldy(9, (-.17, .17, HEM + .03, HEM + .11), (4, 14), (.06, .16), (.005, .010), (.9 * k, 2.2 * k)); P.szum(.030, .5 * k)
+    for P in (F, T): (P.faldy(9, (-.17, .17, HEM + .03, HEM + .11), (4, 14), (.06, .16), (.005, .010), (.9 * k, 2.2 * k)) if dol else None); P.szum(.030, .5 * k)
     R.X = R.X * .30; R.px = .30 / 256; R.faldy(12, (0, .30, .20, .34), (8, 24), (.05, .13), (.005, .010), (1.0 * k, 2.4 * k)); R.faldy(8, (0, .30, .03, .12), (0, 14), (.06, .16), (.005, .009), (1.0 * k, 2.2 * k)); R.faldy(7, (0, .30, .40, .56), (40, 20), (.08, .16), (.007, .013), (.8 * k, 1.8 * k)); R.szum(.025, .4 * k)
 def sciagacz(P, d, wys, m=1.0, krok=.0045, os=None): k = sm(0, .0012, d) * m; o = P.X if os is None else os; P.H = P.H * (1 - .75 * k) + k * (wys + .55 * np.cos(2 * np.pi * o / krok)); P.szew(d, .7, .0014, m); P.R = np.maximum(P.R, k * .0)
 def kieszen_skosna(P, zn, y=1.045): # góra wlotu ku środkowi, dół ku bokowi — tak wchodzi dłoń (wzór: kurtki trenerów; dawniej skos był odwrotny)
@@ -71,30 +71,52 @@ def mundur(z=91):
     d = np.minimum(.022 - np.abs(F.X), .020 - np.abs(F.Y - 1.035)); F.plat(d, 1.5); F.G = np.maximum(F.G, sm(0, .001, d) * .35)
     for zn in (-1, 1): d = np.minimum(.030 - np.abs(F.X * zn - .125), .038 - np.abs(F.Y - 1.020)); F.H += 7 * sm(0, .006, d); F.B = np.maximum(F.B, sm(0, .001, d) * .9) # ładownice przy pasie
     R.szew(R.Y - .035, .6); R.nic(R.Y - .039, R.X); return F, T, R
+def odl(P, pkt): # odległość od łamanej (m)
+    d = np.full(P.X.shape, 9.0)
+    for (x1, y1), (x2, y2) in zip(pkt, pkt[1:]): l = (x2 - x1) ** 2 + (y2 - y1) ** 2; t = np.clip(((P.X - x1) * (x2 - x1) + (P.Y - y1) * (y2 - y1)) / l, 0, 1); d = np.minimum(d, np.hypot(P.X - x1 - t * (x2 - x1), P.Y - y1 - t * (y2 - y1)))
+    return d
 def marynarka(z=111):
-    """marynarka: koszula i krawat w wycięciu, klapy, dwa guziki, kieszenie z patkami, butonierka; z tyłu szew i rozcięcie"""
-    F, T, R = gora(z); luzne_faldy(F, T, R, .62); a = np.abs(F.X); yG = 1.145; t = np.clip((F.Y - yG) / (1.515 - yG), 0, 1.02); wyc = .003 + .066 * t ** 1.15; w = sm(.0008, -.0008, a - wyc) * (F.Y > yG); F.R = np.maximum(F.R, w); F.H -= 3.0 * w
-    kr = (.026 + .016 * sm(1.47, 1.20, F.Y)) ; k = sm(.0006, -.0006, a - kr) * w * (F.Y < 1.487); F.B = np.maximum(F.B, k); F.H += 1.6 * k * (1 - (a / .05) ** 2); wz = np.minimum(.021 - a * (1.0 + 6 * np.clip(1.487 - F.Y, 0, .03)), .5) ; kn = (F.Y > 1.452) * (F.Y < 1.492) * (a < .019 + .1 * (F.Y - 1.452)); F.H += 1.8 * kn * w # krawat (B) z węzłem
-    sz = (.070 * sm(0, .55, t) * (1 - .35 * sm(.80, 1.0, t))); d = np.minimum(a - wyc, wyc + sz - a); kl = sm(-.0003, .0006, d) * (F.Y > yG + .006) * (F.Y < 1.50); F.H += 1.7 * kl; F.szew(a - (wyc + sz), .9, .0013, (F.Y > yG + .02) * (F.Y < 1.50)); n = np.abs((F.Y - 1.425) - .35 * (a - wyc - .03)); F.szew(n, 1.0, .0011, kl * (a > wyc + .022)) # klapy z wcięciem
-    F.szew(F.X - .004, .9, .0014, (F.Y < yG)); 
-    for y in (1.130, 1.040): g = np.hypot(F.X + .012, F.Y - y); F.H += 1.8 * (g < .0085) - .9 * (np.abs(g - .0035) < .001); F.B = np.maximum(F.B, (g < .0085) * .45)
-    for zn in (-1, 1): x = F.X * zn; d = np.minimum(.070 - np.abs(x - .118), .021 - np.abs(F.Y - (1.035 - .02 * (x - .118)))); F.plat(d, 1.1); F.szew(d, .7, .0013, d > -.002)
-    d = np.minimum(.045 - np.abs(F.X - .098), .011 - np.abs(F.Y - (1.315 + .12 * (F.X - .098)))); F.plat(d, .8); F.szew(d, .6, .0011, d > -.002); T.szew(T.X, .5, .0012); T.szew(T.X - .001, 1.6, .0018, (T.Y < 1.10))
-    for P in (F, T): P.szew(np.abs(P.X) - (.197 - .02 * sm(1.30, 1.48, P.Y)), m=sm(1.30, 1.34, P.Y) * (P.Y < 1.56))
-    for y in (.030, .045, .060): g = np.hypot((R.X - .22), (R.Y - y)); R.H += 1.4 * (g < .006); R.B = np.maximum(R.B, (g < .006) * .4)
-    R.R = np.maximum(R.R, sm(.0125, .0115, R.Y)); R.szew(R.Y - .012, 1.0); return F, T, R # mankiet koszuli
+    """marynarka: to, co jest wszyte w tkaninę — zaszewki, szwy, luźne fałdy — i miękki cień wokół klap, kołnierza i patek (te części mają własną siatkę: three/marynarka4k.ts);
+    R — koszula w wycięciu, B — krawat (>0,75) i cień przy brzegach: dla dalszych planów, gdzie klap w siatce już nie ma. Linie jak KROJ_MARYNARKI."""
+    F, T, R = gora(z); luzne_faldy(F, T, R, .55, False); a = np.abs(F.X); y0, xg, yg, zk = 1.139, .0575, 1.516, .012
+    u = np.clip((F.Y - y0) / (yg - y0), 0, 1); wyc = np.where(F.Y < yg, -zk + (xg + zk) * u ** .98, xg + .35 * (F.Y - yg)); w = sm(.0007, -.0007, a - wyc) * (F.Y > y0); F.R = np.maximum(F.R, w)
+    kr = .0150 + .0245 * sm(0, .72, (1.564 - F.Y) / .434); k = sm(.0007, -.0007, a - kr) * w * (F.Y < 1.603); F.B = np.maximum(F.B, k)
+    LUK = [(-.014, 1.138), (.010, 1.151), (.036, 1.186), (.066, 1.250), (.096, 1.328), (.120, 1.402), (.136, 1.462), (.0983, 1.4956), (.124, 1.509), (.128, 1.545)]
+    for zn in (-1, 1): d = odl(F, [(zn * x, y) for x, y in LUK]); F.B = np.maximum(F.B, (.52 * np.exp(-(d / .0032) ** 2) + .16 * np.exp(-(d / .009) ** 2)) * (1 - w) * (1 - .8 * (F.X * zn < 0) * (F.Y < 1.19))) # brzeg klapy, czubek, wcięcie i kołnierz
+    for zn in (-1, 1):
+        x = F.X * zn; c = np.minimum(.071 - np.abs(x - .118), .025 - np.abs(F.Y - (1.004 + .10 * (x - .118)))); F.B = np.maximum(F.B, .55 * np.exp(-(np.minimum(np.abs(c), np.abs(c + .002)) / .0030) ** 2)) # patki
+        F.szew(x - .090 - .012 * sm(1.10, 1.30, F.Y), .32, .0011, sm(1.035, 1.05, F.Y) * sm(1.315, 1.29, F.Y)) # zaszewka przodu
+    c = np.minimum(.049 - np.abs(F.X - .106), .0115 - np.abs(F.Y - (1.338 + .16 * (F.X - .106)))); F.B = np.maximum(F.B, .5 * np.exp(-(c / .0026) ** 2)) # butonierka
+    for y in (1.128, 1.026): g = np.hypot(F.X, F.Y - y); F.B = np.maximum(F.B, .7 * sm(.0135, .0095, g))
+    F.B = np.maximum(F.B, .5 * np.exp(-((F.X + .0175) / .0026) ** 2) * (F.Y < 1.135)); T.szew(T.X, .42, .0012); T.B = np.maximum(T.B, .5 * np.exp(-((T.X - .002) / .0028) ** 2) * (T.Y < 1.085)) # brzeg poły, szew pleców i rozcięcie
+    for P in (F, T): b = np.abs(P.X); P.szew(b - (.197 - .02 * sm(1.30, 1.48, P.Y)), .45, m=sm(1.30, 1.34, P.Y) * (P.Y < 1.56)); P.szew(P.Y - (1.545 - .32 * b), .28, m=(b > .115) * (b < .205))
+    R.szew(R.X - .279, .42, .0012, (R.Y < .50)); return F, T, R
+def plaszcz(z=131):
+    """płaszcz na garnitur: wielkie, miękkie fałdy grubej wełny, szew pleców, wszycie rękawa; cień wokół klap i krawędź zakładu. Linie jak KROJ_PLASZCZA (three/marynarka4k.ts); poły od bioder w dół mają własną siatkę."""
+    F, T, R = gora(z); luzne_faldy(F, T, R, .7, False); a = np.abs(F.X); y0, xg, yg, zk = 1.275, .0640, 1.520, .014
+    for P in (F, T): P.faldy(7, (-.17, .17, 1.02, 1.30), (82, 12), (.16, .30), (.014, .026), (.8, 1.8))
+    u = np.clip((F.Y - y0) / (yg - y0), 0, 1); wyc = np.where(F.Y < yg, -zk + (xg + zk) * u ** .98, xg + .35 * (F.Y - yg)); w = sm(.0007, -.0007, a - wyc) * (F.Y > y0); F.R = np.maximum(F.R, w)
+    kr = .0150 + .0245 * sm(0, .72, (1.564 - F.Y) / .434); k = sm(.0007, -.0007, a - kr) * w * (F.Y < 1.603); F.B = np.maximum(F.B, k)
+    LUK = [(-.016, 1.274), (.012, 1.288), (.044, 1.318), (.082, 1.362), (.120, 1.408), (.149, 1.452), (.1082, 1.4912), (.134, 1.507), (.137, 1.545)]
+    for zn in (-1, 1): d = odl(F, [(zn * x, y) for x, y in LUK]); F.B = np.maximum(F.B, (.52 * np.exp(-(d / .0036) ** 2) + .16 * np.exp(-(d / .010) ** 2)) * (1 - w) * (1 - .8 * (F.X * zn < 0) * (F.Y < 1.31)))
+    for y in (1.262, 1.142, 1.022): g = np.hypot(F.X, F.Y - y); F.B = np.maximum(F.B, .7 * sm(.0145, .0105, g))
+    F.B = np.maximum(F.B, .5 * np.exp(-((F.X + .0175) / .0028) ** 2) * (F.Y < 1.272)); T.szew(T.X, .5, .0013); T.B = np.maximum(T.B, .5 * np.exp(-((T.X - .002) / .0030) ** 2) * (T.Y < 1.085))
+    for P in (F, T): b = np.abs(P.X); P.szew(b - (.197 - .02 * sm(1.30, 1.48, P.Y)), .5, m=sm(1.30, 1.34, P.Y) * (P.Y < 1.56)); P.szew(P.Y - (1.545 - .32 * b), .3, m=(b > .125) * (b < .205))
+    R.szew(R.X - .279, .45, .0013, (R.Y < .50)); R.szew(R.Y - .038, .3, .0012); return F, T, R
 def spodnie(rodz, z):
     P = [Pole(320, 1024, 0, .32, .06, 1.084, z + i) for i in (0, 1)]
     for i, Q in enumerate(P):
         k = {"jeansy": 1.0, "garnitur": .45, "bojowki": .95, "dresy": 1.15}[rodz]; Q.faldy(9, (.03, .22, .10, .22), (4, 10), (.08, .18), (.006, .011), (1.4 * k, 3.2 * k)); Q.faldy(8, (.03, .22, .44, .60), (0 if i else 8, 16), (.07, .16), (.005, .010), (.8 * k, (2.4 if i else 1.5) * k)); Q.faldy(7, (.02, .16, .84, 1.00), (28 if i == 0 else -20, 12), (.08, .16), (.006, .011), (.8 * k, 2.0 * k)); Q.faldy(6, (.05, .22, .62, .84), (80, 14), (.12, .26), (.009, .016), (.5 * k, 1.2 * k)); Q.szum(.03, .5 * k)
-        Q.szew(Q.Y - .088, .5); Q.nic(Q.Y - .096, Q.X); p = sm(-.0004, .0006, Q.Y - 1.035); Q.H += .9 * p; Q.szew(Q.Y - 1.035, .7)
+        if rodz != "garnitur": Q.szew(Q.Y - .088, .5); Q.nic(Q.Y - .096, Q.X) # spodnie od garnituru: dół podszyty od środka, bez widocznej nici
+        p = sm(-.0004, .0006, Q.Y - 1.035); Q.H += .9 * p; Q.szew(Q.Y - 1.035, .7)
     F, T = P
     if rodz == "jeansy":
         d = np.hypot(F.X - .215, (F.Y - 1.035) * 1.1) - .088; m = (F.Y < 1.034) * (F.X < .21); F.szew(d, 1.0, .0012, m); F.nic(d - .004, np.arctan2(F.Y - 1.03, F.X - .2) * .09, m); F.nic(d - .010, np.arctan2(F.Y - 1.03, F.X - .2) * .09, m)
         x = .030 * sm(.90, .93, F.Y); F.nic(F.X - x, F.Y, (F.Y > .89) * (F.Y < 1.034)); F.nic(F.X - x - .006, F.Y, (F.Y > .89) * (F.Y < 1.034)); d = np.minimum(.066 - np.abs(T.X - .105), np.minimum(.985 - T.Y, T.Y - (.852 - .022 * (1 - np.abs(T.X - .105) / .066)))); T.plat(d, .9); T.nic(d - .004, T.X + T.Y, d > 0); T.nic(d - .010, T.X + T.Y, d > 0)
         for Q in P: Q.R = np.maximum(Q.R, (.85 * np.exp(-((Q.X - .095) / .055) ** 2) * (np.exp(-((Q.Y - .74) / .13) ** 2) + .55 * np.exp(-((Q.Y - .50) / .07) ** 2))) * (1 if Q is F else .55)); Q.R *= .75 + .5 * rozmyj(Q.r.random(Q.R.shape), 4) # przetarcia
     if rodz == "garnitur":
-        for Q in P: Q.H += 1.5 * np.exp(-np.abs(Q.X - .098) / .0035) * (Q.Y < .92)
+        KY = [.06, .12, .24, .30, .36, .42, .48, .54, .60, .66, .72, .78, .84, .90, .96, 1.02]; KX = [.214, .211, .206, .200, .193, .184, .175, .168, .153, .143, .137, .133, .126, .119, .108, .100] # kant: środek nogawki na tej wysokości (pomiar siatki w pozie spoczynkowej)
+        for i, Q in enumerate(P): d = np.abs(Q.X - np.interp(Q.Y, KY, KX)); Q.H += (2.1 if i == 0 else 1.7) * np.exp(-d / .0042) * sm(.96, .88, Q.Y) + .8 * np.exp(-(d / .016) ** 2) * sm(.96, .88, Q.Y)
     if rodz == "bojowki":
         for Q, x0 in ((F, .19), (T, .19)): d = np.minimum(.062 - np.abs(Q.X - x0), np.minimum(.800 - Q.Y, Q.Y - .640)); Q.plat(d, 2.2); Q.nic(d - .004, Q.X + Q.Y, d > 0); p = np.minimum(.064 - np.abs(Q.X - x0), np.minimum(.806 - Q.Y, Q.Y - .756)); Q.plat(p, 1.4); Q.szew(p, .8, .0013, p > -.002); Q.nic(p - .004, Q.X + Q.Y, p > 0)
         for y in (.585, .435): F.szew(F.Y - y - .02 * F.X, .7); F.nic(F.Y - y - .02 * F.X - .004, F.X)
@@ -104,8 +126,10 @@ def spodnie(rodz, z):
         F.szew(F.X - .16, .8, .0012, F.Y < .24)
     return P
 def uloz(L): a = [p.zapisz() for p in L]; return [np.concatenate([q[k] for q in a], 1) for k in (0, 1)]
-ZEST = {"kurtka": lambda: uloz(kurtka()), "puchowka": lambda: uloz(kurtka(13, True)), "bluza": lambda: uloz(bluza()), "sweter": lambda: uloz(sweter()), "kamizelka": lambda: uloz(kamizelka()), "mundur": lambda: uloz(mundur()), "marynarka": lambda: uloz(marynarka())}
+ZEST = {"kurtka": lambda: uloz(kurtka()), "puchowka": lambda: uloz(kurtka(13, True)), "bluza": lambda: uloz(bluza()), "sweter": lambda: uloz(sweter()), "kamizelka": lambda: uloz(kamizelka()), "mundur": lambda: uloz(mundur()), "marynarka": lambda: uloz(marynarka()), "plaszcz": lambda: uloz(plaszcz())}
 ZEST.update({f"sp-{r}": (lambda r=r, z=z: uloz(spodnie(r, z))) for r, z in (("jeansy", 201), ("garnitur", 211), ("bojowki", 221), ("dresy", 231))})
+TYLKO = sys.argv[2:] # bez nazw — wszystkie
 for n, f in ZEST.items():
+    if TYLKO and n not in TYLKO: continue
     for t, a in zip("nm", f()): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(f"{WY}/{n}-{t}.png")
     print(n, a.shape, flush=True)
