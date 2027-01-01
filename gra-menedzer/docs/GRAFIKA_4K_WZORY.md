@@ -175,6 +175,7 @@ Miary z tych samych 28 oficjalnych portretów co wyżej (tylko obejrzane i zmier
 - **Jasna skóra:** górna warga ciemniejsza o 21 L*, o 13 a* bardziej czerwona i o 3 b* mniej żółta; dolna odpowiednio 11, 14 i 6. Z połową tej różnicy usta wyglądały jak silikon.
 - **Ciemna skóra:** górna ciemniejsza o 12 L*, o 5 a* mniej czerwona i o 10 b* mniej żółta; dolna tej samej jasności, o 3 a* bardziej czerwona i o 4 b* mniej żółta. Różowa warga przy ciemnej skórze i czarnej brodzie wygląda jak doklejona.
 - **Śniada skóra:** górna wyraźnie ciemniejsza, zwłaszcza pośrodku.
+- **Barwa przyjęta w grze (1.01.2027):** różnice z pomiaru wpisane wprost dawały na ekranie chłodny róż, jak pomadka. W grze nasycenie warg jest o ok. 17% mniejsze, a odcień o ok. 10° bliżej odcienia skóry tej osoby; jasność jak z pomiaru.
 - **Bryła:** warga i skóra wokół niej to jedna gładka powierzchnia. Uskok pod dolną wargą (u nas 4,5 mm) albo grzbiet nad górną (2 mm) rzuca cień jak kreska i robi z ust „dziubek”.
 - **Zarost** tuż przy czerwieni warg jest rzadszy i krótszy „?” (ocena, bez pomiaru).
 - **W grze:** `ksztaltTwarzy4k.ts` (`przekrojGornej`, `przekrojDolnej`, `gladkieWargi`), `twarzSkora4k.ts` (`kolW`), `twarzModelu.ts` (`usta_gorna`, `usta_dolna`).
