@@ -4,12 +4,81 @@
   "miasto": {
    "v": "Paryż",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#22252b",
+      "kolor2": "#2c5a66",
+      "kolnierz": "okragly",
+      "spodenki": "#22252b",
+      "getry": "#22252b",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.footyheadlines.com/2026/05/nike-psg-26-27-goalkeeper-kit.html"
+   ],
+   "data": "2027-01-01"
   }
  },
  "GER-bayern-munchen": {
   "miasto": {
    "v": "Monachium",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#54dd58",
+      "kolor2": "#1c8a45",
+      "kolnierz": "okragly",
+      "spodenki": "#54dd58",
+      "getry": "#54dd58",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#ef5a30",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#ef5a30",
+      "getry": "#ef5a30",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#c76fce",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#a465b4",
+      "getry": "#c76fce",
+      "opis": "Bramkarski (3) 2026/27",
+      "model": [
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.footyheadlines.com/2026/05/bayern-26-27-gk-kits.html",
+    "https://www.footyheadlines.com/8722609252/bayern-munchen-26-27-away-goalkeeper-kit-released.html"
+   ],
+   "data": "2027-01-01"
   }
  },
  "ENG-liverpool": {
@@ -22,6 +91,53 @@
   "miasto": {
    "v": "Manchester",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#1f9a78",
+      "kolor2": "#0d4a44",
+      "kolnierz": "okragly",
+      "spodenki": "#1f9a78",
+      "getry": "#1f9a78",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#ee5a30",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#ee5a30",
+      "getry": "#ee5a30",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#d873dc",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#d873dc",
+      "getry": "#d873dc",
+      "opis": "Bramkarski (3) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.footyheadlines.com/2026/05/man-city-26-27-gk-kits.html"
+   ],
+   "data": "2027-01-01"
   }
  },
  "ENG-arsenal": {
@@ -92,6 +208,43 @@
   "miasto": {
    "v": "Stuttgart",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#22c01c",
+      "wzor": "pasPiers",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#22c01c",
+      "getry": "#22c01c",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#f4570f",
+      "wzor": "pasPiers",
+      "kolor2": "#1a1a1c",
+      "kolnierz": "okragly",
+      "spodenki": "#f4570f",
+      "getry": "#f4570f",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.footyheadlines.com/0818672717/striking-stuttgart-26-27-goalkeeper-kits-released.html"
+   ],
+   "data": "2027-01-01"
   }
  },
  "GRE-aek-athens": {
@@ -551,6 +704,37 @@
   "miasto": {
    "v": "Braga",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#e3141c",
+     "wzor": "rekawy",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#f7f7f5",
+     "getry": "#e3141c",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#5f1230",
+     "kolor2": "#c9a46a",
+     "kolnierz": "okragly",
+     "spodenki": "#5f1230",
+     "getry": "#5f1230",
+     "opis": "Trzeci 2026/27"
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/8048167681/braga-26-27-home-kit-released.html",
+    "https://www.footyheadlines.com/7108694804/sc-braga-26-27-third-kit-released.html"
+   ],
+   "data": "2027-01-01"
   }
  },
  "FRA-as-monaco": {
@@ -3316,6 +3500,53 @@
   "miasto": {
    "v": "Trondheim",
    "zr": "https://en.wikipedia.org/wiki/Rosenborg_BK (siedziba klubu)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026",
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#1a1a1c",
+     "kolnierz": "polo",
+     "spodenki": "#1a1a1c",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#1a1a1c",
+     "kolor2": "#1f8a5a",
+     "kolnierz": "okragly",
+     "spodenki": "#1a1a1c",
+     "getry": "#1a1a1c",
+     "opis": "Wyjazdowy 2026",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#dd6cc6",
+     "wzor": "rekawy",
+     "kolor2": "#16493f",
+     "kolnierz": "okragly",
+     "spodenki": "#16493f",
+     "getry": "#16493f",
+     "opis": "Trzeci 2026",
+     "model": [
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/2026/03/adidas-rosenborg-2026-home-kit.html",
+    "https://www.footyheadlines.com/2026/03/new-rosenborg-26-27-away-kit.html",
+    "https://www.footyheadlines.com/2026/05/new-rosenborg-26-27-third-kit.html"
+   ],
+   "data": "2027-01-01"
   }
  },
  "BLR-neman-grodno": {
@@ -3464,6 +3695,29 @@
   "miasto": {
    "v": "Londyn",
    "zr": "https://en.wikipedia.org/wiki/Chelsea_F.C. (siedziba klubu)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "bramkarz": [
+     {
+      "koszulka": "#24262b",
+      "kolor2": "#2c5a66",
+      "kolnierz": "okragly",
+      "spodenki": "#24262b",
+      "getry": "#24262b",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.footyheadlines.com/2829921630/chelsea-26-27-goalkeeper-kit-released.html"
+   ],
+   "data": "2027-01-01"
   }
  },
  "ENG-tottenham-hotspur": {
@@ -3476,6 +3730,27 @@
   "miasto": {
    "v": "Londyn",
    "zr": "https://en.wikipedia.org/wiki/West_Ham_United_F.C. (siedziba klubu)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#5b1f33",
+     "kolnierz": "v",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/3742473340/no-more-umbro-new-balance-west-ham-26-27-away-kit-released.html"
+   ],
+   "data": "2027-01-01"
   }
  },
  "GER-1-fc-koln": {
@@ -3636,6 +3911,54 @@
   "miasto": {
    "v": "Heidenheim",
    "zr": "https://en.wikipedia.org/wiki/1._FC_Heidenheim (siedziba klubu)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#d8331f",
+     "wzor": "prazki",
+     "kolor2": "#2a2f86",
+     "kolnierz": "okragly",
+     "spodenki": "#d8331f",
+     "getry": "#d8331f",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#2535a8",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#2535a8",
+     "getry": "#2535a8",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#f7f7f5",
+     "wzor": "prazki",
+     "kolor2": "#c0303a",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/6174663526/1-fc-heidenheim-26-27-2-bundesliga-home-kit-released.html",
+    "https://www.footyheadlines.com/2900720354/heidenheim-26-27-away-kit-released.html",
+    "https://www.footyheadlines.com/2180528864/heidenheim-26-27-third-kit-released.html"
+   ],
+   "data": "2027-01-01"
   }
  },
  "AND-ue-santa-coloma": {
@@ -4098,6 +4421,50 @@
    },
    "zr": [
     "https://www.footyheadlines.com/1822483480/botev-plovdiv-26-27-away-kit-released.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "BEL-racing-genk": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#1d4fc4",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#1d4fc4",
+     "getry": "#1d4fc4",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#1d4fc4",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#5aa6d6",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#5aa6d6",
+     "getry": "#5aa6d6",
+     "opis": "Trzeci 2026/27"
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/3967056568/krc-genk-26-27-home-away-kits-released.html",
+    "https://www.footyheadlines.com/1772413056/nike-krc-genk-26-27-third-kit-released-under-a-solar-eclipse.html"
    ],
    "data": "2027-01-01"
   }
