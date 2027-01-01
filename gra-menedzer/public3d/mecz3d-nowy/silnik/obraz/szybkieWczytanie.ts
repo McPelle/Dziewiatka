@@ -3,6 +3,8 @@
 // choć niezerowych jest co dziesiąty; mapa czaszki liczona każdemu, a potrzebna tylko włosom spiętym i czapkom; tekstury zapisywane do PNG przy kopii materiału.
 // Wpięcie: łatki w podlaczenie/laty.mjs (lodKsztalt, ksztaltTwarzy4k, wlosyModelu, karty, odziez3d, kibiceZBliska).
 import * as THREE from "three";
+import { zabierzTablice, type Leniwy } from "./leniwaTablica";
+import { pustyMorf, wspolneZero } from "../../../../src/ui/jakosc4k/morfyBezBuforow";
 
 type Atr = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
 type Tab = { readonly length: number; [i: number]: number };
@@ -28,7 +30,7 @@ function policz(v: Widok, w: number): Rzadki {
   if (ile < n) { min.min(ZERO); max.max(ZERO); } return { w, src: D, nr, d, dz, min, max, ulamki: dobre };
 }
 export function rzadki(a: Atr): Rzadki {
-  const w = wersja(a), c = CHUDE.get(a); if (c && c.r.w === w) return c.r; const v = widok(a), z = RZ.get(a); if (z && z.w === w && z.src === v.D) return z;
+  const w = wersja(a), c = CHUDE.get(a), t = (a as unknown as Leniwy)._t; if (c) { if (!t || t === c.D || t === c.Z) { if (c.r.w === w) return c.r; } else if (!c.D) CHUDE.delete(a); /* ktoś wstawił inną tablicę */ } const v = widok(a), z = RZ.get(a); if (z && z.w === w && z.src === v.D) return z;
   const r = policz(v, w); RZ.set(a, r); doOdchudzenia(a); return r;
 }
 
@@ -37,27 +39,30 @@ export function rzadki(a: Atr): Rzadki {
 // iPhone Pro Max): 325 MB z 846 MB danych meczu. Zostaje sama skrócona: numer punktu i przesunięcie w 16 bitach (10 cm z dokładnością 1,5 µm). Pełna tablica powstaje na chwilę, gdy ktoś jej zażąda (wysłanie
 // kształtów na kartę, pętle po getX), i znika po tym zadaniu.
 interface Chudy { r: Rzadki; D: Tab | null; T: new (n: number) => Tab; ile: number; /** wspólne zera, gdy kształt niczego nie rusza */ Z?: Tab; /** w którym obiegu ktoś ostatnio czytał */ u: number }
-const CHUDE = new WeakMap<object, Chudy>(), KOLEJKA = new Set<THREE.BufferAttribute>(), PELNE = new Set<THREE.BufferAttribute>(); let zegar = false;
+const CHUDE = new WeakMap<object, Chudy>(), KOLEJKA = new Set<THREE.BufferAttribute>(), PELNE = new Set<THREE.BufferAttribute>(); let zegar = false; const len = (a: unknown) => a as Leniwy;
 /** Pełna tablica, z której ktoś właśnie korzysta, zostaje jeszcze ok. pół sekundy (budowa osoby w krokach wraca do niej po każdym oddechu; zwijana od razu rozwijała się na nowo setki razy), ale wszystkie razem do 48 MB. */
 const TRZYMA = 5, NAJW_PELNYCH = 48e6; let obieg = 0, pelnychB = 0; const bajty = (x: unknown): number => (x as ArrayBufferView).byteLength;
 /** po ok. 10 ms pracy naraz, żeby nie zatrzymać obrazu */ const zaplanuj = (pilne = true): void => { if (zegar) return; zegar = true; setTimeout(() => { zegar = false; obieg++; const t0 = performance.now(); for (const a of KOLEJKA) { if (performance.now() - t0 > 10) { zaplanuj(); return; } KOLEJKA.delete(a); odchudz(a); }
-  for (const a of PELNE) { const c = CHUDE.get(a); if (c && obieg - c.u < TRZYMA && pelnychB < NAJW_PELNYCH) continue; if (performance.now() - t0 > 10) { zaplanuj(); return; } PELNE.delete(a); zwin(a); } if (PELNE.size) zaplanuj(false); }, pilne ? 0 : 100); };
+  for (const a of PELNE) { const c = CHUDE.get(a); if (c?.D && len(a)._t === c.D) { c.u = obieg; len(a)._t = null; } /* czytana od ostatniego obiegu; następny odczyt zgłosi się znowu w `rozwin` */ if (c && obieg - c.u < TRZYMA && pelnychB < NAJW_PELNYCH) continue; if (performance.now() - t0 > 10) { zaplanuj(); return; } PELNE.delete(a); zwin(a); } if (PELNE.size) zaplanuj(false); }, pilne ? 0 : 100); };
 const doOdchudzenia = (a: Atr): void => { if ((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || CHUDE.has(a)) return; KOLEJKA.add(a as THREE.BufferAttribute); zaplanuj(); };
 /** kształt, który nie rusza tej części: jedna wspólna tablica zer danej długości */ const ZERA = new Map<string, Tab>(), pusta = (T: Chudy["T"], n: number): Tab => { const k = `${T.name}${n}`; let z = ZERA.get(k); if (!z) ZERA.set(k, (z = new T(n))); return z; };
-function rozwin(a: THREE.BufferAttribute, c: Chudy): Tab {
-  if (c.D) { c.u = obieg; return c.D; } if (c.Z) return c.Z; const { nr, d, dz, ulamki } = c.r; if (!nr.length) return (c.Z = pusta(c.T, c.ile)); const w = new c.T(c.ile) as Float32Array; for (let q = 0, k = 0; q < nr.length; q++, k += 3) { const i = nr[q] * 3; if (ulamki) { w[i] = d[k] / dz; w[i + 1] = d[k + 1] / dz; w[i + 2] = d[k + 2] / dz; } else { w[i] = d[k]; w[i + 1] = d[k + 1]; w[i + 2] = d[k + 2]; } }
-  c.D = w; c.u = obieg; pelnychB += bajty(w); PELNE.add(a); zaplanuj(false); return w;
-}
+if (typeof window !== "undefined") (window as unknown as { __zeraChudych?: () => boolean }).__zeraChudych = () => [...ZERA.values()].every((t) => !(t as Float32Array).some((v) => v !== 0));
+/** Przepis na tablicę (leniwaTablica.ts): pełna z zapisanych przesunięć; do najbliższego obiegu leży wprost w atrybucie. */
+const rozwin = (q: Leniwy): Tab => {
+  const c = CHUDE.get(q)!; if (c.D) { c.u = obieg; return (q._t = c.D); } const { nr, d, dz, ulamki } = c.r, w = new c.T(c.ile) as Float32Array; for (let q = 0, k = 0; q < nr.length; q++, k += 3) { const i = nr[q] * 3; if (ulamki) { w[i] = d[k] / dz; w[i + 1] = d[k + 1] / dz; w[i + 2] = d[k + 2] / dz; } else { w[i] = d[k]; w[i + 1] = d[k + 1]; w[i + 2] = d[k + 2]; } }
+  c.D = w; c.u = obieg; pelnychB += bajty(w); PELNE.add(q as THREE.BufferAttribute); zaplanuj(false); return (q._t = w);
+};
 /** Pełna tablica znika; zmieniona w międzyczasie zapisuje się od nowa. */
 function zwin(a: THREE.BufferAttribute): void {
-  const c = CHUDE.get(a), D = c?.D; if (!c || !D) return; const { nr, d, dz, ulamki } = c.r, n = c.ile / 3; let q = 0, te = a.version === c.r.w; const T = ulamki ? new (c.T as unknown as Float32ArrayConstructor)(1) : null, w = (x: number) => { if (!T) return x; T[0] = x / dz; return T[0]; };
+  const c = CHUDE.get(a), D = c?.D; if (!c || !D) return; pelnychB -= bajty(D); c.D = null; if (len(a)._t && len(a)._t !== D) { CHUDE.delete(a); return; } /* ktoś wstawił inną tablicę: to już zwykły atrybut */
+  const { nr, d, dz, ulamki } = c.r, n = c.ile / 3; let q = 0, te = a.version === c.r.w; const T = ulamki ? new (c.T as unknown as Float32ArrayConstructor)(1) : null, w = (x: number) => { if (!T) return x; T[0] = x / dz; return T[0]; };
   for (let i = 0, k = 0; te && i < n; i++, k += 3) if (q < nr.length && nr[q] === i) { const e = q++ * 3; te = D[k] === w(d[e]) && D[k + 1] === w(d[e + 1]) && D[k + 2] === w(d[e + 2]); } else te = D[k] === 0 && D[k + 1] === 0 && D[k + 2] === 0;
-  if (!te) { c.r = policz({ D, s: 3, o: 0, dz: a.normalized ? DZIELNIK(D) : 1, n }, a.version); c.r.src = null; c.Z = undefined; } pelnychB -= bajty(D); c.D = null;
+  if (!te) { c.r = policz({ D, s: 3, o: 0, dz: a.normalized ? DZIELNIK(D) : 1, n }, a.version); c.r.src = null; } len(a)._t = null;
 }
 /** Atrybut kształtu bez pełnej tablicy; `array` (i getX, getY, getZ) działa jak dotąd. */
 export function odchudz(a: THREE.BufferAttribute): void {
   if (CHUDE.has(a) || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.itemSize !== 3) return; const D = a.array as unknown as Tab; if (!(D instanceof Float32Array || D instanceof Int16Array || D instanceof Int8Array)) return; const c: Chudy = { r: policz(widok(a), a.version), D: null, T: D.constructor as Chudy["T"], ile: D.length, u: 0 }; c.r.src = null; RZ.delete(a); CHUDE.set(a, c);
-  Object.defineProperty(a, "array", { configurable: true, enumerable: true, get: () => rozwin(a, c), set: (v: unknown) => { if (c.D) pelnychB -= bajty(c.D); CHUDE.delete(a); PELNE.delete(a); Object.defineProperty(a, "array", { configurable: true, enumerable: true, writable: true, value: v }); } });
+  if (c.r.nr.length) { zabierzTablice(len(a), rozwin); return; } wspolneZero(a); if (!pustyMorf(a)) a.array = pusta(c.T, c.ile) as unknown as THREE.TypedArray; c.Z = a.array as unknown as Tab; // niczego nie rusza: wspólne zera leżą wprost w atrybucie
 }
 /** Kształty wszystkich części wczytanego modelu (także tych, których teraz nikt nie rysuje: inne wzory butów). */
 export const odchudzModel = (o: THREE.Object3D): void => o.traverse((x) => { const g = (x as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (g?.morphAttributes) for (const l of Object.values(g.morphAttributes)) for (const a of l ?? []) doOdchudzenia(a as Atr); });
@@ -177,31 +182,33 @@ export function wypalonaSzybko(geo: THREE.BufferGeometry, mp: Atr[], wagi: reado
 }
 
 // ——— 4. światło z kształtu osoby (ksztaltTwarzy4k.normalneOsoby): tylko trójkąty głowy i szyi, wspólne dane siatki raz na model ———
-interface Normalna { I: Tab; ile: number; w: number; rep: Int32Array; n0: Float32Array; tr: Uint32Array; wg: Float64Array; nr: Uint32Array }
+interface Normalna { I: Tab; ile: number; w: number; rep: Int32Array; n0: Float32Array; tr: Uint32Array; wg: Float64Array; nr: Uint32Array; nB: Float32Array }
 const NORM = new WeakMap<object, Normalna>(), stopien = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function normalneTrojkatow(X: Float32Array, I: Tab, tr: Uint32Array, rep: Int32Array, nr: Uint32Array): Float32Array {
   const N = new Float32Array(X.length); for (let q = 0; q < tr.length; q++) { const t = tr[q], i = I[t], j = I[t + 1], k = I[t + 2], a = i * 3, b = j * 3, c = k * 3, ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     let r = rep[i] * 3; N[r] += nx; N[r + 1] += ny; N[r + 2] += nz; r = rep[j] * 3; N[r] += nx; N[r + 1] += ny; N[r + 2] += nz; r = rep[k] * 3; N[r] += nx; N[r + 1] += ny; N[r + 2] += nz; }
   for (let q = 0; q < nr.length; q++) { const i = nr[q]; if (rep[i] !== i) continue; const k = i * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1; N[k] /= l; N[k + 1] /= l; N[k + 2] /= l; } for (let q = 0; q < nr.length; q++) { const i = nr[q]; if (rep[i] === i) continue; const r = rep[i] * 3, k = i * 3; N[k] = N[r]; N[k + 1] = N[r + 1]; N[k + 2] = N[r + 2]; } return N;
 }
-/** Klucz → numer pierwszego wierzchołka w tym samym miejscu (bez tekstów: 21 bitów na oś). */
-function zespawane(X: Float32Array, ile: number, sk: number): Int32Array {
-  const rep = new Int32Array(ile), mp = new Map<number, Map<number, number>>(); for (let i = 0; i < ile; i++) { const a = Math.round(X[i * 3] * sk), b = Math.round(X[i * 3 + 1] * sk), c = Math.round(X[i * 3 + 2] * sk), k = (a + 2097152) * 4194304 + (b + 2097152); let m = mp.get(k); if (!m) mp.set(k, (m = new Map())); const j = m.get(c); if (j === undefined) m.set(c, i); rep[i] = j ?? i; } return rep;
-}
-export function normalneOsobySzybko(g: THREE.BufferGeometry, wagi: readonly number[], pomin?: ReadonlySet<number>): Float32Array | null {
+/** `zespawane` — punkty, które w świetle są jednym (ksztaltTwarzy4k): liczy je gra, raz na model. */
+export function normalneOsobySzybko(g: THREE.BufferGeometry, wagi: readonly number[], pomin: ReadonlySet<number> | undefined, zespawane: (X: Float32Array) => Int32Array): Float32Array | null {
   const P = g.getAttribute("position") as Atr, N = g.getAttribute("normal") as Atr | undefined, M = g.morphAttributes.position as Atr[] | undefined, I = g.getIndex()?.array as Tab | undefined; if (!N || !M?.length || !I) return null; const akt: number[] = []; for (let j = 0; j < M.length; j++) if (!(Math.abs(wagi[j] ?? 0) < 1e-4) && !pomin?.has(j)) akt.push(j); if (!akt.length) return null;
   const ile = P.count, X = kopiaPolozen(P), kl = (P as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? P : (P as THREE.BufferAttribute).array; let b = NORM.get(kl as object);
-  if (!b || b.I !== I || b.ile !== ile || b.w !== wersja(P)) { const rep = zespawane(X, ile, 1e5), wg = new Float64Array(ile), nr: number[] = [], tr: number[] = []; for (let i = 0; i < ile; i++) { wg[i] = stopien(1.5, 1.57, X[i * 3 + 1]); if (wg[i] > 0) nr.push(i); } for (let t = 0; t + 2 < I.length; t += 3) if (wg[I[t]] > 0 || wg[I[t + 1]] > 0 || wg[I[t + 2]] > 0 || wg[rep[I[t]]] > 0 || wg[rep[I[t + 1]]] > 0 || wg[rep[I[t + 2]]] > 0) tr.push(t);
-    const T = Uint32Array.from(tr), Q = Uint32Array.from(nr); b = { I, ile, w: wersja(P), rep, tr: T, wg, nr: Q, n0: normalneTrojkatow(X, I, T, rep, Q) }; NORM.set(kl as object, b); }
+  if (!b || b.I !== I || b.ile !== ile || b.w !== wersja(P)) { const rep = zespawane(X), wg = new Float64Array(ile), nr: number[] = [], tr: number[] = []; for (let i = 0; i < ile; i++) { wg[i] = stopien(1.5, 1.57, X[i * 3 + 1]); if (wg[i] > 0) nr.push(i); } for (let t = 0; t + 2 < I.length; t += 3) if (wg[I[t]] > 0 || wg[I[t + 1]] > 0 || wg[I[t + 2]] > 0 || wg[rep[I[t]]] > 0 || wg[rep[I[t + 1]]] > 0 || wg[rep[I[t + 2]]] > 0) tr.push(t);
+    /* normalne modelu wspólne dla punktów w tym samym miejscu (szwy map) */ const vN = widok(N), nB = new Float32Array(ile * 3); for (let i = 0, q = vN.o; i < ile; i++, q += vN.s) { const r = rep[i] * 3; nB[r] += vN.D[q] / vN.dz; nB[r + 1] += vN.D[q + 1] / vN.dz; nB[r + 2] += vN.D[q + 2] / vN.dz; } for (let i = 0; i < ile; i++) { const k = i * 3, r = rep[i] * 3; if (r === k) { const l = Math.hypot(nB[k], nB[k + 1], nB[k + 2]) || 1; nB[k] /= l; nB[k + 1] /= l; nB[k + 2] /= l; } else { nB[k] = nB[r]; nB[k + 1] = nB[r + 1]; nB[k + 2] = nB[r + 2]; } }
+    const T = Uint32Array.from(tr), Q = Uint32Array.from(nr); b = { I, ile, w: wersja(P), rep, tr: T, wg, nr: Q, n0: normalneTrojkatow(X, I, T, rep, Q), nB }; NORM.set(kl as object, b); }
   for (const j of akt) dodajMorf(X, M[j], wagi[j]);
-  const n1 = normalneTrojkatow(X, I, b.tr, b.rep, b.nr), o = new Float32Array(ile * 3), { D, s, o: of, dz } = widok(N), n0 = b.n0, wg = b.wg;
-  for (let i = 0, q = of; i < ile; i++, q += s) { const k = i * 3, w = wg[i], x = D[q] / dz + (w ? (n1[k] - n0[k]) * w : 0), y = D[q + 1] / dz + (w ? (n1[k + 1] - n0[k + 1]) * w : 0), z = D[q + 2] / dz + (w ? (n1[k + 2] - n0[k + 2]) * w : 0), l = Math.hypot(x, y, z) || 1; o[k] = x / l; o[k + 1] = y / l; o[k + 2] = z / l; } return o;
+  const n1 = normalneTrojkatow(X, I, b.tr, b.rep, b.nr), o = new Float32Array(ile * 3), { D, s, o: of, dz } = widok(N), n0 = b.n0, nB = b.nB, wg = b.wg;
+  for (let i = 0, q = of; i < ile; i++, q += s) { const k = i * 3, w = wg[i]; let x: number, y: number, z: number;
+    if (w > 0) { // rzeźba modelu (męska krtań i ścięgna) słabnie tam, gdzie kształt osoby mocno od niego odbiega — jak w ksztaltTwarzy4k.normalneOsoby
+      const r0 = n0[k], r1 = n0[k + 1], r2 = n0[k + 2], dx = n1[k] - r0, dy = n1[k + 1] - r1, dzz = n1[k + 2] - r2, f = 1 - 0.9 * w * stopien(0.14, 0.5, Math.hypot(dx, dy, dzz)); x = r0 + (nB[k] - r0) * f + dx * w; y = r1 + (nB[k + 1] - r1) * f + dy * w; z = r2 + (nB[k + 2] - r2) * f + dzz * w; }
+    else { x = D[q] / dz; y = D[q + 1] / dz; z = D[q + 2] / dz; }
+    const l = Math.hypot(x, y, z) || 1; o[k] = x / l; o[k + 1] = y / l; o[k + 2] = z / l; } return o;
 }
 
 // ——— 5. głowa dla kart włosów (wlosyModelu.glowaKart4k): trójkąty głowy i barków wybrane raz na siatkę, osobie zostaje samo przesunięcie morfów ———
-export interface GlowaKart { base: Float32Array; nBaza: Float32Array; idx: Uint16Array; nSk: number; /** każdy punkt użyty, w kolejności pierwszego wystąpienia w `idx` */ poKolei?: true }
+export interface GlowaKart { base: Float32Array; nBaza: Float32Array; idx: Uint16Array; nSk: number; /** 1 — punkt małżowiny (z położenia spoczynkowego) */ ucho?: Uint8Array; /** ucho tej osoby: środek y, z i połowa wysokości, głębokości */ obrysUcha?: [number, number, number, number] }
 interface CzescGlowy { I: Tab; w: number; v: Uint32Array; lok: Int32Array; ind: Uint32Array; nor: Float64Array; baza: Float64Array }
-const GLOWA = new WeakMap<object, CzescGlowy>(), RAZEM = new WeakMap<object, WeakMap<object, { nBaza: Float32Array; idx: Uint16Array }>>(), BEZ = {};
+const GLOWA = new WeakMap<object, CzescGlowy>(), RAZEM = new WeakMap<object, WeakMap<object, { nBaza: Float32Array; idx: Uint16Array; ucho: Uint8Array; /** punkty prawego ucha modelu: z nich obrys ucha osoby */ malz: number[] }>>(), BEZ = {};
 function czescGlowy(g: THREE.BufferGeometry, T: THREE.Vector3, S: number): CzescGlowy | null {
   const P = g.getAttribute("position") as Atr | undefined, N = g.getAttribute("normal") as Atr | undefined, I = g.getIndex()?.array as Tab | undefined; if (!P || !N || !I) return null; const z = GLOWA.get(P); if (z && z.I === I && z.w === wersja(P)) return z;
   const p = widok(P), n = widok(N), X = (v: number, c: number) => p.D[p.o + v * p.s + c] / p.dz, lok = new Int32Array(p.n).fill(-1), v: number[] = [], ind: number[] = []; for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2], yc = (X(a, 1) + X(b, 1) + X(c, 1)) / 3; if ((yc - T.y) * S < -0.26) continue; for (const q of [a, b, c]) { if (lok[q] < 0) { lok[q] = v.length; v.push(q); } ind.push(lok[q]); } }
@@ -214,7 +221,7 @@ const pilnujBaz = (): void => { if (zegarBaz) return; zegarBaz = true; setTimeou
 function bazaNaZadanie(policz: () => Float32Array): () => Float32Array {
   const b: Baza = { mocna: null, slaba: null, ost: 0 }; return () => { b.ost = performance.now(); let w = b.mocna ?? b.slaba?.deref(); if (!w) { w = policz(); b.slaba = typeof WeakRef === "undefined" ? null : new WeakRef(w); } if (!b.mocna) { b.mocna = w; if (b.slaba) { BAZY.add(b); pilnujBaz(); } } return w; };
 }
-export function glowaKartSzybko(skora: THREE.Mesh, kosz: THREE.Mesh | undefined, wagi: readonly number[] | undefined, T: THREE.Vector3, S: number): GlowaKart | null {
+export function glowaKartSzybko(skora: THREE.Mesh, kosz: THREE.Mesh | undefined, wagi: readonly number[] | undefined, T: THREE.Vector3, S: number, wUchu: (x: number, y: number, z: number) => boolean): GlowaKart | null {
   const a = czescGlowy(skora.geometry, T, S), b = kosz ? czescGlowy(kosz.geometry, T, S) : null, nA = a ? a.v.length : 0, nB = b ? b.v.length : 0, ile = (a ? a.ind.length : 0) + (b ? b.ind.length : 0); if (!ile || nA + nB > 65535) return null;
   const M = wagi ? (skora.geometry.morphAttributes.position as Atr[] | undefined) : undefined, waga = wagi ? Array.from(wagi) : undefined, [Tx, Ty, Tz] = [T.x, T.y, T.z];
   const baza = bazaNaZadanie(() => { const base = new Float32Array((nA + nB) * 3);
@@ -223,8 +230,37 @@ export function glowaKartSzybko(skora: THREE.Mesh, kosz: THREE.Mesh | undefined,
   if (b) for (let i = 0; i < nB; i++) { const k = (nA + i) * 3; base[k] = (b.baza[i * 3] - Tx) * S; base[k + 1] = (b.baza[i * 3 + 1] - Ty) * S; base[k + 2] = (b.baza[i * 3 + 2] - Tz) * S; }
   return base; });
   let m = RAZEM.get(a ?? BEZ); if (!m) RAZEM.set(a ?? BEZ, (m = new WeakMap())); let r = m.get(b ?? BEZ);
-  if (!r) { const nBaza = new Float32Array((nA + nB) * 3), idx = new Uint16Array(ile); if (a) { nBaza.set(a.nor, 0); idx.set(a.ind, 0); } if (b) { nBaza.set(b.nor, nA * 3); const o = a ? a.ind.length : 0; for (let i = 0; i < b.ind.length; i++) idx[o + i] = nA + b.ind[i]; } r = { nBaza, idx }; m.set(b ?? BEZ, r); }
-  return { get base() { return baza(); }, nBaza: r.nBaza, idx: r.idx, nSk: ile, poKolei: true };
+  if (!r) { const nBaza = new Float32Array((nA + nB) * 3), idx = new Uint16Array(ile); if (a) { nBaza.set(a.nor, 0); idx.set(a.ind, 0); } if (b) { nBaza.set(b.nor, nA * 3); const o = a ? a.ind.length : 0; for (let i = 0; i < b.ind.length; i++) idx[o + i] = nA + b.ind[i]; }
+    const ucho = new Uint8Array(nA + nB), malz: number[] = []; for (let i = 0; i < nA + nB; i++) { const B = i < nA ? a!.baza : b!.baza, k = (i < nA ? i : i - nA) * 3, x = (B[k] - Tx) * S, y = (B[k + 1] - Ty) * S, z = (B[k + 2] - Tz) * S; if (wUchu(x, y, z)) ucho[i] = 1; if (i < nA && x > 0.0745 && Math.hypot((x - 0.077) / 0.021, (y + 0.011) / 0.042, (z + 0.08) / 0.031) < 1.15) malz.push(i); }
+    r = { nBaza, idx, ucho, malz }; m.set(b ?? BEZ, r); }
+  const { malz } = r; let ob: [number, number, number, number] | null | undefined; const obrys = (): [number, number, number, number] | undefined => { if (ob === undefined) { const B = baza(); let y0 = 9, y1 = -9, z0 = 9, z1 = -9; for (const i of malz) { const y = B[i * 3 + 1], z = B[i * 3 + 2]; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } ob = y1 > y0 ? [(y0 + y1) / 2, (z0 + z1) / 2, (y1 - y0) / 2, (z1 - z0) / 2] : null; } return ob ?? undefined; };
+  return { get base() { return baza(); }, nBaza: r.nBaza, idx: r.idx, nSk: ile, ucho: r.ucho, get obrysUcha() { return obrys(); } };
+}
+
+// ——— najbliższy punkt głowy dla pasma włosów: z siatki sześcianów, a nie cała głowa po kolei dla każdego włosa (przy równych odległościach — ten sam, pierwszy na liście). Same drobne włosy
+// przy linii czoła i karku: 11 tys. pasm × 3 tys. punktów na osobę, ok. 3,5 s całego wczytywania ———
+interface SiatkaPunktow { x: number; y: number; z: number; nx: number; ny: number; nz: number; /** początek kostki w `p` */ s: Int32Array; /** miejsca na liście, w kostce rosnąco */ p: Int32Array }
+const BOK_S = 0.014, SIATKI_P = new WeakMap<object, SiatkaPunktow>(), LISTY_G = new WeakMap<object, number[]>();
+function siatkaPunktow(L: ArrayLike<number>, B: ArrayLike<number>): SiatkaPunktow {
+  const n = L.length; let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity; for (let i = 0; i < n; i++) { const k = L[i] * 3, x = B[k], y = B[k + 1], z = B[k + 2]; if (x < x0) x0 = x; if (y < y0) y0 = y; if (z < z0) z0 = z; if (x > x1) x1 = x; if (y > y1) y1 = y; if (z > z1) z1 = z; }
+  const nx = Math.floor((x1 - x0) / BOK_S) + 1, ny = Math.floor((y1 - y0) / BOK_S) + 1, nz = Math.floor((z1 - z0) / BOK_S) + 1, s = new Int32Array(nx * ny * nz + 1), kt = new Int32Array(n), p = new Int32Array(n);
+  for (let i = 0; i < n; i++) { const k = L[i] * 3; s[(kt[i] = (Math.floor((B[k] - x0) / BOK_S) * ny + Math.floor((B[k + 1] - y0) / BOK_S)) * nz + Math.floor((B[k + 2] - z0) / BOK_S)) + 1]++; } for (let i = 1; i < s.length; i++) s[i] += s[i - 1]; const w = s.slice(); for (let i = 0; i < n; i++) p[w[kt[i]]++] = i;
+  return { x: x0, y: y0, z: z0, nx, ny, nz, s, p };
+}
+/** Numer punktu z listy `L` najbliższego `q`; lista niepusta i niezmieniana. `klucz` — czyje to położenia (ta sama lista bywa wspólna dla wielu osób). */
+export function najblizszyZListy(L: readonly number[], B: ArrayLike<number>, q: ArrayLike<number>, klucz: object = L): number {
+  let g = SIATKI_P.get(klucz); if (!g) SIATKI_P.set(klucz, (g = siatkaPunktow(L, B))); const { nx, ny, nz, s, p } = g, X = q[0], Y = q[1], Z = q[2], cx = Math.floor((X - g.x) / BOK_S), cy = Math.floor((Y - g.y) / BOK_S), cz = Math.floor((Z - g.z) / BOK_S); let bd = Infinity, bi = 0;
+  const kon = Math.max(Math.abs(cx), Math.abs(cx - nx + 1), Math.abs(cy), Math.abs(cy - ny + 1), Math.abs(cz), Math.abs(cz - nz + 1));
+  for (let r = Math.max(0, -cx, cx - nx + 1, -cy, cy - ny + 1, -cz, cz - nz + 1); r <= kon; r++) { // kolejne otoczki kostek; w dalszej nie ma punktu bliżej niż (r − 1) boków
+    if (r > 1 && bd < ((r - 1) * BOK_S) ** 2) break; const ix1 = Math.min(nx - 1, cx + r), iy1 = Math.min(ny - 1, cy + r), iz1 = Math.min(nz - 1, cz + r);
+    for (let ix = Math.max(0, cx - r); ix <= ix1; ix++) for (let iy = Math.max(0, cy - r); iy <= iy1; iy++) { const caly = ix === cx - r || ix === cx + r || iy === cy - r || iy === cy + r, rz = (ix * ny + iy) * nz; // brzeg otoczki: cały słupek, środek: tylko dwa końce
+      for (let iz = caly ? Math.max(0, cz - r) : cz - r; iz <= iz1; iz += caly ? 1 : 2 * r) { if (iz < 0) continue; for (let e = s[rz + iz], k1 = s[rz + iz + 1]; e < k1; e++) { const i = p[e], k = L[i] * 3, dx = B[k] - X, dy = B[k + 1] - Y, dz = B[k + 2] - Z, d = dx * dx + dy * dy + dz * dz; if (d < bd || (d === bd && i < bi)) { bd = d; bi = i; } } } }
+  }
+  return L[bi];
+}
+/** karty.najblizszy: punkt głowy bez małżowin (lista punktów wspólna dla modelu, położenia osoby). */
+export function najblizszyGlowy(g: GlowaKart, q: ArrayLike<number>): number {
+  let L = LISTY_G.get(g.idx); const B = g.base; if (!L) { L = []; const byl = new Uint8Array(B.length / 3); for (let t = 0; t < g.nSk; t++) { const v = g.idx[t]; if (byl[v]) continue; byl[v] = 1; if (!g.ucho?.[v]) L.push(v); } LISTY_G.set(g.idx, L); } return L.length ? najblizszyZListy(L, B, q, g) : 0;
 }
 
 // ——— 6. bryły odzieży w kształcie osoby (odziez3d.geometriaOdziezy): przesunięcie wierzchołka ciała liczone raz, a nie dla każdego przyszytego punktu osobno ———

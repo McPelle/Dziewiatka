@@ -3,6 +3,7 @@
 // po stracie karty i tak powstaje od nowa. Co zostaje na następny mecz (piłka, czapki, rzeczy przy ławce), ma tablice cały czas.
 import * as THREE from "three";
 import { poOstatniejScenie } from "./koniecSceny";
+import { wPamieci, zabierzTablice, type Leniwy } from "./leniwaTablica";
 
 type Tab = Float32Array | Int8Array | Uint8Array | Int16Array | Uint16Array | Uint32Array;
 type Zrodlo = (THREE.BufferAttribute | THREE.InterleavedBuffer) & { onUpload(f: () => void): unknown };
@@ -26,24 +27,27 @@ const zapisane = new WeakSet<object>(), siatki = new WeakSet<object>();
 const atrybuty = (g: THREE.BufferGeometry, co?: RegExp): Zrodlo[] => [...Object.entries(g.attributes).filter(([n]) => !co || co.test(n)).map(([, a]) => a), ...(g.index && (!co || co.test("index")) ? [g.index] : [])].map((a0) => ((a0 as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a0 as unknown as THREE.InterleavedBufferAttribute).data : a0) as Zrodlo);
 
 /** Tablica atrybutu znika, jeśli leży już na karcie meczu; pierwszy odczyt sprowadza ją z powrotem. */
-let oddane = new WeakMap<object, NaKarcie>(), zwrot = false; /** długość w bajtach i rodzaj oddanej tablicy */ const dlugosc = new WeakMap<object, number>(), rodzaj = new WeakMap<object, new (b: ArrayBuffer) => Tab>(); const czytane = new WeakSet<object>(), wroc = (a: Zrodlo): void => { const z = oddane.get(a); if (z && Object.getOwnPropertyDescriptor(a, "array")?.get && zyje(z)) { zwrot = true; try { void a.array; } finally { zwrot = false; } } };
+let oddane = new WeakMap<object, NaKarcie>(), zwrot = false; /** długość w bajtach i rodzaj oddanej tablicy */ const dlugosc = new WeakMap<object, number>(), rodzaj = new WeakMap<object, new (b: ArrayBuffer) => Tab>(); const czytane = new WeakSet<object>(), wroc = (a: Zrodlo): void => { const z = oddane.get(a); if (z && !wPamieci(a) && zyje(z)) { zwrot = true; try { void a.array; } finally { zwrot = false; } } };
 function oddaj(a: Zrodlo): void {
-  if (czytane.has(a) /* ktoś na niej liczy: zostaje, żeby nie wracała z karty co klatkę */ || Object.getOwnPropertyDescriptor(a, "array")?.get) return; const D = a.array as unknown as Tab, z = D?.byteLength ? bufory.get(D) : undefined; if (!z || !zyje(z)) return; const T = D.constructor as new (n: number) => Tab, n = D.length;
-  const zwykla = (w: Tab) => Object.defineProperty(a, "array", { configurable: true, enumerable: true, writable: true, value: w });
+  if (czytane.has(a) /* ktoś na niej liczy: zostaje, żeby nie wracała z karty co klatkę */ || !wPamieci(a)) return; const D = a.array as unknown as Tab, z = D?.byteLength ? bufory.get(D) : undefined; if (!z || !zyje(z)) return;
   stanKarty.oddane++; stanKarty.mb += D.byteLength / 1048576; oddane.set(a, z); wlasciciel.set(z.b, a); dlugosc.set(a, D.byteLength); rodzaj.set(a, D.constructor as new (b: ArrayBuffer) => Tab);
-  Object.defineProperty(a, "array", { configurable: true, enumerable: true, set: zwykla, get: () => {
-    const w = new T(n), g = z.gl; if (!zwrot) czytane.add(a); if (zyje(z)) { const byl = g.getParameter(g.COPY_READ_BUFFER_BINDING) as WebGLBuffer | null; g.bindBuffer(g.COPY_READ_BUFFER, z.b); g.getBufferSubData(g.COPY_READ_BUFFER, 0, w); g.bindBuffer(g.COPY_READ_BUFFER, byl); bufory.set(w, z); stanKarty.wrocilo++; stanKarty.wrociloMb += w.byteLength / 1048576; if (stanKarty.kto ??= (globalThis as { __kartaKto?: boolean }).__kartaKto ? {} : undefined) { const k = String(new Error().stack).split("\n").slice(2, 6).join(" < "); stanKarty.kto[k] = (stanKarty.kto[k] ?? 0) + w.byteLength / 1048576; } }
-    else if (stanKarty.brak++ < 5) { (stanKarty.gdzie ??= []).push(`${T.name} ${n} ${String(new Error().stack).split("\n").slice(2, 7).join(" < ")}`); console.warn("[mecz3d] tablica oddana na kartę, a karty już nie ma"); } zwykla(w); return w; } });
+  zabierzTablice(a as unknown as Leniwy, zKartyTeraz);
+}
+/** Przepis na oddaną tablicę (leniwaTablica.ts): odczyt od razu, więc strona czeka na kartę; kto wie wcześniej, że będzie czytał, bierze je przez `zKarty`. */
+function zKartyTeraz(a: Leniwy): Tab {
+  const z = oddane.get(a), T = rodzaj.get(a), w = T ? new T(new ArrayBuffer(dlugosc.get(a) ?? 0)) : new Float32Array(0); if (!zwrot) czytane.add(a);
+  if (z && zyje(z)) { const g = z.gl, byl = g.getParameter(g.COPY_READ_BUFFER_BINDING) as WebGLBuffer | null; g.bindBuffer(g.COPY_READ_BUFFER, z.b); g.getBufferSubData(g.COPY_READ_BUFFER, 0, w); g.bindBuffer(g.COPY_READ_BUFFER, byl); bufory.set(w, z); stanKarty.wrocilo++; stanKarty.wrociloMb += w.byteLength / 1048576; if (stanKarty.kto ??= (globalThis as { __kartaKto?: boolean }).__kartaKto ? {} : undefined) { const k = String(new Error().stack).split("\n").slice(2, 6).join(" < "); stanKarty.kto[k] = (stanKarty.kto[k] ?? 0) + w.byteLength / 1048576; } }
+  else if (stanKarty.brak++ < 5) { (stanKarty.gdzie ??= []).push(`${w.constructor.name} ${w.length} ${String(new Error().stack).split("\n").slice(2, 7).join(" < ")}`); console.warn("[mecz3d] tablica oddana na kartę, a karty już nie ma"); } a._t = w; return w;
 }
 /** Ktoś zaraz będzie czytał siatki tych osób (przebranie po meczu): tablice przychodzą z karty w tle. Karta przepisuje je na bok, a strona odbiera gotowe, więc obraz nie staje. Wynik: funkcja, która oddaje je z powrotem. */
 export async function zKarty(osoby: readonly THREE.Object3D[], /** tylko te atrybuty (nazwa; `index` — lista trójkątów) */ co?: RegExp): Promise<() => void> {
-  const L = new Set<Zrodlo>(); for (const o of osoby) o.traverse((x) => { const m = x as THREE.Mesh, u = m.userData as { geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry }; if (m.isMesh) for (const g of [m.geometry, u.geoHD, u.geoBaza]) if (g) for (const a of atrybuty(g, co)) { const q = oddane.get(a); if (q && Object.getOwnPropertyDescriptor(a, "array")?.get && zyje(q)) L.add(a); } });
+  const L = new Set<Zrodlo>(); for (const o of osoby) o.traverse((x) => { const m = x as THREE.Mesh, u = m.userData as { geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry }; if (m.isMesh) for (const g of [m.geometry, u.geoHD, u.geoBaza]) if (g) for (const a of atrybuty(g, co)) { const q = oddane.get(a); if (q && !wPamieci(a) && zyje(q)) L.add(a); } });
   const byly: Zrodlo[] = []; const lista = [...L]; while (lista.length) { /* po ok. 1 MB naraz */
-    const gl = oddane.get(lista[0])?.gl; if (!gl) break; const porcja: { a: Zrodlo; z: NaKarcie; od: number; n: number }[] = []; let n = 0; while (lista.length && n < 1048576) { const a = lista.shift()!, z = oddane.get(a); if (!z || z.gl !== gl || !zyje(z) || !Object.getOwnPropertyDescriptor(a, "array")?.get) continue; const b = (dlugosc.get(a) ?? 0); if (!b) continue; porcja.push({ a, z, od: n, n: b }); n += (b + 15) & ~15; } if (!porcja.length) continue;
+    const gl = oddane.get(lista[0])?.gl; if (!gl) break; const porcja: { a: Zrodlo; z: NaKarcie; od: number; n: number }[] = []; let n = 0; while (lista.length && n < 1048576) { const a = lista.shift()!, z = oddane.get(a); if (!z || z.gl !== gl || !zyje(z) || wPamieci(a)) continue; const b = (dlugosc.get(a) ?? 0); if (!b) continue; porcja.push({ a, z, od: n, n: b }); n += (b + 15) & ~15; } if (!porcja.length) continue;
     const bok = gl.createBuffer()!, cel = gl.COPY_WRITE_BUFFER, zr = gl.COPY_READ_BUFFER; gl.bindBuffer(cel, bok); gl.bufferData(cel, n, gl.STREAM_READ); for (const q of porcja) { gl.bindBuffer(zr, q.z.b); gl.copyBufferSubData(zr, cel, 0, q.od, q.n); } gl.bindBuffer(zr, null); gl.bindBuffer(cel, null); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
     if (f) { for (let i = 0; i < 400; i++) { await new Promise((r) => setTimeout(r, 8)); if (gl.isContextLost()) return () => undefined; const s = gl.clientWaitSync(f, 0, 0); if (s === gl.ALREADY_SIGNALED || s === gl.CONDITION_SATISFIED) break; } gl.deleteSync(f); }
     const B = new Uint8Array(n); gl.bindBuffer(zr, bok); gl.getBufferSubData(zr, 0, B); gl.bindBuffer(zr, null); gl.deleteBuffer(bok);
-    for (const q of porcja) { const k = rodzaj.get(q.a); if (!k || !Object.getOwnPropertyDescriptor(q.a, "array")?.get) continue; const w = new k(B.buffer.slice(q.od, q.od + q.n) as ArrayBuffer); bufory.set(w, q.z); stanKarty.wrocilo++; stanKarty.wrociloMb += w.byteLength / 1048576; Object.defineProperty(q.a, "array", { configurable: true, enumerable: true, writable: true, value: w }); byly.push(q.a); } }
+    for (const q of porcja) { const k = rodzaj.get(q.a); if (!k || wPamieci(q.a)) continue; const w = new k(B.buffer.slice(q.od, q.od + q.n) as ArrayBuffer); bufory.set(w, q.z); stanKarty.wrocilo++; stanKarty.wrociloMb += w.byteLength / 1048576; (q.a as unknown as Leniwy)._t = w; byly.push(q.a); } }
   return () => { for (const a of byly) oddaj(a); };
 }
 const atrybutNaKarcie = (a: Zrodlo): void => { if (zapisane.has(a) || a.usage !== THREE.StaticDrawUsage) return; zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ };

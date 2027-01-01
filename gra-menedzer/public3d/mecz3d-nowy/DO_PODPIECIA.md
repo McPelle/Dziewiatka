@@ -306,6 +306,8 @@ Pomiar: `node narzedzia/trening-z-menu.mjs` liczy kopie stanu gry po wyjściu (m
 | `node narzedzia/wyjscie-z-meczu.mjs --co=11\|futsal\|plaza` | wyjście w czasie wczytywania, budowy ludzi, przed gwizdkiem i w grze, po dwa razy z rzędu: drugie wyjście nie zostawia więcej niż 20 MB |
 | `node narzedzia/szczyt-pamieci.mjs --co=… --mecze=3` | największe zużycie od wejścia do pierwszych minut w trzech meczach z rzędu (grafika do 650 MB) |
 | `node narzedzia/mecz-z-menu.mjs --pamiec --strona=… --dysc=… --profil=slaby\|iphone17promax` | cała gra: menu, po gwizdku, w połowie, po wyjściu |
+| `node narzedzia/test-wczytania.mjs` | wczytywanie meczu na trzy dyscypliny przy procesorze zwolnionym dwa razy, wobec wersji z 31.12.2026 18:06; czerwone przy +35% czasu albo ponad 6 długich kroków więcej |
+| `node narzedzia/test-szybkich.mjs` | szybkie wersje liczenia głowy pod włosy, światła twarzy i kształtu osób wobec funkcji gry, które zastępują |
 | `node narzedzia/test-zblizen.mjs` | kamera podchodzi dwa razy do tych samych osób: gęste włosy znikają z karty po odjeździe i wracają takie same |
 | `node narzedzia/najciezszy.mjs --co=…` | najcięższy przypadek: pełny stadion, noc, opady, pięć zmian, dogrywka |
 

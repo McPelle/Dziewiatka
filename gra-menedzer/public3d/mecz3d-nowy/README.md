@@ -29,6 +29,8 @@ Ze wszystkich musi być „✓”. Te z przeglądarką idą na świeżej budowie
 |---|---|
 | `test-latek.mjs`, `typy-latek.mjs`, `wloz-do-gry.mjs --sprawdz` | łatki pasują do źródeł gry, typy bez nowych błędów, w kodzie startowym 0 plików nowego meczu |
 | `test-silnika.mjs`, `test-dyscyplin.mjs` (`--wznowienia --seria --sytuacje --izolacja`), `test-rozgrywek.mjs`, `test-obiektow.mjs`, `test-przyciskow.mjs` | zasady, statystyki trzech silników, rozgrywki hali i plaży, obiekty, podpisy i położenie przycisków |
+| `test-szybkich.mjs` | szybkie wersje liczenia głowy, twarzy i kształtu osób dają to samo co funkcje gry, które w meczu zastępują; `test-latek.mjs` pilnuje, czy gra ich od tamtej pory nie zmieniła |
+| `test-wczytania.mjs` | wczytywanie nie zwolniło wobec wersji z 31.12.2026 18:06: czas do pierwszej klatki, łączna praca i liczba kroków powyżej 200 ms (próg +35%; puszczać bez innych programów obok) |
 | `test-kamery.mjs` | kamera transmisji bez przeglądarki (minuta): wielkość zawodników na ekranie telefonu, piłka w kadrze, akcja nie pod przyciskami i mini-mapą, wolni partnerzy widoczni |
 | `test-proporcji.mjs` | piłka z przepisów w każdej kamerze, wzrost, bramki, linie, kamera transmisji, stopy na podłożu (PR1) |
 | `po-gwizdku.mjs --cpu=2`, `ekran-skladow.mjs`, `palec.mjs`, `pelny-mecz.mjs --ekran` | żadne zadanie powyżej 200 ms, ekran składów, sterowanie palcami, cały mecz |
