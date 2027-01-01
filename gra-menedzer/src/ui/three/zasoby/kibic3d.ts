@@ -3,6 +3,7 @@
 // w shaderze tymi samymi sygnałami co sylwetki z atlasu (emocje, doping w takt, młyn, fala, latarki, sektor gości).
 // Wygląd z DNA miejsca (hasz pozycji): karnacja, włosy (łysi, siwi…), czapka, spodnie, buty; góra = kolor instancji (barwy klubu,
 // kurtki). Oświetlenie Lamberta z normalnymi bryły — koniec „kartonowych” sylwetek z bliska. Dalej od kamery: atlas (impostor).
+import type { SpokojTrybun } from "../../../engine/generatorKibicow/spokoj";
 import { GLSL_REAKCJA, GLSL_REAKCJA_DEKL, tablicaReakcji, type ReakcjaTrybun } from "../../../engine/generatorKibicow/reakcje";
 import * as THREE from "three";
 import { KIBIC_DALEKI } from "./kibicDalekiDane";
@@ -264,7 +265,8 @@ export const GLSL_UKLAD_DEKL = "uniform vec4 uUklad[6]; uniform vec4 uWzrok; " +
 export const U_REAK: { value: THREE.Vector4[] } = { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0)) };
 /** to samo dla kibica z bliska: 0 gospodarze, 1 goście */ export const REAKCJE_TERAZ: ({ od: number; r: ReakcjaTrybun } | null)[] = [null, null];
 let _tabR: THREE.DataTexture | null = null; const tablicaReakcjiGpu = (): THREE.DataTexture => { if (!_tabR) { const t = tablicaReakcji(); _tabR = new THREE.DataTexture(t.dane as Float32Array<ArrayBuffer>, t.w, t.h, THREE.RGBAFormat, THREE.FloatType); _tabR.needsUpdate = true; } return _tabR; };
-/** uniformy układów grupy i reakcji: te same dla bryły tłumu i sylwetek z atlasu */ export function podlaczRuchTlumu(u: Record<string, THREE.IUniform>): void { u.uUklad = U_UKLAD; u.uWzrok = U_WZROK; u.uReak = U_REAK; u.uReakT = { value: tablicaReakcjiGpu() }; }
+/** RN1: zwykłe oglądanie meczu (engine/generatorKibicow/spokoj) — ziarno meczu i dyscyplina */ export const U_SPOK = { value: new THREE.Vector4() }; export const SPOKOJ_TERAZ: { s: SpokojTrybun | null } = { s: null };
+/** uniformy układów grupy i reakcji: te same dla bryły tłumu i sylwetek z atlasu */ export function podlaczRuchTlumu(u: Record<string, THREE.IUniform>): void { u.uUklad = U_UKLAD; u.uWzrok = U_WZROK; u.uReak = U_REAK; u.uSpok = U_SPOK; u.uReakT = { value: tablicaReakcjiGpu() }; }
 /** To samo w CPU dla osób z bliska (kibiceZBliska). `w` — położenie w świecie. */
 export function ukladOsoby(t: number, ind: number, w: { x: number; y: number; z: number }, gosc: boolean): { moc: number; rece: number; skok: number; siad: number; obrot: number; kol: number } {
   const g = gosc ? 3 : 0, [a, b, c] = [U_UKLAD.value[g], U_UKLAD.value[g + 1], U_UKLAD.value[g + 2]], f = (x: number) => x - Math.floor(x); if (c.w <= 0.001 || f(ind * 57.1) > 0.93) return { moc: 0, rece: 0, skok: 0, siad: 0, obrot: 0, kol: 0 };
@@ -476,7 +478,7 @@ ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atla
   else if (lS < 0.96) { float r1 = e1 * st1; transformed.x *= 1.0 + 0.06 * r1; transformed.y += 0.2 * r1 * ry; transformed.z += 0.02 * r1; dz = -0.06; } // ręka na własnym oparciu
   transformed.z += 0.055 * rk * eS * step(-0.02, transformed.z); // przedramiona przed luźną koszulką
   if (dl < 0.5 && aCzL.x > 0.9 && aCzL.x < 1.2 && (lS < 0.23 || (lS > 0.52 && lS < 0.72))) { float lkP = eS * smoothstep(0.42, 0.2, transformed.y) * smoothstep(0.12, 0.2, abs(transformed.x)); transformed.z += 0.13 * lkP; transformed.x += bk * 0.02 * lkP; } // łokieć idzie do przodu razem z dłonią — przedramię leży na brzuchu, nie w nim
-  if (rkW > 0.0) { transformed.z += rkG.x * smoothstep(-0.05, 0.6, transformed.y); transformed.y -= rkG.x * 0.25 * smoothstep(0.2, 0.6, transformed.y); } /* EM1: pochylenie */
+  if (rkW > 0.0 || abs(rkG.x) > 0.0005) { transformed.z += rkG.x * smoothstep(-0.05, 0.6, transformed.y); transformed.y -= rkG.x * 0.25 * smoothstep(0.2, 0.6, transformed.y); } /* EM1: pochylenie */
   float eF = eS; /* ręce przed tułowiem: siedzi albo stoi */
   if (aProg > -1.0 && aKij < 0.5) { // stojący bez dopingu: kieszenie, założone ręce, splecione z przodu, za plecami, oparte o barierkę, napój; różny rozstaw nóg — dawniej wszyscy na baczność
     transformed.x += bk * 0.085 * fract(ind * 37.3) * smoothstep(0.25, -0.5, transformed.y) * step(1.4, aCzL.x) * step(aCzL.x, 3.6) * wstal; }
