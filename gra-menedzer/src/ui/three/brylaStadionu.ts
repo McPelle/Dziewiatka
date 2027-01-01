@@ -63,6 +63,11 @@ export function zasiegElewacji(s: SciezkaBryly, obrys: P2[], uT: number, zapas: 
 /** podział ścieżki: co `krok` metrów na prostej i co `kat` rad na łuku */
 const podzial = (s: SciezkaBryly, krok: number, kat = 0.1) => { const n = Math.max(2, Math.ceil((s.t1 - s.t0) / (s.luk ? kat : krok))); return Array.from({ length: n + 1 }, (_, i) => s.t0 + ((s.t1 - s.t0) * i) / n); };
 
+/** Wektor prostopadły do dwóch stycznych (długość 1). */
+const normalna = (ax: number, ay: number, az: number, bx: number, by: number, bz: number): V3 => { const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, d = Math.hypot(x, y, z) || 1; return [x / d, y / d, z / d]; };
+/** Czworokąt z własnymi kierunkami światła w wierzchołkach. */
+const quadN = (g: Geo, a: V3, b: V3, c: V3, d: V3, na: V3, nb: V3, nc: V3, nd: V3, k: THREE.Color) => { g.nw = [na, nb, nc]; g.tri(a, b, c, k); g.nw = [na, nc, nd]; g.tri(a, c, d, k); g.nw = null; };
+
 /** Dach z membrany: n przęseł; w środku przęsła grzbiet nad dźwigarem, na granicach doliny (liny dolinowe) schodzące do korony trybuny.
  *  gP — siatka przezroczysta poliwęglanu (brak: tryb lekki — pas pełny, jaśniejszy). */
 export function dachMembrany(g: Geo, gP: Geo | null, s: SciezkaBryly, n: number, uF: number, uB: number, yF: number, korona: number, m: NonNullable<BrylaStadionu["membrana"]>, snieg: boolean, lekka: boolean) {
@@ -74,12 +79,18 @@ export function dachMembrany(g: Geo, gP: Geo | null, s: SciezkaBryly, n: number,
     const kr = Math.pow(w, 0.8), y = yM + v * SZCZYT * (1 - kr) - kr * v * (yM - korona - 1.4);
     return s.map(t, uM + v * (uB + (1 - w) * WYSUN - uM), y);
   };
+  // światło z krzywizny powłoki, nie z płaskich trójkątów (o zmierzchu niskie słońce robiło na połaci duże trójkątne łaty); załamanie zostaje tylko na grzbiecie i w dolinie
+  const nor = (tS: number, z: number, w: number, v: number): V3 => {
+    const w0 = Math.max(0.03, Math.min(0.97, w)), q = (e: number, f: number) => pkt(tS + (z * dl * (w0 + e)) / 2, w0 + e, v + f), a = q(-0.03, 0), b = q(0.03, 0), c = q(0, -0.03), d = q(0, 0.03);
+    return normalna(b[0] - a[0], b[1] - a[1], b[2] - a[2], d[0] - c[0], d[1] - c[1], d[2] - c[2]);
+  };
   for (let i = 0; i < n; i++) {
     const tS = s.t0 + dl * (i + 0.5);
     for (const z of [-1, 1]) for (let a = 0; a < pol; a++) for (let b = 0; b < wgl; b++) {
       const w0 = a / pol, w1 = (a + 1) / pol, ta = tS + (z * dl * w0) / 2, tb = tS + (z * dl * w1) / 2, v0 = b / wgl, v1 = (b + 1) / wgl;
       const A = pkt(ta, w0, v0), B = pkt(tb, w1, v0), C = pkt(tb, w1, v1), E = pkt(ta, w0, v1);
-      g.rodzaj = 4; if (z > 0) g.quad(A, B, C, E, K); else g.quad(B, A, E, C, K); // jedna warstwa, materiał dwustronny
+      const nA = nor(tS, z, w0, v0), nB = nor(tS, z, w1, v0), nC = nor(tS, z, w1, v1), nE = nor(tS, z, w0, v1);
+      g.rodzaj = 4; if (z > 0) quadN(g, A, B, C, E, nA, nB, nC, nE, K); else quadN(g, B, A, E, C, nB, nA, nE, nC, K); // jedna warstwa, materiał dwustronny
     }
     // pas poliwęglanu z żebrami i metalową krawędzią od boiska
     const ts = s.luk ? 4 : 1;
@@ -113,17 +124,20 @@ export function dachMembrany(g: Geo, gP: Geo | null, s: SciezkaBryly, n: number,
 export function dachPlaski(g: Geo, gP: Geo | null, s: SciezkaBryly, obrys: P2[], uF: number, uT: number, zapas: number, maks: number, wych: number, yF: number, maszty: boolean, d: NonNullable<BrylaStadionu["dachPlaski"]>, snieg: boolean, lekka: boolean, konce?: [KoniecElewacji, KoniecElewacji]) {
   const K = kolor(snieg ? "#f1f4f7" : d.kol), S = kolor(d.kol).multiplyScalar(0.86), D = kolor(d.dzwigar), P = kolor(snieg ? "#eef2f5" : "#cfd9de"), ts = podzial(s, 6), zas = zasiegElewacji(s, obrys, uT, zapas, maks, konce), ob = (t: number) => Math.max(zas.tyl(t), zas.ob(t) + wych), uZ = ts.map(ob);
   const y = (u: number, z: number) => yF + (d.wznos * (u - uF)) / Math.max(1, z - uF), uM = uF + (uT - uF) * d.poliweglan;
+  // światło połaci ze spadku dachu i kierunku obrysu (jak na powłoce), nie z płaskich trójkątów — na łuku narożnika niskie słońce robiło duże trójkątne łaty
+  const nor = ts.map((t, i): V3 => { const m = s.map(t, uT, 0), [x, z] = kierunekObrysu(obrys, m[0], m[2]), sp = d.wznos / Math.max(1, uZ[i] - uF), l = Math.hypot(sp, 1); return [(-sp * x) / l, 1 / l, (-sp * z) / l]; });
   for (let i = 0; i < ts.length - 1; i++) {
+    const nA = nor[i], nB = nor[i + 1];
     const a = ts[i], b = ts[i + 1], za = uZ[i], zb = uZ[i + 1], p = (t: number, u: number, z: number, o = 0) => s.map(t, u, y(u, z) + o);
-    if (uM > uF + 0.1) (gP ?? g).quad(p(a, uF, za), p(b, uF, zb), p(b, uM, zb), p(a, uM, za), P);
+    if (uM > uF + 0.1) quadN(gP ?? g, p(a, uF, za), p(b, uF, zb), p(b, uM, zb), p(a, uM, za), nA, nB, nB, nA, P);
     // połać z płyt: pasy w poprzek o lekko różnych odcieniach, rynna przy elewacji i przy pasie przezroczystym; zaplecze — osobny, niższy dach
     const gz = d.zaplecze ? uT + d.zaplecze.od : Infinity, ka = Math.min(za, gz), kb = Math.min(zb, gz), PAS = lekka ? 2 : 4; g.rodzaj = 1;
-    for (let q = 0; q < PAS; q++) { const f0 = q / PAS, f1 = (q + 1) / PAS, ton = K.clone().multiplyScalar(0.93 + 0.07 * (((i * 7 + q * 3) % 5) / 4)); g.quad(p(a, uM + (ka - uM) * f0, za), p(b, uM + (kb - uM) * f0, zb), p(b, uM + (kb - uM) * f1, zb), p(a, uM + (ka - uM) * f1, za), ton); }
+    for (let q = 0; q < PAS; q++) { const f0 = q / PAS, f1 = (q + 1) / PAS, ton = K.clone().multiplyScalar(0.93 + 0.07 * (((i * 7 + q * 3) % 5) / 4)); quadN(g, p(a, uM + (ka - uM) * f0, za), p(b, uM + (kb - uM) * f0, zb), p(b, uM + (kb - uM) * f1, zb), p(a, uM + (ka - uM) * f1, za), nA, nB, nB, nA, ton); }
     if (za > gz || zb > gz) {
-      const Z = kolor(snieg ? "#eef1f4" : d.zaplecze!.kol), n = d.zaplecze!.nizej; g.quad(p(a, ka, za, -n), p(b, kb, zb, -n), p(b, zb, zb, -n), p(a, za, za, -n), Z); g.rodzaj = 0; g.quad(p(a, ka, za, -n), p(b, kb, zb, -n), p(b, kb, zb), p(a, ka, za), K);
+      const Z = kolor(snieg ? "#eef1f4" : d.zaplecze!.kol), n = d.zaplecze!.nizej; quadN(g, p(a, ka, za, -n), p(b, kb, zb, -n), p(b, zb, zb, -n), p(a, za, za, -n), nA, nB, nB, nA, Z); g.rodzaj = 0; g.quad(p(a, ka, za, -n), p(b, kb, zb, -n), p(b, kb, zb), p(a, ka, za), K);
     } else if (!lekka) { g.rodzaj = 0; const R = K.clone().multiplyScalar(0.55); g.quad(p(a, za - 1, za, 0.03), p(b, zb - 1, zb, 0.03), p(b, zb - 0.4, zb, 0.03), p(a, za - 0.4, za, 0.03), R); }
     if (!lekka) { g.rodzaj = 0; belka(g, p(a, uM, za, 0.05), p(a, ka, za, 0.05), 0.14, K.clone().multiplyScalar(0.72)); }
-    g.rodzaj = 1; g.quad(p(a, za, za, -0.5), p(b, zb, zb, -0.5), p(b, uM, zb, -0.5), p(a, uM, za, -0.5), S); g.rodzaj = 0;
+    g.rodzaj = 1; quadN(g, p(a, za, za, -0.5), p(b, zb, zb, -0.5), p(b, uM, zb, -0.5), p(a, uM, za, -0.5), nA, nB, nB, nA, S); g.rodzaj = 0;
     g.quad(p(a, uF, za, -0.55), p(b, uF, zb, -0.55), p(b, uF, zb, 0.15), p(a, uF, za, 0.15), K); g.quad(p(a, za, za, -0.55), p(b, zb, zb, -0.55), p(b, zb, zb, 0.3), p(a, za, za, 0.3), K);
     belka(g, p(a, uM, za, -0.3), p(b, uM, zb, -0.3), 0.3, D);
     if (!lekka) for (const f of [0.3, 0.6]) { const u = uF + (uT - uF) * f; belka(g, p(a, u, za, -0.65), p(b, u, zb, -0.65), 0.2, D); }

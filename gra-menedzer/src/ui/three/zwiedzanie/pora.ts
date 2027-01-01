@@ -3,7 +3,7 @@
 import { BARWA_DRZEW } from "../otoczenie/roslinnosc";
 import { powietrzePodgladu } from "../powietrzePodgladu";
 import * as THREE from "three";
-import { ODBICIE_DACHU, OKNA_STADIONU, PODSWIETLENIE, swiatla, type Stadion3D, type SwiatlaSceny } from "../stadion3d";
+import { objmijCieniemStadion, ODBICIE_DACHU, OKNA_STADIONU, PODSWIETLENIE, swiatla, type Stadion3D, type SwiatlaSceny } from "../stadion3d";
 
 export type Pora = "dzien" | "wieczor" | "noc";
 export const NAZWY_POR: Record<Pora, string> = { dzien: "Dzień", wieczor: "Zmierzch", noc: "Wieczór — reflektory" };
@@ -22,7 +22,7 @@ export function zmienPore(scena: THREE.Scene, stare: SwiatlaSceny, stad: Stadion
   const tlo = scena.background as THREE.Texture | null;
   const nowe = swiatla(scena, pora === "noc", false, o.lekka, pora === "wieczor");
   if (tlo && tlo !== scena.background && (tlo as THREE.Texture).isTexture) tlo.dispose();
-  powietrzePodgladu(scena, nowe, pora);
+  powietrzePodgladu(scena, nowe, pora); objmijCieniemStadion(nowe.slonce, stad);
   nowe.slonce.castShadow = o.cienie;
   ustawObiektyPory(stad, pora);
   return nowe;

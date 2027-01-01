@@ -1103,7 +1103,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
     return { ...q, min, max };
   }) : obrysy, lekka: !!o.lekka, noc: o.noc, wieczor: !!o.wieczor, snieg: o.snieg, deszcz: o.deszcz, widzowie: o.widzowie, goscie: o.goscie?.ile, kol1, kol2, skrot: klub.skrot, zasieg: tryb?.zasieg ?? 75 }); } catch { /* mini-miasto to dodatek — nigdy nie psuje sceny */ } }
   grupa.userData.trybuny = { fala, latarki, kibiceWychodza }; // 2.1.24: reżyser trybun nowej sceny (hak otoczenia) — fala, latarki, wychodzenie
-  grupa.userData.obrysy = obrysy; // 2.1.24: obrysy trybun dla haka otoczenia nowej sceny (mecz3d/haki — kontekst daje samą grupę): młyn, race, oprawy
+  grupa.userData.obrysBudynku = obrysB; grupa.userData.obrysy = obrysy; // 2.1.24: obrysy trybun dla haka otoczenia nowej sceny (mecz3d/haki — kontekst daje samą grupę): młyn, race, oprawy
   Object.assign(wynik, { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag, otoczenie: otoczenieGr });
 }
 
@@ -1142,6 +1142,19 @@ export function objmijCieniemBoisko(sl: THREE.DirectionalLight, zapas = 6): void
     c.near = Math.max(0.5, Math.min(c.near, -v.z - 20)); c.far = Math.max(c.far, -v.z + 20);
   }
   c.updateProjectionMatrix();
+}
+/** Podgląd stadionu: pudło cienia obejmuje CAŁĄ budowlę (`obrysy` trybun z pasem na elewację i dach) w ostatecznym położeniu słońca. Dawniej zostawało na boisku,
+ *  więc o zmierzchu cień na dachu kończył się prostą skośną granicą (duże trójkątne łaty); odsunięcie wzdłuż promienia (rośnie przy niskim słońcu) — bez fałszywego
+ *  cienia na prawie poziomej połaci; nie wzdłuż normalnej, bo blacha dachu ma ścianki odwrócone w dół. */
+export function objmijCieniemStadion(sl: THREE.DirectionalLight, stad: Pick<Stadion3D, "obrysy" | "grupa">): void {
+  const c = sl.shadow.camera as THREE.OrthographicCamera, b = new THREE.Box3(new THREE.Vector3(-DL / 2 - 6, 0, -SZ / 2 - 6), new THREE.Vector3(DL / 2 + 6, 3, SZ / 2 + 6));
+  for (const o of stad.obrysy ?? []) { b.expandByPoint(o.min); b.expandByPoint(o.max); } if (stad.obrysy?.length) { b.expandByVector(new THREE.Vector3(8, 0, 8)); b.max.y += 12; } // dach i maszty ponad ostatnim rzędem
+  for (const [x, z] of (stad.grupa.userData.obrysBudynku ?? []) as [number, number][]) { b.min.x = Math.min(b.min.x, x - 3); b.max.x = Math.max(b.max.x, x + 3); b.min.z = Math.min(b.min.z, z - 3); b.max.z = Math.max(b.max.z, z + 3); } b.min.y = 0;
+  const k = new THREE.OrthographicCamera(), v = new THREE.Vector3(), w = new THREE.Box3(); k.position.copy(sl.position); k.lookAt(sl.target.position); k.updateMatrixWorld(true); const odw = k.matrixWorld.clone().invert();
+  for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) w.expandByPoint(v.set(x, y, z).applyMatrix4(odw));
+  c.left = w.min.x - 1; c.right = w.max.x + 1; c.bottom = w.min.y - 1; c.top = w.max.y + 1; c.near = -w.max.z - 20; c.far = -w.min.z + 20; c.updateProjectionMatrix();
+  const piksel = Math.max(c.right - c.left, c.top - c.bottom) / sl.shadow.mapSize.x, d = v.copy(sl.position).sub(sl.target.position).normalize();
+  sl.shadow.bias = -Math.max(0.1, (1.5 * piksel * Math.hypot(d.x, d.z)) / Math.max(0.1, d.y)) / (c.far - c.near); sl.shadow.needsUpdate = true;
 }
 export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: boolean, wieczor = false, opad?: Opad): SwiatlaSceny {
   const so = swiatloOpadu(opad);

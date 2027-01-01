@@ -14,7 +14,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, StanGry } from "../../engine/types";
-import { swiatla, uproscMaterialy, wysokoscKameryOrbity, zbudujStadion } from "./stadion3d";
+import { objmijCieniemStadion, swiatla, uproscMaterialy, wysokoscKameryOrbity, zbudujStadion } from "./stadion3d";
 import { kluczKadruSceny } from "../leniwe/kadrTla"; // P9: prerender stadionu (kadr do następnego wejścia) — od P16 przez fabrykę scen
 import { kompilujWTle } from "../stabilnosc/kompilacja";
 import { uruchomZwiedzanie, type ApiZwiedzania } from "./zwiedzanie";
@@ -127,7 +127,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     if (!tlo) (window as any).__dzStadionInfo = { klub: klub.nazwa, poj: klub.pojemnosc, trybuny: stad.obrysy?.length ?? 0, maxWys: +(stad.obrysy ?? []).reduce((m, o) => Math.max(m, o.max.y), 0).toFixed(1) }; // studio grafiki (macierzStadionow.mjs): czy są trybuny
     oznaczLampy(stad.grupa); // przed uproszczeniem materiałów — przełączanie pory dnia w zwiedzaniu
     if (lekka) { uproscMaterialy(stad.grupa); renderer.shadowMap.enabled = false; }
-    scena.add(stad.grupa);
+    scena.add(stad.grupa); objmijCieniemStadion(swiatlaS.slonce, stad);
     const du = stworzDucha(); scena.add(du.grupa); du.ustaw(duchRef.current ?? null); duch3d.current = du;
     obrysyRef.current?.((stad.obrysy ?? []).map((o) => ({ cx: (o.min.x + o.max.x) / 2, cz: (o.min.z + o.max.z) / 2, dl: o.max.x - o.min.x, gl: o.max.z - o.min.z, rot: 0, nazwa: NAZWA_OBRYSU[o.klucz] ?? "narożnik trybun" })));
     await oddech(); if (przerwane) return; // zadanie 3: kamera, poświata, zwiedzanie, pętla
