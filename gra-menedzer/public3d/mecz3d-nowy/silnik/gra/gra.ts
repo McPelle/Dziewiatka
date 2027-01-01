@@ -1,7 +1,7 @@
 // Nowy silnik meczu: stan i przebieg gry. Wynik powstaje na boisku — z fizyki piłki i ciał (rdzeń projektu), umiejętności, decyzji SI
 // i poleceń gracza. Bez grafiki i bez domknięć w stanie (zapis w trakcie meczu = zwykły JSON). Przepisy: IFAB 2026/27.
 // Decyzje: siBezPilki.ts (ustawienie, krycie, pressing), siPilka.ts (zawodnik z piłką), siBramkarz.ts, gracz.ts (sterowanie).
-import { chcePrzewrotke, nadajRodzaj } from "../ruch/wybor";
+import { chcePrzewrotke, miejscePilki, nadajRodzaj } from "../ruch/wybor";
 import { krokPomocy } from "./polecenia";
 import { NARUSZENIA_KARNEGO, skutekNaruszenia, type NaruszenieKarnego, type WynikKopniecia } from "../../../../src/engine/przepisyIfab";
 import { CEL_NA_MECZ, SYTUACJE_NA_MECZ } from "../../../../src/engine/przepisyIfab/sytuacje";
@@ -116,7 +116,7 @@ export class Gra extends StanMeczu {
     if (rd > 2.5 || b.p[1] > 1.1) { this.licz("~zgubiona"); this.podglad?.push(`ZGUBIONA ${z.slot} v ${v.toFixed(1)} rd ${rd.toFixed(1)} y ${b.p[1].toFixed(2)} vPiłki ${H(b.v[0], b.v[2]).toFixed(1)} dotk ${z.dotk.toFixed(2)} trzyma ${z.trzymaOd.toFixed(1)} kąt ${((dx * hxx(c) + dz * hzz(c)) / (rd || 1)).toFixed(2)} cel ${c.celV.toFixed(1)} rywal ${this.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona).d.toFixed(1)}`); this.wl = null; this.adresat = z; return; }
     let hx = c.h[0], hz = c.h[1]; if (v > 0.6) { hx = c.v[0] / v; hz = c.v[1] / v; }
     if (a && a.r === "kop" && !a.zrobione) { // zamach: piłka toczy się tak, żeby w chwili kontaktu leżała przed nogą kopiącą
-      const za = Math.max(0.05, a.kontakt - a.t), s = a.noga === "l" ? 0.13 : -0.13; let ex = (c.p[0] + c.h[0] * 0.5 + c.h[1] * s - b.p[0]) / za, ez = (c.p[1] + c.h[1] * 0.5 - c.h[0] * s - b.p[2]) / za; const e = H(ex, ez), m = 2.2 + 2.5 * (1 - rampa(za, 0.05, 0.25)); if (e > m) { ex *= m / e; ez *= m / e; }
+      const za = Math.max(0.05, a.kontakt - a.t), [le, bo] = miejscePilki(a, 0.5, 0.13), s = a.noga === "l" ? bo : -bo; let ex = (c.p[0] + c.h[0] * le + c.h[1] * s - b.p[0]) / za, ez = (c.p[1] + c.h[1] * le - c.h[0] * s - b.p[2]) / za; const e = H(ex, ez), m = 2.2 + 2.5 * (1 - rampa(za, 0.05, 0.25)); if (e > m) { ex *= m / e; ez *= m / e; }
       b.v = [c.v[0] + ex, 0, c.v[1] + ez]; b.w = [b.v[2] / R, 0, -b.v[0] / R]; return;
     }
     const tx = c.cel[0] - c.p[0], tz = c.cel[1] - c.p[1], td = H(tx, tz); let ux = hx, uz = hz; if (td > 0.3 && c.celV > 0.4) { ux = tx / td; uz = tz / td; }

@@ -1,6 +1,7 @@
 // MECHANIKA PLAŻY: na sypkim piasku piłka rzadko toczy się tam, gdzie chcesz, więc podnosi się ją i niesie podbijaną (stopa, udo), przyjmuje klatką
 // i głową, strzela wolejem i przewrotką; po przewrotce i szczupaku leży się 1,5–2 s. Bramkarz broni bramkę 5,5 m rzutem na ręce i długo wstaje,
 // a jego strzał albo wyrzut to osobna broń. Rzut wolny bez muru, z kopczyka. Liczby MP — MODEL strojony meczami (--gra=plaza).
+import { miejscePilki } from "../../ruch/wybor";
 import { wyjscieBramkarza } from "../polecenia";
 import { predkosc, R, type StanPilki, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
 import { BY, BZ, H, HX, HZ, kl, lin, rampa, um, znak, type P2, type Strona } from "../model";
@@ -28,7 +29,7 @@ export function naWysokosci(g: GraPlazy, y: number, od = 0): { t: number; x: num
 // ——— piłka przy nodze i nad piaskiem ———
 export function prowadz(g: GraPlazy, z: Zaw) {
   const c = z.c, b = g.b, v = H(c.v[0], c.v[1]), rd = H(b.p[0] - c.p[0], b.p[2] - c.p[1]), a = z.a, los = g.los; if (rd > 2 || b.p[1] > 2.3) { g.licz("~zgubiona"); g.wl = null; g.adresat = z; z.niesie = false; return; }
-  if (a?.r === "kop" && !a.zrobione) { const za = Math.max(0.05, a.kontakt - a.t), s = a.noga === "l" ? 0.13 : -0.13, le = a.plan?.wolej ? 0.55 : 0.46, tx = c.p[0] + c.h[0] * le + c.h[1] * s, tz = c.p[1] + c.h[1] * le - c.h[0] * s; let ex = (tx - b.p[0]) / za, ez = (tz - b.p[2]) / za; const e = H(ex, ez), m = 2.4 + 2.2 * (1 - rampa(za, 0.05, 0.25)); if (e > m) { ex *= m / e; ez *= m / e; } if (a.plan?.wolej) { b.v[0] = lin(b.v[0], c.v[0] + ex, 0.25); b.v[2] = lin(b.v[2], c.v[1] + ez, 0.25); return; } b.v = [c.v[0] + ex, 0, c.v[1] + ez]; tocz(b); return; }
+  if (a?.r === "kop" && !a.zrobione) { const za = Math.max(0.05, a.kontakt - a.t), [le, bo] = miejscePilki(a.plan?.wolej ? {} : a, a.plan?.wolej ? 0.55 : 0.46, 0.13), s = a.noga === "l" ? bo : -bo, tx = c.p[0] + c.h[0] * le + c.h[1] * s, tz = c.p[1] + c.h[1] * le - c.h[0] * s; let ex = (tx - b.p[0]) / za, ez = (tz - b.p[2]) / za; const e = H(ex, ez), m = 2.4 + 2.2 * (1 - rampa(za, 0.05, 0.25)); if (e > m) { ex *= m / e; ez *= m / e; } if (a.plan?.wolej) { b.v[0] = lin(b.v[0], c.v[0] + ex, 0.25); b.v[2] = lin(b.v[2], c.v[1] + ez, 0.25); return; } b.v = [c.v[0] + ex, 0, c.v[1] + ez]; tocz(b); return; }
   const palec = g.steruje(z), q = um(z.u.dryb), tx = c.cel[0] - c.p[0], tz = c.cel[1] - c.p[1], td = H(tx, tz), chce = td > 0.3 && c.celV > 0.4, ux = chce ? tx / td : c.h[0], uz = chce ? tz / td : c.h[1];
   if (z.niesie) { // NIESIE: udo i stopa podbijają piłkę przed siebie, zanim spadnie na piasek
     const y = b.p[1]; if (y < R + 0.03 && b.v[1] <= 0.6) { z.niesie = false; g.licz("~spadła na piasek"); } else { if (b.v[1] > 0.4 || rd > 0.95 || y > (z.fD > 0.25 ? 0.72 : 0.46)) return; const ap = Math.max(y + 0.22, lin(MP.podbicie + 0.12, MP.podbicie - 0.12, q) + los.g() * lin(0.12, 0.04, q)), vy = Math.sqrt(19.6 * (ap - y)), T = (vy + Math.sqrt(19.6 * Math.max(0.02, ap - 0.6))) / 9.8, { p } = gdzieBedzie(z, ux, uz, Math.min(c.celV, MP.niesieV), T, z.pil, palec, PIASEK.ruch), bl = lin(0.17, 0.05, q) * (1 + 0.5 * g.presja(z));

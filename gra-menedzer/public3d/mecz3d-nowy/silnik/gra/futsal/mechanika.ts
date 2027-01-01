@@ -1,6 +1,7 @@
 // MECHANIKA HALI (futsal): co zawodnik potrafi zrobić z piłką i bez niej na parkiecie. Podeszwa zatrzymuje i przestawia piłkę, zagrania są
 // krótkie, mocne i po ziemi, strzał szpicem nie potrzebuje zamachu, obrońca blokuje nogą przy strzelcu, bramkarz stoi 0,5–1 m przed linią
 // i broni na trzy sposoby: szpagatem, blokiem w przysiadzie (sam na sam) i rzutem na ręce. Liczby MH — MODEL strojony meczami (--dyscypliny).
+import { miejscePilki } from "../../ruch/wybor";
 import { wyjscieBramkarza } from "../polecenia";
 import { predkosc, R, type StanPilki, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
 import { wyskok } from "../../../../../src/ui/mecz3d/rdzen/ciala";
@@ -31,7 +32,7 @@ const wX = (x: number) => kl(x, -HX + 0.2, HX - 0.05), wZ = (z: number) => kl(z,
 export function prowadz(g: GraHali, z: Zaw) {
   const c = z.c, b = g.b, v = H(c.v[0], c.v[1]), rd = H(b.p[0] - c.p[0], b.p[2] - c.p[1]), a = z.a; if (rd > 1.9 || b.p[1] > 0.9) { g.licz("~zgubiona"); g.wl = null; g.adresat = z; return; }
   if (a?.r === "kop" && !a.zrobione) { // piłka toczy się tak, żeby w chwili kontaktu leżała przed nogą kopiącą
-    const za = Math.max(0.04, a.kontakt - a.t), s = a.noga === "l" ? 0.12 : -0.12; let ex = (c.p[0] + c.h[0] * 0.45 + c.h[1] * s - b.p[0]) / za, ez = (c.p[1] + c.h[1] * 0.45 - c.h[0] * s - b.p[2]) / za; const e = H(ex, ez), m = 2.6 + 2.4 * (1 - rampa(za, 0.04, 0.2)); if (e > m) { ex *= m / e; ez *= m / e; } b.v = [c.v[0] + ex, 0, c.v[1] + ez]; tocz(b); return; }
+    const za = Math.max(0.04, a.kontakt - a.t), [le, bo] = miejscePilki(a, 0.45, 0.12), s = a.noga === "l" ? bo : -bo; let ex = (c.p[0] + c.h[0] * le + c.h[1] * s - b.p[0]) / za, ez = (c.p[1] + c.h[1] * le - c.h[0] * s - b.p[2]) / za; const e = H(ex, ez), m = 2.6 + 2.4 * (1 - rampa(za, 0.04, 0.2)); if (e > m) { ex *= m / e; ez *= m / e; } b.v = [c.v[0] + ex, 0, c.v[1] + ez]; tocz(b); return; }
   const palec = g.steruje(z), q = um(z.u.dryb), tx = c.cel[0] - c.p[0], tz = c.cel[1] - c.p[1], td = H(tx, tz), chce = td > 0.3 && c.celV > 0.4, ux = chce ? tx / td : c.h[0], uz = chce ? tz / td : c.h[1];
   let ox = 0, oz = 0; { const n = g.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona, null, false); if (n.z && n.d < 1.9) { const w = 1 - rampa(n.d, 0.7, 1.9), kx = (n.z.c.p[0] - c.p[0]) / (n.d || 1), kz = (n.z.c.p[1] - c.p[1]) / (n.d || 1); ox = -kx * 0.24 * w; oz = -kz * 0.24 * w; } } // osłona: piłka po dalszej stronie ciała
   if (v < MH.podeszwaDo && rd < 0.9) { const w = lin(9, 14, q), px = wX(c.p[0] + ux * MH.przedStopa * 0.75 + c.h[0] * MH.przedStopa * 0.25 + ox), pz = wZ(c.p[1] + uz * MH.przedStopa * 0.75 + c.h[1] * MH.przedStopa * 0.25 + oz); let bx = (px - b.p[0]) * w, bz = (pz - b.p[2]) * w; const m = H(bx, bz), mx = lin(2.6, 3.9, q); if (m > mx) { bx *= mx / m; bz *= mx / m; } b.v = [c.v[0] + bx, 0, c.v[1] + bz]; tocz(b); g.ost = z; z.tD = 0; z.fD = doNogi(z.fk, 0.2); if (z.dotk <= 0) { z.dotk = 0.3; g.torT = -1; if (m > 0.6) g.zd.push({ r: "dotk", v: m }); } return; }
