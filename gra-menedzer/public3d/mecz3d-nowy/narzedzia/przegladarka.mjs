@@ -31,3 +31,5 @@ export async function wejdz(p, { ms = 600000, pomin = true } = {}) {
 }
 /** Czeka, aż mecz ruszy; wyjście drużyn (hala, plaża, stadion) pomija dotknięciem. */
 export async function pominWyjscie(p, ms = 90000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(() => (window.__boisko?.t ?? 0) > 1)) return true; await p.mouse.click(200, 60).catch(() => undefined); await p.waitForTimeout(500); } return false; }
+/** Ilu ludzi na scenie jest bez modelu (proste bryły zamiast człowieka: zawodnik3d.ts bez wczytanego pliku): gra nie doczekała się modelu. Ma być zero w każdej próbie. */
+export const bezModelu = (p) => p.evaluate(() => { let n = 0; window.__scena?.traverse((o) => { const q = o.geometry?.parameters; if (o.isMesh && o.geometry.type === "CapsuleGeometry" && q?.radius === 0.2 && (q.length === 0.42 || q.height === 0.42)) n++; }); return n; });
