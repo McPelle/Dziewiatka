@@ -48,7 +48,7 @@ import { osobaSztabuMeczu } from "../../engine/generatorSztabu/sztabWGrze";
 import { numeryMeczowe, sliniakUZawodnika } from "../../engine/kompletMeczowy/nadruki"; // 1.15: numery wg protokołu (ligi ZPN), śliniak nie u niepełnoletnich (PP/SP) // 1.15: ludzie sztabu na ławce = osoby z karty sztabu
 import { napisNaKoszulce } from "../../engine/napisKoszulki";
 import { krojNaKoszulce } from "../../engine/wygladDodatki"; // 2.1.10: krój napisu (krój drużyny wg przepisów rozgrywek) // łatka 1.12: napis nad numerem wybrany przez zawodnika (przepisy szczebla meczu)
-import type { StrojeMeczu } from "../strojeDane";
+import { pelnyWzor, type StrojeMeczu } from "../strojeDane";
 import { klinKameryTV } from "./klinKameryTV";
 import { DL, SZ, mrozDachu, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zuzycieMurawy } from "./stadion3d";
 import { kartkiSztabuTeraz, oprawaMeczuLive, pilkaZimowaMeczu, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
@@ -465,7 +465,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       pt = { tex, gotowe: { value: 0 } }; projekty.set(kl, pt); const p0 = pt;
       // rękawy: osobna tekstura (naszywka rozgrywek, sponsor rękawa, opaska kapitana — wzorStroju.malujRekawy), wspólna dla drużyny
       const cR = document.createElement("canvas"), texR = new THREE.CanvasTexture(cR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = tex.anisotropy; rekawyTex.set(kl, texR);
-      const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, herb: smSd[sd].herb ?? null, sponsorzy: sponsorzySd[sd], naszywki: (() => { const n = deb ? naszywkiDebiutuSd[sd] ?? naszywkiSd[sd] : naszywkiSd[sd]; return bezSliniaka && n ? { ...n, sliniak: undefined } : n; })(), edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: wlasna ? { ...smSd[sd].opaski(kap), wlasna } : smSd[sd].opaski(kap) });
+      const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: pelnyWzor(k), wyglad: (k as { wyglad?: never }).wyglad, spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, herb: smSd[sd].herb ?? null, sponsorzy: sponsorzySd[sd], naszywki: (() => { const n = deb ? naszywkiDebiutuSd[sd] ?? naszywkiSd[sd] : naszywkiSd[sd]; return bezSliniaka && n ? { ...n, sliniak: undefined } : n; })(), edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: wlasna ? { ...smSd[sd].opaski(kap), wlasna } : smSd[sd].opaski(kap) });
       // 2.1.18 4K: atlas drużyny 2×1536 (rękawy 2×1024) — w budżecie pamięci (kolejne drużyny/bramkarze mniejsze, gdy brak miejsca); inne profile jak dotąd (256 → podnoszone w bokPaneluStroju)
       const u4k = parametryAktywne().profil === "ultra", [Rp, Rr] = bokiKompletu(u4k, br, zrodlo4k); // źródło 4K: atlas 4096×4096, rękawy 4096×2048 (telefon: pamiecKarty.ts)
       if (u4k) { zarejestrujTeksture(tex, { nazwa: "stroj-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rp, 2 * Rp) }); zarejestrujTeksture(texR, { nazwa: "rekawy-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rr, Rr) }); } // rezerwacja od razu — następne atlasy widzą zajęte miejsce
@@ -488,7 +488,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
         const br = z?.poz === "BR";
         const k = br ? stroje[sd].br : stroje[sd].pole;
         const opUb = ubiorPogodowy(id, br, k.baza, k.dodatek, sd); // P21: ubiór przed projektem (własna opaska na ramię z kreatora)
-        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza /* 2.2.0: spodenki i getry z danych kompletu, nie zawsze dodatek i baza */, nr: numerySd[sd]?.get(id) ?? z?.numer ?? 0, nazwisko: z ? napisNaKoszulce(z, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), zawszeNapis: true }) : undefined, krojNapisu: krojNaKoszulce(z?.dna, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), klub: (sd === "dom" ? m.dom : m.gosc).klubId }), seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd], !sliniakUZawodnika(rodzajSd[sd], z?.wiek), debiut(sd, id), ubiory.get(id)?.opaskaRamie ?? null), ...opUb });
+        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: pelnyWzor(k) as typeof k.wzor, spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza /* 2.2.0: spodenki i getry z danych kompletu, nie zawsze dodatek i baza */, nr: numerySd[sd]?.get(id) ?? z?.numer ?? 0, nazwisko: z ? napisNaKoszulce(z, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), zawszeNapis: true }) : undefined, krojNapisu: krojNaKoszulce(z?.dna, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), klub: (sd === "dom" ? m.dom : m.gosc).klubId }), seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd], !sliniakUZawodnika(rodzajSd[sd], z?.wiek), debiut(sd, id), ubiory.get(id)?.opaskaRamie ?? null), ...opUb });
         { const bs = !sliniakUZawodnika(rodzajSd[sd], z?.wiek), db = debiut(sd, id), pt = projektDruzyny(sd, br, id === kapitanSd[sd], bs, db), tR = rekawyTex.get(`${sd}|${br}|${id === kapitanSd[sd]}${bs ? "|bs" : ""}${db ? "|deb" : ""}`); if (pt && tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         { const ub = ubiory.get(id); if (ub) warstwyPoUtworzeniu(p.rig, ub); }
         if (id === kapitanSd[sd] || zalobaSd[sd]) opaskaKap3d(sd, id, id === kapitanSd[sd], p); // 2.1.15: opaska kapitana 3D (nie nadruk); 2.1.18: żałobna — bryła 3D na każdym zawodniku
@@ -511,7 +511,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const opaskaKap3d = (sd: "dom" | "gosc", id: string, kap: boolean, pp?: Postac) => {
       const rig = (pp ?? postacie.get(id))?.rig; if (!rig) return;
       const br = s.zawodnicy[id]?.poz === "BR", k = br ? stroje[sd].br : stroje[sd].pole;
-      try { opaskaKapitana3D(rig, kap ? smSd[sd].opaski(true)?.kapitan ?? null : null, !!ust.lekka, kolorRekawaProjektu({ wzor: k.wzor ?? "jednolity", baza: k.baza, dodatek: k.dodatek }), zalobaSd[sd] ? { kolor: "#111111" } : null); } catch { /* model bez rig */ }
+      try { opaskaKapitana3D(rig, kap ? smSd[sd].opaski(true)?.kapitan ?? null : null, !!ust.lekka, kolorRekawaProjektu({ wzor: pelnyWzor(k), baza: k.baza, dodatek: k.dodatek }), zalobaSd[sd] ? { kolor: "#111111" } : null); } catch { /* model bez rig */ }
     };
     const rekawKapitana = (sd: "dom" | "gosc", id: string, kap: boolean) => {
       opaskaKap3d(sd, id, kap);
@@ -1091,7 +1091,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     };
     sterowanie.current = { nowaSekwencja: () => nowaSekwencja(), stroje: (st: StrojeMeczu) => { // B16: zmiana strojów bez przebudowy sceny
       for (const [id, p] of postacie) { const sd = strona.get(id); if (!sd) continue; const br = s.zawodnicy[id]?.poz === "BR"; const k = br ? st[sd].br : st[sd].pole;
-        zmienStroj(p.rig, { koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza }); } } };
+        zmienStroj(p.rig, { koszulka: k.baza, dodatek: k.dodatek, wzor: pelnyWzor(k) as typeof k.wzor, spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza }); } } };
     const rozstawienie = () => {
       polowaWidoku = undefined; // łatka 1.11.1: koniec dogrywania ostatniej akcji połowy — od teraz strony bieżącej połowy
       // wszyscy na pozycje wyjściowe (początek, przerwa, po golu) — po stronie boiska z bieżącej połowy

@@ -1,0 +1,73 @@
+# Podania
+pod-krotkie | Krótkie po ziemi (do 25 m) | C 453 PAP | C 1294 razem YIA | c PBS26 | hala: najwięcej podań na minutę, bo pięciu na 40×20 m; plaża: piłka po piasku zwalnia | JJU | siPilka.ts podanieDo · futsal/si.ts podania · plaza/si.ts dolem | 2.4.0
+pod-dlugie-ziemia | Po ziemi na 25–40 m | C 162 PAP | m* 49 dalekich podań, część po ziemi FBP | r* boisko 35–37 m i hamujący piasek PLA1 | wymiary i nawierzchnia | JJU | podanieDo | 2.5.0
+pod-gora | Górą na 10–40 m | C 67 PAP | c PFU10 | c PBS26, PBS29 | plaża: podanie górą jest podstawowe | JJJ | siPilka.ts · futsal/si.ts · plaza/si.ts gora | 2.3.0
+pod-dalekie | Długie do przodu | C 23,6 (ponad 40 m: 68) PAP | C 49 FBP | c PBS70 (ręką bramkarza) | – | JJJ | siPilka.ts wprowadzenie · si.ts wyrzut | 2.3.0
+pod-prostopadle | Prostopadłe za obronę | C 15,6 PAP | C 12,6 przez połowę FBP | c OST | – | JJJ | siPilka.ts podanieDo · futsal/si.ts podania | 2.3.0
+pod-pivot | Do wysuniętego zawodnika tyłem do bramki | c* część z 453 krótkich podań idzie do napastnika tyłem do bramki PAP | C 21 FBP | c PBS86 | hala i plaża: stały punkt ataku | JJU | futsal/si.ts podania · plaza/si.ts podania | 2.4.0
+dosrodkowanie | Dośrodkowanie z boku | C 32,1 PAP | m* górą z boku na dalszy słupek PFU13 | c* rożne, auty i podania na głowę lub przewrotkę PBS33 | hala: bramka niska i blisko, gra się na dalszy słupek po ziemi | JUU | siPilka.ts dosrodkowanie | 2.4.0
+pod-dalszy-slupek | Mocne wzdłuż bramki na dalszy słupek | m* część z 32 dośrodkowań idzie po ziemi PAP | c PFU12 | c P25 | hala: najprostszy gol z bliska | UJU | futsal/si.ts atak, zPierwszej | 2.4.0
+pod-wycofanie | Wycofanie spod linii końcowej | c* część z 32 dośrodkowań PAP | c F5 | m* część ataków z boku P25 | – | UUB | siPilka.ts · futsal/si.ts podania | 2.5.0
+klepka | Klepka z pierwszej piłki | c* część z 453 krótkich podań PAP | c PFU11 | c PBS76 | – | JJU | siPilka.ts klepka · futsal/si.ts zPierwszej | 2.4.0
+pod-pietka | Piętką | m* część z 453 krótkich podań PAP | m* część z 1294 podań YIA | r* piasek wokół pięty PBS26 | – | BBB | – | 2.4.0
+pod-zewnetrzna | Zewnętrzną częścią stopy | c* zewnętrzną strzela się 7,4% goli, podania idą podobnie PUS | c* jak na trawie, podań jest więcej YIA | m* piłka zwykle w powietrzu PBS29 | na boso i w piasku trudniej podkręcić | BBB | – | 2.5.0
+pod-podeszwa | Podeszwą do kolegi za plecami | r* opis tylko dla hali PFU10 | c PFU10 | r* piłka nie toczy się po piasku PBS26 | parkiet | BBB | – | 2.4.0
+pod-lyzka | Podcięte (łyżką) nad nogą rywala | m* część z 67 podań górą PAP | c PFU13 | c PBS26 | hala: nad liną nóg, na woleja | UUU | typ podcinka · plaza/si.ts gora | 2.4.0
+pod-szpic | Szpicem | r* szpic to 0,5% goli na trawie PUS | m* szpicem idzie 8% strzałów YIA | r* boso boli PLA4 | boso boli, więc na plaży bez szpica | BBB | – | 2.5.0
+pod-wolej | Z powietrza (bez kozła) | c* część z 29 wybić i 67 podań górą bez przyjęcia PAP | m* 49 dalekich podań FBP | c PBS29 | – | BBJ | plaza/si.ts zPierwszej | 2.5.0
+pod-glowa | Głową | C 49,9 PAP | C 16 YIA | c PBS33 | – | JUJ | gra.ts uderzGlowa · mechanika.ts zGlowy | 2.4.0
+pod-klatka-udo | Klatką albo udem do kolegi | m* część przyjęć klatką PAP | r* piłka rzadko tak wysoko FBP | m* piłka zwykle w powietrzu PBS29 | plaża: piłka i tak w powietrzu | BBB | – | 2.5.0
+pod-bez-patrzenia | Nie patrząc | m* część z 453 krótkich podań PAP | c* podręcznik każe udawać kierunek podania PFU10 | m* jak w hali PBS73 | – | BBB | – | 2.5.0
+pod-reka | Ręką bramkarza | C 7,2 PAP | C 27 YIA | c PBS39, PBS42 | hala i plaża: piłkę po wyjściu za linię wprowadza się ręką | JJJ | siBramkarz.ts wRekach · si.ts wyrzut | 2.3.0
+przerzut | Przerzut na drugą stronę | c (ponad 40 m: 68) PAP | m* część z 49 dalekich podań FBP | c PBS86 | – | JUU | siPilka.ts podanieDo | 2.5.0
+# Strzały
+strzaly | Strzały razem | C 23,7 PAP | C 81 F5 (92 YIA) | C 80–95 BK3, P2S | mniejsze boisko, czas zatrzymywany | JJJ | planStrzalu w trzech silnikach | 2.3.0
+strzal-podbicie | Podbiciem z ziemi, na wprost | c* podbiciem pada połowa goli z badania, a strzałów nogą jest ok. 20 PUS | c* z 81 strzałów F5 | c PBS30, PBS73 (nie z dołka) | – | JJJ | uderz (styl podbicie) | 2.3.0
+strzal-w-poprzek | Podbiciem w poprzek ciała, na dalszy róg | c* 43 z 579 najładniejszych goli, trzeci najczęstszy PUS | c* jak na trawie, strzałów jest trzy razy więcej PUS | c* jak na trawie PUS | – | UUU | uderz (styl podbicie) | 2.4.0
+strzal-podkrecony | Podkręcony (rogal) | c* 39 z 579 najładniejszych goli PUS | m* ciężka piłka skręca słabiej PUS | r* z piasku trudno nadać obrót PBS73 | rotacja i droga lotu | JUB | siPilka.ts planStrzalu | 2.4.0
+strzal-bez-rotacji | Bez rotacji, piłka „pływa” | m* 27 z 579, głównie wolne i dystans PUS | r* za krótki lot PUS | r* uderzenie z kopczyka PLA13 | rozmiar i ciśnienie piłki | BBB | – | 2.5.0
+strzal-wslizg | Wślizgiem, noga sięga piłki przed obrońcą | m* dalszy słupek przy 32 dośrodkowaniach PAP | m* dalszy słupek PFU12 | r* piasek hamuje ślizg PBS34 | – | BBB | – | 2.4.0
+dostawienie | Dostawienie nogi z bliska | c* 71% goli mistrzostw świata 2018 pada z jednego kontaktu WC18 | c* 40,9% goli z pierwszego kontaktu, dalszy słupek F5 | m* dalszy słupek P25 | – | UUU | siPilka.ts zPierwszej · futsal/si.ts zPierwszej | 2.4.0
+strzal-wewnetrzna | Wewnętrzną, technicznie | c* ok. 10% goli z badania PUS | c* z bliska, na dalszy słupek PFU11 | m* piłkę trzeba najpierw podbić PBS73 | – | JUU | uderz (styl wewn) | 2.4.0
+strzal-szpic | Szpicem | r* 0,5% goli z badania PUS | C 7,4 (8% strzałów) YIA | r* boso boli PLA4 | szybki zamach pod naciskiem, ciężka piłka; boso boli | BUB | futsal/si.ts planStrzalu (dziś 35% strzałów) | 2.4.0
+strzal-zewnetrzna | Zewnętrzną częścią stopy | m* 7,4% goli z badania PUS | m* jak na trawie, strzałów jest trzy razy więcej PUS | r* na boso i z piasku trudno podkręcić PLA4 | – | BBB | – | 2.4.0
+strzal-tracenie | Trącenie zewnętrzną po podaniu (zmiana kierunku) | r* 3 z 579 najładniejszych goli PUS | m* bliższy słupek po mocnym podaniu PFU12 | r* piłka zwykle w powietrzu PBS29 | – | BUB | futsal/si.ts zPierwszej | 2.5.0
+strzal-wolej | Wolej na wprost | c* jeden na trzy gole z badania pada z powietrza nogą PUS | c F5, PFU13 (po rożnym i aucie) | c PBS31 | plaża: piłka przychodzi górą; hala: po podciętym rozegraniu | JBJ | gra.ts uderz (wolej) · plaza/mechanika.ts uderz | 2.4.0
+strzal-polwolej | Półwolej (zaraz po koźle) | m* piłka po koźle przy 67 podaniach górą PAP | m* piłka hali słabo się odbija YIA | m* kozioł na piasku jest niski i losowy PBS49 | kozioł na piasku jest niski i losowy | BBB | – | 2.4.0
+wolej-wyskok | Wolej z wyskoku, na wprost | r* 16 z 579 najładniejszych goli PUS | r* piłka rzadko tak wysoko FBP | m* piłka zwykle górą PBS31 | – | BBB | – | 2.5.0
+wolej-poprzek | Wolej z wyskoku w poprzek ciała | r* 13 z 579 najładniejszych goli PUS | r* jak wyżej PUS | m* jak wyżej PBS31 | – | BBB | – | 2.5.0
+wolej-zewnetrzna | Wolej zewnętrzną | r* 6 z 579 najładniejszych goli PUS | r* jak na trawie PUS | r* jak na trawie PUS | – | BBB | – | 2.5.0
+tracenie-powietrze | Trącenie zewnętrzną w powietrzu, z ziemi i z wyskoku | r* 7 z 579 najładniejszych goli PUS | r* jak na trawie PUS | r* jak na trawie PUS | – | BBB | – | 2.6.0
+wewnetrzna-wyskok | Wewnętrzną z wyskoku | r* 2 z 579 najładniejszych goli PUS | r* jak na trawie PUS | m* piłka na wysokości bioder PBS31 | – | BBB | – | 2.6.0
+obrot-powietrze | Kopnięcie z obrotu w powietrzu, z ziemi i z wyskoku | r* 8 z 579 najładniejszych goli PUS | r* jak na trawie PUS | r* jak na trawie PUS | – | BBB | – | 2.5.0
+nozyce-bok | Wolej z boku, noga w poziomie, druga na ziemi (nożyce z miejsca) | m* 56 z 579 najładniejszych goli, w zwykłym meczu rzadziej PUS | r* dozwolone, ale piłka rzadko w górze FUT12 | c PBS32, PLA12 | na plaży chronione przepisem | BBB | – | 2.4.0
+nozyce-lot | Nożyce w locie, obie nogi w powietrzu | r* 41 z 579 najładniejszych goli PUS | r* upadek na parkiet FUT12 | c PBS32, PLA12 | piasek łagodzi upadek; parkiet nie | BBB | – | 2.4.0
+przewrotka-1 | Przewrotka po jednym kontakcie (klasyczna) | r* 60 z 579 najładniejszych goli, czyli widać ją, bo jest rzadka PUS | r* dozwolona, upadek na parkiet FUT12 | C 15,3 wszystkie przewrotki BK1 | plaża: piasek, piłka w górze, przepis chroni wykonawcę | BBU | plaza/si.ts zamiar · klip przewrotka (dziś 8–9,7) | 2.4.0
+przewrotka-wiele | Przewrotka po kilku podbiciach | r* rywal może zaatakować, bo przepis tu nie chroni IFAB12 | r* jak na trawie FUT12 | C 13,5 z przyjęciem BK1 | ochrona trwa, dopóki zawodnik ma piłkę w górze | BBB | – | 2.4.0
+przewrotka-od-razu | Przewrotka z pierwszej piłki | r* jak klasyczna PUS | r* jak klasyczna FUT12 | M 1,8 BK1 | – | BBU | plaza/si.ts zPierwszej | 2.4.0
+przewrotka-przeciwny | Przewrotka nad przeciwnym barkiem | r* na plaży umie to kilka osób BK1 | r* jak na trawie BK1 | r BK1 | umie to kilka osób na świecie | BBB | – | 2.4.0
+szczupak | Szczupak | m* 8 z 24 goli głową z badania, strzałów głową jest 3,6 PUS | r* upadek na parkiet F5 | m* piasek łagodzi upadek PBS33 | hala: upadek na parkiet | BBB | – | 2.4.0
+szczupak-skret | Szczupak ze skrętem głowy | r* 6 z 579 najładniejszych goli PUS | r* upadek na parkiet F5 | r* jak na trawie PUS | – | BBB | – | 2.5.0
+strzal-glowa | Głową z wyskoku lub w miejscu | M 3,6 (gole 0,45) PAP | r* głową i klatką pada 1,3% goli TAJ | c PBS33 | hala: piłka rzadko leci tak wysoko | JJJ | gra.ts uderzGlowa · mechanika.ts zGlowy | 2.3.0
+glowa-skret | Głową ze skrętem szyi, z miejsca i z wyskoku | m* 16 z 579; większość strzałów po dośrodkowaniu wymaga skrętu PUS | r* F5 | m* po wrzutach z boku PBS33 | – | UBU | gra.ts uderzGlowa | 2.4.0
+glowa-daleki-wyskok | Głową z długiego wyskoku w biegu | r* 8 z 579 najładniejszych goli PUS | r* F5 | r* odbicie z piasku jest słabe PBS33 | – | BBB | – | 2.5.0
+strzal-glowa-tyl | Głową do tyłu (przedłużenie) | m* przedłużenia po rożnych i autach, 50 podań głową PAP | r* piłka rzadko tak wysoko F5 | m* rożny na bliższy słupek RO1 | – | BBB | – | 2.5.0
+strzal-pieta | Piętą | r* 20 z 579 najładniejszych goli PUS | m* przy słupku, trzy razy więcej strzałów PUS | r* piasek wokół pięty PBS26 | – | BBB | – | 2.4.0
+pieta-powietrze | Piętą z powietrza, z ziemi i z wyskoku | r* 11 z 579 najładniejszych goli PUS | r* jak na trawie PUS | r* jak na trawie PUS | – | BBB | – | 2.5.0
+skorpion | Piętą nad głową, stojąc i szczupakiem | r* 7 z 579 najładniejszych goli PUS | r* jak na trawie PUS | r* jak na trawie PUS | – | BBB | – | 2.6.0
+podeszwa-slizg | Ślizgiem podeszwą, ciało odchylone do tyłu | r* 4 z 579 najładniejszych goli PUS | m* dalszy słupek, gładki parkiet PFU12 | r* piasek hamuje ślizg PBS34 | – | BBB | – | 2.5.0
+podeszwa-powietrze | Podeszwą z wyskoku (przygaszenie w bramkę) | r* 2 z 579 najładniejszych goli PUS | r* jak na trawie PUS | r* jak na trawie PUS | – | BBB | – | 2.6.0
+strzal-klatka | Klatką piersiową, także ze skrętem i w locie | r* 12 z 579 najładniejszych goli PUS | r* głową i klatką pada 1,3% goli TAJ | r* jak na trawie PUS | – | BBB | – | 2.5.0
+krzyzak | Krzyżak (noga za nogą postawną) | r* 3 z 579 najładniejszych goli PUS | r* jak na trawie PUS | r* noga postawna grzęźnie PBS26 | na piasku noga postawna grzęźnie | BBB | – | 2.4.0
+podcinka-bramkarz | Podcinka nad wychodzącym bramkarzem | m* 26 z 579 najładniejszych goli, 3,2 wyjścia bramkarza PUS | c PFU11 | c PBS48 | – | JJB | siPilka.ts planStrzalu · futsal/si.ts planStrzalu | 2.4.0
+lob | Lob z dystansu nad wysuniętym bramkarzem | r* bramkarz stoi blisko bramki PAP | m* bramkarz często daleko od bramki F5 | c PBS48 | hala i plaża: bramkarz często daleko od bramki | UJU | siPilka.ts planStrzalu · futsal/si.ts pusta | 2.4.0
+lob-poprzek | Lob w poprzek ciała, na dalszy róg | m* 30 z 579 najładniejszych goli PUS | m* bramkarz często wychodzi F5 | m* bramkarze grają wysoko PBS48 | – | BBB | – | 2.5.0
+lob-wyskok | Lob z wyskoku | r* 2 z 579 najładniejszych goli PUS | r* jak na trawie PUS | r* jak na trawie PUS | – | BBB | – | 2.6.0
+strzal-bez-patrzenia | Bez patrzenia na bramkę | r* 10 z 579 goli z badania PUS | r* jak na trawie PUS | r* jak na trawie PUS | – | BBB | – | 2.5.0
+strzal-z-obrotu | Z obrotu, po przyjęciu tyłem do bramki | c* napastnik tyłem do bramki, z 23,7 strzałów PAP | c PFU11 | c* tyłem do bramki zaczyna się prawie każda przewrotka BK1 | hala: pivot | BBB | – | 2.4.0
+strzal-dystans | Z dystansu | C 10,3 (ponad 18 m) PAP | c* większość strzałów spoza pola karnego YIA | C 12,8 samych bramkarzy BR, OST | plaża: nie ma spalonego ani muru, strzela się z każdego miejsca | JJU | planStrzalu | 2.4.0
+strzal-kozlem | Celowo z kozłem przed bramkarzem | m* mokra trawa, 10,3 strzałów z dystansu PAP | r* piłka się nie odbija YIA | c PBS73 | nierówny piasek zmienia kierunek | BBU | plaza/fizyka.ts (ziarno piasku), celu brak | 2.4.0
+strzal-pusta | Do pustej bramki z daleka | r* bramkarz wychodzi dopiero w ostatniej minucie PAP | M 0,7 gola F5 | m* bramkarze grają wysoko BR | hala: rywal gra lotnym bramkarzem | BJB | futsal/si.ts pusta | 2.5.0
+dobitka | Dobitka po obronie lub słupku | m* 5,6 obron odruchowych i 5,3 bloków PAP | c* 21,7 obron na małym polu F5 | c* 23 obrony na mecz P2S | – | JJJ | siBezPilki.ts atak · si.ts atak | 2.3.0
+strzal-bramkarza | Strzał bramkarza z gry | r* bramkarz nie wychodzi z bramki PAP | c F5 | C 12,8 BR | pole gry 35–40 m | BJU | futsal/si.ts lotny · plaza/si.ts planStrzalu (dziś 2,8) | 2.4.0
+strzal-ze-srodka | Akcja strzelecka prosto z rozpoczęcia | r* 50 m do bramki IFAB8 | r* rywal stoi na drodze FUT8 | M 0,6 gola SF1 | plaża: od środka do bramki 18 m, bez spalonego; gol tylko po dotknięciu drugiej osoby PLA8 | UUJ | plaza/gra.ts rozpocznij | 2.5.0

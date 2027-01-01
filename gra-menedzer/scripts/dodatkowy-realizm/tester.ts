@@ -42,7 +42,11 @@ if (tryb === "spiker" || tryb === "wszystko") {
     ok(/1 minutę|2 minuty|3 minuty|[5-9] minut/.test(spikerDoliczony(s, m, 3, 2)), "doliczony: odmiana liczebnika");
     ok(spikerFrekwencja(s, m, 12345).includes("12 345"), "frekwencja: separator tysięcy");
   }
-  ok(teksty.every((t) => !ZAKAZANE.test(t)), `${teksty.length} kwestii — bez wulgaryzmów, polityki, prawdziwych mediów i źródeł`);
+  // oficjalna nazwa stadionu (np. Polsat Plus Arena Gdańsk) to nie reklama telewizji: wycinana przed sprawdzeniem
+  const stadiony = [...new Set(Object.values(s.kluby).map((k) => k.stadion).filter((x): x is string => !!x && ZAKAZANE.test(x)))], bezStadionu = (t: string) => stadiony.reduce((a, x) => a.split(x).join(""), t);
+  ok(!stadiony.length || !ZAKAZANE.test(bezStadionu(`Witamy na obiekcie ${stadiony[0]}!`)), `oficjalne nazwy stadionów dozwolone (${stadiony.join(", ") || "brak"})`);
+  const zle = teksty.find((t) => ZAKAZANE.test(bezStadionu(t))); if (zle) console.log("  odrzucone: " + zle);
+  ok(!zle, `${teksty.length} kwestii — bez wulgaryzmów, polityki, prawdziwych mediów i źródeł`);
   ok(new Set(teksty.filter((t) => t.startsWith("Dzień") || t.startsWith("Witamy") || t.startsWith("Szanowni") || t.startsWith("Drodzy"))).size >= 4, "powitania różne dla różnych meczów");
   ok(jestSpiker(undefined, 3) && !jestSpiker(undefined, 8) && jestSpiker(true, 9) && !jestSpiker(false, 1), "jestSpiker: oprawa szczebla > domyślne progi");
 }

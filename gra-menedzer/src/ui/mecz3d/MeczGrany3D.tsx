@@ -73,7 +73,7 @@ import { parametryKlubowegoAsystenta3d, parametrySedziego3d, zKompletemSedziow }
 import { U_UBIOR, zimaUbioru } from "../three/zasoby/ubiorKibicow";
 /** 2.1.27 (G58): od tej temperatury tłum plaży w samych koszulkach (MODEL; silnik plaży: VI 20–30 °C, VII–VIII 24–36 °C) */
 const LATO_TLUMU = 20;
-import { dobierzStroje } from "../strojeDane";
+import { dobierzStroje, pelnyWzor } from "../strojeDane";
 import { kolegiumZWoj } from "../../engine/generatorSedziow/stroje";
 import { zespolSedziowski3D } from "../../engine/aiSedziow3d/zespol";
 import { kontaktKlipu, ladujRuchStudio } from "../three/ruchStudio";
@@ -518,13 +518,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // hala i plaża: tylko bramkarze, którzy grają w rękawicach (graWRekawicachFP); lotny bramkarz — bez rękawic
         const dyF = (dys as { dyscyplina?: "futsal" | "plaza" } | undefined)?.dyscyplina, zPara = br && !lotny && (!dyF || graWRekawicachFP({ id, dna: z?.dna }, dyF));
         const strojBramkarza = br ? { rekawiczki: dod, rekawiceBr: { dlon: dod } } : {}; // kolor rękawic = dodatek stroju bramkarza (MODEL)
-        const pt = HALA?.h.projekt ? projektHali(c.sd, br, kos, dod, kit?.spodenki ?? (br ? "#111111" : kol[1]), kit?.getry ?? kos, kit?.wzor, (kit as { kolnierz?: string } | undefined)?.kolnierz) : undefined;
+        const pt = HALA?.h.projekt ? projektHali(c.sd, br, kos, dod, kit?.spodenki ?? (br ? "#111111" : kol[1]), kit?.getry ?? kos, pelnyWzor(kit), (kit as { kolnierz?: string } | undefined)?.kolnierz) : undefined;
         // [mecz3d] 2.1.24: haki sesji 5 — opcje ubioru PRZED budową (opcjeModeluUbioru), warstwy po budowie (warstwyPoUtworzeniu)
         const kh: KontekstPostaci = { id, sd: c.sd, bramkarz: br && !lotny, zawodnik: z, s, m, lekka, hala: !!HALA, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, noc, wieczor, ...tempDysc,
-          kit: { baza: kos, dodatek: dod, wzor: kit?.wzor, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, kolnierz: (kit as { kolnierz?: string } | undefined)?.kolnierz } };
+          kit: { baza: kos, dodatek: dod, wzor: kit?.wzor, wzorSvg: pelnyWzor(kit), wyglad: (kit as { wyglad?: unknown } | undefined)?.wyglad, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, kolnierz: (kit as { kolnierz?: string } | undefined)?.kolnierz } };
         const oh = { ...(!z && HALA ? wyglad3D(osobaBezKadry(id, br), { poziom: m.poziom }) : {}), ...opcjeZHakow(kh) }; /* 2.2.0: zawodnik AI hali i plaży — własna osoba */ // po wyglądzie, przed regułami dyscypliny (plaża boso, podeszwa halowa wygrywa), kolorami kompletu i numerem
         const paraBr = !br ? {} : !zPara ? { rekawiczki: undefined, rekawiceBr: undefined } : oh.rekawiceBr ? { rekawiczki: oh.rekawiczki, rekawiceBr: oh.rekawiceBr, rekawiceMarka: oh.rekawiceMarka } : {};
-        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...paraBr, ...((oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP ? { korki: (oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP } : {}), ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...paraBr, ...((oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP ? { korki: (oh as { podeszwaFP?: RodzajKorkow }).podeszwaFP } : {}), ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: pelnyWzor(kit) as typeof kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
         { const tR = pt && rekawyHali.get(pt); if (tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt!.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         // opaska kapitana (Przepis 4 — 11 × 11 i hala / plaża): 11 × 11 — hierarchia kapitanów silnika; hala — kapitan z protokołu
         // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)

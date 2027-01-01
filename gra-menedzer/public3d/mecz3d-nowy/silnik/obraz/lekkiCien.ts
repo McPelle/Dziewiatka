@@ -2,6 +2,7 @@
 // i rzęsami (wyjście drużyn 11 na 11: 5,5 mln trójkątów w samych cieniach). Szczegóły widać tylko w cieniu na ciele osoby z bliska: rękaw na ramieniu, broda na szyi. Dlatego pełną siatkę do mapy cieni daje
 // tylko osoba duża w kadrze i tylko mapie bliskiej albo reflektorowi; wszyscy pozostali i cała mapa daleka biorą siatkę planu dalekiego (ok. 5 tys. trójkątów; ten sam szkielet i kształt osoby).
 import * as THREE from "three";
+import { przyZapomnieniu } from "./koniecSceny";
 
 interface Osoba { g: THREE.Object3D; nr: number; dal: THREE.Mesh[]; reszta: THREE.Mesh[]; /** co teraz jest przestawione */ zdjete: THREE.Mesh[]; pokazane: THREE.Mesh[]; lekko: boolean }
 interface Lekki { /** mapa jest za rzadka, by było widać szczegóły ciała */ rzadka: () => boolean; osoby: THREE.Object3D[]; nr: number }
@@ -24,9 +25,10 @@ function ustaw(o: Osoba, lekko: boolean): void {
 /** Wszyscy ludzie sceny ze szkieletem (zawodnicy, sędziowie, ławka, sztab, medycy): poziom szczegółu ma każda postać z modelu. */
 function ludzie(scena: THREE.Object3D): THREE.Object3D[] { const l: THREE.Object3D[] = [], idz = (x: THREE.Object3D) => { if (x.userData.lodAkt !== undefined) { l.push(x); return; } for (const c of x.children) idz(c); }; idz(scena); return l; }
 
+let ostatni: WeakRef<Lekki> | null = null; przyZapomnieniu((p) => { const q = ostatni?.deref(), g = (p as { g?: THREE.Object3D }).g; if (q && g) q.osoby = q.osoby.filter((x) => x !== g); });
 /** Włącza lżejszy cień w tej scenie. Rysownik jest wspólny dla całej gry, więc ustawienie trzyma scena i znika razem z nią. */
 export function cienZLzejszej(r: THREE.WebGLRenderer, scena: THREE.Scene, rzadka: () => boolean): void {
-  scena.userData.lekkiCien = { rzadka, osoby: [], nr: -1 } satisfies Lekki; const sm = r.shadowMap as unknown as Mapy; if (sm.__lekki || typeof sm.render !== "function") return; sm.__lekki = true; const stare = sm.render;
+  const spisSceny: Lekki = { rzadka, osoby: [], nr: -1 }; scena.userData.lekkiCien = spisSceny; ostatni = new WeakRef(spisSceny); const sm = r.shadowMap as unknown as Mapy; if (sm.__lekki || typeof sm.render !== "function") return; sm.__lekki = true; const stare = sm.render;
   sm.render = function (this: Mapy, swiatla, sc, kamera) {
     const q = sc.userData?.lekkiCien as Lekki | undefined; if (!q || !swiatla.length || (!this.autoUpdate && !this.needsUpdate)) return stare.call(this, swiatla, sc, kamera);
     nr++; if (nr >= q.nr) { q.nr = nr + 120; q.osoby = ludzie(sc); } const L: [Osoba, boolean][] = [], duzi: [number, number][] = [], k = kamera as THREE.PerspectiveCamera, skala = q.rzadka() || !k.isPerspectiveCamera ? 0 : (1.8 * r.domElement.height) / (2 * Math.tan((k.fov * Math.PI) / 360)); K.setFromMatrixPosition(k.matrixWorld);

@@ -1,0 +1,98 @@
+# Obrona
+odbior | Odbiór w zwarciu, stojąc | C 143,6 pojedynków PAP | C 104 (odbiory i bloki) YIA | c PBS34 | – | JJJ | gra.ts odbierz · mechanika.ts odbior | 2.3.0
+wslizg | Wślizg | C 11,1 PAP | c* część ze 104 odbiorów i bloków YIA | m* zwykle noga z boku, piasek hamuje PBS34 | piasek hamuje ślizg, parkiet parzy skórę | JJU | gra.ts wslizg · mechanika.ts wslizg | 2.4.0
+wslizg-ratunkowy | Wślizg goniącego, od boku albo z tyłu | m* część z 11,1 wślizgów PAP | m* część ze 104 odbiorów i bloków YIA | r* piasek hamuje ślizg PBS34 | – | JUU | siBezPilki.ts doskok | 2.5.0
+przechwyt | Przecięcie podania | C 89,8 PAP | C 88 YIA | c PBS35 | – | JJJ | gra.ts przeciecie · futsal/gra.ts · plaza/gra.ts przeciecie | 2.3.0
+blok-strzalu | Blok strzału nogą lub ciałem | C 5,3 PAP | C (w tych 104) YIA | C 7,6 samych przewrotek BK3 | – | JJJ | siBezPilki.ts blokiWslizgiem · mechanika.ts blokuje | 2.3.0
+blok-lezac | Blok z położeniem się | m* część z 5,3 bloków PAP | c* część ze 104 odbiorów i bloków YIA | m* część bloków BK3 | hala: strzał po ziemi z 8–12 m | JJJ | wslizgBlok · si.ts blokWslizgiem | 2.3.0
+blok-plecami | Blok plecami w wyskoku, ręce skrzyżowane na piersi | r* przewrotek jest tu mało PUS | r* jak na trawie FUT12 | c BK2 | przewrotki nie wolno atakować, można tylko zasłonić | BBB | – | 2.4.0
+blok-twarza | Blok twarzą do strzelca, głowa w dół | m* skok przed strzałem i dośrodkowaniem, z 5,3 bloków PAP | m* część ze 104 YIA | c BK2 | obrońca widzi dodatkowe podbicia | BBB | – | 2.5.0
+blok-stopa | Blok stopą w locie, ostatnia chwila | r* z 5,3 bloków PAP | r* ze 104 YIA | r BK2 | – | BBB | – | 2.5.0
+wybicie-noga | Wybicie nogą | C 29,3 PAP | c* przy własnej bramce na aut, 99 autów na mecz YIA | c* przy 80–95 strzałach na mecz BK3 | – | JJJ | typ wybicie | 2.3.0
+wybicie-glowa | Wybicie głową | C 43 pojedynki w powietrzu PAP | m* 16 zagrań głową na mecz YIA | c* piłka zwykle w górze PBS33 | – | JJJ | gra.ts uderzGlowa | 2.3.0
+wybicie-ekwilibrystyczne | Wybicie nożycami lub przewrotką | r* wolej obronny, z 29 wybić PAP | r* jak na trawie FUT12 | m* przewrotka obrońcy też jest chroniona PLA12 | – | BBB | – | 2.5.0
+pojedynek-gora | Walka o piłkę w powietrzu | C 43 PAP | C 16 zagrań głową YIA | c* prawie każda piłka w pole karne idzie górą PBS33 | – | JUU | siBezPilki.ts walkaWGorze | 2.5.0
+opoznianie | Cofanie się i opóźnianie ataku | c* część ze 143,6 pojedynków PAP | c PFU11 | c PBS65 | – | JJJ | doskok · naciska | 2.3.0
+podwojenie | Podwojenie rywala przy linii bocznej | c* część ze 143,6 pojedynków PAP | c PFU11 | m* gdy rywal dostaje długą piłkę PBS63 | – | JJU | obrona · asekuracja | 2.5.0
+pressing | Wspólny pressing wysoko | c* 90 przechwytów i 143,6 pojedynków, część wysoko PAP | M 3% czasu F5 | c PBS66 | hala: łatwo go ominąć lotnym bramkarzem | JJJ | obrona | 2.3.0
+niski-blok | Obrona blisko własnej bramki | c* 29 wybić na mecz PAP | C 30% czasu F5 | c PBS90 | – | JJJ | obrona · ustawienie | 2.3.0
+mur | Mur przy rzucie wolnym | c (4,5 wrzutki i 1,1 strzału z wolnego) PAP | c FUT13 | X (zakazany) PLA13 | przepis | JJ– | celeWznowienia · futsal/si.ts naWznowienie | 2.3.0
+spalony-pulapka | Wyjście obrony na spalonego | M 4,2 spalone PAP | X (nie ma spalonego) FUT11 | X (nie ma spalonego) PLA11 | przepis | J–– | siBezPilki.ts obrona · gra.ts spalony | 2.3.0
+faul-taktyczny | Faul przerywający kontrę | m* 3,8 żółtej kartki na mecz PAP | m* piąty faul zmienia ostrożność FUT13 | r* faul to wolny bez muru PLA13 | hala: liczy się piąty i szósty faul | JUU | zwod, faul | 2.5.0
+krycie-rozny | Krycie przy rożnym: indywidualne, strefa, mieszane | c* 10 rożnych PAP | c* 27 rożnych YIA | c (najwięcej indywidualne i mieszane) RO2 | – | JUU | naWznowienie | 2.5.0
+wysoki-przy-rogu | Zawodnik zostawiony wysoko przy obronie rogu | c* 10 rożnych, zwykle ktoś zostaje na kontrę PAP | m* 27 rożnych, kontra to 16,6% goli FBP | r RO2 | kontra rzutem bramkarza | BBB | – | 2.5.0
+# Bramkarz
+obrony | Obrony strzałów razem | C 9,1 PAP | C 21,7 F5 | C 23 P2S | – | JJJ | rekceBramkarza · mechanika.ts bramkarz | 2.3.0
+parada | Rzut w bok z wyciągnięciem | C 5,6 (obrony odruchowe) PAP | m* częściej nogi, bo strzał z bliska PFU13 | c PBS43 | piasek i trawa łagodzą upadek; parkiet: częściej nogi | JJJ | siBramkarz.ts · mechanika.ts bramkarz | 2.3.0
+chwyt | Chwyt na wysokości piersi i brzucha | c* część z 9,1 obron i 32 dośrodkowań PAP | c* część z 21,7 obron F5 | c PBS49 | – | JJJ | siBramkarz.ts chwyt | 2.3.0
+piastka | Piąstkowanie | m* część z 32 dośrodkowań PAP | r* piłka rzadko w górze F5 | c PBS44 | tłok przed bramką | JBB | siBramkarz.ts skokPoPilke | 2.4.0
+nad-poprzeczke | Zbicie nad poprzeczkę lub za słupek | m* część z 9,1 obron PAP | m* część z 21,7 obron F5 | m* część z 23 obron P2S | – | JJJ | rekceBramkarza | 2.3.0
+obrona-noga | Obrona nogą | m* część z 9,1 obron PAP | c PFU13 | m* część z 23 obron P2S | strzał z bliska: na rzut nie ma czasu | JJJ | mechanika.ts bramkarz (nogi) | 2.3.0
+szpagat | Szpagat: pięta sunie po podłożu, druga noga zgięta | r* kołki nie suną po trawie PFU13 | c PFU13 | r* pięta grzęźnie w piasku PBS43 | tylko gładki parkiet pozwala sunąć piętą | BUB | futsal/mechanika.ts bramkarz (krzyz) | 2.4.0
+rozpostarcie | Rozpostarcie z bliska: ręce i nogi szeroko | m* 3,2 wyjścia sam na sam SAV | c PFU13 | c PBS46 | – | BUB | jak wyżej | 2.4.0
+sam-na-sam | Wyjście sam na sam | M 3,2 PAP | c* kontra to 16,6% goli FBP | c PBS46 | – | JJJ | siBramkarz.ts wyjscie | 2.3.0
+chwyt-gora | Wyjście do dośrodkowania, chwyt nad głową | c* część z 32 dośrodkowań i 10 rożnych PAP | m* część z 27 rożnych YIA | c PBS44 | – | JBU | siBramkarz.ts skokPoPilke | 2.5.0
+obrona-kozla | Obrona piłki skaczącej tuż przed nim | m* mokra trawa, 10,3 strzałów z dystansu PAP | r* piłka się nie odbija YIA | c PBS49 | nierówny piasek | UUU | plaza/fizyka.ts, mechanika.ts | 2.5.0
+wyrzut-dolem | Wyrzut dołem, piłka toczona | c* część z 7,2 podań ręką PAP | c FUT16 | c PBS42 | – | JJU | siBramkarz.ts · si.ts wyrzut | 2.4.0
+wyrzut-gora | Wyrzut górą daleko | C 7,2 wszystkie ręką PAP | C (w 49 długich) FBP | c PBS42, PBS70 | plaża: rzut wprost do przewrotki | UJU | si.ts wyrzut | 2.4.0
+wykop-z-reki | Wykop z ręki | c* większość z 23,6 dalekich podań i 16,4 wznowień zaczyna bramkarz PAP | r* wznawia się ręką, a noga tylko po podaniu FUT16 | r* zakaz kopnięcia z rąk przed kozłem PLA12 | – | JBB | typ wykop | 2.5.0
+gra-nogami | Gra nogami w rozegraniu | c (52% rzutów od bramki kopie bramkarz) WC26 | c (rekord 28 zagrań lotnego bramkarza na mecz) FGR | c PBS47 | – | JJJ | siPilka.ts wprowadzenie · si.ts | 2.3.0
+lotny-bramkarz | Pięciu na czterech z lotnym bramkarzem | N | c (użycia +74,5% od 2021, gol w 5,9%) F5 | m* bramkarz dochodzi do ataku jako piąty BR | hala: zmiany w locie, mała bramka i krótkie boisko | –JB | futsal/si.ts lotny, piecNaCztery, kwadrat | 2.6.0
+karny-rzut | Karny: rzut w wybraną stronę | c (94%) KAR | c* jak na trawie KAR | c* jak na trawie KAR | – | JJJ | siBramkarz.ts · pomoc.ts zgadujeStrone | 2.3.0
+karny-srodek | Karny: zostaje na środku | c (6%) KAR | r* jak na trawie KAR | r* jak na trawie KAR | – | JJJ | jak wyżej | 2.3.0
+karny-ruch | Karny: ruch rąk i nóg na linii przed strzałem | m* przy 0,3 karnego na mecz prawie zawsze IFAB14 | m* jak na trawie FUT14 | m* jak na trawie PLA14 | – | BBB | – | 2.5.0
+powrot-do-bramki | Szybki powrót do bramki po akcji z przodu | r* bramkarz rzadko wychodzi daleko PAP | c F5 | c PBS48 | – | UJU | wyjscie · lotny | 2.5.0
+bramkarz-w-ataku | Bramkarz idzie w pole karne rywala w ostatniej minucie | r* przy przegrywaniu jednym golem, 10 rożnych na mecz PAP | N | N | hala i plaża: bramkarz i tak gra z przodu | B–– | – | 2.5.0
+# Stałe fragmenty
+aut | Wprowadzenie z linii bocznej | C 43,8 ręką PAP | C 99 nogą YIA | c nogą albo ręką PLA15 | hala: linia blisko, piłka ciągle wychodzi | JUJ | wykonawca, zagranie (dziś hala 25, plaża 60) | 2.4.0
+aut-daleki | Daleki wyrzut z autu w pole karne | M 3,4 PL25 | X (aut wykonuje się nogą) FUT15 | c (17 goli na turnieju) SF1 | przepis | B–U | plaza/si.ts zagranie | 2.4.0
+aut-zwod | Aut nogą z udawanym podaniem | X (aut ręką) IFAB15 | c PFU12 | m* udawanie jest dozwolone PLA13 | 4 sekundy na decyzję | –BB | – | 2.4.0
+aut-udawany | Aut ręką: udany zamach i podanie komuś innemu albo za siebie do kolegi | m* część z 43,8 autów PAP | N | m* część autów ręką PLA15 | przepis każe puścić piłkę zza głowy | B–B | – | 2.5.0
+rozny | Rzut rożny | C 9,95 PAP | C 27 YIA | C 23,5 RO2 | – | JUU | naWznowienie (dziś hala 15,7, plaża 4,8) | 2.4.0
+rozny-krotki | Rożny krótki | m* część z 10 rożnych PAP | c* część z 27 rożnych YIA | m* część z 23,5 rożnych RO2 | – | UUU | zagranieWznowienia | 2.5.0
+rozny-dalszy | Rożny górą na dalszy słupek pod woleja | c* część z 10 rożnych PAP | c PFU13 | c (10 z 16 goli) SF1 | – | UBB | – | 2.4.0
+rozny-blizszy | Rożny na bliższy słupek | c* część z 10 rożnych PAP | m* część z 27 rożnych YIA | c RO1 | – | UBB | – | 2.4.0
+rozny-zaslony | Rożny z zasłonami i biegami pozornymi | c* część z 10 rożnych PAP | c PFU13 | c RO1 | krycie indywidualne | BBB | – | 2.4.0
+wolny-wrzutka | Wolny wrzucany w pole karne | M 4,5 PAP | r* wolny z boku gra się krótko FUT13 | r* wolny zwykle kończy strzał PLA13 | – | JBB | siPilka.ts zagranieWznowienia | 2.6.0
+wolny-strzal | Wolny bezpośrednio na bramkę | M 1,1 PAP | c (wszystkich wolnych 12,6) YIA | C (1,1 gola na mecz) P2S | plaża: każdy faul to wolny bez muru dla sfaulowanego | JJJ | planStrzalu | 2.3.0
+wolny-podbity | Wolny: podbicie i strzał z powietrza | r* przepis pozwala, w praktyce rzadkość IFAB13 | r* jak na trawie FUT13 | c PLA13 | – | BBU | plaza/mechanika.ts podnies | 2.4.0
+wolny-dwoch | Dwóch przy piłce, jeden przebiega | m* 1,1 strzału z wolnego na mecz PAP | c* 12,6 wolnych na mecz YIA | c (udawanie dozwolone) PLA13 | – | BBB | – | 2.5.0
+kopczyk | Kopczyk z piasku pod piłką | X (trawa) IFAB13 | X (parkiet) FUT13 | c (wolny, karny, rożny) PLA13, PLA14, PLA17 | nawierzchnia | ––U | plaza/gra.ts ustaw | 2.4.0
+rzut-10m | Rzut z 10 m od szóstego faulu | X (nie ma liczenia fauli) IFAB13 | m* szósty faul w połowie, 12,6 wolnych na mecz YIA | X (nie ma liczenia fauli) PLA13 | przepis | –J– | futsal/gra.ts faul, naWznowienie | 2.3.0
+karny | Rzut karny | R 0,34 PAP | m* faule w polu karnym przy 46 strzałach drużyny YIA | M 0,9 SF1 | – | JJJ | karny · karnyMaly | 2.3.0
+karny-podcinka | Karny podcięty w środek | r* z 0,34 karnego na mecz PAP | r* jak na trawie KAR | r* jak na trawie KAR | – | BBB | – | 2.5.0
+karny-rozbieg | Zwolnienie w rozbiegu (po rozbiegu już nie wolno) | r* z 0,34 karnego na mecz PAP | r* jak na trawie FUT14 | m* z 0,9 karnego na mecz SF1 | – | BBB | – | 2.5.0
+seria-karnych | Seria rzutów karnych | R IFAB10 | R FUT10 | R PLA10 | tylko w pucharach | JJJ | karnySerii | 2.3.0
+od-bramki-noga | Rzut od bramki nogą | C 16,4 PAP | X (ręką) FUT16 | X (ręką) PLA16 | przepis | J–– | siPilka.ts wprowadzenie | 2.3.0
+od-bramki-reka | Wznowienie ręką bramkarza | X (nogą) IFAB16 | C 27 YIA | c PBS39, PLA16 | przepis | –JJ | si.ts wyrzut | 2.3.0
+posredni | Rzut wolny pośredni | m* 4,2 spalonego na mecz PAP | m* 4 sekundy, podanie do bramkarza FUT13 | X (wszystkie bezpośrednie) PLA13 | przepis | JJ– | zagranieWznowienia | 2.3.0
+sedziowski | Rzut sędziowski | m* urazy i piłka w sędziego IFAB8 | r* jak na trawie FUT8 | r* jak na trawie PLA8 | – | JUU | gra.ts ustaw | 2.5.0
+oslabienie | Gra w osłabieniu po wykluczeniu | R 0,17 czerwonej (do końca) PAP | c (2 min albo do gola) FUT3 | c (2 min albo do gola) PLA3 | hala i plaża: drużyna wraca do kompletu | JJJ | wykluczeni | 2.3.0
+cztery-sekundy | Cztery sekundy na wznowienie, odliczane palcami | X (bramkarz: 8 s) IFAB12 | c FUT13, FUT15 | c PLA13, PLA15 | przepis | –JJ | zwleka | 2.3.0
+czas | Przerwa na żądanie drużyny | X IFAB7 | c (1 na połowę) FUT7 | X (przepisy jej nie przewidują) PLA7 | przepis | –J– | przerwy.ts czasDruzyny | 2.3.0
+ochlodzenie | Przerwa na picie lub ochłodę, do minuty | m* latem IFAB7 | r* w hali zastępuje ją minuta drużyny FUT7 | c* lato, regulamin rozgrywek PLA7 | pogoda | JBB | przerwy.ts chwyt (upał) | 2.4.0
+# Ruch bez piłki i zachowania
+za-plecy | Wyjście za plecy obrońcy | c (z tego 4,2 spalone) PAP | c PFU11 | c OST | – | JJU | ruchBezPilki · ruch | 2.4.0
+pozorny | Ruch pozorny przed wyjściem do piłki | c* przed wieloma z 712 celnych podań PAP | c PFU11 | c P25, PBS73 | – | BBB | – | 2.4.0
+rotacja | Zamiana miejsc w ataku (3–1, 4–0) | c* zamiana miejsc skrzydła i boku PAP | c PFU11 | c RO1 | – | UJB | futsal/si.ts miejsceRoli | 2.5.0
+ustawienie-11 | Ustawienie drużyny i jego zmiana w trakcie meczu | c* każdy mecz; linia z czterech lub trzech obrońców PAP | N | N | jedenastu | J–– | siBezPilki.ts miejsce · taktyka z gry | 2.3.0
+ustawienie-31 | Hala: 3–1 z pivotem | N | c PFU11 | N | pięciu na parkiecie | –J– | futsal/si.ts miejsceRoli | 2.3.0
+ustawienie-40 | Hala: 4–0 bez stałego pivota | N | c PFU11 | N | jak wyżej | –B– | – | 2.5.0
+ustawienie-22 | Hala: 2–2 | N | c PFU11 | N | jak wyżej | –B– | – | 2.5.0
+ustawienie-121 | Hala: obrona 1–2–1 | N | c PFU12 | N | jak wyżej | –U– | futsal/si.ts obrona | 2.5.0
+ustawienie-plaza-131 | Plaża: bramkarz i 3–1 | N | N | c PBS92 | pięciu na piasku | ––B | – | 2.4.0
+ustawienie-plaza-122 | Plaża: bramkarz i 2–2, także z wąskimi skrzydłami | N | N | c U12 | jak wyżej | ––B | – | 2.4.0
+ustawienie-plaza-1211 | Plaża: bramkarz i 1–2–1 lub 2–1–1 | N | N | c PBS92 | jak wyżej | ––J | plaza/si.ts ustawienie | 2.3.0
+obiegniecie | Obiegnięcie kolegi z piłką | c* część z 32 dośrodkowań bocznych obrońców PAP | c PFU11 | c PBS76 | – | JJB | siBezPilki.ts atak · futsal/si.ts biegnij | 2.5.0
+zaslona | Zasłona: stanięcie na drodze obrońcy bez pchania | m* głównie przy 10 rożnych, bez blokowania ciałem IFAB12 | c PFU13 | c RO1 | – | BBB | – | 2.4.0
+dalszy-slupek | Nabieganie na dalszy słupek | c PAP (32 dośrodkowania) | c PFU11 | c P25, SF1 | – | JJU | wPole · atak | 2.4.0
+kontra | Kontra | C 25,4 PAP | C 16,6% goli FBP | C 1,7 gola SF1 | – | JJJ | kontra | 2.3.0
+zmiana-locie | Zmiana w trakcie gry | X (w przerwie, 5 zmian) IFAB3 | c FUT3 | c PLA3 | przepis | –JJ | futsal/gra.ts · przerwy.ts | 2.3.0
+pokazuje-reka | Pokazywanie ręką, gdzie zagrać | c* przed wieloma z 858 podań PAP | c PFU11 (gesty) | c P25 | – | UUU | obraz/stylRuchu.ts | 2.4.0
+poslizg | Poślizgnięcie | m* mokra trawa i śnieg, 11,1 wślizgów PAP | m* pot na parkiecie, 102 próby mijania YIA | r* piasek nie jest śliski PBS26 | mokra trawa; na hali mokra plama | JBB | gra.ts upadek | 2.5.0
+gra-na-czas | Gra na czas | R 0,11 ukaranych PAP | m* cztery sekundy ograniczają FUT15 | m* jak w hali PLA15 | hala i plaża: zegar stoi, pilnują 4 s | JJJ | zwleka | 2.3.0
+protest | Protest u sędziego | R 0,31 ukaranych PAP | m* mniej fauli, sędzia bliżej FUT12 | m* kosztuje wolny ze środka PLA12 | – | JJJ | przerwy.ts zSedzia | 2.3.0
+symulacja | Symulowanie faulu | R 0,06 ukaranych PAP | r* jak na trawie FUT12 | r* kosztuje wolny ze środka PLA12 | – | BBB | – | 2.5.0
+fair-play | Wybicie piłki, gdy ktoś leży | M 1,4 PAP | r* zegar stoi, sędzia przerywa sam FUT7 | r* jak w hali PLA7 | – | BBB | – | 2.4.0
+przepychanka | Przepychanka | R 0,04 ukaranych PAP | r* jak na trawie FUT12 | r* jak na trawie PLA12 | – | UUU | przerwy.ts | 2.6.0
+piasek-oczy | Przemycie oczu z piasku wodą | X (trawa) | X (parkiet) | c PLA5 | nawierzchnia | ––B | – | 2.4.0

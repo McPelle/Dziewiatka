@@ -11,17 +11,18 @@ type Zrodlo = (THREE.BufferAttribute | THREE.InterleavedBuffer) & { onUpload(f: 
 /** Która tablica leży w którym buforze karty meczu: zapisuje się przy wysłaniu, więc siatka narysowana gdzie indziej (portret w menu) nie pomyli się z meczem. */
 interface NaKarcie { gl: WebGL2RenderingContext; b: WebGLBuffer; /** lista trójkątów: karta kopiuje ją tylko do bufora tego samego rodzaju */ lista: boolean }
 let bufory = new WeakMap<object, NaKarcie>(); /** bufory już usunięte: pytanie karty (`isBuffer`) czekałoby, aż skończy rysować */ const usuniete = new WeakSet<WebGLBuffer>(), zyje = (z: NaKarcie): boolean => !usuniete.has(z.b) && !z.gl.isContextLost();
-/** czyja tablica leży w tym buforze */ const wlasciciel = new WeakMap<WebGLBuffer, Zrodlo>();
+/** czyja tablica leży w tym buforze; dwa atrybuty mogą mieć tę samą tablicę (każdy ma wtedy swój bufor, ale oddane czytają z jednego), więc ratuje się ją wszystkim */ const wlasciciel = new WeakMap<WebGLBuffer, Zrodlo | Set<Zrodlo>>();
 /** karta bieżącej sceny (woła oszczednosc.bezPytanDoKarty) */
 export function kartaSceny(gl0: unknown): void {
   const gl = gl0 as (WebGL2RenderingContext & { __bufory?: boolean }) | null; if (!gl || gl.__bufory || typeof gl.getBufferSubData !== "function" || typeof gl.bufferData !== "function") return; gl.__bufory = true; const s = gl.bufferData.bind(gl) as (...a: unknown[]) => void;
   (gl as unknown as { bufferData: (...a: unknown[]) => void }).bufferData = (...a) => { s(...a); const D = a[1]; if (!ArrayBuffer.isView(D)) return; const z = bufory.get(D); if (z && z.gl !== gl && zyje(z)) return; const b = gl.getParameter(a[0] === gl.ELEMENT_ARRAY_BUFFER ? gl.ELEMENT_ARRAY_BUFFER_BINDING : gl.ARRAY_BUFFER_BINDING) as WebGLBuffer | null; if (b) bufory.set(D, { gl, b, lista: a[0] === gl.ELEMENT_ARRAY_BUFFER }); };
   /* Bufor znika z karty w trakcie meczu (gęste włosy, gdy kamera odjedzie; zmieniona koszulka; osoba, która zeszła): dane wracają, zanim zniknie, bo ten sam atrybut mają czasem siatki innych osób i kopie stroju
      (koszulka rywala po wymianie robiła się czarna). Przy zamykaniu ostatniej sceny już nie. */
-  const usun = gl.deleteBuffer.bind(gl); (gl as unknown as { deleteBuffer: (b: WebGLBuffer | null) => void }).deleteBuffer = (b) => { if (b && !zamykanie.trwa) { const a = wlasciciel.get(b); if (a) naBok(a, b); } if (b) usuniete.add(b); usun(b); };
+  const usun = gl.deleteBuffer.bind(gl); (gl as unknown as { deleteBuffer: (b: WebGLBuffer | null) => void }).deleteBuffer = (b) => { if (b && !zamykanie.trwa) { const a = wlasciciel.get(b); if (a instanceof Set) for (const q of a) naBok(q, b); else if (a) naBok(a, b); } if (b) usuniete.add(b); usun(b); };
 }
 /** pomiar: ile tablic i MB oddano, ile wróciło z karty, ile razy zabrakło danych */ export const stanKarty: { oddane: number; mb: number; wrocilo: number; wrociloMb: number; brak: number; tekstury: number; teksturyMb: number; /** próba: kto czyta oddane tablice */ kto?: Record<string, number>; /** kto chciał tablicy, której już nie ma */ gdzie?: string[] } = { oddane: 0, mb: 0, wrocilo: 0, wrociloMb: 0, brak: 0, tekstury: 0, teksturyMb: 0 };
 if (typeof window !== "undefined") (window as unknown as { __naKarcie?: unknown }).__naKarcie = stanKarty; /* próba: bajty tablicy leżącej tylko na karcie i czy to lista trójkątów */ if (typeof window !== "undefined") (window as unknown as { __tylkoKarta?: unknown }).__tylkoKarta = (a: object): [number, boolean] | null => (wPamieci(a) ? null : [dlugosc.get(a) ?? 0, oddane.get(a)?.lista ?? false]);
+/* próba: bufor karty, w którym leży ten atrybut (czyje są bufory na karcie) */ if (typeof window !== "undefined") (window as unknown as { __buforAtrybutu?: unknown }).__buforAtrybutu = (a: { _t?: object | null }): WebGLBuffer | null => (oddane.get(a) ?? (a._t ? bufory.get(a._t) : undefined))?.b ?? null;
 const zapisane = new WeakSet<object>(), siatki = new WeakSet<object>();
 /** Siatka dostała lżejsze atrybuty (atrybuty.lzejszaGeometria): nowe też zostają tylko na karcie. */ export const odNowaNaKarcie = (g: THREE.BufferGeometry): void => { if (siatki.has(g)) tylkoNaKarcie(g); };
 /** ustawia sprzatanie.ts na czas zamykania ostatniej sceny */ export const zamykanie = { trwa: false, /** zanim bufory meczu znikną: dane w drodze z karty należą do siatek, których użyje też następny mecz */ zacznij(): void { for (const q of [...wDrodze]) odbierzJedna(q); for (const a of wracaja) wroc(a); wracaja.clear(); }, /** karty meczu już nie ma: tablice wspólnych modeli nie trzymają jej dalej */ koniec(): void { this.trwa = false; bufory = new WeakMap(); oddane = new WeakMap(); } };
@@ -50,7 +51,7 @@ async function odbierz(): Promise<void> {
 }
 function oddaj(a: Zrodlo): void {
   if (czytane.has(a) /* ktoś na niej liczy: zostaje, żeby nie wracała z karty co klatkę */ || ZOSTAJE.has(a) || !wPamieci(a)) return; const D = a.array as unknown as Tab, z = D?.byteLength ? bufory.get(D) : undefined; if (!z || !zyje(z)) return;
-  stanKarty.oddane++; stanKarty.mb += D.byteLength / 1048576; oddane.set(a, z); wlasciciel.set(z.b, a); dlugosc.set(a, D.byteLength); rodzaj.set(a, D.constructor as new (b: ArrayBuffer) => Tab);
+  stanKarty.oddane++; stanKarty.mb += D.byteLength / 1048576; oddane.set(a, z); { const w = wlasciciel.get(z.b); if (!w) wlasciciel.set(z.b, a); else if (w instanceof Set) w.add(a); else if (w !== a) wlasciciel.set(z.b, new Set([w, a])); } dlugosc.set(a, D.byteLength); rodzaj.set(a, D.constructor as new (b: ArrayBuffer) => Tab);
   zabierzTablice(a as unknown as Leniwy, zKartyTeraz); /* próba: co z oddanych przeżyje mecz */ (globalThis as { __kartaSpis?: Set<WeakRef<object>> }).__kartaSpis?.add(new WeakRef(a));
 }
 /** Przepis na oddaną tablicę (leniwaTablica.ts): odczyt od razu, więc strona czeka na kartę; kto wie wcześniej, że będzie czytał, bierze je przez `zKarty`. */
@@ -92,6 +93,9 @@ const ZOSTAJE = new WeakSet<object>(), /** numer osoby, nie ona sama: atrybut pr
 const wracaja = new Set<Zrodlo>(), zostaje = (a: Zrodlo): void => { if (ZOSTAJE.has(a)) return; ZOSTAJE.add(a); if (!wPamieci(a)) wracaja.add(a); };
 const wracajcie = (): void => { if (wracaja.size) void pobierz([...wracaja]).then(() => { for (const a of [...wracaja]) if (wPamieci(a)) wracaja.delete(a); }, () => undefined); };
 const atrybutNaKarcie = (a: Zrodlo): void => { if (zapisane.has(a) || ZOSTAJE.has(a) || a.usage !== THREE.StaticDrawUsage) return; zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ };
+/** Krój odzieży przeżywa mecz razem z modelem, a różnicę kształtu liczy od ciała osoby, na której powstał. Te tablice zostają w pamięci: w następnym meczu ich karty już nie ma i warstwa pod koszulką
+ *  powstawała z samych zer, czyli dwa razy za duża. */
+export const zostawTablice = (L: readonly (THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined)[] | undefined): void => { for (const a of L ?? []) if (a) zostaje(((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as THREE.InterleavedBufferAttribute).data : a) as unknown as Zrodlo); wracajcie(); };
 /** Siatka zbudowana dla tego meczu: jej stałe atrybuty zostają tylko na karcie. Wołać przed pierwszym rysowaniem. */
 export function tylkoNaKarcie(g: THREE.BufferGeometry | null | undefined): void {
   if (!g || g.userData.wspolna || !g.attributes.position) return; if (!g.boundingSphere) g.computeBoundingSphere();
@@ -121,11 +125,13 @@ export function teksturaNaKarcie(t: THREE.Texture | null | undefined): void {
   t.onUpdate = (() => { byl?.(t); const m = t.mipmaps as unknown as { data?: ArrayBufferView | null }[] | undefined, im = t.image as { data?: ArrayBufferView | null } | null; let b = 0; for (const q of m ?? []) if (q?.data) { b += q.data.byteLength; q.data = null; } if (im && ArrayBuffer.isView(im.data)) { b += im.data.byteLength; im.data = null; } if (b) { stanKarty.tekstury++; stanKarty.teksturyMb += b / 1048576; } }) as unknown as THREE.Texture["onUpdate"];
 }
 // ——— gęste włosy ———
-/** Po zbliżeniu na karcie zostają gęste włosy tylko kilku ostatnich osób (2–3 MB na osobę); starsze znikają w całości i przy następnym zbliżeniu policzą się od nowa w krokach. */
-const GESTE = 4, geste: { g: THREE.BufferGeometry; zapomnij: () => void }[] = []; let uzycia = new WeakMap<object, number>(); poOstatniejScenie(() => { geste.length = 0; uzycia = new WeakMap(); });
+/** Na karcie są gęste włosy najwyżej kilku ostatnich osób ze zbliżeń (2–3 MB na osobę), a kilka sekund po scenie nie ma ich wcale; przy następnym zbliżeniu liczą się od nowa w krokach. */
+const GESTE = 4, PO_SCENIE = 8000, geste: { g: THREE.BufferGeometry; zapomnij: () => void; od: number }[] = []; let uzycia = new WeakMap<object, number>(), zegarGestych = 0; poOstatniejScenie(() => { geste.length = 0; uzycia = new WeakMap(); });
 export function wezGeste(g: THREE.BufferGeometry): void { const i = geste.findIndex((x) => x.g === g); if (i >= 0) geste.splice(i, 1); uzycia.set(g, (uzycia.get(g) ?? 0) + 1); }
 export function odlozGeste(g: THREE.BufferGeometry, zapomnij: () => void): void {
-  uzycia.set(g, Math.max(0, (uzycia.get(g) ?? 0) - 1)); const i = geste.findIndex((x) => x.g === g); if (i >= 0) geste.splice(i, 1); geste.push({ g, zapomnij });
-  while (geste.length > GESTE) { const s = geste.shift()!; if (uzycia.get(s.g)) continue; s.zapomnij(); (s.g.userData as { zapomnij?: () => void }).zapomnij?.(); s.g.userData.oddana = true; /* kto ma ją jeszcze w spisie, liczy nową */ const byl = zamykanie.trwa; zamykanie.trwa = true; try { s.g.dispose(); } finally { zamykanie.trwa = byl; } }
+  uzycia.set(g, Math.max(0, (uzycia.get(g) ?? 0) - 1)); const i = geste.findIndex((x) => x.g === g); if (i >= 0) geste.splice(i, 1); geste.push({ g, zapomnij, od: performance.now() });
+  while (geste.length > GESTE) oddajGeste(geste.shift()!); pilnujGestych();
 }
+function oddajGeste(s: (typeof geste)[number]): void { if (uzycia.get(s.g)) return; s.zapomnij(); (s.g.userData as { zapomnij?: () => void }).zapomnij?.(); s.g.userData.oddana = true; /* kto ma ją jeszcze w spisie, liczy nową */ const byl = zamykanie.trwa; zamykanie.trwa = true; try { s.g.dispose(); (s.g.userData as { podG?: THREE.BufferGeometry }).podG?.dispose(); /* kopia pod czapką: większość tablic ma wspólną z fryzurą */ } finally { zamykanie.trwa = byl; } }
+function pilnujGestych(): void { if (zegarGestych) return; zegarGestych = window.setTimeout(() => { zegarGestych = 0; const t = performance.now(); while (geste.length && t - geste[0].od > PO_SCENIE) oddajGeste(geste.shift()!); if (geste.length) pilnujGestych(); }, 2000); }
 /* wspólne moduły gry (włosy) nie znają silnika meczu: siatka policzona w trakcie meczu zgłasza się tędy */ (globalThis as { __naKarte?: (g: THREE.BufferGeometry) => void }).__naKarte = tylkoNaKarcie; (globalThis as { __teksturaNaKarte?: (t: THREE.Texture) => void }).__teksturaNaKarte = teksturaNaKarcie; (globalThis as { __zKarty?: typeof zKarty }).__zKarty = zKarty;

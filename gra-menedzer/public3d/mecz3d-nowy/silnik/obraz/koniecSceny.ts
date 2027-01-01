@@ -7,6 +7,14 @@ export const naKoniecSceny = (o: THREE.Object3D, f: () => void): void => { const
 /** Zbiory osób trzymane przy meczu (emocje, ubiór): mecz zostaje w grze dla wyniku i statystyk, a przez jedną osobę trzymałby całą zamkniętą scenę (ok. 550 MB). Czyszczone, gdy nie ma już żadnej sceny. */
 const zbiory = new Set<{ clear(): void }>();
 export const oddajPoMeczu = (z: { clear(): void }): void => { zbiory.add(z); };
+/** Kto zszedł z boiska na dobre (zmiana, czerwona kartka) i został zwolniony z karty, znika też z tych zbiorów: do końca meczu trzymały go całego, z siatkami i obrazami (po kilkanaście MB na osobę, przy pięciu zmianach w obu drużynach ponad 100 MB). */
+export const zapomnijOsobe = (p: object): void => {
+  const czyj = (v: unknown): boolean => v === p || (v as { p?: unknown } | null)?.p === p, z1 = (z: unknown): boolean => { if (z instanceof Map) { for (const [k, v] of z as Map<unknown, unknown>) if (czyj(k) || czyj(v)) z.delete(k); return true; } if (z instanceof Set) { for (const v of z as Set<unknown>) if (czyj(v)) z.delete(v); return true; } return false; };
+  for (const z of zbiory) if (!z1(z)) for (const q of Object.values(z)) z1(q); /* zbiór złożony: kilka map jednego meczu (ubiór: postacie, wyjście, komplety) */
+  for (const f of ludzieModulow) { try { f(p); } catch { /* reszta zapomina dalej */ } }
+};
+/** Moduł, który pamięta ludzi po swojemu (bez `oddajPoMeczu`), dopisuje tu, jak ich zapomnieć. */
+const ludzieModulow: ((p: object) => void)[] = []; export const przyZapomnieniu = (f: (p: object) => void): void => { ludzieModulow.push(f); };
 const poWszystkich: (() => void)[] = [];
 /** Czyszczenie modułu, gdy nie ma już żadnej sceny (zegar i liczby trwającego meczu). Podpina się raz, przy wczytaniu modułu. */
 export const poOstatniejScenie = (f: () => void): void => { poWszystkich.push(f); };

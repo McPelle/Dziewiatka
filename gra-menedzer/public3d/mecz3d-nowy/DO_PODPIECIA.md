@@ -19,6 +19,7 @@ Wszystko robi jedno polecenie. Stary mecz zostaje w całości, nowy włącza gra
    - `src/ui/mecz2/EkranTreningu.tsx` oraz krótkie wstawki w `App.tsx` (ekran „trening”) i `src/ui/MenuGlowne.tsx` (przycisk **„Trening”** pod „Szybkim meczem”). Przycisk widać tylko przy włączonym nowym meczu;
    - `src/ui/MeczNaZywo.tsx` i `src/ui/futsalPlaza/Mecz3DFP.tsx`: przy otwarciu meczu wybór nowy albo dotychczasowy (kariera, puchary, kadra, kariera zawodnika i sekcje działają bez zmian w swoich ekranach);
    - łatki wspólne w plikach z listy `podlaczenie/laty.mjs`. Bez nowego silnika nie zmieniają przebiegu starego meczu, tylko naprawiają obraz.
+     Poprawki pamięci działają w **obu** meczach: łatka z `oba: true` wchodzi także do pliku, którego używa dawny mecz (nowy ma swoją kopię), a z `stary: true` tylko do niego. Pamięć dawnego meczu sprawdza `node public3d/mecz3d-nowy/narzedzia/pamiec-dawnego.mjs --strona=KATALOG` (strona z punktu 4 z `--strona=KATALOG`).
 6. Budowa i testy gry jak zawsze. Próba ręczna: Więcej → Ustawienia → Grafika → „Nowy mecz 3D” → dowolny mecz ligowy, mecz hali, mecz plaży, Trening w menu głównym; potem wyłączyć i zagrać starym. Próba treningu sama: `node public3d/mecz3d-nowy/narzedzia/trening-z-menu.mjs` (ok. 15 minut, na kopii gry).
 7. Podłączenie zapisać jako **osobny commit**, bez innych zmian. Dzięki temu da się je cofnąć i zaktualizować bez ręcznej pracy.
 
@@ -319,8 +320,8 @@ Pomiar: `node narzedzia/trening-z-menu.mjs` liczy kopie stanu gry po wyjściu (m
 
 ### Pełne trybuny
 
-`src/ui/jakosc4k/profil.ts`: lekki profil rysował 9000 kibiców na cały stadion, więc komplet wyglądał jak połowa. Teraz do
-24 000 (lekki) i 48 000 (wysoki). Jeden kibic to 2 trójkąty i ok. 116 B, ruch liczy karta graficzna.
+Liczbę rysowanych widzów podaje gra (`src/ui/jakosc4k/profil.ts`, `tlumProfilu`): 45 000 w lekkiej grafice, 60 000 w średniej, 100 000 w wysokiej i 4K. Dawna łatka nowego meczu
+(24 000 i 48 000, z czasu, gdy gra rysowała 9000 i 32 000) jest usunięta: zmniejszałaby lekką widownię także w dawnym meczu i na ekranie stadionu. Jeden kibic to 2 trójkąty i ok. 116 B.
 
 ### Pamięć: zapis polskich liter w zbudowanym kodzie (−61 MB)
 
