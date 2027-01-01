@@ -15,6 +15,11 @@ const zapis = (): { klub: string; k: string } | null => { try { const w = JSON.p
 /** Piksele zdjęcia: słaby telefon mniej (to nieruchomy obraz), monitor 4K więcej. */
 export const wielkoscZdjecia = (wysPt: number): [number, number] => { const p = parametryAktywne().profil; return p === "slaby" ? [720, 1000] : p === "ultra" && wysPt * (window.devicePixelRatio || 1) > 1900 ? [1620, 2250] : [1080, 1500]; };
 
+/** Praca w wolnej chwili: rusza dopiero, gdy gracz przez `ms` niczego nie dotknął, a karta jest na wierzchu — nigdy nie trafia w dotknięcie „Kontynuuj”. Zwraca odwołanie. */
+function poCiszy(ms: number, praca: () => void, moze: () => boolean = () => true): () => void {
+  let t: ReturnType<typeof setTimeout>; const zd = ["pointerdown", "keydown", "wheel", "touchmove"] as const, pusc = () => { clearTimeout(t); for (const z of zd) window.removeEventListener(z, odNowa); }, odNowa = () => { clearTimeout(t); t = setTimeout(() => { if (document.hidden || !moze()) { odNowa(); return; } pusc(); praca(); }, ms); };
+  for (const z of zd) window.addEventListener(z, odNowa, { passive: true }); odNowa(); return pusc;
+}
 /** Adres zdjęcia zawodnika klubu albo null (jeszcze go nie ma). `klub` — nazwa klubu z zapisu; `wolno` — menu już widać, można liczyć. */
 export function useZawodnikKlubu(stan: StanGry | null, klub: string | null, wysPt: number, wolno: boolean): string | null {
   const [u, setU] = useState<string | null>(null), klucz = useRef<string | null>(null), duze = wielkoscZdjecia(wysPt)[1];
@@ -24,13 +29,13 @@ export function useZawodnikKlubu(stan: StanGry | null, klub: string | null, wysP
   }, [klub]);
   useEffect(() => {
     if (!stan || !klub || !wolno || !grafika3D()) return; let zyje = true;
-    const t = setTimeout(async () => { try {
+    const odwolaj = poCiszy(1400, async () => { try {
       const [m, z] = await Promise.all([import("../obraz3d/obrazPostaci"), import("./zawodnikMenu")]); if (!zyje) return;
       const [w, h] = wielkoscZdjecia(wysPt), o = z.opcjeZawodnikaMenu(stan, w, h); if (!o || (klucz.current && klucz.current === m.kluczPostaci(o))) return;
       const x = await m.obrazPostaciSprawdzony(o, { pilne: true, czeka: () => zyje }); if (!x) return; const k = m.kluczPostaci(o);
       try { window.localStorage.setItem(ZAPIS, JSON.stringify({ klub, k })); } catch { /* bez zapisu: policzy się przy następnym starcie */ } if (zyje) { klucz.current = k; setU(x); }
-    } catch { /* bez internetu przy pierwszym razie albo bez WebGL: zostaje „9” */ } }, 900);
-    return () => { zyje = false; clearTimeout(t); };
+    } catch { /* bez internetu przy pierwszym razie albo bez WebGL: zostaje „9” */ } });
+    return () => { zyje = false; odwolaj(); };
   }, [stan, klub, wolno, duze]);
   return u;
 }
@@ -42,12 +47,12 @@ function useZywy(host: { current: HTMLDivElement | null }, stan: StanGry | null,
   const [widac, setWidac] = useState(false), widok = useRef<Widok360 | null>(null), stoi = useRef(wstrzymany); stoi.current = wstrzymany;
   useEffect(() => {
     if (!stan || !jestZdjecie || !wolno || !naZywo()) return; let zyje = true;
-    const t = setTimeout(async () => { try {
+    const odwolaj = poCiszy(3500, async () => { try {
       const [m, z] = await Promise.all([import("../stroj360/scena360"), import("./zawodnikMenu")]), o = z.opcjeZawodnikaMenu(stan, 1080, 1500); if (!zyje || !host.current || !o || !m.webgl360()) return;
       const w = (widok.current = new m.Widok360(host.current, { pelny: false, ujecie: "menu" })); w.onGotowy = (ok) => { if (!zyje) return; if (ok) setTimeout(() => { if (zyje) setWidac(true); }, 420); else setWidac(false); if (ok && stoi.current) w.wstrzymaj(true); };
       await w.ustawKomplet({ stroj: o.stroj, tryb: "postac", pogoda: "lato", zawodnik: o.zawodnik, poziom: o.poziom });
-    } catch { /* bez WebGL albo bez internetu przy pierwszym razie: zostaje zdjęcie */ } }, 1600);
-    return () => { zyje = false; clearTimeout(t); widok.current?.zniszcz(); widok.current = null; setWidac(false); };
+    } catch { /* bez WebGL albo bez internetu przy pierwszym razie: zostaje zdjęcie */ } }, () => !stoi.current);
+    return () => { zyje = false; odwolaj(); widok.current?.zniszcz(); widok.current = null; setWidac(false); };
   }, [stan, jestZdjecie, wolno]);
   useEffect(() => { widok.current?.wstrzymaj(wstrzymany); }, [wstrzymany]);
   return widac;

@@ -73,7 +73,7 @@ function TloMenu({ u, W, swiat, ruch }: { u: UkladMenu; W: number; swiat: Swiat;
 }
 
 export function MenuNoc({ podStartem, stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, naSzybki, naWyzwania, metaKZ, naKontynuujKZ, naNowyZawodnik, naWczytajKZ }: PropsMenu & { /** start jeszcze zasłania menu: logo czeka na przylot, tło i zawodnik się wczytują */ podStartem: boolean }) {
-  const { width: W, height: H } = useWindowDimensions(), B = useStrefy(W, H), u = ukladMenu(W, H, B), ruch = ruchWejscia(), pion = u.typ === "pion";
+  const { width: W, height: H } = useWindowDimensions(), B = useStrefy(W, H), okazja = okazjeDnia(new Date()).napis, u = ukladMenu(W, H, B, !!okazja), ruch = ruchWejscia(), pion = u.typ === "pion";
   const [tryb, setTrybS] = useState<TrybMenu>(trybZPamieci), setTryb = (t: TrybMenu) => { setTrybS(t); try { window.localStorage?.setItem(KLUCZ_TRYBU, t); } catch { /* */ } };
   // jak w dotychczasowym menu: zapis wczytuje się w tle, do tego czasu wizytówka z „meta”; liga z silnika
   const klub = stan ? stan.kluby[stan.mojKlub] : meta ? ({ nazwa: meta.nazwa, herb: meta.herb } as unknown as Klub) : null, liga = stan ? silnikGry()?.mojaLiga(stan)?.nazwa ?? meta?.liga : meta?.liga, sezon = stan ? stan.sezon : meta?.sezon;
@@ -111,8 +111,8 @@ export function MenuNoc({ podStartem, stan, meta, czeka, naKontynuuj, naNowa, na
   const paski = <View accessibilityRole="tablist" style={{ flexDirection: "row", alignItems: "center", gap: krotko ? 6 : u.margines * 0.5 }}>{krotko ? <Text style={{ color: "#fff", fontSize: fPaska, fontWeight: "700", fontFamily: CZCIONKA, minWidth: 48, ...cienNapisu }}>{SWIATY.find(([n]) => n === swiat)![1]}</Text> : null}
     {SWIATY.map(([n, t]) => { const akt = n === swiat; return <Pressable key={n} onPress={() => setSwiat(n)} accessibilityRole="tab" accessibilityState={{ selected: akt }} accessibilityLabel={`Tło: ${t}`} hitSlop={{ top: 16, bottom: 16, left: 3, right: 3 }} style={{ width: krotko ? 24 : fPaska * 5.4, paddingVertical: krotko ? 8 : 4 }}>
       {krotko ? null : <Text style={{ color: akt ? "#fff" : "#a9bacd", fontSize: fPaska, fontWeight: "700", marginBottom: fPaska * 0.35, fontFamily: CZCIONKA, ...cienNapisu }}>{t}</Text>}{kreska(n)}</Pressable>; })}</View>;
-  const okazja = okazjeDnia(new Date()).napis, zapisNadpis = glowny === "zawodnik" ? "Nowy zawodnik nadpisze autozapis kariery zawodnika (zapisy w „Wczytaj zawodnika” i kariera menedżera zostają)." : jestM ? "Nowa kariera nadpisze obecny autozapis (zapisy w „Wczytaj grę” zostają)." : null, szary = { color: "#a9b8c9", fontSize: 11, textAlign: "center" as const, fontFamily: CZCIONKA };
-  const wysLogo = u.logo.napis * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], goraListy = pion ? Math.max(8, H - B.gora - B.dol - u.gora - Math.max(u.logo.tarcza / TARCZA_PROPORCJE, u.okragly) - 14 - u.blok - 34) : u.typ === "szeroki" ? u.odstep * 1.3 : u.odstep;
+  const zapisNadpis = glowny === "zawodnik" ? "Nowy zawodnik nadpisze autozapis kariery zawodnika (zapisy w „Wczytaj zawodnika” i kariera menedżera zostają)." : jestM ? "Nowa kariera nadpisze obecny autozapis (zapisy w „Wczytaj grę” zostają)." : null, szary = { color: "#a9b8c9", fontSize: 11, textAlign: "center" as const, fontFamily: CZCIONKA };
+  const wysLogo = u.logo.napis * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], goraListy = pion ? Math.max(8, H - B.gora - B.dol - u.gora - Math.max(u.logo.tarcza / TARCZA_PROPORCJE, u.okragly) - u.spod - u.blok - 34) : u.typ === "szeroki" ? u.odstep * 1.3 : u.odstep;
   const maska = `linear-gradient(180deg, transparent 0, #000 12px, #000 calc(100% - ${B.dol + 14}px), transparent calc(100% - ${Math.round(B.dol * 0.35)}px))`;
   const wjazd = (i: number) => (podStartem ? { opacity: 0 } : ruch ? web({ animation: `dzw-wjazd .42s cubic-bezier(.2,.8,.2,1) ${i * 55}ms both` }) : {});
 
@@ -124,7 +124,8 @@ export function MenuNoc({ podStartem, stan, meta, czeka, naKontynuuj, naNowa, na
       <ZawodnikMenu adres={zdjecie} uklad={u.zawodnik} ruch={ruch} stan={stan} wolno={!podStartem} wstrzymany={!!arkusz} />,
       pion ? <Warstwa tlo={`linear-gradient(0deg, #060b13 0, #060b13 ${Math.round(u.zawodnik.dol - 2)}px, rgba(6,11,19,.82) ${Math.round(u.zawodnik.dol + u.zawodnik.wys * 0.08)}px, rgba(6,11,19,0) ${Math.round(u.zawodnik.dol + u.zawodnik.wys * 0.32)}px)`} />
         : <Warstwa tlo="linear-gradient(90deg, rgba(4,8,15,.94) 0%, rgba(4,8,15,.80) 38%, rgba(4,8,15,.16) 60%, rgba(4,8,15,0) 100%), linear-gradient(0deg, rgba(4,8,15,.85) 0%, rgba(4,8,15,0) 26%)" />)}
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: u.gora, paddingHorizontal: u.margines, zIndex: 3 }}>
+    {/* telefon poziomo: przyciski dźwięku stoją nad kaflami, nie na głowie zawodnika */}
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: u.gora, paddingHorizontal: u.margines, zIndex: 3, ...(u.typ === "niski" ? { maxWidth: u.kolumna + 2 * u.margines } : {}) }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: u.logo.tarcza * 0.22 }}>
         {createElement("div", { "data-dzw": "tarcza", style: { position: "relative", width: u.logo.tarcza, height: u.logo.tarcza / TARCZA_PROPORCJE, opacity: podStartem ? 0 : 1 } }, <Obrazek src={uriZasobu(OBRAZY.tarcza)} styl={{ objectFit: "contain", transition: "none", filter: "drop-shadow(0 6px 14px rgba(0,0,0,.6))" }} />)}
         <View><View>{createElement("div", { "data-dzw": "napis", style: { width: u.logo.napis, height: wysLogo, opacity: podStartem ? 0 : 1 } }, <Image source={{ uri: LOGO_NAPIS }} style={{ width: u.logo.napis, height: wysLogo }} resizeMode="contain" />)}</View>
