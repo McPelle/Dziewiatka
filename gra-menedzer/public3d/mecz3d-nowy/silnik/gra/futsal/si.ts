@@ -1,6 +1,7 @@
 // GŁOWA HALI (futsal): ustawienie 3–1 z ciągłą rotacją, gra bez piłki (na ścianę, na dalszy słupek, wzdłuż linii), obrona każdy swego
 // z przekazywaniem, wysoki pressing albo cofnięcie na własną połowę, lotny bramkarz 5 na 4 pod koniec i kwadrat obrońców przeciw niemu,
 // stałe fragmenty w 4 sekundy. Przepisy: FIFA Futsal Laws of the Game 2025/26. Liczby SH — MODEL strojony meczami.
+import { zacznijSzczupak } from "../../ruch/wybor";
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, rampa, sig, um, znak, type P2, type Strona } from "../model";
 import { odOdcinka, ODSTEP_SERII } from "../pomoc";
 import type { Dru, Plan, Wzn, Zaw } from "../stan";
@@ -35,7 +36,7 @@ export function ruch(g: GraHali, D: Dru) {
 /** Kto naciska na piłkę: najszybciej dobiegnie od strony bramki; bez przeskakiwania między zawodnikami. */
 function doskakuje(g: GraHali, D: Dru, ma: boolean) { const o = g.wl ?? g.trzyma, k = D.kier; if (ma && o) { D.press = D.aseku = null; return; } let a: Zaw | null = null, qa = 1e9; for (const z of D.z) { if (z.poza || z.br || z.stun >= 0.25) continue; const q = (o ? czasDo(z, o.c.p[0] + o.c.v[0] * 0.3, o.c.p[1] + o.c.v[1] * 0.3) + (z.c.p[0] * k > o.c.p[0] * k + 0.6 ? 0.55 : 0) + (z.kryje && z.kryje !== o.id ? 0.12 : 0) : z.prz.t - (z === g.adresat ? 0.4 : 0)) - (z === D.press ? 0.24 : 0); if (q < qa) { qa = q; a = z; } } D.press = a; }
 /** Bieg na spotkanie piłki; do wysokiej — w miejsce, gdzie da się ją zgasić klatką albo zagrać głową. */
-export function doPilki(g: GraHali, z: Zaw) { const p = z.prz, c = z.c, d = H(p.x - c.p[0], p.z - c.p[1]), T = g.tor; if (g.b.p[1] > 1.5) for (let i = 1; i < 18; i++) { const y = T[i * 4 + 1]; if (y > 1.55 && y < z.wzrost / 100 + 0.35) { const x = T[i * 4], w = T[i * 4 + 2], t = i * 0.1 - (g.t - g.torT); if (czasDo(z, x, w) < t + 0.12) { g.idz(z, x, w, kl(H(x - c.p[0], w - c.p[1]) / Math.max(0.12, t), 1, 9), 1); if (g.odl(z, x, w) < 0.8 && t < 0.4 && y > 1.7) g.wyskocz(z, Math.max(0.02, t), y); return; } } if (y < 1.2) break; } g.idz(z, p.x, p.z, d < 0.35 ? 0.8 : kl(d / Math.max(0.12, p.t - 0.04), 2.2, 9), 1); }
+export function doPilki(g: GraHali, z: Zaw) { if (zacznijSzczupak(g, z, "futsal", HX)) return; const p = z.prz, c = z.c, d = H(p.x - c.p[0], p.z - c.p[1]), T = g.tor; if (g.b.p[1] > 1.5) for (let i = 1; i < 18; i++) { const y = T[i * 4 + 1]; if (y > 1.55 && y < z.wzrost / 100 + 0.35) { const x = T[i * 4], w = T[i * 4 + 2], t = i * 0.1 - (g.t - g.torT); if (czasDo(z, x, w) < t + 0.12) { g.idz(z, x, w, kl(H(x - c.p[0], w - c.p[1]) / Math.max(0.12, t), 1, 9), 1); if (g.odl(z, x, w) < 0.8 && t < 0.4 && y > 1.7) g.wyskocz(z, Math.max(0.02, t), y); return; } } if (y < 1.2) break; } g.idz(z, p.x, p.z, d < 0.35 ? 0.8 : kl(d / Math.max(0.12, p.t - 0.04), 2.2, 9), 1); }
 
 /** Miejsce roli w ustawieniu 3–1 przy piłce w (bx, bz), układ ataku: 0 — asekuracja za piłką, 1 i 2 — lewy i prawy tor (po przeciwnej stronie piłki schodzi na
  *  dalszy słupek), 3 — pivot. Miejsca przesuwają się płynnie z piłką, więc nikt nie biega przez pół boiska po każdym podaniu. */

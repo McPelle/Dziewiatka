@@ -1,5 +1,6 @@
 // SI bez piłki: blok drużyny (linia obrony, długość, szerokość — z taktyki silnika), krycie wg zagrożenia, doskok i asekuracja,
 // kontrpressing, wychodzenie na pozycję, wbiegnięcia za linię obrony, miejsca przy stałych fragmentach.
+import { zacznijSzczupak } from "../ruch/wybor";
 import type { Dru, Gra, Zaw } from "./gra";
 import { czasDo, H, HX, HZ, kl, KOLO, lin, POLE_KARNE, POLE_KARNE_Z, rampa, STROJ, um, wartosc, znak, type P2, type Strona } from "./model";
 
@@ -51,7 +52,7 @@ function walkaWGorze(g: Gra, D: Dru, pola: Zaw[], ma: boolean): Zaw[] {
 }
 /** Bieg na spotkanie piłki: tyle tempa, ile trzeba, w ostatnich metrach zwolnienie; w górze — miejsce i chwila wyskoku. */
 export function doPilki(g: Gra, z: Zaw, spokojnie = false) {
-  const T = g.tor, wys = zasiegGlowy(z); let i0 = -1; // pierwszy punkt toru w zasięgu głowy, zanim piłka spadnie do nóg
+  if (zacznijSzczupak(g, z, "11", HX)) return; const T = g.tor, wys = zasiegGlowy(z); let i0 = -1; // pierwszy punkt toru w zasięgu głowy, zanim piłka spadnie do nóg
   for (let i = 1; i < 26; i++) { const y = T[i * 4 + 1]; if (y > 1.5 && y < wys) { i0 = i; break; } if (y < 1.2) break; }
   if (i0 > 0) { const x = T[i0 * 4], y = T[i0 * 4 + 1], w = T[i0 * 4 + 2], t = i0 * 0.1 - (g.t - g.torT); if (czasDo(z.c, x, w) <= t + 0.18) { const d = H(x - z.c.p[0], w - z.c.p[1]); g.idz(z, x, w, kl(d / Math.max(0.12, t), 1.2, 9.6), 1); if (d < 1.1 && t < 0.5) g.wyskocz(z, Math.max(0.02, t), y, null); return; } }
   const p = z.prz, d = H(p.x - z.c.p[0], p.z - z.c.p[1]); g.idz(z, p.x, p.z, spokojnie ? kl(2 + d * 0.3, 2, 5) : d < 0.4 ? 1 : kl(d / Math.max(0.15, p.t - 0.05), 2.4, 9.9), spokojnie ? 0.35 : 1);

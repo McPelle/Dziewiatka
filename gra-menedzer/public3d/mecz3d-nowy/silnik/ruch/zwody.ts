@@ -14,7 +14,7 @@ const zakr = (x: number, a: number, b: number, m: number) => (x < a ? Math.max(0
 
 /** Waga triku w tej sytuacji; zero — nie da się albo nie ma sensu. */
 export function wagaTriku(id: string, dys: Dysc, v: number, dryb: number, s: SytZwodu): number {
-  const W = TRIKI[id]; if (s.tylko && s.tylko !== id) return 0; let w = WAGI[id][NR[dys]] * zakr(v, W.v[0], W.v[1], 1.2), q = s.rywal; const nawrot = Math.abs(W.kat[0]) > 100; if (w <= 0) return 0; if (nawrot !== s.cofa) return s.cofa ? 0 : id.startsWith("nawrot") ? w * (q && q[1] > 0.3 && q[1] < 1.3 && s.zaNim < 3 ? 0.5 : 0.03) : 0;
+  const W = TRIKI[id], tylko = s.tylko ?? (globalThis as { __trik?: string }).__trik /* próby: jeden trik */; if (tylko) return tylko === id ? 1 : 0; let w = WAGI[id][NR[dys]] * zakr(v, W.v[0], W.v[1], 1.2), q = s.rywal; const nawrot = Math.abs(W.kat[0]) > 100; if (w <= 0) return 0; if (nawrot !== s.cofa) return s.cofa ? 0 : id.startsWith("nawrot") ? w * (q && q[1] > 0.3 && q[1] < 1.3 && s.zaNim < 3 ? 0.5 : 0.03) : 0;
   /* trudne triki robią tylko ci, którzy umieją */ const um0 = dryb * 1.12 - W.trud; w *= um0 > 0 ? 1 + 0.6 * um0 : Math.exp(um0 * 7); if (s.trudny) w *= W.trud * W.trud * 6;
   if (id === "siatka") w *= q && q[1] > 0.6 && q[1] < 1.9 && Math.abs(q[0]) < 0.5 ? 2.2 : 0; if (id === "puszczenieBokiem") w *= q && q[1] > 0.5 && q[1] < 2.2 && s.zaNim > 6 ? 1.6 : 0; if (W.rodz === "fałszywy strzał") w *= s.dg < (dys === "11" ? 24 : 13) ? 1.8 : 0.15; if (id === "stopStart") w *= v > 2.5 && q && q[1] < 1.4 ? 1.3 : 0.5; return w;
 }

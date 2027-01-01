@@ -1,6 +1,7 @@
 // GŁOWA PLAŻY: ustawienie 1-2-1 (ostatni, dwa skrzydła, napastnik tyłem do bramki), gra górą na napastnika, podniesienie piłki i wolej, przewrotka, strzał
 // z każdego miejsca (także bramkarza i prosto z rozpoczęcia), obrona każdy swego z odległości, wolne bez muru wykonuje sfaulowany.
 // Przepisy: Beach Soccer Laws of the Game 2024/25. Liczby SP — MODEL strojony meczami.
+import { zacznijSzczupak } from "../../ruch/wybor";
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, rampa, sig, um, znak, type P2, type Strona } from "../model";
 import { odOdcinka, ODSTEP_SERII } from "../pomoc";
 import type { Dru, Plan, Wzn, Zaw } from "../stan";
@@ -11,7 +12,7 @@ import { czasDo, klad, naWysokosci, podnies, wslizg, zwod } from "./mechanika";
 export const SP = {
   strzal: 0.26, utrzymanie: 0.034, luz: 0.92, strata: 1, /** warta chwila spokoju z piłką */ spokoj: 0.006,
   /** jak często ktoś zrywa się do biegu [na sekundę]; dochodzenie na miejsce, przesuwanie się [m/s] */ zryw: [0.08, 0.22] as P2, dojscie: 3, przesuw: 1.8,
-  /** skłonność do przewrotki, woleja, główki przy piłce na wysokości */ przewrotka: 0.66, wolej: 0.16, glowa: 0.42,
+  /** skłonność do przewrotki, woleja, główki przy piłce na wysokości */ przewrotka: 0.54, /** nożyce w locie */ nozyce: 0.16, wolej: 0.16, glowa: 0.42,
   /** bramkarz strzela zamiast wyrzucać; strzał prosto z rozpoczęcia */ brStrzela: 0.07, zRozpoczecia: 0.4,
 };
 interface Opcja { w: number; p: number; plan: Plan; podnies?: boolean }
@@ -33,14 +34,14 @@ export function ruch(g: GraPlazy, D: Dru) {
 /** Co zrobi z nadlatującą piłką i gdzie ma na nią czekać: przewrotka tyłem do bramki, wolej, główka albo gaszenie klatką i udem. */
 function zamiar(g: GraPlazy, z: Zaw, adresat: boolean): NonNullable<Zaw["zam"]> {
   const k = g.dr[z.sd].kier, los = g.los, nr = g.nrDotk, przyj = { nr, co: "przyjecie" as const, y: 0.95 }; if (g.ost?.sd !== z.sd) return czyGlowa(g, z) ? { nr, co: "glowa", y: Math.min(z.wzrost / 100 + 0.12, 2.05) } : przyj; const m = naWysokosci(g, 1.5) ?? naWysokosci(g, 0.7); if (!m) return przyj; const dg = H(HX - m.x * k, m.z), chce = g.chceGola(z), kat = Math.abs(m.z) < 7.5; if (!adresat && dg > 9) return przyj; if (g.scen && !chce && los.szansa(0.5)) return przyj;
-  const T = g.tor; let naj = 0; for (let i = 0; i < 12; i++) naj = Math.max(naj, T[i * 4 + 1]); if (dg < 12 && kat) { const tyl = z.c.h[0] * k < 0.2 ? 1 : 0.45, c = SP.przewrotka * tyl * lin(0.35, 1.25, um(z.u.tech * 0.6 + z.u.skocz * 0.4)) * rampa(naj, 1.5, 2.1) * (chce ? 1.6 : 1); if (dg > 2.5 && los.szansa(c)) return { nr, co: "przewrotka", y: 1.5 }; if (dg < 7.5 && naj > 1.8 && los.szansa(SP.glowa)) return { nr, co: "glowa", y: Math.min(z.wzrost / 100 + 0.1, 1.98) }; if (los.szansa(SP.wolej * lin(0.6, 1.2, um(z.u.wyk)))) return { nr, co: "wolej", y: 0.68 }; }
+  const T = g.tor; let naj = 0; for (let i = 0; i < 12; i++) naj = Math.max(naj, T[i * 4 + 1]); if (dg < 12 && kat) { const tyl = z.c.h[0] * k < 0.2 ? 1 : 0.45, c = SP.przewrotka * tyl * lin(0.35, 1.25, um(z.u.tech * 0.6 + z.u.skocz * 0.4)) * rampa(naj, 1.5, 2.1) * (chce ? 1.6 : 1); if (dg > 2.5 && los.szansa(c)) return { nr, co: "przewrotka", y: 1.5 }; if (dg > 2 && naj > 1.5 && los.szansa(SP.nozyce * lin(0.3, 1.3, um(z.u.tech * 0.5 + z.u.skocz * 0.5)))) return { nr, co: "nozyce", y: 1.22 }; if (dg < 7.5 && naj > 1.8 && los.szansa(SP.glowa)) return { nr, co: "glowa", y: Math.min(z.wzrost / 100 + 0.1, 1.98) }; if (los.szansa(SP.wolej * lin(0.6, 1.2, um(z.u.wyk)))) return { nr, co: "wolej", y: 0.68 }; }
   return dg < 14 && los.szansa(0.05) ? { nr, co: "wolej", y: 0.66 } : przyj;
 }
 const czyGlowa = (g: GraPlazy, z: Zaw) => { const m = naWysokosci(g, 1.75); return !!m && czasDo(z, m.x, m.z, 0.05) < m.t + 0.12; };
 /** Bieg na spotkanie piłki; w powietrzu — dokładnie tam, gdzie będzie na wysokości zamierzonego uderzenia, i na czas. */
 export function doPilki(g: GraPlazy, z: Zaw, adresat: boolean) {
-  const c = z.c, los = g.los; if (g.b.p[1] > 0.7 || g.b.v[1] > 1.5) { if (z.zam?.nr !== g.nrDotk) z.zam = zamiar(g, z, adresat); const q = z.zam, m = naWysokosci(g, q.y); if (m) { const k = g.dr[z.sd].kier, gx = HX * k, dx = gx - m.x, n = H(dx, m.z) || 1, ux = dx / n, uz = -m.z / n, za = q.co === "wolej" ? 0.42 : q.co === "przyjecie" ? 0.2 : 0.05, x = m.x - ux * za, w = m.z - uz * za, d = H(x - c.p[0], w - c.p[1]), zdazy = czasDo(z, x, w) < m.t + 0.16;
-      if (zdazy) { g.idz(z, x, w, kl(d / Math.max(0.12, m.t - 0.06), 0.6, 7), 1); if (q.co === "przewrotka" && m.t < 0.5 && m.t > 0.2 && d < 0.55 && g.wolny(z)) { g.licz("~przewrotka"); g.kopnij(z, { ...planStrzalu(g, z, n), styl: "przewrotka", wolej: true, zPierwszej: true, sila: kl(0.5 + 0.03 * n + los.g() * 0.1, 0.3, 1) }, m.t); } else if (q.co === "wolej" && m.t < 0.32 && m.t > 0.1 && d < 0.5 && g.wolny(z)) g.kopnij(z, { ...planStrzalu(g, z, n), styl: "wolej", wolej: true, zPierwszej: true }, m.t); else if (q.co === "glowa" && m.t < 0.42 && d < 0.75) g.wyskocz(z, Math.max(0.02, m.t), q.y, n < 9.5 && g.ost?.sd === z.sd); return; }
+  if (zacznijSzczupak(g, z, "plaza", HX)) return; const c = z.c, los = g.los; if (g.b.p[1] > 0.7 || g.b.v[1] > 1.5) { if (z.zam?.nr !== g.nrDotk) z.zam = zamiar(g, z, adresat); const q = z.zam, m = naWysokosci(g, q.y); if (m) { const k = g.dr[z.sd].kier, gx = HX * k, dx = gx - m.x, n = H(dx, m.z) || 1, ux = dx / n, uz = -m.z / n, za = q.co === "wolej" ? 0.42 : q.co === "nozyce" ? 0.36 : q.co === "przyjecie" ? 0.2 : 0.05, x = m.x - ux * za, w = m.z - uz * za, d = H(x - c.p[0], w - c.p[1]), zdazy = czasDo(z, x, w) < m.t + 0.16;
+      if (zdazy) { g.idz(z, x, w, kl(d / Math.max(0.12, m.t - 0.06), 0.6, 7), 1); if (q.co === "przewrotka" && m.t < 0.5 && m.t > 0.2 && d < 0.55 && g.wolny(z)) { g.licz("~przewrotka"); g.kopnij(z, { ...planStrzalu(g, z, n), styl: "przewrotka", wolej: true, zPierwszej: true, sila: kl(0.5 + 0.03 * n + los.g() * 0.1, 0.3, 1) }, m.t); } else if (q.co === "nozyce" && m.t < 0.46 && m.t > 0.27 && d < 0.6 && g.wolny(z)) g.kopnij(z, { ...planStrzalu(g, z, n), styl: "wolej", wolej: true, zPierwszej: true, rodzaj: "nozyceLot" }, m.t); else if (q.co === "wolej" && m.t < 0.32 && m.t > 0.1 && d < 0.5 && g.wolny(z)) g.kopnij(z, { ...planStrzalu(g, z, n), styl: "wolej", wolej: true, zPierwszej: true }, m.t); else if (q.co === "glowa" && m.t < 0.42 && d < 0.75) g.wyskocz(z, Math.max(0.02, m.t), q.y, n < 9.5 && g.ost?.sd === z.sd); return; }
       if (q.co !== "przyjecie") z.zam = { nr: g.nrDotk, co: "przyjecie", y: 0.95 }; } }
   const p = z.prz, d = H(p.x - c.p[0], p.z - c.p[1]); g.idz(z, p.x, p.z, d < 0.35 ? 0.6 : kl(d / Math.max(0.12, p.t - 0.04), 1.8, 7), 1);
 }

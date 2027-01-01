@@ -34,6 +34,8 @@ Postać stoi w zerze: **x w lewo, y do tyłu (przód to −y), z w górę**. Met
 `Ruch` ma długość `T` [s] i:
 - **tory**: każda liczba ma własne chwile i przechodzi gładko (splajn bez przestrzeleń, więc postawiona stopa stoi),
 - **uchwyty** (`rece.l`, `rece.r`): dłoń trzymana w miejscu. Kotwica: `glowa`, `barki`, `biodra`, `kolano`, `kolanoDrugie`, `ziemia`, `swiat`, `cel` (kolega, piłka, trybuny). Miejsce to [bok, góra, przód]; do tego łokieć, kierunek palców i wnętrza dłoni, kształt dłoni, drganie. Następny uchwyt przejmuje rękę od poprzedniego po łuku,
+  - **Dłoń na ciele** (kotwice `tulow`, `czaszka`, `udo`, `reka`): miejsce to [kąt od przodu w stronę tej ręki °, wysokość w spoczynku m, odstęp m], a dla `reka` [0..1 ramię, 1..2 przedramię drugiej ręki, kąt °, odstęp m]. Dłoń leży na stroju tej osoby (z jej budową), wnętrzem do ciała (`grzbiet: true`: grzbietem), palce idą w stronę `palce` i zginają się po powierzchni, kciuk sam szuka miejsca. Przykłady: biodro `[98, 1.10, 0]`, kark `[136, 1.683, 0]`, czoło `[2, 1.815, 0]`, udo nad kolanem `[14, 0.655, 0]`.
+  - Każda ręka omija tułów, głowę, uda i drugą rękę: najpierw obraca się łokieć, potem odsuwa nadgarstek. Nie trzeba o to dbać w części ruchu, ale łokieć (`lok`) warto podać po stronie, po której naprawdę jest.
 - **wzrok**: na co patrzy od danej chwili (nazwa punktu albo miejsce),
 - **drobne**: oddech i kołysanie,
 - **lot**: od odbicia do lądowania miednica leci jak rzucony kamień,
@@ -83,7 +85,14 @@ Nowe i dotychczasowe ruchy mają wyglądać tak samo dobrze:
 - ruch z ciężarem: ugięcie przed wyskokiem, lot po paraboli, amortyzacja przy lądowaniu,
 - przed oddaniem: nowy i stary ruch obok siebie, klatka po klatce. Jeśli widać, który jest starszy, ruch wraca do poprawki.
 
+## Zajęte ręce
+
+Część, która sama prowadzi dłonie (na kolanach, rozciąganie, gotowość), ma `ma: ["zajeteRece"]` i `bez: ["rece"]`; zwykłe części rąk mają odwrotnie, więc nie wejdą jednocześnie. `k.dolu(...)` schodzi całym ciałem niżej, dokładając się do tego, co robią nogi.
+
 ## Próby
+
+- **Przenikanie** (`arkusz-ruchu.mjs --przenikanie --osoba=sredni,krepy,niski,szczuply czesc:…`): na siatkach prawdziwej postaci w stroju mierzy, jak głęboko dłoń i przedramię wchodzą w koszulkę, spodenki i głowę. Próg 6 mm.
+- **Prawdziwe postacie**: `arkusz-ruchu.mjs --osoba=… --stroj=11|futsal|plaza` (kilkanaście sekund) i `pracownia.mjs` (otwarty mecz, do którego wkłada się nowe ruchy bez budowania).
 ```
 node narzedzia/test-ruchu.mjs                 # zgodność z klipami studia, odczyt pozy, 10 000 złożonych ruchów, koszt
 node narzedzia/arkusz-ruchu.mjs --plik=k.jpg czesc:biodra czekanie:trener:7

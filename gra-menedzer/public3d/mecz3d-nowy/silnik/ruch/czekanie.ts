@@ -1,9 +1,10 @@
 // CZEKANIE: co robi człowiek, gdy stoi — zawodnik w przerwie w grze, sędzia, trener, rezerwowy, medyk, podający, fotograf, kibic przy barierce. Nic tu nie jest gotową scenką: składacz bierze osobno nogi, tułów, ręce i wzrok.
 // Kto co robi i jak często, zależy od roli, pogody, zmęczenia i wyniku. Wielkości kątów i odległości: MODEL (stanie na jednej nodze i przenoszenie ciężaru co kilka–kilkanaście sekund to zwykłe stanie człowieka).
-import type { Czesc, Kladka } from "./skladacz";
-import type { Dlon, Kotwa, Par, Poza, Uchwyt } from "./pozy";
+import type { Cechy, Czesc, Kladka } from "./skladacz";
+import type { Dlon, Drobne, Kotwa, Par, Poza, Uchwyt } from "./pozy";
 
 export interface Sytuacja { rola: "zawodnik" | "bramkarz" | "sedzia" | "trener" | "sztab" | "rezerwowy" | "podajacy" | "media" | "kibic"; /** 0..1 */ zmecz: number; zimno: number; goraco: number; deszcz: number; /** 0 spokój … 1 końcówka na styku */ napiecie: number; /** −1 przegrywa, 1 prowadzi */ nastroj: number; podloze: "trawa" | "parkiet" | "piasek"; /** coś trzyma w rękach */ zajete?: "l" | "r" | "obie"; /** na co można patrzeć (nazwy punktów podaje scena) */ widzi: readonly string[] }
+/** Stan meczu dla tych, których silnik gry nie prowadzi: sędziowie, trenerzy, rezerwowi. Uzupełnia go odgrywacz. */ export const sytuacjaMeczu: { zimno: number; goraco: number; deszcz: number; napiecie: number; /** gole drużyny 0 minus gole drużyny 1 i jaka część meczu za nami */ roznica: number; czesc: number; podloze: Sytuacja["podloze"]; los: string } = { zimno: 0, goraco: 0, deszcz: 0, napiecie: 0.3, roznica: 0, czesc: 0, podloze: "trawa", los: "" };
 type K = Kladka<Sytuacja>; type C = Czesc<Sytuacja>; type W3 = [number, number, number];
 const S = (zn: number) => (zn > 0 ? "L" : "R"), st = (zn: number, o: Record<string, number>): Poza => { const p: Poza = {}; for (const k in o) p[`${S(zn)}_${k}` as Par] = o[k]; return p; }, r2 = (k: K, x: number, r: number) => k.los.kolo(x, r);
 /** stopa na swoim miejscu: rozkrok i palce na zewnątrz po swojemu */ const stopa = (k: K, zn: number, dx = 0, dy = 0, dyaw = 0): Poza => st(zn, { gx: zn * (0.118 + k.c.rozkrok + dx), gy: -0.13 + dy, yaw: zn * (k.c.stopy + dyaw) });
@@ -81,3 +82,5 @@ export const WZROK: readonly C[] = [
   { id: "przedSiebie", grupa: "glowa", waga: 2, czas: [1, 4], daj: (k) => { k.wzrok.push({ od: k.od, cel: [k.los.kolo(0, 6), -12, k.los.od(1, 2.2)], sila: k.los.od(0.5, 0.9) }); } },
 ];
 export const CZEKANIE: readonly C[] = [...NOGI, ...TULOW, ...RECE, ...WZROK]; export const GRUPY = ["nogi", "tulow", "rece", "glowa"] as const;
+
+/** Oddech i kołysanie: po wysiłku głębszy i szybszy oddech (spoczynek ok. 15, po biegu 35–45 oddechów na minutę). */ export const drobneCzekania = (c: Cechy, s: Sytuacja): Omit<Drobne, "faza"> => ({ oddech: [0.9 + 2.3 * s.zmecz, c.oddech * (1 + 1.5 * s.zmecz)], kolys: [0.008, 0.007, 0.11 + 0.05 * c.niepokoj] });

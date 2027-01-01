@@ -4,7 +4,7 @@ import type { CialoPoz } from "../silnik/ruch/cialoPoz";
 import { AKCJE } from "../silnik/ruch/akcjeStudia";
 import { kroki, lustro, ulozRuch, Uklad, type Ruch } from "../silnik/ruch/pozy";
 import { BezPowtorek, cechy, Los, zloz } from "../silnik/ruch/skladacz";
-import { CZEKANIE, GRUPY, type Sytuacja } from "../silnik/ruch/czekanie";
+import { CZEKANIE, drobneCzekania, GRUPY, type Sytuacja } from "../silnik/ruch/czekanie";
 import { pilkaWzoru, ulozUderzenie, WZORY } from "../silnik/ruch/uderzenia";
 import { ulozWstawanie } from "../silnik/ruch/wstawanie";
 import { pilkaTriku, planTriku, ulozTrik } from "../silnik/ruch/triki";
@@ -15,7 +15,7 @@ export const dodaj = (n: string, f: (arg: string) => Obraz) => { W[n] = f; };
 dodaj("studio", (a) => { const p = a.endsWith("P") && AKCJE[a.slice(0, -1)]?.lustro, q = AKCJE[a] ?? AKCJE[a.slice(0, -1)]; const K = kroki(q.p); return { nazwa: a, ruch: ulozRuch(p ? lustro(K) : K, q.k / 30, { lot: q.lot, lezy: !!q.lezy }) }; });
 const SYT: Sytuacja = { rola: "zawodnik", zmecz: 0.3, zimno: 0, goraco: 0, deszcz: 0, napiecie: 0.4, nastroj: 0, podloze: "trawa", widzi: ["pilka", "kolega", "trybuny", "rywal"] };
 /** czekanie:rola:ziarno[:cecha=liczba…] — całe ułożone czekanie; czesc:id[:ziarno] — jedna część na stojącym */
-dodaj("czekanie", (a) => { const [rola, z, ...o] = a.split(":"), s = { ...SYT, rola: (rola || "zawodnik") as Sytuacja["rola"] }; for (const q of o) { const [k, v] = q.split("="); (s as unknown as Record<string, number>)[k] = Number(v); } const w = new BezPowtorek().nowy("x", (i) => zloz(`${z}|${i}`, 12, CZEKANIE, GRUPY, cechy({ id: `os${z}` }), s)); return { nazwa: `${rola} ${z}`, ruch: w.ruch, gdzie: GDZIE }; });
+dodaj("czekanie", (a) => { const [rola, z, ...o] = a.split(":"), s = { ...SYT, rola: (rola || "zawodnik") as Sytuacja["rola"] }; for (const q of o) { const [k, v] = q.split("="); (s as unknown as Record<string, number>)[k] = Number(v); } const w = new BezPowtorek().nowy("x", (i) => zloz(`${z}|${i}`, 12, CZEKANIE, GRUPY, cechy({ id: `os${z}` }), s, { drobne: drobneCzekania(cechy({ id: `os${z}` }), s) })); return { nazwa: `${rola} ${z}`, ruch: w.ruch, gdzie: GDZIE }; });
 dodaj("czesc", (a) => { const [id, z] = a.split(":"), q = CZEKANIE.find((c) => c.id === id)!, s = { ...SYT, zimno: 0.5, zmecz: 0.5 }; const w = zloz(`cz|${id}|${z ?? 1}`, Math.min(q.czas[1], 4), [{ ...q, kiedy: undefined, czas: [Math.min(q.czas[0], 3.5), Math.min(q.czas[1], 4)] }, ...CZEKANIE.filter((c) => c.id === "rowno" && q.grupa !== "nogi")], q.grupa === "nogi" ? ["nogi"] : ["nogi", q.grupa], cechy({ id: `os${z ?? 1}` }), s); return { nazwa: id, ruch: w.ruch, gdzie: GDZIE }; });
 /** trzyma:kotwica:p:palce:łokieć[:kształt[:czym[:kat]]] — sama dłoń w miejscu, do ustawiania: liczby po przecinku, np. trzyma:tulow:98,1.1,0:0,-0.34,1:1,0.05,-0.55:otwarta:dlon; dwie ręce tak samo, `reka` bierze drugą rękę na biodrze */
 dodaj("trzyma", (a) => { const [kotw, p, pal, lok, dl = "otwarta", czym = "dlon", kat] = a.split(":"), L = (x: string) => x.split(",").map(Number) as [number, number, number], u = (z = {}) => ({ od: -1, do: 9, doj: 0, odj: 0, kotw: kotw as "tulow", p: L(p), lok: L(lok), dlon: dl as "otwarta", palce: L(pal), czym: czym as "dlon", ...(kat ? { kat: Number(kat) } : {}), ...z }), k = new Uklad(); return { nazwa: a, ruch: k.ruch(2, { rece: { l: [u()], r: [kotw === "reka" ? u({ kotw: "tulow", p: [98, 1.1, 0], palce: [0, -0.34, 1], lok: [1, 0.05, -0.55] }) : u()] } }), gdzie: GDZIE }; });

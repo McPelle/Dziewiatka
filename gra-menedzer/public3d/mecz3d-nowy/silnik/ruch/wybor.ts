@@ -2,7 +2,7 @@
 // (docs/RUCHY_TRZY_DYSCYPLINY.md): na plaży najwięcej w powietrzu, w hali szpic i gra przy ziemi, na dużym boisku po trochu wszystkiego. Waga × sytuacja × umiejętności; czego nie da się zrobić w tej sytuacji, ma zero.
 // Losuje z własnego ziarna (osoba, dotknięcie, chwila), więc nie przesuwa losów silnika: mecz z ziarna ma ten sam przebieg.
 import { um } from "../gra/model";
-import type { Akcja, StanMeczu, Zaw } from "../gra/stan";
+import type { Akcja, Plan, StanMeczu, Zaw } from "../gra/stan";
 import { Los } from "./skladacz";
 
 export type Dysc = "11" | "futsal" | "plaza"; type Trojka = readonly [number, number, number]; const NR: Record<Dysc, number> = { "11": 0, futsal: 1, plaza: 2 };
@@ -43,5 +43,14 @@ export function nadajRodzaj(g: StanMeczu, z: Zaw, d: Dysc): void {
   else if (plan.typ === "podcinka") r = p[1] < 0.34 ? "podcinka" : z_(POWIETRZE); else if (/^(strzal|technicznie)$/.test(plan.typ)) r = p[1] > 0.17 ? z_(POWIETRZE) ?? "wolejWprost" : plan.styl === "szpic" ? "szpic" : plan.typ === "technicznie" || plan.styl === "wewn" ? (los.szansa(0.12 * (0.5 + s.tech)) ? "zewnetrzna" : "wewnetrzna") : z_(ZIEMIA);
   else r = z_(/^(podanie|prostopadle)$/.test(plan.typ) ? PODANIE : GORA); if (!r) return; a.rodzaj = r; (g as StanMeczu & { licz?(k: string): void }).licz?.(`~u:${a.r === "glowka" || !plan ? "głowa" : /^(strzal|technicznie|podcinka)$/.test(plan.typ) ? "strzał" : "podanie"} ${r}`); const q = PO_UPADKU[r]; if (q) { a.lezy = q.jak; a.czasLezy = q.czas[n] * los.od(0.9, 1.12); }
 }
+/** SZCZUPAK: decyzja 0,3–0,42 s przed piłką, bo ciało musi się położyć w powietrzu. Podanie kolegi leci na wysokości 0,5–1,3 m, za daleko przed zawodnikiem, żeby zdążył stanąć przy niej na nogach. Raz na piłkę, z własnego ziarna. Zwraca true, gdy ruszył. */
+const SZCZUPAK: Record<Dysc, { ile: number; dg: number }> = { "11": { ile: 0.5, dg: 13 }, futsal: { ile: 0.06, dg: 7 }, plaza: { ile: 0.34, dg: 10 } }, pytani = new WeakMap<Zaw, number>();
+export function zacznijSzczupak(g: StanMeczu, z: Zaw, d: Dysc, HX: number): boolean {
+  const c = z.c, k = g.dr[z.sd].kier, hx = c.h[0], hz = c.h[1], w = SZCZUPAK[d]; if (z.br || z.a || z.stun > 0 || hx * k < 0.3 || g.ost?.sd !== z.sd || g.ost === z || g.torT < 0 || pytani.get(z) === g.nrDotk || g.b.p[1] < 0.4) return false; const t0 = g.t - g.torT, T = g.tor;
+  for (const za of [0.3, 0.36, 0.42]) { const i = (za + t0) * 10, j = Math.floor(i), u = i - j; if (j < 0 || j * 4 + 7 >= T.length) return false; const q = (n: number) => T[j * 4 + n] + (T[j * 4 + 4 + n] - T[j * 4 + n]) * u, x = q(0), y = q(1), o = q(2); if (y < 0.5 || y > 1.3) continue; const rx = x - c.p[0], rz = o - c.p[1], przod = rx * hx + rz * hz, bok = Math.abs(rx * hz - rz * hx), v = (przod - 0.82) / za; if (bok > 0.45 || v < 1.8 || v > 6.8 || H(HX * k - x, o) > w.dg) continue;
+    pytani.set(z, g.nrDotk); const los = new Los(`${z.id}|${g.nrDotk}|szczupak`), um0 = 0.5 * um(z.u.skocz) + 0.5 * um(z.u.glow); if (!los.szansa(w.ile * (0.45 + um0))) return false; const n = H(rx, rz) || 1, ux = rx / n, uz = rz / n; c.v = [ux * v, uz * v]; c.cel = [c.p[0] + ux * 4, c.p[1] + uz * 4]; c.celV = v; c.h = [ux, uz];
+    z.a = { r: "glowka", t: 0, kontakt: za, koniec: za + 0.5, plan: { typ: "strzal", cel: [HX * k, los.od(0.15, 1.5), los.kolo(0, 2.8)], sila: 0.75, zPierwszej: true, rodzaj: "szczupak" } as Plan, zrobione: false, rodzaj: "szczupak", lezy: "brzuch", czasLezy: PO_UPADKU.szczupak.czas[NR[d]] * los.od(0.9, 1.12) }; (g as StanMeczu & { licz?(k: string): void }).licz?.("~u:głowa szczupak"); g.zd.push({ r: "wyskok", kto: z }); return true; } return false;
+}
+/** Czy piłka jest tam, gdzie w szczupaku będzie czoło: przed ciałem i nisko. */ export const przySzczupaku = (a: { r: string; rodzaj?: string; kontakt?: number; t: number }, y: number, d: number): boolean | null => (a.rodzaj !== "szczupak" ? null : y > 0.35 && y < 1.55 && d > 0.3 && d < 1.3 && a.t >= (a.kontakt ?? 0) - 0.06);
 /** Piłka w górze, a zawodnik tyłem do bramki: czy zamiast główki próbuje przewrotki (duże boisko i hala; na plaży decyduje jej własny silnik). */
 export function chcePrzewrotke(g: StanMeczu, z: Zaw, za: number, y: number, d: "11" | "futsal", dg: number): boolean { const k = g.dr[z.sd].kier, t = um(z.u.tech) * 0.6 + um(z.u.skocz) * 0.4; if (za < 0.3 || za > 0.55 || y < 1.35 || y > 2.15 || dg > (d === "11" ? 15 : 9) || z.c.h[0] * k > -0.25 || t < 0.45) return false; return new Los(`${z.id}|${g.nrDotk}|przewrotka`).szansa((d === "11" ? 0.16 : 0.03) * (0.4 + 1.2 * t)); }

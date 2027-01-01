@@ -2,7 +2,7 @@
 // i głową, strzela wolejem i przewrotką; po przewrotce i szczupaku leży się 1,5–2 s. Bramkarz broni bramkę 5,5 m rzutem na ręce i długo wstaje,
 // a jego strzał albo wyrzut to osobna broń. Rzut wolny bez muru, z kopczyka. Liczby MP — MODEL strojony meczami (--gra=plaza).
 import { odslonieta, pilkaWTriku, zacznijTrik } from "../../ruch/zwody";
-import { miejscePilki } from "../../ruch/wybor";
+import { miejscePilki, przySzczupaku } from "../../ruch/wybor";
 import { wyjscieBramkarza } from "../polecenia";
 import { predkosc, R, type StanPilki, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
 import { BY, BZ, H, HX, HZ, kl, lin, rampa, um, znak, type P2, type Strona } from "../model";
@@ -93,7 +93,7 @@ export function kontakty(g: GraPlazy) {
     if (o) { if (od > 0.95 && d < 0.6 && d < od - 0.15 && y < 1.2) { g.licz("~uciekła"); g.dotknal(z); o.stun = 0.2; o.cd = 0.4; o.niesie = false; z.st.odb++; g.dr[z.sd].st.odb++; g.podawal = g.przedPodaniem = null; g.zd.push({ r: "odbior", kto: z, komu: o, wslizg: false }); g.wez(z, true); return; } continue; }
     if (g.strzal && g.strzal.kto.sd === z.sd && predkosc(b) > 8) continue;
     if (g.strzal && !swoj && !z.br && rv > 8 && y < 1.75) { if (z.blokNr === g.nrDotk || g.spotkanie(z).t > 0.03) continue; z.blokNr = g.nrDotk; const p = d < 0.3 ? MP.blok.pewny : d > MP.blok.zasieg ? 0 : lin(MP.blok.pewny * 0.7, MP.blok.daleki, rampa(d, 0.3, MP.blok.zasieg)) * rampa(odKopu, 0.05, 0.28) * (y > 1 ? 0.5 : 1); if (g.losStrzalu === "gol" ? d < 0.1 : los.szansa(p)) { odbita(g, z); return; } continue; }
-    if (g.strzal && g.losStrzalu === "gol" && !swoj) continue; if (z.a?.r === "glowka" && !z.a.zrobione) { if (y > 1.3 && y < z.wzrost / 100 + 0.14 + c.y && d < 0.62) { zGlowy(g, walka(g, z)); return; } continue; }
+    if (g.strzal && g.losStrzalu === "gol" && !swoj) continue; if (z.a?.r === "glowka" && !z.a.zrobione) { if (przySzczupaku(z.a, y, d) ?? (y > 1.3 && y < z.wzrost / 100 + 0.14 + c.y && d < 0.62)) { zGlowy(g, walka(g, z)); return; } continue; }
     if (y > 1.95 || (z.zam?.nr === g.nrDotk && z.zam.co !== "przyjecie" && z === g.adresat && y > z.zam.y + 0.25)) continue; // czeka, aż piłka zejdzie na wysokość woleja albo przewrotki
     const zas = (z === g.adresat ? 0.9 : swoj ? 0.7 : lin(0.42, 0.66 + 0.1 * um(z.u.zwin), rampa(odKopu, 0.15, 0.5))) * (y > 1.45 ? 0.6 : y > 0.9 ? 0.75 : 1); if (d > zas || (d > 0.5 && g.spotkanie(z).t > 0.03)) continue;
     if (!swoj && odKopu < 3) { if (z.proba === g.nrDotk || odKopu < lin(0.3, 0.18, um(z.u.przew))) continue; z.proba = g.nrDotk; if (!los.szansa(kl(0.98 - rv * 0.034 + 0.35 * (um(z.u.przew) - 0.5) - 0.3 * rampa(d, 0.3, 0.7) + (g.scen ? (g.scen.gole[z.sd] > 0 ? 0.3 : g.scen.gole[1 - z.sd] > 0 ? -0.45 : 0) : 0), 0.05, 0.95))) { if (los.szansa(0.6)) { odbita(g, z); return; } continue; } } if (d < nd) { nd = d; naj = z; } }
