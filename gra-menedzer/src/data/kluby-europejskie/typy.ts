@@ -27,14 +27,16 @@ export interface OsobaKlubuEuro { imie: string; nazwisko: string; kraj?: string;
 /** Komplet stroju (rysowany generatorem 3D strojów — bez logotypów marek i sponsorów). */
 export interface KompletEuro {
   koszulka: string;          // kolor główny #rrggbb
-  wzor?: "gladki" | "pasy" | "pasyPoziome" | "polowki" | "szarfa" | "kratka" | "rekawy";
+  wzor?: "gladki" | "pasy" | "pasyPoziome" | "polowki" | "szarfa" | "kratka" | "rekawy" | "prazki" | "pasPiers" | "pasSrodek" | "gradient"; // pasPiers — pas przez pierś, pasSrodek — pas pionowy środkiem
   kolor2?: string;           // kolor wzoru / detali
   kolnierz?: "okragly" | "v" | "polo" | "stojka";
   spodenki: string;
   getry: string;
   opis?: string;
+  model?: ("spodenki" | "getry")[]; // części niepokazane w źródle, dobrane do koszulki
 }
-export interface StrojeEuro { sezon: string; domowy: KompletEuro; wyjazdowy: KompletEuro; trzeci?: KompletEuro; bramkarz?: KompletEuro[] }
+/** Brak kompletu w źródle = brak pola (podgląd i mecz układają go z barw klubu). */
+export interface StrojeEuro { sezon: string; domowy?: KompletEuro; wyjazdowy?: KompletEuro; trzeci?: KompletEuro; bramkarz?: KompletEuro[] }
 
 /** Pełny rekord klubu w grze (baza + uzupełnienia). */
 export interface KlubEuropejski {

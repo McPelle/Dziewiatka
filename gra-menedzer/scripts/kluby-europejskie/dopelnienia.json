@@ -178,6 +178,29 @@
   "miasto": {
    "v": "Dublin",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stroje": {
+   "v": {
+    "sezon": "2026",
+    "trzeci": {
+     "koszulka": "#f2c12e",
+     "wzor": "szarfa",
+     "kolor2": "#1f7d4a",
+     "kolnierz": "okragly",
+     "spodenki": "#1f7d4a",
+     "getry": "#f2c12e",
+     "opis": "Trzeci 2026",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/2634281970/shamrock-rovers-2026-third-kit-released.html",
+    "https://www.shamrockrovers.ie/news/new-2026-third-kit/ (z wyniku wyszukiwania)"
+   ],
+   "data": "2027-01-01"
   }
  },
  "ISL-vikingur-reykjavik": {
@@ -820,6 +843,1117 @@
   "pojemnosc": {
    "v": 2127,
    "zr": "https://www.uefa.com/uefaconferenceleague/match/2050334/ (UEFA, 2026/27)"
+  }
+ },
+ "SCO-kilmarnock": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasSrodek",
+     "kolor2": "#1f4fa8",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f6dc1e",
+     "kolor2": "#1f4fa8",
+     "kolnierz": "okragly",
+     "spodenki": "#1f4fa8",
+     "getry": "#f6dc1e",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#1b3568",
+     "kolor2": "#c39a4b",
+     "kolnierz": "okragly",
+     "spodenki": "#14264c",
+     "getry": "#14264c",
+     "opis": "Trzeci 2026/27"
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#6a2c91",
+      "kolor2": "#e85aa8",
+      "kolnierz": "okragly",
+      "spodenki": "#6a2c91",
+      "getry": "#6a2c91",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://kilmarnockfc.co.uk/news/introducing-our-2026-27-home-away-kits/",
+    "https://kilmarnockfc.co.uk/news/introducing-our-26-27-third-kit/",
+    "https://kilmarnockfc.co.uk/news/introducing-our-new-26-27-goalkeeper-kit/",
+    "https://www.footyheadlines.com/1459762421/kilmarnock-2026-27-home-away-kits-released.html",
+    "https://www.footyheadlines.com/8880836777/kilmarnock-26-27-third-kit-released.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "SCO-st-mirren": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#f4f4f4",
+     "wzor": "prazki",
+     "kolor2": "#141414",
+     "kolnierz": "v",
+     "spodenki": "#141414",
+     "getry": "#f4f4f4",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#d2ad6b",
+     "kolor2": "#141414",
+     "kolnierz": "polo",
+     "spodenki": "#141414",
+     "getry": "#d2ad6b",
+     "opis": "Wyjazdowy 2026/27"
+    }
+   },
+   "zr": [
+    "https://www.stmirren.com/all-news/6440-introducing-our-2026-27-home-kit",
+    "https://www.footyheadlines.com/5489488251/st-mirren-26-27-home-kit-released.html",
+    "https://www.footyheadlines.com/1948706156/st-mirren-26-27-away-kit-released.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "SUI-fc-luzern": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#1b2547",
+     "kolor2": "#c8a13a",
+     "kolnierz": "v",
+     "spodenki": "#1b2547",
+     "getry": "#1b2547",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasSrodek",
+     "kolor2": "#1b2547",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#c9a044",
+     "kolor2": "#1b2547",
+     "kolnierz": "polo",
+     "spodenki": "#1b2547",
+     "getry": "#1b2547",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/5342364477/fc-luzern-125th-anniversary-26-27-home-kit-released.html",
+    "https://www.footyheadlines.com/1080632567/fc-luzern-2026-27-away-kit-released.html",
+    "https://www.footyheadlines.com/9819338430/fc-luzern-26-27-third-kit-released.html",
+    "https://www.srf.ch/sport/fussball/super-league/vor-super-league-start-nun-steht-s-fest-dieses-trikot-ist-das-schoenste-der-super-league (z wyniku wyszukiwania)"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "SVN-olimpija-ljubljana": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#12a04a",
+     "wzor": "pasy",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#12a04a",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/2263337713/nk-olimpija-ljubljana-26-27-home-kit-released.html (grafiki klubu „Domači dres za sezono 2026/27”)"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "SVN-mura-murska-sobota": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasy",
+     "kolor2": "#141414",
+     "kolnierz": "okragly",
+     "spodenki": "#141414",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#171717",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#171717",
+     "getry": "#171717",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://nsmura.si/izdelek/dres-domaci-26/",
+    "https://nsmura.si/izdelek/dres-gostujoci-26/"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "CRO-nk-osijek": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasyPoziome",
+     "kolor2": "#1e4fa3",
+     "kolnierz": "okragly",
+     "spodenki": "#1e4fa3",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#1c1c1c",
+     "kolor2": "#a8842c",
+     "kolnierz": "okragly",
+     "spodenki": "#1c1c1c",
+     "getry": "#1c1c1c",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#4b4d57",
+      "wzor": "gradient",
+      "kolor2": "#1c1c1c",
+      "kolnierz": "okragly",
+      "spodenki": "#1c1c1c",
+      "getry": "#1c1c1c",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#e8559b",
+      "wzor": "gradient",
+      "kolor2": "#5b2a8c",
+      "kolnierz": "okragly",
+      "spodenki": "#5b2a8c",
+      "getry": "#5b2a8c",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://shop.nk-osijek.hr/shop/dresovi-26-27",
+    "https://shop.nk-osijek.hr/shop/golmanski (bramkarskie: sezon 2025/26, nadal w sprzedaży)"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "GRE-aris-thessaloniki": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#f2df16",
+     "wzor": "pasyPoziome",
+     "kolor2": "#141414",
+     "kolnierz": "v",
+     "spodenki": "#141414",
+     "getry": "#141414",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#efdc2c",
+     "kolor2": "#141414",
+     "kolnierz": "okragly",
+     "spodenki": "#141414",
+     "getry": "#141414",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#1d5fa5",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#1d5fa5",
+     "getry": "#1d5fa5",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#5a2d91",
+      "kolor2": "#c23bb0",
+      "kolnierz": "v",
+      "spodenki": "#4b2f86",
+      "getry": "#4b2f86",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#1b1f22",
+      "kolor2": "#1d5c6b",
+      "kolnierz": "okragly",
+      "spodenki": "#141414",
+      "getry": "#141414",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#1ea550",
+      "kolor2": "#b6d628",
+      "kolnierz": "v",
+      "spodenki": "#0f9a55",
+      "getry": "#0f9a55",
+      "opis": "Bramkarski (3) 2026/27",
+      "model": [
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://arisfc.store/product-category/episimes-emfaniseis/",
+    "https://arisfc.store/product-category/episimes-emfaniseis/termatofylaka/",
+    "https://www.footyheadlines.com/5453981666/massive-downgrade-from-kappa-aris-thessaloniki-26-27-home-away-kits-feature-standard-nike-designs.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "TUR-samsunspor": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasy",
+     "kolor2": "#c8141d",
+     "kolnierz": "polo",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#cf1a1f",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "stojka",
+     "spodenki": "#cf1a1f",
+     "getry": "#cf1a1f",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/1373833154/samsunspor-26-27-home-kit-released.html",
+    "https://www.footyheadlines.com/9813820752/samsunspor-26-27-home-kit-released.html",
+    "https://www.dengegazetesi.com.tr/yeni-forma-gorucuye-cikti-2-206435h.htm",
+    "https://www.dengegazetesi.com.tr/cubuklu-forma-on-satisa-sunuldu-207210h.htm"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "TUR-sivasspor": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#cf1a1f",
+     "wzor": "pasy",
+     "kolor2": "#f7f7f5",
+     "spodenki": "#f7f7f5",
+     "getry": "#cf1a1f",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#cf1a1f",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#161616",
+     "kolor2": "#f7f7f5",
+     "spodenki": "#161616",
+     "getry": "#161616",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.sivasekspres.com/haber/sivassporun-yeni-formalari-gorucuye-cikti-94312.html",
+    "https://sivasspor.org.tr/haber/bir-sehrin-hafizasindan-sivassporun-yeni-sezon-formalari-tanitildi (z wyniku wyszukiwania)"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "IRL-dundalk": {
+  "stroje": {
+   "v": {
+    "sezon": "2026",
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#141414",
+     "kolnierz": "okragly",
+     "spodenki": "#141414",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#232323",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#232323",
+     "getry": "#232323",
+     "opis": "Wyjazdowy 2026",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://shop.dundalkfc.com/products/7cf8-cerberus-eco-shirt-ss-wht-blk",
+    "https://shop.dundalkfc.com/products/a7f3-themis-eco-shirt-ss-blk-wht-away-jersey-adults",
+    "https://www.dundalkfc.com/the-town-remains-dundalk-fc-unveil-stunning-new-macron-kits-ahead-of-premier-division-return"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "KAZ-shakhtyor-karaganda": {
+  "stroje": {
+   "v": {
+    "sezon": "2026",
+    "domowy": {
+     "koszulka": "#f05a22",
+     "kolor2": "#141414",
+     "spodenki": "#141414",
+     "getry": "#f05a22",
+     "opis": "Domowy 2026",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#f05a22",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://bes.media/news/v-karagande-pokazali-noviy-shahtyor-i-ego-strategiyu/",
+    "https://24.kz/ru/news/sport/760712-obnovlennyj-sostav-fk-shakhter-prezentovali-v-karagande"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "SMR-folgore": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#8f1630",
+     "wzor": "rekawy",
+     "kolor2": "#17151a",
+     "kolnierz": "okragly",
+     "spodenki": "#dc1b34",
+     "getry": "#dc1b34",
+     "opis": "Domowy 2026/27"
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#17171a",
+      "kolor2": "#f0c21c",
+      "kolnierz": "okragly",
+      "spodenki": "#17171a",
+      "getry": "#17171a",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.fsgc.sm/en/team/folgore/6"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "UKR-zorya-luhansk": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasy",
+     "kolor2": "#d3d4da",
+     "kolnierz": "polo",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Domowy 2026/27"
+    },
+    "wyjazdowy": {
+     "koszulka": "#19191c",
+     "wzor": "pasy",
+     "kolor2": "#4b4c52",
+     "kolnierz": "polo",
+     "spodenki": "#19191c",
+     "getry": "#19191c",
+     "opis": "Wyjazdowy 2026/27"
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#7a5fc0",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#7a5fc0",
+      "getry": "#7a5fc0",
+      "opis": "Bramkarski 2026/27"
+     },
+     {
+      "koszulka": "#f07a1e",
+      "kolor2": "#141414",
+      "kolnierz": "okragly",
+      "spodenki": "#f07a1e",
+      "getry": "#f07a1e",
+      "opis": "Bramkarski (2) 2026/27"
+     },
+     {
+      "koszulka": "#e6ef1c",
+      "kolor2": "#141414",
+      "kolnierz": "okragly",
+      "spodenki": "#e6ef1c",
+      "getry": "#e6ef1c",
+      "opis": "Bramkarski (3) 2026/27"
+     }
+    ]
+   },
+   "zr": [
+    "https://fczorya.com/gallery/zagalne-foto-sezon-2026-27",
+    "https://fczorya.com/gallery/12-tur-zorya-lnz",
+    "https://fczorya.com/gallery/zorya-epicentr-foto",
+    "https://fczorya.com/gallery/4-tur-zorya-harkiv"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "UKR-kolos-kovalivka": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "wyjazdowy": {
+     "koszulka": "#161616",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#161616",
+     "getry": "#161616",
+     "opis": "Wyjazdowy 2026/27"
+    }
+   },
+   "zr": [
+    "https://fczorya.com/gallery/1-tur-zorya-kolos-2-0-26-27 (mecz wyjazdowy Kolosu, 1. kolejka)"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "RUS-spartak-moscow": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#d3182b",
+     "wzor": "pasPiers",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#f7f7f5",
+     "getry": "#d3182b",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "wzor": "pasPiers",
+     "kolor2": "#d3182b",
+     "kolnierz": "v",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#17181c",
+     "wzor": "pasPiers",
+     "kolor2": "#d3182b",
+     "kolnierz": "v",
+     "spodenki": "#17181c",
+     "getry": "#17181c",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#1a1a1a",
+      "kolor2": "#f7f7f5",
+      "spodenki": "#1a1a1a",
+      "getry": "#1a1a1a",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#f07a1e",
+      "kolor2": "#141414",
+      "spodenki": "#f07a1e",
+      "getry": "#f07a1e",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#2a9a4a",
+      "kolor2": "#f7f7f5",
+      "spodenki": "#2a9a4a",
+      "getry": "#2a9a4a",
+      "opis": "Bramkarski (3) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.footyheadlines.com/2491247548/spartak-moscow-26-27-home-away-kits-released.html",
+    "https://www.footyheadlines.com/0077579672/spartak-moscow-26-27-third-kit-released.html",
+    "https://www.sports.ru/football/blogs/3433930.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "RUS-zenit-st-petersburg": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#1789d8",
+     "kolor2": "#1b3f8f",
+     "kolnierz": "okragly",
+     "spodenki": "#1789d8",
+     "getry": "#1789d8",
+     "opis": "Domowy 2026/27"
+    },
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#3fb4d8",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27"
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#17171a",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#17171a",
+      "getry": "#17171a",
+      "opis": "Bramkarski 2026/27"
+     },
+     {
+      "koszulka": "#6b2fa0",
+      "kolor2": "#f7f7f5",
+      "kolnierz": "okragly",
+      "spodenki": "#6b2fa0",
+      "getry": "#6b2fa0",
+      "opis": "Bramkarski (2) 2026/27"
+     },
+     {
+      "koszulka": "#f07a1e",
+      "kolor2": "#f7f7f5",
+      "spodenki": "#f07a1e",
+      "getry": "#f07a1e",
+      "opis": "Bramkarski (3) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.footyheadlines.com/6156610977/zenit-26-27-home-away-kits-released.html",
+    "https://www.sports.ru/football/blogs/3433930.html",
+    "https://bookmaker-ratings.ru/news/zenit-predstavil-igrovuyu-formu-sezona-2026-2027/ (z wyniku wyszukiwania)"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "RUS-lokomotiv-moscow": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#c11f2b",
+     "wzor": "pasSrodek",
+     "kolor2": "#f1ece4",
+     "kolnierz": "polo",
+     "spodenki": "#c11f2b",
+     "getry": "#c11f2b",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#f1ede6",
+     "kolor2": "#c11f2b",
+     "kolnierz": "polo",
+     "spodenki": "#f1ede6",
+     "getry": "#f1ede6",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#123d2f",
+     "kolor2": "#c11f2b",
+     "spodenki": "#123d2f",
+     "getry": "#123d2f",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#a9a299",
+      "kolor2": "#141414",
+      "spodenki": "#a9a299",
+      "getry": "#a9a299",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#37373b",
+      "kolor2": "#f7f7f5",
+      "spodenki": "#37373b",
+      "getry": "#37373b",
+      "opis": "Bramkarski (2) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     },
+     {
+      "koszulka": "#2c7a4b",
+      "kolor2": "#f7f7f5",
+      "spodenki": "#2c7a4b",
+      "getry": "#2c7a4b",
+      "opis": "Bramkarski (3) 2026/27",
+      "model": [
+       "spodenki",
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.footyheadlines.com/7923885187/lokomotiv-moscow-26-27-home-away-kits-released.html",
+    "https://www.sports.ru/football/blogs/3433930.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "RUS-rubin-kazan": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "domowy": {
+     "koszulka": "#a5142f",
+     "wzor": "prazki",
+     "kolor2": "#1f7f78",
+     "kolnierz": "v",
+     "spodenki": "#a5142f",
+     "getry": "#a5142f",
+     "opis": "Domowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    },
+    "wyjazdowy": {
+     "koszulka": "#22402f",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#22402f",
+     "getry": "#22402f",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#f0efec",
+     "kolor2": "#141414",
+     "kolnierz": "okragly",
+     "spodenki": "#f0efec",
+     "getry": "#f0efec",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/0222664920/rubin-kazan-26-27-home-away-third-kits-released-honoring-tukay-lake-kaban-and-the-kazan-kremlin.html",
+    "https://www.sports.ru/football/blogs/3433930.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "RUS-fc-sochi": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "wyjazdowy": {
+     "koszulka": "#f7f7f5",
+     "kolor2": "#1f6fd0",
+     "kolnierz": "okragly",
+     "spodenki": "#f7f7f5",
+     "getry": "#f7f7f5",
+     "opis": "Wyjazdowy 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    },
+    "trzeci": {
+     "koszulka": "#f0602a",
+     "kolor2": "#4a90d9",
+     "kolnierz": "okragly",
+     "spodenki": "#f0602a",
+     "getry": "#f0602a",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://pfcsochi.ru/news/2026-2027/oranzhevyy-tsvet-futbolnogo-sochi/",
+    "https://www.rusfootball.info/rpl_liga/1146799752-sochi-predstavil-novyy-komplekt-formy-na-sezon-2026-2027.html (pierwszy mecz w białym: wyjazd)"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "_stroje": "2.4.0: stroje sprawdzone ręcznie (oficjalna strona/sklep klubu albo dwa zgodne źródła). dopelnij.py dopisuje TYLKO komplety, których klub nie ma. Barwy odczytane ze zdjęć źródła (sRGB, przybliżenie); „model” = części niepokazane w źródle, dobrane do koszulki. Bez znaków producentów i sponsorów.",
+ "ESP-real-madrid": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "trzeci": {
+     "koszulka": "#c2336f",
+     "kolor2": "#f3ecdf",
+     "kolnierz": "v",
+     "spodenki": "#c2336f",
+     "getry": "#c2336f",
+     "opis": "Trzeci 2026/27"
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/2025/09/real-madrid-26-27-third-kit.html",
+    "https://www.realmadrid.com/en-US/news/football/first-team/latest-news/asi-es-la-tercera-camiseta-para-la-temporada-2026-27-12-08-2026 (z wyniku wyszukiwania)"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "ESP-athletic-bilbao": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "trzeci": {
+     "koszulka": "#3fb4e0",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "okragly",
+     "spodenki": "#3fb4e0",
+     "getry": "#3fb4e0",
+     "opis": "Trzeci 2026/27"
+    },
+    "bramkarz": [
+     {
+      "koszulka": "#ef7a22",
+      "kolor2": "#141414",
+      "kolnierz": "okragly",
+      "spodenki": "#ef7a22",
+      "getry": "#ef7a22",
+      "opis": "Bramkarski 2026/27",
+      "model": [
+       "getry"
+      ]
+     }
+    ]
+   },
+   "zr": [
+    "https://www.footyheadlines.com/1614774667/athletic-bilbao-26-27-third-kit-released-tribute-to-san-mames.html",
+    "https://www.ondavasca.com/san-mames-inspira-la-tercera-piel-del-athletic/ (z wyniku wyszukiwania)"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "FRA-ogc-nice": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "trzeci": {
+     "koszulka": "#d8bd8a",
+     "kolor2": "#141414",
+     "kolnierz": "polo",
+     "spodenki": "#141414",
+     "getry": "#d8bd8a",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/9758920610/ogc-nice-26-27-third-kit-released-10-year-memorial-tribute.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "POR-cd-santa-clara": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "trzeci": {
+     "koszulka": "#1d5fd0",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#1d5fd0",
+     "getry": "#1d5fd0",
+     "opis": "Trzeci 2026/27"
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/1344838342/cd-santa-clara-26-27-third-kit-released.html",
+    "https://www.footyheadlines.com/2820478543/santa-clara-26-27-third-kit-released.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "POR-gil-vicente": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "trzeci": {
+     "koszulka": "#19181b",
+     "kolor2": "#d8347f",
+     "kolnierz": "okragly",
+     "spodenki": "#19181b",
+     "getry": "#19181b",
+     "opis": "Trzeci 2026/27"
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/0735935658/gil-vicente-26-27-third-kit-released.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "BEL-charleroi": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "trzeci": {
+     "koszulka": "#1b1a1d",
+     "kolor2": "#f7f7f5",
+     "kolnierz": "v",
+     "spodenki": "#1b1a1d",
+     "getry": "#1b1a1d",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "spodenki",
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/3765079182/no-more-decathlon-eldera-charleroi-26-27-third-kit-released.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "SVN-nk-maribor": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "trzeci": {
+     "koszulka": "#f3cf1b",
+     "wzor": "rekawy",
+     "kolor2": "#3a2a86",
+     "kolnierz": "polo",
+     "spodenki": "#f3cf1b",
+     "getry": "#f3cf1b",
+     "opis": "Trzeci 2026/27"
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/9816980932/maribor-26-27-third-kit-released-throwback-of-nike-1996-97-design.html"
+   ],
+   "data": "2027-01-01"
+  }
+ },
+ "CZE-fk-jablonec": {
+  "stroje": {
+   "v": {
+    "sezon": "2026/27",
+    "trzeci": {
+     "koszulka": "#f4961e",
+     "kolor2": "#141414",
+     "kolnierz": "v",
+     "spodenki": "#141414",
+     "getry": "#141414",
+     "opis": "Trzeci 2026/27",
+     "model": [
+      "getry"
+     ]
+    }
+   },
+   "zr": [
+    "https://www.footyheadlines.com/7011897610/macron-jablonec-26-27-third-kit-released-no-more-capelli.html"
+   ],
+   "data": "2027-01-01"
   }
  }
 }

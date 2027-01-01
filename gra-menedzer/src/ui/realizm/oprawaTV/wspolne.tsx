@@ -52,6 +52,8 @@ export function KoszulkaWektor({ kit, nr, rozmiar = 30, cien = true }: { kit: Ko
   const wzor = wz === "pasy" || wz === "prazki" ? [0, 1, 2, 3, 4].map((i) => <Rect key={i} x={10 + i * 6.4} y={0} width={3.2} height={48} fill={d} />)
     : wz === "poziome" ? [0, 1, 2, 3].map((i) => <Rect key={i} x={0} y={10 + i * 9} width={48} height={4.5} fill={d} />)
     : wz === "polowki" ? [<Rect key="p" x={24} y={0} width={24} height={48} fill={d} />]
+    : wz === "pasPiers" ? [<Rect key="g" x={0} y={18} width={48} height={9} fill={d} />]
+    : wz === "pasSrodek" ? [<Rect key="o" x={20.5} y={0} width={7} height={48} fill={d} />]
     : wz === "szarfa" ? [<Path key="s" d="M8 6 L16 4 L42 40 L34 44 Z" fill={d} />]
     : wz === "szachownica" ? [0, 1, 2, 3, 4, 5].flatMap((i) => [0, 1, 2, 3, 4, 5].filter((j) => (i + j) % 2 === 0).map((j) => <Rect key={`${i}-${j}`} x={i * 8} y={j * 8} width={8} height={8} fill={d} />))
     : [];

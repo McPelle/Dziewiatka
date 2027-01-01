@@ -15,7 +15,7 @@ export type Wzor = "jednolity" | "pasy" | "rekaw";
 /** Rola kompletu z pola (podpis w UI: Domowy / Wyjazdowy / Trzeci). */
 export type RolaKompletu = "dom" | "wyj" | "trzeci";
 /** Wzór bogatszej grafiki stroju (StrojSvg, wzorStroju): obręcze, szarfa, połówki, szachownica, prążki, gradient, tonalny nadruk. */
-export type WzorSvg = "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "gradient" | "tonalny";
+export type WzorSvg = "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "pasPiers" | "pasSrodek" | "gradient" | "tonalny";
 /** Komplet. `wzor` (3 wzory) czyta też portret (Twarz.tsx); `wzorSvg` to bogatszy wzór grafiki stroju (StrojSvg.tsx), a
  *  `spodenki`/`getry` — kolory z danych strojów (gdy brak: spodenki w drugim kolorze, getry w kolorze koszulki). */
 export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: WzorSvg; spodenki?: string; getry?: string; /** kołnierz: kod generatora kołnierzy („K1.…”, nadawany w kity) albo krój z danych ("okragly" | "v" | "polo" | "stojka") */ kolnierz?: string; /** krój z danych (podpowiedź dla generatora kołnierzy) */ kolnierzDane?: string; /** kolor numerów, kołnierza, rękawy z danych */ wyglad?: import("./three/wzorStroju").WygladKompletu;
@@ -218,7 +218,7 @@ export function roznicaKolorow(a: string, b: string): number {
 /** Udział barw w koszulce (jak ją widać z trybun i w kamerze): [kolor, część powierzchni]. */
 function plamy(k: Pick<Kit, "baza" | "dodatek" | "wzor" | "wzorSvg">): [string, number][] {
   const w = k.wzorSvg ?? k.wzor;
-  const u = w === "pasy" || w === "poziome" ? 0.45 : w === "polowki" || w === "szachownica" ? 0.5 : w === "rekaw" ? 0.28 : w === "szarfa" ? 0.2 : w === "prazki" ? 0.15 : w === "gradient" ? 0.25 : 0.08;
+  const u = w === "pasy" || w === "poziome" ? 0.45 : w === "polowki" || w === "szachownica" ? 0.5 : w === "rekaw" ? 0.28 : w === "szarfa" ? 0.2 : w === "prazki" || w === "pasPiers" || w === "pasSrodek" ? 0.15 : w === "gradient" ? 0.25 : 0.08;
   return [[k.baza, 1 - u], [k.dodatek, u]];
 }
 /** Podobieństwo koszulek 0…1 (część powierzchni w barwach, których oko nie odróżni — próg 120…200 w ważonej metryce RGB). */

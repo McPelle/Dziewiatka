@@ -6,6 +6,8 @@
 Wejście: dopelnienia.json (w repo, obok skryptu) — dla id klubu pola do ustawienia, każde ze źródłem w „zr”:
   stadion, miasto, pojemnosc, trener ({imie, nazwisko}) → src/data/kluby-europejskie/uzupelnienia.ts (zastępują wartość: to POPRAWKI, np. miasto
       „Anfield” → „Liverpool”, stadion „Andorra Football Federation stadiums” → „Estadi Nacional”);
+  stroje ({sezon, domowy, wyjazdowy, trzeci, bramkarz[]}, „zr” = lista, „data” = dzień sprawdzenia) → uzupelnienia.ts (tylko brakujące komplety;
+      klub z baza.ts bez rekordu dostaje nowy wiersz);
   lat, lon, adresStadionu   → szczegoly.ts (tylko gdy brak);
   oraz z KE_DANE/osm_euro.json (osm.py uruchomiony dla nowych współrzędnych): układ obiektu → szczegoly.uklad,
       otoczenie → otoczenie.ts (tylko kluby, które go nie mają).
@@ -25,6 +27,21 @@ UKLAD = ("boisko", "trybuny", "bieznia", "maszty")
 
 def js(x):
     return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+
+
+def dopisz_stroje(r, d):
+    """Komplety z dopelnienia.json — tylko te, których klub nie ma (domowy, wyjazdowy, trzeci, bramkarskie). Zwraca liczbę dopisanych."""
+    w = d.get("stroje")
+    if not w: return 0
+    st, n = r.get("stroje") or {"sezon": w["v"]["sezon"]}, 0
+    for k in ("domowy", "wyjazdowy", "trzeci", "bramkarz"):
+        if w["v"].get(k) and not st.get(k): st[k] = w["v"][k]; n += len(st[k]) if k == "bramkarz" else 1
+    if n:
+        r["stroje"] = st
+        for z in w["zr"]:
+            z = f"{z} — stroje, {w['data']}"
+            if z not in r.setdefault("zrodla", []): r["zrodla"].append(z)
+    return n
 
 
 def main():
@@ -47,7 +64,16 @@ def main():
             if pole in d and r.get(pole) != d[pole]["v"]:
                 r[pole] = d[pole]["v"]; zm[pole] += 1
                 if d[pole]["zr"] not in r.setdefault("zrodla", []): r["zrodla"].append(d[pole]["zr"])
+        zm["stroje"] = zm.get("stroje", 0) + dopisz_stroje(r, d)
         wiersze[i] = "  " + js(r) + ("," if l.rstrip().endswith(",") else "")
+    nowe = []  # klub z bazy (baza.ts) bez rekordu uzupełnień: sam komplet strojów ze źródłem
+    for k in dop:
+        if k not in znane and "stroje" in dop[k] and f'["{k}",' in open(os.path.join(D, "baza.ts"), encoding="utf-8").read():
+            r = {"id": k, "zrodla": []}; zm["stroje"] = zm.get("stroje", 0) + dopisz_stroje(r, dop[k]); nowe.append("  " + js(r) + ","); znane.add(k)
+    if nowe:
+        j = next(i for i in range(len(wiersze) - 1, -1, -1) if wiersze[i].strip().startswith('{"id"'))
+        if not wiersze[j].rstrip().endswith(","): wiersze[j] += ","
+        wiersze[j + 1:j + 1] = nowe
     if not sucho: open(p, "w", encoding="utf-8").write("\n".join(wiersze))
     for k in dop:
         if k not in znane: print("  ! nieznany klub w dopelnienia.json:", k)
@@ -66,7 +92,7 @@ def main():
             s["uklad"] = {a: o["uklad"][a] for a in UKLAD if a in o["uklad"]}; zm["uklad"] += 1
         if kid in dop:
             for pole, x in d.items():
-                if isinstance(x, dict) and x.get("zr") and x["zr"] not in s.setdefault("zrodlaDod", []): s["zrodlaDod"].append(x["zr"])
+                if pole != "stroje" and isinstance(x, dict) and x.get("zr") and x["zr"] not in s.setdefault("zrodlaDod", []): s["zrodlaDod"].append(x["zr"])
         wiersze[i] = m.group(1) + m.group(2) + ": " + js(s) + m.group(4)
     if not sucho: open(p, "w", encoding="utf-8").write("\n".join(wiersze))
 

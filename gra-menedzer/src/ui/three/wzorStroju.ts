@@ -19,7 +19,7 @@ import type { SponsorzyStroju } from "../sponsorzyStroju";
 import { obwodkaHaftu, rysujZnakBezTla, wariantNaPodloze } from "../naszywkiWektorowe";
 import { kontrast as kontrastWcag, planRekawow, REKAW, type ElementRekawa, type PlanRekawow, type WejscieRekawow } from "../../engine/generatorNaszywek/rekawy";
 
-export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "gradient" | "tonalny";
+export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "pasPiers" | "pasSrodek" | "gradient" | "tonalny";
 export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; prop: number; promien: number; /** id naszywki z generatora (klucz pamięci tekstur stroju) */ id?: string;
   /** naszywka BEZ TŁA: kolor dominujący znaku (obwódka haftu, gdy zlewa się z tkaniną) */ kolor?: string; /** warianty koloru znaku (np. Betclic czerwony/biały/czarny) — wybór wg podłoża */ warianty?: { kolor: string; uri: string }[];
   /** znak z własnym polem (cała naszywka = kształt znaku): bez obwódki haftu, z cieniem grubości materiału */ pole?: boolean; /** PK101: w linii herbu i producenta (partner główny Ekstraklasy) — ukladPiersi */ liniaHerbu?: boolean }
@@ -190,6 +190,8 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
       g.moveTo(px(P, pkt[0][0]), py(P, pkt[0][1])); for (const [x, y] of pkt.slice(1)) g.lineTo(px(P, x), py(P, y)); g.lineTo(px(P, -0.3), py(P, 1.52)); g.closePath(); g.fill(); break;
     }
     case "prazki": for (let i = -6; i <= 6; i++) prost(i * 0.04 - 0.004, 0.9, i * 0.04 + 0.004, 1.7); break; // cienkie prążki
+    case "pasPiers": if (!P.tyl) { const s = ukladPiersi(p).sponsor, y = s?.cy ?? 1.335, h = Math.max(0.05, (s?.h ?? 0) / 2 + 0.012); prost(-0.5, y - h, 0.5, y + h); } break; // 2.4.0: pas przez pierś (sponsor leży na nim); tył gładki pod numer — MODEL
+    case "pasSrodek": if (!P.tyl) prost(-0.042, 0.9, 0.042, 1.7); break; // 2.4.0: jeden pionowy pas środkiem przodu, między herbem a znakiem producenta; tył gładki pod numer — MODEL
     case "gradient": { // przejście od barwy głównej (barki) do drugiej (dół koszulki)
       const gr = g.createLinearGradient(0, py(P, 1.3), 0, py(P, 0.95)); gr.addColorStop(0, p.baza); gr.addColorStop(1, d);
       g.fillStyle = gr; g.fillRect(P.ox, P.oy, P.R, P.R); g.fillStyle = d; break;
@@ -234,7 +236,7 @@ function napis(P: Panel, t: string, cx: number, cy: number, wys: number, maxW: n
 }
 
 /** Druga barwa, która leży pod znakami na piersi i plecach (pasy, szachownica, połówki…); null — tło jednolite. */
-export const drugaBarwa = (p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek">): string | null => (["jednolity", "rekaw", "tonalny", "gradient"].includes(p.wzor) ? null : p.dodatek);
+export const drugaBarwa = (p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek">): string | null => (["jednolity", "rekaw", "tonalny", "gradient", "pasPiers"].includes(p.wzor) ? null : p.dodatek);
 /** 2.3.0: jednobarwny znak na piersi czytelny na OBU barwach wzoru: gdy zlewa się z drugą, dostaje jednolite pole w barwie koszulki, jak
  *  sponsor i numer (biały znak na granatowo-białych pasach znikał na białym). */
 export function znakNaWzorze(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek">): { kolor: string; pole: string | null } {
@@ -316,7 +318,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   }
   const sp = p.sponsorzy ?? {};
   const kolW = p.wyglad?.kolorNumerow, kolN = ed.kolorNapisow && roznica(ed.kolorNapisow, p.baza) > 200 ? ed.kolorNapisow : kolW && kontrastWcag(kolW, p.baza) >= 2.5 ? kolW : kolorNapisow(p); // numer kontrastowy (Podręcznik art. 6 ust. 12)
-  const wzorzysty = wzorZPolem(p.wzor);
+  const wzorzysty = wzorZPolem(p.wzor) || p.wzor === "pasSrodek", tloSponsora = p.wzor === "pasPiers" ? p.dodatek : p.baza;
   const obwNapisu = wzorzysty ? (jasnosc(kolN) > 0.5 ? "#151515" : "#ffffff") : roznica(p.dodatek, p.baza) > 200 && roznica(p.dodatek, kolN) > 200 ? p.dodatek : null;
   // ——— przód: herb (lewa pierś zawodnika = +x), producent (prawa pierś), sponsor główny, naszywka ligi (prawy rękaw = −x), sponsor rękawa (lewy) ———
   const uk = ukladPiersi(p); // jedno źródło położeń przodu (ukladPiersi.ts): kołnierz → śliniak → herb i producent → sponsor; malowanie i tester kolizji
@@ -327,7 +329,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
     const im = await obrazOstry(uriLogo(sp.producent, { uklad: "znak", mono: kol, sprzet: true }), m2p(przod, 0.045));
     if (im) { const s = m2p(przod, 0.045); const x = px(przod, uk.producent.cx) - s / 2, y = py(przod, uk.producent.cy) - s / 2; if (pole) poleZnaku(g, x, y, s, s, s * 0.12, pole); g.drawImage(im, x, y, s, s); }
   }
-  if (uk.sponsor) await nadruk(przod, ed.piersCharytatywna ?? sp.piers, p.baza, uk.sponsor.cx, uk.sponsor.cy, uk.sponsor.w, uk.sponsor.h, "poziomy", wzorzysty);
+  if (uk.sponsor) await nadruk(przod, ed.piersCharytatywna ?? sp.piers, tloSponsora, uk.sponsor.cx, uk.sponsor.cy, uk.sponsor.w, uk.sponsor.h, "poziomy", wzorzysty);
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
   // prawy rękaw (−x): naszywka rozgrywek, pod nią druga (sponsor rozgrywek 1. Ligi / kampania UEFA) — mniejsza
   if (rzutRekawow) for (const [i, n] of nzw.prawy.slice(0, 2).entries()) await naszywkaNa(przod, n, -0.275, i ? 1.41 : nzw.prawy.length > 1 ? 1.482 : 1.47, i ? 0.048 : nzw.prawy.length > 1 ? 0.062 : 0.072, kolorRekawaProjektu(p));
