@@ -2,7 +2,7 @@
 // działanie, układ pod kciuki i pola dotyku są te same. Położenie drążka i siła idą prosto do elementów na ekranie, więc ruch palca nie odświeża całego ekranu meczu.
 import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import type { Akcja } from "../../../../src/ui/mecz3d/hud/Sterowanie";
-import { obwodkaKropki } from "../../../../src/ui/mecz3d/hud/Hud";
+import { kropkiMapy } from "./barwyMapy";
 import { useWieloDotyk } from "../../../../src/ui/mecz3d/hud/wieloDotyk";
 import { useUkladPoziomy } from "../../../../src/ui/mecz3d/PowlokaPozioma";
 import { CZCIONKA } from "../../../../src/ui/styl";
@@ -94,12 +94,13 @@ export function PrzyciskiMeczu({ tryb, onAkcja, zaslona = [], nieaktywne, podpis
 }
 const nazwane = new Map<string, Def>(), podpisany = (d: Def, n: string): Def => { const k = `${d.akcja}|${n}`; let w = nazwane.get(k); if (!w) nazwane.set(k, (w = { ...d, podpis: n })); return w; };
 
-/** Mini-mapa: moi i rywale, piłka; prowadzony z obwódką w kolorze akcentu. `styl` — ustawienie i styl gry drużyny. */
-export function MiniMapa({ kropki, pilka, barwy, styl, boisko = { dl: 105, sz: 68 } }: { kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number]; barwy: [string, string]; styl?: string; boisko?: { dl: number; sz: number } }) {
+/** Mini-mapa: moi (jasna obwódka) i rywale (ciemna), barwy dobrane tak, żeby strony różniły się na pierwszy rzut oka (barwyMapy.ts); piłka; prowadzony z obwódką w kolorze akcentu. `styl` — ustawienie i styl gry drużyny. */
+export function MiniMapa({ kropki, pilka, barwy, nasi = 0, styl, boisko = { dl: 105, sz: 68 } }: { kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number]; /** koszulki gospodarzy i gości */ barwy: [string, string]; /** która z nich to drużyna gracza */ nasi?: 0 | 1; styl?: string; boisko?: { dl: number; sz: number } }) {
+  const q = kropkiMapy(barwy, nasi);
   const uk = useUkladPoziomy(), W = Math.round(Math.max(96, (uk.W || 900) * 0.11)), H = Math.round((W * boisko.sz) / boisko.dl), x = (q: number) => ((q + boisko.dl / 2) / boisko.dl) * W, z = (q: number) => ((q + boisko.sz / 2) / boisko.sz) * H, bi = "rgba(255,255,255,.45)";
   return <div data-testid="minimapa" style={{ position: "absolute", left: Math.round(((uk.W || 900) - W) / 2), bottom: uk.strefy.b + 8, width: W, height: H, pointerEvents: "none", borderRadius: 6, background: "rgba(10,15,23,var(--mapaTlo,.5))", transition: "background .25s", boxShadow: `inset 0 0 0 1px ${bi}, 0 0 0 1px rgba(4,7,11,.3)` }}>
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ display: "block", overflow: "visible" }}><path d={`M${W / 2} 0V${H}`} stroke="#fff" strokeOpacity={0.5} /><circle cx={W / 2} cy={H / 2} r={H * 0.14} fill="none" stroke="#fff" strokeOpacity={0.5} />
-      {kropki.map((k, i) => <circle key={i} cx={x(k.x)} cy={z(k.z)} r={k.ja ? 3.8 : 2.8} fill={barwy[k.sd]} stroke={k.ja ? AKCENT : obwodkaKropki(barwy[k.sd])} strokeWidth={k.ja ? 1.6 : 0.9} />)}
+      {kropki.map((k, i) => <circle key={i} cx={x(k.x)} cy={z(k.z)} r={k.ja ? 3.8 : 2.8} fill={q.barwy[k.sd]} stroke={k.ja ? AKCENT : q.obwodki[k.sd]} strokeWidth={k.ja ? 1.6 : 1} />)}
       <circle cx={x(pilka[0])} cy={z(pilka[1])} r={2} fill="#fff" stroke="#05080d" strokeWidth={0.8} /></svg>
     {/* ustawienie i styl gry: tylko na chwilę, na początku i po zmianie */}{styl ? <div key={styl} style={{ position: "absolute", left: -60, right: -60, top: -17, textAlign: "center", whiteSpace: "nowrap", font: `600 10px/1.2 ${F}`, color: "#fff", textShadow: CIEN_NAPISU(10), animation: "mm-styl 4s forwards" }}><style>{"@keyframes mm-styl{0%,80%{opacity:1}100%{opacity:0}}"}</style>{styl}</div> : null}
   </div>;
