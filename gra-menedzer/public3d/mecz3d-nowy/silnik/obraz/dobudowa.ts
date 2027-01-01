@@ -52,8 +52,3 @@ export function dobudowa(krok: () => boolean, zostalo: () => number): Dobudowa {
     zostalo: () => (koniec ? 0 : zostalo()), dokoncz() { while (!koniec) jeden(); }, stop() { if (biezaca === moja) biezaca = null; koniec = zamknieta = true; pracuje = false; poLudziach.length = 0; spokojnie(false); },
   };
 }
-/** Mecz rusza dopiero z gotowym modelem zawodnika i osoby w zwykłym ubraniu. Gra czekała na nie najwyżej 6 s, a przygotowanie w krokach na wolnym telefonie trwa dłużej (po każdym meczu model znika z pamięci i wczytuje się
- *  od nowa): pierwsi zawodnicy powstawali wtedy z prostych brył, bez twarzy i szkieletu. Teraz czeka pod ekranem wczytywania i poddaje się tylko wtedy, gdy model naprawdę nie daje się wczytać. */
-export async function modeleDoSkutku(laduj: () => Promise<boolean>, gotowe: () => boolean, anul: () => boolean): Promise<void> {
-  let nieudane = 0; for (const t0 = performance.now(); !gotowe() && !anul() && performance.now() - t0 < 180000; ) { if (!(await laduj().catch(() => false)) && !gotowe() && ++nieudane > 40) return; if (!gotowe()) await new Promise((r) => setTimeout(r, 250)); }
-}
