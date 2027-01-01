@@ -2,6 +2,7 @@
 // powtórka gola pokazuje prawdziwe kopnięcie, paradę i upadek (bufor sceny trzyma tylko położenie i obrót). Pierścień 10 s, stała pamięć.
 import type { AkcjaObrazu } from "../odgrywaczGra";
 import type { ZlecRuchu } from "../ruch/zlecenie";
+import { sytuacjaMeczu } from "../ruch/czekanie";
 import type { Kontakt, ObrazCiala } from "./cialo3d";
 
 const SLOTY = 40, NF = 19, NB = 7, NOGI = [null, "l", "r"] as const, TYPY = [undefined, "podbicie", "wewnetrzna", "wolej", "przewrotka"];
@@ -30,7 +31,7 @@ export class ZapisRuchu {
   odczyt(t: number, id: string, kat: number, v: number): { ak: AkcjaObrazu | null; ob: ObrazCiala } | null {
     const s = this.sloty.get(id); if (s === undefined) return null; const n = Math.floor(t * this.hz + 0.02), i = (((n % this.maks) + this.maks) % this.maks) * this.sl + s; if (this.nr[i] !== n) return null; const f = i * NF, b = i * NB, F = this.F, B = this.B, u = t - n / this.hz, o = this.ob, a = this.a; let ak: AkcjaObrazu | null = null;
     if (B[b]) { const q = B[b + 1]; ak = a; a.poza = this.pozy[B[b]]; a.za = q & 1 ? F[f] - u : undefined; a.t = q & 2 ? F[f] + u : undefined; a.zostalo = F[f + 1]; a.kier = q & 4 ? 1 : q & 8 ? -1 : undefined; a.wysoka = q & 16 ? true : q & 32 ? false : undefined; a.parada = q & 64 ? "bok" : q & 128 ? "przerzut" : undefined; a.typStrzalu = TYPY[B[b + 2]]; a.noga = NOGI[B[b + 3] & 7] ?? undefined; a.wReku = (B[b + 3] & 8) > 0 || undefined; const zl = this.R[i] ? this.zlec.get(this.R[i]) : undefined; a.ruch = zl ? { ...zl, t: F[f + 18] + u } : undefined; }
-    o.t = t; o.faza = F[f + 2]; o.doKontaktu = F[f + 3]; o.a[0] = F[f + 4]; o.a[1] = F[f + 5]; o.h[0] = Math.sin(kat); o.h[1] = Math.cos(kat); o.v = v; o.akcja = !!(B[b + 6] & 1); o.wRekach = (B[b + 6] & 8) > 0; o.czujny = B[b + 6] & 2 ? !!(B[b + 6] & 4) : undefined; o.stoi = B[b + 6] & 16 ? this.czeka.get(id) : undefined; o.kontakty.length = 0; for (let j = 0; j < 2; j++) if (B[b + 4 + j]) { const k = this.k[j], q = f + 6 + j * 6; k.n = NOGI[B[b + 4 + j] - 4]; k.t = t - u + F[q]; k.x = F[q + 1]; k.z = F[q + 2]; k.y = F[q + 3]; k.ux = F[q + 4]; k.uz = F[q + 5]; o.kontakty.push(k); }
+    o.t = t; o.faza = F[f + 2]; o.doKontaktu = F[f + 3]; o.a[0] = F[f + 4]; o.a[1] = F[f + 5]; o.h[0] = Math.sin(kat); o.h[1] = Math.cos(kat); o.v = v; o.akcja = !!(B[b + 6] & 1); o.wRekach = (B[b + 6] & 8) > 0; o.czujny = B[b + 6] & 2 ? !!(B[b + 6] & 4) : undefined; if (o.czujny === undefined || o.wRekach) o.chod = undefined; else { const q = (o.chod ??= { gotow: 0, skok: 0, piasek: sytuacjaMeczu.podloze === "piasek", sk: 1 }); q.gotow = o.czujny ? 1 : 0.1; } o.stoi = B[b + 6] & 16 ? this.czeka.get(id) : undefined; o.kontakty.length = 0; for (let j = 0; j < 2; j++) if (B[b + 4 + j]) { const k = this.k[j], q = f + 6 + j * 6; k.n = NOGI[B[b + 4 + j] - 4]; k.t = t - u + F[q]; k.x = F[q + 1]; k.z = F[q + 2]; k.y = F[q + 3]; k.ux = F[q + 4]; k.uz = F[q + 5]; o.kontakty.push(k); }
     return { ak, ob: o };
   }
 }

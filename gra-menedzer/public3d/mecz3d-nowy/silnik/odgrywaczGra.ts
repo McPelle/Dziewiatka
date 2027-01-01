@@ -29,6 +29,8 @@ import { Przerwy } from "./przerwy";
 import { POD_PLANSZA, POD_PLANSZA_USTAW, ZAPIS_PO_GOLU } from "./rytmGola";
 import { Ludzie } from "./ludzie";
 import { BZ, HX, HZ, KARNY, kl, lin, type Styl, type Umiejetnosci } from "./gra/model";
+import type { OChodu } from "./ruch/chod";
+import { gotowoscBramkarza } from "./ruch/zlecenie";
 import { odlicza } from "./gra/odliczanie";
 import { Trening, type RodzajTreningu } from "./trening";
 import { tekst8s, tekstOdliczania } from "../../../src/engine/przepisyIfab/sytuacje";
@@ -155,7 +157,12 @@ export class OdgrywaczGra implements Boisko {
     if (za >= 0 && za < 0.26) { const k = { t: this.t + za, ...this.kostka(b.p[0] - c.p[0] + (b.v[0] - c.v[0]) * za, b.p[2] - c.p[1] + (b.v[2] - c.v[1]) * za, kx, kz, odst), y }; if (s.przed) Object.assign(s.przed, k); else s.przed = { n, ...k }; } else s.przed = null;
     if (s.po && this.t - s.po.t > 0.3) s.po = null;
     const us = this.przerwy.podanie(id);
-    return { faza: z.fk, doKontaktu: doK, kontakty: [s.przed, s.po].filter((k): k is Kontakt => !!k), a: z.poza ? [0, 0] : z.ruch?.a ?? [0, 0], h: c.h, v, akcja: !!a && a.r !== "zwod", wRekach: !a && g.trzyma === z && g.wzn?.typ !== "aut", nrC: z.nrC ?? 0, t: this.t, zmecz: kl((c.zmecz - 0.4) / 0.35, 0, 1), gest: this.gesty.size ? this.gest(id) : undefined, rece: us?.lewa ? { ...(this.przerwy.dlonie(id) ?? {}), l: us.lewa } : this.przerwy.dlonie(id), uscisk: us?.d, trzyma: a?.r === "upadek" && a.koniec > 5 ? (a.t > 0.9 && a.t < 2.8 ? "twarz" : a.t > 3.5 && a.koniec - a.t > 1.95 && !this.przerwy.badaGlowe ? "kolano" : undefined) : this.przerwy.krew.trzyma(id), patrzy: us ? us.patrzy : this.przerwy.spuszczone ? [c.p[0] + c.h[0] * 0.8, 0.35, c.p[1] + c.h[1] * 0.8] : g.aktorzy.size && g.aktorzy.get(id)?.patrz ? [g.aktorzy.get(id)!.patrz![0], 1.6, g.aktorzy.get(id)!.patrz![1]] : undefined, /* w scence patrzy na rozmówcę, trybunę, kamerę — nie na piłkę */ ...(g.faza === "gol" && !a ? this.przerwy.straconyGol(z) : null), ...(z.br ? { czujny: g.faza === "gra" && g.posiada !== z.sd && Math.hypot(b.p[0] - c.p[0], b.p[2] - c.p[1]) < 32 } : {}), ...(!a && v < 0.45 && !us && g.wl !== z && g.trzyma !== z && !z.poza ? { stoi: this.stoi(z) } : {}) };
+    return { faza: z.fk, doKontaktu: doK, kontakty: [s.przed, s.po].filter((k): k is Kontakt => !!k), a: z.poza ? [0, 0] : z.ruch?.a ?? [0, 0], h: c.h, v, akcja: !!a && a.r !== "zwod", wRekach: !a && g.trzyma === z && g.wzn?.typ !== "aut", nrC: z.nrC ?? 0, t: this.t, zmecz: kl((c.zmecz - 0.4) / 0.35, 0, 1), gest: this.gesty.size ? this.gest(id) : undefined, rece: us?.lewa ? { ...(this.przerwy.dlonie(id) ?? {}), l: us.lewa } : this.przerwy.dlonie(id), uscisk: us?.d, trzyma: a?.r === "upadek" && a.koniec > 5 ? (a.t > 0.9 && a.t < 2.8 ? "twarz" : a.t > 3.5 && a.koniec - a.t > 1.95 && !this.przerwy.badaGlowe ? "kolano" : undefined) : this.przerwy.krew.trzyma(id), patrzy: us ? us.patrzy : this.przerwy.spuszczone ? [c.p[0] + c.h[0] * 0.8, 0.35, c.p[1] + c.h[1] * 0.8] : g.aktorzy.size && g.aktorzy.get(id)?.patrz ? [g.aktorzy.get(id)!.patrz![0], 1.6, g.aktorzy.get(id)!.patrz![1]] : undefined, /* w scence patrzy na rozmówcę, trybunę, kamerę — nie na piłkę */ ...(g.faza === "gol" && !a ? this.przerwy.straconyGol(z) : null), ...(z.br ? { czujny: g.faza === "gra" && g.posiada !== z.sd && Math.hypot(b.p[0] - c.p[0], b.p[2] - c.p[1]) < 32, ...(!a && g.trzyma !== z && !z.poza && !us ? { chod: this.gotowosc(z) } : {}) } : {}), ...(!a && v < 0.45 && !us && g.wl !== z && g.trzyma !== z && !z.poza ? { stoi: this.stoi(z) } : {}) };
+  }
+  private chody = new Map<string, OChodu>();
+  /** Bramkarz bez akcji chodzi krokami na żywo (ruch/chod.ts): jak bardzo jest gotowy (0 — idzie zwyczajnie, 1 — ugięty, na palcach, ręce przed sobą) i czy właśnie odbija się na obie nogi, bo rywal zaraz uderzy. */
+  private gotowosc(z: Zaw): OChodu {
+    let q = this.chody.get(z.id); if (!q) this.chody.set(z.id, (q = { gotow: 0, skok: 0, piasek: this.o.mala?.dysc === "plaza", sk: 1, zmecz: 0 })); return gotowoscBramkarza(this.g, z, q);
   }
   private stojacy = new Map<string, { los: string; syt: Sytuacja & { widzi: string[] }; patrz(n: string): readonly [number, number, number] | null }>();
   /** Zawodnik stoi i nic nie robi: w jakiej jest sytuacji i na co może patrzeć (układ boiska). Ruch układa z tego obraz (ruch/czekanie.ts). */

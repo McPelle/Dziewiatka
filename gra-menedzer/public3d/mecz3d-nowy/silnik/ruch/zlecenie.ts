@@ -1,5 +1,7 @@
 // ZLECENIE RUCHU: co silnik gry mówi obrazowi o jednym wykonaniu — rodzaj, którą nogą, kiedy i gdzie kontakt, skąd wstaje. Obraz układa z tego ruch (uderzenia.ts, wstawanie.ts). Ten sam numer = ten sam ruch, także w powtórce.
 import type { StanMeczu, Zaw } from "../gra/stan";
+import { HX } from "../gra/model";
+import type { OChodu } from "./chod";
 import { naTorze } from "./dojazd";
 import { wTorze } from "./triki";
 import { wOdcinku } from "./zwody";
@@ -30,6 +32,11 @@ function zlecChwytu(g: StanMeczu, z: Zaw): ZlecRuchu | null {
     const dz = -(n[2] - c.p[1]) * hx /* w lewo */, v0 = -c.v[1] * hx, lewo = dz >= 0, zn = lewo ? 1 : -1, d = zn * Math.min(Math.abs(dz) * 0.9, Math.max(0, zn * v0) * za * 0.6 + 3 * za * za); q = { nr: `${z.id}|c|${g.nrDotk}|${Math.round(g.t * 100)}`, co: "bramkarz", rodzaj: "chwyt", noga: "r", tK: Math.max(0.1, za), t: 0, T: Math.max(0.1, za) + ileChwyt(dys, n[1]) + 0.05, x: c.p[0], z: c.p[1], hx, hz: 0, pilka: [n[0], n[1], n[2]], kier: [0, 0, 1], sila: 0, v: zn * v0, zmecz: 0.3, dotk: g.nrDotk, br: { dys, rodz: "chwyt", lewo, v: zn * v0, d: zn * d, tw: 9, ma: false }, od: g.t }; lap.set(z, q); }
   const t = g.t - q.od; if (q.dotk === g.nrDotk && !ma && t < q.tK - 0.02) { const w = zaIle(g, c.p[0], q.hx); if (w !== null && w < 0.5) { const n = naTorze(g, w, true), p = q.pilka, e = H(n[0] - p[0], n[1] - p[1], n[2] - p[2]), m = e > 0.045 ? 0.045 / e : 1; q.tK = Math.max(0.1, Math.min(t + w, 0.6)); q.pilka = [p[0] + (n[0] - p[0]) * m, p[1] + (n[1] - p[1]) * m, p[2] + (n[2] - p[2]) * m]; } }
   if (ma && t < q.tK + 0.25) q.br!.ma = true; const { od: _od, ...w } = q; void _od; return { ...w, t, br: { ...q.br! } };
+}
+/** Bramkarz bez akcji: jak bardzo jest gotowy i czy właśnie odbija się na obie nogi, bo rywal za chwilę uderzy (wspólne dla trzech silników). */
+export function gotowoscBramkarza(g: StanMeczu, z: Zaw, q: OChodu): OChodu {
+  const b = g.b.p, L = H(b[0] + g.dr[z.sd].kier * HX, b[2]), B = g.mala ? 15 : 30, u = Math.min(1, Math.max(0, (B * 1.7 - L) / (B * 0.9))); q.zmecz = Math.min(1, Math.max(0, (z.c.zmecz - 0.4) / 0.35)); q.skok = 0;
+  if (g.faza !== "gra") { q.gotow = g.wzn?.kto && g.wzn.kto.sd !== z.sd && L < B ? 0.75 : 0; return q; } q.gotow = g.wl === z ? 0 : g.posiada !== z.sd ? 0.15 + 0.85 * u : 0.1; const o = g.wl; if (o && o.sd !== z.sd && o.a?.r === "kop" && !o.a.zrobione && L < B) { const za = o.a.kontakt - o.a.t; if (za < 0.22 && /strzal|techn|podc|wolej|przewrot|nozyc/.test(o.a.plan?.typ ?? "")) q.skok = Math.sin(Math.PI * (1 - Math.max(0, za) / 0.22)); } return q;
 }
 /** Zlecenie dla zawodnika w tej chwili albo null (zwykły bieg albo klip). */
 export function zlecRuchu(g: StanMeczu, z: Zaw): ZlecRuchu | null {
