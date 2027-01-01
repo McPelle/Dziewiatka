@@ -1,0 +1,73 @@
+// JĘZYK PÓZ. Ten sam co w studiu ruchu (scripts/silnik/ruch/akcje.py): poza to kilkadziesiąt liczb (miednica, tułów, głowa, każda stopa, każda ręka), a ruch to pozy w czasie. Różnica: tu liczy się na żywo,
+// więc każde wykonanie może mieć inne liczby. Plik nie zna three ani silnika gry; ciało układa z tego cialoPoz.ts.
+// Układ jak w studiu: x w lewo, y do tyłu (−y to przód), z w górę [m, człowiek 180 cm]; kąty w stopniach.
+
+const CIALO = ["px", "py", "pz", "pyaw", "ppitch", "proll", "s_pitch", "s_yaw", "s_roll", "h_pitch", "h_yaw", "h_roll", "stab"] as const;
+/** gx, gy — staw palców na podłożu, lift — uniesienie, pitch — pięta w górę, kp/kpe — dokąd patrzy kolano, w — stopa względem miednicy (bx, by, bz) zamiast na podłożu; abd — ręka od uda w górę (52 … −130), sw — wymach w tył,
+ *  tw — obrót, el — łokieć, ik — dłoń w punkcie (hx, hy, hz) z łokciem ku (ex, ey, ez), piesc, wskaz — palce, bark — bark w górę, barkp — bark do przodu */
+const STRONA = ["gx", "gy", "lift", "pitch", "yaw", "roll", "kp", "kpe", "w", "bx", "by", "bz", "abd", "sw", "tw", "el", "ik", "hx", "hy", "hz", "ex", "ey", "ez", "piesc", "wskaz", "bark", "barkp"] as const;
+export type ParCiala = (typeof CIALO)[number]; export type ParStrony = (typeof STRONA)[number]; export type Par = ParCiala | `L_${ParStrony}` | `R_${ParStrony}`;
+export type Poza = Partial<Record<Par, number>>; /** chwila 0..1 i to, co się zmienia */ export type Klucz = [number, Poza];
+export const PAR: readonly Par[] = [...CIALO, ...STRONA.map((n) => `L_${n}` as Par), ...STRONA.map((n) => `R_${n}` as Par)], NR = Object.fromEntries(PAR.map((n, i) => [n, i])) as Record<Par, number>, ILE = PAR.length, L0 = CIALO.length, R0 = L0 + STRONA.length, ST = Object.fromEntries(STRONA.map((n, i) => [n, i])) as Record<ParStrony, number>;
+/** Stanie: od tego zaczyna się każdy ruch i do tego wraca. */
+export const STOI: Required<Poza> = (() => { const p = {} as Required<Poza>; for (const n of PAR) p[n] = 0; Object.assign(p, { pz: -0.012, s_pitch: 2, stab: 1 }); for (const [s, x] of [["L", 1], ["R", -1]] as const) Object.assign(p, { [`${s}_gx`]: x * 0.125, [`${s}_gy`]: -0.13, [`${s}_yaw`]: x * 6, [`${s}_kp`]: x * 4, [`${s}_bx`]: x * 0.1, [`${s}_by`]: -0.05, [`${s}_bz`]: -0.9, [`${s}_abd`]: 52, [`${s}_el`]: 14, [`${s}_hx`]: x * 0.16, [`${s}_hy`]: -0.3, [`${s}_hz`]: 1.2, [`${s}_ex`]: x, [`${s}_ey`]: 0.35, [`${s}_ez`]: -0.5 }); return p; })();
+export const stojac = (p: Poza = {}): Poza => ({ ...STOI, pz: -0.015, ...p });
+
+/** Tor jednej liczby: chwile, wartości i nachylenia (splajn monotoniczny Fritscha–Carlsona: między równymi wartościami nic nie pływa, postawiona stopa stoi). */ interface Tor { nr: number; t: Float32Array; v: Float32Array; m: Float32Array }
+/** Dotknięcie piłki: chwila [s], czym (strona i część ciała) i dokąd ma lecieć piłka. */ export interface Dotyk { t: number; noga: "l" | "r" | null; czym: CzescCiala; }
+export type CzescCiala = "podbicie" | "wewnetrzna" | "zewnetrzna" | "szpic" | "pieta" | "podeszwa" | "udo" | "klatka" | "glowa" | "bark";
+/** Od czego mierzy się miejsce dłoni; osie: bok (na zewnątrz od środka ciała), góra, przód [m, człowiek 180 cm]. `cel` — punkt podany z zewnątrz (kolega, trybuny, piłka): bliski — dotyka, daleki — ręka wyciągnięta w jego stronę. */
+export type Kotwa = "swiat" | "glowa" | "barki" | "biodra" | "kolano" | "kolanoDrugie" | "ziemia" | "cel"; export type Dlon = "luzna" | "otwarta" | "piesc" | "wskazuje" | "kciuk" | "chwyt"; type W3 = readonly [number, number, number];
+/** Dłoń trzymana w miejscu względem ciała: od–do [s], dojście i odejście [s]; następny uchwyt przejmuje rękę od poprzedniego. */
+export interface Uchwyt { od: number; do: number; doj: number; odj: number; kotw: Kotwa; p: W3; /** dokąd wystaje łokieć */ lok: W3; /** drganie: kierunek [m], częstość [1/s], faza */ fala?: readonly [number, number, number, number, number?]; cel?: string; dlon?: Dlon; /** dokąd palce i dokąd wnętrze dłoni; bez tego dłoń przedłuża przedramię */ palce?: W3; wnetrze?: W3; /** co leży w punkcie: środek dłoni albo końce palców (wymaga `palce`); bez tego nadgarstek */ czym?: "dlon" | "palce" }
+/** Na co patrzy od tej chwili; siła 0..1 (reszta z pozy). */ export interface Spojrzenie { od: number; cel: string | W3; sila: number }
+/** Stałe drobne ruchy: oddech [° tułowia, 1/s], kołysanie ciała [m w bok, m w przód, 1/s], faza. */ export interface Drobne { oddech?: readonly [number, number]; kolys?: readonly [number, number, number]; faza: number }
+export interface Ruch { /** długość [s] */ T: number; stale: Float32Array; tory: Tor[]; /** lot: między chwilami t0 i t1 miednica leci jak rzucony kamień */ lot?: { t0: number; t1: number; z0: number; stopy: number }; dotyki: Dotyk[]; /** po ruchu leży */ lezy?: boolean; petla?: boolean; rece?: { l: Uchwyt[]; r: Uchwyt[] }; wzrok?: Spojrzenie[]; drobne?: Drobne; /** ugięcie tułowia, barków i głowy od przyspieszeń miednicy, policzone raz */ wt?: { dt: number; v: Float32Array } }
+
+function nachylenia(t: Float32Array, v: Float32Array): Float32Array {
+  const n = t.length, m = new Float32Array(n); if (n < 2) return m; const d = new Float32Array(n - 1); for (let i = 0; i < n - 1; i++) d[i] = (v[i + 1] - v[i]) / Math.max(1e-6, t[i + 1] - t[i]); m[0] = d[0]; m[n - 1] = d[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) { if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b; if (s > 9) { const q = 3 / Math.sqrt(s); m[i] = q * a * d[i]; m[i + 1] = q * b * d[i]; } } return m;
+}
+function wartosc(q: Tor, t: number): number {
+  const n = q.t.length; if (t <= q.t[0]) return q.v[0]; if (t >= q.t[n - 1]) return q.v[n - 1]; let i = 0; while (q.t[i + 1] < t) i++; const h = q.t[i + 1] - q.t[i], u = (t - q.t[i]) / h, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * q.v[i] + (u3 - 2 * u2 + u) * h * q.m[i] + (3 * u2 - 2 * u3) * q.v[i + 1] + (u3 - u2) * h * q.m[i + 1];
+}
+/** Pozy → ruch. Czego poza nie podaje, zostaje z poprzedniej; przed pierwszą jest `od` (domyślnie stanie). */
+export function ulozRuch(klucze: readonly Klucz[], T: number, o: { od?: Poza; lot?: [number, number, number?, number?]; dotyki?: Dotyk[]; lezy?: boolean } = {}): Ruch {
+  const od = { ...STOI, ...o.od }, K = [...klucze]; if (K[0][0] > 0) K.unshift([0, {}]); const n = K.length, t = Float32Array.from(K, (k) => k[0] * T), tory: Tor[] = [], stale = new Float32Array(ILE), biez = PAR.map((q) => od[q]), W = PAR.map(() => new Float32Array(n));
+  K.forEach(([, p], i) => { for (const k in p) biez[NR[k as Par]] = p[k as Par]!; for (let j = 0; j < ILE; j++) W[j][i] = biez[j]; }); for (let j = 0; j < ILE; j++) { stale[j] = W[j][0]; if (W[j].some((x) => x !== stale[j])) tory.push({ nr: j, t, v: W[j], m: nachylenia(t, W[j]) }); }
+  return { T, stale, tory, lot: o.lot ? { t0: o.lot[0] * T, t1: o.lot[1] * T, z0: o.lot[2] ?? -0.02, stopy: o.lot[3] ?? 0.04 } : undefined, dotyki: o.dotyki ?? [], lezy: o.lezy };
+}
+/** Ruch z części: każda liczba ma własne chwile [s], więc nogi, tułów, ręce i głowa mogą pochodzić z różnych części i mieć różny rytm. Ostatni wpis tej samej chwili wygrywa. */
+export class Uklad {
+  private k: [number, number][][] = Array.from({ length: ILE }, () => []); private od: Required<Poza>; /** nachylenia na starcie [na s]: wejście w ruch z rozpędu */ v0?: Float32Array;
+  constructor(od: Poza = {}) { this.od = { ...STOI, ...od }; }
+  daj(t: number, p: Poza): this { for (const n in p) { const L = this.k[NR[n as Par]], v = p[n as Par]!; let i = L.length; while (i > 0 && L[i - 1][0] > t + 1e-4) i--; if (i > 0 && Math.abs(L[i - 1][0] - t) <= 1e-4) L[i - 1][1] = v; else L.splice(i, 0, [t, v]); } return this; }
+  /** Część zapisana w ułamkach czasu: od chwili `od` przez `ile` sekund; `tylko` — które liczby z niej wziąć, `skala` — ile razy większe odchylenie od stania. */
+  czesc(K: readonly Klucz[], od: number, ile: number, tylko?: (n: Par) => boolean, skala = 1): this { for (const [t, p] of K) { const q: Poza = {}; for (const n in p) if (!tylko || tylko(n as Par)) { const v = p[n as Par]!; q[n as Par] = skala === 1 ? v : STOI[n as Par] + (v - STOI[n as Par]) * skala; } this.daj(od + t * ile, q); } return this; }
+  /** ostatnia wartość przed chwilą t */ teraz(n: Par, t = 1e9): number { const L = this.k[NR[n]]; let v = this.od[n]; for (const q of L) if (q[0] <= t + 1e-4) v = q[1]; else break; return v; }
+  /** zostaw liczby bez zmian od chwili t0 do t1 (klucz na początku i końcu) */ trzymaj(t0: number, t1: number, N: readonly Par[]): this { for (const n of N) { const v = this.teraz(n, t0); this.daj(t0, { [n]: v }); this.daj(t1, { [n]: v }); } return this; }
+  ruch(T: number, o: { lot?: [number, number, number?, number?]; dotyki?: Dotyk[]; lezy?: boolean; petla?: boolean; rece?: Ruch["rece"]; wzrok?: Spojrzenie[]; drobne?: Drobne } = {}): Ruch {
+    const stale = new Float32Array(ILE), tory: Tor[] = []; for (let j = 0; j < ILE; j++) { const L = this.k[j], od = this.od[PAR[j]], M = L.length && L[0][0] <= 1e-4 ? L : ([[0, od], ...L] as [number, number][]); stale[j] = M[0][1]; if (!M.some((q) => q[1] !== stale[j])) continue; const t = Float32Array.from(M, (q) => q[0]), v = Float32Array.from(M, (q) => q[1]), m = nachylenia(t, v); if (this.v0 && this.v0[j] && M.length > 1) { const d = (v[1] - v[0]) / Math.max(1e-3, t[1] - t[0]), g = Math.max(Math.abs(d) * 3, 0.35 * Math.abs(this.v0[j])); m[0] = Math.max(-g, Math.min(g, this.v0[j])); } tory.push({ nr: j, t, v, m }); }
+    return { T, stale, tory, lot: o.lot ? { t0: o.lot[0], t1: o.lot[1], z0: o.lot[2] ?? -0.02, stopy: o.lot[3] ?? 0.04 } : undefined, dotyki: o.dotyki ?? [], lezy: o.lezy, petla: o.petla, rece: o.rece, wzrok: o.wzrok, drobne: o.drobne };
+  }
+}
+/** Sprężyna z tłumieniem: k — sztywność, c — tłumienie. */ const sprezyna = (k: number, c: number) => { let x = 0, v = 0; return (cel: number, dt: number): number => { v += (k * (cel - x) - c * v) * dt; x += v * dt; return x; }; };
+/** Ruch wtórny jak w studiu (akcje.py): przyspieszenie miednicy w pionie ugina tułów, barki i głowę. Policzony raz na ruch, więc poza zależy tylko od chwili. */
+function wtorny(r: Ruch): NonNullable<Ruch["wt"]> { if (r.wt) return r.wt; const dt = 1 / 60, n = Math.ceil(r.T / dt) + 2, v = new Float32Array(n * 3), q = r.tory.find((x) => x.nr === NR.pz), z = (t: number) => { let p = q ? wartosc(q, t) : r.stale[NR.pz]; const l = r.lot; if (l && t > l.t0 && t < l.t1) { const d = t - l.t0; p = Math.max(p, l.z0 + (G / 2) * (l.t1 - l.t0) * d - (G / 2) * d * d); } return p; }, tu = sprezyna(110, 12), ba = sprezyna(150, 14), gl = sprezyna(220, 20), o = (x: number, g: number) => Math.max(-g, Math.min(g, x));
+  if (q || r.lot) for (let i = 0; i < n; i++) { const t = i * dt, h = 1 / 30, a = t < h ? 0 : (z(t) - 2 * z(t - h) + z(t - 2 * h)) / (h * h); v[i * 3] = tu(o(-a * 0.25, 25), dt) * 0.3; v[i * 3 + 1] = ba(o(-a * 0.15, 15), dt) * 0.4; v[i * 3 + 2] = gl(o(-a * 0.12, 12), dt) * 0.3; } return (r.wt = { dt, v }); }
+/** Poza w chwili `t` [s] do tablicy `w` (kolejność PAR). */
+export function poza(r: Ruch, t: number, w: Float32Array = new Float32Array(ILE)): Float32Array {
+  w.set(r.stale); for (const q of r.tory) w[q.nr] = wartosc(q, t); { const { dt, v } = wtorny(r), x = Math.min(Math.max(0, t / dt), v.length / 3 - 1.001), i = Math.floor(x) * 3, u = x % 1; w[NR.s_pitch] += v[i] + (v[i + 3] - v[i]) * u; const b = v[i + 1] + (v[i + 4] - v[i + 1]) * u; w[L0 + ST.bark] -= b; w[R0 + ST.bark] -= b; w[NR.h_pitch] += v[i + 2] + (v[i + 5] - v[i + 2]) * u; }
+  const d = r.drobne; if (d) { const f = (c: number, k: number) => Math.sin(2 * Math.PI * c * t + d.faza * k) * 0.75 + Math.sin(2 * Math.PI * c * 0.618 * t + d.faza * k * 1.7) * 0.25; if (d.oddech) { const o = f(d.oddech[1], 1); w[NR.s_pitch] -= o * d.oddech[0]; w[L0 + ST.bark] += o * d.oddech[0] * 0.8; w[R0 + ST.bark] += o * d.oddech[0] * 0.8; w[NR.h_pitch] += o * d.oddech[0] * 0.3; } if (d.kolys) { w[NR.px] += f(d.kolys[2], 2.3) * d.kolys[0]; w[NR.py] += f(d.kolys[2] * 1.31, 3.1) * d.kolys[1]; w[NR.proll] += f(d.kolys[2], 2.3) * d.kolys[0] * 60; } } const l = r.lot; if (l && t > l.t0 && t < l.t1) { const d = t - l.t0, z = l.z0 + (G / 2) * (l.t1 - l.t0) * d - (G / 2) * d * d; w[NR.pz] = Math.max(w[NR.pz], z); for (const s of [L0, R0]) if (w[s + ST.w] < 0.5) w[s + ST.lift] = Math.max(w[s + ST.lift], z - l.z0 + l.stopy * Math.sin((Math.PI * d) / (l.t1 - l.t0))); } return w;
+}
+const G = 9.81, ODBITE = new Set<string>(["gx", "yaw", "roll", "kp", "bx", "hx", "ex"]), ODBITE_C = new Set<string>(["px", "pyaw", "proll", "s_yaw", "s_roll", "h_yaw", "h_roll"]);
+/** Odbicie lustrzane: lewa strona staje się prawą. */
+export const lustro = (K: readonly Klucz[]): Klucz[] => K.map(([t, p]) => { const q: Poza = {}; for (const [k, v] of Object.entries(p) as [Par, number][]) { const s = k[0], n = k.slice(2); if (k[1] === "_" && (s === "L" || s === "R")) q[`${s === "L" ? "R" : "L"}_${n}` as Par] = ODBITE.has(n) ? -v : v; else q[k] = ODBITE_C.has(k) ? -v : v; } return [t, q]; });
+/** Kroki: stopa stojąca na podłożu, która ma się przesunąć, w połowie drogi idzie w górę, zamiast szurać. */
+export function kroki(K: readonly Klucz[], od: Poza = {}): Klucz[] {
+  let b: Required<Poza> = { ...STOI, ...od }; const w: Klucz[] = []; for (const [t, p0] of K) { let p = p0; const n = { ...b, ...p } as Required<Poza>; if (w.length) { const t0 = w[w.length - 1][0], s: Poza = {}; for (const S of ["L", "R"] as const) { const g = (k: ParStrony, z: Required<Poza>) => z[`${S}_${k}`], dx = g("gx", n) - g("gx", b), dy = g("gy", n) - g("gy", b), d = Math.hypot(dx, dy); if (d > 0.02 && g("lift", b) < 0.005 && g("lift", n) < 0.005 && g("w", b) < 0.5 && g("w", n) < 0.5) { Object.assign(s, { [`${S}_lift`]: Math.min(0.09, 0.03 + 0.25 * d), [`${S}_gx`]: g("gx", b) + dx / 2, [`${S}_gy`]: g("gy", b) + dy / 2, [`${S}_pitch`]: Math.max(g("pitch", b), 10) }); p = { [`${S}_lift`]: 0, [`${S}_pitch`]: g("pitch", n), ...p } as Poza; } } if (Object.keys(s).length) { for (const k of PAR) if (!(k in s) && n[k] !== b[k]) s[k] = (n[k] + b[k]) / 2; w.push([(t0 + t) / 2, s]); } } w.push([t, p]); b = n; } return w;
+}
+/** Ten sam ruch w czasie (1 — tak samo szybko) i przesunięty na torze; do składania części jedna po drugiej. */
+export const przesunKlucze = (K: readonly Klucz[], od: number, ile: number): Klucz[] => K.map(([t, p]) => [od + t * ile, p]);
+/** Przejście między dwiema pozami: 0 — pierwsza, 1 — druga. */
+export function mieszaj(a: Float32Array, b: Float32Array, u: number, w: Float32Array = a): Float32Array { for (let i = 0; i < ILE; i++) w[i] = a[i] + (b[i] - a[i]) * u; return w; }
