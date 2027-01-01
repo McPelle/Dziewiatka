@@ -3,7 +3,7 @@
 // Start: trzy kadry zakrywają ekran bez szpar, logo i napis mieszczą się nad dolnym brzegiem. Menu: pismo co najmniej 11 px, cele dotyku co najmniej 44 px, kolumna i blok kafli mieszczą się w bezpiecznej strefie,
 // głowa zawodnika nie chowa się pod logo ani za kaflami. Pełny sprawdzian z przeglądarką: scripts/wejscie/podglad.mjs --test.
 import { obliczUklad } from "../../src/ui/ds/responsywnoscProgi";
-import { pismoKarty, PROPORCJE_ZAWODNIKA, ukladMenu, ukladStartu, type Punkt } from "../../src/ui/wejscie/uklad";
+import { pismoKarty, PROPORCJE_ZAWODNIKA, sezonTxt, ukladMenu, ukladStartu, type Punkt } from "../../src/ui/wejscie/uklad";
 
 let zle = 0, ile = 0; const ok = (w: boolean, n: string) => { ile++; if (!w) { zle++; if (zle < 40) console.log("✗ " + n); } };
 const wSrodku = (p: Punkt, o: Punkt[]) => { let w = false; for (let i = 0, j = o.length - 1; i < o.length; j = i++) { const [xi, yi] = o[i], [xj, yj] = o[j]; if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) w = !w; } return w; };
@@ -22,7 +22,9 @@ for (const okazja of [false, true]) for (const [n, W, H, B] of okna) {
   ok(Math.min(g.graj, g.wys, k.wys1, k.wys2, u.maly.wys, u.okragly) >= (dotyk ? 44 : 40), `${op}: cel dotyku`); const szerKafla = (u.kolumna - (u.kolumnyKafli - 1) * u.odstep) / u.kolumnyKafli, szerMalego = (u.kolumna - 2 * u.odstep) / 3; ok(szerKafla >= 88 && szerMalego >= 84, `${op}: wąski kafel ${szerKafla.toFixed(0)} / ${szerMalego.toFixed(0)}`);
   ok(u.margines * 2 + u.kolumna <= W - B.lewo - B.prawo + 0.5, `${op}: kolumna szersza niż bezpieczna strefa`); const naglowek = u.gora + Math.max(u.logo.tarcza * 1.2, u.okragly); ok(u.logo.tarcza * 1.22 + u.logo.napis + u.okragly * 2.2 + u.margines * 2 <= (u.typ === "niski" ? u.kolumna + 2 * u.margines : W - B.lewo - B.prawo), `${op}: logo wchodzi na przyciski dźwięku`);
   if (H >= 360 && !(n === "losowe" && u.typ === "pion" && H < 560)) ok(naglowek + u.blok + rosnie + 4 <= H - B.gora - B.dol, `${op}: kafle nie mieszczą się w pierwszym widoku (${Math.round(naglowek + u.blok + rosnie)} z ${H - B.gora - B.dol})`);
+  if (u.typ === "niski" && H >= 360 && W >= 640) ok(u.fakt >= 55, `${op}: „Czy wiesz” nie mieści trzech wierszy nad dolnym brzegiem (${u.fakt} px)`);
   const q = u.zawodnik; ok(Math.abs(q.szer / q.wys - PROPORCJE_ZAWODNIKA) < 0.01, `${op}: proporcje zdjęcia`); if (u.typ === "pion" && H >= 560) { const czubek = H - q.dol - q.wys * 0.885; ok(czubek >= B.gora + u.gora - 2, `${op}: głowa pod wyspą`); ok(q.szer <= W * 1.12, `${op}: zawodnik szerszy niż ekran`); }
   if (u.typ !== "pion") { const glowaL = q.srodek - q.szer * 0.12; ok(glowaL >= B.lewo + u.margines + u.kolumna - 2, `${op}: głowa za kaflami`); ok(q.srodek + q.szer * 0.12 <= W, `${op}: głowa poza ekranem`); }
 }
+ok(sezonTxt(2026) === "2026/27" && sezonTxt(2099) === "2099/00" && sezonTxt(3) === "2029/30", "sezon słownie");
 console.log(`ekrany wejścia: ${okna.length} rozmiarów, ${ile} sprawdzeń\nWYNIK: ${zle ? zle + " błędów" : "OK"}`); process.exit(zle ? 1 : 0);

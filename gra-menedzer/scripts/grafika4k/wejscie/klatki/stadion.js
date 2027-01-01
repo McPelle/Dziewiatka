@@ -13,11 +13,12 @@ const st = async (o, P, krok = 14, k = 0.55) => { await N.scenka(o, krok); await
 await st(`{ sami: true, o: {}, pilka: [9, 0.11, -9], skalaP: 0.62 }`, { b: [0, 0], sw: [[150, -3.6, 6.5, -9], [100, 5.2, 5, -8], [0, -3.6, 2.7, 5.2]], maszty: [700, 300], kib: 0.032 }, 6, 0.9);
 await N.zdj("tlo-stadion.png", 2560, 1440, [-0.4, 0.42, 3.4], [-0.3, 1.05, 0], 40); await N.zdj("tlo-stadion-t.png", 1290, 1680, [-0.2, 0.42, 3.4], [-0.1, 1.2, 0], 47);
 // start: ślizg na kolanach po golu
-const P0 = { b: [0, 0], sw: [[340, -3.6, 6.5, -9], [280, 5.2, 5, -8], [180, -5.2, 2.7, 4.6]], maszty: [650, 140], kib: 0.032 };
+const P0 = { b: [0, 0], sw: [[340, -3.6, 6.5, -9], [280, 5.2, 5, -8], [150, -4.6, 2.4, 4.4]], maszty: [650, 140], kib: 0.032 };
 await st(`{ sami: true, o: { [h]: { x: 0, z: 0, rot: 0.42, klip: "radoscSlizgKolana", t: 0.95, mina: "gol" } }, pilka: [9, 0.11, -9], skalaP: 0.62 }`, P0);
-await N.zdj("start-stadion.png", 1480, 2160, [-0.32, 0.46, 4.35], [0.0, 0.70, 0], 34); await N.zdj("start-stadion-t.png", 1290, 780, [-0.3, 0.72, 3.3], [-0.02, 1.10, 0], 30);
+// całe klęczenie z kolanami: na szerokim ekranie nad napisem (dół postaci na 63% kadru), na telefonie w pionie między wyspą a ukośną krawędzią
+await N.zdj("start-stadion.png", 1480, 2160, [-0.32, 0.48, 4.5], [0.0, 0.38, 0], 35); await N.zdj("start-stadion-t.png", 1290, 780, [-0.4, 0.8, 5.0], [0.0, 0.86, 0], 28);
 // kafle: bieg z piłką, piłka na „wapnie” przed bramkarzem, światła dachu, trener przy linii
-await st(`{ sami: true, o: { [h]: { x: 0, z: 0, rot: 0.3, v: 6.8, mina: "skupienie" } }, pilka: [0.5, 0.11, 1.0], skalaP: 0.62 }`, { ...P0, sw: [[340, -3.6, 6.5, -9], [280, 5.2, 5, -8], [215, -4.2, 2.6, 5.4]] });
+await st(`{ sami: true, o: { [h]: { x: 0, z: 0, rot: 0.3, v: 6.8, mina: "skupienie" } }, pilka: [0.5, 0.11, 1.0], skalaP: 0.62 }`, { ...P0, sw: [[340, -3.6, 6.5, -9], [280, 5.2, 5, -8], [520, -3.0, 2.3, 5.6]] }); // mocne światło z przodu: twarz i nogi czytelne także na małym kaflu; faza biegu zależy od chwili — ręce nie mogą zasłaniać twarzy
 await N.zdj("kafel-zawodnik.png", 1320, 750, [-0.15, 0.75, 4.6], [-0.62, 0.86, 0], 26);
 const gk = await N.p.evaluate(() => [...window.__rdzen.o.ciala.values()].find((x) => x.bramkarz && x.sd === 0)?.id);
 await st(`{ sami: true, o: { ["${gk}"]: { x: 51.4, z: 0.1, rot: -Math.PI / 2, v: 0, mina: "skupienie" } }, pilka: [41.5, 0.11, 0], skalaP: 0.62 }`, { b: [41.5, 0], cy: 0.2, sw: [[200, 7, 7, -5], [120, 6, 5, 6], [95, -6, 3.5, 3]], maszty: [900, 700], kib: 0.035 }, 10, 0.8);

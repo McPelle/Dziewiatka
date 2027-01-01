@@ -13,7 +13,8 @@ for n in ("stadion", "hala", "plaza"):
     for cz, duzy, maly in (("start", 1480, 760), ("tlo", 2560, 1280)):
         if not os.path.exists(os.path.join(K, f"{cz}-{n}.png")): continue
         i = o(f"{cz}-{n}.png"); q = 80 if cz == "start" else 76; zap(i, f"{cz}-{n}", duzy, q); zap(i, f"{cz}-{n}-m", maly, q); zap(o(f"{cz}-{n}-t.png"), f"{cz}-{n}-t", 1290, q - 2)
-for n in ("menedzer", "zawodnik", "mecz", "ustawienia"):
-    if os.path.exists(os.path.join(K, f"kafel-{n}.png")): zap(o(f"kafel-{n}.png"), f"kafel-{n}", 880, 80)
+for n in ("menedzer", "zawodnik", "mecz", "ustawienia", "trening"):
+    for r in ("png", "jpg"):
+        if os.path.exists(os.path.join(K, f"kafel-{n}.{r}")): zap(o(f"kafel-{n}.{r}"), f"kafel-{n}", 880, 80); break
 if os.path.exists(os.path.join(TU, "tarcza.webp")): zap(Image.open(os.path.join(TU, "tarcza.webp")), "tarcza", 420, 90, True)
 if "--dziewiatka" in sys.argv: zap(Image.open(sys.argv[sys.argv.index("--dziewiatka") + 1]), "dziewiatka", 1080, 88, True)

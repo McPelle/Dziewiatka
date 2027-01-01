@@ -15,9 +15,10 @@ const automat = (): boolean => typeof navigator !== "undefined" && navigator.web
 
 if (Platform.OS === "web" && NOWE_WEJSCIE && flaga("dz_stare_menu") !== "1" && !automat() && typeof window !== "undefined") { const d = Dimensions.get("window"); wczytajStart(d.width, d.height); }
 
-export function Wejscie({ bezStartu, ...p }: PropsMenu & { bezStartu?: boolean }) {
+/** `naTrening` — wejście do treningu, gdy będzie w grze (kafel pokazuje się sam). */
+export function Wejscie({ bezStartu, naTrening, ...p }: PropsMenu & { bezStartu?: boolean; naTrening?: () => void }) {
   const nowe = NOWE_WEJSCIE && Platform.OS === "web" && flaga("dz_stare_menu") !== "1", [start, setStart] = useState(() => nowe && !pokazany && !bezStartu && !automat());
   useEffect(() => { pokazany = true; }, []);
   if (!nowe) return <MenuGlowne {...p} />;
-  return <View style={{ flex: 1 }}><MenuNoc {...p} podStartem={start} />{start ? <EkranStartowy naKoniec={() => setStart(false)} /> : null}</View>;
+  return <View style={{ flex: 1 }}><MenuNoc {...p} naTrening={naTrening} podStartem={start} />{start ? <EkranStartowy naKoniec={() => setStart(false)} /> : null}</View>;
 }

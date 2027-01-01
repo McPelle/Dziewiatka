@@ -37,7 +37,7 @@ export const OBRAZY = {
     hala: { poziom: szeroki(require("../../../assets/wejscie/tlo-hala.webp"), require("../../../assets/wejscie/tlo-hala-m.webp")), pion: require("../../../assets/wejscie/tlo-hala-t.webp") },
     plaza: { poziom: szeroki(require("../../../assets/wejscie/tlo-plaza.webp"), require("../../../assets/wejscie/tlo-plaza-m.webp")), pion: require("../../../assets/wejscie/tlo-plaza-t.webp") },
   },
-  kafel: { menedzer: require("../../../assets/wejscie/kafel-menedzer.webp"), zawodnik: require("../../../assets/wejscie/kafel-zawodnik.webp"), mecz: require("../../../assets/wejscie/kafel-mecz.webp"), ustawienia: require("../../../assets/wejscie/kafel-ustawienia.webp") },
+  kafel: { menedzer: require("../../../assets/wejscie/kafel-menedzer.webp"), zawodnik: require("../../../assets/wejscie/kafel-zawodnik.webp"), mecz: require("../../../assets/wejscie/kafel-mecz.webp"), trening: require("../../../assets/wejscie/kafel-trening.webp"), ustawienia: require("../../../assets/wejscie/kafel-ustawienia.webp") },
   /** „9” w stroju gry — dopóki gracz nie ma kariery */ dziewiatka: require("../../../assets/wejscie/dziewiatka.webp"),
   tarcza: require("../../../assets/wejscie/tarcza.webp"),
 } as const;
