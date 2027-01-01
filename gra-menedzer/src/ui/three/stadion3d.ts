@@ -881,7 +881,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
           g3.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(ku3, 3));
           { const pg = new Float32Array(m * 2); for (let j = 0; j < m; j++) { pg[j * 2] = p3[j]; pg[j * 2 + 1] = g3a[j]; } g3.setAttribute("aPG", new THREE.InstancedBufferAttribute(pg, 2)); } // spakowane (limit 16 atrybutów)
           g3.setAttribute("aDna", new THREE.InstancedBufferAttribute(d3, 4)); // 2.1.20: DNA ruchu i wyglądu kibica 3D (było w komentarzu — wszyscy kibice 3D z DNA 0: jednakowi)
-          im3.frustumCulled = false; im3.castShadow = false; im3.name = "kibice3d:" + z.klucz; const lodI = zE ? zE.indeks : indeksKibicaLod(); if (lodI.daleko && g3.getIndex()?.count === lodI.blisko) { g3.setIndex(lodI.indeks); g3.setDrawRange(0, lodI.blisko); }
+          im3.frustumCulled = false; im3.castShadow = false; im3.name = "kibice3d:" + z.klucz; im3.userData.osoby = idx; /* EM1: numery tych samych osób w sylwetkach */ const lodI = zE ? zE.indeks : indeksKibicaLod(); if (lodI.daleko && g3.getIndex()?.count === lodI.blisko) { g3.setIndex(lodI.indeks); g3.setDrawRange(0, lodI.blisko); }
           // widoczni ci sami co w sylwetkach: indeksy < bieżącej liczby (wychodzenie, schowana trybuna) — lista rosnąca, więc licznik od początku
           const kf = { im: im3, bx, idx, c: 0, lim: (cam: THREE.Camera) => { const u = ukryj ? ukryj(cam) : 0; return Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n); } }; kafle3d.push(kf);
           im3.onBeforeRender = (r, _s, cam) => { wybierzLod(r, cam); im3.count = kf.c; if (lodI.daleko && g3.getIndex() === lodI.indeks) { const d = ((kf as { bw?: THREE.Box3 }).bw?.distanceToPoint(cam.position) ?? 0) * 2.7 / cam.projectionMatrix.elements[5]; wybierzListe(g3, lodI, d, eK ? 14 : 5); } }; im3.userData.limKib = (cam: THREE.Camera) => { const l = kf.lim(cam); let c = 0; while (c < idx.length && idx[c] < l) c++; return c; }; // 2.2.0: kibiceZBliska
@@ -951,6 +951,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
         if (ukryj) im2.onBeforeRender = (_r, _s, cam) => { im2.count = ukryj(cam) === 0 ? nn : 0; };
         im2.userData.rekwizytMlyna = !o.goscie.kraj; grupa.add(im2); rekwizyty.push(rk);
       }
+      if (z.drogi) (grupa.userData.drogiWyjsc ??= {})[z.klucz] = z.drogi;
       grupyKibicow.push({ im, baza, prog, mlyn, szal, szalIdx, yaw });
       yield `kibice:${z.klucz}`; // krok na trybunę (profilWygladu, ubiór, szaliki, flagi)
     }
@@ -1104,7 +1105,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
   // fala meksykańska / latarki telefonów (wieczorem, nocą) / wychodzenie kibiców (ułamek 0..1 — najpierw górne rzędy i końce list)
   const fala = (sila: number) => { U_KIB.uFala.value = Math.max(0, Math.min(1, sila)); };
   const latarki = (wl: boolean) => { U_KIB.uLatarki.value = wl ? 1 : 0; };
-  const kibiceWychodza = (ulamek: number) => { const f = Math.max(0, Math.min(0.95, ulamek)); grupyKibicow.forEach((g, i) => { if (limity[i]) limity[i].n = Math.round((g.baza.length / 3) * (1 - f)); }); };
+  const kibiceWychodza = (ulamek: number) => { const f = Math.max(0, Math.min(0.95, ulamek)); grupyKibicow.forEach((g, i) => { g.im.userData.limitWidzow ??= limity[i]; if ((grupa.userData.wychodzaIda as Set<string> | undefined)?.has(g.im.name.slice(7))) return; /* EM1: sektor przy kamerze opróżnia się schodami (wychodzenie3d) */ if (limity[i]) limity[i].n = Math.round((g.baza.length / 3) * (1 - f)); }); };
   fala(0); latarki(false);
   try { dodajSponsorowStadionu(grupa, s, klub, { obrysy, lekka: !!o.lekka, nisko, barierka }); const gs = grupa.getObjectByName("sponsorzyStadionu"); if (gs) oznaczWyposazenie(gs, "reklamy"); } catch { /* reklamy to dodatek — nigdy nie psują sceny */ }
   if (o.miniMiasto) { try { dodajMiniMiasto(grupa, s, klub, { obrysy: obrysB ? obrysy.map((q) => { // obiekty wokół stadionu za ścianą budynku, nie za ostatnim rzędem

@@ -1,6 +1,7 @@
 // Trybuny 3D budowane z przekrojów „ciągniętych" po prostej (trybuna) albo po łuku (narożnik, łuk za bramką przy bieżni).
 // Cała konstrukcja trybuny to JEDNA geometria z kolorami wierzchołków (krzesełka, beton, elewacja, dach) → mało wywołań
 // rysowania: na trybunę 2 siatki (dolna część + górny poziom z dachem — chowany, gdy kamera TV „siedzi" na trybunie).
+import type { DrogiTrybuny } from "../../engine/generatorKibicow/drogaWyjscia";
 import { poleNapisu, type NapisKrzesel } from "../../data/napisyKrzesel";
 import * as THREE from "three";
 import type { BrylaStadionu } from "../../data/brylyStadionow";
@@ -385,7 +386,7 @@ export function zacienienie(prz: Przekroj, dach: boolean): (u: number, p: 0 | 1)
 // najwyżej 28 miejsc; szerokość miejsca ≥ 460 mm (zalecane 500), głębokość rzędu ≥ 700 mm; przejście promieniste ~1,1–1,2 m
 // ze stopniami pośrednimi (podstopnica rzędu dzielona na pół). Rząd w grze: 0,8 m, miejsce 0,55 m.
 /** krzesełka: [x, y, z, rotY, r, g, b, kawałek] × n — kawałek ~30 m trybuny (LOD liczony od jego środka) */
-interface Wyposazenie { dolne: number[]; gorne: number[]; krzD: number[]; krzG: number[]; /** świecące elementy (oprawy w tunelach vomitoriów) */ swiatla: Geo }
+interface Wyposazenie { dolne: number[]; gorne: number[]; krzD: number[]; krzG: number[]; /** świecące elementy (oprawy w tunelach vomitoriów) */ swiatla: Geo; /** EM1: schody i wyjścia dolnego poziomu — drogi widzów po meczu */ drogi: DrogiTrybuny }
 const KAWALEK = 30, KRZ_POLA = 8;
 /** Krzesełko w obrazie TV: białe i bardzo jasne plastikowe siedziska nie świecą (puste krzesła górnego pierścienia dawały
  *  w zbliżeniu i powtórce jasne kropki — uwaga sesji 4): luminancja liniowa najwyżej 0,32 (jasna szarość plastiku w cieniu); górny poziom (pod dachem, w cieniu
@@ -400,7 +401,7 @@ function malarzNapisu(l: NapisKrzesel[], s: Sciezka, L: number, st: Strona) {
   return (u0: number, v: number, vC: number, p: 0 | 1, k: THREE.Color, i: number): [THREE.Color, 0 | 1 | 2] => { const u = odwr ? 1 - u0 : u0; let w = k; for (const q of K) { if (q.n.p !== 2 && q.n.p !== p) continue; if (q.sek) { const s = Math.min(nb - 1, Math.floor(u * nb)), j = s - Math.floor((nb - q.lit.length) / 2), b = q.sek[s % 2]; w = b[(Math.imul(i, 2654435761) >>> 16) % b.length]; const pole = q.lit[j] ? poleNapisu(q.lit[j], (u * nb - s - 0.5) / 0.6 + 0.5, (v - 0.06) / 0.88) : 0; if (pole === 1) return [q.kol, 1]; if (pole === 2 && q.ramka) return [q.ramka, 2]; continue; } if (q.tlo.length) w = q.tlo[(Math.imul(i, 2654435761) >>> 16) % q.tlo.length]; const pole = poleNapisu(q.n, (u - 0.5 - (q.n.sr ?? 0)) / q.n.szer + 0.5, ((q.n.p === 2 ? vC : v) - 0.08) / 0.84); if (pole === 1) return q.mix && (Math.imul(i, 40503) >>> 5) % 9 < 2 ? [q.mix, 1] : [q.kol, 1]; if (pole === 2 && q.ramka) return [q.ramka, 2]; } return [w, 0]; };
 }
 function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla: boolean, poreczeLoz: boolean, kawBaza = 0, zac: (u: number, p: 0 | 1) => number = () => 1, drobna = false, /** G46: barwa krzesełka z napisu — x od lewej 0…1 (z boiska), v od góry 0…1 w poziomie i w całej trybunie */ napis?: (u: number, v: number, vCale: number, p: 0 | 1, k: THREE.Color, i: number) => [THREE.Color, 0 | 1 | 2]): Wyposazenie {
-  const w: Wyposazenie = { dolne: [], gorne: [], krzD: [], krzG: [], swiatla: new Geo() };
+  const w: Wyposazenie = { dolne: [], gorne: [], krzD: [], krzG: [], swiatla: new Geo(), drogi: { przejscia: [], wyjscia: [] } };
   const m = (u: number) => (s.luk ? s.r0 + u : 1); // metry na jednostkę t przy odległości u od frontu
   const uSr = prz.rzedy.length ? (prz.rzedy[0].u0 + prz.rzedy[prz.rzedy.length - 1].u1) / 2 : 0;
   const Lsr = (s.t1 - s.t0) * m(uSr);
@@ -433,6 +434,7 @@ function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla
       for (let i = 0; i < rz.length; i += 3) belka(g, s.map(ta, uR(rz[i]), rz[i].y), s.map(ta, uR(rz[i]), rz[i].y + 0.95), 0.05, c.stal);
     }
   }
+  { const rz = prz.rzedy.filter((x) => !x.p); if (rz.length > 1 && (!s.luk || m(0) > 6)) { for (const ta of przejscia) w.drogi.przejscia.push(rz.map((x) => { const q = s.map(ta, x.u0 + 0.42, x.y); return [q[0], q[1], q[2]] as [number, number, number]; })); /* oś schodów (poręcz; na swoją stronę odsuwa drogaWidza); u góry schodów wyjście na galerię za ostatnim rzędem */ const og = rz[rz.length - 1]; for (const ta of przejscia) { const P = (u: number) => { const q = s.map(ta, u, og.y); return [q[0], q[1], q[2]] as [number, number, number]; }; w.drogi.wyjscia.push({ przed: P(og.u0 + 0.5), w: P(og.u1 + 0.9), rzad: rz.length - 1 }); } if (vom.length) { const a = prz.rzedy[rA]; for (const tv of vom) { const P = (u: number, y: number) => { const q = s.map(tv, u, y); return [q[0], q[1], q[2]] as [number, number, number]; }; w.drogi.wyjscia.push({ przed: P(a.u0 - GL * 0.55, prz.rzedy[rA - 1].y), w: P(a.u0 + 0.62, a.y), rzad: rA - 1 }); } } } }
   // vomitoria: blok z ciemnym otworem od boiska, płyta na wysokości rzędu rA+5, barierki na krawędziach
   if (vom.length) {
     const a = prz.rzedy[rA], b = prz.rzedy[rA + 4], gor = prz.rzedy[rA + 5];
@@ -620,7 +622,7 @@ function platwie(uF: number, uB: number, yF: number, k: THREE.Color): Seg[] {
 // ——— cały zestaw trybun ———
 export interface OpcjeTrybun { lekka: boolean; snieg: boolean; kol1: string; kol2: string; y0: number;
   /** dach rozsuwany (ks.dachRozsuwany) zasunięty nad murawą — deszcz, śnieg, mróz; domyślnie otwarty */ dachZamkniety?: boolean }
-export interface MiejscaKibicow { klucz: string; dolne: number[]; gorne: number[]; ukryj?: (cam: THREE.Camera) => 0 | 1 | 2 }
+export interface MiejscaKibicow { klucz: string; dolne: number[]; gorne: number[]; drogi?: DrogiTrybuny; ukryj?: (cam: THREE.Camera) => 0 | 1 | 2 }
 export interface Trybuny3D {
   grupa: THREE.Group;
   strony: Partial<Record<Strona, number>>; // boki z trybuną → głębokość (m)
@@ -957,12 +959,13 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     ukryjDachBoku.set(b.st, (cam) => ukryjGorne(cam) || ukryjWszystko(cam));
     if (!gG.pusta) { const m = new THREE.Mesh(gG.zbuduj(), mat); m.name = "trybuna:" + b.st + ":gora"; m.castShadow = cien; m.receiveShadow = cien; ukrywana(m, (cam) => ukryjGorne(cam) || ukryjWszystko(cam)); grupa.add(m); }
     if (!gP.pusta && matPrzezr) { const m = new THREE.Mesh(gP.zbuduj(), matPrzezr); m.name = "trybuna:" + b.st + ":dachPrzezr"; m.renderOrder = 2; ukrywana(m, (cam) => ukryjGorne(cam) || ukryjWszystko(cam)); grupa.add(m); }
-    miejsca.push({ klucz: st, dolne, gorne, ukryj: (cam) => ukryjWszystko(cam) ? 2 : ukryjGorne(cam) ? 1 : 0 });
+    miejsca.push({ klucz: st, dolne, gorne, drogi: wy.drogi, ukryj: (cam) => ukryjWszystko(cam) ? 2 : ukryjGorne(cam) ? 1 : 0 });
     yield `trybuny:${b.st}`; // krok budowy na trybunę (scena meczu: stadion3d wKrokach)
   }
   if (rogi.length) {
     { const ba = balustrada(rogi, !!o.lekka, geoBal, matBal, "trybuna:balustrada:rogi"); if (ba) grupa.add(ba); }
     const g = new Geo(), gPR = new Geo(), dolne: number[] = [], gorne: number[] = [], krzR: number[] = [];
+    const drogiX: DrogiTrybuny = { przejscia: [], wyjscia: [] };
     for (const r of rogi) {
       const zacR = widocznoscNieba(r.prz, r.dach ? { uF: r.prz.uTyl > 20 ? 2 : 0.2, uB: r.prz.uTyl + 0.6, yF: misa ? yMisa : r.prz.gora + 4.5, przezr: prDach } : null);
       ciagnij(g, r.s, r.prz.dolne, undefined, (u) => zacR(u, 0)); ciagnij(g, r.s, r.prz.gorne, undefined, (u) => zacR(u, 1));
@@ -978,12 +981,13 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
       }
       const wy = wyposaz(r.s, r.prz, c, g, g, true, true, rogi.indexOf(r) * 1000, zacR, profil.detaleSiedzen); // osobne kawałki LOD dla każdego narożnika
       for (const [z, d] of [[wy.dolne, dolne], [wy.gorne, gorne], [wy.krzD, krzR], [wy.krzG, krzR]]) for (const x of z) d.push(x); // bez push(...): duże tablice
+      drogiX.przejscia.push(...wy.drogi.przejscia); drogiX.wyjscia.push(...wy.drogi.wyjscia);
       dolaczSwiatla(wy.swiatla);
     }
     const gk = krzeslaGrupa(krzR, matKrz, geoKrz, undefined, lekkaKrz, ostreKrz && !br?.gradientGora && !br?.gradientDol); if (gk) { gk.name += ":rogi"; grupa.add(gk); }
     const m = new THREE.Mesh(g.zbuduj(), mat); m.name = "trybuna:rogi"; m.castShadow = !o.lekka; m.receiveShadow = !o.lekka; grupa.add(m);
     if (!gPR.pusta && matPrzezr) { const mp = new THREE.Mesh(gPR.zbuduj(), matPrzezr); mp.name = "trybuna:rogi:dachPrzezr"; mp.renderOrder = 2; grupa.add(mp); }
-    miejsca.push({ klucz: "X", dolne, gorne });
+    miejsca.push({ klucz: "X", dolne, gorne, drogi: drogiX });
     yield "trybuny:X";
   }
   if (!gDet.pusta) { // skratowanie, poręcze i szprosy: z ponad 130 m są cieńsze niż piksel

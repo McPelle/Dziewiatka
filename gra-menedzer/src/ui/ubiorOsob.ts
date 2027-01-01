@@ -47,12 +47,20 @@ export interface WarunkiOsoby {
   /** policjant w sekcji konnej — kask bez tarczy */ konny?: boolean;
   /** policja: oddział z tarczami (derby, podwyższone ryzyko) — kask zamiast czapki */ tarcze?: boolean;
   /** fotoreporter amator (telefon, bez kamizelki MEDIA) */ amator?: boolean;
+  /** EM1: gość honorowy — krój z szafy `STROJE_VIP` (numer), każdy w rzędzie inny */ strojVip?: number;
   /** 2.1.26 [stroje] (G10): producent strojów klubu, w którego odzieży osoba chodzi (podający — komplet treningowy, eskorta — akademia) */ marka?: string;
 }
 
 export type NakrycieGlowy = "zimowa" | "z daszkiem" | "kask" | "czapkaPolicyjna" | "kominiarka" | "kaskBudowlany" | null;
 export type WarstwaUbioru = "buty" | "skarpety" | "spodnie" | "gora" | "wierzchnia" | "kamizelka" | "nakrycie" | "szalik";
 
+/** EM1: ubrania gości honorowych (business casual: źródła w three/suknia3d.ts). `gora`, `koszula`, `krawat`, `spodnie`; `dol` — suknia albo dół płaszcza */
+export interface StrojVip { gora: "marynarka" | "koszula" | "sweter"; c1: string; koszula: string; krawat?: string; spodnie: string; dol?: "suknia" | "plaszcz"; kob?: boolean }
+export const STROJE_VIP: StrojVip[] = [
+  { gora: "marynarka", c1: "#1c2233", koszula: "#eef1f4", krawat: "#7a1f2b", spodnie: "#1c2233" }, { gora: "marynarka", c1: "#8a2f3c", koszula: "#f4efe6", spodnie: "#1b1d22", kob: true }, { gora: "marynarka", c1: "#5b6470", koszula: "#cfe0f2", spodnie: "#2a2d33" },
+  { gora: "sweter", c1: "#1f4a46", koszula: "#1f4a46", spodnie: "#2a2426", dol: "suknia", kob: true }, { gora: "marynarka", c1: "#7b6a52", koszula: "#f4f4f4", spodnie: "#33373f" }, { gora: "marynarka", c1: "#b59a78", koszula: "#2a2d33", spodnie: "#22252b", dol: "plaszcz", kob: true },
+  { gora: "koszula", c1: "#dfe8f3", koszula: "#dfe8f3", spodnie: "#22283a" }, { gora: "marynarka", c1: "#23262d", koszula: "#e3d3e8", krawat: "#3a3d45", spodnie: "#23262d" }, { gora: "sweter", c1: "#2b2f55", koszula: "#2b2f55", spodnie: "#201d22", dol: "suknia", kob: true },
+  { gora: "marynarka", c1: "#30343c", koszula: "#eef1f4", spodnie: "#30343c", dol: "plaszcz" }, { gora: "koszula", c1: "#f2ece2", koszula: "#f2ece2", spodnie: "#3a342e" }, { gora: "marynarka", c1: "#e2ddd2", koszula: "#39424f", spodnie: "#23262d", kob: true } ];
 export interface UbiorOsoby {
   rola: RolaOsobyTla; rolaDna: RolaOsoby;
   /** góra (koszulka / kamizelka na wierzchu); `dodatek` — rękawy i kołnierz (kurtka pod kamizelką, koszula pod marynarką) */
@@ -63,7 +71,7 @@ export interface UbiorOsoby {
   /** sesja 7 (26.12): numer identyfikacyjny na kamizelce służb imprezy masowej (steward, ochrona) — pod napisem na plecach i na
    *  piersi (ustawa o bezpieczeństwie imprez masowych, art. 20: członek służby porządkowej/informacyjnej nosi identyfikator
    *  z numerem); ten sam numer tej samej osoby (z id) */ numerKamizelki?: string;
-  /** 2.1.13: garnitur (marynarka, koszula, spodnie w kolorze marynarki) — agent, prezes, VIP, część mediów */ garnitur?: boolean;
+  /** 2.1.13: garnitur (marynarka, koszula, spodnie w kolorze marynarki) — agent, prezes, VIP, część mediów */ garnitur?: boolean; /** EM1: krój gościa honorowego */ krojVip?: StrojVip;
   czapka: NakrycieGlowy; kolorCzapki: string; szalik: boolean;
   /** 2.1.26 [stroje] (G10): znak producenta strojów klubu na piersi (odzież klubowa: podający, eskorta); brak — odzież cywilna */ marka?: string;
   /** barwy na czapce i szaliku (kibic, podający) */ barwyKlubu?: [string, string];
@@ -166,7 +174,7 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
       else { u.koszulka = wyb(SWETRY, id, "marynarka"); u.dodatek = wyb(KOSZULE, id, "koszula"); u.dlugiRekaw = true; u.wzor = "jednolity"; if (u.kurtka) u.koszulka = kurtkaCywila; }
       if (rola === "rzecznik" && barwy) u.dodatek = barwy[0]; // krawat / polo w barwie klubu
       u.akcesoria.push(rola === "dziennikarz" ? "mikrofon" : "notes", "identyfikator"); break;
-    case "prezes": case "vip": case "dyrektor": case "ambasador": garnitur(); u.dodatek = rola === "ambasador" ? wyb(KOSZULE, id, "koszula") : wyb(KRAWATY, id, "krawat"); u.szalik = zimowa && !!barwy; break;
+    case "prezes": case "vip": case "dyrektor": case "ambasador": garnitur(); if (w.strojVip !== undefined && !kurtka) { const k = STROJE_VIP[w.strojVip % STROJE_VIP.length]; u.krojVip = k; if (k.kob) u.rolaDna = "kibic"; /* twarz i fryzura kobiety z jej DNA */ u.koszulka = k.c1; u.dodatek = k.koszula; u.spodnie = k.spodnie; break; } u.dodatek = rola === "ambasador" ? wyb(KOSZULE, id, "koszula") : wyb(KRAWATY, id, "krawat"); u.szalik = zimowa && !!barwy; break;
     case "podajacy": { // podający piłki: komplet treningowy klubu (bluza i spodnie dresowe w chłodzie, koszulka i spodenki latem) + znacznik
       const [k1, k2] = barwy ?? ["#2050c0", "#f2f2f2"];
       u.koszulka = k1; u.dodatek = k2; u.wzor = "rekaw"; u.spodnie = jasnoscHex(k1) > 0.6 ? "#1d2536" : ciemniej(k1, 0.55); u.buty = wyb(["#16181c", "#f4f4f4", "#1d2536"], id, "butyP"); u.skarpety = u.spodnie;
