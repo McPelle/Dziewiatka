@@ -663,6 +663,7 @@ export const MAPA_KIBICOW: MiejsceKibicow[] = [
   { woj: "warmińsko-mazurskie", miejsce: "Szczytno", stan: "jeden", kluby: ["Stomil Olsztyn"] },
   { woj: "warmińsko-mazurskie", miejsce: "Sępopol", stan: "jeden", kluby: ["Stomil Olsztyn"], niepelne: true },
   { woj: "warmińsko-mazurskie", miejsce: "Wielbark", stan: "jeden", kluby: ["Stomil Olsztyn"], niepelne: true },
+  { woj: "warmińsko-mazurskie", miejsce: "Węgorzewo", stan: "jeden", kluby: ["Stomil Olsztyn"], niepelne: true },
   { woj: "warmińsko-mazurskie", miejsce: "Łukta", stan: "jeden", kluby: ["Stomil Olsztyn"], niepelne: true },
   { woj: "wielkopolskie", miejsce: "Bnin", stan: "jeden", kluby: ["Lech Poznań"], gps: [52.2315, 17.0958] },
   { woj: "wielkopolskie", miejsce: "Budzyń", stan: "jeden", kluby: ["Lech Poznań"], niepelne: true },
