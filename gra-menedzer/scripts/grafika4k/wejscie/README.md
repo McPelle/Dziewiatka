@@ -1,15 +1,21 @@
-# EW1: projekty wejścia do gry (2.4.0)
+# EW1: wejście do gry (2.4.0)
 
-Dwa projekty ekranu tytułowego i menu (komputer, telefon) oraz szkic czołówki: `docs/zrzuty/grafika-240/02`, `03`, `04`.
-To obrazki do wyboru. Menu gry (`src/ui/MenuGlowne.tsx`) zostaje bez zmian do decyzji gracza.
+Projekty do wyboru z 31.12.2026 (`docs/zrzuty/grafika-240/02`, `03`, `04`) i klatki, z których powstał gotowy ekran startowy „Trzy światy” i menu „Noc meczowa” (`src/ui/wejscie/`, obrazy w `assets/wejscie/`).
+
+## Klatki do gry
+
+1. Kopia katalogu `gra-menedzer` poza repo, w niej `patch -p1 < scripts/grafika4k/wejscie/kopia.diff` i `src/ui/zasoby/tarczaEw1.ts` (`export const TARCZA_EW1 = "data:image/webp;base64,…"` z pliku `tarcza.webp`). Łatka nigdy nie trafia do gry: ustawia wybrane osoby w dowolnym miejscu, zatrzymuje klip w wybranej chwili i ubiera gospodarzy w strój „Dziewiątki”.
+2. `node scripts/grafika4k/wejscie/scena.mjs --buduj --cmd <katalog> --wyj <katalog> --hash "<scena>"` — stała strona z meczem; polecenia to pliki `.js` wkładane do `--cmd` (adresy scen są w pierwszych wierszach plików z `klatki/`).
+3. Stadion: `swiatlo.js`, potem `klatki/stadion.js`. Hala i plaża: `klatki/hala-plaza.js`, a tło menu z plaży jeszcze raz z dopiskiem `&godz=20:50` (zachód słońca).
+4. „9” z napisem DZIEWIĄTKA na plecach: `node scripts/obraz3d/pamiec.mjs --profil ultra --scen dziewiatka --kat 3.5 --dna 90911 --herb scripts/grafika4k/wejscie/tarcza.webp --obrazy <katalog>`.
+5. `python3 scripts/grafika4k/wejscie/obrazy.py <katalog z PNG> --dziewiatka <plik>` — WebP w trzech wielkościach, razem 1,6 MB.
 
 | plik | co robi |
 |---|---|
-| `kopia.diff` | łatka na KOPIĘ kodu meczu (`patch -p1` w kopii katalogu gra-menedzer, nigdy w repo): wybrane osoby w dowolnym miejscu, klip w wybranej chwili, strój „Dziewiątki” (biel, czerwień, granatowa 9), trener |
-| `tarcza.webp` | sama tarcza z „9”, wycięta z `assets/ikona/ikona9-1024.png` obrysem z `logoGry/zrodlo/ksztalty_4.json`; w kopii jako `src/ui/zasoby/tarczaEw1.ts` |
-| `scena.mjs --cmd <katalog> --wyj <katalog> --hash <scena>` | stała strona z meczem; polecenia to pliki `.js` w katalogu `--cmd` |
-| `swiatlo.js` | przepis na „noc meczową”: maszty przygaszone, trzy światła bohatera, kibice przyciemnieni, latarki telefonów |
-| `strona.tsx`, `makiety.mjs <czcionki> <kadry> <wynik>` | osiem ekranów z kadrów silnika i prawdziwych klocków gry |
-| `plansza.mjs <czcionki> <ekrany> <wynik>` | plansze A i B oraz czołówka |
+| `kopia.diff` | łatka na kopię kodu meczu |
+| `tarcza.webp` | sama tarcza z „9”, wycięta z `assets/ikona/ikona9-1024.png` obrysem z `logoGry/zrodlo/ksztalty_4.json` |
+| `scena.mjs`, `swiatlo.js` | strona sceny i przepis na „noc meczową” (maszty przygaszone, trzy światła bohatera, latarki telefonów) |
+| `klatki/` | ostateczne ujęcia: kamera, poza, światło |
+| `strona.tsx`, `makiety.mjs`, `plansza.mjs` | makiety i plansze projektów A i B z 31.12 |
 
-Napisy makiet: Barlow Condensed (SIL OFL 1.1). Plik czcionki nie jest w repo; gdy gracz wybierze projekt, dochodzi wpis w `LICENCJE/MAPA.md`.
+Podgląd i testy gotowych ekranów: `scripts/wejscie/` (`podglad.mjs`, `tester.ts`, `pomiar.mjs`). Czcionka: Barlow Condensed (OFL), wpis w `LICENCJE/MAPA.md`.

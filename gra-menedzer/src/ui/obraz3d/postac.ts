@@ -8,14 +8,14 @@
 import { parametryAktywne } from "../jakosc4k/profil";
 import * as THREE from "three";
 import { ladujModelPilkarza } from "../three/pilkarzModel";
-import { stworzPostac, ustawPozeZdjecia, wyglad3D } from "../three/zawodnik3d";
+import { skretGlowy, stworzPostac, ustawPozeZdjecia, wyglad3D } from "../three/zawodnik3d";
 import { drugaOpaska3D, kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
 import { opaskaKapitana3D } from "../three/wyglad3d2110";
 import "../three/sprzatanie"; // bezpieczne compileAsync
 import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3d";
 import { rozluznijRece } from "../stroj360/poza360";
 import { oddajZasoby, oddechPracy, otoczenieObrazow, poZwolnieniu, przygotujRender, ustawRozmiar, zRendererem } from "./renderer";
-import { zamrozKsztalty } from "./zamrozKsztalty"; import { wlosyDoObrazka, zapomnijWlosyObrazkow } from "../three/wlosy/wlosyModelu";
+import { KAT_MENU, OTOCZENIE_MENU, kameraMenu, swiatloNocy, ustawPozeMenu } from "./ujecieMenu"; import { hakiKlatki, zamrozKsztalty } from "./zamrozKsztalty"; import { wlosyDoObrazka, zapomnijWlosyObrazkow } from "../three/wlosy/wlosyModelu";
 import { mapyDoKadru } from "./mapyDoKadru";
 import { kopiaKlatki, plotnoDoBloba, pokrycie, PROG_PUSTEGO } from "./pamiec";
 import { poGpu } from "./gpu";
@@ -46,6 +46,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR, { opaska3d: true, opaskiDrugie3d: true }); } catch { /* projekt z kolorów */ }
       odc("projekt"); await oddechPracy();
       r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+      const menu = o.ujecie === "menu"; if (menu) { swiatloNocy(scena); scena.environment = otoczenieObrazow(r); scena.environmentIntensity = OTOCZENIE_MENU; } else {
       scena.environment = otoczenieObrazow(r); scena.environmentIntensity = 0.5;
       // światło studyjne (jak okno 360°): klucz z lewej-góry z cieniem, wypełnienie z prawej, kontra od tyłu, półsfera
       const kl = new THREE.DirectionalLight(0xfff4e6, 2.2); kl.position.set(-0.9, 4.2, 1.6); kl.castShadow = true;
@@ -54,7 +55,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       scena.add(kl); scena.add(kl.target); kl.target.position.set(0, 0.9, 0);
       const sw = (x: number, y: number, z: number, c: number, i: number) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); scena.add(l); };
       sw(2.0, 1.4, 1.8, 0xdfe8ff, 0.75); sw(0.4, 2.2, -2.6, 0xffffff, 1.35); sw(-2.2, 0.8, -1.2, 0xffe9d0, 0.45);
-      scena.add(new THREE.HemisphereLight(0xe4ebf5, 0x2c3038, 0.55));
+      scena.add(new THREE.HemisphereLight(0xe4ebf5, 0x2c3038, 0.55)); }
 
       const br = !!p.bramkarz;
       const w = o.zawodnik ? wyglad3D(o.zawodnik, { poziom: o.poziom }) : { osoba: o.osoba ?? `manekin:${p.baza}${p.dodatek}`, rola: br ? ("bramkarz" as const) : ("zawodnik" as const) };
@@ -70,7 +71,8 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       if (kosz) wlaczRekawy(kosz, texR, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
       try { warstwyPoUtworzeniu(post.rig, ub); } catch { /* model bez rig */ }
       try { if (post.rig) opaskaKapitana3D(post.rig, p.opaski?.kapitan ?? null, false, kolorRekawaProjektu(p), drugaOpaska3D(p)); } catch { /* model bez rig */ } // 2.1.15: opaska kapitana 3D
-      try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); } catch { /* postać proceduralna */ }
+      const kat = o.kat ?? (menu ? KAT_MENU : 0.32); // lekko z boku: bryła sylwetki i naszywka na rękawie
+      try { if (menu) { ustawPozeMenu(post, kat, (seed % 100) / 100, o.poza); if (post.rig) post.rig.skalaCzasu = 0; } else { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); } } catch { /* postać proceduralna */ }
       if (parametryAktywne().profil !== "slaby") post.twarzM?.zywa?.wymusLod(2); // 2.1.26 (G50): jedna postać z bliska — pełny poziom twarzy (obraz z jednego renderu)
       await oddechPracy();
       const post1 = post; post.g.traverse((x) => {
@@ -78,7 +80,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
         if (m.geometry instanceof THREE.CircleGeometry && !m.userData?.czesc) { m.visible = false; return; } // plama cienia pod stopami
         if (m.userData?.czesc) { m.castShadow = true; m.receiveShadow = true; }
       });
-      scena.add(post.g); post.g.rotation.y = o.kat ?? 0.32; // lekko z boku: bryła sylwetki i naszywka na rękawie
+      scena.add(post.g); post.g.rotation.y = kat;
       post.g.updateMatrixWorld(true);
       odc("postac");
       await oddechPracy();
@@ -92,10 +94,13 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       const polWys = Math.max(wysP * 0.54, 0.6 / aspekt);
       const d = polWys / polT;
       const cy = wysP * 0.5;
-      kam.position.set(0, cy + d * 0.06, d); kam.lookAt(0, cy, 0); kam.updateProjectionMatrix();
+      kam.position.set(0, cy + d * 0.06, d); kam.lookAt(0, cy, 0);
+      if (menu) kameraMenu(kam, wysP);
+      kam.updateProjectionMatrix();
       ustawRozmiar(r, W, H);
       // twarz i mimika dochodzą przez kilka klatek (tekstury twarzy, wizerunek gracza)
       await klatka(); await klatka(); await oddechPracy();
+      if (menu) for (let i = 0; i < 3; i++) { await new Promise((ok) => setTimeout(ok, 60)); wlosyDoObrazka(() => hakiKlatki(r, scena, kam, post1.g)); } // mina i wzrok dochodzą przez kilka przeliczeń twarzy
       mapyDoKadru(post1.g, slaby);
       wlosyDoObrazka(() => zamrozKsztalty(r, scena, kam, post1.g)); // poza i kształt osoby złożone na procesorze: ok. 110 MB mniej na karcie i drugie tyle w JS, ten sam obraz
       post1.g.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined; for (const m of !mm ? [] : Array.isArray(mm) ? mm : [mm]) mat.add(m); });

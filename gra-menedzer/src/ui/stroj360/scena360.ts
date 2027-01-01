@@ -25,6 +25,7 @@ import { nalozTkanine } from "../three/zasoby/tkaniny";
 import { zwolnijScene } from "../three/sprzatanie";
 import { pokrycie, PROG_PUSTEGO } from "../obraz3d/pamiec";
 import { miejsceNaScene3D, zwolnijObrazy3D } from "../obraz3d/renderer";
+import { KAT_MENU, OTOCZENIE_MENU, kameraMenu, swiatloNocy, ustawPozeMenu } from "../obraz3d/ujecieMenu"; // 2.4.0 (EW1): zawodnik klubu na żywo w menu głównym
 import { ZasobyKarty, zasobySceny, zostajeNaKarcie } from "../jakosc4k/zasobyKarty"; import { morfyBezBuforow } from "../jakosc4k/morfyBezBuforow"; import { morfyPolowki } from "../jakosc4k/pamiecKarty";
 import type { Cel360, Cywil360Opcje, Getry360, Pogoda360, Rekaw360, Tryb360 } from "./typy";
 import type { Zawodnik } from "../../engine/types";
@@ -270,7 +271,7 @@ export class Widok360 {
   private scena = new THREE.Scene();
   private kamera = new THREE.PerspectiveCamera(26, 1, 0.05, 30);
   private obrotnica = new THREE.Group();
-  private klucz!: THREE.DirectionalLight;
+  private klucz?: THREE.DirectionalLight;
   private postac: Postac | null = null; private lodTwarzyPostac: Postac | null = null;
   private kluczBez = ""; // komplet bieżącej postaci bez trybu (przełącznik trybu nie buduje postaci — TrybyPostaci)
   /** budowa w toku (komplet bez trybu) — przełącznik w trakcie tylko zmienia tryb docelowy */ private budowa: { klB: string; p: Promise<boolean> } | null = null;
@@ -293,14 +294,15 @@ export class Widok360 {
   onDotyk?: () => void; onGotowy?: (ok: boolean) => void; /** opis ubioru (generator) — podpis pod chipami */ onUbior?: (opis: string) => void;
   /** pojedyncze stuknięcie (bez przeciągania) — true: obsłużone na zewnątrz (np. otwarcie okna), bez dwukliku-resetu */ onStukniecie?: () => boolean;
 
-  constructor(private host: HTMLElement, private o: { pelny: boolean }) {
+  constructor(private host: HTMLElement, private o: { pelny: boolean; /** 2.4.0 (EW1): zawodnik w menu głównym — nocne światło, poza i kamera jak na zdjęciu (obraz3d/ujecieMenu), bez obracania palcem */ ujecie?: "menu" }) {
     staty.widoki++;
     this.zdjecie = document.createElement("img");
     Object.assign(this.zdjecie.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none", display: "none" });
     host.appendChild(this.zdjecie);
+    this.scena.add(this.obrotnica);
+    if (o.ujecie) { swiatloNocy(this.scena); this.auto = false; } else {
     host.style.touchAction = o.pelny ? "none" : "pan-y";
     host.style.cursor = "grab";
-    this.scena.add(this.obrotnica);
     // oświetlenie studyjne: klucz z lewej-góry (rzuca cień), wypełnienie z prawej, kontra od tyłu (obrys tkaniny), półsfera
     const kl = new THREE.DirectionalLight(0xfff4e6, 2.2); kl.position.set(-0.9, 4.2, 1.3); kl.castShadow = true; // wysoko i blisko osi: krótki cień pod postacią (bez „ściany” cienia za nią)
     kl.shadow.mapSize.set(1024, 1024); kl.shadow.camera.left = -1.1; kl.shadow.camera.right = 1.1; kl.shadow.camera.top = 2.2; kl.shadow.camera.bottom = -0.4; kl.shadow.camera.near = 0.5; kl.shadow.camera.far = 8; kl.shadow.bias = -0.0008; kl.shadow.normalBias = 0.02; kl.shadow.radius = 4;
@@ -312,7 +314,7 @@ export class Widok360 {
     const pod = new THREE.Mesh(new THREE.CircleGeometry(1.15, 48), new THREE.ShadowMaterial({ opacity: 0.38, transparent: true }));
     pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; pod.visible = false; // bez tła: także bez cienia na podłodze (decyzja gracza)
     this.scena.add(pod);
-    this.podpnijDotyk();
+    this.podpnijDotyk(); }
     if (typeof IntersectionObserver !== "undefined") { this.io = new IntersectionObserver((e) => { this.widoczny = e.some((x) => x.isIntersecting); if (this.widoczny) this.budz(); }, { threshold: 0.02 }); this.io.observe(host); }
     if (typeof ResizeObserver !== "undefined") { this.ro = new ResizeObserver(() => { this.dopasuj(); this.budz(); }); this.ro.observe(host); }
     document.addEventListener("visibilitychange", this.naWidocznosc);
@@ -325,7 +327,7 @@ export class Widok360 {
     if (poprz && poprz.aktywny) poprz.oddaj();
     const w = renderer(); if (!w) { this.onGotowy?.(false); return; }
     this.aktywny = true; staty.aktywny = stos.length;
-    this.scena.environment = w.env; this.scena.environmentIntensity = 0.5;
+    this.scena.environment = w.env; this.scena.environmentIntensity = this.o.ujecie ? OTOCZENIE_MENU : 0.5;
     this.host.appendChild(w.r.domElement); this.pokazPlotno(this.gotowy);
     this.zdjecie.style.display = "none";
     this.dopasuj(); this.budz();
@@ -337,6 +339,8 @@ export class Widok360 {
     this.aktywny = false; if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
   }
   utrataKontekstu() { this.aktywny = false; if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; if (stos[stos.length - 1] === this) setTimeout(() => { if (!this.zniszczony && stos[stos.length - 1] === this) this.przejmij(); }, 300); }
+  /** 2.4.0 (EW1): pętla stoi, gdy nad widokiem leży okno (rozmycie tła co klatkę grzałoby telefon); ostatnia klatka zostaje na ekranie. */
+  wstrzymaj(tak: boolean) { this.widoczny = !tak; if (!tak) this.budz(); }
   private naWidocznosc = () => { if (document.visibilityState === "visible") this.budz(); };
 
   private dopasuj() {
@@ -432,12 +436,12 @@ export class Widok360 {
     const kosz = post.rig?.stroj?.kosz;
     if (kosz) wlaczRekawy(kosz, texR, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
     // tryby na jednej postaci: „sam strój” to ta sama postać bez ciała (kopie materiałów koszulki, spodenek i getrów z wnętrzem)
-    if (post.rig) {
+    if (post.rig && !this.o.ujecie) {
       const tr = new TrybyPostaci(post, { getry: p.getry, trim: p.getry.toLowerCase() === p.dodatek.toLowerCase() ? p.baza : p.dodatek, dlugi: !!warstwy.dlugiRekaw, termo: !!warstwy.termo, br });
       TRYBY.set(post, tr); if (this.trybCel === "stroj") { try { tr.ustaw("stroj"); } catch { /* postać z zawodnikiem */ } } // pierwsza kompilacja (wstaw) od razu w trybie docelowym
     }
     // poza: spokojne stanie (studio ruchu) — bez pozy T/A już w pierwszej klatce; dalej oddech i mikroruchy z klipu
-    try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); } catch { /* postać proceduralna */ }
+    try { if (this.o.ujecie) ustawPozeMenu(post, KAT_MENU, (seed % 100) / 100); else { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); } } catch { /* postać proceduralna */ }
     return this.wstaw(post, k, tex, texR, kT, zPamieci, proba, t0, nr, klB, et, etap);
   }
   /** Najpierw kompilacja shaderów w tle (telefon nie zamiera, stara postać dalej się obraca), potem podmiana. */
@@ -710,6 +714,7 @@ export class Widok360 {
     this.kamera.position.set(cel.x, cel.y + Math.sin(this.pochyl) * d, cel.z + Math.cos(this.pochyl) * d);
     this.kamera.near = Math.max(0.02, d * 0.1); this.kamera.updateProjectionMatrix();
     this.kamera.lookAt(cel);
+    if (this.o.ujecie) { this.obrotnica.rotation.y = KAT_MENU; this.kamera.near = 0.5; kameraMenu(this.kamera, this.wysP); this.kamera.updateProjectionMatrix(); }
     r.render(this.scena, this.kamera);
     // 2.1.26 (G50, sesja 5): okno 360° to JEDNA postać z bliska — twarz na pełnym poziomie szczegółu (skóra 4K, gęste karty, oczy).
     // Automatyczny poziom z meczu (twarzZywa: wysokość głowy na ekranie) przy całej postaci w kadrze telefonu zostawał na 1/0

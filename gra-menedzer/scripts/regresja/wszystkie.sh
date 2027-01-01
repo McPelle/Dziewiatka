@@ -29,6 +29,8 @@ mecz3d/obrotPilki.ts
 mecz3d/kontrole.ts
 jakosc4k/morfy.test.ts
 grafika4k/bialka.mjs
+wejscie/tester.ts
+wejscie/podglad.mjs --test --stan kariera,brak,obie
 obraz3d/pamiec.mjs --scen awatary --profil ultra --ile 40 --test
 obraz3d/pamiec.mjs --scen stroje --profil slaby --razy 2 --test
 obraz3d/pamiec.mjs --scen naglowek --profil ultra --razy 4 --test
