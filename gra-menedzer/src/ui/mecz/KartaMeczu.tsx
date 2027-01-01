@@ -180,7 +180,7 @@ export function KartaMeczu({ s, mecz, onClose }: { s: StanGry; mecz: MeczKarty |
                 <Text style={{ color: K.szary, fontSize: 10, fontWeight: "900", letterSpacing: 1.5, textAlign: "center" }}>{m.wynik?.walkower ? "WALKOWER" : m.wynik?.anulowany ? "ANULOWANY" : "KONIEC"}</Text>
               </View>} />
               {m.przebieg?.length ? <PrzebiegProsty s={s} p={m.przebieg} profil={setProfil} /> : null}
-              {m.przebieg?.length && !m.wynik?.walkower ? null : <View style={st.karta}><Text style={st.maly}>{m.wynik?.walkower ? "Wynik zweryfikowany jako walkower — mecz nie został rozegrany na boisku." : m.rozgrywki === "Sparing" ? "Mecz kontrolny — wynik nie wchodzi do oficjalnych statystyk; pełna relacja zostaje tylko z ostatniego meczu." : "Z tego meczu zachował się sam wynik (mecz rozegrany przed zapisem przebiegu lub z innych rozgrywek)."}</Text></View>}
+              {m.przebieg?.length && !m.wynik?.walkower ? null : <View style={st.karta}><Text style={st.maly}>{m.wynik?.walkower ? (m.przebieg?.length ? "Mecz przerwany przed końcem — wynik zweryfikowany jako walkower." : "Wynik zweryfikowany jako walkower — mecz nie został rozegrany na boisku.") : m.rozgrywki === "Sparing" ? "Mecz kontrolny — wynik nie wchodzi do oficjalnych statystyk; pełna relacja zostaje tylko z ostatniego meczu." : "Z tego meczu zachował się sam wynik (mecz rozegrany przed zapisem przebiegu lub z innych rozgrywek)."}</Text></View>}
             </>
             : <>
               <Naglowek s={s} m={m} srodek={<View style={{ marginHorizontal: 10, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: akcentA(0.12), borderWidth: 1, borderColor: M.akcent }}>
