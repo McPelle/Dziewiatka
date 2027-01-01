@@ -6,7 +6,7 @@ export type Teren = (x: number, z: number) => number;
 
 const los = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z >>> 0) % 100000) / 100000; };
 
-export const TEREN = { odciski: 5200, rOdcisku: [0.09, 0.2] as [number, number], glebOdcisku: [0.03, 0.08] as [number, number], kopki: 700, wysKopki: [0.03, 0.09] as [number, number], rKopki: [0.25, 0.7] as [number, number], wydmy: 0.35 };
+export const TEREN = { odciski: 5200, rOdcisku: [0.09, 0.2] as [number, number], glebOdcisku: [0.04, 0.105] as [number, number], kopki: 700, wysKopki: [0.045, 0.13] as [number, number], rKopki: [0.22, 0.62] as [number, number], wydmy: 0.35 };
 
 /** Funkcja wysokości piasku (m) dla areny L × S (ziarno — wariant areny). */
 export function terenPiasku(L: number, S: number, ziarno = 1, o: { odciski?: number; kopki?: number } = {}): Teren {
@@ -31,7 +31,7 @@ export function terenPiasku(L: number, S: number, ziarno = 1, o: { odciski?: num
     // całe pole: niewyrównany piasek (fale 1–4 m, kilka cm)
     h += (Math.sin(x * 1.9 + Math.sin(z * 1.1 + f1) * 2) * Math.cos(z * 1.6 + Math.sin(x * 0.8 + f0) * 2) * 0.025 + Math.sin(x * 3.7 - z * 2.9 + f2) * 0.012) * (1 + poza);
     const a = siatka.get(klucz(Math.floor(x / K), Math.floor(z / K)));
-    if (a) for (const id of a) { const ox = dane[id], oz = dane[id + 1], rr = dane[id + 2], hh = dane[id + 3]; const d = Math.hypot(x - ox, z - oz) / rr; if (d > 1.6) continue;
+    if (a) for (const id of a) { const ox = dane[id], oz = dane[id + 1], rr = dane[id + 2], hh = dane[id + 3], ex = x - ox, ez = z - oz; if (ex * ex + ez * ez > 2.561 * rr * rr) continue; const d = Math.hypot(ex, ez) / rr; if (d > 1.6) continue;
       if (dane[id + 4] === 0) h += d < 1 ? hh * (1 - d * d) * (1 - d * d) : -hh * 0.35 * Math.sin((d - 1) / 0.6 * Math.PI); // dołek + wał wyrzuconego piasku
       else h += d < 1.6 ? hh * Math.exp(-d * d * 2.2) : 0; } // kopka
     return h;

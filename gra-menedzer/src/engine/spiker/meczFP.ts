@@ -21,6 +21,8 @@ import { planRelacjiFP, RE_PRZERWY_NA_ZADANIE, type PlanRelacjiFP } from "../fut
 import { obsadaFP } from "../futsalPlaza/sedziowie";
 import { haszDna, losDna } from "../dna";
 import { dopKlubu } from "../odmiana";
+import { dopKraju, kodKraju } from "../generatorSwiataReprezentacji/kraje";
+const dopDruzyny = (n: string): string => { const wiek = / U-?\d+$/.exec(n)?.[0] ?? "", kod = kodKraju(wiek ? n.slice(0, -wiek.length) : n); return kod ? dopKraju(kod) + wiek : dopKlubu(n); };
 import { spikerObiektuFP, type SpikerKlubu } from "./osoba";
 import { podpis, repertuar, type KwestiaSpikera } from "./przebieg";
 
@@ -64,7 +66,7 @@ export function kwestiePrzedmeczoweFP(s: StanGry, M: MeczSpikeraFP, o: { odzew: 
   const sp = spikerMeczuFP(s, M), r = los(M, sp, "powitanie"), [A, B] = M.nazwy, h = fut(M);
   const out: KwestiaSpikera[] = [];
   const gdzie = M.obiekt ? ` Gramy dziś w obiekcie ${M.obiekt}.` : "";
-  out.push(K(`${cz(r, ["Dzień dobry Państwu!", "Witamy serdecznie!", "Drodzy kibice!"])} Przy mikrofonie ${sp.imie} ${sp.nazwisko}. Witamy na meczu ${M.kol + 1}. kolejki — ${M.L.nazwa}. ${A} podejmuje drużynę ${B}.${gdzie}`, 0.5, 0));
+  out.push(K(`${cz(r, ["Dzień dobry Państwu!", "Witamy serdecznie!", "Drodzy kibice!"])} Przy mikrofonie ${sp.imie} ${sp.nazwisko}. ${(M as { etap?: string }).etap ? `Witamy na meczu: ${M.L.nazwa}, ${(M as { etap?: string }).etap}.` : `Witamy na meczu ${M.kol + 1}. kolejki — ${M.L.nazwa}.`} ${A} podejmuje drużynę ${B}.${gdzie}`, 0.5, 0));
   out.push(K(h ? "Gramy dwie połowy po dwadzieścia minut czystej gry — zegar zatrzymuje się przy każdej przerwie w grze."
     : "Gramy trzy tercje po dwanaście minut. Ten mecz nie może skończyć się remisem — w razie remisu dogrywka, a potem rzuty karne.", 0.2, 500));
   const os = (ids: string[]) => ids.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z);
@@ -73,7 +75,7 @@ export function kwestiePrzedmeczoweFP(s: StanGry, M: MeczSpikeraFP, o: { odzew: 
     const [kd, kg] = M.kadry, g5 = os(kg.piatka), gl = os(kg.lawka), d5 = os(kd.piatka), dl = os(kd.lawka);
     if (g5.length) out.push(K(`Skład drużyny gości, ${B}: ${lista(g5)}.${gl.length ? ` Rezerwowi: ${lista(gl)}.` : ""}`, 0.1, 600));
     if (d5.length) {
-      out.push(K(cz(r, [`A teraz pierwsza piątka gospodarzy! ${A}!`, "Proszę Państwa, pierwsza piątka naszej drużyny!", `Piątka ${dopKlubu(A)} — pomóżcie mi!`]), 0.6, 800));
+      out.push(K(cz(r, [`A teraz pierwsza piątka gospodarzy! ${A}!`, "Proszę Państwa, pierwsza piątka naszej drużyny!", `Piątka ${dopDruzyny(A)} — pomóżcie mi!`]), 0.6, 800));
       for (const z of d5) { out.push(K(`Z numerem ${z.numer ?? ""}… ${z.imie}…`, 0.6, 300)); if (o.odzew) out.push(C(`${z.nazwisko}!`)); }
       if (dl.length) out.push(K(`Na ławce rezerwowych: ${lista(dl)}.`, 0.3, 500));
     }
@@ -102,10 +104,10 @@ export function kwestieMinutyFP(s: StanGry, M: MeczSpikeraFP, min: number, w: Mi
     out.push(K(obiektowo(sp.zwroty.gol, M) ?? "Bramka!", 0.95, out.length ? 600 : 0));
     if (strzelec) {
       const z = strzelec; strzelec = undefined;
-      out.push(K(`Bramkę dla ${dopKlubu(A)} zdobył zawodnik z numerem ${z.numer ?? ""}…`, 0.9, 300));
+      out.push(K(`Bramkę dla ${dopDruzyny(A)} zdobył zawodnik z numerem ${z.numer ?? ""}…`, 0.9, 300));
       const razy = sp.styl === "showman" || sp.styl === "kibic" ? 3 : sp.styl === "rzeczowy" ? 1 : 2;
       for (let i = 0; i < razy; i++) { out.push(K(`${z.imie}…`, 0.95, 250)); out.push(C(`${z.nazwisko}!`)); }
-    } else out.push(K(cz(r, [`Bramka dla drużyny ${A}!`, `Gol dla ${dopKlubu(A)}!`]), 0.9, 300));
+    } else out.push(K(cz(r, [`Bramka dla drużyny ${A}!`, `Gol dla ${dopDruzyny(A)}!`]), 0.9, 300));
     out.push(K(`Stan meczu: ${wynik(M, st)}.`, 0.2, 900));
   }
   if (h) {

@@ -5,6 +5,7 @@ import { flagaRozna, type WiatrRozny } from "./detaleBoiska";
 // bandy reklamowe z nazwami sponsorów, tablica wyników, kibice (instancje), otoczenie miasto/wieś, place budowy.
 import { postacOsoby } from "./osoby3d";
 import * as THREE from "three";
+import { przedKlatka } from "../mecz2/silnik/obraz/oszczednosc";
 import { anizotropia4k, dostosujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; import { cechyUrzadzenia, mapaCieni, parametryAktywne, tlumProfilu } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — rozdzielczość i anizotropia wg profilu
 import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
 import { KRZESLA_TEX } from "./zasoby/krzesla";
@@ -223,12 +224,12 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
   const W = 10;
   // 2.1.24 (sesja 3, wyjście drużyn): przy wylocie tunelu (środek linii bocznej od strony ławek, x = 0) przerwa w bandach jak na
   // prawdziwych stadionach — kolumny drużyn i rękaw tunelu nie przechodzą przez bandy (tylko boisko 11 × 11; hala/plaża — `pole`)
-  const TUNEL = pole ? 0 : 2.2;
+  const WYL = pole ? -(DL / 4) - 3.4 : 0, TUNEL = pole ? (SZ < 25.9 ? 1.7 : 0) : 2.2; // hala (do 25 m szerokości): wylot z przedmecz/plan.ts; plaża (od 26 m) wychodzi narożnikiem
   const bliska = (x: number, w: number) => {
     const a = x - w / 2, b = x + w / 2; const z = (xx: number, ww: number) => zZaLawkami(strefa, xx, SZ / 2 + odl, ww / 2);
-    if (!TUNEL || b <= -TUNEL || a >= TUNEL) { segment(x, z(x, w), Math.PI, w); return; }
-    if (-TUNEL - a > 0.5) { const ww = -TUNEL - a, xx = a + ww / 2; segment(xx, z(xx, ww), Math.PI, ww); }
-    if (b - TUNEL > 0.5) { const ww = b - TUNEL, xx = TUNEL + ww / 2; segment(xx, z(xx, ww), Math.PI, ww); }
+    if (!TUNEL || b <= WYL - TUNEL || a >= WYL + TUNEL) { segment(x, z(x, w), Math.PI, w); return; }
+    if (WYL - TUNEL - a > 0.5) { const ww = WYL - TUNEL - a, xx = a + ww / 2; segment(xx, z(xx, ww), Math.PI, ww); }
+    if (b - WYL - TUNEL > 0.5) { const ww = b - WYL - TUNEL, xx = WYL + TUNEL + ww / 2; segment(xx, z(xx, ww), Math.PI, ww); }
   };
   for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); bliska(x, W - 0.2); }
   const zKonca = SZ >= 50 ? [-24, -14, 14, 24] : [-SZ / 4, SZ / 4]; // za bramkami: po dwie bandy z każdej strony bramki (hala: po jednej)
@@ -573,7 +574,7 @@ function* budujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu, wynik: S
   const choragiewkiRozne: THREE.Mesh[] = [];
   const kolChor = [kol1, kol1, "#f2c230", "#ff6a1a", "#e0e83a", "#c8102e"][Math.floor(dnaS() * 6)];
   for (const x of [-DL / 2, DL / 2]) for (const z of [-SZ / 2, SZ / 2]) {
-    const kij = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    const kij = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 1.5, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 }));
     kij.position.set(x, 0.75, z); oznaczWyposazenie(kij, "choragiewka"); grupa.add(kij);
     if (o.wiatrRozny) {
       const { fl, krok } = flagaRozna(!!o.lekka, kolChor, o.wiatrRozny, x*0.17 + z*0.41);
@@ -641,7 +642,7 @@ function* budujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu, wynik: S
         .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal); vRodzaj = rodzaj;");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform float uOdbicie; uniform float uNocWys; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla; uniform sampler2D uTrap;")
         .replace("#include <color_fragment>", `#include <color_fragment>
-float ny = abs(vNorW.y); float odbicieDach = 0.0;
+float ny = abs(vNorW.y); float odbicieDach = 0.0; vec3 odbicieNieba = vec3(0.0);
 if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE + droga): blacha z góry, od spodu fale trapezu (ambientCG), światło odbite
   if (ny > 0.9) diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
   if (vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < -0.5) { odbicieDach = uOdbicie;${o.lekka ? "" : `
@@ -652,6 +653,7 @@ if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE +
   vec2 pk = vec2(u3 / 1.5, vPosW.y / 1.25), id = floor(pk), fr = fract(pk);
   float odc = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453);
   float fuga = max(step(0.965, fr.x), step(0.95, fr.y));
+  if (ny < 0.5 && dot(normalize(vPosW.xz), normalize(vNorW.xz) * (gl_FrontFacing ? 1.0 : -1.0)) > 0.15) { float kN = 1.0 - abs(dot(normalize(cameraPosition - vPosW), vNorW)); odbicieNieba = mix(vec3(0.30, 0.33, 0.31), vec3(0.60, 0.70, 0.84), smoothstep(-2.0, 14.0, vPosW.y)) * uOdbicie * (0.22 + 0.5 * kN * kN * kN) * (0.93 + 0.14 * odc) * (1.0 - 0.45 * fuga); }
   diffuseColor.rgb *= (0.9 + 0.12 * odc) * (1.0 - 0.26 * fuga) * (0.86 + texture2D(uBet, vec2(u3 / 9.0, vPosW.y / 9.0)).r * 0.22);
 } else if (vRodzaj > 1.5) { // stopnie trybun: beton (krzesełka są osobnymi modelami)
   diffuseColor.rgb *= 0.78 + texture2D(uBet, vPosW.xz / 4.0).r * 0.36;
@@ -669,7 +671,7 @@ if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE +
   diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
 }
 // sesja 7: nocą jupitery świecą na boisko — trybuny ciemnieją z wysokością (wzorzec N4: jasne dolne rzędy, ciemna góra misy)
-if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach;");
+if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach + odbicieNieba;");
     };
     matTryb.customProgramCacheKey = () => (o.lekka ? "trybuna-krzesla-l" : "trybuna-krzesla"); matTryb.userData.shaderDlaLamberta = true; }
   const zrodla: MiejscaKibicow[] = [];
@@ -753,6 +755,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       }
       lodKl.R = R; k3d.lod.value = R; return R;
     };
+    if (k3d) przedKlatka.add((rK, camK) => { lodKl.frame = -1; wybierzLod(rK, camK); for (const kf of kafle3d) kf.im.visible = kf.c > 0; });
     (geoK as unknown as { parameters: { height: number } }).parameters.height = 0.9;
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
     U_CIEN.value = o.noc ? 0 : o.wieczor ? 0.08 : 0.2;

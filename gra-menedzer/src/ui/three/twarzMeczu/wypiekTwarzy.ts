@@ -47,8 +47,10 @@ let zajete = false;
 async function wypiecz(r: THREE.WebGLRenderer, z: Zadanie): Promise<void> {
   const sc = new THREE.Scene(), kam = new THREE.Camera(), mat: THREE.Material[] = []; sc.matrixWorldAutoUpdate = false;
   const dodaj = (g: THREE.BufferGeometry, m: THREE.Mesh, oczy: boolean, szew: number) => { const w = materialWypieku(m.material as THREE.Material, oczy, szew, oczy ? 0 : z.kacik), s = new THREE.Mesh(g, w); s.frustumCulled = false; mat.push(w); sc.add(s); };
+  const oddaj = await (globalThis as { __zKarty?: (o: THREE.Object3D[], co?: RegExp) => Promise<() => void> }).__zKarty?.(z.oczy ? [z.skora, z.oczy] : [z.skora], /^(position|index)$/);
   const g = glowa(z.skora.geometry); dodaj(g.glowna, z.skora, false, 0); if (g.szew) { dodaj(g.szew, z.skora, false, 1); dodaj(g.szew, z.skora, false, -1); }
   if (z.oczy) dodaj(glowa(z.oczy.geometry).glowna, z.oczy, true, 0);
+  oddaj?.();
   const cel = (z.cel = new THREE.WebGLRenderTarget(z.W, z.H, { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, stencilBuffer: false, samples: z.W > 200 ? 4 : 0 }));
   cel.texture.colorSpace = THREE.NoColorSpace; cel.texture.wrapS = THREE.RepeatWrapping; cel.texture.anisotropy = 2; cel.texture.name = "twarzLod";
   const naCel = <T>(f2: () => T): T => { const s = { rt: r.getRenderTarget(), st: r.getActiveCubeFace(), mi: r.getActiveMipmapLevel(), ac: r.autoClear, k: r.getClearColor(new THREE.Color()), a: r.getClearAlpha(), cie: r.shadowMap.autoUpdate }; r.setRenderTarget(cel); r.autoClear = true; r.setClearColor(0x000000, 0); r.shadowMap.autoUpdate = false; try { return f2(); } finally { r.setRenderTarget(s.rt, s.st, s.mi); r.autoClear = s.ac; r.setClearColor(s.k, s.a); r.shadowMap.autoUpdate = s.cie; } };

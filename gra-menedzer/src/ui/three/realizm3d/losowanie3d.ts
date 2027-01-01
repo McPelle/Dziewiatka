@@ -6,11 +6,12 @@
 import * as THREE from "three";
 import { gest, gestZgiety, obrocDo, pochyl, type Postac } from "../zawodnik3d";
 import type { Losowanie } from "../../../engine/kapitanowie";
+import { KONIEC_LOSOWANIA, obrotSedziego, usciskiLosowania, witaSedziego } from "../../mecz2/silnik/obraz/usciskiPrzedmeczu";
 
 /** Czas sceny losowania [s] (od 7,6 s kapitanowie truchtem na pozycje, kamera szeroko). */
-export const LOS_CZAS = 8.2;
+export const LOS_CZAS = KONIEC_LOSOWANIA + 0.6;
 /** Koniec samej ceremonii (uścisk dłoni) — dalej tylko rozbiegnięcie. */
-export const LOS_KONIEC_CEREMONII = 7.6;
+export const LOS_KONIEC_CEREMONII = KONIEC_LOSOWANIA;
 /** Miejsca w kole środkowym: sędzia twarzą do kamery głównej, kapitanowie po bokach twarzami do siebie. */
 export const S_REF = new THREE.Vector3(0, 0, -0.55);
 export const S_KAP = { dom: new THREE.Vector3(-0.75, 0, -0.05), gosc: new THREE.Vector3(0.75, 0, -0.05) };
@@ -70,11 +71,10 @@ export function scenaLosowania3D(d: {
   let losStart: THREE.Vector3 | null = null;
   const klatka = (p: Postac, sd: "dom" | "gosc" | null, tL: number, dtL: number, id?: string) => {
     if (sd === null) { // sędzia: pokazuje monetę, podrzuca kciukiem, moneta spada na murawę; potem uścisk dłoni z kapitanami
-      idzDo(p, S_REF, 3.2, dtL, 0);
+      idzDo(p, S_REF, 3.2, dtL, obrotSedziego(tL)); usciskiLosowania(p, "S", tL);
       if (tL >= 3.3 && tL < 4.05) gestZgiety(p, 0, [-0.15, -0.3, 1], [0, 0.6, 1]);
       else if (tL >= 4.05 && tL < 4.6) gest(p, 0, [-0.1, 0.8, 0.6]);
       else if (tL >= 5.15 && tL < 6.0) pochyl(p, 0.3);
-      else if (tL >= 6.9 && tL < 7.6) gest(p, 0, [0.05, -0.3, 1]);
       if (tL >= 3.3 && tL < 4.05) { moneta.visible = true; dlonPostaci(p, 0, moneta.position); moneta.position.y += 0.04; moneta.rotation.set(0, 0, 0); losStart = null; }
       else if (tL >= 4.05 && tL < 5.15) { // lot: łuk ~1,1 m nad dłonią, obroty w locie, upadek przed sędzią
         if (!losStart) losStart = moneta.position.clone();
@@ -84,20 +84,20 @@ export function scenaLosowania3D(d: {
       return;
     }
     const inny = sd === "dom" ? "gosc" : "dom", kp = S_KAP[sd], ki = S_KAP[inny];
-    if (tL >= 7.6 && id) { naPozycje(p, id, 5, dtL); return; } // po losowaniu — truchtem na pozycję
+    usciskiLosowania(p, sd, tL, id, los.wygral); if (tL >= KONIEC_LOSOWANIA && id) { naPozycje(p, id, 5, dtL); return; } // po losowaniu — truchtem na pozycję
     const usc = tL >= 6.8; // uścisk dłoni: krok do rywala
-    const patrz = tL >= 3.3 && tL < 6.0 ? Math.atan2(S_REF.x - kp.x, S_REF.z - kp.z) : Math.atan2(ki.x - kp.x, 0);
-    idzDo(p, usc ? _losC.set(kp.x * 0.52, 0, kp.z) : kp, 3.4, dtL, patrz);
-    if (tL >= 2.0 && tL < 3.3) { if (proporczyki) gestDoPunktu(p, 1, ki.x * 0.2, 0.05, ki.z); else gestDoPunktu(p, 0, S_REF.x, -0.25, S_REF.z); } // proporczyki albo powitanie sędziego
+    const patrz = (tL >= 3.3 && tL < 6.0) || witaSedziego(sd, tL) ? Math.atan2(S_REF.x - kp.x, S_REF.z - kp.z) : Math.atan2(ki.x - kp.x, usc ? 0 : -0.5);
+    idzDo(p, usc ? _losC.set(kp.x * 0.6, 0, kp.z) : proporczyki && tL >= 1.9 ? _losC.set(kp.x * 0.7, 0, kp.z) : kp, 3.4, dtL, patrz);
+    if (tL >= 2.0 && tL < 3.3) { if (proporczyki && tL >= 2.35) gestZgiety(p, 1, [0.1, -0.84, 0.5], [-0.4, 0.06, 0.92]); } // proporczyki albo powitanie sędziego
     else if (tL >= 3.3 && tL < 4.05 && los.wywoluje === sd) gest(p, 0, [0.05, 0.75, 0.6]); // wywołuje stronę monety
     else if (tL >= 5.15 && tL < 6.0) pochyl(p, 0.3); // patrzą na monetę
     else if (tL >= 6.0 && tL < 6.8 && los.wygral === sd) { // wybór: bramka (wskazuje stronę ataku w 1. połowie) albo rozpoczęcie (piłka)
-      if (los.wybor === "bramka") gestDoPunktu(p, 0, sd === "dom" ? DL / 2 : -DL / 2, 0.15, 0); else gestDoPunktu(p, 0, 0, -0.7, 0);
-    } else if (usc && tL < 7.6) gestDoPunktu(p, 0, 0, -0.3, kp.z); // uścisk dłoni kapitanów
-    if (proporczyki && tL >= 0 && tL < 7.6) { // proporczyk w lewej dłoni; od połowy wymiany — u rywala
-      const pr = proporczyki[sd === "dom" ? 0 : 1], uKogo = tL < 2.65 ? sd : inny, q = d.kapitan(uKogo);
+      if (los.wybor === "bramka") gestZgiety(p, 0, [-0.16, -0.8, 0.58], [-0.22, 0.34, 0.91]); else gestDoPunktu(p, 0, 0, -0.7, 0);
+    } // uścisk dłoni kapitanów: usciskiLosowania
+    if (proporczyki && tL >= 0 && tL < KONIEC_LOSOWANIA) { // proporczyk w lewej dłoni; od połowy wymiany — u rywala
+      const pr = proporczyki[sd === "dom" ? 0 : 1], uKogo = tL < 2.95 ? sd : inny, q = d.kapitan(uKogo);
       if (q) { pr.visible = true; dlonPostaci(q, 1, pr.position); pr.position.y += 0.03; pr.rotation.set(0, q.g.rotation.y, 0); }
-    } else if (proporczyki && tL >= 7.6) proporczyki[sd === "dom" ? 0 : 1].visible = false;
+    } else if (proporczyki && tL >= KONIEC_LOSOWANIA) proporczyki[sd === "dom" ? 0 : 1].visible = false;
   };
   return { klatka, reset: () => { losStart = null; } };
 }

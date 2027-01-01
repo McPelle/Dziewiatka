@@ -22,9 +22,11 @@
 // koszulka przy szyi: przód 1,598, tył 1,629; spodenki od 0,638 (2.3.0, krojStroju; siatka z modelu od 0,774); skóra uda do ~0,74
 // (wyżej siatka „Lajkry” 0,726–0,795 — dziś cała pod nogawką).
 // Pomiar i test: scripts/stroje3d/termo360.mjs (README), kolory: generatorUbioru.kolorBielizny (Przepis 4 IFAB).
+import { pora, oddechKroku, poraP, miejsce } from "../mecz2/silnik/obraz/szybkieWczytanie";
+const kL0_ = miejsce(), kL1_ = miejsce();
 import * as THREE from "three";
 import { oznaczTSL } from "./renderer/zgodnosc";
-import { dodajMankiet, wspolrzedneDloni, type MankietDane } from "./rekawice3d";
+import { dodajMankiet, dodajMankietKroki, wspolrzedneDloni, type MankietDane } from "./rekawice3d";
 import { teksturaLogo } from "./teksturaLogo";
 import { BIODRO, BRZEG_NOGAWKI_SIATKI, DLUGOSC_UDA, KOLANO, KROJ_SPODENEK } from "./krojStroju"; // 2.1.11: współczesna długość spodenek
 import { dodatekTSL } from "./renderer/zgodnosc"; // P16
@@ -516,9 +518,13 @@ if (uCut > -0.5 && (vBzK.y < 0.8 || (vBzK.y < 0.93 && abs(vBzK.x) < 0.3)) && vBz
 }
 float bzG = 0.0, bzOp = 0.0;
 if (uOpStop.w > 0.5 && vBzK.y < 0.16 && abs(vBzK.x) < 0.4) { // Beach Soccer Laws 2024/25, Law 4: „elastic foot bindings are permitted provided that they do not fully cover the heels or toes”
-  float osZ = vBzK.z + 0.25 * (vBzK.y - 0.04), op = smoothstep(0.062, 0.0635, osZ) * (1.0 - smoothstep(0.1185, 0.12, osZ)) * step(vBzK.y, 0.105);
-  if (uOpStop.w > 1.5) op = max(op, smoothstep(0.1, 0.1015, vBzK.y) * (1.0 - smoothstep(0.1385, 0.14, vBzK.y)));
-  float sp = 0.5 + 0.5 * sin((vBzK.y > 0.1 ? vBzK.y : osZ) * 1250.0); bzOp = op; if (op > 0.0) { bzR = mix(bzR, 0.9, op); diffuseColor.rgb = mix(diffuseColor.rgb, uOpStop.rgb * (0.86 + 0.1 * sp), op); } }
+  float osZ = vBzK.z + 0.05 * (vBzK.y - 0.04) + 0.0055 * (pzSzum(vBzK * 36.0) - 0.5) + 0.0016 * (pzSzum(vBzK * 130.0) - 0.5), opK = min(osZ - 0.0700, 0.1210 - osZ), nizej = step(vBzK.y, 0.12), op = smoothstep(-0.0005, 0.0005, opK) * nizej; opK = mix(-1.0, opK, nizej); // pas z przodu podbicia owija całe śródstopie, nie kończy się na kostce
+  if (uOpStop.w > 1.5) { float oy = vBzK.y + 0.0026 * (pzSzum(vBzK * 48.0 + 7.0) - 0.5), k2 = min(oy - 0.1005, 0.1395 - oy), o2 = smoothstep(-0.0005, 0.0005, k2); if (o2 > op || (op <= 0.0 && k2 > opK)) { op = o2; opK = k2; } }
+  float sp = 0.5 + 0.5 * sin((vBzK.y > 0.1 ? vBzK.y : osZ) * 2300.0); bzOp = op;
+  if (op < 1.0 && vBzK.y > 0.012) diffuseColor.rgb *= 1.0 - 0.3 * smoothstep(-0.0045, 0.0, opK) * (1.0 - op); // skóra ściśnięta tuż przy brzegu
+  if (op > 0.0) { bzR = mix(bzR, 0.93, op); float zw = osZ + 0.12 * vBzK.y - 0.0935, zaklad = smoothstep(-0.0012, 0.0, zw) * (1.0 - smoothstep(0.0, 0.0035, zw)) /* brzeg wierzchniego zwoju */, szew = max(smoothstep(0.0030, 0.0038, opK) * (1.0 - smoothstep(0.0042, 0.0052, opK)), zaklad), dol = 1.0 - smoothstep(0.004, 0.055, vBzK.y);
+    vec3 tk = uOpStop.rgb * (0.70 + 0.05 * sp + 0.16 * pzSzum(vBzK * 26.0)) * (1.0 - 0.18 * szew) * (1.0 - 0.18 * smoothstep(0.0026, 0.0, opK));
+    tk = mix(tk, vec3(0.50, 0.385, 0.245), clamp((0.10 + uPiasek * (0.30 + 0.8 * dol)) * (0.3 + 1.3 * pzSzum(vBzK * 44.0)), 0.0, 0.85)); diffuseColor.rgb = mix(diffuseColor.rgb, tk, op); } }
 if (uPiasek > 0.0 && vBzK.y < 0.72 && abs(vBzK.x) < 0.4) { float pk = piasekNaSkorze(vBzK, uPiasek * (1.0 - 0.45 * bzOp)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.385, 0.245) * (0.8 + 0.4 * pzSzum(vBzK * 900.0)), pk); bzR = mix(bzR < 0.0 ? 0.6 : bzR, 0.95, pk); }
 if (uGetUkryj > 0.5 && vBzK.y > uGetOd && vBzK.y < uGetDo && abs(vBzK.x) < 0.3) discard; // G135 cz. 5: skóra pod getrem jednym kawałkiem — ukryta
 if (uGetUkryj < 0.5 && vBzK.y > uGetOd && vBzK.y < uGetDo) { bzG = 1.0; bzR = 0.86; diffuseColor.rgb = uGetK * 0.86 * (1.0 - 0.16 * smoothstep(uGetDo - 0.017, uGetDo - 0.015, vBzK.y)); } // 2.1.11: ściągacz getra (1,5 cm) przy górnej krawędzi; 2.1.27 (G135): matowa dzianina, odcień jak siatka getra
@@ -560,6 +566,11 @@ if (bzG > 0.5) {
 export function nalozRekawice3d(korzen: THREE.Object3D, lekka = false): void {
   const dl: THREE.SkinnedMesh[] = []; korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.userData.czesc === "Dlonie" && (m.material as THREE.Material).userData?.rekawiceDane) dl.push(m); });
   for (const m of dl) { wspolrzedneDloni(m); dodajMankiet(korzen, (m.material as THREE.Material).userData.rekawiceDane as MankietDane, lekka || !("roughness" in m.material)); }
+}
+/** nalozRekawice3d w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function nalozRekawice3dKroki(korzen: THREE.Object3D, lekka = false): Promise<void> {
+  const dl: THREE.SkinnedMesh[] = []; if (pora()) await oddechKroku(); korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.userData.czesc === "Dlonie" && (m.material as THREE.Material).userData?.rekawiceDane) dl.push(m); });
+  if (pora()) await oddechKroku(); for (const m of dl) { if (poraP(kL1_)) await oddechKroku();  wspolrzedneDloni(m); if (poraP(kL0_)) await oddechKroku(); (await dodajMankietKroki(korzen, (m.material as THREE.Material).userData.rekawiceDane as MankietDane, lekka || !("roughness" in m.material))); }
 }
 
 /** Ustawienia bielizny postaci zapisane przez stworzModel (g.userData.bielizna) — nakładane na skórę po twarzy (stworzPostac). */

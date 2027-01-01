@@ -9,7 +9,7 @@ export function scalStatyczne(korzen: THREE.Object3D): { przed: number; po: numb
   korzen.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(korzen.matrixWorld).invert();
   const grupy = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[]; siatki: THREE.Mesh[]; cien: boolean; odb: boolean }>(); let przed = 0;
   korzen.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || (m as unknown as THREE.InstancedMesh).isInstancedMesh || m.name) return;
-    if (m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return; const mat = m.material as THREE.Material; if (Array.isArray(mat) || (mat as THREE.ShaderMaterial).isShaderMaterial || mat.transparent) return;
+    if (m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return; const mat = m.material as THREE.Material; if (Array.isArray(mat) || (mat as THREE.ShaderMaterial).isShaderMaterial || (mat.transparent && !(m.position.y < 0.05 && /^(Plane|Ring|Circle)Geometry$/.test(m.geometry.type) && Math.abs(m.rotation.x + Math.PI / 2) < 1e-3))) return;
     przed++; const g = m.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); const k = `${mat.uuid}|${podpis(g)}|${m.castShadow}`;
     let e = grupy.get(k); if (!e) grupy.set(k, (e = { mat, geos: [], siatki: [], cien: m.castShadow, odb: m.receiveShadow })); e.geos.push(g); e.siatki.push(m); });
   let po = 0;

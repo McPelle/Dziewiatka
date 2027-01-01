@@ -10,6 +10,7 @@
 // LOD: odstęp węzłów i liczba iteracji zależą od szczebla jakości; nigdy wyłączona (gol zawsze porusza siatkę).
 // Prawdziwe oczko ok. 12 cm i linka 3–4 mm rysuje tekstura (siatkaBramki.teksturaSiatki); siatka cząstek jest rzadsza.
 import * as THREE from "three";
+import { gladkaSiatka, przepiszGladka, type GladkaSiatka } from "../mecz2/silnik/obraz/siatkaGladka";
 
 /** Kształt siatki w układzie bramki: x = głębokość (0 = linia bramkowa, w stronę siatki), y w górę, z wzdłuż poprzeczki. */
 export interface KsztaltSiatki { W: number; H: number; /** głęb. u góry */ Dg: number; /** głęb. przy ziemi */ Dd: number; luzna: boolean }
@@ -44,7 +45,7 @@ export function zbudujTkanine(k: KsztaltSiatki, odstep: number): Tkanina {
     return i;
   };
   // linki dłuższe od odległości węzłów — siatka zwisa pod własnym ciężarem i ma zapas na worek (box ciasny, chmurka luźna; MODEL)
-  const luz = k.luzna ? 1.12 : 1.06;
+  const luz = k.luzna ? 1.1 : 1.04;
   const pary = new Map<string, number>(); const kon: number[] = []; const dl: number[] = [];
   const linka = (a: number, b: number) => {
     const kk = a < b ? `${a}_${b}` : `${b}_${a}`; if (pary.has(kk) || a === b) return; pary.set(kk, 1);
@@ -100,13 +101,13 @@ export function krokTkaniny(t: Tkanina, we: WejscieTkaniny, iter: number): numbe
   // tył siatki, wzdłuż — na boki (uproszczenie: jednakowa na wszystkich węzłach)
   const por = 0.55 + 0.3 * tri(we.t, 3.7) + 0.15 * tri(we.t + 1.3, 1.9);
   const wx = we.wiatr[0] * Math.abs(we.wiatr[0]) * 0.012 * por, wz = we.wiatr[1] * Math.abs(we.wiatr[1]) * 0.012 * por;
-  const tl = 0.985, d2 = DT * DT; let E = 0;
+  const tl = 0.968, d2 = DT * DT; let E = 0;
   for (let i = 0; i < n; i++) {
     if (stala[i]) continue;
-    const j = 3 * i;
+    const j = 3 * i, dX = p[j] - pp[j], dY = p[j + 1] - pp[j + 1], dZ = p[j + 2] - pp[j + 2], op = tl / (1 + 0.33 * Math.sqrt(dX * dX + dY * dY + dZ * dZ));
     for (let c = 0; c < 3; c++) {
-      const x = p[j + c], v = (x - pp[j + c]) * tl;
-      const a = c === 1 ? -G * 0.35 : c === 0 ? wx : wz; // ciężar linek częściowo niesiony przez napięcie — mniejsze efektywne g (MODEL)
+      const x = p[j + c], v = (x - pp[j + c]) * op;
+      const a = c === 1 ? -G * 0.85 : c === 0 ? wx : wz; // ciężar linek częściowo niesiony przez napięcie — mniejsze efektywne g (MODEL)
       pp[j + c] = x; p[j + c] = x + v + a * d2; E += v * v;
     }
   }
@@ -118,7 +119,7 @@ export function krokTkaniny(t: Tkanina, we: WejscieTkaniny, iter: number): numbe
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (d <= L[e] || d < 1e-9) continue; // linka: tylko rozciąganie
       const sa = stala[a / 3] ? 0 : 1, sb = stala[b / 3] ? 0 : 1, sw = sa + sb; if (!sw) continue;
-      const kor = ((d - L[e]) / d) * 0.55; // linka sprężysta (PP rozciąga się pod mocnym strzałem; fala naprężenia idzie przez kilka kroków)
+      const kor = ((d - L[e]) / d) * 0.9; // linka sprężysta (PP rozciąga się pod mocnym strzałem; fala naprężenia idzie przez kilka kroków)
       const fa = (kor * sa) / sw, fb = (kor * sb) / sw;
       p[a] += dx * fa; p[a + 1] += dy * fa; p[a + 2] += dz * fa;
       p[b] -= dx * fb; p[b + 1] -= dy * fb; p[b + 2] -= dz * fb;
@@ -161,10 +162,10 @@ function kolizje(t: Tkanina, we: WejscieTkaniny) {
 
 /** Szczebel jakości → odstęp węzłów [m] i iteracje (4K: najgęstsza; słaby telefon: rzadka, ale zawsze aktywna). */
 export function lodTkaniny(szczebel: string): { odstep: number; iter: number } {
-  if (szczebel === "4K") return { odstep: 0.16, iter: 4 };
-  if (szczebel === "wysoka" || szczebel === "ultra") return { odstep: 0.22, iter: 4 };
-  if (szczebel === "srednia" || szczebel === "średnia") return { odstep: 0.3, iter: 3 };
-  return { odstep: 0.42, iter: 2 };
+  if (szczebel === "4K") return { odstep: 0.16, iter: 12 };
+  if (szczebel === "wysoka" || szczebel === "ultra") return { odstep: 0.22, iter: 10 };
+  if (szczebel === "srednia" || szczebel === "średnia") return { odstep: 0.3, iter: 9 };
+  return { odstep: 0.36, iter: 8 };
 }
 
 // ——— podpięcie do sceny three.js: zamienia płaskie siatki z `siatkaNaBramke` na tkaninę ———
@@ -244,19 +245,20 @@ export function podepnijTkaniny(scena: THREE.Object3D, szczebel: string): Siatka
     void kafel; const uv = new Float32Array(t.uv.length); for (let i = 0; i < uv.length; i++) uv[i] = t.uv[i] / KAFEL_SIATKI;
     geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(t.idx, 1));
     const mat = materialLinek();
-    const mesh = new THREE.Mesh(geo, mat); mesh.name = "siatkaTkanina"; mesh.frustumCulled = false; mesh.renderOrder = boki.renderOrder;
+    const gladka = gladkaSiatka(t, KAFEL_SIATKI), mesh = new THREE.Mesh(gladka.geo, mat); mesh.name = "siatkaTkanina"; gladka.geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.2, 0), 7); mesh.onBeforeRender = () => gladka.narysowana(); mesh.renderOrder = boki.renderOrder;
     g.add(mesh); boki.visible = false;
     // stelaż: jeśli bramka nie ma rur za linią bramkową (wysięgniki stadionu), siatka „box” wisi na własnym stelażu
     let maRury = false; g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.geometry as THREE.BufferGeometry).type === "CylinderGeometry" && Math.abs(m.position.x) > 0.5) maRury = true; });
     if (!maRury && !ks.luzna) stelaz(g, ks, strona);
     g.traverse((o) => { if (o.name === "siatka") o.visible = false; });
-    const s: SiatkaSceny = { g, strona, t, geo, mesh, iter, reszta: 0, ostPilka: null, wBramce: false };
+    const s: SiatkaSceny = { g, strona, t, geo, mesh, iter, reszta: 0, ostPilka: null, wBramce: false }; (s as { gladka?: GladkaSiatka }).gladka = gladka;
     przepiszPozycje(s); out.push(s);
   }
   return out;
 }
 
 function przepiszPozycje(s: SiatkaSceny) {
+  { const q = (s as { gladka?: GladkaSiatka }).gladka; if (q) return przepiszGladka(q, s.t.p, s.strona); }
   const A = s.geo.getAttribute("position") as THREE.BufferAttribute, a = A.array as Float32Array, { p, mapa } = s.t;
   for (let i = 0; i < mapa.length; i++) { const j = 3 * mapa[i]; a[3 * i] = p[j] * s.strona; a[3 * i + 1] = p[j + 1]; a[3 * i + 2] = p[j + 2]; }
   A.needsUpdate = true; s.geo.computeVertexNormals(); // krycie zależne od kąta patrzenia (fałdy worka)
@@ -282,13 +284,13 @@ export function krokTkaninSceny(siatki: SiatkaSceny[], dt: number, czas: number,
     for (const z of zawodnicy) { const [x, , zz] = lok(z); if (x > -0.8 && x < D + 0.8 && Math.abs(zz) < W / 2 + 0.8) { kaps.push([x, zz, 0.1, 1.75, 0.26]); blisko = true; } }
     // wiatr porusza siatkę bramki po stronie piłki (w kadrze); dalsza bramka po uspokojeniu śpi (koszt CPU)
     const pl = pilka ? lok(pilka) : null;
-    const wiatrTu = Math.abs(wiatr[0]) + Math.abs(wiatr[1]) > 0.5 && !!pl && pl[0] > -48;
+    const wiatrTu = Math.abs(wiatr[0]) + Math.abs(wiatr[1]) > 0.5 && !!pl && pl[0] > -48 && ((s as { gladka?: GladkaSiatka }).gladka?.widac() ?? true);
     if (!blisko && !wiatrTu && s.t.uspiona > 90) continue; // ok. 0,75 s spokoju → sen
     // wiatr w układzie bramki: oś x świata → głębokość (× strona), z bez zmian (grupy bramek nie są obracane wokół y)
     const we: WejscieTkaniny = { kule, kapsuly: kaps, wiatr: [wiatr[0] * s.strona, wiatr[1]], t: czas };
     s.reszta += dt;
     let E = 0, k = 0;
-    while (s.reszta >= DT && k < 6) { E = krokTkaniny(s.t, we, s.iter); s.reszta -= DT; k++; }
+    while (s.reszta >= DT && k < 6) { const sB = s as { ostB?: number }; if (blisko) sB.ostB = czas; E = krokTkaniny(s.t, we, Math.abs(czas - (sB.ostB ?? -99)) < 3 ? s.iter : Math.min(s.iter, 4)); s.reszta -= DT; k++; }
     if (k === 6) s.reszta = 0;
     s.t.uspiona = blisko || E > 1e-7 * s.t.n ? 0 : s.t.uspiona + k;
     przepiszPozycje(s);

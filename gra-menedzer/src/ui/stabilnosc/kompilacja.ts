@@ -20,6 +20,7 @@ import * as THREE from "three";
 const LIMIT_MS = 8000;
 const diag = { kompilacje: 0, bezRozszerzenia: 0, anulowane: 0, poLimicie: 0, wToku: 0 };
 
+import { kompilujPorcjami } from "../mecz2/silnik/obraz/szybkieWczytanie";
 /**
  * Kompiluje shadery sceny w tle. Promise zawsze się spełnia (nigdy nie odrzuca): po gotowości, anulowaniu (`czyAnulowano()`),
  * utracie kontekstu, zwolnieniu renderera albo po limicie czasu. Wynik: true = shadery gotowe, false = przerwano.
@@ -28,9 +29,7 @@ export function kompilujWTle(renderer: THREE.WebGLRenderer, scena: THREE.Object3
   diag.kompilacje++;
   const anul = () => { try { return !!czyAnulowano?.(); } catch { return true; } };
   if (anul()) { diag.anulowane++; return Promise.resolve(false); }
-  let materialy: Set<THREE.Material>;
-  try { materialy = (renderer.compile as (s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene | null) => Set<THREE.Material>)(scena, kamera, cel) ?? new Set(); }
-  catch { return Promise.resolve(false); } // skompiluje się przy pierwszym rysowaniu
+  return kompilujPorcjami(renderer, scena, kamera, cel, anul).catch(() => null).then((materialy) => { if (!materialy) return false; // skompiluje się przy pierwszym rysowaniu
   let gl: WebGLRenderingContext | WebGL2RenderingContext | null = null, rownolegle = false;
   try { gl = renderer.getContext(); rownolegle = renderer.extensions.has("KHR_parallel_shader_compile"); } catch { /* jak bez rozszerzenia */ }
   return new Promise<boolean>((gotowe) => {
@@ -67,7 +66,7 @@ export function kompilujWTle(renderer: THREE.WebGLRenderer, scena: THREE.Object3
       setTimeout(sprawdz, 16);
     };
     sprawdz();
-  });
+  }); });
 }
 
 let zainstalowano = false;
