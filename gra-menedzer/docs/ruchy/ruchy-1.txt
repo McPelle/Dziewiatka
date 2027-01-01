@@ -1,0 +1,47 @@
+# Przyjęcie i prowadzenie
+przyjecie-stopa | Przyjęcie stopą piłki po ziemi (wewnętrzna, zewnętrzna, podbicie) | C 662 podania po ziemi PAP | c (22,7% przyjęć) YIA | c PBS26 | trawa i parkiet: piłka toczy się równo; piasek: trzeba uważać na dołki | UUU | gra.ts przyjmij · futsal/mechanika.ts przyjmij · plaza/mechanika.ts przyjmij | 2.4.0
+przyjecie-podeszwa | Przyjęcie podeszwą | G PFU10 (coraz częstsze też na trawie) | C 77,3% przyjęć YIA | c PBS31 (zatrzymaj, potem podbij) | piłka hali prawie się nie odbija, parkiet jest równy; na trawie podskakuje | BUB | futsal/mechanika.ts przyjmij | 2.4.0
+przyjecie-kierunkowe | Przyjęcie od razu w bieg, w wolną stronę | G | c PFU10 | c PBS73 | im mniej miejsca i czasu, tym częściej | JJJ | siPilka.ts kierunekPrzyjecia · futsal/si.ts dokad · plaza/si.ts dokad | 2.3.0
+przyjecie-z-obrotem | Przyjęcie tyłem do bramki i obrót z rywalem na plecach | G | C 21 podań do pivota FBP | c PBS86 | hala: pivot stoi tyłem do bramki; plaża: wysunięty zawodnik trzyma piłkę plecami do bramki | BBB | – | 2.5.0
+przyjecie-klatka | Przyjęcie klatką piersiową | G | G | C 13,5 (razem z udem i stopą, przed przewrotką) BK1 | plaża: prawie każda piłka przychodzi górą; hala: rzadko leci wyżej niż kolano | UJJ | gra.ts przyjmij · futsal/si.ts doPilki · plaza/mechanika.ts przyjmij | 2.4.0
+przyjecie-udo | Przyjęcie udem | G | G | C (w tych 13,5) BK1 | jak wyżej | UUJ | jak wyżej | 2.4.0
+przyjecie-w-locie | Zgaszenie lecącej piłki stopą (bez kozła) | G | G | c PBS29 | na piasku kozioł jest niski i krzywy, więc gasi się w locie | UUU | gra.ts przyjmij · plaza/mechanika.ts naWysokosci | 2.4.0
+prowadzenie-noga | Prowadzenie przy nodze w biegu | C 13,3 rajdów PAP | c FBP | G | piasek hamuje piłkę: na plaży krótko albo w powietrzu | JJJ | gra.ts prowadz · futsal/mechanika.ts prowadz · plaza/mechanika.ts prowadz | 2.3.0
+prowadzenie-podeszwa | Prowadzenie podeszwą (piłka pod stopą) | G | c PFU10 | G | równy parkiet, ciężka piłka rozmiaru 4, płaska podeszwa | BUB | futsal/mechanika.ts prowadz | 2.4.0
+prowadzenie-powietrze | Prowadzenie w powietrzu: stopa, udo, klatka, głowa w biegu | G | G | c PBS27 | jedyny pewny sposób biegu z piłką po piasku | BBU | plaza/mechanika.ts prowadz (niesie) | 2.4.0
+oslona | Osłona piłki ciałem | G | C 21 (pivot) FBP | c PBS86 | hala: mało miejsca, rywal zawsze na plecach | JJU | gra.ts prowadz · futsal/si.ts zaslona · plaza/si.ts zaslona | 2.4.0
+stopa-na-pilce | Postój z piłką pod podeszwą i szukanie podania | G | c PFU10 | G | hala: zatrzymanie piłki nic nie kosztuje | BBB | – | 2.4.0
+# Zwody i triki (1 na 1)
+mijanie | Mijanie rywala razem (wszystkie sposoby) | C 27,2 (16,3 udanych) PAP | C 102 (78 udanych) YIA | M 1,9 gola z akcji indywidualnej P2S (liczby prób brak) | hala: pięciu na małym boisku, pojedynek co chwilę; piasek: start i zmiana kierunku kosztują | UUU | gra.ts zwod · futsal/mechanika.ts zwod · plaza/mechanika.ts zwod | 2.4.0
+zwod-cialem | Zwód ciałem bez dotknięcia piłki | M 1,0 (tylko oznaczone) PAP | c PFU10 | c PBS28 | najtańszy zwód: działa na każdym podłożu | UUU | zwod · ruchStudio.ts klip zwodCialem | 2.4.0
+przekladanka | Przekładanka pojedyncza (na zewnątrz) | G | G | G | na piasku stopa grzęźnie, więc wolniej i niżej | UUU | zwod · klip przekladanka | 2.4.0
+przekladanka-podwojna | Przekładanka podwójna i potrójna | G | G | G | potrzebne 2–3 m wolnego miejsca | BBB | – | 2.4.0
+przekladanka-odwrotna | Przekładanka do środka (odwrotna) | G | G | G | jak wyżej | BBB | – | 2.4.0
+zmiana-kierunku | Szybka zmiana kierunku zewnętrzną albo wewnętrzną | G | G | c PBS25 | but z kołkami trzyma, bosa stopa w piasku się osuwa | UUU | zwod · klip zmianaKierunku | 2.4.0
+ruleta | Ruleta (obrót z dwoma dotknięciami podeszwą) | G | G | G | na piasku piłka nie jedzie za podeszwą | BBB | – | 2.4.0
+elastico | Elastico (zewnętrzną i od razu wewnętrzną) | G | G | G | wymaga piłki klejącej się do stopy: hala częściej niż trawa | BBB | – | 2.4.0
+siatka | Siatka (między nogami) | G (najlepsi w lidze po 8 w sezonie) SIA | G | G | hala: rywal w szerokim rozkroku; piasek: piłka staje | BBB | – | 2.4.0
+puszczenie-bokiem | Puszczenie piłki jedną stroną, bieg drugą | G | G | G | potrzebne miejsce za rywalem: głównie 11 | BBB | – | 2.4.0
+nawrot-za-noga | Nawrót za nogą postawną | G | G | G | udawane dośrodkowanie albo strzał | BBB | – | 2.4.0
+nawrot-podeszwa | Cofnięcie piłki podeszwą i zmiana strony | G | c PFU10 | G | parkiet | BBB | – | 2.4.0
+rolka | Rolka: podeszwa przetacza piłkę w bok przed ciałem | G | c PFU10 | G | parkiet i płaska podeszwa | BBB | – | 2.4.0
+pietka-w-biegu | Piętka w biegu do siebie | G | G | G | – | BBB | – | 2.5.0
+tecza | Tęcza (przerzut piętą nad sobą i rywalem) | G | G | G | wolna, więc tylko przy wyniku i miejscu | BBB | – | 2.5.0
+falszywy-strzal | Zamach na strzał i zatrzymanie nogi | G | c PFU10 | c PLA13 (przy wolnym dozwolone) | rywal kładzie się do bloku | BBB | – | 2.4.0
+falszywe-podanie | Udawane podanie | G | c PFU10 | c PBS73 | przesuwa blok obrony | BBB | – | 2.4.0
+stop-start | Zatrzymanie i nagły start | G | G | G | na piasku start jest wolny | BBB | – | 2.4.0
+zmiana-tempa | Przyspieszenie obok rywala bez triku | C 13,3 PAP | c FBP | G | – | JJJ | prowadz + sprint | 2.3.0
+przerzut-nad-rywalem | Podbicie piłki nad głową rywala i obiegnięcie | G | G | G | plaża: piłka i tak jest w powietrzu | BBB | – | 2.5.0
+podbicie-nad-noga | Podbicie piłki nad nogą rywala przy wślizgu | G | G | G | – | BBB | – | 2.5.0
+miniecie-bramkarza | Minięcie bramkarza z piłką | G | G | G | – | BBB | – | 2.5.0
+bark | Walka bark w bark o pozycję | G (dozwolona) IFAB12 | G (dozwolona) FUT12 | G (dozwolona) PLA12 | tylko gdy piłka jest w zasięgu i bez nadmiernej siły | UJJ | gra.ts sily · klip bark_w_bark | 2.4.0
+trik-nieudany | Trik nieudany: strata, potknięcie, odbiór | C 10,9 PAP | C 24 YIA | G | im słabsza liga, tym częściej | JJJ | zwod (wzór powodzenia) | 2.3.0
+trik-faul | Faul na mijającym | G (fauli razem 24,3) PAP | G (od 6. faulu rzut z 10 m) FUT13 | G (wolny zawsze bez muru) PLA13 | hala i plaża: faul kosztuje więcej niż na trawie | JJJ | zwod, faul | 2.3.0
+# Żonglerka i piłka w powietrzu
+podbicie-z-ziemi | Podbicie piłki z podłoża (czubkiem, podeszwą i czubkiem) | G | G | c PBS25, PBS27, PBS73 | na piasku z ziemi strzela się gorzej, więc najpierw w górę | BBU | plaza/mechanika.ts podnies | 2.4.0
+podbicie-obiema | Podbicie obiema stopami naraz | G IFAB13 (dozwolone przy wolnym) | G FUT13 | c PLA13 | przy wolnym bez muru daje woleja | BBB | – | 2.4.0
+podbicie-sobie | Podbicie sobie do strzału, 1–3 kontakty | G | G | C 13,5 BK1 | atak w powietrzu jest chroniony przepisem | BBU | plaza/si.ts zamiar · podnies | 2.4.0
+wystawka | Wystawka koledze w powietrzu | G | G | c PBS29 | – | BBJ | plaza/si.ts podania (gora) | 2.3.0
+wymiana-powietrze | Trzy i więcej podań bez kontaktu z piaskiem | G | G | c PBS29 | – | BBJ | plaza/si.ts gora | 2.3.0
+bramkarz-zongluje | Bramkarz podbija i idzie do przodu z piłką w powietrzu | G | G | C 12,8 strzałów bramkarzy BR, PBS47 | plaża: bramkarz zaczyna prawie każdą akcję i strzela z własnej połowy | BBU | plaza/si.ts wyrzut, planStrzalu | 2.4.0
+zonglerka-zabawa | Żonglerka w rozgrzewce i w przerwie w grze | G | G | G | – | BBB | – | 2.4.0

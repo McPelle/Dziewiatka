@@ -1,0 +1,26 @@
+# Ruch ciała zawodnika (wspólny dla wszystkich akcji)
+chod | Chód | c BLO | C 1645 m na zawodnika FUTS | c PLAB | hala i plaża: krótsze przerwy, zmiany w locie | UUU | klipy chodu · obraz/stylRuchu.ts | 2.4.0
+trucht-bieg | Trucht i bieg | c BLO | C 1322 m samego truchtu FUTS | c PLAB | piasek: krótszy krok, kolano wyżej, stopa się zapada | UUU | klipy · stylRuchu.ts · gra/ruch.ts | 2.4.0
+sprint | Sprint | c BLO | C 135 m, ok. 2 sprinty na minutę FUTS | c PLAB | – | UUU | jak wyżej | 2.4.0
+zmiana-aktywnosci | Zmiana tempa albo kierunku | c BLO | C co 8–9 s FUTS2 | c PLAB | – | JJJ | gra/ruch.ts · pomoc.ts rozpedz | 2.5.0
+bieg-tylem | Bieg tyłem i krok dostawny | c BLO | c PFU11 | c PBS44, PBS48 (krok skrzyżny bramkarza) | obrońca i bramkarz twarzą do piłki | UUU | gra.ts twarz · klipy | 2.5.0
+hamowanie | Hamowanie z kilkoma krótkimi krokami | G | C 5 na minutę FUTS | c PLAB | kołki trzymają, parkiet piszczy, piasek ucieka | UUU | gra/ruch.ts | 2.5.0
+wyskok-ladowanie | Wyskok i lądowanie z ugięciem kolan | C 43 pojedynki w powietrzu PAP | C 9 wyskoków na zawodnika FUTS | C 15,3 przewrotek BK1 | – | UUU | gra.ts wyskocz | 2.4.0
+upadek | Upadek po faulu lub zderzeniu | C (z 24,3 fauli) PAP | C (z 12,6 wolnych) YIA | G | parkiet: od razu podparcie dłonią; piasek: miękko, z rozsypaniem | UUU | gra.ts upadek · klipy upadek_faul | 2.5.0
+wstawanie | Podniesienie się z ziemi | C (po 11,1 wślizgu i upadkach) PAP | G | C (po 15,3 przewrotkach) BK1 | – | UUU | klip wstaje | 2.4.0
+lezenie | Leżenie z bólu | G | G | G | – | UUU | przerwy.ts uraz · klip lezy_bol | 2.5.0
+oddech | Ręce na kolanach albo biodrach, głęboki oddech | G | G | G | rośnie ze zmęczeniem i upałem | UUU | obraz/stylRuchu.ts · receNaBiodrach.ts | 2.4.0
+czekanie | Czekanie w miejscu: przenoszenie ciężaru, poprawianie stroju | c BLO (stanie i chód) | c FUTS2 (stanie) | c PLAB | – | UUU | klipy stania | 2.4.0
+gest-do-kolegi | Gest do kolegi: wskazanie, klaśnięcie, kciuk | G | c PFU11 | c P25 | – | UUU | stylRuchu.ts · klipy wola_pilke | 2.4.0
+# Ludzie przy boisku
+trener | Trener: stoi, chodzi po strefie, tłumaczy, reaguje | c IFAB1 (strefa techniczna) | c FUT1 | c PLA1 | przepis wyznacza miejsce | UUU | silnik/ludzie.ts pomyslTrenera | 2.4.0
+lawka | Ławka: siedzenie, zrywanie się, komentowanie | c IFAB3 | c FUT3 | c PLA3 | hala i plaża: zmiennicy wchodzą co chwilę | UUU | ludzie.ts · klipy lawka | 2.4.0
+rozgrzewka | Rozgrzewka rezerwowych | c IFAB3 | c FUT3 | c PLA3 | 11: za bramką albo przy linii, od 12. minuty w naszej grze | UUU | ludzie.ts pomyslRozgrzewki | 2.4.0
+medycy | Wejście lekarza i fizjoterapeuty | G IFAB5 (na znak sędziego) | G FUT5 | G PLA5 | – | UUU | przerwy.ts uraz · obraz/pomocMedyczna.ts | 2.5.0
+sedzia-glowny | Gesty sędziego głównego | C przy każdym z 24,3 fauli i 10 rożnych PAP, IFAB5 | c FUT5 (dwóch na boisku) | c PLA5 | znaczenie gestu z przepisów, wykonanie własne | UUU | 31 klipów sędziów · aiSedziow3d | 2.4.0
+sedzia-asystent | Chorągiewka asystenta | C 43,8 autu i 4,2 spalonego PAP, IFAB6 | X (sędziowie z gwizdkiem przy obu liniach) FUT6 | X PLA6 | przepis | U–– | klipy sędziów | 2.5.0
+sedzia-trzeci | Trzeci sędzia i stolik: licznik fauli, zegar, przerwy | X (jest techniczny) IFAB6 | c FUT6 | c PLA6 | przepis | –UU | przerwy.ts · ludzie3d.ts | 2.5.0
+podajacy | Podawanie piłek | C 43,8 autu, 10 rożnych, 16,4 od bramki PAP | c (99 autów) YIA | G | – | UUU | ludzie.ts pilki | 2.4.0
+operatorzy | Operatorzy kamer i fotoreporterzy | G | G | G | – | UUU | otoczenie boiska (stałe pozy) | 2.5.0
+wycieranie | Wycieranie parkietu | X | G | X | tylko parkiet robi się śliski od potu | –B– | – | 2.4.0
+rownanie-piasku | Równanie piasku przed meczem i w przerwach | X | X | G | nawierzchnia | ––B | – | 2.4.0
