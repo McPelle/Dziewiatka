@@ -2,6 +2,7 @@
 // Tu każda osoba rysuje się raz z bliska do obrazka 8 × 8 pikseli — w kolejce dobudowy (dobudowa.ts), po ludziach przy boisku, czyli zwykle jeszcze pod ekranem składów. Zmiennik — w trakcie gry, po kilka siatek.
 import * as THREE from "three";
 import { ustawLodSceny } from "../../../../src/ui/three/lodKsztalt";
+import { daneWrocily } from "./naKarcie";
 import { oddechKroku, poCzekaniu, zKrokami } from "./szybkieWczytanie";
 
 const WARSTWA = 29, P = new THREE.Vector3();
@@ -37,6 +38,6 @@ export async function rozgrzejOsobe(r: THREE.WebGLRenderer, scena: THREE.Scene, 
   const maly = malyCel(cel), kam = new THREE.PerspectiveCamera(30, 1, 0.1, 60), swiatla = swiatlaSceny(scena), lod = (g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0;
   const zPlanem = <T>(plan: 0 | 1, f: () => T): T => { const w = g.visible; g.visible = true; ustawLodSceny(g, plan); try { return f(); } finally { ustawLodSceny(g, lod); g.visible = w; } };
   try {
-    for (const plan of [1, 0] as const) { const L = zPlanem(plan, () => siatkiWidoczne(g)); for (let i = 0; i < L.length; i += naRaz) { await oddechKroku("rozgrzewka zmiennika"); await kartaWolna(r, anul); if (anul() || !g.parent) return; zPlanem(plan, () => { g.updateMatrixWorld(true); rysujRaz(r, scena, kam, maly, swiatla, g, L.slice(i, i + naRaz)); }); } }
+    for (const plan of [1, 0] as const) { const L = zPlanem(plan, () => siatkiWidoczne(g)); for (let i = 0; i < L.length; i += naRaz) { await oddechKroku("rozgrzewka zmiennika"); await daneWrocily(); await kartaWolna(r, anul); if (anul() || !g.parent) return; zPlanem(plan, () => { g.updateMatrixWorld(true); rysujRaz(r, scena, kam, maly, swiatla, g, L.slice(i, i + naRaz)); }); } }
   } finally { maly.dispose(); for (const l of swiatla) l.layers.disable(WARSTWA); }
 }

@@ -24,7 +24,7 @@ export function kartaSceny(gl0: unknown): void {
 if (typeof window !== "undefined") (window as unknown as { __naKarcie?: unknown }).__naKarcie = stanKarty; /* próba: bajty tablicy leżącej tylko na karcie i czy to lista trójkątów */ if (typeof window !== "undefined") (window as unknown as { __tylkoKarta?: unknown }).__tylkoKarta = (a: object): [number, boolean] | null => (wPamieci(a) ? null : [dlugosc.get(a) ?? 0, oddane.get(a)?.lista ?? false]);
 const zapisane = new WeakSet<object>(), siatki = new WeakSet<object>();
 /** Siatka dostała lżejsze atrybuty (atrybuty.lzejszaGeometria): nowe też zostają tylko na karcie. */ export const odNowaNaKarcie = (g: THREE.BufferGeometry): void => { if (siatki.has(g)) tylkoNaKarcie(g); };
-/** ustawia sprzatanie.ts na czas zamykania ostatniej sceny */ export const zamykanie = { trwa: false, /** karty meczu już nie ma: tablice wspólnych modeli nie trzymają jej dalej */ koniec(): void { this.trwa = false; bufory = new WeakMap(); oddane = new WeakMap(); } };
+/** ustawia sprzatanie.ts na czas zamykania ostatniej sceny */ export const zamykanie = { trwa: false, /** zanim bufory meczu znikną: dane w drodze z karty należą do siatek, których użyje też następny mecz */ zacznij(): void { for (const q of [...wDrodze]) odbierzJedna(q); }, /** karty meczu już nie ma: tablice wspólnych modeli nie trzymają jej dalej */ koniec(): void { this.trwa = false; bufory = new WeakMap(); oddane = new WeakMap(); } };
 const atrybuty = (g: THREE.BufferGeometry, co?: RegExp): Zrodlo[] => [...Object.entries(g.attributes).filter(([n]) => !co || co.test(n)).map(([, a]) => a), ...(g.index && (!co || co.test("index")) ? [g.index] : [])].map((a0) => ((a0 as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a0 as unknown as THREE.InterleavedBufferAttribute).data : a0) as Zrodlo);
 
 /** Tablica atrybutu znika, jeśli leży już na karcie meczu; pierwszy odczyt sprowadza ją z powrotem. */
@@ -35,16 +35,17 @@ function zapasowy(g: WebGL2RenderingContext, n: number, lista: boolean): WebGLBu
   g.bindBuffer(g.COPY_WRITE_BUFFER, b); g.bufferData(g.COPY_WRITE_BUFFER, n, lista ? g.STREAM_COPY : g.STREAM_READ); /* Chrome: bufor „do odczytu” dostaje kopię w pamięci wspólnej, a przy liście trójkątów gubi przy tym całą kartę */ return b;
 }
 /** Bufor z jedyną kopią danych zaraz zniknie: karta przepisuje go do zapasowego, a strona odbiera tablicę w tle (odczyt od razu zatrzymywał obraz, aż karta skończy rysować). Kto sięgnie po nią wcześniej, dostanie ją z zapasowego. */
-const naBoku: { a: Zrodlo; z: NaKarcie }[] = []; let odbior = false;
+interface NaBoku { a: Zrodlo; z: NaKarcie } const naBoku: NaBoku[] = [], /** jeszcze nieodebrane */ wDrodze = new Set<NaBoku>(); let odbior = false; /** wszystko, co karta przepisała na bok, jest już w pamięci strony */ export const daneWrocily = async (): Promise<void> => { for (let i = 0; i < 500 && odbior; i++) await new Promise((r) => setTimeout(r, 8)); };
 function naBok(a: Zrodlo, b: WebGLBuffer): void {
   const z = oddane.get(a), n = dlugosc.get(a) ?? 0; if (!z || z.b !== b || wPamieci(a) || !zyje(z) || !n) return; const g = z.gl, b2 = zapasowy(g, n, z.lista); if (!b2) { wroc(a); return; }
   g.bindBuffer(g.COPY_READ_BUFFER, b); g.copyBufferSubData(g.COPY_READ_BUFFER, g.COPY_WRITE_BUFFER, 0, 0, n); g.bindBuffer(g.COPY_READ_BUFFER, null); g.bindBuffer(g.COPY_WRITE_BUFFER, null);
-  const z2 = { gl: g, b: b2, lista: z.lista }; oddane.set(a, z2); naBoku.push({ a, z: z2 }); if (!odbior) { odbior = true; setTimeout(() => void odbierz(), 0); }
+  const z2 = { gl: g, b: b2, lista: z.lista }; oddane.set(a, z2); const q = { a, z: z2 }; naBoku.push(q); wDrodze.add(q); if (!odbior) { odbior = true; setTimeout(() => void odbierz(), 0); }
 }
+function odbierzJedna(q: NaBoku): void { wDrodze.delete(q); const { a, z } = q; if (oddane.get(a) === z && !wPamieci(a) && zyje(z)) { zwrot = true; try { void a.array; } finally { zwrot = false; } } }
 async function odbierz(): Promise<void> {
   while (naBoku.length) { const L = naBoku.splice(0), g = L[0].z.gl, f = g.isContextLost() ? null : g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush();
     if (f) { for (let i = 0; i < 400 && !g.isContextLost(); i++) { await new Promise((r) => setTimeout(r, 8)); const s = g.clientWaitSync(f, 0, 0); if (s === g.ALREADY_SIGNALED || s === g.CONDITION_SATISFIED) break; } g.deleteSync(f); }
-    for (const { a, z } of L) { if (oddane.get(a) === z && !wPamieci(a) && zyje(z)) { zwrot = true; try { void a.array; } finally { zwrot = false; } } if (z.gl === g || !z.gl.isContextLost()) { usuniete.add(z.b); z.gl.deleteBuffer(z.b); } } }
+    for (const q of L) { const { a, z } = q; odbierzJedna(q); if (z.gl === g || !z.gl.isContextLost()) { usuniete.add(z.b); z.gl.deleteBuffer(z.b); } } }
   odbior = false;
 }
 function oddaj(a: Zrodlo): void {
@@ -73,8 +74,8 @@ export async function zKarty(osoby: readonly THREE.Object3D[], /** tylko te atry
 }
 /** Praca na siatkach osoby w trakcie gry (lżejsze listy lekarza, który pierwszy raz wszedł w kadr): od razu, gdy dane są w pamięci, a gdy leżą tylko na karcie — jak przyjdą w tle. Zwraca, czy już zrobiona. */
 export function gdySaDane(o: THREE.Object3D, f: () => void): boolean {
-  let brak = false; o.traverse((x) => { if (brak) return; const m = x as THREE.Mesh; if (m.isMesh) for (const g of siatkiCzesci(m)) for (const a of atrybuty(g)) if (!wPamieci(a) && oddane.has(a)) { brak = true; return; } }); if (!brak) { f(); return true; }
-  void zKarty([o]).then((oddaj) => { if (o.parent) f(); oddaj(); }, () => undefined); return false;
+  const komplet = (): boolean => { let jest = true; o.traverse((x) => { const m = x as THREE.Mesh; if (jest && m.isMesh) for (const g of siatkiCzesci(m)) for (const a of atrybuty(g)) if (!wPamieci(a)) { jest = false; return; } }); return jest; }; if (komplet()) { f(); return true; }
+  void zKarty([o]).then((oddaj) => { if (o.parent && komplet() /* mecz zamknięty w trakcie czekania: danych już nie ma i nikt ich nie potrzebuje */) f(); oddaj(); }, () => undefined); return false;
 }
 /** Ktoś powstaje w trakcie meczu (zmiennik): siatki modelu, z których się go składa, leżą tylko na karcie. Przychodzą zawczasu, w tle, a po zbudowaniu osoby wracają na kartę. */
 export async function zSiatkamiModelu<T>(f: () => Promise<T> | T, /** jeszcze zanim dane wrócą na kartę (lżejsze listy i atrybuty gotowej osoby) */ po?: (w: T) => void): Promise<T> {
