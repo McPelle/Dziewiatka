@@ -1,6 +1,7 @@
 // GŁOWA PLAŻY: ustawienie 1-2-1 (ostatni, dwa skrzydła, napastnik tyłem do bramki), gra górą na napastnika, podniesienie piłki i wolej, przewrotka, strzał
 // z każdego miejsca (także bramkarza i prosto z rozpoczęcia), obrona każdy swego z odległości, wolne bez muru wykonuje sfaulowany.
 // Przepisy: Beach Soccer Laws of the Game 2024/25. Liczby SP — MODEL strojony meczami.
+import type { Chwila } from "../../ruch/dojazd";
 import { zacznijSzczupak } from "../../ruch/wybor";
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, rampa, sig, um, znak, type P2, type Strona } from "../model";
 import { odOdcinka, ODSTEP_SERII } from "../pomoc";
@@ -103,7 +104,7 @@ export function decyzja(g: GraPlazy, z: Zaw) {
 function zlePodanie(g: GraPlazy, z: Zaw): Plan | null { const c = z.c.p, k = g.dr[z.sd].kier, m = g.na((1 - z.sd) as Strona).filter((q) => !q.br && !q.a && q.stun <= 0).map((q) => ({ q, d: H(q.c.p[0] - c[0], q.c.p[1] - c[1]) })).filter((q) => q.d > 2 && q.d < 14).sort((a, b) => a.q.c.p[0] * k + a.d * 0.4 - b.q.c.p[0] * k - b.d * 0.4)[0]; return m ? { typ: "podanie", cel: [m.q.c.p[0] + m.q.c.v[0] * 0.4, 0.1, m.q.c.p[1] + m.q.c.v[1] * 0.4], sila: 0.35, moc: 0.9 } : null; }
 function biegnij(g: GraPlazy, z: Zaw, w = swobodnie(g, z)) { const c = z.c, pr = g.presja(z), q = z.kierP; if (!q || g.t - q.t > 0.5 || q.x * w.ux + q.y * w.uz < 0.5) z.kierP = { x: w.ux, y: w.uz, t: g.t, od: g.t }; else { q.x = w.ux; q.y = w.uz; q.t = g.t; } const przod = w.ux * g.dr[z.sd].kier, linia = Math.abs(w.uz) > 0.05 ? (Math.sign(w.uz) * (HZ - 0.6) - c.p[1]) / w.uz : 99, v = pr > 0.55 && w.d < 1.1 ? 1.2 : lin(kl(1.2 + w.d * 0.3, 1.2, 2.4), kl(1.8 + w.d * 0.7, 1.8, 5), rampa(przod, 0.1, 0.75)); g.idz(z, c.p[0] + w.ux * 4, c.p[1] + w.uz * 4, Math.min(z.niesie ? 3 : 9, v, Math.sqrt(9 * Math.max(0.05, linia - 0.4))), 0.55 + 0.4 * pr); }
 /** Z piasku od razu: strzał z ustawionej piłki, gdy toczy się w dobre miejsce. */
-export function zPierwszej(g: GraPlazy, z: Zaw, za?: number): boolean { if (z.a || z.br) return false; const k = g.dr[z.sd].kier, ax = g.b.p[0] * k, dg = H(HX - ax, g.b.p[2]); if (dg > 13 || H(g.b.v[0], g.b.v[2]) > 16) return false; const w = szansa(ax, g.b.p[2]) * (1 - 0.6 * zaslona(g, z)) * lin(0.6, 1.15, um(z.u.wyk)); if (w < 0.08 || !g.los.szansa(0.1 + 0.25 * g.presja(z)) || (g.scen && !g.chceGola(z) && g.los.szansa(0.6))) return false; g.kopnij(z, { ...planStrzalu(g, z, dg), zPierwszej: true, wolej: g.b.p[1] > 0.4 }, za ?? 0.07); return true; }
+export function zPierwszej(g: GraPlazy, z: Zaw, K: Chwila): boolean { if (z.a || z.br) return false; const k = g.dr[z.sd].kier, ax = K.p[0] * k, dg = H(HX - ax, K.p[2]); if (dg > 13 || H(g.b.v[0], g.b.v[2]) > 16) return false; const w = szansa(ax, K.p[2]) * (1 - 0.6 * zaslona(g, z)) * lin(0.6, 1.15, um(z.u.wyk)); if (w < 0.08 || !g.los.szansa(0.1 + 0.25 * g.presja(z)) || (g.scen && !g.chceGola(z) && g.los.szansa(0.6))) return false; g.kopnij(z, { ...planStrzalu(g, z, dg), zPierwszej: true, noga: K.noga, wolej: K.p[1] > 0.34 }, K.za); return true; }
 
 // ——— wznowienia ———
 /** Bramkarz: długi wyrzut na klatkę napastnika, krótki do obrońcy albo strzał przez całe boisko. */

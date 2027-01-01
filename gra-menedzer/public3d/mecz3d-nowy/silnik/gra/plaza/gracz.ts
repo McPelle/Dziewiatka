@@ -7,6 +7,7 @@ import { BY, BZ, H, HX, HZ, kl, lin, rampa, znak, type P2, type Strona } from ".
 import { tempoGalki, type Polecenie, type Wejscie } from "../wejscie";
 import type { Plan, Zaw } from "../stan";
 import type { GraPlazy } from "./gra";
+import { chwilaKopu } from "../../ruch/dojazd";
 import { klad, naWysokosci, podnies, wslizg, zwod } from "./mechanika";
 import { doPilki, naciska } from "./si";
 
@@ -33,7 +34,7 @@ export function krokGracza(g: GraPlazy, we: Wejscie, dt: number) {
   }
   if (g.trzyma === z && z.br && !z.a && m > 0.2) { c.celV = 0; obrocKu(c, we.x / m, we.z / m, kl(6 * dt, 0, 1)); } // celuje: staje i obraca się tam, gdzie pokazuje gałka
   for (const p of we.polecenia) polecenie(g, z, p, we);
-  const b = g.bufor; if (b && g.t > b.do) g.bufor = null; else if (b && gotowyDoWznowienia(g, g.ster)) { g.bufor = null; zagraj(g, g.ster!, b.akcja, we, false); } else if (b && g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); }
+  const b = g.bufor; if (b && g.t > b.do) g.bufor = null; else if (b && gotowyDoWznowienia(g, g.ster)) { g.bufor = null; zagraj(g, g.ster!, b.akcja, we, false); } else if (b && g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); } else if (b && g.adresat === z && !z.a && !g.wl && !g.trzyma && g.faza === "gra" && !(z.zam?.nr === g.nrDotk && z.zam.co !== "przyjecie")) { /* z pierwszej piłki: zamach zaczyna się, zanim piłka dojdzie */ const s = g.spotkanie(z); if (s.t < 0.6 && s.d < 1.3) { const pl = planGracza(g, z, b.akcja, we), K = pl && chwilaKopu(g, z, "plaza", [pl.cel[0], pl.cel[2]], { od: 0.16, do: 0.36 }); if (pl && K) { g.bufor = null; z.zongl = null; g.kopnij(z, { ...pl, zPierwszej: true, noga: K.noga, wolej: K.p[1] > 0.34 }, K.za); } } }
 }
 /** Strzał z powietrza: kierunek i wysokość z gałki i paska, reszta (chwila i miejsce uderzenia) z lotu piłki. */
 function celuj(g: GraPlazy, pl: Plan, z: Zaw, p: Polecenie, we: Pick<Wejscie, "x" | "z">) { const q = planGracza(g, z, p, we); if (q && q.typ === "strzal") { pl.cel = [...q.cel]; pl.sila = kl(pl.sila * 0.4 + q.sila * 0.6, 0.3, 1); } }

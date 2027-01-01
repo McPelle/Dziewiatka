@@ -33,7 +33,7 @@ const wX = (x: number) => kl(x, -HX + 0.2, HX - 0.05), wZ = (z: number) => kl(z,
 export function prowadz(g: GraHali, z: Zaw) {
   const c = z.c, b = g.b, v = H(c.v[0], c.v[1]), rd = H(b.p[0] - c.p[0], b.p[2] - c.p[1]), a = z.a; if (rd > 1.9 || b.p[1] > 0.9) { g.licz("~zgubiona"); g.wl = null; g.adresat = z; return; }
   if (a?.r === "zwod" && a.plan) { if (pilkaWTriku(g, z, a, 1 / 60)) { g.zd.push({ r: "dotk", v: 1.4 }); g.ost = z; } tocz(b); g.torT = -1; z.tD = 0; z.fD = 0; return; }
-  if (a?.r === "kop" && !a.zrobione) { // piłka toczy się tak, żeby w chwili kontaktu leżała przed nogą kopiącą
+  if (a?.r === "kop" && !a.zrobione) { if (a.dojazd?.nr === g.nrDotk) return; /* w locie leci sama */ // piłka toczy się tak, żeby w chwili kontaktu leżała przed nogą kopiącą
     const za = Math.max(0.04, a.kontakt - a.t), [le, bo] = miejscePilki(a, 0.45, 0.12), s = a.noga === "l" ? bo : -bo; let ex = (c.p[0] + c.h[0] * le + c.h[1] * s - b.p[0]) / za, ez = (c.p[1] + c.h[1] * le - c.h[0] * s - b.p[2]) / za; const e = H(ex, ez), m = 2.6 + 2.4 * (1 - rampa(za, 0.04, 0.2)); if (e > m) { ex *= m / e; ez *= m / e; } b.v = [c.v[0] + ex, 0, c.v[1] + ez]; tocz(b); return; }
   const palec = g.steruje(z), q = um(z.u.dryb), tx = c.cel[0] - c.p[0], tz = c.cel[1] - c.p[1], td = H(tx, tz), chce = td > 0.3 && c.celV > 0.4, ux = chce ? tx / td : c.h[0], uz = chce ? tz / td : c.h[1];
   let ox = 0, oz = 0; { const n = g.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona, null, false); if (n.z && n.d < 1.9) { const w = 1 - rampa(n.d, 0.7, 1.9), kx = (n.z.c.p[0] - c.p[0]) / (n.d || 1), kz = (n.z.c.p[1] - c.p[1]) / (n.d || 1); ox = -kx * 0.24 * w; oz = -kz * 0.24 * w; } } // osłona: piłka po dalszej stronie ciała
@@ -55,7 +55,7 @@ export function przyjmij(g: GraHali, z: Zaw, kier: P2) {
 /** Ile trwa zamach i którą nogą: szpic i podanie prawie bez zamachu, podbicie z zamachem; zagranie za siebie — najpierw obrót. */
 export function zamach(g: GraHali, z: Zaw, plan: Plan, za?: number): { kontakt: number; koniec: number; noga: "l" | "r"; mocne: boolean } {
   const c = z.c, lep = z.lewa ? "l" as const : "r" as const, t = um(z.u.tech), dx = plan.cel[0] - c.p[0], dz = plan.cel[2] - c.p[1], n = H(dx, dz) || 1, kat = Math.acos(kl((dx * c.h[0] + dz * c.h[1]) / n, -1, 1)), mocne = plan.typ === "strzal" && plan.styl !== "szpic"; if (plan.typ === "wyrzut") return { kontakt: 0.36, koniec: 0.62, noga: lep, mocne: false };
-  if (plan.zPierwszej) return { kontakt: Math.max(0.05, za ?? 0.06 + Math.max(0, kat - 1) / 10), koniec: (za ?? 0.06) + 0.32, noga: g.nogaDoPilki(z), mocne }; if (g.faza === "wznowienie") return { kontakt: 0.26, koniec: 0.56, noga: lep, mocne };
+  if (plan.zPierwszej) return { kontakt: Math.max(0.05, za ?? 0.06 + Math.max(0, kat - 1) / 10), koniec: (za ?? 0.06) + 0.32, noga: plan.noga ?? g.nogaDoPilki(z), mocne }; if (g.faza === "wznowienie") return { kontakt: 0.26, koniec: 0.56, noga: lep, mocne };
   const min = (plan.styl === "szpic" ? lin(0.09, 0.06, t) : mocne ? lin(0.22, 0.14, t) : lin(0.14, 0.085, t)) + 0.16 * rampa(kat, 1.1, 2.7), v = H(c.v[0], c.v[1]); if (v < 1.4 || plan.styl === "szpic") return { kontakt: min, koniec: min + (mocne ? 0.36 : 0.22), noga: plan.styl === "szpic" ? g.nogaDoPilki(z) : lep, mocne };
   const cykl = dlKroku(v, z.wzrost) / v, mx = min + 0.16, kara = z.slaba >= 4 ? 0.03 : 0.07 + 0.04 * (4 - z.slaba); let r = { kontakt: mx, noga: lep as "l" | "r" }, w = 9; for (const noga of ["l", "r"] as const) { let s = ((FAZA[noga] - z.fk + 1) % 1) * cykl; while (s < min) s += cykl; s = Math.min(s, mx); const q = s + (noga === lep ? 0 : kara); if (q < w) { w = q; r = { kontakt: s, noga }; } } return { ...r, koniec: r.kontakt + (mocne ? 0.36 : 0.22), mocne };
 }
@@ -106,7 +106,7 @@ export function kontakty(g: GraHali) {
     else if (y < 1.42) { if (d > 0.46 || z.proba === g.nrDotk) continue; z.proba = g.nrDotk; if (!swoj && rv > 14) { blokuje(g, z); return; } const q = um(z.u.przyj), los = g.los; z.a = { r: "przyjecie", t: 0, koniec: 0.36, czym: y < 0.95 ? "udo" : "klatka" }; b.p = [c.p[0] + c.h[0] * 0.26, y, c.p[1] + c.h[1] * 0.26]; b.v = [c.v[0] * 0.9 + c.h[0] * lin(1.8, 0.6, q) + los.g() * 0.4, 0.2, c.v[1] * 0.9 + c.h[1] * lin(1.8, 0.6, q) + los.g() * 0.4]; b.w = [0, 0, 0]; b.ziemia = false; g.podanieDoszlo(z); g.dotknal(z); z.cd = 0.24; g.adresat = z; g.posiadanie(z.sd); g.zd.push({ r: "przyjecie", kto: z, przejecie: !swoj }); return; }
     else if (z.a?.r === "glowka" && !z.a.zrobione && czasGlowki(z.a) && (przySzczupaku(z.a, y, d) ?? (y < z.wzrost / 100 + 0.12 + c.y && d < 0.55))) { zGlowy(g, z); return; }
   }
-  if (naj) { if (g.ost?.sd === naj.sd && !naj.br && !g.steruje(naj) && g.zPierwszej(naj)) return; przyjmij(g, naj, g.steruje(naj) ? naj.c.h : g.dokad(naj)); }
+  if (naj) { przyjmij(g, naj, g.steruje(naj) ? naj.c.h : g.dokad(naj)); }
 }
 /** Piłka odbita od nogi obrońcy: zwykle zostaje w grze przy ziemi, czasem ucieka na róg albo aut. */
 function blokuje(g: GraHali, z: Zaw) {

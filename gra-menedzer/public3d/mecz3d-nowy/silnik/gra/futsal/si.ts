@@ -1,6 +1,7 @@
 // GŁOWA HALI (futsal): ustawienie 3–1 z ciągłą rotacją, gra bez piłki (na ścianę, na dalszy słupek, wzdłuż linii), obrona każdy swego
 // z przekazywaniem, wysoki pressing albo cofnięcie na własną połowę, lotny bramkarz 5 na 4 pod koniec i kwadrat obrońców przeciw niemu,
 // stałe fragmenty w 4 sekundy. Przepisy: FIFA Futsal Laws of the Game 2025/26. Liczby SH — MODEL strojony meczami.
+import type { Chwila } from "../../ruch/dojazd";
 import { zacznijSzczupak } from "../../ruch/wybor";
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, rampa, sig, um, znak, type P2, type Strona } from "../model";
 import { odOdcinka, ODSTEP_SERII } from "../pomoc";
@@ -131,9 +132,9 @@ export function decyzja(g: GraHali, z: Zaw) {
 function zlePodanie(g: GraHali, z: Zaw): Plan | null { const c = z.c.p, k = g.dr[z.sd].kier, m = g.na((1 - z.sd) as Strona).filter((q) => !q.br && !q.a && q.stun <= 0).map((q) => ({ q, d: H(q.c.p[0] - c[0], q.c.p[1] - c[1]) })).filter((q) => q.d > 1.6 && q.d < 13).sort((a, b) => a.q.c.p[0] * k + a.d * 0.4 - b.q.c.p[0] * k - b.d * 0.4)[0]; return m ? { typ: "podanie", cel: [m.q.c.p[0] + m.q.c.v[0] * 0.3, 0.1, m.q.c.p[1] + m.q.c.v[1] * 0.3], sila: 0.3, moc: 0.8 } : null; }
 function biegnij(g: GraHali, z: Zaw, w = swobodnie(g, z)) { const c = z.c, pr = g.presja(z), q = z.kierP; if (!q || g.t - q.t > 0.5 || q.x * w.ux + q.y * w.uz < 0.5) z.kierP = { x: w.ux, y: w.uz, t: g.t, od: g.t }; else { q.x = w.ux; q.y = w.uz; q.t = g.t; } const przod = w.ux * g.dr[z.sd].kier, linia = Math.abs(w.uz) > 0.05 ? (Math.sign(w.uz) * (HZ - 0.45) - c.p[1]) / w.uz : 99, v = pr > 0.55 && w.d < 1 ? 1.4 : lin(kl(1.5 + w.d * 0.35, 1.5, 3), kl(2.2 + w.d * 0.95, 2.2, 6.8), rampa(przod, 0.1, 0.75)); g.idz(z, c.p[0] + w.ux * 4, c.p[1] + w.uz * 4, Math.min(v, Math.sqrt(11 * Math.max(0.05, linia - 0.35))), 0.6 + 0.4 * pr); } // w bok i do tyłu spokojnie z podeszwą, do przodu — szybko; przy linii zwalnia
 /** Z pierwszej piłki: strzał przy dalszym słupku i z ustawionego podania, zgranie pivota do nadbiegającego. */
-export function zPierwszej(g: GraHali, z: Zaw, za?: number): boolean {
-  if (z.a || z.br) return false; const k = g.dr[z.sd].kier, ax = g.b.p[0] * k, dg = H(HX - ax, g.b.p[2]), v = H(g.b.v[0], g.b.v[2]), los = g.los; if (dg < 11 && v < 19) { const w = szansa(ax, g.b.p[2]) * (1 - 0.6 * zaslona(g, z)) * lin(0.6, 1.15, um(z.u.wyk)); if (w > 0.05 && los.szansa(0.34 + 0.45 * g.presja(z)) && (!g.scen || g.chceGola(z) || los.szansa(0.4))) { g.kopnij(z, { ...planStrzalu(g, z, dg, 0.6), typ: "strzal", zPierwszej: true, wolej: g.b.p[1] > 0.45 }, za); return true; } }
-  if (z.miejsceM === 3 && g.presja(z) > 0.45 && los.szansa(0.4)) { const P = podania(g, z, g.presja(z)).filter((o) => o.p > 0.72).sort((a, b) => b.w - a.w)[0]; if (P && P.w > 0.02) { g.licz("~ściana pivota"); g.kopnij(z, { ...P.plan, zPierwszej: true }, za); return true; } } return false;
+export function zPierwszej(g: GraHali, z: Zaw, K: Chwila): boolean {
+  if (z.a || z.br) return false; const k = g.dr[z.sd].kier, ax = K.p[0] * k, dg = H(HX - ax, K.p[2]), v = H(g.b.v[0], g.b.v[2]), los = g.los; if (dg < 11 && v < 19) { const w = szansa(ax, K.p[2]) * (1 - 0.6 * zaslona(g, z)) * lin(0.6, 1.15, um(z.u.wyk)); if (w > 0.05 && los.szansa(0.34 + 0.45 * g.presja(z)) && (!g.scen || g.chceGola(z) || los.szansa(0.4))) { g.kopnij(z, { ...planStrzalu(g, z, dg, 0.6), typ: "strzal", zPierwszej: true, noga: K.noga, wolej: K.p[1] > 0.34 }, K.za); return true; } }
+  if (z.miejsceM === 3 && g.presja(z) > 0.45 && los.szansa(0.4)) { const P = podania(g, z, g.presja(z)).filter((o) => o.p > 0.72).sort((a, b) => b.w - a.w)[0]; if (P && P.w > 0.02) { g.licz("~ściana pivota"); g.kopnij(z, { ...P.plan, zPierwszej: true, noga: K.noga }, K.za); return true; } } return false;
 }
 
 // ——— wznowienia (4 sekundy) ———

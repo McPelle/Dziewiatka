@@ -9,6 +9,7 @@ import { BY, BZ, H, HX, HZ, kl, lin, rampa, znak, type P2, type Strona } from ".
 import { tempoGalki, type Polecenie, type Wejscie } from "../wejscie";
 import type { Plan, Zaw } from "../stan";
 import type { GraHali } from "./gra";
+import { chwilaKopu } from "../../ruch/dojazd";
 import { klad, wslizg, zwod } from "./mechanika";
 import { doPilki, naciska, przejdzie } from "./si";
 import { poParkiecie } from "./fizyka";
@@ -34,7 +35,7 @@ export function krokGracza(g: GraHali, we: Wejscie, dt: number) {
   if (g.trzyma === z && z.br && !z.a && m > 0.2) { c.celV = 0; obrocKu(c, we.x / m, we.z / m, kl(6 * dt, 0, 1)); } // celuje: staje i obraca się tam, gdzie pokazuje gałka
   for (const p of we.polecenia) polecenie(g, z, p, we);
   const b = g.bufor; if (!b) return; if (g.t > b.do) { g.bufor = null; return; } if (gotowyDoWznowienia(g, g.ster)) { g.bufor = null; zagraj(g, g.ster!, b.akcja, we, false); } else if (g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); }
-  else if (g.adresat === z && !z.a && g.faza === "gra" && g.b.p[1] < 0.75) { const s = g.spotkanie(z); if (s.t > 0.07 && s.t < 0.24 && s.d < 0.75) { g.bufor = null; zagraj(g, z, b.akcja, we, true, s.t); } } // z pierwszej piłki: zamach zaczyna się, zanim piłka dojdzie
+  else if (g.adresat === z && !z.a && g.faza === "gra" && g.b.p[1] < 0.75) { const s = g.spotkanie(z); if (s.t < 0.5 && s.d < 1.3) { const pl = planGracza(g, z, b.akcja, we), K = pl && chwilaKopu(g, z, "futsal", [pl.cel[0], pl.cel[2]], { od: 0.12, do: 0.3, maxY: 0.95 }); if (pl && K) { g.bufor = null; g.kopnij(z, { ...pl, zPierwszej: true, noga: K.noga, wolej: K.p[1] > 0.34 }, K.za); } } } // z pierwszej piłki: zamach zaczyna się, zanim piłka dojdzie
 }
 function polecenie(g: GraHali, z0: Zaw, p: Polecenie, we: Wejscie) {
   const z = doWykonawcy(g, z0, p); if (!z) return;

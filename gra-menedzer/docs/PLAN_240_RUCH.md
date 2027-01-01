@@ -11,6 +11,13 @@ Nic, co jest, nie powstaje od nowa. Zostają trzy silniki gry, fizyka piłki, kl
 3. Próba przed każdą łatką: nowy i stary ruch obok siebie, klatka po klatce, w każdej dyscyplinie. Jeśli widać, który jest starszy, łatka nie jest gotowa.
 4. Ruch, który nie osiąga poziomu, czeka na następną łatkę. Jakości się nie obniża.
 
+**Jeden poziom ludzi (JL1)**, punkt stały i nadrzędny: sztab, rezerwowi, medycy, sędziowie, fotografowie, operatorzy kamer, podający piłki i ochrona wyglądają tak samo żywo jak zawodnicy z pola, w 11, hali i na plaży (widzowie i służby na trybunach: sesja Kibice; twarze i skóra: sesja Grafika).
+1. Mruganie i spojrzenie każdej osoby z bliska: oczy idą za piłką pierwsze, głowa za nimi, a wzrok czasem ucieka na trenera, rywala albo zegar.
+2. Mimika zależy od meczu: bramka, pudło, kartka, wynik, końcówka, i od tego, po czyjej stronie stoi osoba.
+3. Drobne ruchy w bezruchu (oddech, ciężar ciała, dłonie) z tego samego zapisu co u zawodników (`docs/FORMAT_RUCHU.md`), każdy we własnym rytmie.
+4. „Słaby” nie cięższy niż w 2.3.0: z daleka rzadsze liczenie i mniejszy zakres, bez osobnych bibliotek ruchów.
+5. Na arkuszu te osoby stoją obok zawodnika w tym samym ujęciu.
+
 ## Jak to działa
 1. **Silnik gry decyduje** (już dziś: odbiór, strzał, zwód, obrona). Nowe: zamiast „zwód” wybiera rodzaj z tabeli dyscypliny. Waga = częstość z tabeli × umiejętności osoby × poziom ligi × sytuacja (miejsce, rywal, wynik, zmęczenie, nawierzchnia). „Nie występuje” ma wagę zero.
 2. **Plan ruchu** to lista zdarzeń w czasie: kroki, kontakty z piłką (którą nogą, którą częścią stopy, z jaką prędkością), tor ciała, chwila ryzyka, lądowanie, podniesienie się. Ten sam plan czyta silnik (piłka leci od prawdziwego uderzenia, rywal może trafić w chwilę ryzyka) i obraz.
@@ -26,7 +33,7 @@ Liczby: wiersze tabeli ruchów (nowe + urealnione) oraz smaczki (nowe + urealnio
 <!-- liczby -->
 | Łatka | 11 na 11: ruchy | Futsal: ruchy | Plaża: ruchy | 11 na 11: smaczki | Futsal: smaczki | Plaża: smaczki |
 |---|---|---|---|---|---|---|
-| 2.4.0 | 67 + 34 | 68 + 37 | 59 + 61 | 4 + 7 | 4 + 8 | 6 + 11 |
+| 2.4.0 | 67 + 68 | 68 + 68 | 59 + 88 | 4 + 7 | 4 + 8 | 6 + 11 |
 | 2.5.0 | 47 + 14 | 48 + 20 | 48 + 20 | 5 + 2 | 5 + 1 | 4 + 0 |
 | 2.6.0 | 5 + 2 | 7 + 1 | 7 + 1 | 1 + 0 | 0 + 0 | 0 + 0 |
 | 2.7.0 | 0 + 0 | 0 + 0 | 0 + 0 | 1 + 0 | 1 + 0 | 0 + 0 |
@@ -35,7 +42,7 @@ Liczby: wiersze tabeli ruchów (nowe + urealnione) oraz smaczki (nowe + urealnio
 
 | Łatka | Na pewno |
 |---|---|
-| **2.4.0** (do 8.01, najpóźniej 12.01) | Mechanizm z próbą 10 000 oraz **EM1** w trzech dyscyplinach. Potem w tej kolejności, od najbardziej widocznych: **plaża** (podbicia, żonglerka w biegu i z rywalem na plecach, przewrotki, nożyce, przejścia z żonglerki w strzał, blok plecami, ochrona z przepisu 12, strzelający bramkarz, ustawienia 3–1 i 2–2); **hala** (gra podeszwą, rolka, ruleta, elastico, fałszywy strzał i podanie, wolej po rożnym i aucie, szpic z prawdziwą częstością, auty nogą i rożne); **11** (przekładanki, siatka, puszczenie bokiem, nawrót, piętka, zewnętrzna, woleje, nożyce, szczupak, głowa ze skrętem). **RN1 rdzeń**: stały chód, bieg i postawa, czekanie, trenerzy, ławka, podający. Lista typów goli dla statystyk i komentarza. Arkusze 12 trików, 12 strzałów i 12 żonglerek klatka po klatce i film na dyscyplinę. Dwie poprawki pamięci odłożone z 2.3.0. Czego z tej listy nie zdążę sprawdzić, przechodzi jawnie do 2.5.0. |
+| **2.4.0** (kod 8.01, próby 9.01, oddanie 10.01, najpóźniej 12.01) | Mechanizm z próbą 10 000 oraz **EM1** w trzech dyscyplinach. Potem w tej kolejności, od najbardziej widocznych: **plaża** (podbicia, żonglerka w biegu i z rywalem na plecach, przewrotki, nożyce, przejścia z żonglerki w strzał, blok plecami, ochrona z przepisu 12, strzelający bramkarz, ustawienia 3–1 i 2–2); **hala** (gra podeszwą, rolka, ruleta, elastico, fałszywy strzał i podanie, wolej po rożnym i aucie, szpic z prawdziwą częstością, auty nogą i rożne); **11** (przekładanki, siatka, puszczenie bokiem, nawrót, piętka, zewnętrzna, woleje, nożyce, szczupak, głowa ze skrętem). **RN1 rdzeń**: stały chód, bieg i postawa, czekanie, trenerzy, ławka, podający. Lista typów goli dla statystyk i komentarza. Arkusze 12 trików, 12 strzałów i 12 żonglerek klatka po klatce i film na dyscyplinę. Dwie poprawki pamięci odłożone z 2.3.0. **JL1**: ludzie przy boisku na poziomie zawodników. Nic z tej listy nie przechodzi do 2.5.0. |
 | **2.5.0** | Pozostałe woleje (z wyskoku, w poprzek, zewnętrzną), piętą z powietrza, klatką, bez rotacji, ślizgiem, tęcza, przerzut nad rywalem, minięcie bramkarza, obrót z rywalem na plecach, blok twarzą i stopą, karny podcięty, ustawienia 4–0 i 2–2 w hali, rotacje na plaży, rozgrzewka bramkarzy, noszowi, delegat, wyprowadzenie drużyn, medycy, operatorzy, gesty sędziów z drobnymi różnicami. |
 | **2.6.0** | Najrzadsze techniki strzału (skorpion, podeszwą z powietrza, lob z wyskoku), sędzia przy monitorze, przepychanki, rzadkie sytuacje z przepisów, druga runda uśmiechów, gestów i rozmów, smaczki z nagrań gracza. |
 | **2.7.0** | Technologia linii, wideo na życzenie trenera, dalszy wzrost listy. |
@@ -56,8 +63,10 @@ Liczby: wiersze tabeli ruchów (nowe + urealnione) oraz smaczki (nowe + urealnio
 | 4.01 | EK1 hala i 11, triki z umiejętnościami, przycisk ZWÓD (kierunek, przytrzymanie, pociągnięcie), trening |
 | 5.01 | EM1 w trzech dyscyplinach |
 | 6.01 | RN1 rdzeń, smaczki 2.4.0, kalibracja częstości |
-| 7.01 | pełny zestaw prób, arkusze i filmy |
-| 8.01 | oddanie; do 12.01 zapas na poprawki |
+| 7.01 | JL1: sztab, rezerwowi, medycy, sędziowie, fotografowie, operatorzy i podający piłki żyją tak jak zawodnicy; ruchy, które już są, w tym samym zapisie co nowe |
+| 8.01 | koniec kodu, arkusze i filmy |
+| 9.01 | pełny zestaw prób |
+| 10.01 | oddanie; do 12.01 zapas na poprawki |
 
 ## Z czym porównane
 | Punkt | Wzorzec |

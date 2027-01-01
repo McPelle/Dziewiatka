@@ -1,6 +1,7 @@
 // Sterowanie palcem: gałka prowadzi zawodnika (z pomocą przy dojściu do piłki), przyciski z siłą i kierunkiem kopią naprawdę.
 // Polecenie wydane chwilę za wcześnie czeka w buforze (pierwsza piłka). Zmiana zawodnika: przy podaniu, w obronie i przyciskiem.
 import type { Gra, Plan, TypZagrania, Zaw } from "./gra";
+import { chwilaKopu } from "../ruch/dojazd";
 import { doPilki } from "./siBezPilki";
 import { szansaDojscia, wprowadzenie } from "./siPilka";
 import { BZ, H, HX, HZ, kl, lin, podanieZiemia, rampa, znak, type Strona } from "./model";
@@ -31,6 +32,7 @@ export function krokGracza(g: Gra, we: Wejscie, dt: number) {
   }
   for (const p of we.polecenia) polecenie(g, z, p, we);
   const b = g.bufor; if (b && g.t > b.do) g.bufor = null; else if (b && g.ster && (g.wl === g.ster || g.trzyma === g.ster || gotowyDoWznowienia(g, g.ster)) && !g.ster.a) { g.bufor = null; wykonaj(g, g.ster, b.akcja, we, g.ster.trzymaOd < 0.12); }
+  else if (b && g.ster && g.adresat === g.ster && !g.ster.a && !g.wl && !g.trzyma && g.faza === "gra" && !g.naSpalonym.includes(g.ster)) { /* z pierwszej piłki: zamach zaczyna się, zanim piłka dojdzie */ const z = g.ster, s = g.spotkanie(z); if (s.t < 0.6 && s.d < 1.5) { const pl = planZagrania(g, z, b.akcja, we), K = pl && chwilaKopu(g, z, "11", [pl.cel[0], pl.cel[2]], { od: 0.14, do: 0.36 }); if (pl && K) { g.bufor = null; g.kopnij(z, { ...pl, zPierwszej: true, noga: K.noga, wolej: K.p[1] > 0.34 }, K.za); } } }
   else if (b && g.ster?.a?.r === "glowka" && !g.ster.a.zrobione && !g.ster.a.plan) { g.ster.a.plan = { typ: b.akcja.b === "strzal" ? "strzal" : "gora", cel: [HX * D.kier, 1, we.z * 3], sila: b.akcja.sila }; g.bufor = null; }
 }
 function polecenie(g: Gra, z0: Zaw, p: Polecenie, we: Wejscie) {
