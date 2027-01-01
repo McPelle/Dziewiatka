@@ -480,12 +480,12 @@ function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla
   const nrP = [prz.rzedy.filter((r) => !r.p).length, prz.rzedy.filter((r) => r.p).length];
   for (const mj of prz.miejsca) {
     const krok = MIEJSCE / m(mj.u), x = prz.rzedy[mj.rz], vP = 1 - ((mj.p ? mj.rz - nrP[0] : mj.rz) + 0.5) / Math.max(1, nrP[mj.p]), vC = 1 - (mj.rz + 0.5) / prz.rzedy.length;
-    let iMj = 0;
+    let iMj = 0; const cof = mj.rz === 0 && mj.y >= 0.45 ? COFNIECIE_RZEDU : 0;
     for (let t = s.t0 + krok / 2; t < s.t1; t += krok, iMj++) {
       if (wPrzejsciu(t, mj.u) || (!mj.p && wVom(t, mj.u, mj.rz))) continue;
-      const v = s.map(t, mj.u, mj.y + 0.5); (mj.p ? w.gorne : w.dolne).push(v[0], v[1], v[2]);
+      const v = s.map(t, mj.u + cof, mj.y + 0.5); (mj.p ? w.gorne : w.dolne).push(v[0], v[1], v[2]);
       if (!krzesla) continue;
-      const uk = x.u0 + 0.45, q = s.map(t, uk, x.y), f = s.map(t, uk - 1, x.y), k0 = prz.barwa?.(mj.p, x.nr, t) ?? mj.kol(odcinek(s, t), iMj), [k, lit] = napis ? napis((t - s.t0) / (s.t1 - s.t0), vP, vC, mj.p, k0, iMj + mj.rz * 977) : [k0, 0 as const], z = zac(uk, mj.p);
+      const uk = x.u0 + 0.45 + cof, q = s.map(t, uk, x.y), f = s.map(t, uk - 1, x.y), k0 = prz.barwa?.(mj.p, x.nr, t) ?? mj.kol(odcinek(s, t), iMj), [k, lit] = napis ? napis((t - s.t0) / (s.t1 - s.t0), vP, vC, mj.p, k0, iMj + mj.rz * 977) : [k0, 0 as const], z = zac(uk, mj.p);
       const zj = z * (lit ? Math.min(1, 0.7 / Math.max(0.01, 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b)) * (mj.p ? 0.9 : 1) /* litery mają się odcinać */ : jasnoscKrzesla(k, mj.p));
       (mj.p ? w.krzG : w.krzD).push(q[0], q[1], q[2], Math.atan2(f[0] - q[0], f[2] - q[2]), k.r * zj, k.g * zj, k.b * zj, kawBaza + Math.min(nKaw - 1, Math.floor(((t - s.t0) / (s.t1 - s.t0)) * nKaw)) + lit * 0.25);
     }
@@ -509,6 +509,22 @@ function geometrieKrzesla(): THREE.BufferGeometry[] {
   const l2 = plaszczyzna(0.54, 0.5, T(0, 0.62, -0.12).multiply(new THREE.Matrix4().makeRotationX(-0.5))); // pełna szerokość miejsca: z daleka rząd bez przerw
   for (const g of [l0, l1, l2]) g.computeBoundingSphere();
   return [l0, l1, l2];
+}
+/** Balustrada na krawędzi muru przed pierwszym rzędem. WZÓR (ogląd zdjęć: kibice.net, galerie 1451 Górnik – Śląsk i 1475 GKS Katowice – Lech): na betonowym murze stalowe słupki, rura
+ *  u góry i pionowe pręty. Wysokość 1,1 m od podłogi — jak balustrady w budynkach użyteczności publicznej (§ 298 warunków technicznych, omówienie: inzynierbudownictwa.pl);
+ *  osobnego wymiaru dla trybun ani zdjęcia całego obwodu stadionu w Poznaniu nie znaleziono, więc przebieg, przęsło 2 m i rozstaw prętów — MODEL. Jedno przęsło = jedna instancja. */
+/** Pierwszy rząd krzesełek i ludzi cofnięty od balustrady [m] (MODEL; szerszy stopień za barierką): stojący nie wchodzi w rurę ani pręty */ export const COFNIECIE_RZEDU = 0.11;
+const PRZESLO = 2;
+function geometriaBalustrady(lekka: boolean): THREE.BufferGeometry {
+  const g = new Geo(), k = kolor(0xa9afb4), k2 = kolor(0x8d9499); g.box(0, 1.08, 0, PRZESLO, 0.045, 0.045, k); g.box(0, 0.12, 0, PRZESLO, 0.03, 0.03, k); for (const x of [-PRZESLO / 2, 0]) g.box(x, 0.54, 0, 0.05, 1.08, 0.05, k);
+  const ile = lekka ? 7 : 15; for (let i = 0; i < ile; i++) { const x = -PRZESLO / 2 + ((i + 0.5) * PRZESLO) / ile; if (Math.abs(x) < 0.04) continue; g.quad([x - 0.009, 0.12, 0], [x + 0.009, 0.12, 0], [x + 0.009, 1.06, 0], [x - 0.009, 1.06, 0], k2); } return g.zbuduj();
+}
+/** przęsła wzdłuż pierwszego rzędu; `nazwa` „trybuna:balustrada…” — płot młyna i klatki gości (plotnaMlyna) chowa przęsła na swoim odcinku */
+function balustrada(l: { s: Sciezka; prz: Przekroj }[], lekka: boolean, geo: THREE.BufferGeometry, mat: THREE.Material, nazwa: string): THREE.InstancedMesh | null {
+  const M: THREE.Matrix4[] = [], A = new THREE.Vector3(), B = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3();
+  for (const { s, prz } of l) { const r = prz.rzedy[0]; if (!r || r.y < 0.45) continue; const P: THREE.Vector3[] = [], n0 = 64; for (let i = 0; i <= n0; i++) P.push(new THREE.Vector3(...s.map(s.t0 + ((s.t1 - s.t0) * i) / n0, r.u0 + (s.luk || nazwa.endsWith("rogi") ? 0.1 : 0.04), r.y))); const D = [0]; for (let i = 1; i <= n0; i++) D.push(D[i - 1] + P[i].distanceTo(P[i - 1])); const L = D[n0], kat = P[1].clone().sub(P[0]).angleTo(P[n0].clone().sub(P[n0 - 1])) /* narożnik: krótsze przęsła, żeby cięciwa nie ścinała łuku */, n = Math.max(1, Math.round(L / PRZESLO), Math.ceil(kat / 0.22)), pkt = (d: number, w: THREE.Vector3) => { let i = 1; while (i < n0 && D[i] < d) i++; return w.lerpVectors(P[i - 1], P[i], (d - D[i - 1]) / Math.max(1e-6, D[i] - D[i - 1])); };
+    for (let i = 0; i < n; i++) { pkt((L * i) / n, A); pkt((L * (i + 1)) / n, B); X.subVectors(B, A); const d = X.length(); if (d < 0.2) continue; X.divideScalar(d); Z.crossVectors(X, Y); M.push(new THREE.Matrix4().makeBasis(X.clone().multiplyScalar(d / PRZESLO), Y, Z).setPosition(A.add(B).multiplyScalar(0.5))); } }
+  if (!M.length) return null; const im = new THREE.InstancedMesh(geo, mat, M.length); M.forEach((m, i) => im.setMatrixAt(i, m)); im.name = nazwa; im.castShadow = false; im.receiveShadow = false; im.computeBoundingSphere(); return im;
 }
 /** Sesja 7: „mipmapa” mozaiki krzesełek. Kolor każdego krzesełka to geometria (kolor instancji), a nie tekstura, więc z daleka
  *  (krzesełko poniżej kilku pikseli) losowa mozaika daje „pikselowe kafle” i migotanie. W shaderze, wg wielkości piksela w metrach
@@ -798,6 +814,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     return [new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, name: "krzeslaTrybun" }), plaski, plaski];
   })();
   const geoKrz = geometrieKrzesla(), lekkaKrz = !!o.lekka;
+  const geoBal = geometriaBalustrady(!!o.lekka), matBal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.35, side: THREE.DoubleSide });
   const gSwiatla = new Geo(), dolaczSwiatla = (x: Geo) => { for (const v of x.p) gSwiatla.p.push(v); for (const v of x.c) gSwiatla.c.push(v); };
   const matPrzezr = (prDach > 0 || (profil.bryla?.membrana && profil.obrysMisy) || profil.bryla?.dachPlaski) && !o.lekka ? new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: o.snieg ? 0.75 : 0.3, depthWrite: false, side: THREE.DoubleSide, roughness: 0.35 }) : null;
   // geometria boków: front (odległość od środka), długość
@@ -929,6 +946,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     // miejsca kibiców, krzesełka i wyposażenie (przejścia, vomitoria, szprosy) — siatki gD/gG budowane poniżej
     const wy = wyposaz(b.s, b.prz, c, gD, gG, true, !b.t.stara, 0, zacB, profil.detaleSiedzen, b.s.luk ? undefined : malarzNapisu((ks.napis ?? []).filter((n) => n.st === b.st), b.s, b.L, b.st));
     const { dolne, gorne } = wy;
+    { const ba = balustrada([b], !!o.lekka, geoBal, matBal, "trybuna:balustrada:" + b.st); if (ba) { ukrywana(ba, ukryjWszystko); grupa.add(ba); } }
     dolaczSwiatla(wy.swiatla);
     if (matKrz) for (const [dane, gorny] of [[wy.krzD, false], [wy.krzG, true]] as const) {
       const gk = krzeslaGrupa(dane, matKrz, geoKrz, gorny ? (cam) => ukryjGorne(cam) || ukryjWszystko(cam) : ukryjWszystko, lekkaKrz, (!gorny && br?.napis?.bok === b.st) || (ostreKrz && !(gorny ? br?.gradientGora : br?.gradientDol))); if (!gk) continue;
@@ -943,6 +961,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     yield `trybuny:${b.st}`; // krok budowy na trybunę (scena meczu: stadion3d wKrokach)
   }
   if (rogi.length) {
+    { const ba = balustrada(rogi, !!o.lekka, geoBal, matBal, "trybuna:balustrada:rogi"); if (ba) grupa.add(ba); }
     const g = new Geo(), gPR = new Geo(), dolne: number[] = [], gorne: number[] = [], krzR: number[] = [];
     for (const r of rogi) {
       const zacR = widocznoscNieba(r.prz, r.dach ? { uF: r.prz.uTyl > 20 ? 2 : 0.2, uB: r.prz.uTyl + 0.6, yF: misa ? yMisa : r.prz.gora + 4.5, przezr: prDach } : null);

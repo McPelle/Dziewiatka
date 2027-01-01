@@ -3,7 +3,7 @@
 // Ten sam mechanizm co na stadionie 11-osobowym (bez własnej kopii): tu tylko rozstawienie po krzesełkach hali / areny i zapełnienie.
 // Lekka grafika: mniej kibiców (limit), reszta jak na stadionie.
 import * as THREE from "three";
-import { geometriaKibica3D, indeksKibicaLod, wybierzListe, U_CIEN, materialKibica3D } from "../three/zasoby/kibic3d";
+import { geometriaKibica3D, indeksKibicaLod, naPodlodze, wybierzListe, U_CIEN, materialKibica3D } from "../three/zasoby/kibic3d";
 import { U_UBIOR, rozroznijSasiadow, ubiorKibica, uniformyBarw, type BarwyKadryKibicow } from "../three/zasoby/ubiorKibicow";
 import { dnaTla, profilWygladu } from "../../engine/dna";
 import { osobaTla } from "../../engine/budowaGra";
@@ -40,7 +40,7 @@ export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, ko
   const pg = new Float32Array(n * 2), aDna = new Float32Array(n * 4), aKurtka = new Float32Array(n * 3); const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), col = new THREE.Color(), v = new THREE.Vector3();
   wybrane.forEach((i, k) => { const m = miejsca[i]; const nrO = i, dna = dnaTla("kibic", `${klucz}:fp`, nrO), pw = profilWygladu(dna, "kibic"), rD = (dna >>> 8) / 16777216;
     const bd = osobaTla("kibic", `${klucz}:fp`, nrO).budowa, wz = bd.wzrost / 179, sz = Math.sqrt((bd.bmi / 26) * wz) * (0.94 + (pw.postura.barki - 0.94) * 0.5);
-    v.copy(m.p); v.y -= 0.05 + (1 - wz) * 0.6; q.setFromAxisAngle(OS_Y, m.yaw + (pw.postura.glowa + pw.postura.pochylenie) * 0.6); sc.set(sz, wz, 0.85 + sz * 0.15);
+    v.copy(m.p); v.y += naPodlodze(wz); q.setFromAxisAngle(OS_Y, m.yaw + (pw.postura.glowa + pw.postura.pochylenie) * 0.6); sc.set(sz, wz, 0.85 + sz * 0.15);
     mtx.compose(v, q, sc).toArray(macierze, k * 16);
     const u = ub(dna, i); col.set(u.koszulka).toArray(kolory, k * 3); col.set(u.kurtka).toArray(aKurtka, k * 3);
     aDna[k * 4] = ((dna >>> 2) % 9973) / 9973; aDna[k * 4 + 1] = 0.8 * pw.ruch.tempo * pw.ruch.kadencja; aDna[k * 4 + 2] = pw.ruch.nerwowosc; aDna[k * 4 + 3] = (pw.zwyczaje.reakcja + pw.zwyczaje.cieszynka / 8) / 4;
