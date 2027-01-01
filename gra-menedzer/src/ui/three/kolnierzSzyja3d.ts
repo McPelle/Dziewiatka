@@ -188,6 +188,8 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
       for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8 - i; j++) { const u = i / 8, v = j / 8, w = 1 - u - v, x = a.x * u + b.x * v + c.x * w, y = a.y * u + b.y * v + c.y * w, z = a.z * u + b.z * v + c.z * w, k = kat(x, z), r = Math.hypot(x - cx, z - cz); if (Math.abs(y - PROF[k][ZEWN + 1][1]) < 0.0025 && r > rY[k]) rY[k] = r; } }
     pelne(rY, (v) => v < 0); const sur = rY.map((r, k) => Math.max(-0.014, Math.min(0, r + 0.0012 - PROF[k][JW][0]))), d = sur.slice(); wygladz(d, 4, 3);
     for (let k = 0; k < NA; k++) { const e = Math.max(d[k], sur[k] - 0.0006); for (let j = 1; j < ZEWN + 4; j++) { const q = Math.min(1, j / ZEWN); PROF[k][j][0] += e * q * q * (3 - 2 * q); } } }
+  // 2.4.0: dolny brzeg ponad tkaniną także przy uniesionym barku (w sprincie i przy strzale koszulka przebijała go o 0,3–0,6 mm — ząbek na krawędzi)
+  for (let k = 0; k < NA; k++) for (const [j, d] of [[1, 0.0011], [2, 0.0008], [3, 0.0004]]) { PROF[k][j][0] += d * 0.7; PROF[k][j][1] += d; }
   // 2.4.0 (szpic na karku w sylwetce): środek górnego brzegu sterczał 4,5 mm ponad zewnętrzną krawędź przy grubości 3,5 mm — ostry grzbiet. Teraz brzeg
   // zaokrąglony jak zszyty ściągacz: krawędź zewnętrzna wyżej, środek najwyżej 1,2 mm nad nią, strona przy szyi tuż pod nią
   for (let k = 0; k < NA; k++) { const p = PROF[k], J = ZEWN; p[J - 1][1] += 0.0009; p[J][1] += 0.0019; p[J + 1][0] = (p[J][0] + p[J + 2][0]) / 2; p[J + 1][1] = p[J][1] + 0.0012; p[J + 2][1] = p[J][1] - 0.0006; }
