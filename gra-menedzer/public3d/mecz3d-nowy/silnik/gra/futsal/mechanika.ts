@@ -2,7 +2,7 @@
 // krótkie, mocne i po ziemi, strzał szpicem nie potrzebuje zamachu, obrońca blokuje nogą przy strzelcu, bramkarz stoi 0,5–1 m przed linią
 // i broni na trzy sposoby: szpagatem, blokiem w przysiadzie (sam na sam) i rzutem na ręce. Liczby MH — MODEL strojony meczami (--dyscypliny).
 import { odslonieta, pilkaWTriku, zacznijTrik } from "../../ruch/zwody";
-import { miejscePilki, przySzczupaku } from "../../ruch/wybor";
+import { czasGlowki, miejscePilki, przySzczupaku } from "../../ruch/wybor";
 import { wyjscieBramkarza } from "../polecenia";
 import { predkosc, R, type StanPilki, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
 import { wyskok } from "../../../../../src/ui/mecz3d/rdzen/ciala";
@@ -104,7 +104,7 @@ export function kontakty(g: GraHali) {
       if (!swoj && odKopu < 2.5) { if (z.proba === g.nrDotk) continue; const reak = lin(0.27, 0.15, um(z.u.przew)); if (odKopu < reak && d > 0.4) continue; z.proba = g.nrDotk; if (!g.los.szansa(kl(0.86 - rv * 0.032 + 0.35 * (um(z.u.przew) - 0.5) - 0.3 * rampa(d, 0.35, 0.8) + (g.scen ? (g.scen.gole[z.sd] > 0 ? 0.3 : g.scen.gole[1 - z.sd] > 0 ? -0.45 : 0) : 0), 0.05, 0.96))) { if (d < 0.9 && rv > 5 && g.los.szansa(lin(0.9, 0.45, rampa(d, 0.4, 0.9)))) { blokuje(g, z); return; } continue; } }
       if (d < nd) { nd = d; naj = z; } }
     else if (y < 1.42) { if (d > 0.46 || z.proba === g.nrDotk) continue; z.proba = g.nrDotk; if (!swoj && rv > 14) { blokuje(g, z); return; } const q = um(z.u.przyj), los = g.los; z.a = { r: "przyjecie", t: 0, koniec: 0.36, czym: y < 0.95 ? "udo" : "klatka" }; b.p = [c.p[0] + c.h[0] * 0.26, y, c.p[1] + c.h[1] * 0.26]; b.v = [c.v[0] * 0.9 + c.h[0] * lin(1.8, 0.6, q) + los.g() * 0.4, 0.2, c.v[1] * 0.9 + c.h[1] * lin(1.8, 0.6, q) + los.g() * 0.4]; b.w = [0, 0, 0]; b.ziemia = false; g.podanieDoszlo(z); g.dotknal(z); z.cd = 0.24; g.adresat = z; g.posiadanie(z.sd); g.zd.push({ r: "przyjecie", kto: z, przejecie: !swoj }); return; }
-    else if (z.a?.r === "glowka" && !z.a.zrobione && (przySzczupaku(z.a, y, d) ?? (y < z.wzrost / 100 + 0.12 + c.y && d < 0.55))) { zGlowy(g, z); return; }
+    else if (z.a?.r === "glowka" && !z.a.zrobione && czasGlowki(z.a) && (przySzczupaku(z.a, y, d) ?? (y < z.wzrost / 100 + 0.12 + c.y && d < 0.55))) { zGlowy(g, z); return; }
   }
   if (naj) { if (g.ost?.sd === naj.sd && !naj.br && !g.steruje(naj) && g.zPierwszej(naj)) return; przyjmij(g, naj, g.steruje(naj) ? naj.c.h : g.dokad(naj)); }
 }

@@ -3,7 +3,7 @@
 // Przepisy: FIFA Futsal Laws of the Game 2025/26. Fizyka: fizyka.ts · mechanika: mechanika.ts · decyzje i taktyka: si.ts. Z 11 × 11 i plażą
 // wspólny jest tylko stan (stan.ts — łącze ze sceną i ligą), szkielet kroku i pomocnicza matematyka.
 import { krokTriku } from "../../ruch/zwody";
-import { nadajRodzaj } from "../../ruch/wybor";
+import { podPilke, nadajRodzaj } from "../../ruch/wybor";
 import { obrocKu, wyskok } from "../../../../../src/ui/mecz3d/rdzen/ciala";
 import { kopia, nowaPilka, predkosc, R, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, rampa, um, znak, type P2, type Strona } from "../model";
@@ -94,7 +94,7 @@ export class GraHali extends StanMeczu {
     const b = this.b, zRak = this.trzyma === z && z.a?.r === "kop" && z.a.plan?.typ === "wyrzut", w = this.faza === "wznowienie" ? this.wzn : null; b.v = [r.v[0], r.v[1], r.v[2]]; b.w = ziemia ? [r.v[2] / R, r.w[1], -r.v[0] / R] : [r.w[0], r.w[1], r.w[2]]; b.ziemia = ziemia; if (w) { this.wznTyp = w.typ; this.faza = "gra"; this.tFazy = 0; if (w.typ === "aut") b.p[2] = znak(b.p[2]) * (HZ - 0.08); if (this.mur.length && r.v[1] > 1.6) for (const q of this.mur) if (!q.a && this.los.szansa(0.4)) wyskok(q.c, q.u.skocz, 1.7); if (w.typ !== "karny") this.wzn = null; } else this.wzn = null;
     this.wl = this.trzyma = null; this.dotknal(z); this.strzal = null; this.kopnal = z; this.tKop = this.t; this.zWzn = w && !zRak ? { typ: w.typ, kto: z, t: this.t, posredni: w.posredni } : zRak ? { typ: w?.typ ?? "rekaBr", kto: z, t: this.t } : null; z.cd = 0.3; if (z.br) this.mozeDoBr[z.sd] = false; this.posiadanie(z.sd); this.policzTor();
   }
-  wyskocz(z: Zaw, za: number, y: number) { if (!this.wolny(z)) return; const h = kl(y - z.wzrost * 0.0094 + 0.05, 0, 0.6), vy = Math.sqrt(19.62 * h); if (za > vy / 9.81 + 0.05) return; if (h > 0.08) wyskok(z.c, z.u.skocz, Math.min(vy, lin(HALA.ruch.skok[0], HALA.ruch.skok[1], um(z.u.skocz)))); z.a = { r: "glowka", t: 0, kontakt: Math.max(0.02, za), koniec: za + 0.36, plan: null, zrobione: false }; nadajRodzaj(this, z, "futsal"); this.zd.push({ r: "wyskok", kto: z }); }
+  wyskocz(z: Zaw, za: number, y: number) { if (!this.wolny(z)) return; const h = kl(y - z.wzrost * 0.0094 + 0.05, 0, 0.6), vy = Math.sqrt(19.62 * h); if (za > vy / 9.81 + 0.05) return; if (h > 0.08) wyskok(z.c, z.u.skocz, Math.min(vy, lin(HALA.ruch.skok[0], HALA.ruch.skok[1], um(z.u.skocz)))); podPilke(this, z, za); z.a = { r: "glowka", t: 0, kontakt: Math.max(0.02, za), koniec: za + 0.36, plan: null, zrobione: false }; nadajRodzaj(this, z, "futsal"); this.zd.push({ r: "wyskok", kto: z }); }
 
   // ——— akcje ciała ———
   upadek(z: Zaw, s = HALA.wstaje.upadek) { z.a = { r: "upadek", t: 0, koniec: s }; z.c.celV = 0; z.stun = s; if (this.wl === z) this.wl = null; }
