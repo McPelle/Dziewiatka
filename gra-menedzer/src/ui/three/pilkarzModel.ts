@@ -15,6 +15,7 @@ import { getrZeSkory, skarpetaPodGetrem } from "./getrZeSkory";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
+import { zeraWPostaci } from "../jakosc4k/morfyBezBuforow";
 import { dopasujKrojStroju, KROJ_SPODENEK } from "./krojStroju";
 import { CYWIL_GLB } from "./zasoby/cywil";
 import { nalozTkanineCywilna, tkaninaDlaRoli } from "./zasoby/tkaninyCywilne";
@@ -123,9 +124,9 @@ export function ladujModelPilkarza(): Promise<boolean> {
         dopasujKrojStroju(g.scene); await nowyTakt(); // 2.1.11: współczesna długość spodenek (krojStroju)
         await krok(luznyStroj); await krok(gladkiStroj); await krok(plaskaKlatka); await krok(skoraUda);
         przygotujKoszulke(g.scene); await nowyTakt();
-        await krok(gladkiBark); await krok(rownyDolKoszulki); await krok(rabekModelu);
+        await krok(gladkiBark); await krok(rownyDolKoszulki); await krok(rabekModelu); await krok(zeraWPostaci); (g as { parser?: unknown }).parser = undefined; // 2.3.0: puste kształty na wspólnych zerach (46 MB) i plik modelu (7 MB) nie leżą w pamięci
         gltf = g; ok(true);
-        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
+        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); zeraWPostaci(c.scene); (c as { parser?: unknown }).parser = undefined; gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
         } catch { ok(false); } })();
       }, () => ok(false));
     } catch { ok(false); }
@@ -172,6 +173,7 @@ export interface Rig {
   /** Indywidualny styl osoby (postura + mechanika ruchu) — z hasza osoby, ten sam w każdej scenie. */
   styl?: StylOsoby;
   /** Kości modyfikowane po mikserze i ich wartości z miksera (przywracane przed kolejną aktualizacją — korekty się nie kumulują). */
+  /** luźne stanie (trener, steward, medyk): położenie miednicy z miksera i policzona poprawka dla dalekich postaci */ zapMied?: THREE.Vector3; luz?: { dp: THREE.Vector3; q: [THREE.Object3D, THREE.Quaternion][] };
   zapK?: THREE.Object3D[]; zapQ?: THREE.Quaternion[]; bind?: Map<THREE.Object3D, THREE.Quaternion>;
   /** 2.1.26 [postac] G39: dłonie — kości palców (2 × 15), ich poza bind, wynik miksera z poprzedniej klatki i parametry osoby z DNA */ dlonie?: DlonieRig;
   /** Gesty sceny na tę klatkę: dodatkowe pochylenie tułowia (zmęczenie: ręce na kolanach), maniera w staniu (sceny ją włączają). */
@@ -459,7 +461,7 @@ function przygotujDlonie(korzen: THREE.Object3D, h0: number, kosci: Record<strin
   // oś zawiasu z samego zgięcia bind stawu _02 (zapas, gdy klip trzyma palce w bind); delta klipu nadpisze ją w pierwszej klatce
   const os = k.map((_, i) => { const q = bind[i - ((i % 3) - 1)] ?? bind[i]; const v = new THREE.Vector3(q.x, q.y, q.z); return v.lengthSq() > 1e-6 ? v.normalize() : new THREE.Vector3(1, 0, 0); });
   const u = (n: number) => (((h0 >>> n) ^ (h0 >>> (n + 11))) % 1000) / 1000;
-  return { k, bind, zap: bind.map((q) => q.clone()), os, reka: [kosci.hand_l, kosci.hand_r], c0: 0.27 + u(3) * 0.2, dc: 0.09 + u(7) * 0.09, kc: 0.18 + u(13) * 0.2, nad: 0.35 + u(17) * 0.3 };
+  return { k, bind, zap: bind.map((q) => q.clone()), os, reka: [kosci.hand_l, kosci.hand_r], c0: 0.27 + u(3) * 0.2, dc: 0.09 + u(7) * 0.09, kc: 0.18 + u(13) * 0.2, nad: 0.62 + u(17) * 0.23 /* ręka zwisająca swobodnie: nadgarstek prawie prosty (do ok. 15°); z klipu zostawało ok. 30° i ostra fałda pod dłonią */ };
 }
 const _dq = new THREE.Quaternion(), _dq2 = new THREE.Quaternion(), _dv = new THREE.Vector3(), _dc = new THREE.Quaternion();
 function ulozDlonie(r: Rig, d: DlonieRig) {
@@ -500,6 +502,29 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   if (statRigow.n !== n0) r.poMikserze?.(r); // tylko gdy mikser przeliczył pozę (LOD pomija klatki — korekta się nie kumuluje)
   statRigow.ms += performance.now() - t0; if (statRigow.n === n0) statRigow.pominiete++;
 }
+const _lH = [new THREE.Vector3(), new THREE.Vector3()], _lK = [new THREE.Vector3(), new THREE.Vector3()], _lA = [new THREE.Vector3(), new THREE.Vector3()], _lQ = [new THREE.Quaternion(), new THREE.Quaternion()], _lM = new THREE.Vector3(), _lN = new THREE.Vector3(), _lD = new THREE.Vector3(), _lP = new THREE.Vector3(), _lI = new THREE.Matrix4(), _lG = new THREE.Quaternion(), _lq = new THREE.Quaternion(), _lp = new THREE.Quaternion(), _lOs = new THREE.Vector3();
+const obrocKosc = (k: THREE.Object3D, os: THREE.Vector3, a: number) => { if (!k.parent) return; k.parent.getWorldQuaternion(_lp); k.quaternion.premultiply(_lq.setFromAxisAngle(_lOs.copy(os).applyQuaternion(_lp.invert()), a)); k.updateMatrixWorld(true); };
+/** Luźne stanie osoby spoza boiska (trener, sztab, służby). Klip „stoi” to gotowość sportowca — POMIAR (arkusz osób, --postawa 1): kolana ugięte o 15–20°, biodra za kostkami, głowa 9–17 cm przed nimi, u wszystkich
+ *  te same nogi. Człowiek czekający przy linii stoi prosto: kolano 170–178°, biodro 3–6 cm przed kostką, ciężar częściej na jednej nodze, druga luźna i lekko wysunięta. Która noga, jak mocno i jak daleko — osoba (DNA). */
+function luzneStanie(r: Rig, w: number): void {
+  const kk = r.kosci, m = kk.pelvis, st = r.styl; if (!r.g || !m?.parent || !st || !kk.spine_01 || !kk.spine_03 || !kk.neck_01) return; const nogi = (["l", "r"] as const).map((s) => [kk["thigh_" + s], kk["calf_" + s], kk["foot_" + s]] as const); if (nogi.some((n) => n.some((k) => !k))) return;
+  const dalej = !r.blisko && r.luz && ((r.klatkaNr ?? 0) + (r.lodOff ?? 0)) % 24 !== 0; if (dalej) { m.position.addScaledVector(r.luz!.dp, w); for (const [k, q] of r.luz!.q) k.quaternion.multiply(_lq.identity().slerp(q, w)); return; } // z daleka ta sama poprawka przez 24 klatki
+  const los = (x: number) => { const v = Math.sin(st.faza * 12.9898 + x * 78.233) * 43758.5453; return v - Math.floor(v); }, noga = los(1) < 0.5 ? 0 : 1, zn = noga ? -1 : 1, moc = los(2) < 0.25 ? 0.15 : 0.45 + 0.55 * los(3), przod = 0.034 + 0.03 * los(4), kat = (173 + 5 * los(5)) * (Math.PI / 180), tusza = Math.max(0, Math.min(1, ((r.syl?.budowa.bmi ?? 24) - 26) / 8));
+  const przed = (r.zapK ?? []).map((k) => k.quaternion.clone()), p0 = m.position.clone();
+  r.g.updateWorldMatrix(true, false); r.korzen.updateMatrixWorld(true); _lI.copy(r.g.matrixWorld).invert(); r.g.getWorldQuaternion(_lG); const L = (k: THREE.Object3D, v: THREE.Vector3) => v.setFromMatrixPosition(k.matrixWorld).applyMatrix4(_lI), osX = new THREE.Vector3(1, 0, 0).applyQuaternion(_lG), osZ = new THREE.Vector3(0, 0, 1).applyQuaternion(_lG), sk = r.g.getWorldScale(_lN).y;
+  nogi.forEach(([a, b, c], i) => { L(a!, _lH[i]); L(b!, _lK[i]); L(c!, _lA[i]); c!.getWorldQuaternion(_lQ[i]); });
+  const Hs = _lH[noga], As = _lA[noga], uda = _lH[noga].distanceTo(_lK[noga]), lyd = _lK[noga].distanceTo(_lA[noga]), D2 = uda * uda + lyd * lyd - 2 * uda * lyd * Math.cos(kat); if (Math.abs(_lA[0].y - _lA[1].y) > 0.05) return; // krok albo podskok
+  _lM.addVectors(_lH[0], _lH[1]).multiplyScalar(0.5); _lN.addVectors(_lA[0], _lA[1]).multiplyScalar(0.5); const tilt = zn * moc * 0.055, dxS = Hs.x - _lM.x; // biodro nad nogą podporową wyżej
+  const cz = _lN.z + przod / sk, cx = _lN.x + (As.x - _lN.x) * 0.42 * moc, hx = cx + dxS, hy = dxS * Math.sin(tilt), dH = Math.sqrt(Math.max(0.01, D2 - (hx - As.x) ** 2 - (cz - As.z) ** 2)), cy = As.y + dH - hy;
+  _lD.set(cx - _lM.x, cy - _lM.y, cz - _lM.z).multiplyScalar(w); if (Math.abs(_lD.y) > 0.08) return; _lP.copy(_lD).applyQuaternion(_lG).multiplyScalar(sk); m.parent.getWorldQuaternion(_lp); m.parent.getWorldScale(_lOs); _lP.applyQuaternion(_lp.invert()).divideScalar(_lOs.y || 1); m.position.add(_lP); m.updateMatrixWorld(true); obrocKosc(m, osZ, tilt * w); obrocKosc(kk.spine_01, osZ, -tilt * w * 1.25);
+  { const A2 = _lA[1 - noga]; A2.x += (A2.x - As.x > 0 ? 1 : -1) * 0.022 * moc * w; A2.z += (0.02 + 0.05 * los(6)) * moc * w; } // luźna noga krok w przód i w bok
+  nogi.forEach(([a, b, c], i) => { L(a!, _lH[i]); const u = uda, d = lyd, T = _lA[i], v = _lM.subVectors(T, _lH[i]), dl = Math.min(Math.max(v.length(), Math.abs(u - d) + 1e-3), u + d - 1e-4); v.normalize(); const c2 = (u * u + dl * dl - d * d) / (2 * u * dl), s2 = Math.sqrt(Math.max(0, 1 - c2 * c2)); _lP.set((i ? -1 : 1) * 0.12, 0, 1); _lP.addScaledVector(v, -_lP.dot(v)).normalize(); // kolano do przodu i lekko na zewnątrz
+    _lN.copy(_lH[i]).addScaledVector(v, u * c2).addScaledVector(_lP, u * s2); _lD.copy(_lN).sub(_lH[i]).normalize().applyQuaternion(_lG); celujKosc(a!, b!, _lD, 1); L(b!, _lK[i]); _lD.copy(T).sub(_lK[i]).normalize().applyQuaternion(_lG); celujKosc(b!, c!, _lD, 1);
+    c!.parent!.getWorldQuaternion(_lp); c!.quaternion.copy(_lp.invert().multiply(_lQ[i])); c!.updateMatrixWorld(true); });
+  // tułów: barki nad biodrami (z brzuchem — trochę za nimi), głowa zostaje pozioma; osobnicze pochylenie i garb dochodzą później
+  { const S = L(kk.spine_01, new THREE.Vector3()), N = L(kk.neck_01, new THREE.Vector3()), cel = _lA[noga].z + (0.052 - 0.028 * tusza) / sk, a = Math.max(-0.2, Math.min(0.12, Math.atan2(N.z - cel, Math.max(0.2, N.y - S.y)))) * w; obrocKosc(kk.spine_01, osX, -a * 0.6); if (kk.spine_02) obrocKosc(kk.spine_02, osX, -a * 0.4); obrocKosc(kk.neck_01, osX, a * 0.55); if (kk.head) obrocKosc(kk.head, osX, a * 0.45); }
+  if (w > 0.98) r.luz = { dp: m.position.clone().sub(p0), q: (r.zapK ?? []).map((k, i) => [k, przed[i].invert().multiply(k.quaternion)] as [THREE.Object3D, THREE.Quaternion]).filter(([k, q]) => /^(pelvis|spine|neck|head|thigh|calf|foot)/.test(k.name) && Math.abs(q.w) < 0.99999) };
+}
 function klatkaRigW(r: Rig, cam?: THREE.Camera) {
   let biodra = false, kieszenie = false;
   const t = performance.now() / 1000, dtR = Math.min(0.1, Math.max(0, t - (r.ost || t))); r.ost = t;
@@ -520,11 +545,12 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
   if (cam && r.czesci && r.g) lodPostaci(r, r.g.getWorldPosition(_poz).distanceToSquared(cam.position));
   // zdejmij gesty i korektę postawy z poprzedniej klatki: mikser nadpisuje kość tylko wtedy, gdy wartość z klipu się zmieniła —
   // przy stałych kanałach (pozy statyczne, stopy, głowa) korekty kumulowały się klatka po klatce i wykręcały ciało
-  if (r.zapK && r.zapQ) for (let i = 0; i < r.zapK.length; i++) r.zapK[i].quaternion.copy(r.zapQ[i]);
+  if (r.zapK && r.zapQ) for (let i = 0; i < r.zapK.length; i++) r.zapK[i].quaternion.copy(r.zapQ[i]); if (r.zapMied && r.kosci.pelvis) r.kosci.pelvis.position.copy(r.zapMied);
   const dl = r.dlonie; if (dl) for (let i = 0; i < dl.k.length; i++) dl.k[i].quaternion.copy(dl.zap[i]); // G39: wynik miksera (nie poprawka) — mikser pisze kość tylko przy zmianie klipu
   r.mixer.update(dt);
   if (dl) for (let i = 0; i < dl.k.length; i++) dl.zap[i].copy(dl.k[i].quaternion);
   if (r.zapK && r.zapQ) for (let i = 0; i < r.zapK.length; i++) r.zapQ[i].copy(r.zapK[i].quaternion); // wynik miksera — do przywrócenia
+  if (r.maniera && r.kosci.pelvis) (r.zapMied ??= new THREE.Vector3()).copy(r.kosci.pelvis.position); else r.zapMied = undefined;
   r.czasW = (r.czasW ?? 0) + dt;
   // wyskok do główki: skoczność i waga osoby (sylwetka3d) dodane do lotu z klipu (oderwanie ~0,40 s, lądowanie ~0,97 s);
   // korzeń sceny nie ma ścieżek klipu, więc przesunięcie nie kumuluje się
@@ -543,6 +569,7 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
       amplituda(r, kk.thigh_l, fk); amplituda(r, kk.thigh_r, fk); amplituda(r, kk.calf_l, fk); amplituda(r, kk.calf_r, fk);
       amplituda(r, kk.upperarm_l, fr); amplituda(r, kk.upperarm_r, fr); amplituda(r, kk.lowerarm_l, fr); amplituda(r, kk.lowerarm_r, fr);
     }
+    if (r.maniera && !r.jednorazowa && wSt > 0.02) luzneStanie(r, Math.min(1, wSt));
     // tułów: pochylenie (stałe + w sprincie + zmęczenie), kołysanie bioder, skręt barków, garbienie, podskok głowy, rozglądanie się w staniu
     const pochyl = st.pochyl + st.pochylBieg * wS + (r.pochylenie ?? 0);
     const mikro = wSt * (Math.sin(t * (0.35 + st.przestep * 0.3) + st.faza) * 0.025 * (0.4 + st.przestep));
@@ -907,13 +934,18 @@ function mankietCywila(korzen: THREE.Object3D, kolor: string, skora: THREE.MeshS
 const CYWIL_4K = true;
 /** G5.19: indeks trójkątów scalonego LOD wg osoby — zawodnik bez spodni (11), osoba w ubraniu cywilnym bez spodenek (5), getrów (6),
  *  skarpet (7), lajkr (3) i skóry nóg pod spodniami. Pamięć podręczna na geometrię źródłową i wariant. */
+/** Kopia siatki z własnym tylko tym, co się po niej podmieni (tu: położenia). Kości, UV i kształty zostają te same — clone() powielał je w pamięci i na karcie dla każdej długości nogawki. */
+function naTychSamychDanych(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const w = new THREE.BufferGeometry(); w.name = g.name; for (const k of Object.keys(g.attributes)) w.setAttribute(k, g.attributes[k]); w.setIndex(g.index); for (const q of g.groups) w.addGroup(q.start, q.count, q.materialIndex);
+  for (const k of Object.keys(g.morphAttributes) as "position"[]) w.morphAttributes[k] = g.morphAttributes[k]; w.morphTargetsRelative = g.morphTargetsRelative; w.setDrawRange(g.drawRange.start, g.drawRange.count); w.userData = { ...g.userData }; w.boundingBox = g.boundingBox; w.boundingSphere = g.boundingSphere; return w;
+}
 const LYDKI = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** Dalsze plany zawodnika: łydka pod getrem cieńsza o ćwierć promienia — uproszczona skóra nie przebija przez uproszczony getr (wspólna siatka, liczona raz). */
 function lydkiPodGetrem(g: THREE.BufferGeometry): THREE.BufferGeometry {
   let w = LYDKI.get(g); if (w) return w; const P = g.getAttribute("position"), nr = g.getAttribute("_czesc"), K = 12, sx = new Float32Array(K), sz = new Float32Array(K), n = new Float32Array(K), D = new Float32Array(P.count * 3); if (!nr) return g; const k = (y: number) => Math.max(0, Math.min(K - 1, Math.round((y / 0.48) * (K - 1)))), lyd = (i: number) => Math.round(nr.getX(i)) === 0 && P.getY(i) < 0.46;
   for (let i = 0; i < P.count; i++) if (lyd(i)) { const q = k(P.getY(i)); sx[q] += Math.abs(P.getX(i)); sz[q] += P.getZ(i); n[q]++; }
   for (let i = 0; i < P.count; i++) { let x = P.getX(i), z = P.getZ(i); const y = P.getY(i); if (lyd(i)) { const q = k(y), t = 0.25 * Math.min(1, Math.max(0, (0.458 - y) / 0.02)), cx = (sx[q] / n[q]) * (x < 0 ? -1 : 1), cz = sz[q] / n[q]; x += (cx - x) * t; z += (cz - z) * t; } D[i * 3] = x; D[i * 3 + 1] = y; D[i * 3 + 2] = z; }
-  w = g.clone(); w.setAttribute("position", new THREE.BufferAttribute(D, 3)); w.userData = g.userData; w.boundingSphere = g.boundingSphere; LYDKI.set(g, w); return w;
+  w = naTychSamychDanych(g); w.setAttribute("position", new THREE.BufferAttribute(D, 3)); w.userData = g.userData; w.boundingSphere = g.boundingSphere; LYDKI.set(g, w); return w;
 }
 const SR_PRZEDR = new WeakMap<THREE.Object3D, { k: THREE.Color | null }>();
 /** Średni kolor tekstury skóry na przedramieniu — do przeliczenia barwy długiego rękawa na dalszych planach. */
@@ -953,7 +985,7 @@ const LUZ_RAMIE: [number, number][] = [[0.1, 0.002], [0.112, 0.0035], [0.119, 0.
 const zTablicy = (t: [number, number][], x: number) => { if (x <= t[0][0]) return t[0][1]; for (let k = 1; k < t.length; k++) if (x <= t[k][0]) return t[k - 1][1] + (t[k][1] - t[k - 1][1]) * ((x - t[k - 1][0]) / (t[k][0] - t[k - 1][0])); return t[t.length - 1][1]; };
 function rekawNaPrzedramieniu(g: THREE.BufferGeometry): THREE.BufferGeometry {
   let w = REKAW_GEO.get(g); if (w) return w;
-  w = g.clone(); const P = w.getAttribute("position"), N = w.getAttribute("normal"), Pn = new Float32Array(P.count * 3), B = [0.236, 1.511, 0.024], L = [0.413, 1.306, 0.021], D = [0.556, 1.17, 0.223]; // staw barkowy, łokieć, nadgarstek w pozie A
+  w = naTychSamychDanych(g); const P = w.getAttribute("position"), N = w.getAttribute("normal"), Pn = new Float32Array(P.count * 3), B = [0.236, 1.511, 0.024], L = [0.413, 1.306, 0.021], D = [0.556, 1.17, 0.223]; // staw barkowy, łokieć, nadgarstek w pozie A
   const os = (a: number[], b: number[]) => { const v = b.map((x, k) => x - a[k]), d = Math.hypot(...v); return { a, u: v.map((x) => x / d), d }; }, r = os(B, L), q = os(L, D), rzut = (o: typeof r, x: number, y: number, z: number) => (x - o.a[0]) * o.u[0] + (y - o.a[1]) * o.u[1] + (z - o.a[2]) * o.u[2];
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), s = rzut(r, Math.abs(x), y, z), gr = s < r.d ? zTablicy(LUZ_RAMIE, s) : zTablicy(LUZ_PRZEDRAMIE, Math.max(0, rzut(q, Math.abs(x), y, z))); Pn[i * 3] = x + N.getX(i) * gr; Pn[i * 3 + 1] = y + N.getY(i) * gr; Pn[i * 3 + 2] = z + N.getZ(i) * gr; }
   w.setAttribute("position", new THREE.BufferAttribute(Pn, 3)); w.userData = { ...g.userData, wspolny: true, skoraPodRekawem: P }; REKAW_GEO.set(g, w); return w;
@@ -1011,7 +1043,7 @@ function dekoltLod(g: THREE.BufferGeometry): THREE.BufferGeometry {
   if (!nr || n.reduce((a, b) => a + b, 0) < 8) { DEKOLT_LOD.set(g, g); return g; } for (let k = 0; k < K; k++) if (n[k]) { r[k] /= n[k]; y[k] /= n[k]; } for (let q = 0; q < K; q++) for (let k = 0; k < K; k++) if (!r[k]) { const a = (k + 1) % K, b = (k + K - 1) % K; if (r[a] || r[b]) { r[k] = r[a] || r[b]; y[k] = y[a] || y[b]; } }
   for (let p = 0; p < 2; p++) for (const T of [r, y]) { const c = T.slice(); for (let k = 0; k < K; k++) T[k] = (c[(k + K - 1) % K] + 2 * c[k] + c[(k + 1) % K]) / 4; } const odc = (T: Float32Array, a: number) => { const q = ((a / (2 * Math.PI)) * K + K * 4) % K, i = Math.floor(q), f = q - i; return T[i] * (1 - f) + T[(i + 1) % K] * f; };
   const D = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { let x = P.getX(i), yy = P.getY(i), z = P.getZ(i); if (Math.round(nr.getX(i)) === 4 && yy > 1.42 && Math.abs(x) < 0.2) { const a = kat(i), q = Math.hypot(x, z - ZC), r0 = odc(r, a), y0 = odc(y, a), od = Math.hypot(Math.max(0, q - r0), Math.max(0, y0 - yy) * 0.6), t = Math.max(0, 1 - od / 0.06), v = t * t * (3 - 2 * t), dr = Math.min(0, rDekoltu(a) - r0) * v, dy = Math.max(0, yDekoltu(a) - y0) * v; if (v > 0) { const f = Math.max(0.02, q + dr) / Math.max(0.02, q); x *= f; z = ZC + (z - ZC) * f; yy += dy; } } D[i * 3] = x; D[i * 3 + 1] = yy; D[i * 3 + 2] = z; }
-  w = g.clone(); w.setAttribute("position", new THREE.BufferAttribute(D, 3)); w.userData = g.userData; w.boundingSphere = g.boundingSphere; DEKOLT_LOD.set(g, w); return w;
+  w = naTychSamychDanych(g); w.setAttribute("position", new THREE.BufferAttribute(D, 3)); w.userData = g.userData; w.boundingSphere = g.boundingSphere; DEKOLT_LOD.set(g, w); return w;
 }
 const CECHA_LOD_N = new WeakMap<THREE.BufferGeometry, Float32Array>();
 /** `numer` — dodatkowo −1 na spodenkach (część 5): tam shader maluje numer na nogawce (2.3.0). */

@@ -924,6 +924,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   if (ujednolicOsoby(s, "start").zmienionych) zapewnijDna(s); // każda osoba generowana z własnym imieniem i nazwiskiem (osobyGenerowane/unikalnosc) — przed pierwszym dniem gry
   try { s.karieryWersja = karieryWersja(); } catch { /* dane karier niewczytane — jak dotąd */ } // B1 (2.1.20): nowy świat ma już aktualne kariery realne — pierwsze wczytanie nie liczy ich drugi raz
   s.frekwencjaL1 = 1; // sesja 6: frekwencja I ligi wg raportu GT 2025/26 od startu nowej gry
+  s.flagiOd = { sezon: s.sezon, kolejka: s.kolejka }; // PK37: prawdziwe flagi dzielnic i miejscowości pojawiają się w młynie z czasem
   return s;
 }
 

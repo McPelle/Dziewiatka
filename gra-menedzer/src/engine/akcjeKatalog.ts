@@ -15,7 +15,7 @@ export type Wizual = "dach" | "dron" | "kukla" | "balony" | "pirotechnika" | "gr
  * mlyn – nazwa sektora najzagorzalszych kibiców gospodarzy,
  * gdzie – okolicznik miejsca stadionu gospodarzy: „przy ul. Sportowej” albo „w Ujanowicach” (z prawdziwego adresu klubu).
  */
-export interface Ctx { D: string; G: string; miastoD: string; miastoG: string; teren: string; flagaD: string; flagaG: string; mlyn: string; gdzie: string }
+export interface Ctx { D: string; G: string; miastoD: string; miastoG: string; teren: string; flagaD: string; flagaG: string; mlyn: string; gdzie: string; /** PW1: łagodny docinek pod rywala (gospodarzy i gości) */ docD?: string; docG?: string }
 
 export interface WzorAkcji {
   id: string; faza: FazaAkcji; miejsce: MiejsceAkcji; kto: "gospodarzy" | "gosci" | "obie";
@@ -148,12 +148,12 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   {
     id: "transparent_docinek", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", tylkoRyzyko: true, waga: 6, doping: 1, kara: 1,
     tekst: c => `😏 Na płocie ${c.mlyn} pojawia się złośliwy transparent pod adresem ${dopKlubu(c.G)} – na sektorze gości wyraźne poruszenie.`,
-    transparent: c => U(`${c.miastoG} – WIEŚ, NIE MIASTO`),
+    transparent: c => U(c.docD ?? "KUPCIE MAPĘ – PIŁKA JEST U NAS"),
   },
   {
     id: "transparent_docinek_gosci", faza: "mecz", miejsce: "klatka", kto: "gosci", tylkoRyzyko: true, waga: 5, doping: 1, kara: 1,
-    tekst: c => `😏 Goście odpowiadają transparentem z docinkiem – nawiązują do ostatniej porażki ${dopKlubu(c.D)} w derbach.`,
-    transparent: c => U(`${c.D} – WASZE MIEJSCE W TABELI: NA DOLE`),
+    tekst: c => `😏 Goście odpowiadają transparentem z docinkiem pod adresem ${dopKlubu(c.D)}.`,
+    transparent: c => U(c.docG ?? "DZIĘKI ZA GOŚCINĘ I ZA TRZY PUNKTY"),
   },
   {
     id: "transparent_tabela", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 3, kara: 0,
@@ -263,14 +263,14 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
 
   // ───────────── GRAFFITI I MIASTO ─────────────
   {
-    id: "graffiti_sektor_gosci", faza: "przed", miejsce: "klatka", kto: "gospodarzy", tylkoRyzyko: true, minSila: 0.4, waga: 3, kara: 1, szkody: 1, wizual: "graffiti",
+    id: "graffiti_sektor_gosci", faza: "przed", miejsce: "klatka", kto: "gospodarzy", tylkoRyzyko: true, minSila: 0.4, waga: 8, kara: 1, szkody: 1, wizual: "graffiti",
     tekst: c => `🎨 Przed meczem na ścianie sektora gości pojawił się wielki napis w barwach ${dopKlubu(c.D)}. Klub zamalowuje go w pośpiechu, ale zdjęcia już krążą w sieci.`,
-    transparent: c => U(`${c.miastoD} JEST NASZE`),
+    transparent: c => U(`TU RZĄDZI ${c.D}`),
   },
   {
     id: "graffiti_wiadukt", faza: "przed", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, waga: 5, kara: 0, szkody: 1, wizual: "graffiti",
     tekst: c => `🎨 Na wiadukcie przy wjeździe ${doM(c.miastoD)} wyrósł kilkudziesięciometrowy mural w barwach ${dopKlubu(c.D)}. Miasto zapowiada, że obciąży klub kosztami usunięcia.`,
-    transparent: c => U(`WITAMY W ${c.miastoD} – TU RZĄDZI ${c.D}`),
+    transparent: c => U(`${c.miastoD} WITA – TU RZĄDZI ${c.D}`),
   },
   {
     id: "graffiti_dzielnica_rywala", faza: "przed", miejsce: "miasto", kto: "gosci", tylkoRyzyko: true, minSila: 0.4, waga: 4, kara: 0, szkody: 1, wizual: "graffiti",

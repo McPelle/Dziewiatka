@@ -3,7 +3,7 @@
 // włosy/zarost/brwi malowane proceduralnie na podstawie położenia spoczynkowego (fryzury, zakola, łysina, siwienie).
 // Jeden współdzielony WebGLRenderer (offscreen, 256 px) tylko na portrety; kolejka renderów (kilka na klatkę),
 // pamięć podręczna w RAM + IndexedDB (z limitem). Bez WebGL — portret3d() zwraca null i UI zostaje przy puli portretów.
-import { scenaStartuje } from "../obraz3d/wstrzymanie";
+import { meczTrzymaKarte, naKoniecMeczu, scenaStartuje } from "../obraz3d/wstrzymanie";
 import * as THREE from "three";
 import { GLOWA_BIN, GLOWA_META, GLOWA_TEX_A, GLOWA_TEX_B } from "./zasoby/glowa3d";
 import { jestStylemKart, kartyWlosow, siatkaOpaskiGlowy, type KartyWlosow } from "./wlosy/karty"; // fryzury: karty włosów generowane na skórze głowy (v14)
@@ -242,7 +242,7 @@ void main(){
   alb *= mix(vec3(1.0), vec3(1.06, 0.95, 0.94), (pol * 0.6 + nos * 0.5) * (1.0 - ciem * 0.6));
   // ——— brwi ———
   // AW1: kształt i miejsce brwi jak na postaci 3D (twarzSkora4k.twBrwi) — wcześniej o 7 mm wyżej i zawsze w wysokim łuku
-  float u = (0.102 * atan(ax, p.z + 0.072) - 0.0035 - 0.8 * uBrwiPrz) / (0.0402 + 0.0086 * fract(uBrwiLos * 7.13)); vec2 kB = brewKsztalt(u, uBrwiLos, uBrwi.xyz);
+  float u = (0.102 * atan(ax, p.z + 0.072) - 0.0050 - 0.8 * uBrwiPrz) / (0.0402 + 0.0086 * fract(uBrwiLos * 7.13)); vec2 kB = brewKsztalt(u, uBrwiLos, uBrwi.xyz);
   float yb = kB.x, grub = kB.y * 1.03;
   float br = smoothstep(grub * 1.15, grub * 0.2, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * smoothstep(-0.03, -0.005, p.z);
   float wlosBrwi = szum(vec3(p.x * 700.0 - p.y * 300.0 * sign(p.x), p.y * 260.0, p.z * 200.0));
@@ -885,7 +885,7 @@ function renderZGlowa(gl: WebGLRenderingContext | WebGL2RenderingContext, bezTla
 // (v14) karty włosów generowane proceduralnie na skórze głowy (wlosy/karty.ts) z atlasem pasm rysowanym na płótnie (wlosy/tekstura.ts)
 // zamiast gotowych proxy MakeHuman (wlosy3d.ts, ~0,5 MB): miękka linia włosów bez „czepka”, więcej fryzur, 0 bajtów w paczce.
 interface FryzuraSiatka { nV: number; base: Float32Array; pos: Float32Array; sk: Uint16Array; geo: THREE.BufferGeometry; mesh: THREE.Mesh; tex: THREE.Texture }
-const pamiecKart = new Map<string, KartyWlosow>();
+const pamiecKart = new Map<string, KartyWlosow>(); /** po meczu: karty włosów kilkudziesięciu osób nie czekają w pamięci */ export const zapomnijKarty = (): void => pamiecKart.clear();
 /** Klucz siatki kart: styl + to, co zmienia korzenie (linia włosów, zakola, łysina, gęstość, długość) + ziarno osoby. */
 export function kluczKart(p: ParametryTwarzy, lod = 1): string {
   return `${p.fryzura3d}|${p.linia.toFixed(3)}|${p.zakola.toFixed(2)}|${p.lysina.toFixed(2)}|${p.gestosc.toFixed(2)}|${p.dlugosc.toFixed(2)}|${p.ziarno.toFixed(4)}|${lod}|${p.opaska > 0 ? "op" : ""}`;
@@ -1014,19 +1014,34 @@ const LIMIT_PROJEKTOW = IOS_PORTRETY ? 16 : 64;
 const PAMIEC_MAX = IOS_PORTRETY ? 200 : 500, IDB_MAX = 4000; // RAM: dataURL JPEG 256² ≈ 20–30 KB (×2 w UTF-16) — na iOS ok. 10 MB zamiast 25 MB
 const pamiec = new Map<string, string>();
 const oczekujace = new Map<string, Promise<string | null>>();
-const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void; proby?: number; /** awatar chwilowo się nie udał — dawny portret bez zapisu na dysk */ zapas?: boolean; bezAwatara?: boolean }[] = [];
+const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void; proby?: number; /** awatar chwilowo się nie udał — dawny portret bez zapisu na dysk */ zapas?: boolean; bezAwatara?: boolean; /** lekki portret na czas czekania już próbowany */ szybki?: boolean }[] = [];
+// 2.3.0 (BL3): awatar z postaci 3D liczy się ok. sekundy, a lista ma ich kilkanaście. Obrazek na ekranie dostaje od razu lekki portret tej samej osoby (dawny silnik, kilka ms; bez zapisu), potem awatar.
+// Kolejność: to, co widać (trener pierwszy), dalej od najbliższych ekranu.
+export interface CzekaNaPortret { /** lekki portret tej samej osoby, zanim zrobi się awatar */ szybki?: (u: string) => void; /** ile px obrazek ma do ekranu: 0 — widać go teraz, null — nie wiadomo */ odEkranu?: () => number | null; /** czy ekran jeszcze jest otwarty — zamknięty nie rusza pracy z kolejki */ potrzebny?: () => boolean }
+const czekajacy = new Map<string, Set<CzekaNaPortret>>();
+const odEkranu = (k: string): number => { let d = Infinity; for (const c of czekajacy.get(k) ?? []) { const v = c.odEkranu?.(); if (v != null) d = Math.min(d, v); } return d === Infinity ? 1 /* bez miejsca na ekranie: zaraz po widocznych */ : d; };
+const NA_ZAPAS: CzekaNaPortret = {}; // zlecenie bez ekranu: zawsze potrzebne
+/** Portrety ekranu, który gracz zamknął, schodzą z kolejki: skład liczył się dalej i trzymał kartę graficzną, gdy na ekranie była już tabela. Przy powrocie zlecą się od nowa (gotowe są w pamięci). */
+function wyrzucNiepotrzebne(): void { for (let i = kolejka.length - 1; i >= 0; i--) { const z = kolejka[i], s = czekajacy.get(z.k); if (!s || [...s].some((c) => c.potrzebny?.() ?? true)) continue; kolejka.splice(i, 1); z.ok(null); } }
+/** Następne zlecenie na początek kolejki. */
+function ustawKolejnosc(): void { if (kolejka.length < 2) return; let naj = 0, b = Infinity; kolejka.forEach((z, i) => { const w = Math.min(1e6, odEkranu(z.k)) - (z.o.rola === "trener" ? 0.5 : 0) + i * 1e-4; if (w < b) { b = w; naj = i; } }); if (naj) kolejka.unshift(kolejka.splice(naj, 1)[0]); }
+/** Najlżejsze telefony mają na stałe dawny portret — zapisany osobno, żeby po zmianie jakości grafiki nie udawał awatara. */
+const kluczZapisu = (o: OsobaTwarzy): string => kluczPortretu(o) + (profilAktywny().profil === "slaby" ? "|lekki" : "");
 // AW1: awatar = postać z boiska. Trzy porażki z rzędu (brak modelu, pamięci GPU) — do końca sesji dawny portret; najsłabsze telefony zawsze dawny.
 let bledyAwatara = 0;
+// 2.3.0: także iPhone/iPad (w 2.2.1 wyłączone — po każdym awatarze zostawało na karcie ok. 10 MB i telefon zamykał grę; teraz 100 awatarów zajmuje tyle co 5: obraz3d/portret.posprzataj)
 const awatarMozliwy = (o: OsobaTwarzy) => bledyAwatara < 3 && profilAktywny().profil !== "slaby" && !(o.popiersie && wstrzymane()) /* karta strzelca w trakcie meczu: drugi kontekst z pełną postacią zaciąłby grę */;
 async function awatar(o: OsobaTwarzy): Promise<string | null> { try { const u = await Promise.race([(await import("../obraz3d/portret")).awatarZPostaci(norm(o)), new Promise<null>((ok) => setTimeout(() => ok(null), 45000))]) /* zawieszona praca nie zatrzymuje kolejki */; bledyAwatara = u ? 0 : bledyAwatara + 1; return u; } catch (e) { console.warn("[awatar] z postaci się nie udał — dawny portret", e); bledyAwatara++; return null; } }
 /** Tekstury, fryzura i strój dawnego portretu (zapas) — wczytywane dopiero, gdy są potrzebne. */
 const dawnyGotowy = (o: OsobaTwarzy): Promise<unknown> => laduj().then(ladujFryzury).then(() => przygotujStroj(o).catch(() => undefined)).then(() => przygotujLogoOpaski(o)).catch(() => undefined);
 const PRZERWY_PONOWIEN = [700, 2000, 5000, 12000, 25000]; // ms — potem portret z puli (Twarz.tsx ponowi jeszcze później)
+/** Portrety zrobione w trakcie meczu na iPhonie są lekkie: po meczu schodzą z pamięci i przy następnym pokazaniu osoba dostaje awatar. */
+const lekkieWMeczu = new Set<string>(); naKoniecMeczu(() => { for (const k of lekkieWMeczu) pamiec.delete(k); lekkieWMeczu.clear(); });
 let bezczynnosc: ReturnType<typeof setTimeout> | null = null;
-/** Bez portretów do zrobienia przez 20 s — oddajemy kontekst WebGL (na iOS miejsce dla meczu 3D i innych scen). */
+/** Bez portretów do zrobienia przez 20 s — oddajemy kontekst WebGL (na iOS miejsce dla meczu 3D i innych scen). 2.3.0: gdy lekki portret tylko poprzedza awatara — po 4 s. */
 function planujZwolnienie() {
   if (bezczynnosc) clearTimeout(bezczynnosc);
-  bezczynnosc = setTimeout(() => { bezczynnosc = null; if (!kolejka.length) zwolnijSilnik(); }, 20000);
+  bezczynnosc = setTimeout(() => { bezczynnosc = null; if (!kolejka.length) zwolnijSilnik(); }, meczTrzymaKarte() ? 400 : profilAktywny().profil === "slaby" ? 20000 : 4000);
 }
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && !kolejka.length) zwolnijSilnik(); });
 let zaplanowane = false, wstrzymanoRecznie = false, sprawdzonoScene = 0, scenaOtwarta = false;
@@ -1057,7 +1072,10 @@ async function petla() {
   try {
     const czas = { ms: 0 }; // tylko praca w wątku (render + odczyt), bez czekania na GPU
     while (kolejka.length && czas.ms < (wolno ? 1 : 12)) {
+      wyrzucNiepotrzebne(); if (!kolejka.length) break; ustawKolejnosc(); const pusty = wolno ? undefined : kolejka.find((z) => !z.szybki && !z.bezAwatara && awatarMozliwy(z.o) && odEkranu(z.k) === 0);
+      if (pusty) { pusty.szybki = true; await dawnyGotowy(pusty.o); if (!silnik) { await chwilaBezczynnosci(300); zbuduj(); } let u: string | null = null; try { u = silnik ? await renderujBezBlokady(pusty.o, true, czas) : null; } catch { /* zostaje sylwetka */ } if (u) for (const c of czekajacy.get(pusty.k) ?? []) c.szybki?.(u); continue; }
       // AW1: najpierw awatar z tej samej postaci 3D co na boisku (obraz3d/portret.ts); dawny portret z własną głową — tylko zapas
+      if (!kolejka[0].bezAwatara && meczTrzymaKarte() && awatarMozliwy(kolejka[0].o)) { const z = kolejka[0]; z.zapas = z.bezAwatara = true; lekkieWMeczu.add(z.k); }
       if (!kolejka[0].bezAwatara && awatarMozliwy(kolejka[0].o)) {
         const z = kolejka.shift()!, t0 = teraz(); await chwilaBezczynnosci(600); const w = await awatar(z.o); czas.ms += Math.max(4, (teraz() - t0) * 0.05);
         if (w) { zapamietaj(z.k, w); void idbZapisz(z.k, w); z.ok(w); continue; }
@@ -1126,19 +1144,20 @@ function idbZapisz(k: string, d: string): Promise<void> {
 }
 
 /** Portret z pamięci RAM (synchronicznie) — bez migania przy ponownym wyświetleniu. */
-export function portret3dZPamieci(o: OsobaTwarzy): string | null { return pamiec.get(kluczPortretu(norm(o))) ?? null; }
+export function portret3dZPamieci(o: OsobaTwarzy): string | null { return pamiec.get(kluczZapisu(norm(o))) ?? null; }
 function norm(o: OsobaTwarzy): OsobaTwarzy { const n = o.nastroj ?? 0; return { ...o, wiek: o.wiek != null ? Math.round(o.wiek) : undefined, nastroj: n > 0.35 ? 0.6 : n < -0.35 ? -0.6 : 0 }; }
 
 /** Portret 3D osoby (dataURL JPEG 256×256 z tłem). null, gdy brak WebGL lub render się nie powiódł. */
-export function portret3d(osoba: OsobaTwarzy): Promise<string | null> {
-  const o = norm(osoba); const k = kluczPortretu(o);
+export function portret3d(osoba: OsobaTwarzy, czeka?: CzekaNaPortret): Promise<string | null> {
+  const o = norm(osoba); const k = kluczZapisu(o);
   const m = pamiec.get(k); if (m) return Promise.resolve(m);
+  { let s = czekajacy.get(k); if (!s) czekajacy.set(k, (s = new Set())); s.add(czeka ?? NA_ZAPAS); }
   const w = oczekujace.get(k); if (w) return w;
-  if (!webglDostepny()) return Promise.resolve(null);
+  if (!webglDostepny()) { czekajacy.delete(k); return Promise.resolve(null); }
   const pr = idbCzytaj(k).then((z) => {
     if (z) { zapamietaj(k, z); return z; }
     return (awatarMozliwy(o) ? Promise.resolve() : dawnyGotowy(o)).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
-  }).catch(() => null).finally(() => oczekujace.delete(k));
+  }).catch(() => null).finally(() => { oczekujace.delete(k); czekajacy.delete(k); });
   oczekujace.set(k, pr);
   return pr;
 }

@@ -8,6 +8,7 @@
 // W i E = trybuny za bramkami.
 
 import { KSZTALTY_OSM } from "./stadionyOsm";
+import { NAPISY_KRZESEL, type NapisKrzesel } from "./napisyKrzesel";
 export type BokTrybuny = "S" | "N" | "W" | "E";
 
 export interface TrybunaKsztalt {
@@ -45,6 +46,8 @@ export interface KsztaltStadionu {
   krzeselkaGorne?: string[];
   /** rozkład kolorów: jednolity, sektory (naprzemiennie), mozaika (losowo), pasy (rzędami) */
   wzor?: "jednolity" | "sektory" | "mozaika" | "pasy";
+  /** napisy ułożone z krzesełek (data/napisyKrzesel) */
+  napis?: NapisKrzesel[];
   /** kolor elewacji/zewnętrznych ścian trybun */
   elewacja?: string;
   /** kolor pokrycia dachu */
@@ -108,8 +111,8 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
   "Cracovia": misa(1, ["#e9ebea", "#c8102e", "#e9ebea"], "sektory",
     "Stadion Cracovii im. J. Piłsudskiego: jednopoziomowe trybuny pod dachem, zadaszone narożniki; krzesełka białe z czerwonymi sektorami („Pasy\").", { elewacja: "#a7abad" }),
   "Korona Kielce": misa(1, ["#f2c230", "#c8102e", "#f2c230"], "sektory",
-    "Exbud Arena (Suzuki Arena): jednopoziomowa misa z pełnym dachem; trybuna główna z żółto-czerwonymi krzesełkami (od 2024), reszta mieszana (?).",
-    { trybuny: { S: { u: 0.3, dach: true, k: ["#f2c230", "#c8102e"] }, N: { u: 0.28, dach: true }, W: { u: 0.21, dach: true }, E: { u: 0.21, dach: true } }, krzeselka: ["#b7b8b3", "#adaea9"], wzor: "mozaika", elewacja: "#b9bab4" }),
+    "Exbud Arena (Suzuki Arena): misa z pełnym dachem, wzdłuż boiska dwa poziomy rozdzielone pasem reklam; od lipca 2026 krzesełka żółto-czerwone na całym stadionie", // źródło barw krzesełek: cksport.pl, 23.07.2026
+    { trybuny: { S: { u: 0.3, dach: true, k: ["#f2c230", "#c8102e"] }, N: { u: 0.28, p: 2, dach: true }, W: { u: 0.21, dach: true }, E: { u: 0.21, dach: true } }, krzeselka: ["#f2c230", "#c8102e"], elewacja: "#b9bab4" }),
   "Motor Lublin": misa(1, ["#2468b8", "#2f86cc"], "pasy",
     "Arena Lublin: jednopoziomowa misa z zaokrąglonymi narożnikami, dach z membrany i przezroczystego pasa, elewacja z metalowych lameli; krzesełka w odcieniach błękitu.", { elewacja: "#b9bec2" }),
   "Widzew Łódź": misa(1, ["#c8242f", "#c01f2b"], "mozaika",
@@ -488,7 +491,7 @@ for (const [k, g] of Object.entries(WSPOLNE_STADIONY)) if (KSZTALTY_STADIONOW[g]
 /** Kształt stadionu klubu (rezerwy „X II" grające na stadionie pierwszego zespołu — bez dopasowania). */
 export function ksztaltStadionu(nazwa: string): KsztaltStadionu | undefined {
   const r = KSZTALTY_STADIONOW[nazwa];
-  return r ? { ...r, reczny: true } : KSZTALTY_OSM[nazwa];
+  return r ? { ...r, reczny: true, ...(NAPISY_KRZESEL[nazwa] ? { napis: NAPISY_KRZESEL[nazwa] } : {}) } : KSZTALTY_OSM[nazwa];
 }
 /** Strona, za którą siedzą goście (z opisu stadionu; bez źródła — „E”). */
 export const stronaSektoraGosci = (nazwa: string): BokTrybuny => KSZTALTY_STADIONOW[WSPOLNE_STADIONY[nazwa] ?? nazwa]?.sektorGosci ?? "E";

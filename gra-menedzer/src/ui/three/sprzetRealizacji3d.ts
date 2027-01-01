@@ -7,7 +7,7 @@
 //    środkowej na poziomie boiska, po stronie kamery głównej, ≥ 3 m od pola gry;
 //  • UEFA Stadium Infrastructure Regulations, art. 5 — stały sprzęt przy boisku ≥ 3 m od linii i ≥ 1 m za siatką bramki.
 // Liczba kamer — z oprawy szczebla (realizmMeczu.kamery: TV 18, region 8, stream 3, kibic 1). Strona kamery głównej w scenie: +z.
-// Wydajność: sprzęt stały w 2–3 scalonych siatkach (metal, obudowy, szkło), głowice kamer w 3 siatkach z instancjami (obracają się za piłką) — do 6 wywołań rysowania; tryb lekki — bez statywów streamu.
+// Wydajność: sprzęt stały w 2–3 scalonych siatkach (metal, obudowy, szkło), głowice kamer w 3 siatkach z instancjami (obracają się za piłką) — do 7 wywołań rysowania; tryb lekki — bez statywów streamu.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
@@ -43,7 +43,7 @@ function ustaw(g: THREE.BufferGeometry, m: THREE.Matrix4) { g.applyMatrix4(m); r
 const M = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(1, 1, 1));
 
 /** Wysokość miski statywu i miejsce operatora za kamerą (lokalne +z) — dłonie sięgają drążków, oko jest na wysokości wizjera. */
-const H_GLOWICY = 1.18; export const ZA_KAMERA = 1.2;
+const H_GLOWICY = 1.18; export const ZA_KAMERA = 1.2, /** operator z dłonią przy pokrętle obiektywu stoi bliżej */ BLIZEJ_KAMERY = 0.86;
 /** Statyw kamery studyjnej (stopy na y = 0). Głowica z kamerą osobno — obraca się za akcją (`glowica`). */
 function statyw(metal: THREE.BufferGeometry[], baza: THREE.Matrix4, lekka: boolean) {
   const seg = lekka ? 6 : 12, hG = H_GLOWICY;
@@ -66,6 +66,12 @@ function glowica(metal: THREE.BufferGeometry[], obud: THREE.BufferGeometry[], sz
   obud.push(ustaw(box(0.28, 0.24, 0.52), M(0, hG + 0.33, -0.46))); // obiektyw skrzynkowy (box lens)
   obud.push(ustaw(cyl(0.1, 0.11, 0.08, seg), M(0, hG + 0.33, -0.76, Math.PI / 2))); // osłona przednia
   szklo.push(ustaw(new THREE.CircleGeometry(0.085, seg), M(0, hG + 0.33, -0.805, 0, Math.PI))); // soczewka
+  // 2.4.0: szczegóły — daszek obiektywu, pierścień i pokrętło ostrości, uchwyt na górze, panel boczny z przyciskami, wentylacja, bateria, kabel do skrzynki przyłączeniowej
+  { const d = 0.17, w1 = 0.15, w2 = 0.19, h1 = 0.13, h2 = 0.165, z0 = -0.72, P: number[] = [], sc = (a: number[], b: number[], c: number[], e: number[]) => P.push(...a, ...b, ...c, ...a, ...c, ...e, ...a, ...c, ...b, ...a, ...e, ...c), y = hG + 0.33; for (const [a, b] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]] as const) sc([a[0] * w1, y + a[1] * h1, z0], [b[0] * w1, y + b[1] * h1, z0], [b[0] * w2, y + b[1] * h2, z0 - d], [a[0] * w2, y + a[1] * h2, z0 - d]); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.computeVertexNormals(); obud.push(g); }
+  metal.push(ustaw(cyl(0.032, 0.032, 0.05, seg), M(0.165, hG + 0.3, -0.34, 0, 0, Math.PI / 2)), ustaw(cyl(0.022, 0.022, 0.04, seg), M(0.16, hG + 0.38, -0.5, 0, 0, Math.PI / 2))); // pokrętła ostrości i zbliżenia
+  metal.push(ustaw(box(0.03, 0.03, 0.3), M(0, hG + 0.515, -0.12))); for (const zz of [-0.25, 0.01]) metal.push(ustaw(box(0.03, 0.06, 0.03), M(0, hG + 0.48, zz))); // uchwyt
+  for (const s of [-1, 1]) { metal.push(ustaw(box(0.012, 0.17, 0.3), M(s * 0.124, hG + 0.31, 0.03))); for (let i = 0; i < 5; i++) obud.push(ustaw(box(0.012, 0.012, 0.2), M(s * 0.132, hG + 0.25 + i * 0.03, 0.03))); for (let i = 0; i < 4; i++) metal.push(ustaw(cyl(0.011, 0.011, 0.014, 8), M(s * 0.134, hG + 0.41, -0.06 + i * 0.05, 0, 0, Math.PI / 2))); }
+  obud.push(ustaw(box(0.17, 0.19, 0.09), M(0, hG + 0.31, 0.29))); // bateria
   for (const s of [-1, 1]) { metal.push(ustaw(cyl(0.012, 0.012, 0.6, 6), M(s * 0.14, hG + 0.12, 0.38, Math.PI / 2 + 0.16, s * 0.2))); obud.push(ustaw(cyl(0.02, 0.02, 0.13, 8), M(s * 0.187, hG + 0.082, 0.615, Math.PI / 2 + 0.16, s * 0.2))); } // drążki panoramy z uchwytami ku operatorowi
 }
 function skrzynia(metal: THREE.BufferGeometry[], obud: THREE.BufferGeometry[], baza: THREE.Matrix4) {
@@ -88,10 +94,14 @@ export function zbudujSprzetRealizacji(plan: PlanSprzetu, o: { lekka: boolean })
     if (k.rodzaj === "rusztowanie") { rusztowanie(metal, obud, b, k.y); statyw(metal, M(0, k.y + 0.03, 0).premultiply(b), o.lekka); }
     else statyw(metal, b, o.lekka);
   }
+  // kabel z kamery po trawie do skrzynki przyłączeniowej
+  plan.kamery.forEach((q) => { const sk = [...plan.skrzynie].sort((a, b) => Math.hypot(a.x - q.x, a.z - q.z) - Math.hypot(b.x - q.x, b.z - q.z))[0]; if (!sk || q.y > 0 || Math.hypot(sk.x - q.x, sk.z - q.z) > 4) return; const kr = new THREE.CatmullRomCurve3([new THREE.Vector3(q.x, H_GLOWICY, q.z), new THREE.Vector3(q.x + (sk.x - q.x) * 0.12, 0.5, q.z + (sk.z - q.z) * 0.12), new THREE.Vector3(q.x + (sk.x - q.x) * 0.3 + 0.12, 0.02, q.z + (sk.z - q.z) * 0.3), new THREE.Vector3(q.x + (sk.x - q.x) * 0.65 - 0.14, 0.02, q.z + (sk.z - q.z) * 0.65), new THREE.Vector3(sk.x, 0.12, sk.z)]); obud.push(new THREE.TubeGeometry(kr, 28, 0.011, 5)); });
   for (const s of plan.skrzynie) skrzynia(metal, obud, M(s.x, 0, s.z, 0, s.rotY));
   const gm: THREE.BufferGeometry[] = [], go: THREE.BufferGeometry[] = [], gs: THREE.BufferGeometry[] = [], n = plan.kamery.length; if (n) glowica(gm, go, gs, o.lekka);
-  const mm = new THREE.MeshStandardMaterial({ color: 0x2a2c30, metalness: 0.7, roughness: 0.42 }), mo = new THREE.MeshStandardMaterial({ color: 0x1a1b1e, metalness: 0.15, roughness: 0.6 }), ms = new THREE.MeshStandardMaterial({ color: 0x0a1424, metalness: 0.9, roughness: 0.08 });
-  const gl = n ? ([[gm, mm], [go, mo], [gs, ms]] as const).map(([geo, mat]) => { const m = new THREE.InstancedMesh(mergeGeometries(geo.map((x) => x.index ? x.toNonIndexed() : x)), mat, n); m.name = "glowiceKamer"; m.castShadow = !o.lekka; m.receiveShadow = !o.lekka; m.frustumCulled = false; g.add(m); for (const x of geo) x.dispose(); return m; }) : [];
+  const mm = new THREE.MeshStandardMaterial({ color: 0x565b63, metalness: 0.6, roughness: 0.42 }), mo = new THREE.MeshStandardMaterial({ color: 0x2c2e33, metalness: 0.15, roughness: 0.6 }), ms = new THREE.MeshStandardMaterial({ color: 0x0a1424, metalness: 0.9, roughness: 0.08 });
+  /* świecące: czerwona lampka nadawania z przodu i z tyłu, obraz w wizjerze (niebo, trawa, linia), odblask w soczewce */ const sw: THREE.BufferGeometry[] = [], barwa = (q: THREE.BufferGeometry, r: number, gg: number, b: number) => { const u = q.index ? q.toNonIndexed() : q, c = new Float32Array(u.getAttribute("position").count * 3); for (let i = 0; i < c.length; i += 3) c.set([r, gg, b], i); u.setAttribute("color", new THREE.BufferAttribute(c, 3)); return u; }, hh = H_GLOWICY;
+  if (n) sw.push(barwa(ustaw(box(0.035, 0.035, 0.03), M(0, hh + 0.63, 0.1)), 1, 0.05, 0.03), barwa(ustaw(new THREE.PlaneGeometry(0.19, 0.05), M(0, hh + 0.5625, 0.2225)), 0.42, 0.62, 0.8), barwa(ustaw(new THREE.PlaneGeometry(0.19, 0.065), M(0, hh + 0.505, 0.2225)), 0.16, 0.42, 0.14), barwa(ustaw(new THREE.PlaneGeometry(0.19, 0.006), M(0, hh + 0.52, 0.2232)), 0.85, 0.9, 0.85), barwa(ustaw(new THREE.CircleGeometry(0.03, 12), M(0.03, hh + 0.36, -0.8065, 0, Math.PI)), 0.35, 0.5, 0.68), barwa(ustaw(new THREE.CircleGeometry(0.012, 8), M(-0.035, hh + 0.3, -0.8066, 0, Math.PI)), 0.5, 0.42, 0.62));
+  const gl = n ? ([[gm, mm], [go, mo], [gs, ms], [sw, new THREE.MeshBasicMaterial({ vertexColors: true })]] as [THREE.BufferGeometry[], THREE.Material][]).map(([geo, mat]) => { const m = new THREE.InstancedMesh(mergeGeometries(geo.map((x) => x.index ? x.toNonIndexed() : x)), mat, n); m.name = "glowiceKamer"; m.castShadow = !o.lekka; m.receiveShadow = !o.lekka; m.frustumCulled = false; g.add(m); for (const x of geo) x.dispose(); return m; }) : [];
   /** obrót i-tej kamery (kąt w osi Y sceny; obiektyw ku −z) */
   const obroc = (i: number, kat: number) => { const k = plan.kamery[i]; if (!k) return; const mt = M(k.x, k.rodzaj === "rusztowanie" ? k.y + 0.03 : 0, k.z, 0, kat); for (const m of gl) { m.setMatrixAt(i, mt); m.instanceMatrix.needsUpdate = true; } };
   plan.kamery.forEach((k, i) => obroc(i, k.rotY)); g.userData.obrocKamere = obroc;

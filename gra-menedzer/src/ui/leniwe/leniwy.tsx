@@ -12,12 +12,16 @@ export function bladKawalka(e: unknown): boolean {
   return /dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError|Failed to fetch|Load failed|error loading/i.test(t);
 }
 
-/** Po wydaniu nowej wersji: raz na sesję przeładuj stronę, żeby pobrać nową paczkę (zamiast wiecznego kółka). */
-function przeladujRazDlaNowejWersji(): boolean {
+/** Po wydaniu nowej wersji: raz na sesję przeładuj stronę, żeby pobrać nową paczkę (zamiast wiecznego kółka).
+ *  2.2.1: tylko gdy serwer naprawdę ma inną wersję — chwilowy brak zasięgu nie wyrzuca już gracza na ekran ładowania. */
+async function przeladujRazDlaNowejWersji(): Promise<boolean> {
   try {
     if (typeof window === "undefined" || typeof navigator === "undefined" || navigator.onLine === false) return false;
     const k = "dziewiatka:przeladowanoPoBledzieKawalka";
     if (window.sessionStorage?.getItem(k)) return false;
+    const wlasna = (window as unknown as { __WERSJA_SW?: string }).__WERSJA_SW;
+    const j = await fetch("./wersja-gry.json?t=" + Date.now(), { cache: "no-store" }).then((o) => (o.ok ? o.json() : null), () => null) as { wersja?: string } | null;
+    if (!wlasna || !j?.wersja || j.wersja === wlasna) return false;
     window.sessionStorage?.setItem(k, String(Date.now()));
     window.location.reload();
     return true;
@@ -56,7 +60,7 @@ class Granica extends Component<{ zapas: ReactNode; naBlad: () => void; zPonowie
   componentDidCatch(e: unknown) {
     this.props.naBlad();
     // stara karta po wydaniu nowej wersji: brakujący kawałek → jedno przeładowanie strony pobiera nową wersję
-    if (bladKawalka(e)) przeladujRazDlaNowejWersji();
+    if (bladKawalka(e)) void przeladujRazDlaNowejWersji();
   }
   render() {
     if (!this.state.blad) return this.props.children;

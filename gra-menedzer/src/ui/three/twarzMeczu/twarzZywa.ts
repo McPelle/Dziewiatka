@@ -177,6 +177,10 @@ export interface TwarzZywa {
 }
 
 /** Sterownik twarzy żywej jednej osoby. */
+/** Uśmiech w kąciku ust spokojnej twarzy: `dna` — ile daje mimika osoby, `as` — różnica stron. Dawne 0,1 dla każdego unosiło kąciki wszystkim o 1 mm i prawie cała drużyna miała ten sam półuśmiech; z DNA zostaje ślad. */
+export const kacikSpoczynku = (dna: number, as: number): number => Math.max(0, dna * 0.35 + 0.02 + as);
+/** Różnica stron ust w spoczynku (z ziarna osoby). */
+export const asymetriaUst = (ziarno: number): number => (((ziarno * 13.1) % 1) - 0.5) * 0.06;
 export function twarzZywa(o: OpcjeZywej): TwarzZywa {
   const { p, uni } = o;
   const sm = o.skora as THREE.SkinnedMesh;
@@ -203,9 +207,9 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
   // jest spokojna: rozluźnienie (kąciki w poziomie, wargi lekko rozchylone, brwi odpuszczone — charakter z DNA zostaje, słabszy o ~45%),
   // oddech spoczynkowy w wargach i nozdrzach i powolny dryf brwi (twarz nigdy nie stoi). Wygasza się przy każdej emocji.
   // Deterministycznie z ziarna osoby (faza i tempo), bez Math.random.
-  const fazaS = (p.ziarno * 7.31) % 1, tempoS = 0.22 + ((p.ziarno * 3.77) % 1) * 0.1, asymS = (((p.ziarno * 13.1) % 1) - 0.5) * 0.06;
+  const fazaS = (p.ziarno * 7.31) % 1, tempoS = 0.22 + ((p.ziarno * 3.77) % 1) * 0.1, asymS = asymetriaUst(p.ziarno);
   let tS = fazaS * 40, spokS = 1;
-  /** uśmiech tej osoby w spoczynku (DNA i rozluźnienie z minaSpoczynkowa): dla niego liczy się domknięcie warg */ const minaSp = (() => { const m = morfyMimiki(p.mimika, {}); return { e_usmL: (m.e_usmL ?? 0) + 0.1 + asymS, e_usmP: (m.e_usmP ?? 0) + 0.1 - asymS }; })(), usmSp = Math.max(minaSp.e_usmL, minaSp.e_usmP);
+  /** uśmiech tej osoby w spoczynku (DNA i rozluźnienie z minaSpoczynkowa): dla niego liczy się domknięcie warg */ const minaSp = (() => { const m = morfyMimiki(p.mimika, {}); return { e_usmL: kacikSpoczynku(m.e_usmL ?? 0, asymS), e_usmP: kacikSpoczynku(m.e_usmP ?? 0, -asymS) }; })(), usmSp = Math.max(minaSp.e_usmL, minaSp.e_usmP);
   const minaSpoczynkowa = (w: Record<string, number>, e: EmocjaZywa, dt: number) => {
     tS += dt;
     const sila = (e.radosc ?? 0) + (e.zlosc ?? 0) + (e.smutek ?? 0) + (e.krzyk ?? 0) + (e.bol ?? 0) + (e.zdziwienie ?? 0) + (e.skupienie ?? 0) * 0.6 + (e.zmeczenie ?? 0) * 0.5;
@@ -214,8 +218,8 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
     const odd = 0.5 + 0.5 * Math.sin(tS * Math.PI * 2 * tempoS), dryf = Math.sin(tS * 0.53 + fazaS * 6.3) * 0.5 + Math.sin(tS * 0.21 + 1.7) * 0.5;
     const g = (n: string) => w[n] ?? 0;
     w.e_smutek = g("e_smutek") * (1 - 0.55 * k);
-    for (const n of ["e_brwiDL", "e_brwiDP", "e_zacisk"]) w[n] = g(n) * (1 - 0.45 * k);
-    w.e_usmL = g("e_usmL") + (0.1 + asymS) * k; w.e_usmP = g("e_usmP") + (0.1 - asymS) * k; // kąciki w poziomie, lekka asymetria osoby
+    w.e_zacisk = g("e_zacisk") * (1 - 0.45 * k); for (const n of ["e_brwiDL", "e_brwiDP"]) w[n] = g(n) * (1 - 0.7 * k); // brwi spokojnej twarzy bez gniewu (portrety: opadają na zewnątrz o 10°, u nas było 5°)
+    w.e_usmL = g("e_usmL") * (1 - k) + kacikSpoczynku(g("e_usmL"), asymS) * k; w.e_usmP = g("e_usmP") * (1 - k) + kacikSpoczynku(g("e_usmP"), -asymS) * k; // spokojna twarz jest neutralna, uśmiech wraca z emocją
     w.e_szczeka = g("e_szczeka") + (g4k ? 0.003 + 0.006 * odd : 0.035 + 0.02 * odd) * k; // w spoczynku oddech nosem, wargi zamknięte (szczęka modelu 4K opuszcza wargę o 30 mm na jednostkę: dawne 0,045 rozchylało usta każdemu o 1,4 mm)
     w.e_nozdrza = g("e_nozdrza") + 0.08 * odd * k;
     w.e_mruzL = g("e_mruzL") + 0.07 * k; w.e_mruzP = g("e_mruzP") + 0.07 * k; // miękkie spojrzenie: dolna powieka odrobinę w górę (bez „wytrzeszczu”)

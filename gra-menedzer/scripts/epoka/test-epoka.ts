@@ -81,7 +81,7 @@ function symuluj(scNazwa: string): Wynik {
     const cal = `${t.naglowek} ${t.lead}`;
     if (JSON.stringify(t) !== JSON.stringify(t2)) bledy.push(`tekst niedeterministyczny: ${t.naglowek}`);
     if (/undefined|NaN|\[object|\$\{/.test(cal)) bledy.push(`dziura w tekście: ${cal}`);
-    if (PRAWDZIWE_MARKI.test(cal.replace(/PKO BP|Betclic|KEEZA|Keeza|TEXOM|Unisport|R-GOL\.com|Decathlon|JAKO|InterHall|Superscore|Eurokan|Eurotech|Majer|Instal Max|MAGIC SPORT|Football World/g, ""))) bledy.push(`prawdziwa marka w tekście: ${cal}`);
+    if (PRAWDZIWE_MARKI.test(cal.replace(/Fair Play (?=\p{Lu})|PKO BP|Betclic|KEEZA|Keeza|TEXOM|Unisport|R-GOL\.com|Decathlon|JAKO|InterHall|Superscore|Eurokan|Eurotech|Majer|Instal Max|MAGIC SPORT|Football World/gu, ""))) bledy.push(`prawdziwa marka w tekście: ${cal}`); // „Fair Play Kutno”, „Fair Play Złotów”: prawdziwe kluby, nie operator Play
     if (ZAKAZANE_MEDIA.test(cal.replace(/KTS Weszł\S+/g, "KTS"))) bledy.push(`prawdziwe medium: ${cal}`);
     kronika.push(`[${t.kiedy}] ${t.ikona} ${t.naglowek} — ${t.lead} (${t.medium})`);
   }

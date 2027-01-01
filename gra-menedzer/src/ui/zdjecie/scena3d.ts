@@ -19,7 +19,10 @@ import { nogiZawodnika } from "../../engine/kompletMeczowy";
 import { opaskaKapitana3D } from "../three/wyglad3d2110";
 import { kolorNapisow, kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, RZUT, ukladPiersi, wlaczRekawy } from "../three/wzorStroju";
 import { zwolnijScene } from "../three/sprzatanie";
-import { nowyTakt, przygotujRender, ustawRozmiar, zRendererem } from "../obraz3d/renderer";
+import { oddajZasoby, oddechPracy, przygotujRender, ustawRozmiar, zRendererem } from "../obraz3d/renderer";
+import { hakiKlatki, zamrozKsztalty } from "../obraz3d/zamrozKsztalty";
+import { mapyDoKadru } from "../obraz3d/mapyDoKadru";
+import { wlosyDoObrazka, zapomnijWlosyObrazkow } from "../three/wlosy/wlosyModelu";
 import { poGpu } from "../obraz3d/gpu";
 import { rysujTloStadionu } from "./tloStadionu";
 export { odciskProjektu } from "../obraz3d/odcisk";
@@ -113,8 +116,9 @@ function obraz(uri: string | null): Promise<HTMLImageElement | null> {
 }
 function teksturaTrybuny(we: WejscieZdjecia3D, herb: HTMLImageElement | null, sz: number, wy: number, banerDo: number): THREE.CanvasTexture {
   // tło 2048 px na szerokość przy dużym zdjęciu (DPR 3), inaczej 1536 — krzesełka trybuny bez rozmycia
-  const c = document.createElement("canvas"); c.width = Math.max(rozmiar4k(we.szer > 1400 ? 2048 : 1536, wy / sz), zrodlo4k(wy / sz)); /* 2.1.18: 4K — do 4096 px */ c.height = Math.round(c.width * wy / sz); const g = c.getContext("2d")!;
-  const W = c.width, H = c.height, [k1, k2] = we.kolory;
+  // malowane w układzie W × H jak dotąd (2.1.18: 4K — do 4096 px), a płótno ma najwyżej dwa razy gęściej niż gotowe zdjęcie (2.3.0: 4096 px przy zdjęciu 808 px karta i tak pomniejszała)
+  const c = document.createElement("canvas"), W = Math.max(rozmiar4k(we.szer > 1400 ? 2048 : 1536, wy / sz), zrodlo4k(wy / sz)), H = Math.round(W * wy / sz), sk = Math.min(1, (2 * we.szer) / W);
+  c.width = Math.round(W * sk); c.height = Math.round(H * sk); const g = c.getContext("2d")!, [k1, k2] = we.kolory; g.scale(c.width / W, c.height / H);
   let tloStadionu = false;
   if (we.stadion) { try { rysujTloStadionu(g, W, H, W / sz, we.stadion, we.kolory); tloStadionu = true; } catch { tloStadionu = false; } }
   if (!tloStadionu) { // zapas: trybuna w barwach klubu
@@ -130,7 +134,7 @@ function teksturaTrybuny(we: WejscieZdjecia3D, herb: HTMLImageElement | null, sz
   if (herb) { const s = bh * 0.8, a = herb.naturalWidth / Math.max(1, herb.naturalHeight); const w = a > 1 ? s : s * a, h = a > 1 ? s / a : s; g.drawImage(herb, tx + (s - w) / 2, by + (bh - h) / 2, w, h); tx += s + bw * 0.03; }
   const kolT = jasnosc(mieszaj(k1, "#000000", 0.2)) > 0.6 ? "#111111" : "#ffffff";
   const maxW = bx + bw - tx - bw * 0.04;
-  const linia = (t: string, rozm: number, y: number, kol: string) => { g.font = `900 ${rozm}px 'Arial Black', Arial, sans-serif`; g.fillStyle = kol; g.textBaseline = "middle"; const w = g.measureText(t).width; g.save(); g.translate(tx, y); if (w > maxW) g.scale(maxW / w, 1); g.fillText(t, 0, 0); g.restore(); };
+  const linia = (t: string, rozm: number, y: number, kol: string) => { g.font = `900 ${rozm}px 'Arial Black', Arial, sans-serif`; g.fillStyle = kol; g.textAlign = "left"; /* tło stadionu zostawia wyśrodkowanie: herb zasłaniał nazwę klubu i sezon */ g.textBaseline = "middle"; const w = g.measureText(t).width; g.save(); g.translate(tx, y); if (w > maxW) g.scale(maxW / w, 1); g.fillText(t, 0, 0); g.restore(); };
   linia(we.klubNazwa.toLocaleUpperCase("pl-PL"), bh * 0.32, by + bh * 0.38, kolT);
   linia(`SEZON ${we.podpisSezonu}${we.podpisLigi ? " · " + we.podpisLigi : ""}`, bh * 0.16, by + bh * 0.72, mieszaj(kolT, k1, 0.25));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -142,7 +146,7 @@ function teksturaMurawy(): THREE.CanvasTexture {
 }
 
 /** Render progresywny: chce() — czy ktoś czeka (okno otwarte), daj(uri) — obraz w niskiej rozdzielczości przed pełnym. */
-export interface PodgladZdjecia { chce: () => boolean; daj: (uri: string) => void }
+export interface PodgladZdjecia { chce: () => boolean; daj: (uri: string) => void; /** czy ktoś jeszcze czeka na zdjęcie (2.3.0: zamknięte okno przerywa ustawianie drużyny) */ potrzebne?: () => boolean }
 
 // sztab: buty treningowe / halówki w neutralnych kolorach (czarne, grafitowe, białe, granatowe) — nie korki meczowe
 const BUTY_SZTABU = ["#16181c", "#16181c", "#3a3d44", "#e9e9e6", "#1d2638"];
@@ -185,7 +189,19 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
     ];
     const polSzer = Math.max(polSzerokosci(nT, nS, nP), Math.max(...pozycje.map((p) => Math.abs(p.x))) + 0.42);
 
+    // kamera: teleobiektyw z kilku metrów, lekko z góry; dół kadru = stopy pierwszego rzędu, nad głowami zostaje miejsce na baner
+    const aspekt = we.szer / we.wys, fov = 24;
+    const cam = new THREE.PerspectiveCamera(fov, aspekt, 0.5, 80);
+    const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspekt);
+    const D = polSzer / Math.tan(hfov / 2) + RZ.przod.z + 0.3;
+    const ndcY = (p: THREE.Vector3) => p.clone().project(cam).y;
+    const stopy = new THREE.Vector3(0, 0, RZ.przod.z + 0.55);
+    let lo = -1, hi = 3; // wysokość punktu celowania: bisekcja, aż stopy pierwszego rzędu trafią w 93% wysokości kadru
+    for (let i = 0; i < 24; i++) { const ty = (lo + hi) / 2; cam.position.set(0, 2.45, D); cam.lookAt(0, ty, 0); cam.updateMatrixWorld(); if (ndcY(stopy) < -0.86) hi = ty; else lo = ty; }
     // ——— postacie (w kawałkach po kilka — interfejs nie zamarza na telefonie) ———
+    // 2.3.0 (pamięć telefonu): zdjęcie to jedna chwila. Osoba dostaje budowę, pozę i uśmiech, a gdy powstaje następna, jej 81–105 kształtów na siatkę składa się w jeden i znika z pamięci razem z włosami.
+    // Dotąd 25 osób leżało na karcie z kompletem kształtów: 770–830 MB, także na najsłabszym telefonie — Safari zamykało grę przy otwarciu zdjęcia. Teraz rozmiar tekstur też jest dobrany do zdjęcia (osoba ma na nim ok. 80 px szerokości).
+    let doZamrozenia: Postac | null = null; const zamroz = () => { const q = doZamrozenia; doZamrozenia = null; if (!q) return; mapyDoKadru(q.g, true); wlosyDoObrazka(() => zamrozKsztalty(renderer, scena, cam, q.g)); zapomnijWlosyObrazkow(); };
     const postacie: { p: Postac; rzad: string; stoiSztab: boolean }[] = [];
     let n = 0;
     for (const { m, x, rzad } of pozycje) {
@@ -200,8 +216,8 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
         // getra, getry wg zwyczaju z DNA (nagolennik pod getrem), buty z kompletu meczowego
         const ub = (() => { try { return ubiorZawodnika({ id: o.id, dna: z?.dna, wiek: z?.wiek, kraj: o.kraj, wzrost: z?.wzrost }, { temp: 18, organizator: "PZPN", poziom: we.poziom }, { koszulka: km.baza, dodatek: km.dodatek, wzor: km.k.wzor, spodenki: km.spodenki, getry: km.getry, producent: we.sponsorzy?.producent }, br ? "bramkarz" : "pole"); } catch { return null; } })();
         const bt = ub?.nogi?.buty ?? (() => { try { return nogiZawodnika({ id: o.id, dna: z?.dna, wiek: z?.wiek }, { temp: 16, poziom: we.poziom }, km.getry, br).buty; } catch { return null; } })(); // korki z kompletu meczowego (jak w meczu)
-        p = stworzPostac({ ...w, ...(bt ? { buty: bt.kolor, butyAkcent: bt.akcent, korki: bt.korki, butyWzor: bt.wzor } : {}), koszulka: km.baza, dodatek: km.dodatek, wzor: km.k.wzor, spodenki: km.spodenki, getry: km.getry, nr: 0, nazwisko: o.nazwisko, seed: h % 997, model: true,
-          projekt: projektZawodnika(km, o.numer), sponsor: we.sponsorzy?.piers, sponsorzy: we.sponsorzy, dlugiRekaw: br, rekawiceBr: br ? { akcent: ub?.rekawiczki?.akcent, dlon: ub?.rekawiczki?.dlon, napis: ub?.rekawiczki?.napis ?? undefined } : undefined, rekawiceMarka: ub?.rekawiczki?.marka, rekawiczki: br ? (ub?.rekawiczki?.kolor ?? kolorKontrastowy([RAKIWICE[h % RAKIWICE.length]], [km.baza])) : undefined, lajkry: ub?.lajkry?.kolor, skarpety: ub?.skarpety.kolor, skarpetyStyl: ub?.skarpety.styl, skarpetyTasma: ub?.skarpety.tasma });
+        p = wlosyDoObrazka(() => stworzPostac({ ...w, ...(bt ? { buty: bt.kolor, butyAkcent: bt.akcent, korki: bt.korki, butyWzor: bt.wzor } : {}), koszulka: km.baza, dodatek: km.dodatek, wzor: km.k.wzor, spodenki: km.spodenki, getry: km.getry, nr: 0, nazwisko: o.nazwisko, seed: h % 997, model: true,
+          projekt: projektZawodnika(km, o.numer), sponsor: we.sponsorzy?.piers, sponsorzy: we.sponsorzy, dlugiRekaw: br, rekawiceBr: br ? { akcent: ub?.rekawiczki?.akcent, dlon: ub?.rekawiczki?.dlon, napis: ub?.rekawiczki?.napis ?? undefined } : undefined, rekawiceMarka: ub?.rekawiczki?.marka, rekawiczki: br ? (ub?.rekawiczki?.kolor ?? kolorKontrastowy([RAKIWICE[h % RAKIWICE.length]], [km.baza])) : undefined, lajkry: ub?.lajkry?.kolor, skarpety: ub?.skarpety.kolor, skarpetyStyl: ub?.skarpety.styl, skarpetyTasma: ub?.skarpety.tasma }));
         if (ub) try { warstwyPoUtworzeniu(p.rig, ub); } catch { /* model bez rig */ }
         const kosz = p.rig?.stroj?.kosz;
         if (km.rekawy && kosz) wlaczRekawy(kosz, km.rekawy, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
@@ -211,8 +227,8 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
         const odzSztabu = { marka: we.sponsorzy?.producent ?? producentOdziezy({ koszulka: we.pole.baza, dodatek: we.pole.dodatek ?? we.pole.baza, spodenki: we.pole.dodatek ?? we.pole.baza, getry: we.pole.baza }), herb: we.herb ?? undefined, nazwa: we.klubNazwa };
         // trener: ubiór z generatora ubioru (garnitur / polo / dres klubowy wg szczebla; sesja zdjęciowa latem) — ui/ubiorSztabu3d.ts
         const s = m.p, ub = s.funkcja === "trener" ? (() => { try { const o = opcjePostaciSztabu(ubiorSztabuZBarw(we.poziom ?? 5, we.kolory, we.pole, "trener", s.klucz, 21), odzSztabu); return { koszulka: o.koszulka, dodatek: o.dodatek, wzor: o.wzor, spodenki: o.spodenki, getry: o.getry, odziez: o.odziez }; } catch { return { ...strojSztabu(s.funkcja, we), odziez: odzSztabu }; } })() : { ...strojSztabu(s.funkcja, we), odziez: odzSztabu };
-        p = stworzPostac({ ...ub, buty: BUTY_SZTABU[hasz(s.klucz + "|buty") % BUTY_SZTABU.length], dna: s.dna, budowa: s.budowa, rola: s.funkcja === "trener" ? "trener" : "sztab", osoba: s.klucz, nr: 0, seed: hasz(s.klucz) % 997, model: true, cywil: true, dlugiRekaw: true,
-          twarzOs: { dna: s.dna, seed: `${imieINazwisko(s)}`.trim(), wiek: s.wiek, kraj: s.kraj, rola: s.funkcja === "trener" ? "trener" : "sztab" } });
+        p = wlosyDoObrazka(() => stworzPostac({ ...ub, buty: BUTY_SZTABU[hasz(s.klucz + "|buty") % BUTY_SZTABU.length], dna: s.dna, budowa: s.budowa, rola: s.funkcja === "trener" ? "trener" : "sztab", osoba: s.klucz, nr: 0, seed: hasz(s.klucz) % 997, model: true, cywil: true, dlugiRekaw: true,
+          twarzOs: { dna: s.dna, seed: `${imieINazwisko(s)}`.trim(), wiek: s.wiek, kraj: s.kraj, rola: s.funkcja === "trener" ? "trener" : "sztab" } }));
       }
       const h = hasz(`${x}|${rzad}`) / 4294967296;
       // pozy (studio ruchu: ustawPozeZdjecia — od razu, bez pozy T): górny rząd ręce za plecami, środkowy stoi, pierwszy siedzi;
@@ -225,8 +241,11 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
       p.twarzM?.ustawEmocje({ radosc: 0.3 + h * 0.35 }, 0.05); // „uśmiech do zdjęcia”, każdy trochę inaczej
       p.g.traverse((x) => { const mm = x as THREE.Mesh; if (!mm.isMesh) return; if (mm.geometry instanceof THREE.CircleGeometry && !mm.userData?.czesc) { mm.visible = false; return; } mm.castShadow = true; mm.receiveShadow = true; }); // prawdziwy cień zamiast plamy
       scena.add(p.g); postacie.push({ p, rzad, stoiSztab: m.typ === "sztab" && !siedzi });
-      if (++n % 6 === 0) await klatka(); else await nowyTakt(); // 2.1.24 (sesja 2): oddech po każdej postaci (jedno zadanie = jedna postać, nie 6: było ok. 5 s na słabym telefonie); klatki co 6 jak dotąd
+      const ta = p; wlosyDoObrazka(() => hakiKlatki(renderer, scena, cam, ta.g)); zamroz(); doZamrozenia = p; // pierwsza „klatka” tej osoby (uśmiech rusza), a poprzednia ma już gotową minę
+      if (podglad?.potrzebne && !podglad.potrzebne()) return null; // okno zamknięte
+      if (++n % 6 === 0) await klatka(); else await oddechPracy(); // 2.1.24 (sesja 2): oddech po każdej postaci (jedno zadanie = jedna postać, nie 6: było ok. 5 s na słabym telefonie); klatki co 6 jak dotąd
     }
+    await new Promise((ok) => setTimeout(ok, 60)); zamroz(); // uśmiech ostatniej osoby dochodzi przez ok. 50 ms
     odc("postacie");
 
     // ——— ławka, podest, piłka kapitana, tło, murawa ———
@@ -239,15 +258,6 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
       const mp = we.pilka ? materialPilki(we.pilka, { zima: false, jakosc: 3, lekka: false }) : (() => { const tp = new THREE.TextureLoader().load(PILKA_TEX); tp.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: tp, roughness: 0.5 }); })();
       const pil = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), mp); pil.position.set(kap.x, 0.11, RZ.przod.z + 0.52); pil.rotation.set(0.4, 0.8, 0); scena.add(pil); }
 
-    // kamera: teleobiektyw z kilku metrów, lekko z góry; dół kadru = stopy pierwszego rzędu, nad głowami zostaje miejsce na baner
-    const aspekt = we.szer / we.wys, fov = 24;
-    const cam = new THREE.PerspectiveCamera(fov, aspekt, 0.5, 80);
-    const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspekt);
-    const D = polSzer / Math.tan(hfov / 2) + RZ.przod.z + 0.3;
-    const ndcY = (p: THREE.Vector3) => p.clone().project(cam).y;
-    const stopy = new THREE.Vector3(0, 0, RZ.przod.z + 0.55);
-    let lo = -1, hi = 3; // wysokość punktu celowania: bisekcja, aż stopy pierwszego rzędu trafią w 93% wysokości kadru
-    for (let i = 0; i < 24; i++) { const ty = (lo + hi) / 2; cam.position.set(0, 2.45, D); cam.lookAt(0, ty, 0); cam.updateMatrixWorld(); if (ndcY(stopy) < -0.86) hi = ty; else lo = ty; }
     // tło: płaszczyzna dokładnie w kadrze na głębokości zTla (od murawy do górnej krawędzi kadru)
     const zTla = -2.6;
     const naTle = (ny: number) => { const v = new THREE.Vector3(0, ny, 0.5).unproject(cam).sub(cam.position); const s = (zTla - cam.position.z) / v.z; return cam.position.y + v.y * s; };
@@ -266,7 +276,6 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
     // ——— kompilacja shaderów (równolegle, jeśli przeglądarka umie) i jedna klatka ———
     await przygotujRender(renderer, scena, cam, 12); // 2.1.23: tekstury, shadery i siatki w krótkich zadaniach
     odc("shadery");
-    await klatka(); // mimika (uśmiech) dochodzi w czasie — co najmniej jedna klatka od stworzenia ostatniej postaci
     // render progresywny: gdy ktoś czeka na zdjęcie (okno otwarte), najpierw szybka klatka w niskiej rozdzielczości
     // (ta sama scena i skompilowane shadery — koszt to tylko piksele), potem pełna
     if (podglad?.chce()) {
@@ -280,7 +289,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
       await klatka(); // przeglądarka pokazuje podgląd, zanim zajmiemy ją pełną klatką
       ustawRozmiar(renderer, pelny[0], pelny[1]);
     }
-    await nowyTakt(); renderer.render(scena, cam);
+    await oddechPracy(); renderer.render(scena, cam);
     odc("render");
     await poGpu(renderer.getContext(), 15000); // pełna klatka (cienie, ~25 postaci): wątek wolny, gdy GPU rysuje — odczyt już bez czekania
     odc("gpu");
@@ -294,6 +303,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
     return { uri: URL.createObjectURL(wynik), czasy, blob: wynik };
   } finally {
     try { zwolnijScene(scena); } catch { /* */ }
+    oddajZasoby(); ustawRozmiar(renderer, 2, 2); zapomnijWlosyObrazkow(); // 2.3.0: karta i bufor zdjęcia wolne od razu (tekstury schowane w uniformach zostawały do końca kontekstu)
   }
   });
 }

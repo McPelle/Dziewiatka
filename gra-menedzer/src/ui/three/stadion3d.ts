@@ -13,7 +13,7 @@ import { BETON_PH_TEX, BLACHA_PH_TEX } from "./zasoby/konstrukcjePHDane"; // ses
 import { BLACHA_TRAPEZ_TEX, BLACHA_TRAPEZ_FAL } from "./zasoby/blachaTrapezDane"; // sesja 7: profil blachy trapezowej spodu dachów (ambientCG, CC0)
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
-import { barwyKlubu } from "../../data/barwy";
+import { barwyKlubu, podobneBarwy } from "../../data/barwy";
 import { pojemnoscObiektu } from "../../data/obiektyDomowe";
 import { BRYLY_STADIONOW } from "../../data/brylyStadionow";
 import { WSPOLNE_STADIONY } from "../../data/ksztaltyStadionow";
@@ -39,13 +39,13 @@ import { dodajSponsorowStadionu, ledBand, planBand, rotacjaBand, sponsorzyBand }
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
-import { GLSL_RUCH, U_CIEN, geometriaKibica3D, wybierzListe, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
+import { GLSL_RUCH, U_CIEN, U_LATA, geometriaKibica3D, wybierzListe, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
 import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, rozroznijSasiadow, ubiorKibica, uniformyBarw, wielkoscMlyna, zimaZDaty, type BarwyKadryKibicow, type TypKibica } from "./zasoby/ubiorKibicow";
 import { kulturaTrybun } from "../../engine/flagi";
 import { dataGry } from "../../engine/extranet";
 import { dnaTla, profilWygladu } from "../../engine/dna";
 import { nrKibicaMlyna, osobaTla } from "../../engine/budowaGra";
-import { plecTla } from "../../engine/generatorStarzenia/tlo";
+import { plecTla, ustawSezonWidowni } from "../../engine/generatorStarzenia/tlo";
 
 export { DL, SZ, ustawWymiaryBoiska } from "./trybuny3d";
 /** Wyposażenie boiska, które WOLNO postawić w pasie bezpieczeństwa wokół pola gry (bramki, chorągiewki, ławki rezerwowych,
@@ -326,7 +326,7 @@ export interface OpcjeStadionu { /** budowa w krokach (scena meczu: Stadion3D.kr
   /** rodzaj tablicy wyników z oprawy szczebla meczu (realizmMeczu) — brak: z DNA obiektu */ tablica?: "telebim" | "elektroniczna" | "reczna" | "brak";
   /** mecz reprezentacji: barwy i koszulki kibiców gospodarzy i gości (ui/kibice/ubiorKadry) */ kadry?: [BarwyKadryKibicow | undefined, BarwyKadryKibicow | undefined];
   /** kibice gości w sektorze gości (róg trybuny za bramką gości): barwy i liczba — reagują osobno (emocje gości) */ goscie?: { kolory: [string, string]; /** mecz z kosą: szerszy pas buforowy */ kosa?: boolean; ile: number; /** P6: kibice reprezentacji — prawdziwa flaga państwa na kijach */ kraj?: string; /** mecz zgody: kibice obu klubów przemieszani w młynie, klatka gości pusta */ razem?: boolean };
-  /** 2.2.0: grupy zgód i układów wspierające gospodarzy (w młynie) i gości (w ich sektorze) — w barwach swoich klubów */ przyjaciele?: { dom: [string, string][]; gosc: [string, string][] } }
+  /** 2.2.0: grupy zgód i układów wspierające gospodarzy (w młynie) i gości (w ich sektorze) — w barwach swoich klubów */ przyjaciele?: { dom: [string, string][]; gosc: [string, string][]; /** ZG2: ilu przyjechało z każdej ekipy */ ileDom?: number[]; ileGosc?: number[] } }
 /** Bieżące zachowanie trybun (Mecz3D → stadion): emocje gości, doping w rytmie, „och”, gwizdy. */
 export interface ReakcjeTrybun { emG?: number; doping?: number; dopingG?: number; takt?: number; och?: number; gwizdy?: number }
 const OS_Y = new THREE.Vector3(0, 1, 0);
@@ -523,6 +523,7 @@ export { mrozDachu } from "./dachMroz";
 export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): Stadion3D {
   // budowa jako generator: te same instrukcje w tej samej kolejności (to samo losowanie r()), przerwy tylko między działami —
   // bez wKrokach wszystko od razu (wynik bit w bit jak dotąd); z wKrokach pierwszy dział od razu, reszta w Stadion3D.kroki
+  U_LATA.value = ustawSezonWidowni(s?.sezon); // ST2: ta sama osoba na tym samym miejscu, co sezon o rok starsza
   const wynik = {} as Stadion3D, gen = budujStadion(s, klub, o, wynik), ms: Record<string, number> = {};
   const krok = (): boolean => { const t0 = performance.now(); const r = gen.next(); const nazwa = r.done ? "koniec" : r.value; ms[nazwa] = Math.round((ms[nazwa] ?? 0) + performance.now() - t0); return !r.done; };
   if (typeof window !== "undefined") (window as unknown as { __stadionKrokiMs?: Record<string, number> }).__stadionKrokiMs = ms; // diagnostyka (studio): czasy działów ostatniej budowy
@@ -744,7 +745,8 @@ if ((vRodzaj < 0.5 && vRodzaj > -5.0) || (vRodzaj > 1.5 && vRodzaj < 500.0)) dif
   if (ile > 0) {
     // ubiór tłumu (zasoby/ubiorKibicow.ts): barwy klubu i gości w uniformach materiału; pora roku z daty gry (studio pogody
     // nadpisuje ją potem temperaturą dnia meczu — pogodaSwiatlo/sezon3d.ts)
-    const [kibD1, kibD2] = o.kadry?.[0]?.k ?? [kol1, kol2], barwyU = uniformyBarw(kibD1, kibD2, o.goscie?.kolory, o.kadry); // mecz kadr: barwy i koszulki reprezentacji
+    const resztaP = { dom: [...(o.przyjaciele?.ileDom ?? (o.przyjaciele?.dom ?? []).map(() => 40))], gosc: [...(o.przyjaciele?.ileGosc ?? (o.przyjaciele?.gosc ?? []).map(() => 40))] };
+    const [kibD1, kibD2] = o.kadry?.[0]?.k ?? [kol1, kol2], barwyU = uniformyBarw(kibD1, kibD2, o.goscie?.kolory, o.kadry, o.kadry?.[0] ? undefined : o.goscie?.razem ? [o.goscie.kolory, [kibD1, kibD2]] : [o.przyjaciele?.dom[0], o.przyjaciele?.gosc[0]]); // mecz kadr: barwy i koszulki reprezentacji
     { let d = new Date(); try { if (s) d = dataGry(s); } catch { /* podgląd bez stanu gry */ } U_UBIOR.uZima.value = zimaZDaty(d); U_UBIOR.uCzapki.value = czapkiZDaty(d); }
     const geoK = new THREE.PlaneGeometry(0.6, 1.2), matK = materialKibica(U_LOD_SPRITE, barwyU);
     // bliski poziom szczegółu: kibic 3D (pełna grafika) — ta sama pozycja, kolor i DNA co sylwetka z atlasu
@@ -850,8 +852,10 @@ if ((vRodzaj < 0.5 && vRodzaj > -5.0) || (vRodzaj > 1.5 && vRodzaj < 500.0)) dif
         const kand = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3] > 0).sort((p, q) => (baza[p * 3 + 2] + baza[p * 3 + 1] * 0.5) - (baza[q * 3 + 2] + baza[q * 3 + 1] * 0.5));
         for (const i of kand) { if (ile >= o.goscie.ile) break; aGosc[i] = 1; const u = ubiorKibica(dnaK[i], o.goscie.kolory[0], o.goscie.kolory[1], { gosc: true, kadra: !!o.kadry?.[1] }); im.setColorAt(i, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, i * 3); ile++; }
       }
-      // zgody i układy: zwarte grupki po ok. 3 m w barwach swojego klubu — ok. co szósta grupka młyna i sektora gości (MODEL: udział bez źródła)
-      if (o.przyjaciele) for (let i = 0; i < n; i++) { const g = aGosc[i] === 1 && !o.goscie?.razem, l = g ? o.przyjaciele.gosc : typy[i] === "mlyn" && !aGosc[i] ? o.przyjaciele.dom : []; if (!l.length) continue; const h = rng(`${klub.nazwa}:zgoda:${z.klucz}:${Math.floor(baza[i * 3] / 3)}:${Math.floor(baza[i * 3 + 2] / 3)}`), q = h(); if (q < 0.17) { const b = l[Math.floor(h() * l.length)]; barwyOs.set(i, b); ubierz(i, b, g); } }
+      // zgody i układy: każda ekipa stoi razem, tylu ludzi, ilu przyjechało (ZG2), w barwach swojego klubu; miejsce w sektorze stałe dla meczu
+      if (o.przyjaciele) for (const [l, ile, g] of [[o.przyjaciele.dom, resztaP.dom, false], [o.przyjaciele.gosc, resztaP.gosc, true]] as const) { if (!l.length || (g && o.goscie?.razem)) continue; const m = Array.from({ length: n }, (_, i) => i).filter((i) => (g ? aGosc[i] === 1 : typy[i] === "mlyn" && !aGosc[i])); if (!m.length) continue;
+        l.forEach((b, e) => { if (ile[e] <= 0) return; const h = rng(`${klub.nazwa}:zgoda:${z.klucz}:${g}:${b.join()}:${e}`), wolne = m.filter((i) => !barwyOs.has(i)); if (!wolne.length) return; const a = wolne[Math.floor(h() * wolne.length)], d = (i: number) => (baza[i * 3] - baza[a * 3]) ** 2 + ((baza[i * 3 + 1] - baza[a * 3 + 1]) * 1.6) ** 2 + (baza[i * 3 + 2] - baza[a * 3 + 2]) ** 2; for (const i of wolne.sort((p, q) => d(p) - d(q)).slice(0, Math.min(ile[e], Math.round(m.length * 0.5)))) { barwyOs.set(i, b); ubierz(i, b, g); ile[e]--; } (grupa.userData.ekipy ??= []).push({ gosc: g, nr: e, x: baza[a * 3], y: baza[a * 3 + 1], z: baza[a * 3 + 2] }); });
+        if (typeof window !== "undefined") (window as unknown as { __wsparcie3d?: unknown }).__wsparcie3d = { ekipy: grupa.userData.ekipy, zostaloDom: [...resztaP.dom], zostaloGosc: [...resztaP.gosc], gdzie: [...((window as unknown as { __wsparcie3d?: { gdzie?: number[][] } }).__wsparcie3d?.gdzie ?? []), ...[...barwyOs.keys()].slice(0, 400).filter((_, q) => q % 40 === 0).map((i) => [baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2]].map((v) => +v.toFixed(1)))] }; } // diagnostyka zrzutów
       if (im.instanceColor) im.instanceColor.needsUpdate = true; (gK.getAttribute("aKurtka") as THREE.InstancedBufferAttribute).needsUpdate = true;
       if (im.instanceColor) { rozroznijSasiadow({ n, poz: baza, dna: aDna, koszulka: im.instanceColor.array as Float32Array, kurtka: aKurtka, kadra: (i) => o.kadry?.[aGosc[i] ? 1 : 0]?.wzor ?? 0, barwy: (i) => barwyOs.get(i) ?? (aGosc[i] && o.goscie ? o.goscie.kolory : [kibD1, kibD2]), pomin: (i) => typy[i] === "bojowka",
         nowy: (i, los) => (barwyOs.has(i) ? ubiorKibica(dnaTla("kibic", `${klub.nazwa}:${z.klucz}:s${los}`, i), barwyOs.get(i)![0], barwyOs.get(i)![1], { gosc: !!aGosc[i] }) : aGosc[i] && o.goscie ? ubiorKibica(dnaTla("kibic", `${klub.nazwa}:${z.klucz}:s${los}`, i), o.goscie.kolory[0], o.goscie.kolory[1], { gosc: true, kadra: !!o.kadry?.[1] }) : ubiorKibica(dnaTla("kibic", `${klub.nazwa}:${z.klucz}:s${los}`, i), kibD1, kibD2, { kadra: !!o.kadry?.[0], mlyn: typy[i] === "mlyn", typ: typy[i] })) }); im.instanceColor.needsUpdate = true; }
@@ -884,16 +888,17 @@ if ((vRodzaj < 0.5 && vRodzaj > -5.0) || (vRodzaj > 1.5 && vRodzaj < 500.0)) dif
       // szalik tylko u zajętego, widocznego kibica (uwaga koordynatora, zrzuty sesji 3: szaliki „nad pustymi miejscami”): indeksy
       // bez powtórzeń i rosnąco — liczba rysowanych = szaliki osób o indeksie < bieżącej liczby kibiców (wychodzenie, schowany górny poziom)
       const ileSz0 = Math.round(n * (mlyn ? 0.6 : 0.12)); // poza młynem szalik ma co ósmy kibic
-      const szalIdx = (() => { const zb = new Set<number>(); for (let p = 0; p < ileSz0; p++) zb.add(Math.floor(r() * n)); for (const i of zb) if (typy[i] === "bojowka" || typy[i] === "vip") zb.delete(i); return Int32Array.from([...zb].sort((a, b) => a - b)); })(); // tyle samo losowań co dawniej (dalsza losowość stadionu bez zmian)
+      const szalIdx = (() => { const zb = new Set<number>(); for (let p = 0; p < ileSz0; p++) zb.add(Math.floor(r() * n)); for (const i of zb) if (typy[i] === "bojowka" || typy[i] === "vip") zb.delete(i); for (const i of barwyOs.keys()) zb.add(i); /* ZG3: w ekipie zgody szalik ma każdy */ return Int32Array.from([...zb].sort((a, b) => a - b)); })(); // tyle samo losowań co dawniej (dalsza losowość stadionu bez zmian)
       const ileSz = szalIdx.length;
       let szal: THREE.InstancedMesh | undefined;
+      const szalEkipy = (b: [string, string] | undefined, g: boolean): [string, string] | undefined => (b && podobneBarwy(b[0], g && o.goscie ? o.goscie.kolory[0] : kibD1) ? [b[1], b[0]] : b); // te same barwy co gospodarze: szalik z odwróconym tłem
       if (ileSz && !o.lekka) {
         // szalik: gruby (17 cm), oświetlony, w pasy barw klubu z frędzlami na końcach
         // szalik w sektorze gości — w barwach gości (kolor instancji = barwa 1, aK2 = pasy i frędzle)
         const gSz = new THREE.BoxGeometry(1.0, 0.17, 0.04, 4, 1, 1), mSz = new THREE.MeshLambertMaterial({ color: 0xffffff }), aK2 = new Float32Array(ileSz * 3);
-        const hSz = Array.from({ length: ileSz }, (_, j) => { const x = Math.sin(j * 0.9 * 91.7) * 4375.85; return x - Math.floor(x); }), kolSz = Array.from({ length: ileSz }, (_, j) => j).sort((a, b) => hSz[a] - hSz[b]), uWid = { value: n };
+        const hSz = Array.from({ length: ileSz }, (_, j) => { const x = Math.sin(j * 0.9 * 91.7) * 4375.85, w = x - Math.floor(x); return barwyOs.has(szalIdx[j]) ? w * 0.45 : w; /* ekipa zgody częściej trzyma szaliki w górze */ }), kolSz = Array.from({ length: ileSz }, (_, j) => j).sort((a, b) => hSz[a] - hSz[b]), uWid = { value: n };
         gSz.setAttribute("aFaza", new THREE.InstancedBufferAttribute(Float32Array.from(kolSz, (j) => j * 0.9), 1)); gSz.setAttribute("aHs", new THREE.InstancedBufferAttribute(Float32Array.from({ length: ileSz * 2 }, (_, i) => (i % 2 ? szalIdx[kolSz[i >> 1]] : hSz[kolSz[i >> 1]])), 2));
-        for (let i = 0; i < ileSz; i++) col.set(barwyOs.get(szalIdx[kolSz[i]])?.[1] ?? (aGosc[szalIdx[kolSz[i]]] && o.goscie ? o.goscie.kolory[1] : kibD2)).toArray(aK2, i * 3), ((t) => { if (t && i % 2) col.set(t).toArray(aK2, i * 3); })(o.kadry?.[aGosc[szalIdx[kolSz[i]]] ? 1 : 0]?.trzecia); // kadra: co drugi szalik z trzecią barwą
+        for (let i = 0; i < ileSz; i++) col.set(szalEkipy(barwyOs.get(szalIdx[kolSz[i]]), !!aGosc[szalIdx[kolSz[i]]])?.[1] ?? (aGosc[szalIdx[kolSz[i]]] && o.goscie ? o.goscie.kolory[1] : kibD2)).toArray(aK2, i * 3), ((t) => { if (t && i % 2) col.set(t).toArray(aK2, i * 3); })(o.kadry?.[aGosc[szalIdx[kolSz[i]]] ? 1 : 0]?.trzecia); // kadra: co drugi szalik z trzecią barwą
         gSz.setAttribute("aK2", new THREE.InstancedBufferAttribute(aK2, 3));
         mSz.onBeforeCompile = (sh) => { // wymachiwanie szalikiem nad głową — w shaderze (bez przeliczania macierzy na CPU)
           sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uSzal = U_KIB.uSzal; sh.uniforms.uWid = uWid;
@@ -910,7 +915,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
         };
         mSz.customProgramCacheKey = () => "szalik2" + (mlyn ? "M" : "");
         szal = new THREE.InstancedMesh(gSz, mSz, ileSz);
-        for (let i = 0; i < ileSz; i++) { const b = szalIdx[kolSz[i]]; szal.setColorAt(i, col.set(barwyOs.get(b)?.[0] ?? (aGosc[b] && o.goscie ? o.goscie.kolory[0] : kibD1)));
+        for (let i = 0; i < ileSz; i++) { const b = szalIdx[kolSz[i]]; szal.setColorAt(i, col.set(szalEkipy(barwyOs.get(b), !!aGosc[b])?.[0] ?? (aGosc[b] && o.goscie ? o.goscie.kolory[0] : kibD1)));
           v.set(baza[b * 3], baza[b * 3 + 1] + 1.05, baza[b * 3 + 2]); q.setFromAxisAngle(OS_Y, Math.atan2(-baza[b * 3], -baza[b * 3 + 2])); sc.set(1, 1, 1); mtx.compose(v, q, sc); szal.setMatrixAt(i, mtx); }
         szal.visible = mlyn;
         szal.frustumCulled = false; { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0, wid = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
@@ -1166,7 +1171,7 @@ export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: 
   const slonce = new THREE.DirectionalLight(noc ? 0xfff4dd : wieczor ? 0xffa35a : 0xfff2d8, noc ? 1.6 : wieczor ? 2.6 : 2.4);
   if (noc) slonce.position.set(20, 90, 30); else if (wieczor) slonce.position.set(120, 32, 70); else slonce.position.set(60, 80, 45);
   hemi.intensity *= so.hemi; if (!noc) slonce.intensity *= so.slonce; if (opad === "snieg") hemi.groundColor.set(0x9aa0a8); slonce.shadow.intensity = so.cienMaks; slonce.shadow.radius = so.promienCienia;
-  slonce.castShadow = true; { const m = mapaCieni(parametryAktywne(), lekka ? 1024 : 2048, cechyUrzadzenia().maxTekstura); slonce.shadow.mapSize.set(m, m); } // 2.1.18: 4K 4096
+  slonce.castShadow = true; { const m = mapaCieni(parametryAktywne(), lekka ? 1024 : 2048, cechyUrzadzenia().ios ? 2048 : cechyUrzadzenia().maxTekstura); /* iPhone: 16 MB zamiast 64 MB na cień podglądu */ slonce.shadow.mapSize.set(m, m); } // 2.1.18: 4K 4096
   const c = slonce.shadow.camera as THREE.OrthographicCamera; c.left = -75; c.right = 75; c.top = 55; c.bottom = -55; c.near = 10; c.far = 260; slonce.shadow.bias = -0.0004;
   objmijCieniemBoisko(slonce);
   scena.add(slonce);

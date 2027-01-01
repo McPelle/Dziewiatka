@@ -32,7 +32,8 @@ def luzne_faldy(F, T, R, k=1.0):
     for P in (F, T): P.faldy(9, (-.17, .17, HEM + .03, HEM + .11), (4, 14), (.06, .16), (.005, .010), (.9 * k, 2.2 * k)); P.szum(.030, .5 * k)
     R.X = R.X * .30; R.px = .30 / 256; R.faldy(12, (0, .30, .20, .34), (8, 24), (.05, .13), (.005, .010), (1.0 * k, 2.4 * k)); R.faldy(8, (0, .30, .03, .12), (0, 14), (.06, .16), (.005, .009), (1.0 * k, 2.2 * k)); R.faldy(7, (0, .30, .40, .56), (40, 20), (.08, .16), (.007, .013), (.8 * k, 1.8 * k)); R.szum(.025, .4 * k)
 def sciagacz(P, d, wys, m=1.0, krok=.0045, os=None): k = sm(0, .0012, d) * m; o = P.X if os is None else os; P.H = P.H * (1 - .75 * k) + k * (wys + .55 * np.cos(2 * np.pi * o / krok)); P.szew(d, .7, .0014, m); P.R = np.maximum(P.R, k * .0)
-def kieszen_skosna(P, zn, y=1.045): u, v = (P.X * zn - .115) * np.cos(1.15) + (P.Y - y) * np.sin(1.15), -(P.X * zn - .115) * np.sin(1.15) + (P.Y - y) * np.cos(1.15); m = np.abs(u) < .070; P.plat(np.minimum(.007 - np.abs(v), .071 - np.abs(u)), .6); P.szew(v, 1.0, .0011, m); P.nic(np.abs(v) - .0055, u, m)
+def kieszen_skosna(P, zn, y=1.045): # góra wlotu ku środkowi, dół ku bokowi — tak wchodzi dłoń (wzór: kurtki trenerów; dawniej skos był odwrotny)
+    u, v = -(P.X * zn - .122) * np.cos(1.22) + (P.Y - y) * np.sin(1.22), (P.X * zn - .122) * np.sin(1.22) + (P.Y - y) * np.cos(1.22); m = np.abs(u) < .070; P.plat(np.minimum(.007 - np.abs(v), .071 - np.abs(u)), .6); P.szew(v, 1.0, .0011, m); P.nic(np.abs(v) - .0055, u, m)
 def kurtka(z=11, puch=False):
     F, T, R = gora(z)
     if puch: # puchówka: poziome komory
@@ -99,7 +100,7 @@ def spodnie(rodz, z):
         for y in (.585, .435): F.szew(F.Y - y - .02 * F.X, .7); F.nic(F.Y - y - .02 * F.X - .004, F.X)
         for Q in P: k = sm(.0006, -.0006, np.abs(Q.Y - 1.058) - .021); Q.H = Q.H * (1 - k) + 2.6 * k; Q.B = np.maximum(Q.B, k * .9)
     if rodz == "dresy":
-        for Q in P: k = sm(.0005, -.0005, np.abs(Q.X - .205 - .03 * sm(.3, .9, Q.Y)) - .0045); Q.R = np.maximum(Q.R, k); Q.H += .5 * k
+        # lampas rysuje shader (odziez4k): w mapie przodu i tyłu wychodził na biodrze w dwie kreski, czyli owal zamiast prostej linii po boku nogi
         F.szew(F.X - .16, .8, .0012, F.Y < .24)
     return P
 def uloz(L): a = [p.zapisz() for p in L]; return [np.concatenate([q[k] for q in a], 1) for k in (0, 1)]

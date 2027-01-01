@@ -31,7 +31,7 @@ export function ulozNaTrybunie(mesh: THREE.Mesh, o: Obrys, w: number, h: number,
 export function czytelnaZObuStron(m: THREE.Material, atlas = false): void {
   if (m.userData.dwustronna) return; m.userData.dwustronna = true; // P6: strażnik podwójnego wstrzyknięcia GLSL w łańcuchu onBeforeCompile
   const poprz = m.onBeforeCompile.bind(m), klucz = m.customProgramCacheKey.bind(m);
-  m.side = THREE.DoubleSide;
+  m.side = THREE.DoubleSide; m.forceSinglePass = true; // przezroczysty materiał dwustronny rysuje się w dwóch przejściach i odwraca gl_FrontFacing — napis od tyłu wychodził lustrzany
   m.onBeforeCompile = (sh, r) => {
     poprz(sh, r); const S = atlas ? "vLustro" : "1.0"; if (atlas) { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aLustro; varying float vLustro;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvLustro = aLustro;"); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vLustro;"); }
     sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#ifdef USE_MAP

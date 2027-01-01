@@ -4,8 +4,9 @@
 // ANSUR II (policzki 141,9 ± 6,0, siodełko nosa–broda 122,3 ± 6,7, ucho 64,4 ± 4,4 mm). Sprawdzian: scripts/grafika4k/miaryTwarzy.ts.
 // NORMALNE: morfy modelu mają tylko położenia, więc z bliska każda twarz miała cieniowanie twarzy bazowej — różny nos było widać tylko w obrysie. Tu normalne liczone z kształtu osoby (raz, przy
 // tworzeniu twarzy) trafiają do tekstury czytanej w shaderze wierzchołków (ok. 60 KB na osobę); geometria i tekstura morfów zostają wspólne.
-import * as THREE from "three";
+import * as THREE from "three"; import { zglosObraz } from "../../jakosc4k/obrazyNaKarcie";
 import { zageszczObszar, zageszczSkoreKolana } from "../skoraKolana";
+import { poprawMorfyKonczyn } from "../morfyKonczyn";
 import { naprawUvPoUproszczeniu } from "../uvDalszychPlanow";
 import { jezykZaZuchwa, miaryZebow, minyUst, schowajWnetrzeUst } from "./usta4k";
 
@@ -27,9 +28,13 @@ const prof = (y: number, P: readonly (readonly [number, number])[]): number => {
 const WARGI_PROFIL = [[1.6655, 0], [1.67, 0.0009], [1.6751, 0.0022], [1.6783, 0.0031], [1.6806, 0.0035], [1.6827, 0.0010], [1.6858, 0.0014], [1.6882, 0.0019], [1.6904, 0.0019], [1.6918, 0.0017], [1.6926, 0.0017], [1.6938, 0.0028], [1.6952, 0.0024], [1.6961, 0.0015], [1.6972, 0.0006], [1.6986, -0.0003], [1.7005, -0.0008], [1.7025, -0.0005], [1.7055, -0.0001], [1.709, 0]] as const;
 /** Linia ust [odległość od środka, przesunięcie w pionie]: guzek górnej wargi opada pośrodku, obok linia się podnosi i schodzi do kącików — w modelu była prosta jak od linijki.
  *  POMIAR (28 oficjalnych portretów): kąciki niżej niż środek linii o 3,7% szerokości ust; u nas były wyżej i każdy miał „wydęte” usta. */
-const LINIA_UST = [[0, 0.0001], [0.0056, 0.0005], [0.0089, 0.0008], [0.0116, 0.0008], [0.0144, 0.0008], [0.0172, 0.0008], [0.02, 0.0008], [0.023, 0.0007], [0.026, 0.0006], [0.029, 0.0002]] as const;
+const LINIA_UST = [[0, 0.0003], [0.0056, 0.0005], [0.0089, 0.0006], [0.0116, 0.0006], [0.0144, 0.0005], [0.0172, 0.0004], [0.02, 0.0002], [0.023, 0], [0.026, 0], [0.029, 0]] as const;
 /** Dolny brzeg dolnej wargi: łagodny łuk zwężony ku kącikom — siatka ma tu cztery kolumny punktów i między nimi rysowała u każdego szpic „V”. */
 const BRZEG_DOLNEJ = [[0, 0.0014], [0.0036, 0.0010], [0.0072, 0.0002], [0.0105, 0.0003], [0.0141, 0.0014], [0.0197, 0.003], [0.024, 0.0029], [0.028, 0.0012], [0.033, 0]] as const;
+/** Górny brzeg czerwieni górnej wargi w spoczynku modelu [odległość od środka → wysokość]; ten sam wzór rysuje czerwień w shaderze (twarzSkora4k, `ga`). */
+const brzegGorny = (a: number) => 1.7736 + (-0.0663 + 0.0011 * dz(a - 0.0057, 0.0033) - 0.0006 * dz(a, 0.0022) - 0.0066 * Math.pow(Math.max(0, Math.min(1, (a - 0.0055) / 0.0197)), 0.95)) / 0.9;
+/** O ile wyżej ten brzeg: POMIAR (28 portretów) — czerwień 12,9% szerokości ust pośrodku, 15,5% na szczytach łuku i 10,6% w połowie drogi do kącika (u nas 9,3 / 10,8 / 7,6). Najwięcej po bokach: podniesiony sam środek robił z górnej wargi daszek. */
+const GORNA_WYZEJ = [[0, 0.0005], [0.006, 0.0007], [0.0095, 0.0014], [0.0135, 0.0017], [0.0175, 0.0013], [0.0215, 0.0005], [0.025, 0]] as const;
 /** Obrys twarzy z przodu: zmiana połowy szerokości (ułamek) na każdej wysokości; oczy, nos, uszy i tył głowy zostają. */
 const obrys = (x: number, y: number, z: number, o: Przes, P: readonly (readonly [number, number])[]) => {
   const v = prof(y, P), a = Math.abs(x), g = ss(1.722, 1.742, y); if (v) o[0] += x * v * (ss(0.014, 0.046, a) * (1 - g) + ss(0.048, 0.067, a) * g) * (ss(0.004, 0.05, z) * (1 - g) + ss(0.05, 0.085, z) * g);
@@ -65,16 +70,33 @@ const glowaDziecka = (x: number, y: number, z: number, o: Przes) => { const a = 
   o[2] -= 0.0017 * dz(y - 1.69, 0.0115) * ss(0.036, 0.012, a) * ss(0.13, 0.15, z); }; // wargi mniej wysunięte
 /** Górny brzeg czerwieni górnej wargi i skóra tuż nad nim (0–1). */
 const czerwien = (x: number, y: number, z: number) => ss(1.6942, 1.6992, y) * ss(1.712, 1.7025, y) * ss(0.031, 0.018, Math.abs(x)) * ss(0.13, 0.15, z);
+/** Zwężenie dołu twarzy sprzed 2.3.0 — zostaje u kobiet i dzieci. Sięgało szyi za kątem żuchwy (112 mm między bokami) i u mężczyzn żuchwa miała dokładnie szerokość szyi: jedno zlewało się z drugim. */
+const zwezStare = (x: number, y: number, z: number) => x * (0.13 * ss(1.722, 1.68, y) + 0.005 * ss(1.68, 1.655, y)) * zuchwa(x, y, z);
+/** Zwężenie samej żuchwy [wysokość, ułamek], szyja bez zmian. POMIAR (28 oficjalnych portretów, szerokość twarzy = 1): linia żuchwy 0,90 na wysokości ust i 0,815 / 0,656 / 0,355 na 30 / 60 / 90% drogi do brody,
+ *  a obrys szyi za nią 0,86 aż do brody. U nas było 0,865, 0,76 / 0,59 / 0,32 i szyja 0,78. */
+const ZWEZENIE = [[1.64, 0.02], [1.65, 0.026], [1.657, 0.03], [1.664, 0.036], [1.671, 0.05], [1.679, 0.064], [1.686, 0.069], [1.693, 0.06], [1.703, 0.029], [1.712, 0.003], [1.722, 0]] as const;
+const zwezMez = (x: number, y: number, z: number) => { const a = Math.abs(x); return x * prof(y, ZWEZENIE) * ss(0.044, 0.078, z) * ss(0.014, 0.046, a) * ss(1.622, 1.652, y) - Math.sign(x) * 0.0034 * dz(y - 1.655, 0.0095) * ss(0.009, 0.02, a) * ss(0.046, 0.03, a) * ss(0.1, 0.135, z); /* broda szersza u dołu */ };
+/** Dolny brzeg żuchwy modelu od kąta do brody [z, wysokość]. */
+const BRZEG_ZUCHWY = [[0.055, 1.683], [0.07, 1.6765], [0.09, 1.668], [0.107, 1.663], [0.125, 1.658], [0.143, 1.654], [0.16, 1.65]] as const;
+/** Linia żuchwy: pod brzegiem kości skóra wraca pod brodę (dół podżuchwowy), więc światło załamuje się na krawędzi zamiast rozlewać łukiem z policzka na szyję. */
+const liniaZuchwy = (x: number, y: number, z: number, o: Przes, k: number) => { const a = Math.abs(x), m = k * ss(0.06, 0.092, z) * (0.62 + 0.38 * ss(0.095, 0.125, z)) /* przy kącie łagodniej: pełna siła robiła z twarzy maskę nałożoną na szyję */ * ss(0.162, 0.142, z) * ss(0.012, 0.026, a) * ss(0.078, 0.07, a); if (!m) return; const d = prof(z, BRZEG_ZUCHWY) - y, w = ss(-0.001, 0.0125, d) * ss(0.036, 0.017, d), g = dz(d + 0.001, 0.0055);
+  o[0] += Math.sign(x) * m * (0.0007 * g - 0.0027 * w); o[1] += m * (0.0022 * w - 0.0005 * g); };
+/** Nos: obły płatek skrzydełka z rowkiem, który biegnie łukiem nad nim (od boku czubka do policzka), kulisty czubek i pełniejsze boki grzbietu nad skrzydełkami. Portrety od przodu: grzbiet przechodzi w czubek płynnie i jest nad nim
+ *  tylko trochę węższy. Dawny pionowy rowek obok czubka (1,9 mm) ciągnął się w górę wzdłuż grzbietu: grzbiet wyglądał na ściśnięty, a skrzydełka na doklejone. */
+const nos = (x: number, y: number, o: Przes) => { const a = Math.abs(x), zn = Math.sign(x), dx = a - 0.0152, dy = y - 1.7262, r = Math.hypot(dx, dy), kat = Math.atan2(dy, -dx); /* 0 — ku czubkowi, π/2 — w górę, π — ku policzkowi */
+  const luk = dz(r - 0.0078, 0.0022) * ss(-0.2, 0.75, kat) * ss(3.1, 2.3, kat), platek = dz(r, 0.0052), kula = dz(a, 0.0066) * dz(y - 1.7305, 0.0062), bok = ss(1.733, 1.743, y) * ss(1.768, 1.752, y) * dz(a - 0.0088, 0.0042);
+  o[2] += 0.0009 * kula + 0.0007 * platek - 0.0012 * luk + 0.0009 * bok; o[0] += zn * (0.0007 * platek - 0.0005 * luk + 0.0012 * bok); };
 /** Dodatki do przesunięć morfów na jednostkę wagi. Nazwy, których model nie ma, stają się nowymi morfami (wagi: twarzParametry.cechyBryly). */
 const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => void> = {
-  [KOREKTA]: (x, y, z, o) => { o[0] -= x * (0.13 * ss(1.722, 1.68, y) + 0.005 * ss(1.68, 1.655, y)) * zuchwa(x, y, z); /* zwężenie dopiero od kącika ust: zaczęte pod kośćmi policzkowymi robiło z dołu twarzy klin */ o[1] -= 0.0022 * ss(1.7125, 1.7025, y) * ss(0.1, 0.13, z) * ss(0.062, 0.036, Math.abs(x)) * ss(1.6, 1.64, y);
+  [KOREKTA]: (x, y, z, o) => { o[0] -= zwezMez(x, y, z); liniaZuchwy(x, y, z, o, 1); o[1] -= 0.0022 * ss(1.7125, 1.7025, y) * ss(0.1, 0.13, z) * ss(0.062, 0.036, Math.abs(x)) * ss(1.6, 1.64, y);
     if (z > 0.13 && y > 1.655 && y < 1.71) { const a = Math.abs(x), f = ss(0.13, 0.15, z), w = f * ss(0.032, 0.010, a), gor = ss(1.6925, 1.6942, y); const v = prof(y, WARGI_PROFIL); o[2] += (v < 0 ? v * ss(0.0115, 0.005, a) /* po bokach brzeg czerwieni i tak nie wystaje */ : v) * (w + (f * ss(0.024, 0.008, a) - w) * gor /* ku kącikom dół górnej wargi zostaje zaokrąglony jak w modelu */);
-      { const kl = 1.6932 - 0.0016 * ss(0.02, 0.0265, a); o[2] += ss(0.118, 0.136, z) * ss(0.010, 0.0215, a) * ss(0.047, 0.027, a) * ss(kl + 0.0006, kl - 0.0012, y) * (0.0019 * ss(1.664, 1.679, y) + 0.0008 * dz(y - kl + 0.0085, 0.0042)); } /* przy kącikach skóra pod linią ust leżała 3,5 mm za skórą nad nią (człowiek ok. 1): górna warga robiła daszek z cieniem i usta wyglądały na wydęte */ o[1] += (0.0004 * dz(y - 1.7008, 0.0028) - 0.0007 * dz(a - 0.0165, 0.006) * dz(y - 1.6992, 0.0028) /* górny brzeg od łuku Kupidyna opada prosto ku kącikom */ - 0.0005 * dz(y - 1.6958, 0.0016)) * w + f * (prof(a, LINIA_UST) * dz(y - 1.6935, 0.0026) + prof(a, BRZEG_DOLNEJ) * dz(y - 1.6822 - 0.0045 * ss(0.012, 0.024, a), 0.0036)); } // wargi: profil, falista linia ust, dolna z łukiem (czerwień 8 i 9 mm jak u ludzi)
-    if (z > 0.148 && y > 1.71 && y < 1.752) { const a = Math.abs(x), row = dz(a - 0.0112 - 0.3 * Math.max(0, y - 1.728), 0.0027) * dz(y - 1.732, 0.0076), skr = dz(a - 0.0159, 0.003) * dz(y - 1.7262, 0.0056), kul = dz(a, 0.0064) * dz(y - 1.7308, 0.0058); o[2] += 0.0009 * kul + 0.0008 * skr - 0.0019 * row; o[0] += Math.sign(x) * (0.0006 * skr - 0.0004 * row); } // rowek między czubkiem nosa a skrzydełkami — bez niego szeroki nos był płaskim klockiem
+      { const kl = 1.6932 - 0.0016 * ss(0.02, 0.0265, a), za = 0.0105 * ss(0.0262, 0.034, a) /* za kącikiem przejście łagodne: ostra półka ciągnęła się 6 mm poza usta i z obu stron świeciła inaczej — stąd u wszystkich ten sam „grymas” */; o[2] += ss(0.118, 0.136, z) * ss(0.010, 0.0215, a) * ss(0.047, 0.027, a) * ss(kl + 0.0006 + za, kl - 0.0012 - za, y) * (0.0019 * ss(1.664, 1.679, y) + 0.0008 * dz(y - kl + 0.0085, 0.0042)); } /* przy kącikach skóra pod linią ust leżała 3,5 mm za skórą nad nią (człowiek ok. 1): górna warga robiła daszek z cieniem i usta wyglądały na wydęte */ o[1] += (prof(a, GORNA_WYZEJ) * dz(y - brzegGorny(a), 0.0028) - 0.0007 * dz(a - 0.0165, 0.006) * dz(y - 1.6992, 0.0028) /* górny brzeg od łuku Kupidyna opada prosto ku kącikom */ - 0.0005 * dz(y - 1.6958, 0.0016)) * w + f * (prof(a, LINIA_UST) * dz(y - 1.6935, 0.0026) + prof(a, BRZEG_DOLNEJ) * dz(y - 1.6822 - 0.0045 * ss(0.012, 0.024, a), 0.0036)); } // wargi: profil, falista linia ust, dolna z łukiem (czerwień 8 i 9 mm jak u ludzi)
+    if (z > 0.146 && y > 1.708 && y < 1.77) nos(x, y, o);
     { const a = Math.abs(x); if (a > 0.074 && y > 1.704 && y < 1.734 && z > 0.012 && z < 0.078) { const w = ss(1.733, 1.718, y); o[1] += 0.0027 * ss(0.0775, 0.0865, a) * w; o[0] -= Math.sign(x) * 0.0022 * ss(0.08, 0.087, a) * w; } else if (a > 0.083 && y > 1.784 && z > 0.02 && z < 0.08) o[1] -= 0.0022 * ss(0.085, 0.0935, a) * ss(1.784, 1.7915, y); } // płatek ucha obły (z przodu był uciętym prostokątem), czubek małżowiny bez rogu
     const c = 0.21 * ss(1.861, 1.888, y); o[0] -= x * c; o[2] -= (z - 0.052) * c * 0.8; /* czubek czaszki modelu był płaski (6 mm pod szczytem 91 mm szerokości, u człowieka ok. 65) — łysi wyglądali jak ścięci */ },
-  [POWIEKI]: (x, y, z, o) => powieki(x, y, z, o, 0.0029, 0.0002), // POMIAR na portretach: górna powieka 0,68 promienia tęczówki nad jej środkiem, dolna 0,87 pod nim (u nas 0,63 i 0,70 — wzrok przymknięty)
-  [DZIECKO]: glowaDziecka,
+  [POWIEKI]: (x, y, z, o) => powieki(x, y, z, o, 0.0029, -0.0012), // POMIAR na portretach: górna powieka 0,68 promienia tęczówki nad jej środkiem, dolna 0,87 pod nim (u nas było 0,63 i 0,70 — wzrok przymknięty)
+  [DZIECKO]: (x, y, z, o) => { glowaDziecka(x, y, z, o); o[0] -= zwezStare(x, y, z) - zwezMez(x, y, z); liniaZuchwy(x, y, z, o, -1); }, kobieta: (x, y, z, o) => { o[0] -= zwezStare(x, y, z) - zwezMez(x, y, z); liniaZuchwy(x, y, z, o, -0.6); const a = Math.abs(x); if (a < 0.034 && z > 0.13) { const f = ss(0.13, 0.15, z), w = f * ss(0.032, 0.010, a); o[1] += f * dz(y - brzegGorny(a), 0.003) * (0.0006 * dz(a - 0.013, 0.005) - 0.0015 * dz(a - 0.0045, 0.0042)) /* łagodny łuk, nie szpic pośrodku */
+      + w * 0.0026 * dz(y - 1.6808, 0.0042); o[2] -= w * (0.0021 * dz(y - 1.6845, 0.0062) + 0.0012 * dz(y - 1.6975, 0.005)); } /* wargi są pełne już w morfie płci: z poprawką profilu (liczoną na mężczyznach) dolna miała 12 mm, zwisała i usta wyglądały na wydęte */ }, // żuchwa i szyja kobiet i dzieci jak przed 2.3.0 (ich miary się zgadzały)
   // fałd skóry nad powieką: dodatni zachodzi na powiekę (głębiej na zewnątrz), ujemny odsłania całą powiekę
   powieka_fald: (x, y, z, o) => { const a = Math.abs(x), w = dz(y - 1.7795, 0.0048) * ss(0.02, 0.03, a) * ss(0.054, 0.046, a) * ss(0.142, 0.15, z) * (0.65 + 0.35 * ss(0.03, 0.044, a)); o[1] -= 0.003 * w; o[2] += 0.0011 * w; },
   // typy twarzy (obrys i broda; waga 1 — wyraźny, ale ludzki: żuchwa do 2 odchyleń od średniej)
@@ -85,18 +107,21 @@ const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => voi
   typ_diam: (x, y, z, o) => { obrys(x, y, z, o, [[1.6, 0], [1.645, -0.06], [1.683, -0.055], [1.705, -0.03], [1.735, 0.02], [1.755, 0.042], [1.775, 0.02], [1.8, -0.03], [1.84, 0]]); policzek(x, y, z, o, -0.0026, 1.706); const w = dz(Math.abs(x) - 0.059, 0.013) * dz(y - 1.745, 0.011) * ss(0.08, 0.11, z); o[0] += Math.sign(x) * 0.0018 * w; o[2] += 0.0016 * w; },
   typ_grusz: (x, y, z, o) => { obrys(x, y, z, o, [[1.6, 0], [1.645, 0.03], [1.665, 0.065], [1.685, 0.082], [1.705, 0.074], [1.735, 0.025], [1.765, -0.015], [1.8, -0.035], [1.84, 0]]); policzek(x, y, z, o, 0.0024, 1.7); },
   // nos: szeroki albo wąski grzbiet; krzywy (po złamaniu) — grzbiet w jedną stronę, czubek w drugą
-  nos_grzb: (x, y, z, o) => { o[0] += x * 0.3 * ss(1.728, 1.741, y) * ss(1.776, 1.762, y) * ss(0.019, 0.011, Math.abs(x)) * ss(0.15, 0.158, z); },
+  nos_grzb: (x, y, z, o) => { o[0] += x * 0.3 * ss(1.722, 1.753, y) /* przejście przez całą dolną połowę nosa: na 13 mm wąski grzbiet robił nad czubkiem talię */ * ss(1.78, 1.764, y) * ss(0.019, 0.011, Math.abs(x)) * ss(0.15, 0.158, z); },
   nos_krzywy: (x, y, z, o) => { o[0] += (0.0032 * dz(y - 1.747, 0.0125) - 0.0014 * dz(y - 1.726, 0.0085)) * ss(0.024, 0.012, Math.abs(x)) * ss(0.148, 0.16, z); },
   // łuk nadoczodołowy wysunięty (dodatni) albo płaski
+  /* łuk brwiowy modelu: jedna prosta półka przez całe czoło (7 mm na jednostkę, także pośrodku) — pod nią między brwiami leżał ciemny pas i brwi wyglądały na zrośnięte. U ludzi to dwa osobne wzgórki, a gładyszka jest jaśniejsza od czoła (28 portretów). */
+  brwi_luk: (x, _y, _z, o) => { o[2] *= 0.6 - 0.36 * ss(0.021, 0.007, Math.abs(x)); },
   luk_brwi: (x, y, z, o) => { const a = Math.abs(x); o[2] += 0.0032 * dz(y - 1.787, 0.0105) * ss(0.056, 0.036, a) * ss(0.13, 0.15, z) * (0.75 + 0.25 * dz(a - 0.024, 0.014)); },
   // wysunięty nos nie ciągnie za sobą warg: morf modelu przesuwał też skórę nad czerwienią i brzeg wargi zapadał się pod nią w ciemny rowek
   nos_wysun: (_x, y, _z, o) => { if (y < 1.7145) { const k = ss(1.7005, 1.7145, y); o[0] *= k; o[1] *= k; o[2] *= k; } },
   // usta: łuk Kupidyna wyraźny (dodatni) albo prosty brzeg; wargi wysunięte albo cofnięte
   afryka: (x, y, z, o) => { const w = ss(0.034, 0.010, Math.abs(x)) * ss(0.13, 0.15, z); o[1] += 0.0024 * dz(y - 1.6808, 0.0042) * w; o[2] -= 0.0011 * dz(y - 1.6855, 0.006) * w; }, // dolna warga pełna, ale nie 16 mm wysoka i nie zwisająca
-  usta_luk: (x, y, z, o) => { const a = Math.abs(x), f = ss(0.12, 0.14, z); o[1] += f * ((0.0011 * dz(a - 0.0068, 0.0036) - 0.001 * dz(a, 0.0032)) * dz(y - 1.7006, 0.0034) + (0.0004 * dz(a - 0.0105, 0.005) - 0.0004 * dz(a, 0.0045)) * dz(y - 1.6935, 0.0026)); },
+  usta_luk: (x, y, z, o) => { const a = Math.abs(x), f = ss(0.12, 0.14, z); o[1] += f * ((0.0011 * dz(a - 0.0068, 0.0036) - 0.001 * dz(a, 0.0032)) * dz(y - 1.7006, 0.0034) + (0.0008 * dz(a - 0.0105, 0.005) - 0.0008 * dz(a, 0.0045)) * dz(y - 1.6935, 0.0026)); }, // linia ust: od prostej do wyraźnie falistej
+  usta_kaciki: (x, _y, _z, o) => { o[1] *= 1 - 0.4 * dz(Math.abs(x) - 0.0165, 0.005); }, // opada (albo unosi się) sam kącik: ruch zaczynał się już w połowie wargi i niżej położone kąciki robiły smutną minę
   usta_wysun: (x, y, z, o) => { o[2] += 0.0028 * dz(y - 1.692, 0.0115) * ss(0.036, 0.012, Math.abs(x)) * ss(0.13, 0.15, z); },
   // nierówność twarzy: broda w bok, jeden kącik ust i jedna brew wyżej
-  asym_twarz: (x, y, z, o) => { const b = Math.tanh(x / 0.018); o[0] += 0.0014 * ss(1.706, 1.652, y) * ss(0.05, 0.11, z) * ss(1.6, 1.64, y); o[1] += b * (0.0004 * dz(y - 1.6925, 0.009) * ss(0.045, 0.03, Math.abs(x)) * ss(0.13, 0.15, z) - 0.0007 * dz(y - 1.791, 0.0085) * ss(0.13, 0.15, z)); }, // razem 1–2 mm jak u ludzi
+  asym_twarz: (x, y, z, o) => { const b = Math.tanh(x / 0.018); o[0] += 0.0014 * ss(1.706, 1.652, y) * ss(0.05, 0.11, z) * ss(1.6, 1.64, y); o[1] += b * (0.0010 * dz(y - 1.6925, 0.009) * ss(0.045, 0.03, Math.abs(x)) * ss(0.13, 0.15, z) - 0.0007 * dz(y - 1.791, 0.0085) * ss(0.13, 0.15, z)); }, // usta pochylone do 1,5–2,5°, brwi i broda 1–2 mm jak u ludzi (przechył ust na portretach ±1,3°, było ±0,7)
   // uszy: płatek długi i luźny (dodatni) albo krótki, przyrośnięty; góra małżowiny szersza i odstająca albo wąska; pochylenie; szerokość
   ucho_platek: (x, y, z, o) => { const w = ucho(x, y, z); if (!w) return; const d = ss(1.744, 1.7225, y) * w; o[1] -= 0.0052 * d; o[2] += 0.0012 * d * (z - 0.05 > 0 ? 1 : -1); o[0] += Math.sign(x) * 0.0012 * d; },
   ucho_gora: (x, y, z, o) => { const w = ucho(x, y, z); if (!w) return; const d = ss(1.758, 1.788, y) * w; o[0] += Math.sign(x) * 0.0045 * d * ss(0.062, 0.03, z); o[1] += 0.0026 * d; o[2] -= 0.0026 * d; },
@@ -156,6 +181,7 @@ const BRODA = (x: number, y: number, z: number) => y > 1.598 && y < 1.675 && Mat
 /** Raz po wczytaniu modelu, na wspólnych geometriach skóry (plan bliski i dalsze). */
 export function poprawMorfyTwarzy(scena: THREE.Object3D): void {
   scena.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "SkoraLod") naprawUvPoUproszczeniu(m.geometry); }); // dalsze plany bez smug z niewłaściwego kawałka mapy skóry
+  poprawMorfyKonczyn(scena); // zanim siatki się zagęszczą: kształty budowy bez przesuwania skóry wzdłuż kości
   zageszczSkoreKolana(scena); // najpierw kolano, czaszka i palce (stała numeracja punktów), usta i uszy dochodzą na końcu
   let zeby: [THREE.BufferGeometry, Atr | undefined] | undefined; const jezyki: [THREE.BufferGeometry, Atr | undefined][] = []; let oko: Omit<DaneOka, "pier" | "sila"> | undefined; scena.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && !oko && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "Oczy") oko = zmierzGalke(m); });
   scena.traverse((ob) => {
@@ -202,7 +228,7 @@ export function normalneOsoby(g: THREE.BufferGeometry, wagi: readonly number[], 
   let b = BAZA.get(g); if (!b || b.n !== ile) { const rep = zespawane(X), nB = new Float32Array(ile * 3); for (let i = 0; i < ile; i++) { const r = rep[i] * 3; nB[r] += N.getX(i); nB[r + 1] += N.getY(i); nB[r + 2] += N.getZ(i); } for (let i = 0; i < ile; i++) { const r = rep[i]; if (r === i) { const l = Math.hypot(nB[i * 3], nB[i * 3 + 1], nB[i * 3 + 2]) || 1; for (let k = 0; k < 3; k++) nB[i * 3 + k] /= l; } else for (let k = 0; k < 3; k++) nB[i * 3 + k] = nB[r * 3 + k]; } BAZA.set(g, (b = { rep, n0: normalne(X, I, rep), nB, n: ile })); }
   let zm = false; for (let j = 0; j < M.length; j++) { const w = wagi[j] ?? 0; if (Math.abs(w) < 1e-4 || pomin?.has(j)) continue; zm = true; const a = M[j]; if (a instanceof THREE.BufferAttribute && !a.normalized && a.array instanceof Float32Array) { const A = a.array; for (let i = 0; i < X.length; i++) X[i] += w * A[i]; } else for (let i = 0; i < ile; i++) { X[i * 3] += w * a.getX(i); X[i * 3 + 1] += w * a.getY(i); X[i * 3 + 2] += w * a.getZ(i); } }
   if (!zm) return null; const n1 = normalne(X, I, b.rep), o = new Float32Array(ile * 3);
-  for (let i = 0; i < ile; i++) { const k = i * 3, w = ss(1.5, 1.57, P.getY(i)) /* tylko głowa i szyja: doszyty pas skóry pod nogawką ma rzadką siatkę i dostawał pionowe pasy cieni */, B = w > 0 ? b.nB : null, x = (B ? B[k] : N.getX(i)) + (n1[k] - b.n0[k]) * w, y = (B ? B[k + 1] : N.getY(i)) + (n1[k + 1] - b.n0[k + 1]) * w, z = (B ? B[k + 2] : N.getZ(i)) + (n1[k + 2] - b.n0[k + 2]) * w, l = Math.hypot(x, y, z) || 1; o[k] = x / l; o[k + 1] = y / l; o[k + 2] = z / l; } return o;
+  for (let i = 0; i < ile; i++) { const k = i * 3, w = ss(1.5, 1.57, P.getY(i)) /* tylko głowa i szyja: doszyty pas skóry pod nogawką ma rzadką siatkę i dostawał pionowe pasy cieni */, B = w > 0 ? b.nB : null, r0 = b.n0, dx = n1[k] - r0[k], dy = n1[k + 1] - r0[k + 1], dz1 = n1[k + 2] - r0[k + 2], f = 1 - 0.9 * w * ss(0.14, 0.5, Math.hypot(dx, dy, dz1)) /* tam, gdzie kształt osoby mocno odbiega od modelu (szyja kobiety), rzeźba modelu — męska krtań i ścięgna — nie pasuje i robiła pod brodą dwa ciemne dołki */, x = (B ? r0[k] + (B[k] - r0[k]) * f : N.getX(i)) + dx * w, y = (B ? r0[k + 1] + (B[k + 1] - r0[k + 1]) * f : N.getY(i)) + dy * w, z = (B ? r0[k + 2] + (B[k + 2] - r0[k + 2]) * f : N.getZ(i)) + dz1 * w, l = Math.hypot(x, y, z) || 1; o[k] = x / l; o[k + 1] = y / l; o[k + 2] = z / l; } return o;
 }
 const SZER = 256;
 export interface UniformyNormalnych { uNorO: { value: THREE.DataTexture | null }; uNorJ: { value: number } }
@@ -218,7 +244,7 @@ export function wpiszNormalne(m: THREE.Mesh, U: UniformyNormalnych): void {
   NORMALNE_SIATKI.set(m, U);
   const d = m.morphTargetDictionary, w = m.morphTargetInfluences; if (!d || !w) return; const mim = new Set(Object.entries(d).filter(([n]) => n.startsWith("e_") || n === "lysy" || n === "grzywka").map(([, i]) => i)), N = normalneOsoby(m.geometry, w, mim); if (!N) return;
   const ile = N.length / 3, wys = Math.ceil(ile / SZER), T = new Uint8Array(SZER * wys * 4); for (let i = 0; i < ile; i++) for (let c = 0; c < 3; c++) T[i * 4 + c] = Math.round((N[i * 3 + c] * 0.5 + 0.5) * 255); U.uNorO.value?.dispose();
-  const t = new THREE.DataTexture(T, SZER, wys, THREE.RGBAFormat, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace; t.name = "normalneOsoby"; t.needsUpdate = true; U.uNorO.value = t; U.uNorJ.value = 1;
+  const t = new THREE.DataTexture(T, SZER, wys, THREE.RGBAFormat, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace; t.name = "normalneOsoby"; t.needsUpdate = true; zglosObraz(t); U.uNorO.value = t; U.uNorJ.value = 1;
 }
 
 /** Domknięcie ust w trzech strefach (środek, bok, kącik): waga 1 = wargi bliżej o 1 mm (pół milimetra każda). Jeden morf mimiki domykał środek, a przy kącikach zostawała szpara z jasnym paskiem wnętrza wargi. */
@@ -226,20 +252,30 @@ export const DOMKNIECIE = ["domk_s", "domk_b", "domk_k"] as const;
 const DODANE = new Set<string>([OKO, ...DOMKNIECIE]); // + wszystkie nowe nazwy z DODATKI (dopisuje poprawMorfyTwarzy)
 /** Morfy skóry bez dołożonych tutaj (tylko głowa): getry i skarpety budowane ze skóry nogi mają te same morfy co reszta stroju. */
 export const morfyCiala = <T extends { name: string }>(M: readonly T[]): T[] => M.filter((m) => !DODANE.has(m.name));
-interface Wargi { /** kosze co 3 mm od środka ust: [górna warga, dolna warga] — numery wierzchołków */ kosze: [number[], number[]][] }
+interface Wargi { /** krawędzie siatki [górna warga, dolna warga]: pary numerów wierzchołków */ kraw: [number[], number[]] }
 const WARGI = new WeakMap<THREE.BufferGeometry, Wargi>(), strefy = (a: number): [number, number, number] => { const s = ss(0.0115, 0.0065, a), k = ss(0.0145, 0.0195, a); return [s, Math.max(0, 1 - s - k), k * ss(0.0285, 0.0255, a)]; };
 /** Morfy domknięcia: wargi rozdzielone po ruchu szczęki (dolna jedzie w dół o ponad 2 cm, górna stoi). */
 function dodajDomkniecie(m: THREE.Mesh, g: THREE.BufferGeometry, d: Record<string, number>, M: Atr[]): void {
   const P = g.getAttribute("position") as Atr, J = M[d.e_szczeka]; if (!J || d[DOMKNIECIE[0]] != null) return; const L: [number, number, number][] = []; for (let i = 0; i < P.count; i++) { const a = Math.abs(P.getX(i)), y = P.getY(i); if (a < 0.0285 && y > 1.686 && y < 1.7015 && P.getZ(i) > 0.146) L.push([i, a, -J.getY(i)]); }
   const gora = new Array(29).fill(9) as number[], dol = new Array(29).fill(-9) as number[]; for (const [i, a, j] of L) { const y = P.getY(i); for (let k = Math.max(0, Math.round(a * 1e3) - 2); k <= Math.min(28, Math.round(a * 1e3) + 2); k++) if (j < 0.009) gora[k] = Math.min(gora[k], y); else if (j > 0.018) dol[k] = Math.max(dol[k], y); }
-  const T = DOMKNIECIE.map(() => new Float32Array(P.count * 3)), kosze: [number[], number[]][] = Array.from({ length: 9 }, () => [[], []]);
+  const T = DOMKNIECIE.map(() => new Float32Array(P.count * 3)), rodz = new Map<number, number>(), kraw: [number[], number[]] = [[], []];
   for (const [i, a, j] of L) { const k = Math.round(a * 1e3), y = P.getY(i), t = Math.max(0, Math.min(1, (j - 0.009) / 0.009)), f = -(1 - t) * (gora[k] < 9 ? ss(0.0055, 0.001, y - gora[k]) : 0) + t * (dol[k] > -9 ? ss(0.0055, 0.001, dol[k] - y) : 0), W = strefy(a); T.forEach((B, q) => { B[i * 3 + 1] = 5e-4 * f * W[q]; });
-    if (a < 0.0275 && y > 1.6885 && y < 1.6972) kosze.forEach(([G, D], q) => { const r = Math.abs(a - q * 0.003); if (j < 0.009 && r < 0.002) G.push(i); else if (j > 0.018 && r < 0.0034) D.push(i); /* dolna warga ma rzadsze punkty */ }); }
-  DOMKNIECIE.forEach((n, q) => { d[n] = M.length; const a = new THREE.BufferAttribute(T[q], 3); a.name = n; M.push(a); m.morphTargetInfluences?.push(0); }); WARGI.set(g, { kosze });
+    if (a < 0.0248 && y > 1.6905 && y < 1.6962) rodz.set(i, j < 0.0125 ? 0 : j > 0.0145 ? 1 : 2); }
+  const I = g.getIndex(), byly = new Set<number>(), nI = I ? I.count : 0; for (let t = 0; I && t < nI; t += 3) for (let k = 0; k < 3; k++) { const a = I.getX(t + k), b = I.getX(t + ((k + 1) % 3)), r = rodz.get(a); if (r === undefined || r > 1 || rodz.get(b) !== r) continue; const kl = Math.min(a, b) * P.count + Math.max(a, b); if (!byly.has(kl)) { byly.add(kl); kraw[r].push(a, b); } }
+  DOMKNIECIE.forEach((n, q) => { d[n] = M.length; const a = new THREE.BufferAttribute(T[q], 3); a.name = n; M.push(a); m.morphTargetInfluences?.push(0); }); WARGI.set(g, { kraw });
 }
-/** Wagi domknięcia ust tej osoby w spoczynku: szpara policzona z siatki z jej kształtem, nie ze wzoru (razem z zakładką 0,75–1,2 mm, najwięcej przy kącikach: wargi dociśnięte, bez jasnych kresek zębów). */
+/** Wagi domknięcia ust tej osoby w spoczynku: szpara policzona z siatki z jej kształtem i miną, w przekrojach co 1 mm osobno po lewej i prawej (wspólny pomiar obu stron przy pochylonych ustach wychodził za mały i zostawała
+ *  kreska 0,2–1,3 mm, przez którą było widać zęby). Zakładka 0,6 mm: oddech w spoczynku opuszcza dolną wargę o 0,27 mm. */
 export function domkniecieUst(m: THREE.Mesh, wagi: readonly number[] = m.morphTargetInfluences ?? [], /** mina spoczynkowa osoby (lekki uśmiech rozchylał wargi i było widać zęby) */ mina: Record<string, number> = {}): [number, number, number] {
   const g = m.geometry, d = m.morphTargetDictionary, M = g.morphAttributes.position as Atr[] | undefined, W = WARGI.get(g), P = g.getAttribute("position") as Atr, o: [number, number, number] = [0, 0, 0]; if (!d || !M || !W) return o;
-  const akt = Object.entries(d).filter(([n]) => (!n.startsWith("e_") || mina[n]) && !n.startsWith("domk_")).map(([n, j]) => [M[j], mina[n] ?? wagi[j] ?? 0] as const).filter(([, w]) => Math.abs(w) > 1e-4), Y = (i: number) => { let y = P.getY(i); for (const [a, w] of akt) y += w * a.getY(i); return y; };
-  W.kosze.forEach(([G, D], k) => { if (!G.length || !D.length) return; const szpara = Math.min(...G.map(Y)) - Math.max(...D.map(Y)), st = strefy(k * 0.003); st.forEach((v, q) => { if (v > 0.45) o[q] = Math.max(o[q], Math.min(4.8, szpara * 1e3 + [0.75, 0.95, 1.2][q])); }); }); return o;
+  const akt = Object.entries(d).filter(([n]) => (!n.startsWith("e_") || mina[n]) && !n.startsWith("domk_")).map(([n, j]) => [M[j], mina[n] ?? wagi[j] ?? 0] as const).filter(([, w]) => Math.abs(w) > 1e-4), poz = new Map<number, [number, number]>();
+  const XY = (i: number) => { let q = poz.get(i); if (!q) { let x = P.getX(i), y = P.getY(i); for (const [a, w] of akt) { x += w * a.getX(i); y += w * a.getY(i); } poz.set(i, (q = [x * 1e3, y * 1e3])); } return q; };
+  const D3 = DOMKNIECIE.map((n) => M[d[n]]), Y = (i: number) => XY(i)[1] + (D3[0].getY(i) * o[0] + D3[1].getY(i) * o[1] + D3[2].getY(i) * o[2]) * 1e3;
+  for (let n = 0; n < 4; n++) { // wagi dokładane, aż w każdym przekroju od −26 do 26 mm spód górnej wargi zajdzie na wierzch dolnej
+    const gora = new Array(53).fill(1e9) as number[], dol = new Array(53).fill(-1e9) as number[], baza = new Array(53).fill(0) as number[]; let brakow = 0;
+    W.kraw.forEach((K, r) => { for (let e = 0; e < K.length; e += 2) { const i = K[e], j = K[e + 1], a = XY(i)[0], dx = XY(j)[0] - a; if (Math.abs(dx) < 1e-6) continue; const ya = Y(i), dy = Y(j) - ya; for (let k = Math.max(0, Math.ceil(Math.min(a, a + dx) + 26)), kk = Math.min(52, Math.floor(Math.max(a, a + dx) + 26)); k <= kk; k++) { const f = (k - 26 - a) / dx, y = ya + dy * f; if (r) dol[k] = Math.max(dol[k], y); else if (y < gora[k]) { gora[k] = y; baza[k] = Math.abs(P.getX(i) + (P.getX(j) - P.getX(i)) * f); } } } });
+    const o0 = [...o]; for (let k = 0; k < 53; k++) { if (gora[k] > 1e8 || dol[k] < -1e8) continue; const s = strefy(baza[k]), brak = gora[k] - dol[k] + 0.6 - s[0] * (o[0] - o0[0]) - s[1] * (o[1] - o0[1]) - s[2] * (o[2] - o0[2]), q = s[0] * s[0] + s[1] * s[1] + s[2] * s[2]; if (brak > 0.02 && q > 0.2) { brakow++; for (let c = 0; c < 3; c++) o[c] = Math.min(4.8, o[c] + (brak * s[c]) / q); } }
+    if (!brakow) break;
+  }
+  return o;
 }

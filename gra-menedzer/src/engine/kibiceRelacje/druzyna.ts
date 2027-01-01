@@ -7,18 +7,22 @@
 // Bez importów silnika — czytają derby.ts, flagi.ts, kibice.ts, kibiceRelacje/*, trybunyKibicow/*.
 import { REZERWY_SIECI } from "../../data/relacjeKibicowSiec";
 import type { Klub, StanGry } from "../types";
-import { podpisKlubow } from "../podpisKlubow";
 
 const RE_REZ = /\s+(II|III)(?=\s|$)/;
+/** Rezerwy zapisane w tabelach inaczej niż pierwsza drużyna z tej samej miejscowości (PK133). */
+const INNA_PISOWNIA: Record<string, string> = { "Termalica Bruk-Bet II Nieciecza": "Bruk-Bet Termalica Nieciecza", "Ekoball II Sanok": "Ekoball Stal Sanok", "Energia II Kozienice": "ENEA KS Energia Kozienice", "Trzciana 2000 II": "LKS Trzciana 2000", "Termy II Poddębice": "Termy Ner Poddębice",
+  "Tuchovia II Tuchów/Biała Lubaszowa": "Tuchovia Tuchów", "Piast II Żerniki": "Piast Żerniki-Wrocław", "Ogrodnik II Chróścina Nyska/Czarnolas": "Ogrodnik Chróścina Nyska", "Gmina II Miękinia": "UKS Gminy Miękinia" };
 /** Nazwa pierwszej drużyny z samej nazwy (lista sieci albo nazwa bez „II/III”) — gdy klubu nie ma w świecie. */
-export const nazwaPierwszejDruzyny = (n: string): string => REZERWY_SIECI[n] ?? (RE_REZ.test(n) ? n.replace(RE_REZ, "").trim() : n);
+export const nazwaPierwszejDruzyny = (n: string): string => INNA_PISOWNIA[n] ?? REZERWY_SIECI[n] ?? (RE_REZ.test(n) ? n.replace(RE_REZ, "").trim() : n);
 
-const _poNazwie = new WeakMap<object, { n: string; m: Map<string, Klub> }>(); // n: podpis klubów (sesja 2: zmiana nazwy = nowa mapa)
-function pierwszaPoNazwie(s: StanGry, n: string): Klub | undefined {
-  const ile = podpisKlubow(s.kluby); let c = _poNazwie.get(s.kluby);
-  if (!c || c.n !== ile) { const m = new Map<string, Klub>(); for (const k of Object.values(s.kluby)) if (k && !k.rezerwaDla && !m.has(k.nazwa)) m.set(k.nazwa, k); c = { n: ile, m }; _poNazwie.set(s.kluby, c); }
-  return c.m.get(n);
+const _poNazwie = new WeakMap<object, { k: Klub[]; n: string[]; r: (string | undefined)[]; m: Map<string, Klub> }>();
+/** Kluby świata po nazwie (bez rezerw). Pamięć sprawdzana przy każdym pytaniu: te same kluby, nazwy i rezerwy — zmiana nazwy albo składu lig buduje nową mapę. */
+export function klubyPoNazwie(s: StanGry): Map<string, Klub> {
+  const c = _poNazwie.get(s.kluby); let i = 0, ok = !!c; if (c) { for (const id in s.kluby) { const k = s.kluby[id]; if (!k) continue; if (k !== c.k[i] || k.nazwa !== c.n[i] || k.rezerwaDla !== c.r[i]) { ok = false; break; } i++; } if (i !== c.k.length) ok = false; } if (ok) return c!.m;
+  const k = Object.values(s.kluby).filter((x) => !!x), m = new Map<string, Klub>(); for (const x of k) if (!x.rezerwaDla && !m.has(x.nazwa)) m.set(x.nazwa, x);
+  _poNazwie.set(s.kluby, { k, n: k.map((x) => x.nazwa), r: k.map((x) => x.rezerwaDla), m }); return m;
 }
+const pierwszaPoNazwie = (s: StanGry, n: string): Klub | undefined => klubyPoNazwie(s).get(n);
 
 /** Klub, którego kibice „są” kibicami danego klubu: dla rezerw — pierwsza drużyna, dla pozostałych — ten sam klub. */
 export function druzynaKibicow(s: StanGry, k: Klub): Klub {

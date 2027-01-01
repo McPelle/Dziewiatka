@@ -8,10 +8,13 @@
 //    do restartu (UI zostaje przy rysunku 2D),
 //  • moduły z zasobami związanymi z kontekstem (mapa otoczenia PMREM, płótna tekstur) rejestrują sprzątanie (poZwolnieniu).
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { morfyBezBuforow } from "../jakosc4k/morfyBezBuforow";
+import { ZasobyKarty, zostajeNaKarcie } from "../jakosc4k/zasobyKarty";
 import { poGpu } from "./gpu";
 import { zarejestrujDiag } from "./diag";
-import { czekajNaObrazy3D, obrazyWstrzymane } from "./wstrzymanie";
-import { limitBajtow, odnotujPrace3D, poZwolnieniuPamieci, stanBudzetu } from "./budzet";
+import { czekajNaObrazy3D, meczTrzymaKarte, naWstrzymanie, obrazyWstrzymane } from "./wstrzymanie";
+import { limitBajtow, odnotujPrace3D, poZwolnieniuPamieci, stanBudzetu, zwolnijPamieci3D } from "./budzet";
 
 const CZAS_ZYCIA = 2500;
 const BLEDY_MAX = 5;
@@ -22,10 +25,27 @@ let zajety = false, wlasneZwolnienie = false, bledy = 0, budowaPo = 0, wylaczony
 const sprzatacze = new Set<() => void>();
 const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 /** Oddanie wątku (nowe zadanie): przeglądarka rysuje i obsługuje dotyk między obrazami 3D. Wynik obrazów bez zmian. */
-export const nowyTakt = () => new Promise<void>((ok) => setTimeout(ok, 0));
+export const nowyTakt = () => new Promise<void>((ok) => setTimeout(ok, 0)); const takt0 = nowyTakt;
+
+// ——— 2.3.0 (pamięć telefonu): co renderer obrazów trzyma na karcie ———
+let zasoby: ZasobyKarty | null = null, otocz: { r: THREE.WebGLRenderer; t: THREE.Texture } | null = null;
+/** Mapa otoczenia (odbicia tkaniny, skóry i metalu) — jedna na kontekst dla wszystkich obrazów; dotąd każdy rodzaj obrazu budował własną (po 6 MB). */
+export function otoczenieObrazow(x: THREE.WebGLRenderer): THREE.Texture {
+  if (otocz?.r === x) return otocz.t; const pm = new THREE.PMREMGenerator(x), rt = pm.fromScene(new RoomEnvironment(), 0.04); pm.dispose(); zostajeNaKarcie(rt, rt.texture); otocz = { r: x, t: rt.texture }; return rt.texture;
+}
+/** Oddaje karcie tekstury, siatki, cienie i cele renderu wysłane przez renderer obrazów; `zostaw` — co ma poczekać na następny obraz (np. materiały: trzymają skompilowane shadery). */
+export function oddajZasoby(zostaw?: (o: object) => boolean): number { return zasoby?.oddaj(zostaw) ?? 0; }
+/** Obrazy z całymi postaciami: obok nich na karcie nie leży nic po innych. Miniatury strojów i herby (po kilkanaście MB, na liście klubów na przemian) zostają razem. Materiały zostają zawsze — to one trzymają shadery. */
+const CIEZKIE = /^(postac|awatar|zdjecie)/, material = (o: object) => !!(o as THREE.Material).isMaterial;
+/** Praca przerwana, bo otwiera się pełna scena 3D (okno 360°, stadion): kontekst obrazów znika od razu, a praca zacznie się od nowa, gdy scena zejdzie z ekranu. */
+const PRZERWANA = new Error("obraz 3D przerwany: pełna scena 3D");
+let przerwij = false;
+/** Oddech wewnątrz pracy: jak nowyTakt, ale tu praca może zostać przerwana (jej `finally` sprząta scenę). Praca musi dać się wykonać drugi raz od początku. */
+export async function oddechPracy(): Promise<void> { await nowyTakt(); if (przerwij) throw PRZERWANA; }
+naWstrzymanie(() => { if (zajety) przerwij = true; else zwolnij(); });
 
 /** Diagnostyka (window.__dzObraz3d.renderer): ile kontekstów powstało/zwolniono, czasy prac. */
-export const diagRenderera: { utworzone: number; zwolnione: number; utraty: number; prace: number; msOstatniej: number; msSuma: number; msMaks: number; zywy: boolean; ostatnia: string; zajety: boolean; przygotowanie?: Record<string, unknown> } = { utworzone: 0, zwolnione: 0, utraty: 0, prace: 0, msOstatniej: 0, msSuma: 0, msMaks: 0, zywy: false, ostatnia: "", zajety: false };
+export const diagRenderera: { utworzone: number; zwolnione: number; utraty: number; prace: number; msOstatniej: number; msSuma: number; msMaks: number; zywy: boolean; ostatnia: string; zajety: boolean; /** 2.3.0: prace przerwane przez okno 360° (zrobione drugi raz po jego zamknięciu) */ przerwane?: number; przygotowanie?: Record<string, unknown> } = { utworzone: 0, zwolnione: 0, utraty: 0, prace: 0, msOstatniej: 0, msSuma: 0, msMaks: 0, zywy: false, ostatnia: "", zajety: false };
 zarejestrujDiag("renderer", () => diagRenderera);
 
 /** Czy obrazy 3D mogą działać (WebGL2/WebGL, nie wyłączone po serii błędów). */
@@ -93,6 +113,7 @@ function zbuduj(): THREE.WebGLRenderer | null {
     const canvas = document.createElement("canvas"); canvas.width = 2; canvas.height = 2;
     const nowy = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false, powerPreference: "low-power" });
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (wlasneZwolnienie) return; diagRenderera.utraty++; if (r === nowy) { r = null; diagRenderera.zywy = false; sprzataj(); } });
+    morfyBezBuforow(nowy); zasoby = new ZasobyKarty().podlacz(nowy); // 2.3.0: kształty osób tylko jako tekstura; spis wszystkiego, co ten kontekst wysłał na kartę
     const render0 = nowy.render.bind(nowy); // 2.1.25 (G24): geometrie z morfami rysowane przez ten renderer (limit MB tekstur morfów)
     nowy.render = (s: THREE.Object3D, k: THREE.Camera) => { try { notujMorfy(nowy, s); } catch { /* */ } render0(s, k); };
     r = nowy; bledy = 0; diagRenderera.utworzone++; diagRenderera.zywy = true;
@@ -102,7 +123,7 @@ function zbuduj(): THREE.WebGLRenderer | null {
     return null;
   }
 }
-function sprzataj() { for (const f of sprzatacze) { try { f(); } catch { /* */ } } for (const id of [...morfy.keys()]) zapomnijMorfy(id); } // tekstury morfów odchodzą z rendererem
+function sprzataj() { for (const f of sprzatacze) { try { f(); } catch { /* */ } } for (const id of [...morfy.keys()]) zapomnijMorfy(id); zasoby?.koniec(); zasoby = null; otocz = null; } // tekstury morfów odchodzą z rendererem
 function zwolnij() {
   if (zwolnienie) { clearTimeout(zwolnienie); zwolnienie = null; }
   const x = r; if (!x || zajety) return;
@@ -115,21 +136,27 @@ function zwolnij() {
 }
 /** Oddaje kontekst offscreen od razu, jeśli nie rysuje (otwiera się pełna scena 3D — telefon nie trzyma obu naraz). */
 export function zwolnijObrazy3D() { zwolnij(); }
-function planujZwolnienie() { if (zwolnienie) clearTimeout(zwolnienie); zwolnienie = setTimeout(zwolnij, CZAS_ZYCIA); }
+export const TELEFON_APPLE = typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent ?? "") || (/Macintosh/.test(navigator.userAgent ?? "") && (navigator.maxTouchPoints ?? 0) > 1));
+/** 2.2.1: iPhone/iPad zamyka grę po przekroczeniu limitu pamięci — przed ciężką sceną (stadion, mecz, strój 360°) oddajemy kontekst
+ *  miniatur i ich pamięci podręczne. Gotowe obrazki zostają (dataURL), więc nic nie znika z ekranu. */
+export function miejsceNaScene3D(nazwa: string) { if (!TELEFON_APPLE) return; zwolnij(); zwolnijPamieci3D("scena: " + nazwa); }
+function planujZwolnienie() { if (zwolnienie) clearTimeout(zwolnienie); zwolnienie = setTimeout(zwolnij, meczTrzymaKarte() ? 150 : CZAS_ZYCIA); }
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") zwolnij(); });
 
 /** Wykonuje pracę na wspólnym rendererze (szeregowo z innymi). Stan renderera ustawiony na domyślny obrazów:
  *  przezroczyste tło, sRGB, NeutralToneMapping, bez cieni (praca włącza je sama), piksele 1:1. null — brak WebGL / błąd. */
 export function zRendererem<T>(nazwa: string, praca: (r: THREE.WebGLRenderer) => Promise<T> | T): Promise<T | null> {
-  const zad = lancuch.then(async () => {
+  const zad = lancuch.then(async () => { for (;;) {
     await nowyTakt(); // 2.1.23 (sesja 2): każda praca w nowym zadaniu — koniec poprzedniego obrazu i początek następnego nie składają się w jedno długie zadanie (zacięcie „Mój klub”)
     await czekajNaObrazy3D(); // okno 360° otwarte — prace w tle czekają
     if (zwolnienie) { clearTimeout(zwolnienie); zwolnienie = null; }
     const x = zbuduj(); if (!x) return null;
     x.setPixelRatio(1); x.outputColorSpace = THREE.SRGBColorSpace; x.toneMapping = THREE.NeutralToneMapping; x.toneMappingExposure = 1.05;
     x.shadowMap.enabled = false; x.setClearColor(0x000000, 0); x.autoClear = true;
-    zajety = true; diagRenderera.zajety = true; nowaPracaMorfow(); const t0 = teraz();
+    if (diagRenderera.ostatnia !== nazwa && (CIEZKIE.test(nazwa) || CIEZKIE.test(diagRenderera.ostatnia))) oddajZasoby(material); // inny rodzaj obrazu niż poprzednio: jego tekstury i siatki nie przydadzą się temu
+    zajety = true; przerwij = false; diagRenderera.zajety = true; nowaPracaMorfow(); const t0 = teraz();
     try { return await praca(x); }
+    catch (e) { if (e !== PRZERWANA) throw e; diagRenderera.przerwane = (diagRenderera.przerwane ?? 0) + 1; continue; } // od nowa, gdy pełna scena zejdzie z ekranu
     finally {
       zajety = false; diagRenderera.zajety = false;
       const ms = Math.round(teraz() - t0);
@@ -138,7 +165,7 @@ export function zRendererem<T>(nazwa: string, praca: (r: THREE.WebGLRenderer) =>
       try { przytnijMorfy(limitBajtow("morfy")); } catch { /* */ } odnotujPrace3D(); // 2.1.25 (G24): limit MB tekstur morfów; zegar bezczynności
       if (typeof document !== "undefined" && (document.visibilityState === "hidden" || obrazyWstrzymane())) zwolnij(); else planujZwolnienie();
     }
-  });
+  } });
   lancuch = zad.catch(() => undefined);
   return zad.catch(() => null);
 }
@@ -180,6 +207,7 @@ export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene
   const cel = opcje.cel !== undefined ? opcje.cel : opcje.kompozytor?.renderTarget1, zmienCel = cel !== undefined, celPrzed = zmienCel ? x.getRenderTarget() : null;
   const przed = () => { if (zmienCel) x.setRenderTarget(cel ?? null); try { opcje.przedRenderem?.(); } catch { /* hak wywołującego */ } };
   const fz: Record<string, unknown> = {}; let tF = teraz(), maksT = 0; diagRenderera.przygotowanie = fz; // 2.1.25: czasy faz (prośba S4)
+  const nowyTakt = x === r ? oddechPracy : takt0; // 2.3.0: obraz z menu ustępuje oknu 360° także w trakcie wysyłania i kompilacji
   try {
   scena.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh) return; siatki.push(m);

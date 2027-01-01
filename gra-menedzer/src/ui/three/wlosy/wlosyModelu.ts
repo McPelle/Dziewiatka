@@ -4,7 +4,7 @@
 // Siatka w układzie głowy portretowej, przyczepiona do kości głowy (jak okulary w twarzModelu.ts).
 import * as THREE from "three";
 import { atlasWlosow } from "./tekstura";
-import { daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
+import { zapomnijKarty, daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
 import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, wUchu, type GlowaKart } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
 import { barwaWlosow3D } from "../twarzParametry";
@@ -12,6 +12,7 @@ import { liniaCzola } from "../twarzSkora4k";
 import { dlugoscKrotkiej, jestKrotka } from "./fryzKrotka";
 import { profilAktywny } from "../../jakosc4k/profil";
 import { masaLokowStylu } from "./lokiMasa";
+import { urzadzenieMobilne } from "../wzorStroju";
 import { materialWlosow4k } from "./material4k"; // grafika 4K: pojedyncze pasma i światło na włóknie
 /** Odległość każdego punktu karty od jej nasady w jednostkach strefy, w której zaczynają się włosy (do 3 mm, najwyżej 30% długości). Włosy na jednej karcie zaczynały się równo — linia włosów z bliska wyglądała
  *  jak ucięte klocki; materiał zaczyna każdy włos w innym miejscu tej strefy. 9 — nie karta albo daleko od nasady. */
@@ -43,6 +44,17 @@ export function siatkaOpaskiModelu(rodzaj: "frotka" | "opaska", kolor: string, l
   m.name = "opaskaGlowy"; m.userData.czesc = "OpaskaGlowy"; m.renderOrder = 2; m.castShadow = false; return m;
 }
 const geometrie = new Map<string, THREE.BufferGeometry>();
+/** 2.3.0 (pamięć): po meczu znikają fryzury i kopie głów jego uczestników — bez tego każdy mecz zostawiał ok. 50 MB. Następna scena policzy tylko swoje. */
+export function zwolnijFryzury(): void { for (const g of geometrie.values()) g.dispose(); geometrie.clear(); glowy4kM.clear(); doObrazka.clear(); zapomnijKarty(); }
+// 2.3.0 (pamięć telefonu): włosy rosną na czaszce konkretnej osoby, więc każda ma własną siatkę (1–8 MB) i własną głowę (0,6 MB). Limit 80 sztuk nic nie dawał — lista zawodników w menu zostawiała setki MB.
+// Obrazek z menu (awatar, zdjęcie stroju) jest zapisany na stałe, a jego włosy po narysowaniu nikomu nie są potrzebne: `wlosyDoObrazka` znaczy je w chwili liczenia, `zapomnijWlosyObrazkow` oddaje.
+// Włosy, po które w międzyczasie sięgnęła inna scena (mecz, okno 360°), tracą znak i zostają.
+const doObrazka = new Set<string>(); let liczyObrazek = false, gestoscObrazka = 0;
+/** Kod `f` (bez czekania) liczy osobę do obrazka z menu. `gestosc` — znana z góry gęstość włosów (zbliżenie: 1), żeby nie liczyć najpierw rzadkich włosów z planu ogólnego. */
+export function wlosyDoObrazka<T>(f: () => T, gestosc = 0): T { const p = liczyObrazek, g = gestoscObrazka; liczyObrazek = true; gestoscObrazka = gestosc; try { return f(); } finally { liczyObrazek = p; gestoscObrazka = g; } }
+/** Oddaje włosy i głowy policzone do obrazków; `zostaw` — ile ostatnich wpisów poczeka (kolejne stroje tej samej osoby). */
+export function zapomnijWlosyObrazkow(zostaw = 0): void { for (const k of [...doObrazka].slice(0, Math.max(0, doObrazka.size - zostaw))) { doObrazka.delete(k); const g = geometrie.get(k); if (g) { geometrie.delete(k); g.dispose(); } glowy4kM.delete(k); } }
+const oznacz = (k: string, nowy: boolean): void => { if (!liczyObrazek) doObrazka.delete(k); else if (nowy || doObrazka.has(k)) { doObrazka.delete(k); doObrazka.add(k); } };
 
 /** Czy model dostanie karty włosów (wtedy „czapka” modelu ma zostać przy czaszce). */
 export function maKartyWScenie(p: ParametryTwarzy): boolean { return stylObjetosciowy(p.fryzura3d); }
@@ -105,7 +117,7 @@ export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE
   // nawet o 1–1,5 cm z boku i z tyłu (pomiar: opaska na głowie spoczynkowej stała 10–15 mm nad skórą po morfach)
   const MA = wagi ? skora.geometry.morphAttributes.position : undefined;
   const kM = MA ? `${skora.geometry.uuid}|${wagi!.map((x) => x.toFixed(3)).join(",")}` : "";
-  if (MA) { const zm = glowy4kM.get(kM); if (zm) return zm; } else { const z = glowy4k.get(skora.geometry); if (z) return z; }
+  if (MA) { const zm = glowy4kM.get(kM); if (zm) { oznacz(kM, false); return zm; } } else { const z = glowy4k.get(skora.geometry); if (z) return z; }
   const pos: number[] = [], nor: number[] = [], ind: number[] = [], uch: number[] = [], ob = [9, -9, 9, -9];
   // 2.1.20 (sesja 5): mapa promieni czaszki i korzenie ze SKÓRY głowy — czapka 4K jest niewidoczna, a w pozie spoczynkowej (bez
   // morfa „lysy”, który dociska ją do czaszki) leży ~2 cm nad farbą: korzenie kart wisiały nad skórą („kask”)
@@ -123,14 +135,13 @@ export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE
   }
   if (!ind.length || pos.length / 3 > 65535) return null;
   const g: GlowaKart = { base: Float32Array.from(pos), nBaza: Float32Array.from(nor), idx: Uint16Array.from(ind), nSk: ind.length, ucho: Uint8Array.from(uch), ...(ob[1] > ob[0] ? { obrysUcha: [(ob[0] + ob[1]) / 2, (ob[2] + ob[3]) / 2, (ob[1] - ob[0]) / 2, (ob[3] - ob[2]) / 2] as [number, number, number, number] } : {}) };
-  if (MA) { glowy4kM.set(kM, g); if (glowy4kM.size > 48) glowy4kM.delete(glowy4kM.keys().next().value as string); } else glowy4k.set(skora.geometry, g);
+  if (MA) { glowy4kM.set(kM, g); oznacz(kM, true); if (glowy4kM.size > (urzadzenieMobilne() ? 8 : 48)) glowy4kM.delete(glowy4kM.keys().next().value as string); } else glowy4k.set(skora.geometry, g);
   return g;
 }
 /** Ile pasmo wędruje za ruchem głowy (0 przy nasadzie, 1 na końcu długiego włosa): rozpuszczone całe, związane tylko ogon poniżej wiązania. */
 function gietkosc(styl: string | null, t: number, y: number): number {
   if (styl === "kucyk" || styl === "warkocz") return Math.min(1, Math.max(0, (0.03 - y) / 0.16)); return styl && /^(dlugie|fale|krecone|bob|bobPodw)$/.test(styl) ? Math.pow(t, 1.7) * (styl.startsWith("bob") ? 0.45 : 1) : 0;
 }
-const pamiec4k = new Map<string, ReturnType<typeof kartyWlosow>>();
 /** sesja 5 (tura 2): gęstsze, węższe karty krótkich fryzur z dłuższą górą — tylko profil 4K (ultra); inne profile bez zmian. */
 function gesteCzubki4k(p: ParametryTwarzy): boolean { const pr = profilAktywny().profil; return (pr === "ultra" || pr === "wysoki") && kosmykowa(p); }
 /** Szum z shadera twarzy (twarzModelu: h13t, szumT) policzony na procesorze — ten sam wzór, więc ten sam przebieg linii włosów. */
@@ -143,7 +154,6 @@ function szumT(x: number, y: number, z: number): number {
 const kosmykowa = (p: ParametryTwarzy) => !["dredy", "warkoczyki", "warkocz", "kok", "kokM", "kucyk"].includes(p.fryzura3d ?? "");
 function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<typeof kartyWlosow> | null {
   if (!jestStylemKart(p.fryzura3d)) return null;
-  const k = kluczKart(p, lod) + ((p as { zFarby?: boolean }).zFarby ? "|f" : "") + "|4k" + (gesteCzubki4k(p) ? "u" : ""); const z = pamiec4k.get(k); if (z) return z;
   const dlug = p.fryzura >= 10 ? 1 : p.fryzura === 7 || p.fryzura === 2 ? 0.75 + p.dlugosc * 0.15 : 1; // jak twarz3d.kartyOsoby
   const ss = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   // korzenie nie na małżowinie 4K (maska portretu zna ucho głowy portretu — niżej i mniejsze): ta sama elipsoida co farba włosów
@@ -156,8 +166,7 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
   // linia czoła ta sama co w farbie skóry (te same wzory i szum co w twarzModelu, LINIA_W): karty zaczynały się na równym łuku i na czole robiła się prosta krawędź w ząbki
   const lc = krF ? liniaCzola(p) : null, liniaF = lc ? (x: number, y: number, z2: number, az: number) => ((szumT(x * 95, y * 95, z2 * 95) - 0.5) * 3.6 + (szumT(x * 290, y * 290, z2 * 290) - 0.5) * 2.2 + lc.szczyt * Math.exp(-((az / 14) ** 2)) - lc.rogi * Math.exp(-(((az - 37) / 12) ** 2))) * (Math.PI / 180) * (1 - ss(58, 75, az)) : undefined;
   const w = kartyWlosow(g, p.fryzura3d, { pasPrzod: p.fryzura3d === "krotkie" ? ((p as { zFarby?: boolean }).zFarby ? 0.09 : 0.07) : krF && p.fryzura3d !== "kreconeM" ? 0.11 /* dłuższa góra: farba linii włosów też zaczyna się niżej niż karty */ : 0, maska: (x, y, z2) => maskaWlosow(x, y, z2, p, !!g.obrysUcha, liniaF) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * (dlugaF > 1 && lod < 0.5 ? 0.45 : 1) /* plan ogólny: długie włosy z mniejszej liczby szerszych pasm (17,7 tys. trójkątów na osobę to za dużo) */ * gestK * (bl ? (gestK > 1 ? 2.6 : 4.5) * (u4 ? 1 : 0.6) : u4 ? 1.7 * (sr ? 2.1 : 1) : wsk ? 2.2 : sr ? 1.6 : 1), kosmykiWaskie: !!bl, waskieUV: !!sr, linia4k: !!wsk, dlugosc: krF ? dlugoscKrotkiej(p) : dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true, szerK: dlugaF > 1 && lod < 0.5 ? 1.45 : bl ? (u4 ? 0.3 : 0.4) : u4 ? (sr ? 0.28 : 0.6) : wsk ? 0.5 : sr ? 0.6 : 1 });
-  pamiec4k.set(k, w); if (pamiec4k.size > 48) pamiec4k.delete(pamiec4k.keys().next().value as string);
-  return w;
+  return w; // surowe pasma (styczne, odległości, jasność) są potrzebne tylko do złożenia siatki — osobna pamięć na nie dublowała każdą fryzurę
 }
 
 /** Siatka kart włosów dla modelu (null — fryzura malowana). Geometria współdzielona (pamięć), materiał własny — do zwolnienia.
@@ -168,7 +177,7 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
   const krotkie4k = !!g4k && p.fryzura3d === "krotkie";
   if (!maKartyWScenie(p) && !krotkie4k) return null;
   const tex = g4k ? teksturaWlosowModelu4k() : teksturaWlosowModelu(); if (!tex) return null;
-  const geo = geometriaWlosow(p, LOD_SCENY, g4k); if (!geo) return null;
+  const geo = geometriaWlosow(p, gestoscObrazka || LOD_SCENY, g4k); if (!geo) return null;
   // grafika 4K: głowa 4K — materiał włókien (material4k: atlas pasm, dwa połyski, siwizna włos po włosie); dawny model — jak dotąd
   const w4 = !!g4k && !!geo.getAttribute("tangent");
   const mat = w4 ? materialWlosow4k(new THREE.Color().setRGB(...barwaWlosow3D(p.wlosy), THREE.SRGBColorSpace), p.siwizna, tex, !!geo.getAttribute("color"), masaLokowStylu(p.fryzura3d))
@@ -189,14 +198,15 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
 }
 
 /** Czy karty włosów osoby w tej gęstości są już policzone (podmiana nic nie kosztuje). */
-export const geometriaGotowa = (p: ParametryTwarzy, lod: number, g4k?: GlowaKart | null): boolean => geometrie.has(kluczKart(p, lod) + (g4k ? "|4k" + (gesteCzubki4k(p) ? "u" : "") : ""));
+export const geometriaGotowa = (p: ParametryTwarzy, lod: number, g4k?: GlowaKart | (() => GlowaKart | null) | null): boolean => geometrie.has(kluczKart(p, lod) + (g4k ? "|4k" + (gesteCzubki4k(p) ? "u" : "") : ""));
 /** Geometria kart włosów osoby w danym poziomie szczegółu (wspólna, w pamięci podręcznej). Zbliżenie twarzy (twarzMeczu) bierze
+ *  `g4k` może być funkcją: głowa liczy się dopiero, gdy kart jeszcze nie ma (0,6 MB na osobę nie czeka w pamięci cały mecz).
  *  gęstość portretu (lod 1) — rzadkie, szerokie karty planu sceny z bliska wyglądają jak kolce. */
-export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart | null): THREE.BufferGeometry | null {
+export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart | (() => GlowaKart | null) | null): THREE.BufferGeometry | null {
   const k = kluczKart(p, lod) + (g4k ? "|4k" + (gesteCzubki4k(p) ? "u" : "") : "");
-  let geo = geometrie.get(k);
+  let geo = geometrie.get(k); if (geo) oznacz(k, false);
   if (!geo) {
-    const w = g4k ? karty4k(p, lod, g4k) : kartyOsoby(p, lod); if (!w || (!w.nV && !(g4k && jestKrotka(p.fryzura3d)))) return null;
+    const gl = typeof g4k === "function" ? g4k() : g4k; if (g4k && !gl) return null; oznacz(k, true); const w = gl ? karty4k(p, lod, gl) : kartyOsoby(p, lod); if (!w || (!w.nV && !(g4k && jestKrotka(p.fryzura3d)))) return null;
     if (!w.nV) { geo = new THREE.BufferGeometry(); for (const [n, k] of [["position", 3], ["normal", 3], ["uv", 2], ["color", 3], ["tangent", 4]] as const) geo.setAttribute(n, new THREE.BufferAttribute(new Float32Array(0), k)); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0.2); geometrie.set(k, geo); return geo; } // najkrótsze włosy: z daleka sama farba, siatka czeka na zbliżenie
     geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(w.base, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(w.uv, 2));
@@ -225,19 +235,19 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
     }
     if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)
       const c = new Float32Array(w.nV * 3);
-      const krotkie = p.fryzura3d === "krotkie"; // 2.1.20: krótkie pasma przy samej skórze — kolor jak farba pod spodem (bez przyciemnienia „głębi” i nasad)
+      const spieteK = !!g4k && /^(kucyk|warkocz|kok|kokM)$/.test(p.fryzura3d ?? ""), krotkie = p.fryzura3d === "krotkie"; // 2.1.20: krótkie pasma przy samej skórze — kolor jak farba pod spodem (bez przyciemnienia „głębi” i nasad)
       for (let i = 0; i < w.nV; i++) { const t = w.t[i], dz = Math.min(1, Math.max(0, w.dist[i] / 0.022)), glab = krotkie ? 1 : 0.5 + 0.5 * dz * dz * (3 - 2 * dz); // 2.1.20: warstwy przy czaszce ciemniejsze (głębia fryzury — bez płaskiej „słomy”)
         // sesja 5 (24.12): przód głowy 4K (zaczes, grzywka — pasma przy czole) w świetle: bez cienia „gęstwiny” i ciemnych nasad,
         // końce jaśniejsze — z bliska ciemne końce kart nad czołem wyglądały jak przypalone klocki. Środek czaszki jak normalne (wyżej)
-        let przod = 0; if (g4k && !krotkie) { const qx = B[i * 3], qy = B[i * 3 + 1] - 0.012, qz = B[i * 3 + 2] + 0.072, ql = Math.hypot(qx, qy, qz) || 1;
+        let przod = 0, bokS = 0 /* upięte: boki i kark są od spodu ciemniejsze niż spłowiały wierzch; sąsiednie pasma różnią się jasnością nawet dwukrotnie (zdjęcia mężczyzn z kokiem) */; if (g4k && !krotkie) { const qx = B[i * 3], qy = B[i * 3 + 1] - 0.012, qz = B[i * 3 + 2] + 0.072, ql = Math.hypot(qx, qy, qz) || 1;
           const sm = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-          przod = sm(0.3, 0.75, qz / ql) * (1 - sm(0.6, 0.9, qy / ql)); }
-        const nas = 0.38 + 0.47 * przod, gl = glab + (1 - glab) * przod, kon = Math.min(1, Math.max(0, (t - 0.5) / 0.5));
+          przod = sm(0.3, 0.75, qz / ql) * (1 - sm(0.6, 0.9, qy / ql)); if (spieteK) bokS = 1 - sm(0.15, 0.7, qy / ql); }
+        const nas = spieteK ? 0.74 + 0.14 * przod : 0.38 + 0.47 * przod, gl = spieteK ? 0.93 : glab + (1 - glab) * przod /* włosy zaczesane do gumki leżą płasko przy głowie i są w świetle — przyciemnione jak głąb gęstwiny dawały jasny przód i ciemnobrązowy tył u blondyna */, kon = Math.min(1, Math.max(0, (t - 0.5) / 0.5));
         if (w.nor && w.jas) { c[i * 3] = 1.05; c[i * 3 + 1] = 0.45 + 0.5 * w.jas[i]; c[i * 3 + 2] = 2 + (p.fryzura3d === "dredy" ? 0.9 * Math.pow(t, 1.6) : 0); continue; } // dredy i warkoczyki: pełna bryła (b = 2: bez wycinania alfą)
         if (w.dlP && w.dlP[i] <= -2) { const pw = -w.dlP[i] - 2; const gr = Math.min(1, w.dist[i] / 0.008); c[i * 3] = (0.40 + 0.72 * pw) * (0.72 + 0.28 * gr); c[i * 3 + 1] = gr; c[i * 3 + 2] = 4 + pw; continue; } // masa loków (lokiMasa.ts): wysokość powłoki 0–1 (głąb ciemna), g — grubość masy: przy jej brzegu wzór włosów rzednie
         if (w.jas && p.fryzura3d?.startsWith("afro")) { c[i * 3] = 0.5 + 0.6 * dz; c[i * 3 + 1] = w.jas[i]; c[i * 3 + 2] = w.dlP && w.dlP[i] < 0 ? 3 : 0; continue; } // afro: głąb ciemna, zewnętrzne sprężynki w świetle
         if (w.jas && w.dlP) { const dk = Math.min(1, Math.max(0, (w.dlP[i] - 0.007) / 0.016)), f = (1 - 0.34 * dk * (1 - Math.min(1, t / 0.5))) * (1 - 0.2 * dk * (1 - dz * dz * (3 - 2 * dz)) * (1 - 0.6 * przod)); c[i * 3] = f; c[i * 3 + 1] = w.jas[i]; c[i * 3 + 2] = Math.min(1, Math.max(0, (w.dlP[i] - 0.03) / 0.12)) * t * t * (/^(zaczes|undercut|przedzialek)$/.test(p.fryzura3d ?? "") ? 0.55 : 1); /* ułożone na żelu — ledwo drgają */ continue; } // krótkie boki w barwie farby pod nimi; w masie włosów na górze ciemniejsze nasady i głąb
-        const f = krotkie ? KOLOR_KROTKICH : (nas + (1 - nas) * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6)) * gl * (1 + 0.3 * przod * kon * kon * (3 - 2 * kon)); c[i * 3] = f; c[i * 3 + 1] = g4k ? w.jas?.[i] ?? 0.5 : f; c[i * 3 + 2] = g4k ? gietkosc(p.fryzura3d, t, B[i * 3 + 1]) : f; }
+        const f = krotkie ? KOLOR_KROTKICH : (nas + (1 - nas) * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6)) * gl * (1 + 0.3 * przod * kon * kon * (3 - 2 * kon)); c[i * 3] = f * (spieteK ? 1 - 0.20 * bokS : 1); c[i * 3 + 1] = spieteK ? Math.min(1.9, Math.max(-0.9, 0.5 + 3.2 * ((w.jas?.[i] ?? 0.5) - 0.5))) : g4k ? w.jas?.[i] ?? 0.5 : f; c[i * 3 + 2] = g4k ? gietkosc(p.fryzura3d, t, B[i * 3 + 1]) : f; }
       geo.setAttribute("color", new THREE.BufferAttribute(c, 3));
     }
     geometrie.set(k, geo);

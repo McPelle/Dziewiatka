@@ -5925,7 +5925,8 @@ async function sekcja100HalaSesja3() {
       } finally { Math.random = losy; }
       // flaga: jedna, idempotentne zakończenie; nakładki oprawy TV (sesja 7) i komentarz ją sprawdzają; przedmecz ją zapala i gasi
       const z1 = FL.trwaPrzedmecz(), kon = FL.zacznijPrzedmecz(), z2 = PI.trwaPrzedmecz(); kon(); kon(); const okFl = !z1 && z2 && !FL.trwaPrzedmecz();
-      const nakl = ["src/ui/transmisja/most3d.tsx", "src/ui/realizm/oprawaTV/WarstwaOprawyTV.tsx", "src/ui/transmisja/plansze/WarstwaPlanszTV.tsx", "src/ui/realizm/GrafikaTV.tsx", "src/ui/realizm/OprawaTV.tsx", "src/ui/komentarz3d/NapisyKomentarza.tsx"].filter((f) => !/useTrwaPrzedmecz\(\)/.test(czytaj(f)) || !/mecz3d\/przedmecz\/flaga/.test(czytaj(f)));
+      if (/<Text|setLinie/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx"))) throw new Error("słowa komentatorów na ekranie"); // 2.3.0: komentatorów tylko słychać
+      const nakl = ["src/ui/transmisja/most3d.tsx", "src/ui/realizm/oprawaTV/WarstwaOprawyTV.tsx", "src/ui/transmisja/plansze/WarstwaPlanszTV.tsx", "src/ui/realizm/GrafikaTV.tsx", "src/ui/realizm/OprawaTV.tsx"].filter((f) => !/useTrwaPrzedmecz\(\)/.test(czytaj(f)) || !/mecz3d\/przedmecz\/flaga/.test(czytaj(f)));
       const bk = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
       const ix = bk(czytaj("src/ui/mecz3d/przedmecz/index.ts")), sz = bk(czytaj("src/ui/mecz3d/przedmecz/szpaler.ts")), m3 = bk(czytaj("src/ui/three/Mecz3D.tsx")), g3 = bk(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")), mz = bk(czytaj("src/ui/MeczNaZywo.tsx"));
       const nowe = ["src/ui/three/realizm3d/losowanie3d.ts", "src/ui/three/realizm3d/powitanieSpikera.ts", "src/ui/hymnPrzedmeczu.ts", "src/ui/mecz3d/przedmecz/flaga.ts", "src/ui/mecz3d/przedmecz/plan.ts"].map((f) => bk(czytaj(f))).join("\n") + ix + sz;
@@ -6368,7 +6369,7 @@ async function sekcja100HalaSesja3() {
     // U_UBIOR.uLato; ustawia go TYLKO scena dyscypliny z temperaturą (plaża ≥ LATO_TLUMU) i zeruje przy zwolnieniu — 11 × 11 i hala bez zmian
     { const UK = await import("../../src/ui/three/zasoby/ubiorKibicow"), k3 = czytaj("src/ui/three/zasoby/kibic3d.ts"), g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx");
       const okL = UK.U_UBIOR.uLato.value === 0 && /sh\.uniforms\.uLato = U_UBIOR\.uLato/.test(k3) && /uLato > 0\.5 && d4 < 0\.7 && vLok\.y < 0\.02\) \? skora : spodnie/.test(k3)
-        && /U_UBIOR\.uLato\.value = dys && o\.temp != null && o\.temp >= LATO_TLUMU \? 1 : 0/.test(g3) && /__zwolnij = \(\) => \{ cancelAnimationFrame\(raf\); U_UBIOR\.uLato\.value = 0;/.test(g3);
+        && /U_UBIOR\.uLato\.value = dys && o\.temp != null && o\.temp >= LATO_TLUMU \? 1 : 0/.test(g3) && /return \(\) => \{ anul = true;[^\n]*U_UBIOR\.uLato\.value = 0;[^\n]*posprzataj\(\); \};/.test(g3);
       ok(okL, "plaża latem (G58): tłum w szortach, klapkach i czapkach z daszkiem tylko na plaży (uLato z temperatury terminu), zerowane przy zwolnieniu sceny; 11 × 11 i hala bez zmian"); }
     // 2.2.0 (H25, sesja 3): time-out i 4 sekundy WIDOCZNE w meczu 3D — źródło sceny futsalu (scenaMeczuFP) podaje rdzeniowi AI sędziów hali
     // (aiSedziowMeczuFP z obsadą; mostFP: AI sędziów ze źródła ma pierwszeństwo) z sygnałami z minut silnika: time-out → gest „futsalCzas”,
@@ -10071,7 +10072,7 @@ async function sekcja269EkranyTylkoOdczyt() {
 async function sekcja275Okno360Pamiec() {
   console.log("\n275. 2.1.22 — okno stroju 360° na iPhonie: bez zamykania karty (pamięć), przełącznik z zawodnikiem ↔ sam strój bez budowania od nowa");
   const s3 = czytaj("src/ui/three/stroj3d.ts"), sc = czytaj("src/ui/stroj360/scena360.ts"), okno = czytaj("src/ui/stroj360/Stroj360.tsx"), rd = czytaj("src/ui/obraz3d/renderer.ts"), wst = czytaj("src/ui/obraz3d/wstrzymanie.ts");
-  ok(/urzadzenieMobilne\(\) \? Math\.min\(r, 1024\)/.test(s3) && /malujProjekt\(p, bok\(/.test(s3) && /malujRekawy\(p, bokR\(/.test(s3), "miniatura stroju na telefonie: atlas do 2048 (bez 4096 + 4096×2048 ≈ 130 MB na jeden obrazek)");
+  ok(/const mob = urzadzenieMobilne\(\), bok = \(r: number\) => Math\.min\(r, mob \|\| W0 <= 640 \? 1024 :/.test(s3) && /malujProjekt\(p, bok\(/.test(s3) && /malujRekawy\(p, bokR\(/.test(s3), "miniatura stroju na telefonie: atlas do 2048 (bez 4096 + 4096×2048 ≈ 130 MB na jeden obrazek)");
   const W = await import("../../src/ui/obraz3d/wstrzymanie"); const kol: string[] = [];
   const z1 = W.wstrzymajObrazy3D(), z2 = W.wstrzymajObrazy3D(); const cz = W.czekajNaObrazy3D().then(() => kol.push("praca"));
   await new Promise((r) => setTimeout(r, 5)); z1(); z1(); await new Promise((r) => setTimeout(r, 5)); const przed = kol.length; kol.push("zamknięte"); z2(); await cz;
@@ -11163,15 +11164,15 @@ async function sekcja284KontrastObnizAuto() {
 async function sekcja283ObrazyWOsobnychZadaniach() {
   console.log("\n283. 2.1.24 — „Mój klub”: obrazy 3D (postać w stroju, strój, zdjęcie) każdy w nowym zadaniu, oddechy między krokami postaci — te same obrazy");
   const rd = czytaj("src/ui/obraz3d/renderer.ts"), po = czytaj("src/ui/obraz3d/postac.ts");
-  ok(/export const nowyTakt = \(\) => new Promise<void>\(\(ok\) => setTimeout\(ok, 0\)\);/.test(rd) && /const zad = lancuch\.then\(async \(\) => \{\n\s*await nowyTakt\(\);/.test(rd), "kolejka renderera obrazów: każda praca zaczyna się w nowym zadaniu (koniec poprzedniej i początek następnej nie łączą się)");
-  const kroki = (po.match(/await nowyTakt\(\);/g) ?? []).length;
-  ok(kroki === 5 && /const box = new THREE\.Box3\(\)\.setFromObject\(post\.g\);/.test(po), `postać w stroju: ${kroki} oddechy między krokami (budowa, warstwy i poza, przed i po kadrze, po przygotowaniu renderu), kadr bez zmian (Box3 ze skóry)`);
+  ok(/export const nowyTakt = \(\) => new Promise<void>\(\(ok\) => setTimeout\(ok, 0\)\);/.test(rd) && /const zad = lancuch\.then\(async \(\) => \{(?: for \(;;\) \{)?\n\s*await nowyTakt\(\);/.test(rd), "kolejka renderera obrazów: każda praca zaczyna się w nowym zadaniu (koniec poprzedniej i początek następnej nie łączą się)");
+  const oddech = /export async function oddechPracy\(\): Promise<void> \{ await nowyTakt\(\);/.test(rd), kroki = oddech ? (po.match(/await (?:nowyTakt|oddechPracy)\(\);/g) ?? []).length : 0; // 2.3.0: oddechPracy = nowyTakt + możliwość przerwania pracy
+  ok(kroki >= 5 && /const box = new THREE\.Box3\(\)\.setFromObject\(post\.g\);/.test(po), `postać w stroju: ${kroki} oddechy między krokami (budowa, warstwy i poza, przed i po kadrze, po przygotowaniu renderu), kadr bez zmian (Box3 ze skóry)`);
   // te same obrazy: oddech nie zmienia danych ani kolejności — między krokami nic nie rusza sceny (lokalna) ani renderera (zajęty)
   const praca = po.slice(po.indexOf('zRendererem("postac"'), po.indexOf("return await kopiaKlatki"));
   ok(!/Math\.random|Date\.now|performance\.now\(\)\s*[-+*/]/.test(praca.replace(/odc\("[^"]+"\)/g, "")), "praca postaci bez losu i czasu (oddech nie zmienia obrazu)");
   ok(fs.existsSync(path.join(GRA, "scripts/testy-gry/e2e4/mojKlub3d.js")) && /DZ_OBRAZY/.test(czytaj("scripts/testy-gry/e2e4/mojKlub3d.js")), "pomiar w przeglądarce: mojKlub3d.js (długie zadania, profil, DZ_OBRAZY — skróty pikseli obrazów 3D)");
   const zd = czytaj("src/ui/zdjecie/scena3d.ts");
-  ok(/if \(\+\+n % 6 === 0\) await klatka\(\); else await nowyTakt\(\);/.test(zd) && fs.existsSync(path.join(GRA, "scripts/testy-gry/e2e4/tloKariery.js")), "zdjęcie drużynowe: oddech po każdej postaci (zadanie = jedna postać, nie 6), klatki co 6 jak dotąd — ten sam rytm mimiki; pomiar tła kariery: tloKariery.js");
+  ok(oddech && /if \(\+\+n % 6 === 0\) await klatka\(\); else await (?:nowyTakt|oddechPracy)\(\);/.test(zd) && fs.existsSync(path.join(GRA, "scripts/testy-gry/e2e4/tloKariery.js")), "zdjęcie drużynowe: oddech po każdej postaci (zadanie = jedna postać, nie 6), klatki co 6 jak dotąd — ten sam rytm mimiki; pomiar tła kariery: tloKariery.js");
   const rdP = czytaj("src/ui/obraz3d/renderer.ts"); // 2.1.23: wspólne przygotujRender (tekstury po jednej na zadanie, siatki porcjami, haczyki klatki wyłączone)
   ok(/for \(const t of tekstury\)[^\n]*x\.initTexture\(t\);[^\n]*if \(!B \|\| teraz\(\) - tT > B\) \{ await nowyTakt\(\);/.test(rdP) && /if \(haki\[k\]\) o\.onBeforeRender = haki\[k\]!/.test(rdP) && /await przygotujRender\(renderer, scena, cam, \d+\);[\s\S]*renderer\.render\(scena, cam\);\s*odc\("render"\)/.test(zd) && /await przygotujRender\(r, scena, kam\);[\s\S]*r\.render\(scena, kam\);/.test(czytaj("src/ui/obraz3d/postac.ts")), "zdjęcie drużyny i obraz postaci: przygotujRender (krótkie zadania) przed pierwszym renderem");
   // 2.1.25: porcje shaderów (to samo rdP) — compile(poddrzewo, kamera, scena): materiały z porcji, światła i mgła ze sceny

@@ -4,9 +4,12 @@
 let okna = 0;
 let czekajacy: (() => void)[] = [];
 export const obrazyWstrzymane = () => okna > 0;
+/** 2.3.0: kto trzyma kontekst obrazów, oddaje go od razu, gdy otwiera się okno (dotąd czekał do końca pracy albo 2,5 s — telefon miał wtedy na karcie obie postacie naraz). */
+const przyWstrzymaniu = new Set<() => void>();
+export function naWstrzymanie(f: () => void): void { przyWstrzymaniu.add(f); }
 /** Wstrzymuje prace w tle; zwraca jednorazowe zwolnienie. */
 export function wstrzymajObrazy3D(): () => void {
-  okna++; let raz = false;
+  okna++; let raz = false; for (const f of przyWstrzymaniu) { try { f(); } catch { /* */ } }
   return () => { if (raz) return; raz = true; okna--; if (!okna) { const c = czekajacy; czekajacy = []; for (const f of c) f(); } };
 }
 /** 2.1.23: żywa scena 3D (gablota, biuro, szatnia…) właśnie startuje — obrazy i portrety liczone w tle czekają na jej pierwsze klatki.
@@ -35,4 +38,10 @@ export function przewijanieListy(): void {
 if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
   try { document.addEventListener("scroll", przewijanieListy, { capture: true, passive: true }); } catch { /* środowisko bez DOM */ }
 }
+/** 2.3.0: iPhone — dopóki mecz 3D trzyma kartę graficzną, obok niego nie powstaje druga pełna postać: portret jest lekki (awatar zrobi się po meczu),
+ *  a renderery miniatur i portretów oddają pamięć zaraz po pracy. Zwraca jednorazowe zwolnienie. */
+let mecze = 0; const poMeczu = new Set<() => void>();
+export const meczTrzymaKarte = () => mecze > 0;
+export function naKoniecMeczu(f: () => void): void { poMeczu.add(f); }
+export function zajmijKarteMeczem(): () => void { mecze++; let raz = false; return () => { if (raz) return; raz = true; mecze--; if (!mecze) for (const f of poMeczu) { try { f(); } catch { /* */ } } }; }
 export async function czekajNaObrazy3D(): Promise<void> { while (okna > 0 || starty > 0) await new Promise<void>((ok) => { czekajacy.push(ok); }); }

@@ -16,6 +16,7 @@ import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { maskaLiniiWlosow } from "./postac4k/liniaWlosow4k"; // sesja 5: linia włosów wypalona w Blenderze
 import { dopasujGlowe } from "./sylwetka3d";
 import { jestKrotka, zMaszynka } from "./wlosy/fryzKrotka";
+import { wspolneKsztalty } from "../jakosc4k/morfyBezBuforow";
 import { DOPAS_S, DOPAS_T, geometriaGotowa, geometriaWlosow, glowaKart4k, wagiTozsamosci, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu, maKartyWScenie, ruchWlosow } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { cechyWygladu } from "../../engine/wygladDodatki"; // 2.1.10: motyw i wielkość tatuażu z kreatora
@@ -234,7 +235,7 @@ vec3 twarzKolor(vec3 alb){
       float aW = dot(texture2D(tLiniaW, uvW), uKanalW), cW = dot(texture2D(tLiniaW, uvW, 2.5), uKanalW); // pokrycie włoskami (kanał fryzury); cień nasad (mipmapa ≈ 1,5 mm)
 #ifdef SKORA_4K
       float gW = 0.0; for (int i = -2; i <= 2; i++) gW += dot(textureLod(tLiniaW, uvW + vec2(0.0, float(i) * 0.030), 5.0), uKanalW) * 0.2; // gęstość w paśmie ok. 1 cm: brzeg rzednie stopniowo
-      gW = clamp(gW * 1.04 - 0.02, 0.0, 1.0); gW = mix(gW, smoothstep(0.08, 0.5, gW), uUpT * smoothstep(80.0, 105.0, azD)); cW = min(cW, gW * 1.05); /* ciemne włosy na jasnej skórze: pierwsze milimetry to pojedyncze włoski */
+      gW = clamp(gW * 1.04 - 0.02, 0.0, 1.0); gW = mix(gW, smoothstep(0.12, 0.95, gW) * smoothstep(-0.02, 0.35, gW), uUpT * smoothstep(80.0, 105.0, azD)); /* upięte: na karku farba rzednie miękko, brzeg robią cienkie włoski */ gW *= mix(1.0, smoothstep(0.05, 0.9, gW) * mix(mix(0.42, 1.0, smoothstep(0.72, 1.0, gW)), 1.0, smoothstep(62.0, 92.0, azD)), uUpT); kG *= 1.0 + 0.3 * uUpT; /* między zaczesanymi pasmami widać skórę i włos w świetle, nie ciemną farbę — nad czołem robiły się z niej brązowe ząbki */ cW = min(cW, gW * 1.05); /* ciemne włosy na jasnej skórze: pierwsze milimetry to pojedyncze włoski */
 #endif
       float kartW = smoothstep(uKartW.x, uKartW.y, elM) * (1.0 - smoothstep(uKartW.z, uKartW.w, cos(el) * sin(az))); // pod kartami (wypiek.py: strefa_kart)
       if (uKartW.x < 60.0) kartW = max(kartW, smoothstep(0.72, 0.90, q.y / r)); // czubek pod kartami: ta sama głębia co obok (bez jaśniejszego paska przedziałka)
@@ -481,7 +482,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
   const uNor = uniformyNormalnych(); NORMALNE_MATERIALU.set(mat, uNor);
   const uni = {
     uKrajT: { value: kraj ?? Array.from({ length: 9 }, () => new THREE.Vector2(9, 9)) }, uSkoraP: { value: skoraP ?? new THREE.Color(0, 0, 0) },
-    uFrT: { value: new THREE.Vector4(p.fryzura, p.dlugosc, p.gestosc, p.boki) }, uLinT: { value: new THREE.Vector4(p.linia, p.zakola, p.lysina, trybWlosow) }, uUchoT: { value: new THREE.Vector4(-0.011, -0.08, 0.0365, 0.029) }, uUpT: { value: /^(kucyk|warkocz|kok)$/.test(p.fryzura3d ?? "") ? 1 : 0 },
+    uFrT: { value: new THREE.Vector4(p.fryzura, p.dlugosc, p.gestosc, p.boki) }, uLinT: { value: new THREE.Vector4(p.linia, p.zakola, p.lysina, trybWlosow) }, uUchoT: { value: new THREE.Vector4(-0.011, -0.08, 0.0365, 0.029) }, uUpT: { value: /^(kucyk|warkocz|kok|kokM)$/.test(p.fryzura3d ?? "") ? 1 : 0 },
     uWlosyT: { value: new THREE.Color(...barwaWlosow3D(p.wlosy)) }, uSiwT: { value: p.siwizna },
     uZarT: { value: new THREE.Vector4(p.zarost, p.zarostDl, p.zarostCien, 0) }, uBrwiT: { value: new THREE.Vector4(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiPrzerwa) },
     uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uOczy3d: { value: oczy3d ? 1 : 0 }, uTwT: { value: DOPAS_T.clone() }, uSkMokro: WILGOC_SKORY, ...zu, ...uNor,
@@ -623,7 +624,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     if (m.userData.czapkaOryg) m.geometry = m.userData.czapkaOryg as THREE.BufferGeometry;
   }
   // skóra całego ciała jak twarz (łatka 1.6): przedramiona, dłonie, łydka nad getrem, dekolt — ta sama funkcja i jasność karnacji
-  if (skoraM) { stanSkory(root).jas.value = jasnoscKarnacji(skoraPlaska); ujednolicSkore(root); }
+  if (skoraM) { const sk = stanSkory(root); sk.jas.value = jasnoscKarnacji(skoraPlaska); sk.los.value = p.ziarno; sk.wiek.value = p.wiek; ujednolicSkore(root); }
   let foto = false; try { foto = nalozWizerunekNaModel(root, osoba); } catch { foto = false; } // zdjęcie z generatora wizerunku (src/ui/wizerunek)
   // okulary — jak na portrecie (trener, prezes, dziennikarz…): przyczepione do kości głowy, w miejscu oczu modelu
   // fryzura z kart włosów (wlosy/karty.ts — ta sama co na portrecie, LOD sceny) przy kości głowy; krótkie — malowane na czapce
@@ -645,6 +646,9 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   const g4k = skoraM?.geometry.userData.postac4k ? glowaKart4k(skoraM, czapka, kosz4k, wagiTozsamosci(skoraM, baza)) : null; /* grafika 4K: zawsze czaszka z kształtem osoby — na spoczynkowej karty czubka chowały się pod wyższą głową („łysy krąg” na czubku) */ // 2.1.20: karty na czaszce postaci 4K; agent F: pod opaską — czaszka po morfach tożsamości (ta sama co pas opaski, wyglad3d2110.opaskaDopasowana)
   if (g4k?.obrysUcha) for (const m of glowy) { const mt = Array.isArray(m.material) ? m.material[0] : m.material, U = (mt?.userData.twarz as { uUchoT?: { value: THREE.Vector4 } } | undefined)?.uUchoT; if (U) U.value.set(g4k.obrysUcha[0], g4k.obrysUcha[1], g4k.obrysUcha[2] + 0.0045, g4k.obrysUcha[3] + 0.0045); } // włosy malowane też od ok. 5 mm nad uchem tej osoby
   const kartyW = !foto ? siatkaWlosowModelu(p, kolorWlosow3D(p), g4k) : null;
+  // 2.3.0 (pamięć): funkcje żyjące razem z twarzą nie trzymają kopii głowy (`g4k`, 0,6 MB na osobę — w meczu ok. 190 kopii, 110 MB). Gęstsze karty liczą ją jeszcze raz, z tych samych danych.
+  const maGlowe4k = !!g4k, geoSkory = skoraM?.geometry, geoKosz = kosz4k?.geometry, wagiGlowy = maGlowe4k ? wagiTozsamosci(skoraM!, baza) : undefined;
+  const glowaZnow = maGlowe4k ? () => glowaKart4k({ geometry: geoSkory } as THREE.Mesh, undefined, geoKosz && ({ geometry: geoKosz } as THREE.Mesh), wagiGlowy) : null;
   // 2.1.27 (tożsamość, koordynator: ta sama osoba nie może być z daleka łysa): długie włosy i dredy — karty także na planie ogólnym
   // (LOD 2, pilkarzModel.ustawLod); krótkie fryzury z daleka malowane na bryle planu (kolorujLod) jak dotąd. Ta sama, współdzielona geometria kart.
   // koszt (zrzuty.mjs --koszt-kart, profil słaby, 22 postaci na LOD 2): +10% wywołań i czasu rysowania — karty na LOD 2 tylko na mocnych
@@ -687,10 +691,10 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // twarz żywa: LOD, oczy (mruganie, wzrok), emocje meczowe na skórze — twarzMeczu/twarzZywa.ts
   // zbliżenie (LOD 2): karty włosów w gęstości portretu (rzadkie karty sceny z bliska wyglądają jak kolce); plan średni/ogólny — rzadkie
   // 2.1.20 (sesja 5): postać 4K — plan średni (radość, zmiana, ławka) w gęstości 0,6 zamiast rzadkich kart planu ogólnego („makaron”)
-  const gestosc = (l: number) => (l === 2 ? 1 : g4k && l === 1 ? LOD_SREDNI_4K : LOD_SCENY);
+  const gestosc = (l: number) => (l === 2 ? 1 : maGlowe4k && l === 1 ? LOD_SREDNI_4K : LOD_SCENY);
   let czekaLod: number | null = null; // gęstsze karty liczą się kilkadziesiąt ms — najwyżej jedna osoba na ok. 40 ms (zbliżenie grupy nie zacina obrazu); gotowe od razu
-  const wlosyLod = () => { if (czekaLod == null || !kartyW) return; const t = performance.now(); if (t - OST_WLOSY.t < 40 && !geometriaGotowa(p, gestosc(czekaLod), g4k)) return; const l = czekaLod; czekaLod = null; if (!geometriaGotowa(p, gestosc(l), g4k)) OST_WLOSY.t = t + 1; podmienWlosy(l); };
-  const podmienWlosy = kartyW ? (l: number) => { let g = geometriaWlosow(p, gestosc(l), g4k);
+  const wlosyLod = () => { if (czekaLod == null || !kartyW) return; const t = performance.now(); if (t - OST_WLOSY.t < 40 && !geometriaGotowa(p, gestosc(czekaLod), glowaZnow)) return; const l = czekaLod; czekaLod = null; if (!geometriaGotowa(p, gestosc(l), glowaZnow)) OST_WLOSY.t = t + 1; podmienWlosy(l); };
+  const podmienWlosy = kartyW ? (l: number) => { let g = geometriaWlosow(p, gestosc(l), glowaZnow);
     // sesja 5 (25.12): czapka zimowa założona (ubior3d.czapkaZimowa3d) — nowa gęstość kart też pod dzianiną (dawniej zbliżenie podmieniało
     // kopię spod czapki na pełną fryzurę: dredy i kosmyki przebijały czapkę z bliska); oryginał nowej gęstości zostaje do zdjęcia czapki
     const podCz = kartyW.userData.podCzapke as ((g: THREE.BufferGeometry) => THREE.BufferGeometry) | undefined;
@@ -728,7 +732,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   const zywe: THREE.Object3D[] = []; root.traverse((o) => { if (typeof o.userData.krokZywy === "function") zywe.push(o); });
   const budzik = new THREE.Mesh(BUDZIK.geo, BUDZIK.mat); budzik.name = "krokTwarzy"; budzik.frustumCulled = false; budzik.renderOrder = -60; budzik.raycast = () => undefined; budzik.userData.pomocniczy = true;
   budzik.onBeforeRender = (r, s, c) => { const f = r.info.render.frame; if (f !== klatka) { klatka = f; krok(r, s, c); } for (const o of zywe) (o.userData.krokZywy as () => void)(); }; glowna.add(budzik);
-  krok();
+  krok(); wspolneKsztalty(root);
   return {
     parametry: p,
     ustawEmocje(e: EmocjaTwarzy, czas = 0.3) { cel = morfyMimiki(p.mimika, e); tempo = 3 / Math.max(0.05, czas); if (zywa) zywa.emocja = e; },

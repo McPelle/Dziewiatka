@@ -33,9 +33,12 @@ const wariantyGeo = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGe
 function przeksztalc(geo: THREE.BufferGeometry, klucz: string, f: (p: THREE.Vector3) => void): THREE.BufferGeometry {
   let m = wariantyGeo.get(geo); if (!m) { m = new Map(); wariantyGeo.set(geo, m); }
   let g = m.get(klucz); if (g) return g;
-  g = geo.clone(); const pa = g.getAttribute("position") as THREE.BufferAttribute, v = new THREE.Vector3();
-  for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); f(v); pa.setXYZ(i, v.x, v.y, v.z); }
-  pa.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); g.userData = { ...geo.userData, zrodloP21: geo, wariantP21: klucz };
+  // 2.3.0 (pamięć telefonu): wspólne z oryginałem są tylko kształty osoby (81 sztuk, 4 MB na każdą długość nogawki — clone() je kopiował); położenia, normalne i trójkąty własne, bo krój pasa zmienia je w miejscu
+  const dane = {}; g = new THREE.BufferGeometry(); g.name = geo.name; for (const k of Object.keys(geo.attributes)) if (k !== "position") g.setAttribute(k, (geo.attributes[k] as THREE.InterleavedBufferAttribute).clone(dane)); g.setIndex(geo.index ? geo.index.clone() : null); for (const q of geo.groups) g.addGroup(q.start, q.count, q.materialIndex);
+  for (const k of Object.keys(geo.morphAttributes) as "position"[]) g.morphAttributes[k] = geo.morphAttributes[k]; g.morphTargetsRelative = geo.morphTargetsRelative;
+  const p0 = geo.getAttribute("position"), pa = new THREE.BufferAttribute(new Float32Array(p0.count * 3), 3), v = new THREE.Vector3(); g.setAttribute("position", pa);
+  for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(p0, i); f(v); pa.setXYZ(i, v.x, v.y, v.z); }
+  g.computeBoundingBox(); g.computeBoundingSphere(); g.userData = { ...geo.userData, zrodloP21: geo, wariantP21: klucz };
   m.set(klucz, g); return g;
 }
 /** Koszulka na wierzchu: dół (od 1,07 m) opada o OPAD_KOSZULKI i rozszerza się o 14% (zakrywa pas spodenek). */
@@ -159,6 +162,8 @@ function gumkaPasa(g: THREE.BufferGeometry, zr: THREE.BufferGeometry, dol: Obwod
   const PG = g.getAttribute("position"), I0 = g.index.array, I: number[] = [], uz = new Uint8Array(n0), gora0 = Y - 0.029; for (let t = 0; t + 2 < I0.length; t += 3) { if (PG.getY(I0[t]) > gora0 && PG.getY(I0[t + 1]) > gora0 && PG.getY(I0[t + 2]) > gora0) continue; for (let k = 0; k < 3; k++) { I.push(I0[t + k]); uz[I0[t + k]] = 1; } }
   const wolne: number[] = []; for (let i = 0; i < n0 && wolne.length < ile; i++) if (!uz[i] && PG.getY(i) > gora0) wolne.push(i); const ub = wolne.length, nr = (i: number) => (i < ub ? wolne[i] : n0 + i - ub), n1 = n0 + ile - ub, zera = new Map<number, Float32Array>();
   const dopisz = (A: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, w?: Float32Array | null) => { const s = A.itemSize, T = (A as THREE.BufferAttribute).array.constructor as Float32ArrayConstructor, o = new T(n1 * s), q = new THREE.BufferAttribute(o, s, A.normalized), pl = plaska(A); if (pl) (o as Float32Array).set(pl); else for (let i = 0; i < n0; i++) for (let c = 0; c < s; c++) o[i * s + c] = rawSkl(A, i, c); for (let i = 0; i < ile; i++) for (let c = 0; c < s; c++) o[nr(i) * s + c] = w ? w[i * s + c] : w === null ? 0 : rawSkl(A, wz[i], c); q.name = A.name; return q; };
+  // kierunki światła w modelu to liczby całkowite (−127…127): ułamki wpisane wprost dawały same zera i guma nie łapała światła
+  { const N = g.getAttribute("normal"), T = N && ((N as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (N as THREE.InterleavedBufferAttribute).data.array : N.array); if (N?.normalized && !(T instanceof Float32Array)) { const m = T instanceof Int8Array ? 127 : 32767; for (let i = 0; i < nor.length; i++) nor[i] = Math.round(nor[i] * m); } }
   for (const [k, A] of Object.entries(g.attributes)) g.setAttribute(k, dopisz(A as THREE.BufferAttribute, k === "position" ? poz : k === "normal" ? nor : k === "skinIndex" ? kosci : k === "skinWeight" ? wagi : undefined));
   for (const [k, L] of Object.entries(g.morphAttributes)) g.morphAttributes[k] = (L as THREE.BufferAttribute[]).map((A, j) => { if (k !== "position" || mor[j]) return dopisz(A, k === "position" ? mor[j] : null); let o = zera.get(A.itemSize); if (!o) zera.set(A.itemSize, (o = new Float32Array(n1 * A.itemSize))); const q = new THREE.BufferAttribute(o, A.itemSize); q.name = A.name; return q; });
   for (let w = 0; w + 1 < W; w++) for (let k = 0; k < NG; k++) { const p = nr(w * NG + k), q = nr(w * NG + ((k + 1) % NG)), p2 = nr((w + 1) * NG + k), q2 = nr((w + 1) * NG + ((k + 1) % NG)); I.push(p, q, p2, q, q2, p2); }

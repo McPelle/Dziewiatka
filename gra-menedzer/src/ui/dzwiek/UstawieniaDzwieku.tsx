@@ -70,7 +70,7 @@ export function UstawieniaDzwieku({ kompakt }: { kompakt?: boolean }) {
         <Chip et="Przyciszaj pod głos" akt={przyciszanie()} f={() => ustawPrzyciszanie(!przyciszanie())} />
       </View>
       <Text style={[st.maly, { marginTop: 10, fontWeight: "800" }]}>🎙 Komentarz meczu</Text>
-      <Text style={st.maly}>Komentator reaguje na to, co dzieje się na boisku 3D. Domyślnie napisy — syntetyczny głos w wielu telefonach brzmi sztucznie; włącz go, jeśli Twój brzmi dobrze.</Text>
+      <Text style={st.maly}>Komentator reaguje na to, co dzieje się na boisku 3D. Komentatorów tylko słychać, bez napisów na ekranie.</Text>
       <View style={[st.wiersz, { gap: 6, marginTop: 6, flexWrap: "wrap" }]}>
         {NAZWY_TRYBOW.map(([t, et]) => <Chip key={t} et={et} akt={trybKomentarza() === t} f={() => ustawTrybKomentarza(t)} />)}
       </View>

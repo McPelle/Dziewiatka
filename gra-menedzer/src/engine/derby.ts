@@ -86,13 +86,10 @@ export function jestPrzyjazn(s: StanGry, domId: string, goscId: string): string 
   const dyn = relacjaDyn(s, a, b);
   if (dyn) return dyn.typ === "kosa" ? null : dyn.typ === "zgoda" ? `Nowa zgoda kibicowska ${a} – ${b}` : `Nowy układ kibicowski ${a} – ${b}`;
   const ix = indeks(), para = parA(a, b);
+  if (ix.kosa.has(para) && !ix.zgoda.has(para)) return null; // ZG3: kosa tych dwóch klubów jest ważniejsza niż lista meczów przyjaźni
   const p = ix.przyjaznie.get(para); if (p != null) return p;
   const z = ix.zgoda.get(para); if (z) return z.nazwa ?? (z.typ === "zgoda" ? `Zgoda kibicowska ${a} – ${b}` : `Układ kibicowski ${a} – ${b}`);
-  // Patronat kibicowski: ten sam obóz (np. oba kluby kibicują Arce) = zgoda kibicowska.
-  const pa = afil(a), pb = afil(b);
-  if (pa && pb && pa === pb && a !== pb && b !== pa) return `Mecz przyjaźni (wspólny patronat: ${pa})`;
-  if (pa && pb && pa !== pb && ix.zgodne.has(parA(pa, pb))) return `Mecz zgodowych obozów (${pa} & ${pb})`;
-  return null;
+  return null; // ZG3: wspólny większy klub albo zaprzyjaźnione obozy to nie zgoda tych dwóch klubów — zwykły mecz
 }
 
 // SIL-022: tabela ligi liczona raz na stan rozgrywek (wcześniej pełna tabela z małymi tabelami H2H dla KAŻDEGO meczu).

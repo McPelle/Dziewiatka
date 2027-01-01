@@ -3,7 +3,7 @@
 import { PRZYSPIEWKI } from "../data/przyspiewki";
 import type { Klub } from "./types";
 import { dopMiasta, maskuj, trescDozwolona } from "./generatorKibicow/tekst";
-import { realnaPrzyspiewka } from "./generatorKibicow/doping";
+import { daneDopingu, realnaPrzyspiewka } from "./generatorKibicow/doping";
 import { Los } from "./generatorKibicow/los";
 import { przyNowejGrze } from "./resetModulow";
 import { rnd } from "./losuj"; // P43: losowość meczu z ziarnem (poza meczem — Math.random)
@@ -16,7 +16,7 @@ export function cenzura(t: string): string {
 /** Wersja do odczytu głosem — wulgaryzmy pominięte. */
 export const doGlosu = (t: string) => t.replace(WULGARNE, "…").replace(/\p{L}*\*{2,}\p{L}*/gu, "…");
 
-const dla = (k: Klub) => PRZYSPIEWKI[k.nazwa]?.przyspiewki ?? [];
+const dla = (k: Klub) => daneDopingu(k.nazwa)?.przyspiewki ?? [];
 
 /** Przyśpiewka pasująca do chwili: na rywala (derby/kosa), zgodowa, albo doping/okrzyk/miasto. Zwraca tekst ocenzurowany lub null. */
 const _ostatnie = new Map<string, Set<string>>();

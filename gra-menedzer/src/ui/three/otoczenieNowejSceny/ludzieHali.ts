@@ -19,7 +19,7 @@ interface Os { p: Postac; rodzaj: "steward" | "foto" | "operator"; y: number; ak
 export interface LudzieHali { kroki: (() => void)[]; klatka: (dt: number, kamera: THREE.Camera, pilka?: THREE.Vector3) => void; zwolnij: () => void }
 
 export function ludzieHali(k: KontekstOtoczenia, root: THREE.Object3D): LudzieHali {
-  const L = k.boisko.dl / 2, S = k.boisko.sz / 2, plaza = k.boisko.sz > 23, lekka = k.profil === "lekki", idM = `${k.m.dom.klubId}-${k.m.gosc.klubId}`, zi = [...idM].reduce((q, c) => (q * 31 + c.charCodeAt(0)) >>> 0, 7), w: WarunkiOsoby = { temp: plaza ? 26 : 20 } as WarunkiOsoby;
+  const L = k.boisko.dl / 2, S = k.boisko.sz / 2, plaza = k.boisko.sz > 25.5 /* hala do 25 m, plaża od 26 m (dawny próg 23 stawiał w hali porządkowych boso i w szortach) */, lekka = k.profil === "lekki", idM = `${k.m.dom.klubId}-${k.m.gosc.klubId}`, zi = [...idM].reduce((q, c) => (q * 31 + c.charCodeAt(0)) >>> 0, 7), w: WarunkiOsoby = { temp: plaza ? 26 : 20 } as WarunkiOsoby;
   let widzow = 0, sr = 0; const siatki: THREE.Mesh[] = [], M = new THREE.Matrix4(), v = new THREE.Vector3(); k.scena.updateMatrixWorld(true);
   k.scena.traverse((o) => { const m = o as THREE.InstancedMesh; if (!m.isMesh || !m.visible) return; if (m.isInstancedMesh) { if (/^kibice/.test(m.name)) { widzow += m.count; for (let i = 0; i < m.count; i += 7) { m.getMatrixAt(i, M); sr += Math.sign(v.setFromMatrixPosition(M).applyMatrix4(m.matrixWorld).z); } } return; } if (!(m as unknown as THREE.SkinnedMesh).isSkinnedMesh) siatki.push(m); });
   const plan = planObslugiHali(widzow, lekka), r = new THREE.Raycaster(), g = new THREE.Group(); g.name = "obsługaHali"; root.add(g);
@@ -44,5 +44,5 @@ export function ludzieHali(k: KontekstOtoczenia, root: THREE.Object3D): LudzieHa
     klatka(dt, kamera, pilka) { kamera.getWorldPosition(kp); nr++; if (kam && pilka) { let q = Math.atan2(kam.x - pilka.x, kam.z - pilka.z) - kam.rotY; q = Math.atan2(Math.sin(q), Math.cos(q)); q = kam.rotY + Math.max(-1, Math.min(1, q)) - kam.kat; if (Math.abs(q) > 0.004) { kam.kat += Math.max(-1.1 * dt, Math.min(1.1 * dt, q * Math.min(1, dt * 3))); kam.obroc(0, kam.kat); } }
       osoby.forEach((o, i) => { o.akum += dt; if ((nr + i) % 3 === 0) { if (o.rodzaj === "foto") { o.p.poza = "siedzi"; o.p.pozaT = 1; } animuj(o.p, 0, Math.min(0.4, o.akum)); o.akum = 0; o.p.g.position.y = o.y; if (nr % 9 < 3) lodPostaci(o.p, kp, kamera); }
         if (o.rodzaj === "foto") rekiFotoreportera(o.p); if (o.rodzaj === "operator" && kam) { o.p.g.position.x = kam.x + Math.sin(kam.kat) * ZA_KAMERA; o.p.g.position.z = kam.z + Math.cos(kam.kat) * ZA_KAMERA; o.p.g.rotation.y = kam.kat + Math.PI; gestZgiety(o.p, 0, [-0.12, -0.92, 0.32], [0.12, 0.3, 1]); gestZgiety(o.p, 1, [0.12, -0.92, 0.32], [-0.12, 0.3, 1]); } }); },
-    zwolnij() { g.removeFromParent(); } };
+    zwolnij() { g.removeFromParent(); setTimeout(() => { g.clear(); osoby.length = 0; siatki.length = 0; }); /* po zwolnijScene */ } };
 }

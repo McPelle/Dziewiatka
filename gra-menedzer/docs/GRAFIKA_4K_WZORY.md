@@ -137,3 +137,35 @@ Zdjęcia CC0 ze StockSnap (tylko do porównania, nie ma ich w repo): młody mę�
 - Czaszka i oczy rosną najwcześniej: w wieku 7–12 lat ok. 94–97% wymiaru dorosłego, nos 83–88%, usta 86–90% (PMC4841054, zestawienie „?”). Stąd wrażenie dużych oczu i wysokiego czoła.
 - Na boisku: dzieci z eskorty mają zwykle 6–10 lat, podający piłki 11–16; dziewczynki grają w związanych włosach „?”.
 
+## Szyja, brwi, usta: ludzie różnią się bardziej (2.3.0, 31.12.2026)
+Miary z tych samych 28 oficjalnych portretów co wyżej (tylko obejrzane i zmierzone, nie ma ich w repo). W nawiasie nasz awatar przed zmianą → po zmianie.
+- **Szyja:** szerokość zarysu szyi 0,857 szerokości twarzy (0,779 → 0,857). U piłkarza szyja jest prawie tak szeroka jak żuchwa.
+- **Żuchwa** na 30, 60 i 90% drogi od ucha do brody: 0,815 / 0,656 / 0,355 szerokości twarzy (0,758 / 0,593 / 0,316 → 0,801 / 0,633 / 0,345). Krawędź żuchwy widać dzięki wklęsłości pod nią, a nie dzięki wąskiej szyi.
+- **Brwi:** odstęp między nimi 35,5 mm (32,2 → 35,2); grubość na 1/4, 1/2 i 3/4 długości 6,5 / 6,6 / 5,9 mm (7,4 / 6,0 / 4,2 → 6,9 / 7,2 / 5,1). Skóra między brwiami jest jaśniejsza od czoła albo taka sama: ciemny pas nad nosem udaje zrośnięte brwi.
+- **Dolna powieka** 0,87 promienia tęczówki pod jej środkiem (0,76 → 0,82).
+- **Usta:** rozrzut kształtu linii ust między ludźmi 0,65 → 0,69 prawdziwego, przechylenie na bok 0,57 → 0,75.
+- **Usta spokojnej twarzy — poprawka na aparat.** Na portretach kąciki leżą 3,7 ± 4,2% szerokości ust niżej niż środek linii, ale aparat stoi wyraźnie poniżej twarzy (te same proporcje nosa i brody daje u nas kamera 15° niżej), a środek ust jest o ok. 12 mm bliżej obiektywu niż kąciki. Zmierzone na tych samych 22 naszych twarzach: na wprost kąciki 1,1% wyżej niż środek, z 15° poniżej — 5,9% niżej, więc sam aparat robi ok. 7%. Porównywać trzeba zawsze z tej samej wysokości. Kilka osób na portretach się uśmiecha, więc spokojna twarz w grze ma kąciki odrobinę niżej niż ich średnia.
+- **Nasze twarze i portrety z tej samej wysokości** (22 zawodników wobec 28 portretów): szerokość ust 0,783 / 0,769 rozstawu źrenic, górna warga 0,130 / 0,126 i dolna 0,191 / 0,182 szerokości ust, szerokość nosa 0,617 / 0,610, długość nosa 0,294 / 0,293 wysokości twarzy, brwi opadają na zewnątrz o 10,9 / 9,9°. Rozrzut łuku ust między ludźmi 0,81 prawdziwego (przed zmianą 0,66).
+- **Czerwień wzdłuż ust** (15, 27, 40 i 50% szerokości od kącika, w % szerokości ust; w nawiasie nasza): górna 5,9 / 10,6 / 15,5 / 12,9 (5,5 / 9,9 / 15,0 / 12,7), dolna 9,8 / 15,2 / 18,3 / 18,9 (10,3 / 15,3 / 18,6 / 18,9).
+- **Usta kobiet** (8 zdjęć CC0, tylko do porównania): górna warga 0,120, dolna 0,210 szerokości ust; u nas było 0,150 i 0,277, jest 0,125 i 0,211.
+- **Nos od przodu:** kostna nasada ma 70–80% szerokości skrzydełek ([metoda 10-7-5](https://pmc.ncbi.nlm.nih.gov/articles/PMC7159929)). Grzbiet przechodzi w czubek płynnie, bez „talii” nad nim. Rowek skrzydełka biegnie łukiem nad płatkiem, od boku czubka do policzka, a nie pionowo wzdłuż grzbietu (28 portretów, ocena).
+
+## Kok i włosy zaczesane do tyłu u mężczyzn (2.3.0, 31.12.2026)
+Zdjęcia tylko obejrzane: [FashionBeans](https://www.fashionbeans.com/article/man-bun-guide/), [TheTrendSpotter](https://www.thetrendspotter.net/man-bun-hairstyle/).
+- Węzeł leży z tyłu głowy, od czubka do wysokości uszu, u każdego gdzie indziej; ma ok. 4,5–6,5 cm, jest pełny i skręcony z kilku splotów, z krótkimi luźnymi końcami (wymiar ocena „?”).
+- Pasma biegną prosto od linii włosów do gumki. Grzebień zostawia rowki, sąsiednie pasma różnią się jasnością nawet dwukrotnie; wierzch jest jaśniejszy, boki i kark ciemniejsze.
+- Zarys głowy nie jest gładki: kilkadziesiąt pojedynczych włosów wystaje kilka milimetrów. Gładka, jednobarwna kopuła wygląda jak hełm albo czepek.
+- Ucho jest całe odsłonięte, włosy omijają je górą i tyłem.
+
+## Zwykłe stanie: trener, sztab, służby (2.3.0, 31.12.2026)
+- Człowiek stojący swobodnie: staw biodrowy 6,2 cm, a kolanowy 2,4 cm przed kostką (136 zdrowych dorosłych, zdjęcia rentgenowskie i platforma: biodro 1,4 cm przed linią ciężkości, kolano 2,4 cm i kostka 4,8 cm za nią). Źródło: [PMC5382592](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5382592/).
+- Podczas godziny stania jedna noga niesie chwilami do ok. 80% ciężaru ciała, a ciężar przechodzi z nogi na nogę (9 osób, [CDC](https://stacks.cdc.gov/view/cdc/224979)). Równo na obu nogach stoi mało kto.
+- Gotowość sportowca (kolana ugięte 15–20°, biodra za kostkami, głowa daleko z przodu) u trenera wygląda jak przysiad.
+- Spodnie dresowe mają w biodrach ok. 1 cm luzu z każdej strony (ocena ze zdjęć „?”), lampas biegnie prosto bokiem od pasa do kostki.
+- Kieszeń kurtki jest skośna: górny koniec bliżej zamka, dolny na zewnątrz ([Permanent Style](https://www.permanentstyle.com/2012/03/henri-urban-pockets-sartoria-vergallo.html), kąt „?”).
+
+## Nadgarstek z bliska (2.3.0, 31.12.2026)
+- Po stronie dłoni widać dwie poprzeczne bruzdy zgięcia; bliższa łokcia leży mniej więcej na wysokości stawu nadgarstka ([opis powierzchni ręki](https://bookdome.com/health/anatomy/Surface-Markings-Human-Body/The-Region-Of-The-Wrist-And-Hand.html)). Trzecia, 2 cm dalej, bywa niepełna „?”. Bruzdy nie są równe: falują o 1–3 mm i u każdego biegną inaczej „?”.
+- Na grzbiecie nie ma jednej linii, tylko krótkie, płytkie zmarszczki w poprzek „?”. Z wiekiem bruzdy są głębsze „?”.
+- Przy ciemnej skórze wnętrze dłoni jest wyraźnie jaśniejsze, a przejście zaczyna się przy bruździe i trwa kilka centymetrów „?” — ostra granica wygląda jak rękawiczka.
+- Zdjęć w wolnych zbiorach nie udało się tym razem obejrzeć (limit zapytań), dlatego szczegóły bez źródła mają „?”.

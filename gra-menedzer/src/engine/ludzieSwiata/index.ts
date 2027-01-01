@@ -27,7 +27,7 @@ export const FUNKCJE_SWIATA: Record<FunkcjaSwiata, OpisFunkcji> = {
   spiker: { rola: "inna", ile: 1, kobiety: 0.15, wiek: [24, 58], emerytura: 74, odejscie: 0.06, zakres: "klub", nazwa: ["spiker stadionowy", "spikerka stadionowa"] },
   kierownikOchrony: { rola: "steward", ile: 1, kobiety: 0.08, wiek: [34, 55], emerytura: 66, odejscie: 0.07, zakres: "klub", nastepca: { z: "steward", p: 0.6 }, nazwa: ["kierownik ochrony", "kierowniczka ochrony"] },
   steward: { rola: "steward", ile: 4, kobiety: 0.1, wiek: [20, 48], emerytura: 62, odejscie: 0.16, zakres: "klub", nazwa: ["steward", "stewardka"] },
-  gniazdowy: { rola: "kibic", ile: 1, kobiety: 0.02, wiek: [24, 40], emerytura: 54, odejscie: 0.07, zakres: "klub", nastepca: { z: "ultras", p: 0.8 }, nazwa: ["gniazdowy", "gniazdowa"] },
+  gniazdowy: { rola: "kibic", ile: 1, kobiety: 0.003, wiek: [24, 40], emerytura: 54, odejscie: 0.07, zakres: "klub", nastepca: { z: "ultras", p: 0.8 }, nazwa: ["gniazdowy", "gniazdowa"] },
   ultras: { rola: "kibic", ile: 4, kobiety: 0.05, wiek: [17, 32], emerytura: 46, odejscie: 0.12, zakres: "klub", nazwa: ["ultras", "ultraska"] },
   kibic: { rola: "kibic", ile: 4, kobiety: 0.25, wiek: [12, 70], emerytura: 88, odejscie: 0.05, zakres: "klub", nazwa: ["stały kibic", "stała kibicka"] },
   dziennikarz: { rola: "dziennikarz", ile: 2, kobiety: 0.4, wiek: [25, 58], emerytura: 70, odejscie: 0.08, zakres: "klub", nazwa: ["dziennikarz lokalnej gazety", "dziennikarka lokalnej gazety"] },

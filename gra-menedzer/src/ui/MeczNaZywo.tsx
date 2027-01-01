@@ -40,16 +40,18 @@ import { poraMeczu } from "./mecz3d/poraMeczu"; // silnik 3D ładowany przy pier
 import { CeremoniaPucharu3D } from "./leniwe/ceremonia";
 import { grajMotywPrzedmeczu, maMotywPrzedmeczu } from "./hymnPrzedmeczu"; // motyw przy wyjściu drużyn (wspólny z mecz3d/przedmecz) // wręczenie trofeum po finale (3D, osobny kawałek)
 import { PrzedMeczem } from "./PrzedMeczem";
-import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
-import { akcjeKibicow, dojazdKibicow, liczbaDelegacji, pozdrowieniaZgod, sektorGosci, wsparcieKibicow } from "../engine/kibice";
+import { meczPodwyzszonegoRyzyka, planZabezpieczenia, polewaczkaNaMeczu, ryzykoIncydentow } from "../engine/bezpieczenstwo";
+import { akcjeKibicow, dojazdKibicow, pozdrowieniaZgod, sektorGosci } from "../engine/kibice";
 import { barwyKlubu } from "../data/barwy";
 import { NowyMecz3D, nowyMecz3DMozliwy } from "./NowyMecz3D"; // nowy mecz 3D do grania (public3d/mecz3d-nowy)
 import { nazwaWyswietlana, tekstZAliasami } from "../data/aliasyNazwKlubow"; // aliasy nazw: tylko ekran i głos (m.komentarz, m.transmisja w zapisie — z kluczem)
 import { kulturaTrybun } from "../engine/flagi";
+import { kontekstReprezentacji } from "../engine/generatorNaszywek/reprezentacje"; import { druzynaKibicow } from "../engine/kibiceRelacje/druzyna"; import { barwyZagraniczne } from "../data/ekipyZagraniczne"; import { flagiZgodNaMecz, wsparcieMeczu } from "../engine/kibiceRelacje/wsparcie"; import { flagiMiejscowosci, flagiNaWyjazd } from "../engine/mapaKibicow";
 import { PlotFlag2D, PlotFlag2DGosci } from "./FlagaSvg";
 import { doGlosu } from "../engine/przyspiewki";
 import { pogodaWDniuMeczu } from "../engine/pogoda";
 import { reakcjaKlubu } from "../engine/zadyma";
+import { przerwaPokazu } from "../engine/generatorKibicow/pokazPiro";
 import { planOpraw } from "../engine/oprawy";
 import { zgodaKibicow } from "../engine/kibice";
 import { grafika3D, lekkaGrafika } from "./leniwe/grafika";
@@ -183,12 +185,13 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
     const nm = rozpocznijMeczNaZywo(s, para[0], para[1], zewn || opcjeStartu?.ziarno != null ? opcjeStartu : { ...opcjeStartu, ziarno: ziarnoMeczuNaZywo(s, para[0], para[1]) });
     const oprawaStartu = () => { // bezpieczeństwo meczu: plan ochrony (u siebie płaci klub), ryzyko incydentów, oprawa na start
       const u = warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), kd0 = s.kluby[para[0]], kg0 = s.kluby[para[1]];
-      const plan = para[0] === s.mojKlub ? planZabezpieczenia(s, kd0, u.widzowie, !!u.derby, kg0) : undefined;
-      nm.bezp = { ryzyko: ryzykoIncydentow(s, kd0, kg0, u.widzowie, !!u.derby, plan), plan, derby: !!u.derby, widzowie: u.widzowie, poziom: kd0?.poziom }; // poziom → skala zadymy (engine/zadyma.ts)
+      const pr = !!kd0 && meczPodwyzszonegoRyzyka(s, kd0, kg0, !!u.derby), polewaczka = polewaczkaNaMeczu(kd0, u.widzowie, pr); // kosa też: ten sam plan co w rozliczeniu po meczu
+      const plan = para[0] === s.mojKlub ? planZabezpieczenia(s, kd0, u.widzowie, pr, kg0) : undefined;
+      nm.bezp = { ryzyko: ryzykoIncydentow(s, kd0, kg0, u.widzowie, !!u.derby, plan), plan, derby: !!u.derby, widzowie: u.widzowie, poziom: kd0?.poziom, polewaczka }; // poziom → skala zadymy (engine/zadyma.ts)
       // oprawy — kilka w meczu (derby, zgody, wielkie mecze), każda inna, nigdy się nie powtarza
       const dn = jestDerby(s, para[0], para[1]), zg = zgodaKibicow(s, kd0, kg0);
       const sg0 = sektorGosci(s, kd0, !!u.derby);
-      const planOp = u.widzowie > 0 ? planOpraw(s, kd0, kg0, { derby: dn, zgoda: zg, puchar: !!puchar, gosci: sg0.zamkniety ? 0 : sg0.miejsca, silaD: kulturaTrybun(s, kd0).pirotechnika, silaG: kulturaTrybun(s, kg0).pirotechnika }) : [];
+      const planOp = u.widzowie > 0 ? planOpraw(s, kd0, kg0, { derby: dn, zgoda: zg, puchar: !!puchar, final: !!puchar && /(^|\s)finał/i.test(puchar.nazwa) && !/finału/i.test(puchar.nazwa), gosci: sg0.zamkniety ? 0 : sg0.miejsca, silaD: kulturaTrybun(s, kd0).pirotechnika, silaG: kulturaTrybun(s, kg0).pirotechnika }) : [];
       nm.oprawyPlan = planOp; nm.incydenty = [];
       if (zg) {
         nm.zgodaMecz = true; nm.bezp.ryzyko *= 0.08; // przyjaciele nie robią sobie zadym
@@ -198,35 +201,36 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       for (const p of planOp) {
         nm.incydenty.push({ typ: "oprawa", min: p.min, sektor: p.sektor, opis: `Oprawa ${p.sektor === "gosci" ? "gości" : "gospodarzy"}: ${p.o.opis}`, opanowany: true });
         if (p.o.obrazliwa) { nm.incydenty.push({ typ: "transparent", min: p.min + 1, sektor: p.sektor, opis: "Obraźliwa oprawa wobec rywala — delegat w protokole.", opanowany: true }); nm.bezp.ryzyko = Math.min(0.95, nm.bezp.ryzyko * 1.3); }
-        if (p.o.pirotechnika) nm.incydenty.push({ typ: "race", min: p.min + 1, sektor: p.sektor, opis: "Pirotechnika podczas oprawy — zamaskowani odpalają race i stroboskopy.", opanowany: true });
+        if (p.o.pirotechnika) nm.incydenty.push({ typ: "race", min: p.min + 1, sektor: p.sektor, opis: "Pirotechnika podczas oprawy — zamaskowani odpalają race i stroboskopy.", opanowany: true, ...(przerwaPokazu(p.o) ? { przerwa: przerwaPokazu(p.o) } : {}) });
       }
       nm.oprawa = planOp.find((p) => p.sektor === "gospodarzy" && p.min === 0)?.o; nm.oprawaGosci = planOp.find((p) => p.sektor === "gosci" && p.min <= 1)?.o;
       for (const p of planOp.filter((x) => x.min <= 1)) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🎆 ${p.sektor === "gosci" ? "Klatka gości" : "Trybuna gospodarzy"}: ${p.o.opis}` });
       const sg = sektorGosci(s, kd0, !!u.derby);
       const gosci = u.widzowie > 0 && !sg.zamkniety ? Math.min(sg.miejsca, Math.round(sg.miejsca * (u.derby ? 0.95 : 0.35 + kg0.renoma * 0.5))) : 0;
-      nm.kultura = { dom: kulturaTrybun(s, kd0), gosc: kulturaTrybun(s, kg0) };
-      nm.akcjeKibicow = akcjeKibicow(s, kd0, kg0, !!u.derby, !!u.derby, gosci); nm.akcjeIdx = 0;
+      nm.kultura = { dom: kulturaTrybun(s, kd0), gosc: kulturaTrybun(s, kg0) }; nm.kultura.dom.flagi = flagiZgodNaMecz(s, nm.kultura.dom.flagi, kg0); nm.kultura.gosc.flagi = flagiZgodNaMecz(s, nm.kultura.gosc.flagi, kd0);
+      if (!kontekstReprezentacji(s)) { const zi = `${s.sezon}|${s.kolejka}`, D = druzynaKibicow(s, kd0).nazwa, G = druzynaKibicow(s, kg0).nazwa, kd1 = nm.kultura.dom, kg1 = nm.kultura.gosc; kg1.flagi = flagiNaWyjazd(kg1.flagi, kd0.miasto, kd0.woj); kd1.flagi = [...kd1.flagi, ...flagiMiejscowosci(D, kd1.flagi, kd0.miasto, kd0.woj, zi)]; kg1.flagi = [...kg1.flagi.slice(0, 2), ...flagiMiejscowosci(G, kg1.flagi, kd0.miasto, kd0.woj, zi, 4), ...kg1.flagi.slice(2)]; } // KM1
+      { const nf = u.widzowie > 0 ? nm.kultura.dom.flagi.filter((f) => f.nowa) : []; if (nf.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🚩 Na płocie młyna nowa flaga: ${nf.map((f) => `„${f.tekst}”`).join(", ")}.` }); }
+      nm.akcjeKibicow = akcjeKibicow(s, kd0, kg0, !!u.derby, pr, gosci); nm.akcjeIdx = 0; { const gr = nm.akcjeKibicow.find((x) => x.graffiti); if (gr) nm.graffitiSektora = gr.graffiti; }
       for (const a of nm.akcjeKibicow.filter((x) => x.min === 0)) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: a.tekst });
       const a0 = nm.akcjeKibicow.find((x) => x.min === 0 && x.transparent); if (a0) nm.transparentTeraz = { tekst: a0.transparent!, sektor: a0.sektor, min: 0 };
       nm.akcjeIdx = nm.akcjeKibicow.filter((x) => x.min === 0).length;
       // zgody, układy i obóz przyjeżdżają wesprzeć (na derby tłumnie, na zwykłe mecze — zgody z okolicy)
       if (u.widzowie > 0) {
-        const wd = wsparcieKibicow(s, kd0, kd0.miasto, !!u.derby, kg0), wg = gosci > 0 ? wsparcieKibicow(s, kg0, kd0.miasto, !!u.derby, kd0) : [];
-        const rodz = zg ? "przyjazn" as const : u.derby ? "derby" as const : "zwykly" as const;
-        nm.wsparcie = { dom: wd.map((k) => ({ nazwa: k.nazwa, kolory: barwyKlubu(k.nazwa) })), gosc: wg.map((k) => ({ nazwa: k.nazwa, kolory: barwyKlubu(k.nazwa) })) };
-        if (wd.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 Na trybunie gospodarzy także kibice ${wd.slice(0, 6).map((k) => `${k.nazwa} (ok. ${liczbaDelegacji(rodz, kulturaTrybun(s, k).pirotechnika)})`).join(", ")}${wd.length > 6 ? ` i inni (${wd.length})` : ""} — zgody i sympatycy stoją w młynie razem z gospodarzami.` });
-        if (wg.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 W klatce gości obok ${dopKlubu(kg0.nazwa)} stoją też kibice ${wg.slice(0, 6).map((k) => `${k.nazwa} (ok. ${liczbaDelegacji(rodz, kulturaTrybun(s, k).pirotechnika)})`).join(", ")} — zgoda staje razem z gośćmi w ich sektorze.` });
-        if (wg.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🧣 W klatce szaliki zgodowe pół na pół (${kg0.nazwa.split(" ")[0]} – ${wg[0].nazwa.split(" ")[0]}), bluzy z herbami obu klubów, wspólna flaga „ZGODA” na płocie.` });
-        if (wd.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🧣 Na trybunie gospodarzy obok barw ${kd0.nazwa} widać też szaliki i koszulki ${wd.slice(0, 3).map((k) => k.nazwa).join(", ")} — przed meczem wymiana szali na znak przyjaźni.` });
+        const ob = /,\s*([^,(]+?)\s*(?:\(|$)/.exec(puchar?.oprawa?.obiekt ?? "")?.[1], { dom: wd, gosc: wg } = wsparcieMeczu(s, kd0, kg0, { derby: !!u.derby, goscie: gosci, ...(ob ? { miejsce: { miasto: ob } } : {}) }) /* finał na neutralnym stadionie: odległości do tego miasta */, op = (l: typeof wd) => l.slice(0, 6).map((x) => `${x.klub.nazwa} (${x.osob} os.)`).join(", "), doT = (l: typeof wd) => l.map((x) => ({ nazwa: x.klub.nazwa, kolory: barwyZagraniczne[x.klub.nazwa] ?? barwyKlubu(x.klub.nazwa), osob: x.osob })); // ZG2: kto i ilu — ta sama lista w relacji, na trybunie 3D i w komunikatach
+        nm.wsparcie = { dom: doT(wd), gosc: doT(wg) };
+        if (wd.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 W młynie gospodarzy także kibice: ${op(wd)}${wd.length > 6 ? ` i inni (${wd.length})` : ""}.` });
+        if (wg.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 W sektorze gości obok kibiców ${dopKlubu(kg0.nazwa)} stoją: ${op(wg)}.` });
+        if (wg.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🧣 W klatce szaliki zgodowe pół na pół (${kg0.nazwa.split(" ")[0]} – ${wg[0].klub.nazwa.split(" ")[0]}), bluzy z herbami obu klubów, wspólna flaga „ZGODA” na płocie.` });
+        if (wd.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🧣 Na trybunie gospodarzy obok barw ${kd0.nazwa} widać też szaliki i koszulki ${wd.slice(0, 3).map((k) => k.klub.nazwa).join(", ")} — przed meczem wymiana szali na znak przyjaźni.` });
         if (u.derby && wd.length + wg.length > 3) nm.bezp.ryzyko = Math.min(0.95, nm.bezp.ryzyko * 1.2);
         if (wg.length) nm.momentum -= 0.05 * Math.min(4, wg.length); if (wd.length) nm.momentum += 0.05 * Math.min(4, wd.length);
       }
       { const t = dojazdKibicow(s, kg0, kd0, gosci, !!u.derby); if (t) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: t }); }
-      { const pz = pozdrowieniaZgod(s, kd0, s.kolejka); if (pz && u.widzowie > 0) (nm.akcjeKibicow ??= []).push({ min: 20 + (ziarnoZ(`pozdrowienia|${nm.dom.klubId}|${nm.gosc.klubId}|${s.sezon}|${s.kolejka}`) % 50), sektor: "gospodarzy", tekst: pz }); }
+      { const pz = pozdrowieniaZgod(s, kd0, s.kolejka, kg0); if (pz && u.widzowie > 0) (nm.akcjeKibicow ??= []).push({ min: 20 + (ziarnoZ(`pozdrowienia|${nm.dom.klubId}|${nm.gosc.klubId}|${s.sezon}|${s.kolejka}`) % 50), sektor: "gospodarzy", tekst: pz }); }
       const kd0Poz = s.kluby[s.mojKlub]?.poziom ?? 9;
       if (gosci > 0) nm.sektorGosci = gosci; // jawne pole zamiast wykrywania z tekstu komentarza (B58)
       if (gosci > 0) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: (kd0Poz <= 4) ? `🧱 Sektor gości („klatka”, ogrodzenie 2,2 m): ${liczba(gosci)} kibiców ${dopKlubu(kg0.nazwa)} na ${odm(sg.miejsca, "miejsce", "miejsca", "miejsc")} (${Math.round(sg.procent * 100)}% stadionu; wymóg licencyjny min. 5%).` : `🧱 Kibice gości: ${liczba(gosci)} ${zKlubem(kg0.nazwa)} w wydzielonej części trybuny.` });
-      if (plan) nm.komentarz.unshift({ min: "0'", typ: "info", tekst: plan.masowa ? `🛡 Zabezpieczenie: ${plan.ochroniarze} stewardów, ${plan.koordynatorzy} koordynatorów${plan.zgodne ? "" : " (PONIŻEJ minimum z ustawy!)"} · policja z urzędu: ${plan.policja} funkcjonariuszy${plan.podwyzszoneRyzyko ? " — mecz podwyższonego ryzyka" : ""} · karetka na stadionie.` : `🛡 Porządek zapewnia ${plan.ochroniarze} porządkowych klubu (to nie jest impreza masowa).` });
+      if (plan) nm.komentarz.unshift({ min: "0'", typ: "info", tekst: plan.masowa ? `🛡 Zabezpieczenie: ${plan.ochroniarze} stewardów, ${plan.koordynatorzy} koordynatorów${plan.zgodne ? "" : " (PONIŻEJ minimum z ustawy!)"} · policja z urzędu: ${plan.policja} funkcjonariuszy${plan.podwyzszoneRyzyko ? " — mecz podwyższonego ryzyka" : ""}${polewaczka ? ", polewaczka w gotowości przy stadionie" : ""} · karetka na stadionie.` : `🛡 Porządek zapewnia ${plan.ochroniarze} porządkowych klubu (to nie jest impreza masowa).` });
     }; nm.los ? zLosem(nm.los, oprawaStartu) : oprawaStartu(); // P43 (sesja 2): oprawa i ryzyko z ziarna meczu (po wczytaniu te same)
     if (puchar) {
       nm.puchar = { nazwa: puchar.nazwa, dogrywka: puchar.dogrywka, remis: puchar.remis, bilans: puchar.bilans, transmisja: puchar.oprawa?.transmisja, obiekt: puchar.oprawa?.obiekt }; // m.puchar → Mecz3D (naszywki, piłka) + stacja rundy
@@ -278,7 +282,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [schodzi, setSchodzi] = useState<string | null>(null);
   const [kom, setKom] = useState<string | null>(null);
   const [glosno, setGlosno] = useState(!czyWyciszony() && !wyciszonyMecz());
-  const [trybKom, setTrybKom] = useState<TrybKomentarza>(trybKomentarza()); // łatka 1.8: komentarz meczu 3D — napisy (domyślnie) / głos / oba / wył.
+  const [trybKom, setTrybKom] = useState<TrybKomentarza>(trybKomentarza()); // łatka 1.8: komentarz meczu 3D — głos / wył. (2.3.0: bez napisów)
   useEffect(() => subskrybujKomentarz(() => setTrybKom(trybKomentarza())), []);
   const [startTxt, setStartTxt] = useState(() => m.min === 0);
   useEffect(() => { // motyw przedmeczowy UEFA (własna kompozycja gry, ui/hymnUefa.ts — leniwie) przy wyjściu drużyn; cichnie z pierwszym gwizdkiem
@@ -599,7 +603,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
               <Btn t={tylkoAkcje ? "⚡ Tylko akcje ✓" : "⚡ Tylko akcje"} on={() => setTylkoAkcje(!tylkoAkcje)} akt={tylkoAkcje} />
               <Btn t={autoPauza ? "⏯ Auto-pauza ✓" : "⏯ Auto-pauza"} on={() => setAutoPauza(!autoPauza)} akt={autoPauza} />
               {m.oczy && <Btn t={pauzaDecyzji ? "⚡ Pauza przy decyzji ✓" : "⚡ Pauza przy decyzji"} on={() => setPauzaDecyzji(!pauzaDecyzji)} akt={pauzaDecyzji} />}
-              <Btn t={`🎙 Komentarz: ${NAZWY_TRYBOW.find(([t]) => t === trybKom)?.[1] ?? "Napisy"}`} on={() => { const i = NAZWY_TRYBOW.findIndex(([t]) => t === trybKom); const nast = NAZWY_TRYBOW[(i + 1) % NAZWY_TRYBOW.length][0]; ustawTrybKomentarza(nast); if (nast !== "wyl" && (nast === "glos" || nast === "oba") && !glosWlaczony()) ustawGlos(true); }} akt={trybKom !== "wyl"} />
+              <Btn t={`🎙 Komentarz: ${NAZWY_TRYBOW.find(([t]) => t === trybKom)?.[1] ?? "Włączony"}`} on={() => { const i = NAZWY_TRYBOW.findIndex(([t]) => t === trybKom); const nast = NAZWY_TRYBOW[(i + 1) % NAZWY_TRYBOW.length][0]; ustawTrybKomentarza(nast); if (nast === "glos" && !glosWlaczony()) ustawGlos(true); }} akt={trybKom !== "wyl"} />
               {bez3D && Platform.OS === "web" && webglDostepny() && <Btn t="🏟 Spróbuj ponownie 3D" on={() => setBez3D(false)} />}
             </View>
           )}

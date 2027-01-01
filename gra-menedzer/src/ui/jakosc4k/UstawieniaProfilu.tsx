@@ -3,9 +3,18 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { K, st } from "../styl";
+import { ostatniRestart } from "../stabilnosc/czarnaSkrzynka";
 import { PARAMETRY, PROFILE, profilAktywny, ustawienieProfilu, ustawUstawienieProfilu, type UstawienieProfilu } from "./profil";
 
 const OPCJE: { v: UstawienieProfilu; t: string }[] = [{ v: "auto", t: "Auto" }, ...PROFILE.map((p) => ({ v: p, t: PARAMETRY[p].etykieta }))];
+
+/** 2.3.0: co się stało, gdy gra sama się zamknęła (ostatnie 3 dni) — gracz widzi miejsce i godzinę, może je podać w zgłoszeniu. */
+export function opisZamkniecia(teraz = Date.now()): string | null {
+  const r = ostatniRestart(); if (!r?.nieoczekiwany || teraz - r.kiedy > 3 * 86_400_000) return null;
+  const d = new Date(r.kiedy), dwa = (n: number) => String(n).padStart(2, "0"), p = r.poprzednia;
+  const gdzie = [p?.ekran ? `ekran „${p.ekran}”` : null, p?.zakladka ? `zakładka „${p.zakladka.replace(/^kz:/, "")}”` : null].filter(Boolean).join(", ");
+  return `Ostatnie nagłe zamknięcie: ${dwa(d.getDate())}.${dwa(d.getMonth() + 1)}, ${dwa(d.getHours())}:${dwa(d.getMinutes())}${gdzie ? ` (${gdzie})` : ""}. Najczęściej telefonowi zabrakło pamięci — pomaga niższa jakość obrazu.`;
+}
 
 /** Opis profilu dla gracza (bez szczegółów technicznych urządzenia). */
 export function opisProfilu(): string {
@@ -31,6 +40,7 @@ export function UstawieniaProfilu({ poZmianie }: { poZmianie?: () => void }) {
         ))}
       </View>
       <Text style={[st.maly, { marginTop: 6 }]}>{opisProfilu()}</Text>
+      {opisZamkniecia() ? <Text style={[st.maly, { marginTop: 6 }]} selectable>{opisZamkniecia()}</Text> : null}
     </View>
   );
 }

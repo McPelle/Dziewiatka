@@ -147,7 +147,7 @@ function AppGry() {
   const wznowKZ = wznowW?.zakladka === ZAKLADKA_KZ;
   const wznow = wznowKZ ? null : wznowW;
   // 2.1.22 (sesja 2): po restarcie strony — to samo okno co przed nim (podgląd klubu / profil zawodnika), tylko kariera menedżera
-  const [oknoPrzywr, setOknoPrzywr] = useState(() => { const w = Platform.OS === "web" ? oknoDoPrzywrocenia() : null; return wznowW && !wznowKZ ? w : null; });
+  const [oknoPrzywr, setOknoPrzywr] = useState(() => { const w = Platform.OS === "web" ? oknoDoPrzywrocenia() : null; return wznowW && !wznowKZ && !wznowW.lekko ? w : null; });
   const [stanKZ, setStanKZ] = useState<StanGry | null>(null);
   const [czekaKZ, setCzekaKZ] = useState(wznowKZ);
   const [, setWersjaKZ] = useState(0);
@@ -225,8 +225,10 @@ function AppGry() {
     rozgrzano.current = true; setRozgrzewka({ s, ids: portretyStartu(s, zawodnikId), dalej });
   };
   const rozgrzano = useRef(false);
-  const wejdzDoGry = (s: StanGry | null = stan, z: Zakladka = "pulpit") => poRozgrzewce(s, null, () => przejdz(() => { setZakladka(z); setEkran("gra"); }, motywKariery(s)));
-  const wejdzDoKZ = (s: StanGry) => poRozgrzewce(s, s.karieraZawodnika?.zawodnikId ?? null, () => przejdz(() => { setStanKZ(s); setEkran("zawodnik"); }, motywKariery(s)));
+  // 2.3.0: szybki mecz i wyzwania budują własny świat w tej samej pamięci — przed powrotem kariera dostaje swoją z powrotem
+  const oddajPamiec = (s: StanGry | null) => { silnikGry()?.zapis.odtworzPamiecKariery(s); };
+  const wejdzDoGry = (s: StanGry | null = stan, z: Zakladka = "pulpit") => { oddajPamiec(s); poRozgrzewce(s, null, () => przejdz(() => { setZakladka(z); setEkran("gra"); }, motywKariery(s))); };
+  const wejdzDoKZ = (s: StanGry) => { oddajPamiec(s); poRozgrzewce(s, s.karieraZawodnika?.zawodnikId ?? null, () => przejdz(() => { setStanKZ(s); setEkran("zawodnik"); }, motywKariery(s))); };
   // wczytany stan dowolnego trybu (import z pliku/schowka trafia tu z obu ekranów „Wczytaj”) → właściwa kariera
   const wczytanoStan = (s: StanGry) => { zapisz(s); if (silnikGry()!.czyKarieraZawodnika(s)) wejdzDoKZ(s); else { setStan(s); wejdzDoGry(s); } };
   const [ladujeKZ, setLadujeKZ] = useState(false);

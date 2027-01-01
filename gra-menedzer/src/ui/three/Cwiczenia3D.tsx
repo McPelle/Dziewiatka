@@ -50,8 +50,8 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
     // piłki: jedna na grupę ćwiczeniową (do 6) + worek piłek przy bramce
     const mPil = new THREE.MeshLambertMaterial({ color: pogoda === "snieg" ? 0xff6a1a : 0xffffff });
     const pilki: { m: THREE.Mesh; a: THREE.Vector3; b: THREE.Vector3; t: number; dur: number; h: number }[] = [];
-    const nowaPilka = () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), mPil); scena.add(m); const o = { m, a: new THREE.Vector3(), b: new THREE.Vector3(), t: 1, dur: 1, h: 0 }; pilki.push(o); return o; };
-    const kopnij = (o: ReturnType<typeof nowaPilka>, z: THREE.Vector3, d: THREE.Vector3, dur: number, h = 0) => { o.a.copy(z).setY(0.22); o.b.copy(d).setY(0.22); o.t = 0; o.dur = Math.max(0.2, dur); o.h = h; };
+    const nowaPilka = () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), mPil); scena.add(m); const o = { m, a: new THREE.Vector3(), b: new THREE.Vector3(), t: 1, dur: 1, h: 0 }; pilki.push(o); return o; };
+    const kopnij = (o: ReturnType<typeof nowaPilka>, z: THREE.Vector3, d: THREE.Vector3, dur: number, h = 0) => { o.a.copy(z).setY(0.11); o.b.copy(d).setY(0.11); o.t = 0; o.dur = Math.max(0.2, dur); o.h = h; };
     // pachołki (znaczniki pola gry) — pomarańczowe stożki
     const mPach = new THREE.MeshLambertMaterial({ color: 0xff7a1a });
     const pachołki: THREE.Mesh[] = [];
@@ -125,7 +125,7 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
               if (d < 30) { px = x0 + sg * d; pz = z0; } else if (d < 54) { px = x0 + sg * 30; pz = z0 + (d - 30); } else if (d < 84) { px = x0 + sg * (30 - (d - 54)); pz = z0 + 24; } else { px = x0; pz = z0 + 24 - (d - 84); }
               z.cel.set(px + (i % 2) * 0.9, 0, pz + (i % 2) * 0.9); z.bieg = 4.5 * tp;
             });
-            pA.m.position.set(cx, 0.22, -14); break;
+            pA.m.position.set(cx, 0.11, -14); break;
           }
           case "rozciaganie": { // rzędy, wypady
             pole.forEach((z, i) => { z.cel.set(cx + ((i % 5) - 2) * 2.2, 0, -6 + Math.floor(i / 5) * 2.4); z.bieg = 3; }); break;
@@ -165,7 +165,7 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
           case "taktyka": { // linia obrony 4, pomoc 4, atak 2 — przesuwanie za piłką
             const shift = Math.sin(t * 0.5) * 10, przod = Math.sin(t * 0.33) * 5;
             pole.forEach((z, i) => { const linia = i < 4 ? 0 : i < 8 ? 1 : 2; const w = linia === 2 ? i - 8 : i % 4; const ile = linia === 2 ? 2 : 4; z.cel.set(cx - sg * (12 - linia * 10 - przod), 0, (w - (ile - 1) / 2) * (linia === 2 ? 8 : 6) + shift * (linia === 0 ? 0.6 : 0.8)); z.bieg = 4.5 * tp; });
-            pA.m.position.set(cx + sg * 14, 0.22, shift * 1.6); szt.asystent.ramiona[1].rotation.x = -2.6; break;
+            pA.m.position.set(cx + sg * 14, 0.11, shift * 1.6); szt.asystent.ramiona[1].rotation.x = -2.6; break;
           }
           case "stale": { // rożny: dośrodkowujący w rogu, reszta wbiega w pole karne
             const gk = bramkarze[0]; if (gk) { gk.cel.set(bramkaX - sg * 0.6, 0, 0); gk.bieg = 3; }
@@ -198,7 +198,7 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
           const klip = r.klip?.startsWith("BiegBokiem") ? (i === 0 ? "sedzia" : "asystent") + r.klip.replace(/P$/, "L") : r.klip; // obrót o 180° — strona kroku odwrotnie
           if (!(klip && gestStudia(p, klip, 0.25))) gestRozgrzewkiIK(p, r.k.rodzaj, czas);
         }); }
-      for (const o of pilki) { if (o.t < 1) { o.t = Math.min(1, o.t + dt / o.dur); o.m.position.lerpVectors(o.a, o.b, o.t); o.m.position.y = 0.22 + Math.sin(o.t * Math.PI) * o.h; o.m.rotation.x += dt * 10; } }
+      for (const o of pilki) { if (o.t < 1) { o.t = Math.min(1, o.t + dt / o.dur); o.m.position.lerpVectors(o.a, o.b, o.t); o.m.position.y = 0.11 + Math.sin(o.t * Math.PI) * o.h; o.m.rotation.x += dt * 10; } }
       stad.aktualizuj(czas, 0.15);
       // kamera: szeroki plan ↔ zbliżenie na grupę ↔ wyróżniony zawodnik
       ujT -= dtR; if (ujT <= 0) { ujecie = (ujecie + 1) % 3; ujT = 7; }

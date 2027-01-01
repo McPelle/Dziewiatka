@@ -1,9 +1,10 @@
 // Typy generatora kibiców i opraw.
 import type { Oprawa, PokazOprawy, RodzajOprawy, UkladBarw } from "../oprawy";
 import type { KsztaltMotywu, Motyw } from "./tozsamosc";
+import type { WielkaScena } from "./scena";
 
 export type TypOkazji = "derby" | "jubileusz" | "awans" | "pozegnanie_legendy" | "start_sezonu" | "koniec_sezonu" | "zgoda" | "wielki_mecz" | "puchar" | "pamiec" | "mistrzostwo" | "utrzymanie" | "prezentacja";
-export interface Okazja { typ: TypOkazji; opis: string; waga: number; legenda?: { imie: string; nazwisko: string; numer?: number; mecze?: number; sezony?: number; kapitan?: boolean }; lat?: number; rywal?: string; liga?: string }
+export interface Okazja { typ: TypOkazji; opis: string; waga: number; legenda?: { imie: string; nazwisko: string; numer?: number; mecze?: number; sezony?: number; kapitan?: boolean; /** z czego gra liczy wygląd tej osoby */ osoba?: { dna?: number; realna?: boolean; wiek: number; kraj?: string } }; lat?: number; rywal?: string; liga?: string }
 
 /** Relacja kibicowska dwóch klubów na tym meczu. */
 export interface RelacjaMeczu { typ: "zgoda" | "uklad" | "kosa" | "derby" | "neutralna"; nazwa?: string; napiecie: number /* 0–1 */; wspolnyDoping: boolean; dynamiczna?: boolean }
@@ -20,7 +21,7 @@ export type WarstwaOprawy =
   | { typ: "folie"; kolory: string[]; blysk: number }
   | { typ: "flagi"; ile: number; kolory: string[]; machanie: number }
   | { typ: "szaliki"; kolory: string[]; uklad: "rozpiete" | "kreci" | "w_gorze" };
-export interface PirotechnikaOprawy { race: number; stroboskopy: boolean; dym?: string /* kolor świec dymnych */; moment: "start" | "koniec" | "w_trakcie"; czas: number /* s */ }
+export interface PirotechnikaOprawy { race: number; stroboskopy: boolean; dym?: string /* kolor świec dymnych */; /** 2.4.0: ile wystrzałów nad trybuną */ fajerwerki?: number; /** co po czym, już po zwinięciu płótna */ kolej?: ("fajerwerki" | "dym" | "race")[]; /** minuty przerwy w grze przez dym */ przerwa?: number; moment: "start" | "koniec" | "w_trakcie"; czas: number /* s */ }
 export interface OprawaRender {
   wersja: 1;
   /** Gdzie wisi: młyn gospodarzy (cała szerokość / środek), klatka gości, dwupoziomowa (sektorówka nad, transparent pod). */
@@ -32,7 +33,7 @@ export interface OprawaRender {
   pirotechnika?: PirotechnikaOprawy;
   /** Jak oprawa się „dzieje”: rozwinięcie sektorówki od dołu, podniesienie kartonów, falowanie folii. */
   animacja: "rozwin_od_dolu" | "podnies" | "faluj" | "machaj" | "statyczna";
-  /** 2.2.0: styl malowania płachty (0–6) i inne znaki klubu w tej samej scenie */ scena?: { styl: number; tow: { ksztalt: KsztaltMotywu; opis: string }[]; /** kadra: układ płachty z orłem i jego poza (wzoryKadry) */ uklad?: string; poza?: number; /** kadra: układ bieli i czerwieni oraz pismo */ flaga?: { pole: number; odwrotnie: boolean; pismo: number; obrys: boolean } };
+  /** 2.2.0: styl malowania płachty (0–6) i inne znaki klubu w tej samej scenie */ scena?: { styl: number; /** 2.4.0: jeden obraz z wielu postaci */ wielka?: WielkaScena; /** krótka nazwa klubu */ klub?: string; tow: { ksztalt: KsztaltMotywu; opis: string }[]; /** kadra: układ płachty z orłem i jego poza (wzoryKadry) */ uklad?: string; poza?: number; /** kadra: układ bieli i czerwieni oraz pismo */ flaga?: { pole: number; odwrotnie: boolean; pismo: number; obrys: boolean } };
   czas: number; // ile sekund widoczna
   podpis: string; // unikalny podpis (pamięć: każda oprawa inna)
 }
@@ -63,6 +64,6 @@ export interface Atmosfera {
 }
 export interface Wyjazd {
   liczba: number; odleglosc: number; transport: "pieszo" | "auta" | "busy" | "autokary" | "pociag_specjalny" | "pociag_rejsowy";
-  eskorta: boolean; zakaz?: string; wsparcieZgody?: string[]; opis: string; czynniki: string[];
+  eskorta: boolean; zakaz?: string; /** KM1: miejscowości, z których jadą kibice */ skad?: string[]; wsparcieZgody?: string[]; opis: string; czynniki: string[];
 }
 export interface WpisKibicow { min: number; sektor: "gospodarzy" | "gosci" | "oba"; tekst: string; rodzaj: "oprawa" | "doping" | "przyspiewka" | "atmosfera" | "wyjazd" | "pogoda" | "relacja" | "po_meczu" | "reakcja"; transparent?: string }

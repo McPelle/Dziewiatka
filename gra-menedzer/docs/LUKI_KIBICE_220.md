@@ -65,3 +65,53 @@ Niżej (od 4. ligi) lista luk jest zbyt długa do pliku; te same kluby wypisuje 
 ## Kibic z bliska (proporcje, herby)
 - Szerokość głowy i barków dorosłych: średnie ANSUR II podane w raporcie NIOSH/CDC (stacks.cdc.gov/view/cdc/224382): mężczyźni 155 i 510 mm, kobiety 146 i 450 mm. Obwodu szyi i wysokości głowy nie znaleziono w dostępnych tabelach; proporcje dzieci to MODEL.
 - Drużyny hali i plaży bez herbu w danych mają na koszulkach kibiców neutralne pole ze skrótem nazwy (jak w tabelach). Prawdziwy herb pojawi się sam po uzupełnieniu danych.
+
+## Do dalszego szukania (stan 31.12.2026)
+### Flagi bez zdjęcia płótna (KM1)
+Kluby, które 30.12 straciły na płocie napisy ze spisów, bo nie ma zdjęcia płótna; wisi u nich flaga z nazwą klubu. Wracają po znalezieniu zdjęcia albo dwóch źródeł.
+Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedlce, Olimpia Grudziądz, Podhale Nowy Targ, Górnik Łęczna, Lechia Zielona Góra, Avia Świdnik, Radunia Stężyca, Stolem Gniewino (z drużynami II i III), Bałtyk Gdynia (z II), Orkan Rumia, Podlasie Biała Podlaska, Victoria 1918 Jaworzno, Puszcza II Niepołomice, Przebój Wolbrom (z II). Pogoń Lębork zostaje bez dawnych napisów na stałe.
+### Przyśpiewki (PK42)
+- Dodane ze śpiewników: KSZO, ŁKS Łomża, Wisła Płock, Stal Stalowa Wola.
+- Śpiewnik jest, ale strona odmawia albo nie działa: Resovia, Stal Rzeszów, Siarka Tarnobrzeg, Warta Poznań. Radomiak: strona działa, tekstów na niej nie ma.
+- Wyszukiwarka nic nie dała: Pogoń Siedlce, Unia Skierniewice, Podhale, Olimpia Grudziądz, Avia, Hutnik Kraków, Elana, Karkonosze, Flota, Znicz, Górnik Łęczna, Wieczysta, Lechia Zielona Góra, Puszcza, Świt Szczecin, Rekord, Pogoń Grodzisk Mazowiecki, Bruk-Bet Termalica.
+### Maskotki klubów (MAS1)
+- Prawdziwe, ze źródłem (src/data/maskotkiKlubow.ts): Legia (Miś Kazek), Lech (Miś Leszek), Lechia (Lew) — wygląd ze zdjęć w sklepach klubów; Wisła Kraków (Smok Henio), Arka (Śledzik), Ruch (Orzeł Adlerek) — potwierdzone zwierzę i imię, wygląd stroju to MODEL.
+- Górnik Zabrze ma maskotkę o imieniu Żabolek (national-geographic.pl), ale źródło nie mówi, jakie to zwierzę: nie wpisana.
+- Sklepy bez maskotki w wynikach wyszukiwania: Jagiellonia, Śląsk, Zagłębie Lubin, Korona, Cracovia, GKS Tychy; Raków sprzedaje zwykłego misia bez imienia. Odmówiły: Widzew, Piast, Motor, GKS Katowice, Ruch, Arka, trojmiasto.pl; Pogoń Szczecin: brak połączenia.
+### Oprawy, pokaz, krzesełka (OP1, G38, G46, ST2)
+- Style rysunku (malowaneStyle): portret, komiks, drzeworyt, witraż, plakat filmowy, sylwetki, panorama, napis z cieniem 3D, wielkie zwierzę, graffiti i gromada postaci. Ulubione style klubu to MODEL; twarze są wymyślone, nikogo nie przedstawiają.
+- Postacie i miejsca z miasta tylko tam, gdzie skojarzenie jest prawdziwe (tabela MIASTA_SCENY); reszta miast ma obsadę ogólną. Okolica w panoramie zależy od miasta (data/krajobrazMiast): Gdańsk, porty, stare miasta, kopalnie, włókiennictwo, huty i zakłady, góry, bloki, wieś. Rysunek budynków jest umowny.
+- Kadra: te same sceny i style w bieli i czerwieni (wzoryKadry, scenaKadry); pierwsza oprawa zawsze „Do boju Polsko”.
+- Pokaz: kolejność, przerwa w grze i kary mają źródła; styl pokazu klubu, liczba wystrzałów i długość przerwy to MODEL.
+- Napisy z krzesełek ze źródłem: Lech, Widzew, Jagiellonia, Korona, Motor, Lechia, ŁKS, Śląsk, Legia. Strona trybuny Lechii, Śląska i Motoru to MODEL.
+- Bez potwierdzonego napisu, krzesełka bez zmian: Arka (źródła opisują tylko barwy), Pogoń Szczecin, GKS Katowice, GKS Tychy, Górnik (napis „Torcida” był w planie z 2015 roku), Podbeskidzie (zapowiedź „Bielsko-Biała”), Wisła Płock (źródło pisze wprost, że nazwy nie ma). stadiony.net i stadiumdb.com odmawiają, Commons: limit zapytań.
+- Twarz kibica z dalszych rzędów pochodzi z atlasu według wieku, więc przy przejściu do starszej grupy zmienia się na inną; siwizna, zakola i sylwetka idą płynnie.
+- Puchar mniejszego klubu (RV1): dostawianej trybuny stojącej (Siarka – Lech, 650 osób) nie ma w grze.
+### Puchar mniejszego klubu (RV1) — zrobione
+- Mecz Pucharu Polski mniejszego klubu z rywalem z wyższej ligi: komplet widzów (był już wcześniej w obu karierach), większy młyn, co najmniej dwie oprawy i większy sektor gości. Wielkość tych zmian to MODEL.
+### Mapa kibicowska (KM1)
+- Dane w `src/data/mapaKibicow.ts` (700 miejscowości). Po dopisaniu wierszy: `scripts/kibice/mapaGps.ts` (położenia z OpenStreetMap, tylko jednoznaczne), potem `scripts/kibice/mapaKibicow.ts` (kontrola; `--bez-gps` daje listę).
+- 32 miejscowości bez punktu na mapie: kilka o tej samej nazwie w województwie albo nazwa nieznana OpenStreetMap. Są na liście i w wyszukiwarce.
+- Miejscowość bez wiersza ma „brak danych” i nie ma kółka.
+- Flaga miejscowości wisi tylko wtedy, gdy wiersz ma pole `flaga` (istnieje naprawdę); jej wygląd w barwach klubu to MODEL. MODEL: 60 km jako „blisko stadionu” i najwyżej +20% osób na wyjeździe.
+### Delegacje zgód i układów (ZG1, ZG2)
+- Wielkość i częstość wsparcia gości dopasowane do 1320 meczów Ekstraklasy (podsumowania kolejek, widzewtomy.net): ok. 1/3 meczów, mediana 12 osób. MODEL: przeliczniki odległości i rangi, wsparcie gospodarzy i niższe ligi.
+- Górnik Zabrze – GKS Katowice i Górnik Zabrze – ROW Rybnik są w danych gry dawnymi zgodami, a w podsumowaniach występuje wsparcie; bez dat meczów nie zmieniono.
+- Hala i plaża: delegacji zgód nie ma, brak źródła.
+
+## ZG3 — zgody i kosy na każdym meczu
+- Jedno źródło: `src/engine/kibiceRelacje/wsparcie.ts` (`wsparcieMeczu`). Test pilnuje, by inny plik nie czytał relacji wprost z danych.
+- 296 par z listy meczów przyjaźni i obozów nie ma źródła (`docs/PARY_BEZ_ZRODLA.md`): gra ich nie używa. Lokalne sympatie działają tylko, gdy zgadzają się z mapą kibicowską: 29 sprzecznych i 159 bez wiersza na mapie jest wyłączonych.
+- MODEL: zgoda, która ma kosę z rywalem, przyjeżdża zawsze (najmniej 2 osoby); układ i lokalna sympatia — zależnie od odległości i losu meczu.
+- Mecze w hali i na plaży: bez delegacji (brak źródła).
+- Zagraniczni przyjaciele przyjeżdżają (`src/data/ekipyZagraniczne.ts`); częstość znana tylko dla jednej pary, dla dalszych MODEL. Barwy VSS Košice nieznalezione (płótno białe z czarnym napisem), barwy Sopronu z jednego źródła.
+
+## PK43 — prowadzący doping
+- MODEL: jak często intonuje, jak często gość odpowiada (ok. 60%) i jak często tekst jest wykropkowany (ok. 25% na derbach i przy kosie). W internecie nie znaleziono opisu pracy prowadzącego ani zasad układania przyśpiewek na poczekaniu.
+- Miejsce prowadzącego gości: na podeście przed środkiem ich płotu. MODEL — nie każdy stadion na to pozwala.
+- Sprzęt prowadzącego: źródło tylko na doping przez głośniki w Ekstraklasie (radiokrakow.pl, Cracovia). MODEL szczebli: Ekstraklasa mikrofon i kolumny, I liga co drugi klub, dalej do V ligi megafon, klasa okręgowa i niżej sam głos.
+
+## PK35 — sektor gości
+- Kordon stoi wzdłuż płotu sektora gości; liczba policjantów jak dotąd (plan otoczenia). MODEL: odstępy i miejsce.
+- Zdania o napięciu (parking i sektor) są opisem gry, bez kar i bez nazw grup. MODEL: jeden wpis z parkingu i jeden z trybuny na derby i mecz z kosą.
+- Szerokość pasa buforowego i wysokość ogrodzenia sektora w niższych ligach: nieznalezione.

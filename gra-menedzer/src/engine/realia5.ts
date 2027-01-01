@@ -8,7 +8,8 @@ import { wojKlubu } from "./regiony";
 import { zapiszTransfer } from "./rejestrTransferow";
 import { zpnGracza } from "./zpn";
 import { narzKlubu, dopKlubu, zKlubem, imieINazwisko } from "./odmiana";
-import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
+import { jestDerby } from "./derby";
+import { ekipyWsparcia, relacjaKibicow } from "./kibiceRelacje/wsparcie";
 import { typLigi } from "./regulyZpn";
 import { IMIONA } from "../data/nazwy";
 import type { StanGry, Zawodnik } from "./types";
@@ -445,9 +446,10 @@ export function tydzienListy2h(s: StanGry, r: number, n: number): string[] {
   const rywal = wynik ? s.kluby[uSiebie ? wynik.gosc : wynik.dom] : undefined;
 
   // #97/#103 Zgoda kibicowska (potwierdzona w źródłach): przyjaciele przyjeżdżają na mecz u siebie, wspólny doping.
-  const zgody = RELACJE_KIBICOW.filter((x) => (x.typ === "zgoda" || x.typ === "uklad") && (x.a === k.nazwa || x.b === k.nazwa));
+  // ZG3: tylko ekipa, która naprawdę była na tym meczu (kibiceRelacje/wsparcie.ts)
+  const zgody = uSiebie && rywal ? ekipyWsparcia(s, k, rywal, k.miasto, !!jestDerby(s, k.id, rywal.id), k.woj).filter((x) => x.typ !== "oboz") : [];
   if (uSiebie && zgody.length && p.zgoda !== s.sezon && r > 2 && szansa(0.15)) {
-    p.zgoda = s.sezon; const z = wybierz(zgody); const przyj = z.a === k.nazwa ? z.b : z.a;
+    p.zgoda = s.sezon; const przyj = wybierz(zgody).klub.nazwa;
     s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 1);
     out.push(`🤝 Na mecz przyjechała grupa kibiców ${dopKlubu(przyj)} (zgoda kibicowska) — wspólny doping i wymiana szalików w przerwie.`);
   }
@@ -467,7 +469,7 @@ export function tydzienListy2h(s: StanGry, r: number, n: number): string[] {
   if (uSiebie && (k.seria ?? 0) <= -5 && p.dymisja !== s.sezon) { p.dymisja = s.sezon; s.zarzad = Math.max(0, s.zarzad - 3); s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 3); out.push(`📢 Po kolejnej porażce na trybunie pojawił się transparent „Zarząd do dymisji” — kibice żądają spotkania z prezesem.`); }
   return out;
 }
-function jestDerbyLok(s: StanGry, a: string, b: string): boolean { const ka = s.kluby[a], kb = s.kluby[b]; return !!ka && !!kb && (RELACJE_KIBICOW.some((x) => x.typ === "kosa" && ((x.a === ka.nazwa && x.b === kb.nazwa) || (x.b === ka.nazwa && x.a === kb.nazwa)))); }
+function jestDerbyLok(s: StanGry, a: string, b: string): boolean { const ka = s.kluby[a], kb = s.kluby[b]; return !!ka && !!kb && relacjaKibicow(s, ka, kb) === "kosa"; }
 
 // ——— Partia 9: rozgrywki, boisko, kadra (lista 2: 13, 23, 64, 74, 81, 144, 147) ———
 type Pamiec9 = { wycof?: { id: string; sezon: number; od: number; jesien: boolean }; spiker?: number; sparing?: number };

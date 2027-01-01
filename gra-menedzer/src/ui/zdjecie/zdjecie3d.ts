@@ -4,6 +4,7 @@
 import type * as Scena from "./scena3d";
 import { kluczZdjecia3D as kluczOpisu } from "./opis";
 import { odciskZnany, ustalOdcisk } from "../obraz3d/wersja";
+import { Czekajacy } from "../obraz3d/kolejka";
 // klucz obrazu: opis zdjęcia + odcisk kodu nadruków strojów (agent strojów zmienia nadruki → zdjęcie odświeża się samo)
 const kluczZdjecia3D = (we: WejscieZdjecia3D) => `${odciskZnany()}-${kluczOpisu(we)}`;
 import type { WejscieZdjecia3D } from "./typy";
@@ -12,7 +13,7 @@ let modul: Promise<typeof Scena> | null = null;
 const zaladuj = () => (modul ??= import("./scena3d").catch((e) => { modul = null; throw e; }));
 
 const pamiec = new Map<string, string>(); // klucz → URL obrazu (blob:)
-const wToku = new Map<string, Promise<string | null>>();
+const wToku = new Map<string, Promise<string | null>>(), czekajacy = new Czekajacy();
 const podglady = new Map<string, string>(); // klucz → podgląd w niskiej rozdzielczości (tylko na czas renderu)
 const sluchacze = new Map<string, Set<(uri: string) => void>>();
 const PAMIEC_MAX = 12, IDB_MAX = 40;
@@ -55,19 +56,22 @@ function idbZapisz(k: string, b: Blob) {
 /** Gotowy obraz z RAM (synchronicznie — bez migania przy ponownym otwarciu). */
 export function zdjecie3DZPamieci(we: WejscieZdjecia3D): string | null { return pamiec.get(kluczZdjecia3D(we)) ?? null; }
 
-/** Obraz zdjęcia (URL blob:) — z pamięci, IndexedDB albo nowy render sceny. null: brak WebGL / błąd (UI zostaje przy 2D). */
-export function zdjecie3D(we: WejscieZdjecia3D): Promise<string | null> {
+/** Obraz zdjęcia (URL blob:) — z pamięci, IndexedDB albo nowy render sceny. null: brak WebGL / błąd / zamknięte okno (UI zostaje przy 2D).
+ *  `czeka` — czy okno jest jeszcze otwarte (2.3.0: bez tego 25 osób ustawiało się dalej po zamknięciu); bez niego zdjęcie powstaje zawsze (przygotowanie w tle na komputerze). */
+export function zdjecie3D(we: WejscieZdjecia3D, czeka?: () => boolean): Promise<string | null> {
   const k = kluczZdjecia3D(we);
   const m = pamiec.get(k); if (m) return Promise.resolve(m);
+  czekajacy.dodaj(k, czeka);
   const w = wToku.get(k); if (w) return w;
   const pr = (async () => {
     const zap = await idbCzytaj(k);
     if (zap) { const u = URL.createObjectURL(zap); zapamietaj(k, u); return u; }
     const sc = await zaladuj();
     ustalOdcisk(sc.odciskProjektu());
-    if (kluczZdjecia3D(we) !== k) return zdjecie3D(we); // nowe nadruki od ostatniego uruchomienia — nowy klucz
+    if (!czekajacy.potrzebny(k)) return null;
+    if (kluczZdjecia3D(we) !== k) return zdjecie3D(we, () => czekajacy.potrzebny(k)); // nowe nadruki od ostatniego uruchomienia — nowy klucz
     const wynik = await sc.renderujZdjecie3D(we, {
-      chce: () => (sluchacze.get(k)?.size ?? 0) > 0,
+      chce: () => (sluchacze.get(k)?.size ?? 0) > 0, potrzebne: () => czekajacy.potrzebny(k),
       daj: (u) => { podglady.set(k, u); sluchacze.get(k)?.forEach((f) => f(u)); },
     }).finally(() => { const u = podglady.get(k); podglady.delete(k); if (u) setTimeout(() => { try { URL.revokeObjectURL(u); } catch { /* */ } }, 5000); });
     if (!wynik) return null;
@@ -75,7 +79,7 @@ export function zdjecie3D(we: WejscieZdjecia3D): Promise<string | null> {
     zapamietaj(k, wynik.uri);
     if (wynik.blob) idbZapisz(k, wynik.blob);
     return wynik.uri;
-  })().catch(() => null).finally(() => wToku.delete(k));
+  })().catch(() => null).finally(() => { wToku.delete(k); czekajacy.koniec(k); });
   wToku.set(k, pr);
   return pr;
 }

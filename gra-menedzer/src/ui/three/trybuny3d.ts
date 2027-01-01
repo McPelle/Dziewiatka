@@ -1,6 +1,7 @@
 // Trybuny 3D budowane z przekrojów „ciągniętych" po prostej (trybuna) albo po łuku (narożnik, łuk za bramką przy bieżni).
 // Cała konstrukcja trybuny to JEDNA geometria z kolorami wierzchołków (krzesełka, beton, elewacja, dach) → mało wywołań
 // rysowania: na trybunę 2 siatki (dolna część + górny poziom z dachem — chowany, gdy kamera TV „siedzi" na trybunie).
+import { poleNapisu, type NapisKrzesel } from "../../data/napisyKrzesel";
 import * as THREE from "three";
 import type { BrylaStadionu } from "../../data/brylyStadionow";
 import { barwyBryly, budynekTrybuny, dachMembrany, dachMuszla, dachPlaski, szczytMuszli, yMuszli, podstawaOtwarta, gladkiObrys, type KoniecElewacji, powloka, zasiegElewacji } from "./brylaStadionu";
@@ -400,7 +401,12 @@ function jasnoscKrzesla(k: THREE.Color, gorny: 0 | 1): number {
   const L = 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b, MAX = 0.32;
   return (L > MAX ? MAX / L : 1) * (gorny ? 0.8 : 1);
 }
-function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla: boolean, poreczeLoz: boolean, kawBaza = 0, zac: (u: number, p: 0 | 1) => number = () => 1, drobna = false): Wyposazenie {
+/** G46: litery z krzesełek (data/napisyKrzesel): kierunek czytania z boiska, wysokość liter z proporcji, żeby nie były ściśnięte. */
+function malarzNapisu(l: NapisKrzesel[], s: Sciezka, L: number, st: Strona) {
+  if (!l.length) return undefined; const [a, b] = [s.map(s.t0, 0, 0), s.map(s.t1, 0, 0)], odwr = st === "N" ? a[0] > b[0] : st === "S" ? a[0] < b[0] : st === "E" ? a[2] > b[2] : a[2] < b[2], nb = blokiRzedu(L), K = l.map((n) => ({ n, kol: kolor(n.kol), mix: n.mix ? kolor(n.mix) : null, ramka: n.ramka ?? n.cien ? kolor((n.ramka ?? n.cien)!) : null, sek: n.sektory?.map((l) => l.map(kolor)), lit: [...n.wiersze[0]].map((z) => ({ ...n, wiersze: [z] })), tlo: (n.tlo ?? []).map(kolor) }));
+  return (u0: number, v: number, vC: number, p: 0 | 1, k: THREE.Color, i: number): [THREE.Color, 0 | 1 | 2] => { const u = odwr ? 1 - u0 : u0; let w = k; for (const q of K) { if (q.n.p !== 2 && q.n.p !== p) continue; if (q.sek) { const s = Math.min(nb - 1, Math.floor(u * nb)), j = s - Math.floor((nb - q.lit.length) / 2), b = q.sek[s % 2]; w = b[(Math.imul(i, 2654435761) >>> 16) % b.length]; const pole = q.lit[j] ? poleNapisu(q.lit[j], (u * nb - s - 0.5) / 0.6 + 0.5, (v - 0.06) / 0.88) : 0; if (pole === 1) return [q.kol, 1]; if (pole === 2 && q.ramka) return [q.ramka, 2]; continue; } if (q.tlo.length) w = q.tlo[(Math.imul(i, 2654435761) >>> 16) % q.tlo.length]; const pole = poleNapisu(q.n, (u - 0.5 - (q.n.sr ?? 0)) / q.n.szer + 0.5, ((q.n.p === 2 ? vC : v) - 0.08) / 0.84); if (pole === 1) return q.mix && (Math.imul(i, 40503) >>> 5) % 9 < 2 ? [q.mix, 1] : [q.kol, 1]; if (pole === 2 && q.ramka) return [q.ramka, 2]; } return [w, 0]; };
+}
+function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla: boolean, poreczeLoz: boolean, kawBaza = 0, zac: (u: number, p: 0 | 1) => number = () => 1, drobna = false, /** G46: barwa krzesełka z napisu — x od lewej 0…1 (z boiska), v od góry 0…1 w poziomie i w całej trybunie */ napis?: (u: number, v: number, vCale: number, p: 0 | 1, k: THREE.Color, i: number) => [THREE.Color, 0 | 1 | 2]): Wyposazenie {
   const w: Wyposazenie = { dolne: [], gorne: [], krzD: [], krzG: [], swiatla: new Geo() };
   const m = (u: number) => (s.luk ? s.r0 + u : 1); // metry na jednostkę t przy odległości u od frontu
   const uSr = prz.rzedy.length ? (prz.rzedy[0].u0 + prz.rzedy[prz.rzedy.length - 1].u1) / 2 : 0;
@@ -478,16 +484,17 @@ function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla
       for (let i = 0; i < n; i++) { const t0 = s.t0 + ((s.t1 - s.t0) * i) / n, t1 = s.t0 + ((s.t1 - s.t0) * (i + 1)) / n; belka(gG, s.map(t0, x.u0 - 1.0, y), s.map(t1, x.u0 - 1.0, y), 0.07, c.stal); } }
   }
   // miejsca kibiców i krzesełka (bez przejść i otworów vomitoriów)
+  const nrP = [prz.rzedy.filter((r) => !r.p).length, prz.rzedy.filter((r) => r.p).length];
   for (const mj of prz.miejsca) {
-    const krok = MIEJSCE / m(mj.u), x = prz.rzedy[mj.rz];
+    const krok = MIEJSCE / m(mj.u), x = prz.rzedy[mj.rz], vP = 1 - ((mj.p ? mj.rz - nrP[0] : mj.rz) + 0.5) / Math.max(1, nrP[mj.p]), vC = 1 - (mj.rz + 0.5) / prz.rzedy.length;
     let iMj = 0;
     for (let t = s.t0 + krok / 2; t < s.t1; t += krok, iMj++) {
       if (wPrzejsciu(t, mj.u) || (!mj.p && wVom(t, mj.u, mj.rz))) continue;
       const v = s.map(t, mj.u, mj.y + 0.5); (mj.p ? w.gorne : w.dolne).push(v[0], v[1], v[2]);
       if (!krzesla) continue;
-      const uk = x.u0 + 0.45, q = s.map(t, uk, x.y), f = s.map(t, uk - 1, x.y), k = prz.barwa?.(mj.p, x.nr, t) ?? mj.kol(odcinek(s, t), iMj), z = zac(uk, mj.p);
-      const zj = z * jasnoscKrzesla(k, mj.p);
-      (mj.p ? w.krzG : w.krzD).push(q[0], q[1], q[2], Math.atan2(f[0] - q[0], f[2] - q[2]), k.r * zj, k.g * zj, k.b * zj, kawBaza + Math.min(nKaw - 1, Math.floor(((t - s.t0) / (s.t1 - s.t0)) * nKaw)));
+      const uk = x.u0 + 0.45, q = s.map(t, uk, x.y), f = s.map(t, uk - 1, x.y), k0 = prz.barwa?.(mj.p, x.nr, t) ?? mj.kol(odcinek(s, t), iMj), [k, lit] = napis ? napis((t - s.t0) / (s.t1 - s.t0), vP, vC, mj.p, k0, iMj + mj.rz * 977) : [k0, 0 as const], z = zac(uk, mj.p);
+      const zj = z * (lit ? Math.min(1, 0.7 / Math.max(0.01, 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b)) * (mj.p ? 0.9 : 1) /* litery mają się odcinać */ : jasnoscKrzesla(k, mj.p));
+      (mj.p ? w.krzG : w.krzD).push(q[0], q[1], q[2], Math.atan2(f[0] - q[0], f[2] - q[2]), k.r * zj, k.g * zj, k.b * zj, kawBaza + Math.min(nKaw - 1, Math.floor(((t - s.t0) / (s.t1 - s.t0)) * nKaw)) + lit * 0.25);
     }
   }
   return w;
@@ -529,14 +536,14 @@ export function mipMozaikiKrzesel(m: THREE.Material): void {
 
 /** Średni kolor krzesełek w komórkach ~2 m (dla mipMozaikiKrzesel): dane KRZ_POLA na miejsce, wynik RGB na miejsce. */
 function srednieMozaiki(dane: number[], n: number): Float32Array {
-  const K = 2, kom = new Map<string, number[]>(), klucz = (o: number) => `${Math.floor(dane[o] / K)},${Math.floor(dane[o + 1] / K)},${Math.floor(dane[o + 2] / K)}`;
+  const K = 2, kom = new Map<string, number[]>(), klucz = (o: number) => `${Math.floor(dane[o] / K)},${Math.floor(dane[o + 1] / K)},${Math.floor(dane[o + 2] / K)},${dane[o + 7] % 1}`; // G46: litery, ich ramka i tło uśredniane osobno — z daleka napis się nie rozmywa
   for (let i = 0; i < n; i++) { const o = i * KRZ_POLA, k = klucz(o); let c = kom.get(k); if (!c) kom.set(k, (c = [0, 0, 0, 0])); c[0] += dane[o + 4]; c[1] += dane[o + 5]; c[2] += dane[o + 6]; c[3]++; }
   // średnia z komórki i sąsiadów (3×3×3, wagi 1 / 0,5) — bez widocznych granic komórek 2 m
   const w = new Float32Array(n * 3), wyn = new Map<string, number[]>();
   for (let i = 0; i < n; i++) {
     const o = i * KRZ_POLA, k = klucz(o); let r = wyn.get(k);
-    if (!r) { const [x, y, z] = k.split(",").map(Number); const a = [0, 0, 0, 0];
-      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) { const c = kom.get(`${x + dx},${y + dy},${z + dz}`); if (!c) continue;
+    if (!r) { const [x, y, z, kl] = k.split(",").map(Number); const a = [0, 0, 0, 0];
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) { const c = kom.get(`${x + dx},${y + dy},${z + dz},${kl}`); if (!c) continue;
         const wg = dx || dy || dz ? 0.5 : 1; a[0] += c[0] * wg; a[1] += c[1] * wg; a[2] += c[2] * wg; a[3] += c[3] * wg; }
       wyn.set(k, (r = [a[0] / a[3], a[1] / a[3], a[2] / a[3]])); }
     w[i * 3] = r[0]; w[i * 3 + 1] = r[1]; w[i * 3 + 2] = r[2];
@@ -554,7 +561,7 @@ function krzeslaGrupa(dane: number[], mat: THREE.Material[], geo: THREE.BufferGe
   const n = dane.length / KRZ_POLA;
   if (!n) return null;
   const kaw = new Map<number, number[]>();
-  for (let i = 0; i < n; i++) { const c = dane[i * KRZ_POLA + 7]; let l = kaw.get(c); if (!l) kaw.set(c, (l = [])); l.push(i); }
+  for (let i = 0; i < n; i++) { const c = Math.floor(dane[i * KRZ_POLA + 7]); let l = kaw.get(c); if (!l) kaw.set(c, (l = [])); l.push(i); }
   const grupa = new THREE.Group(); grupa.name = "trybuna:krzesla";
   const srM = ostre ? Float32Array.from({ length: n * 3 }, (_, i) => dane[Math.floor(i / 3) * KRZ_POLA + 4 + (i % 3)]) : srednieMozaiki(dane, n); // ostre: napis z krzesełek bez uśredniania z daleka
   for (const m of mat) mipMozaikiKrzesel(m);
@@ -940,7 +947,7 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     const zaObrysem = obrys && misa ? Math.max(front + uTyl + 3, ...obrys.map(([x, z]) => (st === "S" ? z : st === "N" ? -z : st === "E" ? x : -x))) : Infinity;
     const ukryjGorne = (cam: THREE.Camera) => { const [n, s] = wspol(cam); if (n > zaObrysem && cam.position.y < 12) return false; return (n > front - 2 && (n < front + uTyl + 35 || zaslania(n, cam.position.y))) && Math.abs(s) < (luk2 ? 1e9 : L / 2 + 25) && cam.position.y < 80; };
     // miejsca kibiców, krzesełka i wyposażenie (przejścia, vomitoria, szprosy) — siatki gD/gG budowane poniżej
-    const wy = wyposaz(b.s, b.prz, c, gD, gG, true, !b.t.stara, 0, zacB, profil.detaleSiedzen);
+    const wy = wyposaz(b.s, b.prz, c, gD, gG, true, !b.t.stara, 0, zacB, profil.detaleSiedzen, b.s.luk || br?.napis?.bok === b.st /* litery z opisu bryły */ ? undefined : malarzNapisu((ks.napis ?? []).filter((n) => n.st === b.st), b.s, b.L, b.st));
     const { dolne, gorne } = wy;
     dolaczSwiatla(wy.swiatla);
     if (matKrz) for (const [dane, gorny] of [[wy.krzD, false], [wy.krzG, true]] as const) {

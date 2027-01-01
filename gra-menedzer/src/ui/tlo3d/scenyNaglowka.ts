@@ -105,7 +105,7 @@ export function zbudujScene(id: IdSceny, d: DaneSceny): ScenaNaglowka {
     // bramka w głębi i piłka
     const bramka = (x: number, z: number) => { box(0.12, 2.44, 0.12, 0xffffff, x - 3.66, 1.22, z); box(0.12, 2.44, 0.12, 0xffffff, x + 3.66, 1.22, z); box(7.44, 0.12, 0.12, 0xffffff, x, 2.44, z); };
     bramka(0, -14);
-    const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), M(0xf4f4f4)); pilka.position.set(1.2, 0.22, 1.5); sc.add(pilka);
+    const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), M(0xf4f4f4)); pilka.position.set(1.2, 0.11, 1.5); sc.add(pilka);
     // maszty jupiterów (po zmroku świecą)
     for (const x of [-16, 16]) { box(0.35, 14, 0.35, 0x9aa0a6, x, 7, -12); box(3, 1.4, 0.3, 0xdddddd, x, 14.4, -12, d.noc ? 0xfff2c8 : 0); }
     // flaga klubu na maszcie — łopocze (wierzchołki liczone na CPU, 12×6 segmentów)
