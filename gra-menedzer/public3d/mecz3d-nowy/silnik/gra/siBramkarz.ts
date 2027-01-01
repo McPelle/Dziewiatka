@@ -1,5 +1,6 @@
 // Bramkarz: ustawienie na dwusiecznej, reakcja i rzut w granicach fizyki (czas reakcji, krok, zasięg rąk), wyjścia do dośrodkowań
 // i sam na sam, chwyt albo odbicie, wprowadzenie piłki (Przepis 12: najwyżej 8 s w rękach).
+import { ileChwyt } from "../ruch/bramkarz";
 import { CEL_NA_MECZ, SYTUACJE_NA_MECZ } from "../../../../src/engine/przepisyIfab/sytuacje";
 import { wyjscieBramkarza } from "./polecenia";
 import type { Gra, Zaw } from "./gra";
@@ -61,7 +62,7 @@ export function rekceBramkarza(g: Gra, z: Zaw, d: number): boolean {
   const v = predkosc(b), strz = !!g.strzal && g.strzal.kto.sd !== z.sd; if (z.proba === g.nrDotk) return false; z.proba = g.nrDotk;
   if (strz) { g.strzalCelny(g.strzal!); z.st.ob++; }
   if (a && s > 0.86 && g.los.szansa(kl((v - 17) * 0.028 - 0.3 * um(z.u.ref), 0, 0.5))) { b.v = [b.v[0] * 0.8, b.v[1] + g.los.g(), b.v[2] + g.los.g() * 2]; g.torT = -1; return false; } // musnął końcami palców — piłka leci dalej
-  if (!nog && g.los.szansa(kl(1.22 - v / 29 + 0.4 * (um(z.u.chwyt) - 0.5) - (a ? 0.32 : 0) - (y > 1.8 ? 0.12 : 0), 0.03, 0.97))) { if (!a) z.a = { r: "chwyt", t: 0, koniec: y > 1.7 ? 0.95 : 0.5, niski: y < 0.7, wysoki: y > 1.7 }; chwyt(g, z); g.zd.push(strz ? { r: "obrona", kto: z, chwyt: true } : { r: "chwyt", kto: z }); if (g.seria) g.koniecSerii(true); return true; }
+  if (!nog && g.los.szansa(kl(1.22 - v / 29 + 0.4 * (um(z.u.chwyt) - 0.5) - (a ? 0.32 : 0) - (y > 1.8 ? 0.12 : 0), 0.03, 0.97))) { if (!a) z.a = { r: "chwyt", t: 0, koniec: ileChwyt("11", y), niski: y < 0.7, wysoki: y > 1.7 }; chwyt(g, z); g.zd.push(strz ? { r: "obrona", kto: z, chwyt: true } : { r: "chwyt", kto: z }); if (g.seria) g.koniecSerii(true); return true; }
   const bok = a ? a.s : znak(b.p[2] - c.p[1]), sl = 0.12 + g.los.n() * 0.2; b.v = a && s > 0.38 && g.los.szansa(0.74) ? [-k * (2 + g.los.n() * 4), 1 + g.los.n() * 3, bok * (6 + g.los.n() * 6)] : [k * Math.abs(b.v[0]) * sl, 1 + g.los.n() * 3, bok * (4.5 + g.los.n() * 5)]; /* wyciągnięty jak struna zbija za linię — rożny */ b.ziemia = false; b.w = [0, 0, 0]; g.ost = z; g.nrDotk++; g.torT = -1; g.strzal = null; g.wl = null; g.adresat = null; g.podawal = null; g.przedPodaniem = null; z.cd = 0.35; g.naSpalonym = g.naSpalonym.filter(() => true); g.zd.push(strz ? { r: "obrona", kto: z, chwyt: false } : { r: "chwyt", kto: z }); if (g.seria) g.koniecSerii(true); return true;
 }
 export function chwyt(g: Gra, z: Zaw) { g.trzyma = z; g.wl = null; g.adresat = null; g.ost = z; g.nrDotk++; g.torT = -1; g.strzal = null; g.podawal = null; g.przedPodaniem = null; g.naSpalonym = []; z.trzymaOd = 0; g.posOd = g.posiada === z.sd ? g.posOd : g.t; g.posiada = z.sd; if (g.czl === z.sd && !g.tylko) g.ster = z; const prow = g.dr[z.sd].gole > g.dr[1 - z.sd].gole; z.zwleka = g.czl !== z.sd && g.los.szansa((CEL_NA_MECZ.bramkarz8s / SYTUACJE_NA_MECZ.zywo.bramkarzZPilka) * (prow ? 1 : 0.3) * kl(1.2 - um(z.u.dec), 0, 1)) ? 9 : prow && g.zegar > 75 * 60 ? 3 + 1.6 * g.los.n() : 0; } // prowadząca drużyna w końcówce trzyma piłkę dłużej (sędzia odlicza na palcach), rzadko ponad 8 s — częstość z modelu gry
