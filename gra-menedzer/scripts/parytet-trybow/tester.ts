@@ -10739,7 +10739,7 @@ async function sekcja294JuniorzyDoSeniorow() {
   const { s, dzien, cicho } = await graKarieryZawodnika(2941, "akademiaU19", 18, "01.11");
   const sez0 = s.sezon; const roz: string[] = []; let pkt = 0; let przejscie = "";
   let x = await liczbyKartyZawodnika(s); const juniorPrzed = x.kat;
-  for (let i = 0; i < 520; i++) {
+  for (let i = 0; i < 900; i++) {
     const kat0 = s.karieraZawodnika!.druzyna, sezon0 = s.sezon; dzien();
     if (s.karieraZawodnika!.druzyna !== kat0 || s.sezon !== sezon0 || i % 15 === 14) {
       x = await liczbyKartyZawodnika(s); pkt++; for (const r of rozjazdyKarty(x)) roz.push(`dzień ${i + 1}: ${r}`);
