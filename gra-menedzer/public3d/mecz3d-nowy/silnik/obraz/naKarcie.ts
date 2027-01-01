@@ -31,15 +31,22 @@ function oddaj(a: Zrodlo): void {
     const w = new T(n), g = z.gl; if (!zwrot) czytane.add(a); if (zyje(z)) { const byl = g.getParameter(g.COPY_READ_BUFFER_BINDING) as WebGLBuffer | null; g.bindBuffer(g.COPY_READ_BUFFER, z.b); g.getBufferSubData(g.COPY_READ_BUFFER, 0, w); g.bindBuffer(g.COPY_READ_BUFFER, byl); bufory.set(w, z); stanKarty.wrocilo++; stanKarty.wrociloMb += w.byteLength / 1048576; if (stanKarty.kto ??= (globalThis as { __kartaKto?: boolean }).__kartaKto ? {} : undefined) { const k = String(new Error().stack).split("\n").slice(2, 6).join(" < "); stanKarty.kto[k] = (stanKarty.kto[k] ?? 0) + w.byteLength / 1048576; } }
     else if (stanKarty.brak++ < 5) { (stanKarty.gdzie ??= []).push(`${T.name} ${n} ${String(new Error().stack).split("\n").slice(2, 7).join(" < ")}`); console.warn("[mecz3d] tablica oddana na kartę, a karty już nie ma"); } zwykla(w); return w; } });
 }
+const atrybutNaKarcie = (a: Zrodlo): void => { if (zapisane.has(a) || a.usage !== THREE.StaticDrawUsage) return; zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ };
 /** Siatka zbudowana dla tego meczu: jej stałe atrybuty zostają tylko na karcie. Wołać przed pierwszym rysowaniem. */
 export function tylkoNaKarcie(g: THREE.BufferGeometry | null | undefined): void {
   if (!g || g.userData.wspolna || !g.attributes.position) return; if (!g.boundingSphere) g.computeBoundingSphere();
-  for (const a of atrybuty(g)) if (!zapisane.has(a) && a.usage === THREE.StaticDrawUsage) { zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ }
+  for (const a of atrybuty(g)) atrybutNaKarcie(a);
   /* Zwolnienie samej karty w trakcie meczu (gęste włosy, gdy kamera odjedzie): dane wracają, zanim znikną bufory. Przy zamykaniu ostatniej sceny już nie. */
   if (siatki.has(g)) return; siatki.add(g); const zwolnij = g.dispose; g.dispose = function (this: THREE.BufferGeometry) { if (!zamykanie.trwa) for (const a of atrybuty(this)) wroc(a); zwolnij.call(this); };
 }
-/** Wszystko, co stoi w gałęzi sceny zbudowanej dla tego meczu (trybuny, bandy, dach): siatki bez szkieletu i kształtów. */
-export const galazNaKarcie = (o: THREE.Object3D): void => o.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && !(m as THREE.SkinnedMesh).isSkinnedMesh && !m.userData.wspolna && !Object.keys(m.geometry?.morphAttributes ?? {}).length) tylkoNaKarcie(m.geometry); });
+/** Drobne rzeczy (butelki, piłki zapasowe, torby) mają siatki wspólne dla wszystkich meczów, a razem ważą tyle co nic: zostają w całości. */ const MALE = 16384;
+/** Wszystko, co stoi w gałęzi sceny zbudowanej dla tego meczu (trybuny, bandy, dach): siatki bez szkieletu i kształtów. Ludzie w hali i na plaży siedzą w tej samej gałęzi, a ich drobiazgi (piłka przy
+ *  nodze, okulary, rzeczy z ławki) i bryła widza z tłumu są wspólne dla wszystkich meczów, więc zostają w całości: z tłumu oddaje się tylko rozstawienie i cechy miejsc. */
+export const galazNaKarcie = (o: THREE.Object3D): void => {
+  const idz = (x: THREE.Object3D): void => { if (x.userData.rig || x.userData.boso !== undefined || /^(Human|zawodnik|lawkaFP|sztab)/i.test(x.name)) return; const m = x as THREE.Mesh, im = x as THREE.InstancedMesh, tlum = /^kibic/i.test(x.name) || !!(m.material as THREE.Material | undefined)?.userData?.kibic3d;
+    if (m.isMesh && !(m as THREE.SkinnedMesh).isSkinnedMesh && !m.userData.wspolna && !Object.keys(m.geometry?.morphAttributes ?? {}).length) { if (!tlum) { if (Math.max(...atrybuty(m.geometry).map((q) => (q.array as unknown as Tab).byteLength)) >= MALE) tylkoNaKarcie(m.geometry); } else for (const a of Object.values(m.geometry.attributes)) if ((a as THREE.InstancedBufferAttribute).isInstancedBufferAttribute) atrybutNaKarcie(a as unknown as Zrodlo);
+      if (im.isInstancedMesh && im.count > 30) { if (!im.boundingSphere) im.computeBoundingSphere(); for (const a of [im.instanceMatrix, im.instanceColor]) if (a) atrybutNaKarcie(a as unknown as Zrodlo); } /* rozstawienie krzesełek i widzów */ }
+    for (const c of x.children) idz(c); }; idz(o); };
 /** Siatki osób (ciało, strój, buty, wszystkie plany) po wczytaniu: razem ok. 70 MB kopii na słabszym telefonie. Wzorcowy model zawodnika i jego warianty też, bo po meczu znikają i wczytują się od nowa
  *  (łatka pilkarzModel); osoba budowana w trakcie meczu czyta je z karty. */
 export const osobyNaKarcie = (o: THREE.Object3D): void => o.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const u = m.userData as { geoHD?: THREE.BufferGeometry; geoBaza?: THREE.BufferGeometry }; for (const g of [m.geometry, u.geoHD, u.geoBaza]) if (g?.attributes.skinIndex) tylkoNaKarcie(g); });
@@ -56,4 +63,4 @@ export function odlozGeste(g: THREE.BufferGeometry, zapomnij: () => void): void 
   uzycia.set(g, Math.max(0, (uzycia.get(g) ?? 0) - 1)); const i = geste.findIndex((x) => x.g === g); if (i >= 0) geste.splice(i, 1); geste.push({ g, zapomnij });
   while (geste.length > GESTE) { const s = geste.shift()!; if (uzycia.get(s.g)) continue; s.zapomnij(); (s.g.userData as { zapomnij?: () => void }).zapomnij?.(); const byl = zamykanie.trwa; zamykanie.trwa = true; try { s.g.dispose(); } finally { zamykanie.trwa = byl; } }
 }
-/* wspólne moduły gry (włosy) nie znają silnika meczu: siatka policzona w trakcie meczu zgłasza się tędy */ (globalThis as { __naKarte?: (g: THREE.BufferGeometry) => void }).__naKarte = tylkoNaKarcie;
+/* wspólne moduły gry (włosy) nie znają silnika meczu: siatka policzona w trakcie meczu zgłasza się tędy */ (globalThis as { __naKarte?: (g: THREE.BufferGeometry) => void }).__naKarte = tylkoNaKarcie; (globalThis as { __teksturaNaKarte?: (t: THREE.Texture) => void }).__teksturaNaKarte = teksturaNaKarcie;

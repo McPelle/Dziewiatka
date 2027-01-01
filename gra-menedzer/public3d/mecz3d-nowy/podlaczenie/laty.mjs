@@ -143,6 +143,10 @@ export const LATY = {
     vec3 tk = uOpStop.rgb * (0.70 + 0.05 * sp + 0.16 * pzSzum(vBzK * 26.0)) * (1.0 - 0.18 * szew) * (1.0 - 0.18 * smoothstep(0.0026, 0.0, opK));
     tk = mix(tk, vec3(0.50, 0.385, 0.245), clamp((0.10 + uPiasek * (0.30 + 0.8 * dol)) * (0.3 + 1.3 * pzSzum(vBzK * 44.0)), 0.0, 0.85)); diffuseColor.rgb = mix(diffuseColor.rgb, tk, op); } }` },
   ],
+  "src/ui/three/nadrukKoszulki.ts": [ // numer i nazwisko: 140 KB na osobę leżało drugi raz w pamięci strony (w 4K ok. 6 MB); przemalowanie (czysta koszulka po krwi) dostaje nową tablicę
+    { opis: "nadruk koszulki w meczu zostaje tylko na karcie", szukaj: "  const tex = new THREE.DataTexture(new Uint8Array(W * Hp * 2), W, Hp, THREE.RGFormat, THREE.UnsignedByteType);", zamien: "  const tex = new THREE.DataTexture(new Uint8Array(W * Hp * 2), W, Hp, THREE.RGFormat, THREE.UnsignedByteType); { const G = globalThis as { __mecz3dTrwa?: boolean; __teksturaNaKarte?: (t: THREE.Texture) => void }; if (G.__mecz3dTrwa) G.__teksturaNaKarte?.(tex); }" },
+    { opis: "nadruk koszulki: nowa tablica przy przemalowaniu", szukaj: "M = tex.image.data as unknown as Uint8Array;", zamien: "M = ((tex.image as { data: unknown }).data ??= new Uint8Array(W * Hp * 2)) as Uint8Array;" },
+  ],
   "src/ui/three/pilkarzModel.ts": [
     // warianty strojów, spodenek i butów wiszą w słabych mapach na siatkach wzorca: bez niego po meczu zostawało 80 MB (słabszy telefon) i przybywało z każdą nową drużyną; ponowne wczytanie w tle ok. 1–3 s
     { opis: "wzorcowy model oddany po meczu", szukaj: "let ladowanie: Promise<boolean> | null = null;\n", zamien: "let ladowanie: Promise<boolean> | null = null;\n((globalThis as { __poMeczu?: Set<() => void> }).__poMeczu ??= new Set()).add(() => { gltf = null; gltfCywil = null; ladowanie = null; });\n" },
