@@ -207,6 +207,10 @@ Zrzuty tylko obejrzane; niczego nie kopiujemy, wspólny jest sam układ.
 - Fala: sąsiednie pasma wyginają się razem co 6–8 cm. Losowe wygięcia każdego pasma wyglądają jak słoma.
 - Upięte włosy kobiet na boisku to najczęściej niski kok, kucyk albo warkocz z przedziałkiem (ocena „?”).
 - Kobieca twarz to mała żuchwa, mniejszy nos i łuk brwi; same średnie miary bez tych trzech cech dają twarz męską (porównanie trzech wersji tych samych sześciu kobiet).
+- Czoło: wysokość u kobiet 58 ± 7 mm, u mężczyzn 61 ± 10 mm ([doi 10.1007/s00276-016-1771-1](https://link.springer.com/doi/10.1007/s00276-016-1771-1)). Linia włosów kobiety jest łukiem bez zakoli, przy końcu brwi włosy zaczynają się ok. 2 cm od niej (ocena ze zdjęć „?”).
+- Szyja: obwód 32,4 ± 1,0 cm u kobiet, 35,9 ± 1,6 cm u mężczyzn ([PMC5349392](https://pmc.ncbi.nlm.nih.gov/articles/PMC5349392/table/table1-1941738116678615)); przy tym samym wzroście szyja kobiety jest o 9–16% mniejsza ([PubMed 17706225](https://pubmed.ncbi.nlm.nih.gov/17706225/)).
+- Kucyk i warkocz piłkarek (zdjęcia: [The Star](https://www.thestar.com.my/lifestyle/style/2022/08/20/female-soccer-players-are-the-latest-inspo-for-back-to-school-hairstyles), [Hello!](https://www.hellomagazine.com/healthandbeauty/hair/846903/chloe-kelly-snatched-sporty-ponytail-how-to), [Girls Soccer Network](https://girlssoccernetwork.com/nwsl-hairstyles/), [Ulike](https://uk.ulike.com/blogs/news/best-football-hairstyles-girl)): włosy na głowie gładko w stronę gumki, także na karku; kitka przy gumce 2,5–3 cm, niżej 5–7 cm, na końcu w osobnych pasmach. Wymiary z oka, więc „?”.
+- Przed uchem i na skroni zostają pojedyncze cienkie włosy 1–3 cm; grubsze i równe wyglądają jak ząbki piły.
 
 ## Garnitur i płaszcz (2.4.0, 1.01.2027)
 

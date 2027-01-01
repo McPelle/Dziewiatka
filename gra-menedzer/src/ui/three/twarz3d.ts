@@ -3,6 +3,7 @@
 // włosy/zarost/brwi malowane proceduralnie na podstawie położenia spoczynkowego (fryzury, zakola, łysina, siwienie).
 // Jeden współdzielony WebGLRenderer (offscreen, 256 px) tylko na portrety; kolejka renderów (kilka na klatkę),
 // pamięć podręczna w RAM + IndexedDB (z limitem). Bez WebGL — portret3d() zwraca null i UI zostaje przy puli portretów.
+import { lukLinii, obnizenieLinii } from "./wlosy/liniaKobiet";
 import { scenaStartuje } from "../obraz3d/wstrzymanie";
 import * as THREE from "three";
 import { GLOWA_BIN, GLOWA_META, GLOWA_TEX_A, GLOWA_TEX_B } from "./zasoby/glowa3d";
@@ -86,7 +87,7 @@ function liniaWlosow(azDeg: number, p: ParametryTwarzy): number {
   let h = WEZLY[WEZLY.length - 1][1];
   for (let i = 1; i < WEZLY.length; i++) if (azDeg <= WEZLY[i][0]) { const [a0, h0] = WEZLY[i - 1], [a1, h1] = WEZLY[i]; h = h0 + (h1 - h0) * (azDeg - a0) / (a1 - a0); break; }
   const przod = 1 - st(40, 75, azDeg);
-  return h * Math.PI / 180 + p.linia * przod + p.zakola * 0.26 * Math.exp(-(((azDeg - 40) / 16) ** 2)) + p.zakola * 0.05 * przod;
+  return h * Math.PI / 180 - obnizenieLinii(azDeg, lukLinii(p)) + p.linia * przod + p.zakola * 0.26 * Math.exp(-(((azDeg - 40) / 16) ** 2)) + p.zakola * 0.05 * przod;
 }
 /** Maska włosów w wierzchołku (bez szumu) — do objętości fryzury. */
 export function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy, bezUcha = false /* strefę ucha liczy wołający z siatki osoby */, linia?: (x: number, y: number, z: number, az: number) => number /* przesunięcie linii czoła osoby [rad] — wtedy włosy gęstnieją od niej na ok. 1 cm, nie na 6 mm */): number {

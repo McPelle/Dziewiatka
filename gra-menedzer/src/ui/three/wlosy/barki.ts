@@ -24,6 +24,12 @@ void naBarki(inout vec3 t, float m) {
 #endif
 }
 `;
+/** Kark: skóra poniżej potylicy rusza się z szyją, nie z głową (wagi siatki skóry: na linii włosów karku głowa 0,3, szyja 0,7). Włosy przypięte sztywno do głowy odstawały tam od skóry o ok. 1 cm,
+ *  gdy głowa była pochylona — krótko mówiąc: ten sam rozkład wag w shaderze włosów. `uSzyja` — ruch szyi w układzie głowy (wlosyModelu.przyczepDoGlowy), `g` — giętkość (kitka i końce nie leżą na karku). */
+export const GLSL_KARK = /* glsl */ `
+uniform mat4 uSzyja;
+void naKarku(inout vec3 t, float g) { vec2 q = position.xz + vec2(0.0, 0.072); float w = smoothstep(0.005, -0.105, position.y) * smoothstep(-0.15, -0.95, q.y / max(0.0001, length(q))) * (1.0 - min(1.0, g * 20.0)); if (w > 0.0) t = mix(t, (uSzyja * vec4(t, 1.0)).xyz, w); }
+`;
 const UBRANIE = new Set(["Koszulka", "KolnierzSzyi", "KolnierzOdziezy", "Odziez"]), _v = new THREE.Vector3(), _s = new THREE.Matrix4();
 
 /** Mapa promienia ubrania w bieżącej pozie (`kl` — świat → układ spoczynkowy klatki piersiowej). */

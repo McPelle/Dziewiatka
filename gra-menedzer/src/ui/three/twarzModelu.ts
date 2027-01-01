@@ -15,6 +15,7 @@ import { maskaBrody, zbudujOkulary } from "./twarz3d";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { ukladajNaBarkach } from "./wlosy/barki";
 import { cechyDlugich, przedzialekUpietych } from "./wlosy/dlugie4k";
+import { GLSL_LUK, NACH_K, SKOS_K, lukLinii, obnizenieLinii } from "./wlosy/liniaKobiet";
 import { maskaLiniiWlosow } from "./postac4k/liniaWlosow4k"; // sesja 5: linia włosów wypalona w Blenderze
 import { dopasujGlowe } from "./sylwetka3d";
 import { jestKrotka, zMaszynka } from "./wlosy/fryzKrotka";
@@ -110,6 +111,7 @@ uniform vec4 uFrT;  // fryzura, długość, gęstość, boki (jak portret)
 uniform vec2 uKrajT[9]; // krawędź „czapki” włosów: min/max elewacji co 22,5° azymutu (styk siatek skóry i czapki)
 uniform vec3 uSkoraP;   // płaska karnacja (jak czapka bez tekstury) — skóra przy styku dostaje ten sam kolor, styk znika
 uniform vec4 uPrzT; // przedziałek długich włosów (wlosy/dlugie4k.ts): odległość od środka głowy, siła, cofnięcie farby na skroni za brzeg fryzury (x < 0 i x > 0) [rad]
+uniform float uLukT; // kobieta: zaokrąglona linia włosów (wlosy/liniaKobiet.ts)
 uniform float uUpT; // włosy upięte (kok, kucyk, warkocz): kark zaczesany w górę, nie podgolony
 uniform vec4 uUchoT; // ucho osoby: środek y, z, połowa wysokości i głębokości z zapasem
 uniform vec4 uLinT; // linia włosów, zakola, łysina, tryb: 0 bez włosów, 1 malowane wg linii włosów, 2 czapka dłuższej fryzury (gęste włosy, linia nieco niżej)
@@ -129,7 +131,7 @@ float liniaT(float az){
   else if (a < 72.0) h = mix(-8.0, -26.0, (a - 66.0) / 6.0); else if (a < 110.0) h = mix(-26.0, -24.0, (a - 72.0) / 38.0);
   else if (a < 150.0) h = mix(-24.0, -40.0, (a - 110.0) / 40.0); else h = mix(-40.0, -46.0, (a - 150.0) / 30.0);
   float przod = 1.0 - smoothstep(40.0, 75.0, a);
-  return radians(h) + uLinT.x * przod + uLinT.y * 0.26 * exp(-pow((a - 40.0) / 16.0, 2.0)) + uLinT.y * 0.05 * przod;
+  return radians(h - ${GLSL_LUK("a")}) + uLinT.x * przod + uLinT.y * 0.26 * exp(-pow((a - 40.0) / 16.0, 2.0)) + uLinT.y * 0.05 * przod;
 }
 ${GLSL_ZYWA}
 ${GLSL_SKORA_JEDNOLITA}
@@ -225,10 +227,10 @@ vec3 twarzKolor(vec3 alb){
 #endif
       kG *= 0.75 + 0.45 * szG * mix(1.0, 0.6, krotkie);
       float azD = degrees(az), przM = 1.0 - smoothstep(28.0, 50.0, azD);
-      float elM = degrees(el - uLinT.x * przM - uLinT.y * 0.26 * exp(-pow((azD - 40.0) / 16.0, 2.0)) - uLinT.y * 0.05 * przM);
+      float elM = degrees(el - uLinT.x * przM - uLinT.y * 0.26 * exp(-pow((azD - 40.0) / 16.0, 2.0)) - uLinT.y * 0.05 * przM) + ${GLSL_LUK("azD")};
 #ifdef SKORA_4K
       // grafika 4K: linia włosów nierówna jak u człowieka (kilka mm w górę i w dół, także przed uchem) — prosta krawędź wyglądała jak kask
-      elM += (szumT(p * 95.0) - 0.5) * 3.6 + (szumT(p * 290.0) - 0.5) * 2.2 + (uTwO.w * 5.0 - 1.5) * exp(-pow(azD / 14.0, 2.0)) - (1.0 + 3.2 * uTwP.y) * exp(-pow((azD - 37.0) / 12.0, 2.0)); // osobniczy kształt: czubek na środku czoła, zaokrąglone rogi
+      elM += ((szumT(p * 95.0) - 0.5) * 3.6 + (szumT(p * 290.0) - 0.5) * 2.2) * (1.0 - 0.45 * min(1.0, uLukT)) + (uTwO.w * 5.0 - 1.5) * exp(-pow(azD / 14.0, 2.0)) * (1.0 - 0.5 * min(1.0, uLukT)) - (1.0 + 3.2 * uTwP.y) * (1.0 - min(1.0, uLukT)) * exp(-pow((azD - 37.0) / 12.0, 2.0)); // osobniczy kształt: czubek na środku czoła, zaokrąglone rogi
       elM += 1.7 * smoothstep(0.6, 1.2, uFrT.y) * (1.0 - smoothstep(40.0, 62.0, azD)); // pod dłuższą fryzurą drobne włoski wychodzą ok. 3 mm przed pasma — linia włosów bez gołego uskoku
       float azW = az + ((szumT(p * 120.0 + 7.0) - 0.5) * 0.075 + (szumT(p * 330.0 + 3.0) - 0.5) * 0.03) * smoothstep(0.7, 1.0, az);
 #else
@@ -274,7 +276,8 @@ vec3 twarzKolor(vec3 alb){
     } else {
 #endif
     float nW = szumT(p * 150.0) * 0.6 + szumT(p * 420.0) * 0.4;
-    float pole = el - liniaT(az) + (nW - 0.5) * mix(0.035, 0.012, uOczy3d) + (uLinT.w > 1.5 ? 0.08 : 0.0); // 4K: mniejsze ząbki linii // dłuższa fryzura: włosy opadają nieco na czoło
+    float linW = liniaT(az), gaK = min(1.0, uLukT) * max(uUpT, step(0.5, uPrzT.y) * step(uPrzT.y, 1.5) * (1.0 - step(0.05, q.x < 0.0 ? uPrzT.z : uPrzT.w))) /* upięte albo założone za to ucho */; if (gaK > 0.0) { float aD = degrees(az), dolK = ${SKOS_K} - ${NACH_K} * (min(aD, 82.0) - 45.0) + (szumT(p * 160.0) - 0.5) * 0.07; linW = mix(linW, max(linW, dolK), gaK * smoothstep(44.0, 50.0, aD) * (1.0 - smoothstep(86.0, 93.0, aD))); } // kobieta, upięte: przed uchem farba kończy się skosem od skroni do szczytu ucha, jak pasma (wlosyModelu.przedUchem) — równo ucięty prostokąt wyglądał jak męski bokobród
+    float pole = el - linW + (nW - 0.5) * mix(0.035, 0.012, uOczy3d) + (uLinT.w > 1.5 ? 0.08 : 0.0); // 4K: mniejsze ząbki linii // dłuższa fryzura: włosy opadają nieco na czoło
     float wl = smoothstep(-0.012, 0.012, pole);
     if (uOczy3d > 0.5) { // 2.1.20 (E2): postać 4K — miękka linia włosów: szersze przejście ku czołu z pojedynczymi włoskami (jak Gra B N10), bez twardej krawędzi farby
       // E2 (sesja główna: „bez widocznej linii, włosy przechodzą w skórę ciemniejszym, przerzedzonym brzegiem”): gęsta farba
@@ -300,10 +303,11 @@ vec3 twarzKolor(vec3 alb){
     if (uLinT.w > 1.5) pokrycie = 1.0; // czapka dłuższej fryzury — cała we włosach (styk ze skórą zamalowany włosami)
     if (uLinT.w > 1.2 && uLinT.w < 1.5) pokrycie = max(max(pokrycie, wl), smoothstep(0.0, 0.012, pole)); // 2.1.20 (sesja 5): za brzegiem pełna farba (nasady kart zaczynają się dalej) // 2.1.20 (E2): skóra głowy 4K pod kartami fryzury z objętością — pełna farba w linii włosów (bez skóry na przedziałku)
     if (uOczy3d > 0.5) pokrycie *= uszyM; // sesja 5 (24.12, zgłoszenie koordynatora): czubek ucha 4K bez farby włosów — pełna farba „czapki” (tryby 1,25/≥1,5) omijała maskę małżowiny
-    float siw = clamp(uSiwT * (1.0 + bok * 0.9), 0.0, 1.0);
-    vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siw * 0.9);
+    float siw = clamp(uSiwT * (1.0 + bok * mix(0.9, 0.2, uUpT)), 0.0, 1.0); siw *= mix(1.0, mix(siw, 1.0, smoothstep(0.3, 0.8, siw)), uUpT); // upięte: farba siwieje tak samo jak pasma nad nią (pojedyncze siwe włosy to nie szara łata)
+    vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siw * 0.9); float jasG = smoothstep(0.10, 0.30, dot(kG, vec3(0.3, 0.55, 0.15))) * max(uUpT, min(1.0, uPrzT.y)) * (1.0 - 0.6 * siw);
     kG *= 1.3 * (0.75 + 0.45 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie));
     kG *= mix(0.75, 1.0, smoothstep(0.0, 0.08, pole)); // ciemniejsze nasady przy linii włosów
+    kG *= 1.0 + 0.9 * jasG; // pod jasnymi i siwymi długimi włosami skóra głowy w ich barwie (pasma rozpraszają światło) — nad uchem i przy gumce zostawała ciemna łata
     if (uLinT.w > 1.2 && uLinT.w < 1.5) kG *= 0.62; // 2.1.20 (sesja 5): skóra głowy 4K pod kartami — farba jak głąb kart (jaśniejsza farba prześwitywała między pasmami grzywki)
     // 2.1.20 (E2): cień linii włosów — skóra tuż pod brzegiem nieco ciemniejsza (meszek, cień nasad), jak w Gra B N10
     // POWRÓT 1 (pkt 12): skóra głowy pod włosami = ciemniejsza skóra + kolor nasad (jasna skóra skalpu z tekstury MakeHuman
@@ -312,7 +316,7 @@ vec3 twarzKolor(vec3 alb){
     if (uOczy3d > 0.5) alb *= 1.0 - 0.22 * exp(-pow((pole + 0.01) / 0.014, 2.0)) * smoothstep(1.0, 1.35, length((vec3(ax, p.y, p.z) - uC) / uR)) * smoothstep(-0.11, -0.085, p.y);
 #ifdef SKORA_4K
     if (uTwG > 0.5 && uOczy3d > 0.5) { // grafika 4K: brzeg malowanych włosów rzednie kępkami na ok. 1,5 cm, a pod pasmami widać kierunek włosów
-      float gP = clamp((pole + 0.055 + (szumT(p * 95.0) - 0.5) * 0.05) / 0.15, 0.0, 1.0) * uszyM * smoothstep(-0.115, -0.085, p.y), k1 = szumT(vec3(p.x * 760.0, p.y * 230.0, p.z * 760.0)), k2 = szumT(vec3(p.x * 1700.0, p.y * 420.0, p.z * 1700.0) + 5.0), rP = 4.0 * gP * (1.0 - gP);
+      float gP = clamp((pole + mix(0.055, 0.035, gaK) + (szumT(p * 95.0) - 0.5) * 0.05) / mix(0.15, 0.21, gaK) /* kobieta: łagodniej, na ok. 2 cm */, 0.0, 1.0) * uszyM * smoothstep(-0.115, -0.085, p.y), k1 = szumT(vec3(p.x * 760.0, p.y * 230.0, p.z * 760.0)), k2 = szumT(vec3(p.x * 1700.0, p.y * 420.0, p.z * 1700.0) + 5.0), rP = 4.0 * gP * (1.0 - gP);
       if (uLinT.z > 0.0) gP *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)));
       pokrycie = min(pokrycie, 1.0) * step(0.001, pokrycie) > 0.0 || gP > 0.0 ? smoothstep(0.08, 0.92, gP + ((k1 - 0.5) * 0.9 + (k2 - 0.5) * 0.45) * rP) * mix(1.0, (0.6 + 0.4 * k2) * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35) : 0.0; kG *= 0.6 + 0.55 * k1 + 0.35 * k2; }
 #endif
@@ -323,7 +327,7 @@ vec3 twarzKolor(vec3 alb){
 #ifdef LINIA_W
     }
 #endif
-    if (uPrzT.y > 0.0) { float fP = atan(q.z, q.y), xP = uPrzT.x * smoothstep(-1.1, -0.35, fP) + 0.0009 * sin(fP * 9.0 + uPrzT.x * 300.0), kP = min(1.0, uPrzT.y) * exp(-pow((q.x - xP) / 0.0016, 2.0)) * (uPrzT.y > 1.5 ? smoothstep(-0.05, 0.12, fP) : smoothstep(-0.98, -0.75, fP)) * (0.65 + 0.35 * szumT(p * 900.0)); alb = mix(alb, albPrz * vec3(0.95, 0.90, 0.86), kP * smoothstep(0.0, 0.05, distance(alb, albPrz))); } // przedziałek: cienka linia skóry głowy między pasmami (ta sama krzywa co w dlugie4k.liniaPrzedzialka)
+    if (uPrzT.y > 0.0) { float fP = atan(q.z, q.y), xP = uPrzT.x * smoothstep(-1.1, -0.35, fP) + 0.0009 * sin(fP * 9.0 + uPrzT.x * 300.0), kP = min(1.0, uPrzT.y) * exp(-pow((q.x - xP) / (uPrzT.y > 1.5 ? 0.0012 : 0.0010), 2.0)) * (uPrzT.y > 1.5 ? smoothstep(-0.05, 0.12, fP) : smoothstep(-0.98, -0.75, fP)) * (0.65 + 0.35 * szumT(p * 900.0)); float ksP = exp(-pow((q.x - xP) / 0.0042, 2.0)) * (uPrzT.y > 1.5 ? 0.42 * smoothstep(-0.05, 0.12, fP) : 0.34 * smoothstep(-0.98, -0.75, fP)); alb = mix(alb, mix(alb, albPrz * vec3(0.72, 0.66, 0.60), 0.8), ksP * smoothstep(0.0, 0.05, distance(alb, albPrz))); alb = mix(alb, albPrz * (uPrzT.y > 1.5 ? vec3(0.95, 0.90, 0.86) : vec3(0.80, 0.72, 0.66) /* między rozpuszczonymi włosami skóra głowy leży w ich cieniu: jasna kreska wyglądała jak narysowana */), kP * smoothstep(0.0, 0.05, distance(alb, albPrz))); } // przedziałek: cienka linia skóry głowy między pasmami (ta sama krzywa co w dlugie4k.liniaPrzedzialka)
   }
   // brwi
   // brwi jak na portrecie (twarz3d FS_SKORA): łuk z opadającym ogonem, pojedyncze włoski, miękki podkład — bez twardej „kreski” przez czoło
@@ -492,7 +496,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
   const uNor = uniformyNormalnych(); NORMALNE_MATERIALU.set(mat, uNor);
   const uni = {
     uKrajT: { value: kraj ?? Array.from({ length: 9 }, () => new THREE.Vector2(9, 9)) }, uSkoraP: { value: skoraP ?? new THREE.Color(0, 0, 0) },
-    uFrT: { value: new THREE.Vector4(p.fryzura, p.dlugosc, p.gestosc, p.boki) }, uLinT: { value: new THREE.Vector4(p.linia, p.zakola, p.lysina, trybWlosow) }, uUchoT: { value: new THREE.Vector4(-0.011, -0.08, 0.0365, 0.029) }, uUpT: { value: /^(kucyk|warkocz|kok|kokM)$/.test(p.fryzura3d ?? "") ? 1 : 0 }, uPrzT: { value: /^(dlugie|fale|krecone|bob|bobPodw)$/.test(p.fryzura3d ?? "") ? ((c) => new THREE.Vector4(c.prz, 1, c.brzeg[0] > 1.6 ? 0 : 0.2, c.brzeg[1] > 1.6 ? 0 : 0.2))(cechyDlugich(p.fryzura3d!, p.ziarno, 1, false, p.kibic)) : ((u) => (u == null ? new THREE.Vector4(0, 0, 0, 0) : new THREE.Vector4(u, 2, 0, 0)))(przedzialekUpietych(p.fryzura3d, p.plec === "K", p.ziarno)) /* 2 — upięte: linia kończy się na czubku */ },
+    uFrT: { value: new THREE.Vector4(p.fryzura, p.dlugosc, p.gestosc, p.boki) }, uLinT: { value: new THREE.Vector4(p.linia, p.zakola, p.lysina, trybWlosow) }, uUchoT: { value: new THREE.Vector4(-0.011, -0.08, 0.0365, 0.029) }, uLukT: { value: lukLinii(p) }, uUpT: { value: /^(kucyk|warkocz|kok|kokM)$/.test(p.fryzura3d ?? "") ? 1 : 0 }, uPrzT: { value: /^(dlugie|fale|krecone|bob|bobPodw)$/.test(p.fryzura3d ?? "") ? ((c) => new THREE.Vector4(c.prz, 1, c.brzeg[0] > 1.6 ? 0 : 0.2, c.brzeg[1] > 1.6 ? 0 : 0.2))(cechyDlugich(p.fryzura3d!, p.ziarno, 1, false, p.kibic)) : ((u) => (u == null ? new THREE.Vector4(0, 0, 0, 0) : new THREE.Vector4(u, 2, 0, 0)))(przedzialekUpietych(p.fryzura3d, p.plec === "K", p.ziarno)) /* 2 — upięte: linia kończy się na czubku */ },
     uWlosyT: { value: new THREE.Color(...barwaWlosow3D(p.wlosy)) }, uSiwT: { value: p.siwizna },
     uZarT: { value: new THREE.Vector4(p.zarost, p.zarostDl, p.zarostCien, 0) }, uBrwiT: { value: new THREE.Vector4(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiPrzerwa) },
     uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uOczy3d: { value: oczy3d ? 1 : 0 }, uTwT: { value: DOPAS_T.clone() }, uSkMokro: WILGOC_SKORY, ...zu, ...uNor,
@@ -761,7 +765,7 @@ function liniaWlosowJS(az: number, p: ParametryTwarzy): number {
   else if (a < 66) h = L(12, -8, (a - 58) / 8); else if (a < 72) h = L(-8, -26, (a - 66) / 6); else if (a < 110) h = L(-26, -24, (a - 72) / 38);
   else if (a < 150) h = L(-24, -40, (a - 110) / 40); else h = L(-40, -46, (a - 150) / 30);
   const t = Math.min(1, Math.max(0, (a - 40) / 35)), przod = 1 - t * t * (3 - 2 * t);
-  return (h * Math.PI) / 180 + p.linia * przod + p.zakola * 0.26 * Math.exp(-(((a - 40) / 16) ** 2)) + p.zakola * 0.05 * przod;
+  return (h * Math.PI) / 180 - obnizenieLinii(a, lukLinii(p)) + p.linia * przod + p.zakola * 0.26 * Math.exp(-(((a - 40) / 16) ** 2)) + p.zakola * 0.05 * przod;
 }
 /** 2.1.20 (sesja 5): poziomy LOD 1/2 (scalony strój — atrybut _czesc): czapka włosów wg linii włosów osoby (zakola, łysina, uszy —
  *  jak farba w shaderze twarzy, w wierzchołkach) i oczy (tęczówka z DNA, białko) — bez przeskoku koloru głowy przy zmianie poziomu. */
@@ -778,6 +782,7 @@ function kryciaWlosowLod(x: number, y: number, z: number, p: ParametryTwarzy, ly
 function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, kS: THREE.Color, lysy: boolean): void {
   const ss = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const iris = new THREE.Color().setRGB(p.oczy[0], p.oczy[1], p.oczy[2], THREE.SRGBColorSpace), bial = new THREE.Color(0.78, 0.74, 0.7), c = new THREE.Color();
+  const upiete = /^(kucyk|warkocz|kok|kokM)$/.test(p.fryzura3d ?? ""); // upięte pasma leżą 1–4 mm nad skórą, a bryła włosów 4 mm — przykrywała je i obok przedziałka, na bokach i na karku wychodziły szare łaty; chowa się cała pod czaszkę (czaszka jest pomalowana na kolor włosów)
   const kWD = kW.clone().lerp(new THREE.Color(1, 1, 1), 0.015), jS = Math.min(1, (kS.r * 0.3 + kS.g * 0.6 + kS.b * 0.1) / 0.4); // połysk długich włosów z daleka (2.1.27); jasność skóry
   root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.czesc === "SkoraLod") rysyLod(m, p, kW, kS, lysy); });
   root.traverse((o) => {
@@ -793,7 +798,7 @@ function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, k
       if (n === 10) { const os = Math.hypot(Math.abs(x) - 0.0296, y + 0.003); c.copy(bial).lerp(iris, os < 0.008 ? 0.8 : 0.35).multiplyScalar(0.3 + 0.12 * jS); } // z daleka oko to ciemniejsza plamka (tęczówka, rzęsy i cień powiek razem), nie białe „ślepia”
       else {
         const w = kryciaWlosowLod(x, y, z, p, lysy), dlugie = p.dlugosc >= DLUGIE_WLOSY_DALEKO && !lysy;
-        const w2 = (1 - ss(0.3, 0.7, w)) * 0.016; D[i * 3] -= NW.getX(i) * w2; D[i * 3 + 1] -= NW.getY(i) * w2; D[i * 3 + 2] -= NW.getZ(i) * w2; c.copy(dlugie ? kWD : kW);
+        const w2 = upiete ? 0.008 : (1 - ss(0.3, 0.7, w)) * 0.016; D[i * 3] -= NW.getX(i) * w2; D[i * 3 + 1] -= NW.getY(i) * w2; D[i * 3 + 2] -= NW.getZ(i) * w2; c.copy(dlugie ? kWD : kW);
       }
       K.setXYZ(i, c.r, c.g, c.b);
     }
