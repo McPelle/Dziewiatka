@@ -11,6 +11,8 @@
 //    w każdej animacji, nie „odpływa”; dziecko siatki getra (ta sama widoczność, LOD, lustro);
 //  • wysokości pasów liczy silnik z płytki ochraniacza (kompletMeczowy/getry: pozycjeOpasek) — opaska leży na krawędzi płytki.
 // Kolor, nadruk marki, rzep i zwoje rysuje ta sama funkcja co dotąd (OPASKA_GLSL ↔ port TSL „opaska”), z tych samych uniformów.
+import { pora, oddechKroku, poraP, miejsce } from "../mecz2/silnik/obraz/szybkieWczytanie";
+const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce(), kL28_ = miejsce(), kL29_ = miejsce(), kL30_ = miejsce(), kL31_ = miejsce(), kL32_ = miejsce(), kL33_ = miejsce(), kL34_ = miejsce(), kL35_ = miejsce(), kL36_ = miejsce(), kL37_ = miejsce(), kL38_ = miejsce();
 import * as THREE from "three";
 import { PROPORCJA_NAPISU_MARKI } from "./teksturaLogo";
 import { oznaczTSL } from "./renderer/zgodnosc";
@@ -129,6 +131,58 @@ export function zageszczonyGetr(geo: THREE.BufferGeometry, n: number): THREE.Buf
   g.setIndex(oI); g.userData.zageszczona = geo; g.userData.kotwice = { i: Uint32Array.from(oKI), b: Float32Array.from(oKB) } satisfies Kotwice;
   const z = zespolona(g); z.name = `${geo.name || "Getry"}|PN${n}`; m.set(n, z); return z;
 }
+/** zageszczonyGetr w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function zageszczonyGetrKroki(geo: THREE.BufferGeometry, n: number): Promise<THREE.BufferGeometry> {
+  let m = zageszczone.get(geo); if (pora()) await oddechKroku(); if (!m) { if (pora()) await oddechKroku(); m = new Map(); if (pora()) await oddechKroku(); zageszczone.set(geo, m); }
+  if (pora()) await oddechKroku(); const g0 = m.get(n); if (pora()) await oddechKroku(); if (g0) return g0;
+  if (pora()) await oddechKroku(); const krzDo = (geo.userData?.krzywiznaDo as number | undefined) ?? KRZYWIZNA_DO; // 2.1.27 (G135 cz. 5): getr z powierzchni nogi — bez podwójnego mankietu, PN na całej długości
+  if (pora()) await oddechKroku(); const P = geo.getAttribute("position"), Nn = geo.getAttribute("normal"), UV = geo.getAttribute("uv"), SI = geo.getAttribute("skinIndex"), SW = geo.getAttribute("skinWeight");
+  if (pora()) await oddechKroku(); const ind = geo.index ? Array.from(geo.index.array as ArrayLike<number>) : Array.from({ length: P.count }, (_, i) => i);
+  // normalne zespawane po pozycji (szwy UV): krzywe krawędzi takie same z obu stron — siatka bez pęknięć
+  if (pora()) await oddechKroku(); const klucz = (i: number) => `${Math.round(P.getX(i) * 1e5)},${Math.round(P.getY(i) * 1e5)},${Math.round(P.getZ(i) * 1e5)}`;
+  if (pora()) await oddechKroku(); const sumN = new Map<string, THREE.Vector3>();
+  if (pora()) await oddechKroku(); for (let i = 0; i < P.count; i++) { if (poraP(kL3_)) await oddechKroku();  const k = klucz(i); if (poraP(kL0_)) await oddechKroku(); const v = sumN.get(k) ?? new THREE.Vector3(); if (poraP(kL1_)) await oddechKroku(); v.add(new THREE.Vector3(Nn.getX(i), Nn.getY(i), Nn.getZ(i))); if (poraP(kL2_)) await oddechKroku(); sumN.set(k, v); }
+  if (pora()) await oddechKroku(); const pos = (i: number) => new THREE.Vector3(P.getX(i), P.getY(i), P.getZ(i)), nor = (i: number) => sumN.get(klucz(i))!.clone().normalize();
+  if (pora()) await oddechKroku(); const oP: number[] = [], oN: number[] = [], oUV: number[] = [], oSI: number[] = [], oSW: number[] = [], oI: number[] = [], oKI: number[] = [], oKB: number[] = [];
+  if (pora()) await oddechKroku(); const t = new THREE.Vector3(), tn = new THREE.Vector3();
+  if (pora()) await oddechKroku(); for (let f = 0; f < ind.length; f += 3) { if (poraP(kL15_)) await oddechKroku(); 
+    const [a, b, c] = [ind[f], ind[f + 1], ind[f + 2]];
+    if (poraP(kL4_)) await oddechKroku(); const P1 = pos(a), P2 = pos(b), P3 = pos(c), N1 = nor(a), N2 = nor(b), N3 = nor(c);
+    // krzywizna PN tylko w pasie łydki: górny mankiet i obręb (podwójna dzianina — dwie warstwy blisko siebie) zostają płaskie,
+    // inaczej warstwa wewnętrzna przebija zewnętrzną; krawędź decyduje sama o sobie — po obu stronach ta sama krzywa (bez pęknięć)
+    const bez = (Pi: THREE.Vector3, Pj: THREE.Vector3) => Math.min(Pi.y, Pj.y) < KRZYWIZNA_OD || Math.max(Pi.y, Pj.y) > krzDo;
+    const w = (Pi: THREE.Vector3, Pj: THREE.Vector3, Ni: THREE.Vector3) => (bez(Pi, Pj) ? 0 : Pj.clone().sub(Pi).dot(Ni));
+    const bb = (Pi: THREE.Vector3, Pj: THREE.Vector3, Ni: THREE.Vector3) => Pi.clone().multiplyScalar(2).add(Pj).sub(Ni.clone().multiplyScalar(w(Pi, Pj, Ni))).divideScalar(3);
+    if (poraP(kL5_)) await oddechKroku(); const b210 = bb(P1, P2, N1), b120 = bb(P2, P1, N2), b021 = bb(P2, P3, N2), b012 = bb(P3, P2, N3), b102 = bb(P3, P1, N3), b201 = bb(P1, P3, N1);
+    if (poraP(kL6_)) await oddechKroku(); const E = b210.clone().add(b120).add(b021).add(b012).add(b102).add(b201).divideScalar(6), V = P1.clone().add(P2).add(P3).divideScalar(3);
+    if (poraP(kL7_)) await oddechKroku(); const plaski = bez(P1, P2) && bez(P2, P3) && bez(P3, P1);
+    if (poraP(kL8_)) await oddechKroku(); const b111 = plaski ? V.clone() : E.clone().add(E.clone().sub(V).multiplyScalar(0.5));
+    const nv = (Pi: THREE.Vector3, Pj: THREE.Vector3, Ni: THREE.Vector3, Nj: THREE.Vector3) => { const d = Pj.clone().sub(Pi); const v = (2 * d.dot(Ni.clone().add(Nj))) / Math.max(1e-12, d.dot(d)); return Ni.clone().add(Nj).sub(d.multiplyScalar(v)).normalize(); };
+    if (poraP(kL9_)) await oddechKroku(); const n110 = nv(P1, P2, N1, N2), n011 = nv(P2, P3, N2, N3), n101 = nv(P3, P1, N3, N1);
+    if (poraP(kL10_)) await oddechKroku(); const W = [wagiWierzcholka(SI, SW, a), wagiWierzcholka(SI, SW, b), wagiWierzcholka(SI, SW, c)];
+    const baza = oP.length / 3, id = (i: number, j: number) => baza + (i * (2 * n + 3 - i)) / 2 + j; // i — wiersz (ku P3), j — kolumna
+    if (poraP(kL12_)) await oddechKroku(); for (let i = 0; i <= n; i++) { if (poraP(kL11_)) await oddechKroku(); for (let j = 0; j <= n - i; j++) {
+      const v = i / n, u = j / n, ww = 1 - u - v; // ww — P1, u — P2, v — P3
+      t.set(0, 0, 0).addScaledVector(P1, ww ** 3).addScaledVector(P2, u ** 3).addScaledVector(P3, v ** 3)
+        .addScaledVector(b210, 3 * ww * ww * u).addScaledVector(b120, 3 * ww * u * u).addScaledVector(b201, 3 * ww * ww * v)
+        .addScaledVector(b021, 3 * u * u * v).addScaledVector(b102, 3 * ww * v * v).addScaledVector(b012, 3 * u * v * v).addScaledVector(b111, 6 * ww * u * v);
+      tn.set(0, 0, 0).addScaledVector(N1, ww * ww).addScaledVector(N2, u * u).addScaledVector(N3, v * v).addScaledVector(n110, ww * u).addScaledVector(n011, u * v).addScaledVector(n101, ww * v).normalize();
+      oP.push(t.x, t.y, t.z); oN.push(tn.x, tn.y, tn.z);
+      if (UV) oUV.push(UV.getX(a) * ww + UV.getX(b) * u + UV.getX(c) * v, UV.getY(a) * ww + UV.getY(b) * u + UV.getY(c) * v);
+      const [si, sw] = mieszajWagi(W, [ww, u, v]); oSI.push(...si); oSW.push(...sw); oKI.push(a, b, c); oKB.push(ww, u, v);
+    } }
+    if (poraP(kL14_)) await oddechKroku(); for (let i = 0; i < n; i++) { if (poraP(kL13_)) await oddechKroku(); for (let j = 0; j < n - i; j++) {
+      oI.push(id(i, j), id(i, j + 1), id(i + 1, j));
+      if (j < n - i - 1) oI.push(id(i, j + 1), id(i + 1, j + 1), id(i + 1, j));
+    } }
+  }
+  if (pora()) await oddechKroku(); const g = new THREE.BufferGeometry();
+  if (pora()) await oddechKroku(); g.setAttribute("position", new THREE.Float32BufferAttribute(oP, 3)); if (pora()) await oddechKroku(); g.setAttribute("normal", new THREE.Float32BufferAttribute(oN, 3));
+  if (pora()) await oddechKroku(); if (UV) g.setAttribute("uv", new THREE.Float32BufferAttribute(oUV, 2));
+  if (pora()) await oddechKroku(); g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(oSI, 4)); if (pora()) await oddechKroku(); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(oSW, 4));
+  if (pora()) await oddechKroku(); g.setIndex(oI); if (pora()) await oddechKroku(); g.userData.zageszczona = geo; if (pora()) await oddechKroku(); g.userData.kotwice = { i: Uint32Array.from(oKI), b: Float32Array.from(oKB) } satisfies Kotwice;
+  if (pora()) await oddechKroku(); const z = zespolona(g); if (pora()) await oddechKroku(); z.name = `${geo.name || "Getry"}|PN${n}`; if (pora()) await oddechKroku(); m.set(n, z); if (pora()) await oddechKroku(); return z;
+}
 /** 2.2.0 UBIÓR: skąd wierzchołek bierze zmianę kształtu osoby — trójkąt siatki źródłowej (i: 3 na wierzchołek) i wagi (b). */
 interface Kotwice { i: Uint32Array; b: Float32Array }
 /** Wspólne wierzchołki sąsiednich płatów w jeden (pozycja + UV): ~3× mniej danych — geometria osoby (naKsztaltOsoby) jest tania. */
@@ -156,23 +210,52 @@ function kotwicePierscienia(g: THREE.BufferGeometry, zr: THREE.BufferGeometry): 
     if (!naj) continue; naj.t.getBarycoord(qN, b); k.i.set(naj.v, i * 3); k.b.set([b.x, b.y, b.z], i * 3); }
   g.userData.kotwice = k; return k;
 }
+/** kotwicePierscienia w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function kotwicePierscieniaKroki(g: THREE.BufferGeometry, zr: THREE.BufferGeometry): Promise<Kotwice> {
+  const got = g.userData.kotwice as Kotwice | undefined; if (pora()) await oddechKroku(); if (got) return got;
+  if (pora()) await oddechKroku(); const P = g.getAttribute("position"), Z = zr.getAttribute("position"), I = zr.index, nT = (I ? I.count : Z.count) / 3, id = (t: number, j: number) => (I ? I.getX(t * 3 + j) : t * 3 + j);
+  if (pora()) await oddechKroku(); let mn = 9, mx = -9; if (pora()) await oddechKroku(); for (let i = 0; i < P.count; i++) { if (poraP(kL26_)) await oddechKroku();  mn = Math.min(mn, P.getY(i)); if (poraP(kL25_)) await oddechKroku(); mx = Math.max(mx, P.getY(i)); }
+  if (pora()) await oddechKroku(); const tr: { v: [number, number, number]; t: THREE.Triangle; y0: number; y1: number; zn: number }[] = [], w = (i: number) => new THREE.Vector3(Z.getX(i), Z.getY(i), Z.getZ(i));
+  if (pora()) await oddechKroku(); for (let t = 0; t < nT; t++) { if (poraP(kL29_)) await oddechKroku();  const v: [number, number, number] = [id(t, 0), id(t, 1), id(t, 2)], T = new THREE.Triangle(w(v[0]), w(v[1]), w(v[2])), y0 = Math.min(T.a.y, T.b.y, T.c.y), y1 = Math.max(T.a.y, T.b.y, T.c.y);
+    if (poraP(kL27_)) await oddechKroku(); if (y1 < mn - 0.01 || y0 > mx + 0.01 || T.getArea() < 1e-10) continue; if (poraP(kL28_)) await oddechKroku(); tr.push({ v, t: T, y0, y1, zn: Math.sign(T.a.x + T.b.x + T.c.x) }); }
+  if (pora()) await oddechKroku(); const k: Kotwice = { i: new Uint32Array(P.count * 3), b: new Float32Array(P.count * 3) }, p = new THREE.Vector3(), q = new THREE.Vector3(), b = new THREE.Vector3(), qN = new THREE.Vector3();
+  if (pora()) await oddechKroku(); for (let i = 0; i < P.count; i++) { if (poraP(kL38_)) await oddechKroku();  p.set(P.getX(i), P.getY(i), P.getZ(i)); let best = 9, naj: (typeof tr)[number] | null = null;
+    if (poraP(kL34_)) await oddechKroku(); for (const x of tr) { if (p.y < x.y0 - 0.01 || p.y > x.y1 + 0.01 || x.zn !== Math.sign(p.x)) continue; if (poraP(kL30_)) await oddechKroku(); x.t.closestPointToPoint(p, q); if (poraP(kL31_)) await oddechKroku(); const d = q.distanceToSquared(p); if (poraP(kL33_)) await oddechKroku(); if (d < best) { best = d; naj = x; if (poraP(kL32_)) await oddechKroku(); qN.copy(q); } }
+    if (!naj) continue; if (poraP(kL35_)) await oddechKroku(); naj.t.getBarycoord(qN, b); if (poraP(kL36_)) await oddechKroku(); k.i.set(naj.v, i * 3); if (poraP(kL37_)) await oddechKroku(); k.b.set([b.x, b.y, b.z], i * 3); }
+  if (pora()) await oddechKroku(); g.userData.kotwice = k; if (pora()) await oddechKroku(); return k;
+}
 /** 2.2.0 UBIÓR: kształt osoby (morfy budowy: waga, mięśnie, brzuch, wiek…) na zagęszczonym getrze i opasce. Zagęszczona siatka nie
  *  miała morfów, więc skóra i skarpeta szły za budową, a getr zostawał w kształcie bazowym — odstawał nawet o centymetr (pomiar:
  *  2,5 mm w spoczynku → 7–13 mm), stąd czarna szpara nad brzegiem getra i nad skarpetą. Zmiana liczona z siatki źródłowej (te same
  *  morfy co skóra) i złożona w JEDEN morf osoby z wagą 1 (nie 81 warstw tekstury na kolejną geometrię); `position` zostaje bazowe,
  *  więc wysokości w shaderach (próg getra, opaski, płytka) liczą się jak na skórze. Brak aktywnych morfów — wspólna geometria. */
+import { dodajMorf } from "../mecz2/silnik/obraz/szybkieWczytanie";
 export function naKsztaltOsoby(g: THREE.BufferGeometry, zr: THREE.BufferGeometry, wplywy?: ArrayLike<number> | null): THREE.BufferGeometry {
   const M = zr.morphAttributes.position, akt: number[] = []; if (!M?.length || !wplywy) return g;
   for (let j = 0; j < M.length && j < wplywy.length; j++) if (Math.abs(wplywy[j]) > 1e-4) akt.push(j);
   if (!akt.length) return g;
   const Z = zr.getAttribute("position"), nz = Z.count, d = new Float32Array(nz * 3), rel = zr.morphTargetsRelative;
-  for (const j of akt) { const m = M[j], w = wplywy[j]; for (let i = 0; i < nz; i++) { d[i * 3] += w * (m.getX(i) - (rel ? 0 : Z.getX(i))); d[i * 3 + 1] += w * (m.getY(i) - (rel ? 0 : Z.getY(i))); d[i * 3 + 2] += w * (m.getZ(i) - (rel ? 0 : Z.getZ(i))); } }
+  for (const j of akt) { const m = M[j], w = wplywy[j]; if (rel && m.count === nz) { dodajMorf(d, m as never, w); continue; } for (let i = 0; i < nz; i++) { d[i * 3] += w * (m.getX(i) - (rel ? 0 : Z.getX(i))); d[i * 3 + 1] += w * (m.getY(i) - (rel ? 0 : Z.getY(i))); d[i * 3 + 2] += w * (m.getZ(i) - (rel ? 0 : Z.getZ(i))); } }
   const k = (g.userData.kotwice as Kotwice | undefined) ?? kotwicePierscienia(g, zr), n = g.getAttribute("position").count, o = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) for (let r = 0; r < 3; r++) { const w = k.b[i * 3 + r], v = k.i[i * 3 + r] * 3; if (w) for (let q = 0; q < 3; q++) o[i * 3 + q] += w * d[v + q]; }
   const h = new THREE.BufferGeometry(); for (const [nz2, a] of Object.entries(g.attributes)) h.setAttribute(nz2, a);
   const mo = new THREE.BufferAttribute(o, 3); mo.name = "osoba"; h.morphAttributes.position = [mo]; h.morphTargetsRelative = true;
   h.setIndex(g.index); h.name = g.name; h.userData = { ...g.userData, osobista: true };
   return h;
+}
+/** naKsztaltOsoby w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function naKsztaltOsobyKroki(g: THREE.BufferGeometry, zr: THREE.BufferGeometry, wplywy?: ArrayLike<number> | null): Promise<THREE.BufferGeometry> {
+  const M = zr.morphAttributes.position, akt: number[] = []; if (pora()) await oddechKroku(); if (!M?.length || !wplywy) return g;
+  if (pora()) await oddechKroku(); for (let j = 0; j < M.length && j < wplywy.length; j++) { if (poraP(kL16_)) await oddechKroku(); if (Math.abs(wplywy[j]) > 1e-4) akt.push(j); }
+  if (pora()) await oddechKroku(); if (!akt.length) return g;
+  if (pora()) await oddechKroku(); const Z = zr.getAttribute("position"), nz = Z.count, d = new Float32Array(nz * 3), rel = zr.morphTargetsRelative;
+  if (pora()) await oddechKroku(); for (const j of akt) { if (poraP(kL21_)) await oddechKroku();  const m = M[j], w = wplywy[j]; if (poraP(kL17_)) await oddechKroku(); if (rel && m.count === nz) { dodajMorf(d, m as never, w); continue; } if (poraP(kL20_)) await oddechKroku(); for (let i = 0; i < nz; i++) { d[i * 3] += w * (m.getX(i) - (rel ? 0 : Z.getX(i))); if (poraP(kL18_)) await oddechKroku(); d[i * 3 + 1] += w * (m.getY(i) - (rel ? 0 : Z.getY(i))); if (poraP(kL19_)) await oddechKroku(); d[i * 3 + 2] += w * (m.getZ(i) - (rel ? 0 : Z.getZ(i))); } }
+  if (pora()) await oddechKroku(); const k = (g.userData.kotwice as Kotwice | undefined) ?? (await kotwicePierscieniaKroki(g, zr)), n = g.getAttribute("position").count, o = new Float32Array(n * 3);
+  if (pora()) await oddechKroku(); for (let i = 0; i < n; i++) { if (poraP(kL23_)) await oddechKroku(); for (let r = 0; r < 3; r++) { const w = k.b[i * 3 + r], v = k.i[i * 3 + r] * 3; if (poraP(kL22_)) await oddechKroku(); if (w) for (let q = 0; q < 3; q++) o[i * 3 + q] += w * d[v + q]; } }
+  if (pora()) await oddechKroku(); const h = new THREE.BufferGeometry(); if (pora()) await oddechKroku(); for (const [nz2, a] of Object.entries(g.attributes)) { if (poraP(kL24_)) await oddechKroku(); h.setAttribute(nz2, a); }
+  if (pora()) await oddechKroku(); const mo = new THREE.BufferAttribute(o, 3); if (pora()) await oddechKroku(); mo.name = "osoba"; if (pora()) await oddechKroku(); h.morphAttributes.position = [mo]; if (pora()) await oddechKroku(); h.morphTargetsRelative = true;
+  if (pora()) await oddechKroku(); h.setIndex(g.index); if (pora()) await oddechKroku(); h.name = g.name; if (pora()) await oddechKroku(); h.userData = { ...g.userData, osobista: true };
+  if (pora()) await oddechKroku(); return h;
 }
 
 // ——— przekrój getra płaszczyzną y = const ———
@@ -264,6 +347,7 @@ export function profil(p: Omit<PasOpaski, "rodzaj"> & { rodzaj: 1 | 2 | 3 }): Pr
 
 // 2.1.25 (G24): limit w MB (budzet.ts: 16 MB, słaby telefon 6 MB) zamiast 160 wpisów; wyrzucona geometria — dispose() jak dotąd
 const geoOpasek = new PamiecMB<string, THREE.BufferGeometry>("opaski", () => limitBajtow("opaski"), (g) => g.dispose());
+((globalThis as { __poMeczu?: Set<() => void> }).__poMeczu ??= new Set()).add(() => { geoOpasek.wyczysc(); przekroje.wyczysc(); });
 /** Pierścienie opasek/taśmy dla siatki getra (obie nogi, oba pasy): jedna geometria na rozmiar (siatka, pasy w 0,1 mm, płytka). */
 export function geometriaOpasek(getr: THREE.BufferGeometry, pasy: PasOpaski[], pl: PlytkaOchr): THREE.BufferGeometry | null {
   const k = `${getr.uuid}|${pasy.map((p) => [p.y0, p.y1].map((x) => Math.round(x * 1e4)).join(":") + `:${p.rodzaj}:${p.zw}:${p.i}`).join("/")}|${[pl.od, pl.do, pl.g].map((x) => Math.round(x * 1e4)).join(":")}`;

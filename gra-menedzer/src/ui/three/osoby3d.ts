@@ -3,14 +3,16 @@
 // nakrycie głowy wg roli i pogody (czapka zimowa i szalik jak u sztabu — dodajCzapkeISzalik; kask i czapka policji, kask
 // budowlany, kominiarka) i rekwizyty roli (aparat, telefon, megafon, raca, piłka, radio). Mecz, konferencja, losowanie, ceremonie,
 // budowa stadionu i menu wołają TO SAMO — LOD (sylwetka z daleka) jest wspólny dla wszystkich postaci w scenie.
+import { pora, oddechKroku, poraP, miejsce, KROKOWE } from "../mecz2/silnik/obraz/szybkieWczytanie";
+const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce();
 import { ubranieOsoby } from "../ubranieOsob"; // plan 9.6: kurtki, bluzy, kamizelki, mundury, marynarki, spodnie
 import * as THREE from "three";
 import { luzneCzesci } from "./luzneUbranie";
-import { koloryOdziezy, odcienSpodni, zalozOdziez } from "./odziez3d";
-import { rynsztunek } from "./rynsztunek3d";
+import { koloryOdziezy, odcienSpodni, zalozOdziez, zalozOdziezKroki } from "./odziez3d";
+import { rynsztunek, rynsztunekKroki } from "./rynsztunek3d";
 import { lzejszaOdziez } from "./lzejszaOdziez";
 import { kolorWierzchuLod } from "./wierzchLod";
-import { stworzPostac, naGlowie, wDloni, type Postac } from "./zawodnik3d";
+import { stworzPostac, stworzPostacKroki, naGlowie, wDloni, type Postac } from "./zawodnik3d";
 import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { opcjePostaciOsoby, ubiorOsoby, SKALA_DZIECKA, type RolaOsobyTla, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
 import { czapkaZimowa3d, nalozWierzch, znakiOdziezyKlubu } from "../ubior3d";
@@ -91,6 +93,7 @@ function aparatFoto(): THREE.Object3D {
     const x = new THREE.BufferGeometry(); x.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); x.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); x.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3)); x.setIndex(ind); return x; });
   return new THREE.Mesh(g, mat("aparat4k", () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 })));
 }
+import { TORBA, torbaMedyka } from "../mecz2/silnik/obraz/torbaMedyka";
 function rekwizyt(a: UbiorOsoby["akcesoria"][number], u: UbiorOsoby): THREE.Object3D | null {
   switch (a) {
     case "aparat": return aparatFoto();
@@ -101,7 +104,7 @@ function rekwizyt(a: UbiorOsoby["akcesoria"][number], u: UbiorOsoby): THREE.Obje
     case "pilka": return new THREE.Mesh(geo("pilkaZap", () => new THREE.SphereGeometry(0.11, 14, 10)), std("#f2f2f2", { roughness: 0.5 }));
     case "mikrofon": { const g = new THREE.Group(); g.add(new THREE.Mesh(geo("mikR", () => new THREE.CylinderGeometry(0.015, 0.012, 0.18, 8)), std("#1b1b1b"))); const k = new THREE.Mesh(geo("mikK", () => new THREE.SphereGeometry(0.03, 10, 8)), std("#555a61", { metalness: 0.5 })); k.position.y = 0.1; g.add(k); return g; }
     case "notes": return new THREE.Mesh(geo("notes", () => new THREE.BoxGeometry(0.15, 0.014, 0.21)), std("#23272f"));
-    case "torba": return new THREE.Mesh(geo("torbaR", () => new THREE.BoxGeometry(0.34, 0.22, 0.16)), std(u.rola === "ratownik" ? "#f4f4f4" : "#c62828"));
+    case "torba": if ((u.rola as string) === "ratownik") { const g = new THREE.Group(), t = torbaMedyka(); t.rotation.x = Math.PI; t.position.y = TORBA.uchwyt; g.add(t); return g; } return new THREE.Mesh(geo("torbaR", () => new THREE.BoxGeometry(0.34, 0.22, 0.16)), std(u.rola === "ratownik" ? "#f4f4f4" : "#c62828"));
     default: return null; // radio, identyfikator, tarcza — scena (Mecz3D: tarcze w szyku, akredytacje)
   }
 }
@@ -159,6 +162,39 @@ export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = t
   if (rekwizyty) { let reka: 0 | 1 = 0; for (const a of u.akcesoria) { const r = rekwizyt(a, u); if (!r) continue; r.name = `rekwizyt-${a}`; if (a === "aparat" && aparatWRekach(p, r)) { reka = reka ? 0 : 1; continue; } wDloni(p, reka, r, a === "pilka" ? 0.05 : 0.06); reka = reka ? 0 : 1; } }
   return p;
 }
+/** postacZUbioru w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function postacZUbioruKroki(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = true): Promise<Postac> {
+  if (u.rola === "eskorta") return postacDziecka(u, o);
+  if (pora()) await oddechKroku(); const foto = u.rola === "fotoreporter" && !!u.napis /* 2.2.0: plastron FOTO jako kamizelka na ubraniu, jak u służb */, szafa = foto ? undefined : ubranieOsoby(u), sluzby = !szafa && (u.rola === "steward" || u.rola === "ochrona" || u.rola === "porzadkowy" || foto) && !!u.napis, podKam = u.dlugiRekaw || foto ? u.dodatek : "#20252e";
+  if (pora()) await oddechKroku(); const latem = u.rola === "podajacy" && !u.kurtka && !u.dlugiRekaw; // 2.2.0: podający piłki w cieple — koszulka, spodenki i getry (jak w opisie roli), nie długie spodnie
+  if (pora()) await oddechKroku(); const maly = u.rola === "podajacy" && u.skala < 0.95 ? opisDziecka(o.osoba ?? `podajacy-${o.seed ?? 1}`, u.skala, o.dna, 22) : null; // 2.2.0: podający piłki to dzieci i młodzież, nie pomniejszeni dorośli
+  if (pora()) await oddechKroku(); const p = (await stworzPostacKroki({ ...o, ...opcjePostaciOsoby(u), ...(maly ? { budowa: o.budowa ?? maly.budowa, twarzOs: o.twarzOs ?? maly.twarzOs } : {}), ubranie: latem ? undefined : szafa, ...(latem ? { dziecko: true, cywil: false, spodenki: u.spodnie, getry: u.skarpety } : {}), ...(sluzby ? { koszulka: podKam, dodatek: podKam, wzor: "jednolity" } : {}), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]));
+  if (pora()) await oddechKroku(); if (u.skala !== 1) p.g.scale.multiplyScalar(u.skala);
+  if (pora()) await oddechKroku(); if (maly) powiekszGlowe(p, (0.86 + (maly.lat - 7.5) * 0.0125) / u.skala); // głowa rośnie wolniej niż ciało
+  if (pora()) await oddechKroku(); p.g.userData.ubiorOsoby = u;
+  if (pora()) await oddechKroku(); if (u.czapka === "zimowa" || u.czapka === "z daszkiem")
+    dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: false, /* szalik z szafy (odziez4k) */ kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
+  if (pora()) await oddechKroku(); if (u.czapka === "czapkaPolicyjna" && p.rig) czapkaDaszek4k(p.rig, u.kolorCzapki); // służbowa czapka z daszkiem w kolorze munduru (dawniej walec)
+  if (pora()) await oddechKroku(); const prew = u.rola === "policjant" && u.czapka === "kask"; if (pora()) await oddechKroku(); if (prew) (await rynsztunekKroki(p, u.kolorCzapki, u.akcesoria.includes("tarcza"), !!o.lekka, !szafa)); // oddział prewencji
+  if (pora()) await oddechKroku(); const n = prew ? null : nakrycie(u); if (pora()) await oddechKroku(); if (n) naGlowie(p, n); if (pora()) await oddechKroku(); if (u.czapka === "kominiarka" || prew) { if (pora()) await oddechKroku(); const w: THREE.Object3D[] = []; if (pora()) await oddechKroku(); p.g.traverse((o) => { if (o.userData.czesc === "WlosyKarty") w.push(o); }); if (pora()) await oddechKroku(); for (const o of w) { if (poraP(kL0_)) await oddechKroku(); o.removeFromParent(); } } // włosy pod dzianiną
+  // 2.2.0: czapka, kask i szalik na każdym planie (jak czapka zawodnika) — na planie średnim osoba nagle była bez czapki
+  if (pora()) await oddechKroku(); if (n && !n.name) n.name = "nakrycieGlowy";
+  if (pora()) await oddechKroku(); for (const nz of ["czapkaZimowa", "szalikSztabu", n?.name ?? ""]) { if (poraP(kL1_)) await oddechKroku(); if (nz) p.rig?.korzen.getObjectByName(nz)?.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.userData.wszystkieLod = true; }); }
+  if (pora()) await oddechKroku(); if (!szafa) { if (pora()) await oddechKroku(); luzneCzesci(p, "spodnie"); if (pora()) await oddechKroku(); if (u.kurtka) luzneCzesci(p, "bluza"); } // 2.2.0: luźne spodnie zamiast obcisłych, kurtka odstaje od ciała
+  if (pora()) await oddechKroku(); if (u.napis) napisNaMateriale(p);
+  // 2.2.0: służby — kamizelka jako osobna warstwa NA bluzie, kurtce albo ciemnej koszulce, luźne spodnie (odziez3d); dotąd obcisła żółta koszulka
+  if (pora()) await oddechKroku(); const bryly = sluzby && (await zalozOdziezKroki(p.rig, "znacznik", koloryOdziezy(u.koszulka, "#dfe3e6"), !!o.lekka)); if (pora()) await oddechKroku(); if (bryly) { if (pora()) await oddechKroku(); if (u.dlugiRekaw) (await zalozOdziezKroki(p.rig, "bluza", koloryOdziezy(u.dodatek, u.dodatek), !!o.lekka)) /* także pod kurtkę: grubszy krój „kurtka” przebijał kamizelkę w pasie */; if (pora()) await oddechKroku(); if (!foto) (await zalozOdziezKroki(p.rig, "spodnie", koloryOdziezy(u.spodnie, odcienSpodni(u.spodnie)), !!o.lekka)); /* fotoreporter: zwykłe dżinsy i spodnie robocze (luzneCzesci), nie dres z lampasem */ }
+  if (pora()) await oddechKroku(); if (bryly) p.rig?.korzen.traverse((o) => { const cz = o.name === "odziez-bluza" ? 0 : o.name === "odziez-spodnie" ? 1 : o.name === "odziez-znacznik" ? 2 : -1; if (cz < 0) return; const m = o as THREE.Mesh, z = m.material as THREE.Material; if (Array.isArray(z)) return;
+    // kamizelka leży na ciele: dół przylega (3 cm do środka), a to, co pod nią (bluza, pas spodni), ma samą głębię cofniętą — nie przebija jej w pasie
+    m.material = mat(`podKam${cz}${foto ? "f" : ""}|${z.uuid}`, () => { const k = z.clone(), pop = z.onBeforeCompile, kl = z.customProgramCacheKey(); k.onBeforeCompile = (h, r) => { pop.call(z, h, r); if (cz === 2 && !foto /* siedzący fotoreporter: dół kamizelki dociśnięty do ciała przepuszczał koszulkę */) h.vertexShader = h.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed -= normalize(vec3(normal.x, 0.0, normal.z) + 1e-4) * 0.03 * smoothstep(1.3, 1.08, position.y);");
+      h.vertexShader = h.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n{ vec4 dalej = projectionMatrix * ( mvPosition - vec4( 0.0, 0.0, ${cz === 2 ? (foto ? "-0.045" : "-0.03") : cz === 0 ? "0.06" : "0.06 * smoothstep( 0.78, 0.88, position.y )"}, 0.0 ) ); gl_Position.z = dalej.z / dalej.w * gl_Position.w; }`); }; k.customProgramCacheKey = () => kl + "podKamizelka" + cz + (foto ? "f" : ""); return k; }); });
+  if (pora()) await oddechKroku(); if (bryly || prew) { if (pora()) await oddechKroku(); lzejszaOdziez(p); if (pora()) await oddechKroku(); p.g.userData.progBliski = prew ? 420 : 300; if (pora()) await oddechKroku(); p.g.userData.scalonaZDaleka = true; if (pora()) await oddechKroku(); if (bryly && p.rig) kolorWierzchuLod(p.rig.korzen, { tulow: u.koszulka, rekaw: podKam, dlugi: u.dlugiRekaw, pasSpodni: true }); } // pełny model (90 tys. trójkątów) dopiero w dużym zbliżeniu
+  if (pora()) await oddechKroku(); if (szafa?.gora === "kamizelka" && p.rig) { if (pora()) await oddechKroku(); maskaKamizelkiLod(p, szafa, !!o.lekka); if (pora()) await oddechKroku(); kolorWierzchuLod(p.rig.korzen, { tulow: szafa.c1, rekaw: szafa.c2 ?? podKam, dlugi: !szafa.krotki, pasSpodni: true, maska: true }); } // plan średni i daleki: ciemne rękawy pod kamizelką i taśmy odblaskowe jak z bliska
+  if (pora()) await oddechKroku(); if (u.warstwy.includes("kamizelka") && !bryly && !szafa) dolKamizelki(p, u.koszulka); // kamizelka z szafy odziez4k ma własny dół
+  if (pora()) await oddechKroku(); if (u.marka) znakiOdziezyKlubu(p.rig, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): komplet treningowy klubu z logo producenta
+  if (pora()) await oddechKroku(); if (rekwizyty) { if (pora()) await oddechKroku(); let reka: 0 | 1 = 0; if (pora()) await oddechKroku(); for (const a of u.akcesoria) { if (poraP(kL4_)) await oddechKroku();  const r = rekwizyt(a, u); if (!r) continue; r.name = `rekwizyt-${a}`; if (poraP(kL2_)) await oddechKroku(); if (a === "aparat" && aparatWRekach(p, r)) { reka = reka ? 0 : 1; continue; } if (poraP(kL3_)) await oddechKroku(); wDloni(p, reka, r, a === "pilka" ? 0.05 : 0.06); reka = reka ? 0 : 1; } }
+  if (pora()) await oddechKroku(); return p;
+}
 
 /** 2.2.0: jak wygląda dziecko o tej skali postaci (0,70 — ok. 7,5 roku, 0,78 — 10, 0,88 — niecałe 14 lat): twarz z dziecięcymi proporcjami dla wieku, szczupłe ramiona bez mięśni dorosłego (co ósme krąglejsze),
  *  zwykłe dziecięce fryzury, co trzecie to dziewczynka. Wszystko z id osoby — to samo dziecko w każdym ujęciu. */
@@ -199,3 +235,10 @@ function postacDziecka(u: UbiorOsoby, o: OpcjeOsoby3D): Postac {
 export function postacOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby = {}, o: OpcjeOsoby3D = {}, rekwizyty = true): Postac {
   return postacZUbioru(ubiorOsoby(rola, osobaId, w), { osoba: osobaId, ...o }, rekwizyty);
 }
+/** postacOsoby w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function postacOsobyKroki(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby = {}, o: OpcjeOsoby3D = {}, rekwizyty = true): Promise<Postac> {
+  return (await postacZUbioruKroki(ubiorOsoby(rola, osobaId, w), { osoba: osobaId, ...o }, rekwizyty));
+}
+
+KROKOWE.postacZUbioru = postacZUbioruKroki as never;
+KROKOWE.postacOsoby = postacOsobyKroki as never;

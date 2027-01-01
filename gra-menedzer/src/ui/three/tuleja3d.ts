@@ -1,7 +1,10 @@
 // 2.2.0 UBIÓR (zasada gracza 29.12: „każdy element przylega do ciała tak jak w rzeczywistości”): wspólne narzędzie ciasnych elementów stroju na kończynie
 // (mankiet i rzep rękawicy, ochraniacz kolana). Promień to dokładny przekrój tego, co jest pod spodem — skóra, termo, rękaw albo getr TEJ osoby — a wagi
 // kości pochodzą z trafionego trójkąta, więc odstęp nie zmienia się w ruchu. Test: scripts/ubior/tester.ts przyleganie.
+import { poraP, oddechKroku, miejsce, pora } from "../mecz2/silnik/obraz/szybkieWczytanie";
+const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce(), kL28_ = miejsce(), kL29_ = miejsce(), kL30_ = miejsce(), kL31_ = miejsce(), kL32_ = miejsce(), kL33_ = miejsce(), kL34_ = miejsce(), kL35_ = miejsce(), kL36_ = miejsce(), kL37_ = miejsce(), kL38_ = miejsce();
 import * as THREE from "three";
+import { dodajMorf } from "../mecz2/silnik/obraz/szybkieWczytanie";
 
 const v3 = () => new THREE.Vector3();
 /** Układ kończyny w pozie spoczynkowej: O początek, T wzdłuż, N „przód”, L w bok. Strona −1 to lustro x. */
@@ -14,10 +17,21 @@ export interface TrojkatKonczyny { m: THREE.SkinnedMesh; i: [number, number, num
 export function trojkatyKonczyny(M: THREE.SkinnedMesh[], u: UkladKonczyny, s: number, t0: number, t1: number, minX: number, grubosc?: (m: THREE.SkinnedMesh, i: number) => number): TrojkatKonczyny[] {
   const o: TrojkatKonczyny[] = [], p = v3(), no = v3();
   for (const m of M) { const g = m.geometry, P = g.getAttribute("position"), No = g.getAttribute("normal"), mp = g.morphAttributes.position ?? [], w = (m.morphTargetInfluences ?? []).map((x, j) => [j, x] as const).filter(([j, x]) => Math.abs(x) > 1e-3 && mp[j]), rel = g.morphTargetsRelative, moje = new Map<number, [number, number, number]>(), I = g.index ?? { count: P.count, getX: (i: number) => i };
-    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (x * s < minX) continue; p.set(x, y, z); for (const [j, f] of w) { const a = mp[j]; p.x += f * (a.getX(i) - (rel ? 0 : x)); p.y += f * (a.getY(i) - (rel ? 0 : y)); p.z += f * (a.getZ(i) - (rel ? 0 : z)); }
+    const D = rel && w.length ? new Float64Array(P.count * 3) : null; if (D) { for (let i = 0; i < P.count; i++) { D[i * 3] = P.getX(i); D[i * 3 + 1] = P.getY(i); D[i * 3 + 2] = P.getZ(i); } for (const [j, f] of w) dodajMorf(D, mp[j], f); }
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (x * s < minX) continue; p.set(x, y, z); if (D) p.set(D[i * 3], D[i * 3 + 1], D[i * 3 + 2]); else for (const [j, f] of w) { const a = mp[j]; p.x += f * (a.getX(i) - (rel ? 0 : x)); p.y += f * (a.getY(i) - (rel ? 0 : y)); p.z += f * (a.getZ(i) - (rel ? 0 : z)); }
       p.x *= s; p.sub(u.O); const t = p.dot(u.T); if (t < t0 || t > t1) continue; const gr = grubosc?.(m, i); if (gr) { no.fromBufferAttribute(No, i); no.x *= s; p.addScaledVector(no, gr); } moje.set(i, [p.dot(u.T), p.dot(u.L), p.dot(u.N)]); }
     for (let e = 0; e + 2 < I.count; e += 3) { const i: [number, number, number] = [I.getX(e), I.getX(e + 1), I.getX(e + 2)], q = i.map((x) => moje.get(x)); if (q[0] && q[1] && q[2]) o.push({ m, i, p: q as [number, number, number][] }); } }
   return o;
+}
+/** trojkatyKonczyny w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function trojkatyKonczynyKroki(M: THREE.SkinnedMesh[], u: UkladKonczyny, s: number, t0: number, t1: number, minX: number, grubosc?: (m: THREE.SkinnedMesh, i: number) => number): Promise<TrojkatKonczyny[]> {
+  const o: TrojkatKonczyny[] = [], p = v3(), no = v3();
+  if (pora()) await oddechKroku(); for (const m of M) { if (poraP(kL16_)) await oddechKroku();  const g = m.geometry, P = g.getAttribute("position"), No = g.getAttribute("normal"), mp = g.morphAttributes.position ?? [], w = (m.morphTargetInfluences ?? []).map((x, j) => [j, x] as const).filter(([j, x]) => Math.abs(x) > 1e-3 && mp[j]), rel = g.morphTargetsRelative, moje = new Map<number, [number, number, number]>(), I = g.index ?? { count: P.count, getX: (i: number) => i };
+    const D = rel && w.length ? new Float64Array(P.count * 3) : null; if (poraP(kL3_)) await oddechKroku(); if (D) { for (let i = 0; i < P.count; i++) { D[i * 3] = P.getX(i); if (poraP(kL0_)) await oddechKroku(); D[i * 3 + 1] = P.getY(i); if (poraP(kL1_)) await oddechKroku(); D[i * 3 + 2] = P.getZ(i); } if (poraP(kL2_)) await oddechKroku(); for (const [j, f] of w) dodajMorf(D, mp[j], f); }
+    if (poraP(kL13_)) await oddechKroku(); for (let i = 0; i < P.count; i++) { if (poraP(kL12_)) await oddechKroku();  const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (x * s < minX) continue; if (poraP(kL4_)) await oddechKroku(); p.set(x, y, z); if (poraP(kL5_)) await oddechKroku(); if (D) p.set(D[i * 3], D[i * 3 + 1], D[i * 3 + 2]); else for (const [j, f] of w) { const a = mp[j]; p.x += f * (a.getX(i) - (rel ? 0 : x)); p.y += f * (a.getY(i) - (rel ? 0 : y)); p.z += f * (a.getZ(i) - (rel ? 0 : z)); }
+      p.x *= s; if (poraP(kL6_)) await oddechKroku(); p.sub(u.O); if (poraP(kL7_)) await oddechKroku(); const t = p.dot(u.T); if (t < t0 || t > t1) continue; if (poraP(kL8_)) await oddechKroku(); const gr = grubosc?.(m, i); if (poraP(kL10_)) await oddechKroku(); if (gr) { no.fromBufferAttribute(No, i); no.x *= s; if (poraP(kL9_)) await oddechKroku(); p.addScaledVector(no, gr); } if (poraP(kL11_)) await oddechKroku(); moje.set(i, [p.dot(u.T), p.dot(u.L), p.dot(u.N)]); }
+    if (poraP(kL15_)) await oddechKroku(); for (let e = 0; e + 2 < I.count; e += 3) { const i: [number, number, number] = [I.getX(e), I.getX(e + 1), I.getX(e + 2)], q = i.map((x) => moje.get(x)); if (poraP(kL14_)) await oddechKroku(); if (q[0] && q[1] && q[2]) o.push({ m, i, p: q as [number, number, number][] }); } }
+  if (pora()) await oddechKroku(); return o;
 }
 export interface KsztaltTulei { tp0: number; dt: number; PR: number; osie: [number, number][]; R: number[][]; Wg: Map<number, number>[][] }
 /** Przekroje co `dt` × KATY kątów: najdalszy trójkąt i wagi kości z tego miejsca. napiecie — o ile dzianina napina się nad wklęsłością (m), spadek — największa różnica promienia między przekrojami. */
@@ -38,6 +52,25 @@ export function ksztaltTulei(Q: TrojkatKonczyny[], o: { tp0: number; PR: number;
     let z = rr; for (let e = 0; e < 3; e++) z = z.map((x, j) => Math.max(x, Math.min(rr[j] + o.napiecie, (z[(j + KATY - 1) % KATY] + 2 * x + z[(j + 1) % KATY]) / 4))); R.push(z); Wg.push(ww); }
   if (o.spadek) for (let r = PR - 2; r >= 0; r--) { const d = o.spadek(tp0 + r * dt); if (d !== null) for (let j = 0; j < KATY; j++) R[r][j] = Math.max(R[r][j], R[r + 1][j] - d); }
   return { tp0, dt, PR, osie, R, Wg };
+}
+/** ksztaltTulei w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
+export async function ksztaltTuleiKroki(Q: TrojkatKonczyny[], o: { tp0: number; PR: number; dt: number; maxR: number; napiecie: number; bierz?: (q: TrojkatKonczyny, t: number) => boolean; spadek?: (t: number) => number | null }): Promise<KsztaltTulei | null> {
+  const { tp0, PR, dt } = o, osie: [number, number][] = [], R: number[][] = [], Wg: Map<number, number>[][] = []; if (pora()) await oddechKroku(); if (Q.length < 60) return null;
+  if (pora()) await oddechKroku(); for (let r = 0; r < PR; r++) { if (poraP(kL37_)) await oddechKroku();  const t = tp0 + r * dt + 1e-5, od: { a: number[]; b: number[]; q: TrojkatKonczyny; w: [number[], number[]] }[] = []; let l0 = 9, l1 = -9, n0 = 9, n1 = -9;
+    if (poraP(kL21_)) await oddechKroku(); for (const q of Q) { if (poraP(kL20_)) await oddechKroku();  if (o.bierz && !o.bierz(q, t)) continue; const c: number[][] = [], w: number[][] = [];
+      if (poraP(kL17_)) await oddechKroku(); for (let e = 0; e < 3; e++) { const A = q.p[e], B = q.p[(e + 1) % 3]; if (A[0] < t === B[0] < t) continue; const f = (t - A[0]) / (B[0] - A[0]), W = [0, 0, 0]; W[e] = 1 - f; W[(e + 1) % 3] = f; c.push([A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]); w.push(W); }
+      if (c.length < 2) continue; if (poraP(kL18_)) await oddechKroku(); od.push({ a: c[0], b: c[1], q, w: [w[0], w[1]] }); if (poraP(kL19_)) await oddechKroku(); for (const [l, n] of c) { l0 = Math.min(l0, l); l1 = Math.max(l1, l); n0 = Math.min(n0, n); n1 = Math.max(n1, n); } }
+    const sr: [number, number] = od.length > 8 ? [(l0 + l1) / 2, (n0 + n1) / 2] : osie[r - 1] ?? [0, 0]; if (r) { sr[0] = osie[r - 1][0] * 0.5 + sr[0] * 0.5; sr[1] = osie[r - 1][1] * 0.5 + sr[1] * 0.5; } if (poraP(kL22_)) await oddechKroku(); osie.push(sr);
+    const rr: number[] = [], ww: Map<number, number>[] = [];
+    if (poraP(kL28_)) await oddechKroku(); for (let j = 0; j < KATY; j++) { if (poraP(kL27_)) await oddechKroku();  const k = j / KATY * 2 * Math.PI, dl = Math.sin(k), dn = Math.cos(k); let naj = 0, z: Map<number, number> | null = null;
+      if (poraP(kL24_)) await oddechKroku(); for (const { a, b, q, w } of od) { if (poraP(kL23_)) await oddechKroku();  const ax = a[0] - sr[0], ay = a[1] - sr[1], bx = b[0] - sr[0], by = b[1] - sr[1], ca = ax * dn - ay * dl, cb = bx * dn - by * dl; if (ca * cb > 0 || ca === cb) continue; const f = ca / (ca - cb), d = (ax + (bx - ax) * f) * dl + (ay + (by - ay) * f) * dn; if (d <= naj || d > o.maxR) continue; naj = d; z = new Map();
+        const SI = q.m.geometry.getAttribute("skinIndex"), SW = q.m.geometry.getAttribute("skinWeight"); for (let e = 0; e < 3; e++) { const c = w[0][e] * (1 - f) + w[1][e] * f; if (c) for (let x = 0; x < 4; x++) { const y = SW.getComponent(q.i[e], x) * c; if (y) z.set(SI.getComponent(q.i[e], x), (z.get(SI.getComponent(q.i[e], x)) ?? 0) + y); } } }
+      if (poraP(kL25_)) await oddechKroku(); rr.push(naj); if (poraP(kL26_)) await oddechKroku(); ww.push(z ?? new Map()); }
+    if (poraP(kL30_)) await oddechKroku(); for (let j = 0; j < KATY; j++) { if (poraP(kL29_)) await oddechKroku(); if (!rr[j]) for (let e = 1; e < KATY; e++) { const x = [(j + e) % KATY, (j + KATY - e) % KATY].find((y) => rr[y] > 0 && ww[y].size); if (x !== undefined) { rr[j] = rr[x]; ww[j] = ww[x]; break; } } }
+    if (poraP(kL33_)) await oddechKroku(); if (!rr.some(Boolean)) { if (!r) return null; if (poraP(kL31_)) await oddechKroku(); rr.splice(0, KATY, ...R[r - 1]); if (poraP(kL32_)) await oddechKroku(); ww.splice(0, KATY, ...Wg[r - 1]); }
+    let z = rr; if (poraP(kL34_)) await oddechKroku(); for (let e = 0; e < 3; e++) z = z.map((x, j) => Math.max(x, Math.min(rr[j] + o.napiecie, (z[(j + KATY - 1) % KATY] + 2 * x + z[(j + 1) % KATY]) / 4))); if (poraP(kL35_)) await oddechKroku(); R.push(z); if (poraP(kL36_)) await oddechKroku(); Wg.push(ww); }
+  if (pora()) await oddechKroku(); if (o.spadek) for (let r = PR - 2; r >= 0; r--) { const d = o.spadek(tp0 + r * dt); if (poraP(kL38_)) await oddechKroku(); if (d !== null) for (let j = 0; j < KATY; j++) R[r][j] = Math.max(R[r][j], R[r + 1][j] - d); }
+  if (pora()) await oddechKroku(); return { tp0, dt, PR, osie, R, Wg };
 }
 /** Budowa tulei na obu kończynach w jednej siatce. */
 export class Tuleja {

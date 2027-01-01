@@ -12,8 +12,9 @@ import { zl } from "../../engine/losuj";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
 import { komunikat, potwierdz } from "../okna";
 import { Obiekt3DFP } from "./Obiekt3DFP";
-import { Mecz3DFP } from "./Mecz3DFP";
+import { Mecz3DFP, ScenaFP } from "../mecz2/ekrany/ui/futsalPlaza/Mecz3DFP";
 import { ostatniMeczFP } from "../../engine/futsalPlaza";
+import { MeczeRozgrywekFP } from "../mecz2/MeczeRozgrywekFP";
 import { HerbFP, herbBelki } from "./HerbFP";
 import { BelkaHalowaTV, type TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
 import { profilOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
@@ -133,6 +134,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
       {x.zarzad ? <Text style={[st.maly, { marginVertical: 4 }]}>🏛 Cel zarządu sekcji: {x.zarzad.cel.toLowerCase()} (miejsce {x.zarzad.prog}. lub wyżej){x.zarzad.miejsce ? ` · teraz ${x.zarzad.miejsce}. miejsce` : ""} · {x.zarzad.stan}</Text> : null}
       {x.komplety ? <Text style={[st.maly, { marginVertical: 4 }]}>🎽 Komplety: {x.komplety.pole} z pola + {x.komplety.bramkarz} bramkarskie na mecz · przy podobnych barwach zmienia {x.komplety.zmienia === "gospodarz" ? "gospodarz" : "drużyna gości"}{x.komplety.zgloszenie ? ` · ${x.komplety.zgloszenie}` : ""}{x.komplety.sprzet ? ` · ${x.komplety.sprzet.producent}: ${x.komplety.sprzet.komplety} kompletów w sezonie (sprzęt ${zl(x.komplety.sprzet.wartosc)})` : ""}</Text> : null}
       {x.umowy ? <Text style={[st.maly, { marginVertical: 4 }]}>👕 Stroje: {x.umowy.producent ?? "—"}{x.umowy.sponsorzy.length ? ` · sponsorzy: ${x.umowy.sponsorzy.slice(0, 3).map((q) => q.nazwa).join(", ")}` : ""}{x.umowy.buty ? ` · Twoje buty: ${x.umowy.buty}` : ""}</Text> : null}
+      <MeczeRozgrywekFP s={s} zid={zid} d={d} Scena={ScenaFP as never} />
       {x.relacja ? <Mecz3DFP s={s} mecz={ostatniMeczFP(s, zid, d)} /> : null /* 2.1.20: mecz w nowej scenie 3D w prawdziwej hali / na arenie */}
       {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} tablica={x.tv?.tablica} prof={x.liga ? profilOprawyFP({ dysc: d, poziom: x.liga.poziom ?? 1, nazwa: x.liga.nazwa, faza: "liga" }) : undefined} /> : null}
       {x.tv ? <PlanszaTabeli wiersze={x.tv.tabela} nazwa={x.liga?.nazwa ?? ""} styl={styl} /> : null}
