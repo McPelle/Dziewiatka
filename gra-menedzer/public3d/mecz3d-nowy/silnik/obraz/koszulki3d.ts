@@ -13,7 +13,7 @@ import { oddechKroku, odlozKroj, poCzekaniu, poKolei } from "./szybkieWczytanie"
 
 /** `zdj` — od kiedy pierwszy i drugi ma swoją koszulkę w dłoni, `pod` — kiedy podają je sobie, `potem` — od kiedy każdy ma koszulkę rywala na swój sposób (`jak`). */
 export interface ParaKoszulek { a: string; b: string; zdj: readonly [number, number]; pod: number; potem: number; jak: readonly [SposobWymiany, SposobWymiany] }
-interface Stan { etap: 0 | 1 | 2 | 3; /** to, co jest pod koszulką, policzone wcześniej — przy zdjęciu tylko pokazane */ pokaz?: () => void; /** lewa dłoń już trzyma materiał koszulki rywala */ chwyta?: boolean; ziarno: number; palce?: Rig["poMikserze"]; swoja?: THREE.Mesh | null; rywala?: THREE.Mesh | null }
+interface Stan { etap: 0 | 1 | 2 | 3; /** do którego etapu wszystko jest policzone: przebieranie nie wyprzedza przygotowania, więc nigdy nie liczy się w klatce (na wolniejszym telefonie koszulka zmieni się chwilę później) */ wolno: 0 | 1 | 2 | 3; /** to, co jest pod koszulką, policzone wcześniej — przy zdjęciu tylko pokazane */ pokaz?: () => void; /** lewa dłoń już trzyma materiał koszulki rywala */ chwyta?: boolean; ziarno: number; palce?: Rig["poMikserze"]; swoja?: THREE.Mesh | null; rywala?: THREE.Mesh | null }
 const ziarnoOsoby = (id: string): number => { let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); return h >>> 0; };
 /** Ułożenie koszulki w dłoni z cech osoby, ale zawsze za kołnierz albo bark: chwycona w połowie zwisa o połowę krócej i obok koszulki rywala wyglądała jak zbita w bryłę. */
 const zaKolnierz = (z: number): number => { for (let i = 0; i < 40 && zmiecieOsoby(z).chwyt === "srodek"; i++) z = Math.imul(z ^ (z >>> 13), 0x5bd1e995) + 7 >>> 0; return z; };
@@ -35,8 +35,8 @@ export class WymianaKoszulek {
       const A = postac(k.a), B = postac(k.b); if (!A?.rig || !B?.rig) continue; const para = `${k.a}|${k.b}`; if (!this.zPamieci.has(para)) this.zPamieci.set(para, zKarty([A.g, B.g])); else if (this.stan.get(k.a)?.etap === 3 && this.stan.get(k.b)?.etap === 3) { const w = this.zPamieci.get(para)!; this.zPamieci.set(para, Promise.resolve(() => undefined)); void w.then((f) => f()); }
       /* zdjęcie koszulki podmieniło siatki dalszych planów: nowe też przychodzą zawczasu, zanim ktoś założy koszulkę rywala */ else if (t > k.potem - 1.6 && !this.drugie.has(para)) { this.drugie.add(para); const w = this.zPamieci.get(para)!; this.zPamieci.set(para, w.then(async (f) => { const g = await zKarty([A.g, B.g]); return () => { f(); g(); }; })); }
       for (const [id, p, q, zdj, jak] of [[k.a, A, B, k.zdj[0], k.jak[0]], [k.b, B, A, k.zdj[1], k.jak[1]]] as const) {
-        let s = this.stan.get(id); if (!s) { this.stan.set(id, (s = { etap: 0, ziarno: zaKolnierz((p.g.userData.podOsoba as { dna?: number } | undefined)?.dna ?? ziarnoOsoby(id)) })); const st = s; void poKolei(async () => { await this.zPamieci.get(para); poCzekaniu(); await this.przygotuj(p, q, st); }, true); }
-        if (s.etap === 1 && !s.chwyta && t >= k.pod - 0.2 && t < k.pod) { s.chwyta = true; zacisnijDlon(p, 1, 1.05); } const chce = t >= k.potem ? 3 : t >= k.pod ? 2 : t >= zdj ? 1 : 0; while (s.etap < chce) { s.etap = (s.etap + 1) as Stan["etap"]; this.zmien(p, q, s, jak); }
+        let s = this.stan.get(id); if (!s) { this.stan.set(id, (s = { etap: 0, wolno: 0, ziarno: zaKolnierz((p.g.userData.podOsoba as { dna?: number } | undefined)?.dna ?? ziarnoOsoby(id)) })); const st = s; void poKolei(async () => { await this.zPamieci.get(para); poCzekaniu(); await this.przygotuj(p, q, st, jak); }, true); }
+        if (s.etap === 1 && !s.chwyta && t >= k.pod - 0.2 && t < k.pod) { s.chwyta = true; zacisnijDlon(p, 1, 1.05); } const chce = t >= k.potem ? 3 : t >= k.pod ? 2 : t >= zdj ? 1 : 0; const moze = Math.min(chce, s.wolno && Math.max(1, Math.min(s.wolno, this.stan.get(id === k.a ? k.b : k.a)?.wolno ?? 0))); /* własną zdejmuje, gdy gotowa jego; zamiana dopiero, gdy gotowi obaj */ while (s.etap < moze) { s.etap = (s.etap + 1) as Stan["etap"]; this.zmien(p, q, s, jak); }
         const reka = s.etap === 1 ? 0 : s.etap === 2 || (s.etap === 3 && jak === "wDloni") ? 1 : -1; if (reka < 0) continue; const D = dlonie(id); if (!(reka ? D?.l : D?.r)) gestZgiety(p, reka as 0 | 1, ...REKA_Z_KOSZULKA[reka as 0 | 1]);
       }
     }
@@ -44,20 +44,26 @@ export class WymianaKoszulek {
   /** siatki obu osób na czas przebierania leżą w pamięci strony; po wszystkim znów tylko na karcie */ private zPamieci = new Map<string, Promise<() => void>>(); private drugie = new Set<string>();
   private maKroj = false;
   /** W trakcie meczu, bez pośpiechu: skóra tułowia (0,55 MB) i bryła warstwy spodniej (wspólna dla wszystkich, najcięższa część), żeby po gwizdku zostało tylko przeniesienie kształtu osoby. */
-  zapas(p: Postac | undefined): void { if (this.maKroj || !p?.rig) return; this.maKroj = true; void przygotujTors(); const r = p.rig; void poKolei(async () => { try { (await geometriaOdziezyKroki(r, "podkoszulek", ["#15181e", "#15181e", "#15181e", "#15181e"]))?.dispose(); } catch (e) { console.warn("[mecz3d] warstwa spodnia", e); } }); }
+  zapas(p: Postac | undefined): void { if (this.maKroj || !p?.rig) return; this.maKroj = true; void przygotujTors(); const r = p.rig; void poKolei(async () => { const oddaj = await zKarty([p.g]); poCzekaniu(); try { (await geometriaOdziezyKroki(r, "podkoszulek", ["#15181e", "#15181e", "#15181e", "#15181e"]))?.dispose(); } catch (e) { console.warn("[mecz3d] warstwa spodnia", e); } finally { oddaj(); } }); }
   private zmien(p: Postac, q: Postac, s: Stan, jak: SposobWymiany): void {
     const r = p.rig!, wDlon = (m: THREE.Mesh | null | undefined, reka: 0 | 1) => { if (!m) return void koszulkaDoReki(p, reka ? q : p, reka, s.ziarno); r.kosci[reka ? "hand_l" : "hand_r"]?.add(m); zacisnijDlon(p, reka, 1.15); if (reka) przejmij(m, p, q); };
     if (s.etap === 1) { s.palce = r.poMikserze; if (s.pokaz) { p.g.userData.podKoszulka = podKoszulkaOsoby(p, this.war); s.pokaz(); s.pokaz = undefined; } else zdejmijKoszulke(p, this.war); wDlon(s.swoja, 0); return; }
     if (s.etap === 3 && jak === "wDloni") return; r.poMikserze = s.palce; /* dłoń się otwiera */ odlozKoszulke(p); // zwalnia siatkę odłożonej koszulki
     if (s.etap === 2) wDlon(s.rywala, 1); else if (jak === "naRamieniu") { if (!koszulkaNaRamie(p, q, 1, s.ziarno)) koszulkaDoReki(p, q, 1, s.ziarno); } else zalozKoszulkeRywala(p, q);
   }
-  private async przygotuj(p: Postac, q: Postac, s: Stan): Promise<void> {
+  /** Koszulka rywala na sobie: te same siatki i materiały, które za chwilę założy zalozKoszulkeRywala, tylko poza sceną — ich shader jest gotowy wcześniej, a nie w klatce, w której ją zakłada. */
+  private async przymiarka(p: Postac, q: Postac): Promise<void> {
+    const cz = (o: Postac, n: string): THREE.SkinnedMesh[] => { const l: THREE.SkinnedMesh[] = []; o.rig!.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isSkinnedMesh && !m.userData.lod && m.userData.czesc === n) l.push(m); }); return l; }, wl = cz(p, "Koszulka")[0], zr = cz(q, "Koszulka")[0]; if (!wl || !zr || !this.skompiluj) return;
+    for (const [od, g] of [[zr, wl.geometry], ...cz(q, "KolnierzSzyi").map((m) => [m, m.geometry])] as [THREE.SkinnedMesh, THREE.BufferGeometry][]) { const m = new THREE.SkinnedMesh(g, od.material); m.castShadow = od.castShadow; m.receiveShadow = od.receiveShadow; m.frustumCulled = false; m.bind(wl.skeleton, wl.bindMatrix); if (wl.morphTargetInfluences) m.morphTargetInfluences = wl.morphTargetInfluences; await oddechKroku("przymiarka po meczu"); await this.skompiluj(m); poCzekaniu(); }
+  }
+  private async przygotuj(p: Postac, q: Postac, s: Stan, jak: SposobWymiany): Promise<void> {
     const r = p.rig!; try {
       const pod = podKoszulkaOsoby(p, this.war); if (pod.rodzaj === "termo" || pod.rodzaj === "kompresyjna") { const g = await geometriaOdziezyKroki(r, "podkoszulek", Array.from({ length: 4 }, () => pod.kolor || "#15181e")); if (g) odlozKroj(r, "podkoszulek", g); }
       else if (s.etap < 1 && (await przygotujTors())) { // skóra tułowia, pas spodenek i warstwa spodnia tej osoby: w krokach, w czasie uścisku dłoni
         koszulkaPodWierzchem(r, true); const Z: { siatki?: THREE.Object3D[]; pokaz?: () => void } = {}; p.g.userData.zdejmowanie = Z; try { await ubierzPodKoszulkeKroki(...([p, pod, p.g.userData.podMarka, !!this.war.lekka, this.war.poziom] as unknown as Parameters<typeof ubierzPodKoszulkeKroki>)); } finally { delete p.g.userData.zdejmowanie; }
         if (Z.pokaz) { for (const m of Z.siatki ?? []) { await oddechKroku("tors po meczu"); await this.skompiluj?.(m); poCzekaniu(); } if (s.etap < 1) s.pokaz = Z.pokaz; } }
-      for (const co of ["swoja", "rywala"] as const) { await oddechKroku("koszulka po meczu"); if (s.etap >= (co === "swoja" ? 1 : 2)) continue; const palce = r.poMikserze, m = koszulkaDoReki(p, co === "swoja" ? p : q, co === "swoja" ? 0 : 1, s.ziarno); m?.removeFromParent(); r.poMikserze = palce; if (m) { await this.skompiluj?.(m); poCzekaniu(); if (s.etap < (co === "swoja" ? 1 : 2)) s[co] = m; } }
-    } catch (e) { console.warn("[mecz3d] koszulka do wymiany", e); }
+      for (const co of ["swoja", "rywala"] as const) { await oddechKroku("koszulka po meczu"); if (s.etap >= (co === "swoja" ? 1 : 2)) continue; const palce = r.poMikserze, m = koszulkaDoReki(p, co === "swoja" ? p : q, co === "swoja" ? 0 : 1, s.ziarno); m?.removeFromParent(); r.poMikserze = palce; if (m) { await this.skompiluj?.(m); poCzekaniu(); if (s.etap < (co === "swoja" ? 1 : 2)) s[co] = m; } s.wolno = co === "swoja" ? 1 : 2; }
+      if (jak === "zalozona" && s.etap < 3) await this.przymiarka(p, q);
+    } catch (e) { console.warn("[mecz3d] koszulka do wymiany", e); } finally { s.wolno = 3; }
   }
 }

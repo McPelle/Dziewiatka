@@ -182,38 +182,40 @@ export function wypalonaSzybko(geo: THREE.BufferGeometry, mp: Atr[], wagi: reado
 }
 
 // ——— 4. światło z kształtu osoby (ksztaltTwarzy4k.normalneOsoby): tylko trójkąty głowy i szyi, wspólne dane siatki raz na model ———
-interface Normalna { I: Tab; ile: number; w: number; rep: Int32Array; n0: Float32Array; tr: Uint32Array; wg: Float64Array; nr: Uint32Array; nB: Float32Array }
+/** Dane wspólne modelu: z nimi następna osoba nie sięga po tablice siatki, które w meczu leżą już tylko na karcie. */
+interface Normalna { /** lista trójkątów, z której powstały */ I0: THREE.BufferAttribute; ile: number; w: number; /** położenia */ X: Float32Array; /** normalne modelu */ N: Float32Array; rep: Int32Array; n0: Float32Array; /** trójkąty głowy i szyi: po trzy numery punktów */ tr: Uint32Array; wg: Float64Array; nr: Uint32Array; nB: Float32Array }
 const NORM = new WeakMap<object, Normalna>(), stopien = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-function normalneTrojkatow(X: Float32Array, I: Tab, tr: Uint32Array, rep: Int32Array, nr: Uint32Array): Float32Array {
-  const N = new Float32Array(X.length); for (let q = 0; q < tr.length; q++) { const t = tr[q], i = I[t], j = I[t + 1], k = I[t + 2], a = i * 3, b = j * 3, c = k * 3, ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+function normalneTrojkatow(X: Float32Array, tr: Uint32Array, rep: Int32Array, nr: Uint32Array): Float32Array {
+  const N = new Float32Array(X.length); for (let q = 0; q < tr.length; q += 3) { const i = tr[q], j = tr[q + 1], k = tr[q + 2], a = i * 3, b = j * 3, c = k * 3, ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     let r = rep[i] * 3; N[r] += nx; N[r + 1] += ny; N[r + 2] += nz; r = rep[j] * 3; N[r] += nx; N[r + 1] += ny; N[r + 2] += nz; r = rep[k] * 3; N[r] += nx; N[r + 1] += ny; N[r + 2] += nz; }
   for (let q = 0; q < nr.length; q++) { const i = nr[q]; if (rep[i] !== i) continue; const k = i * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1; N[k] /= l; N[k + 1] /= l; N[k + 2] /= l; } for (let q = 0; q < nr.length; q++) { const i = nr[q]; if (rep[i] === i) continue; const r = rep[i] * 3, k = i * 3; N[k] = N[r]; N[k + 1] = N[r + 1]; N[k + 2] = N[r + 2]; } return N;
 }
+function daneNormalnych(P: Atr, N: Atr, I0: THREE.BufferAttribute, zespawane: (X: Float32Array) => Int32Array): Normalna {
+  const z = NORM.get(P); if (z && z.I0 === I0 && z.ile === P.count && z.w === wersja(P)) return z;
+  const ile = P.count, X = kopiaPolozen(P), Nm = kopiaPolozen(N), I = I0.array as unknown as Tab, rep = zespawane(X), wg = new Float64Array(ile), nr: number[] = [], tr: number[] = []; for (let i = 0; i < ile; i++) { wg[i] = stopien(1.5, 1.57, X[i * 3 + 1]); if (wg[i] > 0) nr.push(i); } for (let t = 0; t + 2 < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2]; if (wg[a] > 0 || wg[b] > 0 || wg[c] > 0 || wg[rep[a]] > 0 || wg[rep[b]] > 0 || wg[rep[c]] > 0) tr.push(a, b, c); }
+  /* normalne modelu wspólne dla punktów w tym samym miejscu (szwy map) */ const nB = new Float32Array(ile * 3); for (let i = 0; i < ile; i++) { const r = rep[i] * 3, k = i * 3; nB[r] += Nm[k]; nB[r + 1] += Nm[k + 1]; nB[r + 2] += Nm[k + 2]; } for (let i = 0; i < ile; i++) { const k = i * 3, r = rep[i] * 3; if (r === k) { const l = Math.hypot(nB[k], nB[k + 1], nB[k + 2]) || 1; nB[k] /= l; nB[k + 1] /= l; nB[k + 2] /= l; } else { nB[k] = nB[r]; nB[k + 1] = nB[r + 1]; nB[k + 2] = nB[r + 2]; } }
+  const T = Uint32Array.from(tr), Q = Uint32Array.from(nr), b: Normalna = { I0, ile, w: wersja(P), X, N: Nm, rep, tr: T, wg, nr: Q, n0: normalneTrojkatow(X, T, rep, Q), nB }; NORM.set(P, b); return b;
+}
 /** `zespawane` — punkty, które w świetle są jednym (ksztaltTwarzy4k): liczy je gra, raz na model. */
 export function normalneOsobySzybko(g: THREE.BufferGeometry, wagi: readonly number[], pomin: ReadonlySet<number> | undefined, zespawane: (X: Float32Array) => Int32Array): Float32Array | null {
-  const P = g.getAttribute("position") as Atr, N = g.getAttribute("normal") as Atr | undefined, M = g.morphAttributes.position as Atr[] | undefined, I = g.getIndex()?.array as Tab | undefined; if (!N || !M?.length || !I) return null; const akt: number[] = []; for (let j = 0; j < M.length; j++) if (!(Math.abs(wagi[j] ?? 0) < 1e-4) && !pomin?.has(j)) akt.push(j); if (!akt.length) return null;
-  const ile = P.count, X = kopiaPolozen(P), kl = (P as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? P : (P as THREE.BufferAttribute).array; let b = NORM.get(kl as object);
-  if (!b || b.I !== I || b.ile !== ile || b.w !== wersja(P)) { const rep = zespawane(X), wg = new Float64Array(ile), nr: number[] = [], tr: number[] = []; for (let i = 0; i < ile; i++) { wg[i] = stopien(1.5, 1.57, X[i * 3 + 1]); if (wg[i] > 0) nr.push(i); } for (let t = 0; t + 2 < I.length; t += 3) if (wg[I[t]] > 0 || wg[I[t + 1]] > 0 || wg[I[t + 2]] > 0 || wg[rep[I[t]]] > 0 || wg[rep[I[t + 1]]] > 0 || wg[rep[I[t + 2]]] > 0) tr.push(t);
-    /* normalne modelu wspólne dla punktów w tym samym miejscu (szwy map) */ const vN = widok(N), nB = new Float32Array(ile * 3); for (let i = 0, q = vN.o; i < ile; i++, q += vN.s) { const r = rep[i] * 3; nB[r] += vN.D[q] / vN.dz; nB[r + 1] += vN.D[q + 1] / vN.dz; nB[r + 2] += vN.D[q + 2] / vN.dz; } for (let i = 0; i < ile; i++) { const k = i * 3, r = rep[i] * 3; if (r === k) { const l = Math.hypot(nB[k], nB[k + 1], nB[k + 2]) || 1; nB[k] /= l; nB[k + 1] /= l; nB[k + 2] /= l; } else { nB[k] = nB[r]; nB[k + 1] = nB[r + 1]; nB[k + 2] = nB[r + 2]; } }
-    const T = Uint32Array.from(tr), Q = Uint32Array.from(nr); b = { I, ile, w: wersja(P), rep, tr: T, wg, nr: Q, n0: normalneTrojkatow(X, I, T, rep, Q), nB }; NORM.set(kl as object, b); }
-  for (const j of akt) dodajMorf(X, M[j], wagi[j]);
-  const n1 = normalneTrojkatow(X, I, b.tr, b.rep, b.nr), o = new Float32Array(ile * 3), { D, s, o: of, dz } = widok(N), n0 = b.n0, nB = b.nB, wg = b.wg;
-  for (let i = 0, q = of; i < ile; i++, q += s) { const k = i * 3, w = wg[i]; let x: number, y: number, z: number;
+  const P = g.getAttribute("position") as Atr, N = g.getAttribute("normal") as Atr | undefined, M = g.morphAttributes.position as Atr[] | undefined, I0 = g.getIndex(); if (!N || !M?.length || !I0) return null; const akt: number[] = []; for (let j = 0; j < M.length; j++) if (!(Math.abs(wagi[j] ?? 0) < 1e-4) && !pomin?.has(j)) akt.push(j); if (!akt.length) return null;
+  const { ile, X: X0, N: Nm, rep, tr, nr, n0, nB, wg } = daneNormalnych(P, N, I0, zespawane), X = X0.slice(); for (const j of akt) dodajMorf(X, M[j], wagi[j]); const n1 = normalneTrojkatow(X, tr, rep, nr), o = new Float32Array(ile * 3);
+  for (let i = 0; i < ile; i++) { const k = i * 3, w = wg[i]; let x: number, y: number, z: number;
     if (w > 0) { // rzeźba modelu (męska krtań i ścięgna) słabnie tam, gdzie kształt osoby mocno od niego odbiega — jak w ksztaltTwarzy4k.normalneOsoby
       const r0 = n0[k], r1 = n0[k + 1], r2 = n0[k + 2], dx = n1[k] - r0, dy = n1[k + 1] - r1, dzz = n1[k + 2] - r2, f = 1 - 0.9 * w * stopien(0.14, 0.5, Math.hypot(dx, dy, dzz)); x = r0 + (nB[k] - r0) * f + dx * w; y = r1 + (nB[k + 1] - r1) * f + dy * w; z = r2 + (nB[k + 2] - r2) * f + dzz * w; }
-    else { x = D[q] / dz; y = D[q + 1] / dz; z = D[q + 2] / dz; }
+    else { x = Nm[k]; y = Nm[k + 1]; z = Nm[k + 2]; }
     const l = Math.hypot(x, y, z) || 1; o[k] = x / l; o[k + 1] = y / l; o[k + 2] = z / l; } return o;
 }
 
 // ——— 5. głowa dla kart włosów (wlosyModelu.glowaKart4k): trójkąty głowy i barków wybrane raz na siatkę, osobie zostaje samo przesunięcie morfów ———
 export interface GlowaKart { base: Float32Array; nBaza: Float32Array; idx: Uint16Array; nSk: number; /** 1 — punkt małżowiny (z położenia spoczynkowego) */ ucho?: Uint8Array; /** ucho tej osoby: środek y, z i połowa wysokości, głębokości */ obrysUcha?: [number, number, number, number] }
-interface CzescGlowy { I: Tab; w: number; v: Uint32Array; lok: Int32Array; ind: Uint32Array; nor: Float64Array; baza: Float64Array }
+interface CzescGlowy { I: THREE.BufferAttribute; w: number; v: Uint32Array; lok: Int32Array; ind: Uint32Array; nor: Float64Array; baza: Float64Array }
 const GLOWA = new WeakMap<object, CzescGlowy>(), RAZEM = new WeakMap<object, WeakMap<object, { nBaza: Float32Array; idx: Uint16Array; ucho: Uint8Array; /** punkty prawego ucha modelu: z nich obrys ucha osoby */ malz: number[] }>>(), BEZ = {};
 function czescGlowy(g: THREE.BufferGeometry, T: THREE.Vector3, S: number): CzescGlowy | null {
-  const P = g.getAttribute("position") as Atr | undefined, N = g.getAttribute("normal") as Atr | undefined, I = g.getIndex()?.array as Tab | undefined; if (!P || !N || !I) return null; const z = GLOWA.get(P); if (z && z.I === I && z.w === wersja(P)) return z;
+  const P = g.getAttribute("position") as Atr | undefined, N = g.getAttribute("normal") as Atr | undefined, I0 = g.getIndex(); if (!P || !N || !I0) return null; const z = GLOWA.get(P); if (z && z.I === I0 && z.w === wersja(P)) return z; /* same uchwyty: tablice bywają już tylko na karcie */ const I = I0.array as unknown as Tab;
   const p = widok(P), n = widok(N), X = (v: number, c: number) => p.D[p.o + v * p.s + c] / p.dz, lok = new Int32Array(p.n).fill(-1), v: number[] = [], ind: number[] = []; for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2], yc = (X(a, 1) + X(b, 1) + X(c, 1)) / 3; if ((yc - T.y) * S < -0.26) continue; for (const q of [a, b, c]) { if (lok[q] < 0) { lok[q] = v.length; v.push(q); } ind.push(lok[q]); } }
   const nor = new Float64Array(v.length * 3), baza = new Float64Array(v.length * 3); v.forEach((q, i) => { for (let c = 0; c < 3; c++) { nor[i * 3 + c] = n.D[n.o + q * n.s + c] / n.dz; baza[i * 3 + c] = X(q, c); } });
-  const w: CzescGlowy = { I, w: wersja(P), v: Uint32Array.from(v), lok, ind: Uint32Array.from(ind), nor, baza }; GLOWA.set(P, w); return w;
+  const w: CzescGlowy = { I: I0, w: wersja(P), v: Uint32Array.from(v), lok, ind: Uint32Array.from(ind), nor, baza }; GLOWA.set(P, w); return w;
 }
 // Punkty głowy (ok. 210 KB na osobę) są potrzebne tylko przy układaniu włosów: po paru sekundach zostaje słaby uchwyt, a przy następnym układaniu liczą się od nowa (1–2 ms).
 interface Baza { mocna: Float32Array | null; slaba: WeakRef<Float32Array> | null; ost: number } const BAZY = new Set<Baza>(); let zegarBaz = false;

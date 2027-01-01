@@ -32,11 +32,11 @@ export function rozgrzewka(r: THREE.WebGLRenderer, scena: THREE.Scene, kamera: T
   };
   void kamera; const kroki: (() => void)[] = [zKrokami((): void => undefined, () => kartaWolna(r, anul) as Promise<undefined>)]; for (let i = 0; i < osoby().length; i++) kroki.push(() => jedna(0), () => jedna(1)); kroki.push(() => { maly?.dispose(); maly = null; for (const l of swiatla ?? []) l.layers.disable(WARSTWA); }); return kroki;
 }
-/** Zmiennik w trakcie gry: po `naRaz` siatek na klatkę, zanim wejdzie na boisko. Bez tego pierwsza klatka z nim wysyłała na kartę wszystko naraz (pomiar: 0,36 s przy procesorze spowolnionym dwa razy). Osoba musi stać w scenie. */
-export async function rozgrzejOsobe(r: THREE.WebGLRenderer, scena: THREE.Scene, cel: THREE.WebGLRenderTarget | null, g: THREE.Object3D, anul: () => boolean, naRaz = 4): Promise<void> {
+/** Zmiennik w trakcie gry: po jednej siatce na klatkę, zanim wejdzie na boisko. Bez tego pierwsza klatka z nim wysyłała na kartę wszystko naraz (pomiar: 0,36 s przy procesorze spowolnionym dwa razy). Osoba musi stać w scenie. */
+export async function rozgrzejOsobe(r: THREE.WebGLRenderer, scena: THREE.Scene, cel: THREE.WebGLRenderTarget | null, g: THREE.Object3D, anul: () => boolean, naRaz = 1): Promise<void> {
   const maly = malyCel(cel), kam = new THREE.PerspectiveCamera(30, 1, 0.1, 60), swiatla = swiatlaSceny(scena), lod = (g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0;
   const zPlanem = <T>(plan: 0 | 1, f: () => T): T => { const w = g.visible; g.visible = true; ustawLodSceny(g, plan); try { return f(); } finally { ustawLodSceny(g, lod); g.visible = w; } };
   try {
-    for (const plan of [1, 0] as const) { const L = zPlanem(plan, () => siatkiWidoczne(g)); for (let i = 0; i < L.length; i += naRaz) { await oddechKroku("rozgrzewka zmiennika"); if (anul() || !g.parent) return; zPlanem(plan, () => { g.updateMatrixWorld(true); rysujRaz(r, scena, kam, maly, swiatla, g, L.slice(i, i + naRaz)); }); } }
+    for (const plan of [1, 0] as const) { const L = zPlanem(plan, () => siatkiWidoczne(g)); for (let i = 0; i < L.length; i += naRaz) { await oddechKroku("rozgrzewka zmiennika"); await kartaWolna(r, anul); if (anul() || !g.parent) return; zPlanem(plan, () => { g.updateMatrixWorld(true); rysujRaz(r, scena, kam, maly, swiatla, g, L.slice(i, i + naRaz)); }); } }
   } finally { maly.dispose(); for (const l of swiatla) l.layers.disable(WARSTWA); }
 }
