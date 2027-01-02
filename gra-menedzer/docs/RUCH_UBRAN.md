@@ -22,7 +22,7 @@ Sprężyna działa dla wszystkich, którzy przechodzą przez `cialo3d.policzPoze
 - światło z tych samych fałd, także na „Słabym”; z daleka gaśnie, żeby nie migotało;
 - poza meczem (360°, szatnia, prezentacje, ceremonie, treningi): ten sam ruch przez `zawodnik3d.animuj`.
 
-Zostaje: wiatr meczu, pot (dziś liczy się tylko woda), krój plaży i hali, kurtki i spodnie sztabu, figury stałe, kibice.
+Zostaje: podanie wiatru meczu ze sceny, krój plaży i hali, kurtki i spodnie sztabu, figury stałe, kibice.
 
 ## Kto i czego brakuje (stan sprzed 2.4.0)
 
@@ -37,8 +37,8 @@ Zostaje: wiatr meczu, pot (dziś liczy się tylko woda), krój plaży i hali, ku
 | strzał, podanie | ◐ | ✔ | skręt tułowia jest liczony (`uStrA.w`), ale shader go **nie używa** |
 | wślizg, upadek, leżenie, nożyce | ✘ | ✘ | brak ciężaru względem ziemi: tkanina powinna opadać w dół świata, nie w dół ciała |
 | pochylenie, przysiad | ✘ | ◐ | zgięcie jest liczone (`uStrR.y`), ale shader go **nie używa** |
-| stanie na wietrze | ✘ | ✘ | wiatr meczu nie dochodzi do stroju |
-| mokry, spocony | ◐ | ◐ | mniejszy ruch jest, przylegania brak; liczy się deszcz, nie pot |
+| stanie na wietrze | ◐ | ◐ | strój przyjmuje wiatr (`ustawWiatrStroju`, m/s w osiach świata), scena meczu jeszcze go nie podaje |
+| mokry, spocony | ◐ | ◐ | mniejszy ruch i docisk do ciała od deszczu i od potu (pot 0,45 deszczu — MODEL) |
 | światło | ✘ | ✘ | przesunięcie nie zmienia kierunku światła, więc ruch słabo widać na gładkiej tkaninie |
 
 | Osoba | „Słaby” | „Średni” | „4K” | Brakuje |

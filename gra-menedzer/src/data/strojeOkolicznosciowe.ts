@@ -3,7 +3,7 @@
 //  · Górnik Zabrze, Barbórka: debiut w meczu ligowym z Wisłą Płock 27.11.2026 na swoim stadionie — footyheadlines.com/1583536015; zdjęcia z meczu: gornikzabrze.pl (mecz barbórkowy, galeria).
 //  · Cracovia, strój papieski: „worn exclusively” w meczu z Legią 17.10.2026 u siebie — footyheadlines.com/7631417529.
 //  · Lech Poznań, 70. rocznica Czerwca 1956 (ciemny granat, kremowe zdobienia): Superpuchar 16.07.2026 z Górnikiem — lechpoznan.pl/news,6,…,47811.html. Mecz sprzed początku gry, więc nie wraca.
-//  · Raków „Ave Racovia” (105 lat), Wisła Kraków 120 lat: koszulki są, ale nie znaleziono meczu, w którym zespół je nosił — LUKA, nie zakładamy.
+//  · Raków „Ave Racovia” (105 lat), Wisła Kraków 120 lat: koszulki są, ale nie znaleziono meczu, w którym zespół je nosił — LUKA, nie zakładamy. Zielona koszulka Rakowa pokazana 18.12.2026, po ostatnim meczu jesieni (z wyniku wyszukiwania, 2.01.2027).
 //  · Legia 110 lat: to zwykły wyjazdowy i trzeci komplet sezonu (data/stroje.ts).
 // Terminarz gry nie powtarza prawdziwych par, więc zostaje termin i własny stadion, a przeciwnik jest z gry — MODEL.
 import type { StanGry } from "../engine/types";
