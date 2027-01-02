@@ -1,21 +1,23 @@
 srodek | Rozpoczęcie: wszyscy na swojej połowie, rywale poza kołem 9,15 m | IFAB8 | co gol i połowę | każdy | J | 2.3.0
 losowanie | Losowanie: kapitanowie i sędziowie na środku, wybór połowy albo piłki | IFAB8 | 1 | każdy | J | 2.3.0
 osiem-sekund | Sędzia z podniesioną ręką odlicza bramkarzowi ostatnie 5 z 8 sekund | IFAB12 | 0–2 | każdy | J | 2.3.0
-osiem-rozny | Za długie trzymanie piłki: rożny, bramkarz rozkłada ręce | IFAB12 | 0,1 | każdy | U | 2.4.0
+osiem-rozny | Za długie trzymanie piłki: rożny, bramkarz rozkłada ręce | IFAB12 | 0,1 | każdy | U✓ | 2.4.0
 piec-aut | Odliczanie 5 sekund przy rzucie z autu; po czasie aut dla rywala | IFAB15 | 0,2 | każdy | J | 2.3.0
 piec-bramka | Odliczanie 5 sekund przy rzucie od bramki; po czasie rożny | IFAB16 | 0,1 | każdy | J | 2.3.0
-aut-blad | Źle wykonany rzut z autu (noga w górze, piłka nie zza głowy): aut dla rywala | IFAB15 | im niższa liga, tym częściej | każdy, najwięcej klasa B i A | B | 2.4.0
-aut-dwa-metry | Rywal stoi co najmniej 2 m od rzucającego i skacze, żeby przeszkodzić | IFAB15 | 43,8 autów | każdy | U | 2.4.0
+aut-blad | Źle wykonany rzut z autu (noga w górze, piłka nie zza głowy): aut dla rywala | IFAB15 | im niższa liga, tym częściej | każdy, najwięcej klasa B i A | B✓ | 2.4.0
+aut-dwa-metry | Rywal stoi co najmniej 2 m od rzucającego i skacze, żeby przeszkodzić | IFAB15 | 43,8 autów | każdy | U✓ | 2.4.0
 mur | Mur 9,15 m od piłki, napastnik co najmniej 1 m od muru | IFAB13 | 2–5 | każdy | J | 2.3.0
-mur-sedzia | Sędzia odmierza krokami odległość i cofa mur ręką | IFAB13 | 2–5 | każdy | U | 2.4.0
-mur-bramkarz | Bramkarz ustawia mur ze słupka, pokazuje palcami liczbę osób | IFAB13 | 2–5 | każdy | B | 2.4.0
+mur-sedzia | Sędzia odmierza krokami odległość i cofa mur ręką | IFAB13 | 2–5 | każdy | U✓ | 2.4.0
+mur-bramkarz | Bramkarz ustawia mur ze słupka, pokazuje palcami liczbę osób | IFAB13 | 2–5 | każdy | B✓ | 2.4.0
+spray | Sędzia znaczy pianą miejsce piłki i kreskę muru; piana osiada i znika po niecałej minucie | SPR | 2–5 | Ekstraklasa, I liga, puchary i kadry | B✓ | 2.4.0
+po-gwizdku | Po gwizdku: rozłożone ręce, „byłem w piłkę”, przeprosiny i podejście do rywala, obrońcy z ręką w górze przy spalonym | IFAB12 | 20–30 | każdy | B✓ | 2.4.0
 karny-linia | Karny: bramkarz z częścią stopy na linii, przy naruszeniu powtórka | IFAB14 | 0,3 | każdy | J | 2.3.0
 karny-strefa | Karny: pozostali poza polem i łukiem, za piłką | IFAB14 | 0,3 | każdy | J | 2.3.0
-karny-ustawienie | Strzelec sam ustawia piłkę na punkcie, obraca ją, cofa się i czeka na gwizdek | IFAB14 | 0,3 | każdy | U | 2.4.0
+karny-ustawienie | Strzelec sam ustawia piłkę na punkcie, obraca ją, cofa się i czeka na gwizdek | IFAB14 | 0,3 | każdy | U✓ | 2.4.0
 korzysc | Korzyść: sędzia wyciąga ręce przed siebie, gra toczy się dalej | IFAB5 | 2–4 | każdy | J | 2.3.0
 korzysc-kartka | Kartka za faul z korzyścią dopiero przy najbliższej przerwie | IFAB12 | 0,2 | każdy | B | 2.5.0
 kapitan | Z sędzią rozmawia tylko kapitan, reszta trzyma się 4 m dalej | IFAB5 | 1–3 | każdy | J | 2.3.0
-minuta-poza | Opatrzony czeka minutę za linią i wraca na znak sędziego | IFAB5 | 0,5 | każdy | U | 2.4.0
+minuta-poza | Opatrzony czeka minutę za linią i wraca na znak sędziego | IFAB5 | 0,5 | każdy | U✓ | 2.4.0
 krew | Krew: zejście, opatrzenie, czysty strój, sprawdzenie przez sędziego | IFAB4 | 0,1 | każdy | J | 2.3.0
 glowa | Uraz głowy: lekarz bada na boisku, możliwa dodatkowa zmiana | IFAB3 | 0,1 | każdy | J | 2.3.0
 zmiana-linia | Schodzi najbliższą linią; zmiennik wchodzi na środku dopiero po nim | IFAB3 | 6–10 | każdy | J | 2.3.0
@@ -26,7 +28,8 @@ spalony-wolny | Po spalonym pośredni z miejsca, sędzia z ręką w górze | IFA
 aut-choragiewka | Chorągiewka pokazuje kierunek autu | IFAB6 | 43,8 | od ligi z asystentami | J | 2.3.0
 rozny-luk | Rożny: piłka w łuku, rywale 9,15 m, chorągiewki nie wolno przestawić | IFAB17 | 10 | każdy | J | 2.3.0
 but-zgubiony | Zgubiony but: gra w skarpecie do najbliższej przerwy, potem zakłada | IFAB4 | raz na kilka meczów | każdy | B | 2.5.0
-getry | Podciąganie getrów i poprawianie ochraniaczy w przerwie w grze | IFAB4 | 2–5 | każdy | B | 2.4.0
+getry | Podciąganie getrów i poprawianie ochraniaczy w przerwie w grze | IFAB4 | 2–5 | każdy | B✓ | 2.4.0
+but-wiazanie | W dłuższej przerwie zawodnik przyklęka i wiąże but | IFAB4 | 1–3 | każdy | B✓ | 2.4.0
 pilka-uszkodzona | Piłka traci powietrze: wymiana i rzut sędziowski | IFAB2 | raz na wiele meczów | każdy | B | 2.6.0
 pilka-sedzia | Piłka trafia w sędziego i zmienia akcję: rzut sędziowski | IFAB9 | raz na kilka meczów | każdy | B | 2.5.0
 sedziowski | Rzut sędziowski dla jednej osoby, pozostali 4 m dalej | IFAB8 | 0,5 | każdy | J | 2.3.0

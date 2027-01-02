@@ -374,3 +374,4 @@ Ten sam rodzaj ruchu może być w każdej dyscyplinie. Różnią się częstośc
 - <a id="pus"></a>**PUS** Zhang i Shan 2021: 43 techniki strzeleckie i ich udział wśród 579 najładniejszych goli: https://www.physactiv.eu/index.php/par/article/view/270
 - <a id="taj"></a>**TAJ** Abdel-Hakim 2014: 349 goli MŚ w futsalu 2012: https://dergipark.org.tr/en/download/article-file/191814
 - <a id="pzpn"></a>**PZPN** regulaminy rozgrywek PZPN (delegat meczowy i obserwator): https://www.pzpn.pl/federacja/dokumenty
+- <a id="spr"></a>**SPR** UEFA: zgoda na znikający spray sędziów (kreska muru i miejsce piłki, piana znika po ok. minucie): https://uefa.com/uefachampionsleague/news/0253-0d7fdd76e9aa-30a128a937cd-1000--vanishing-spray-paint-approved-for-uefa-games

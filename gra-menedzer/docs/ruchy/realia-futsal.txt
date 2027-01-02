@@ -27,11 +27,12 @@ od-bramki | Bramkarz wznawia ręką, rywale poza polem karnym | FUT16 | 27 | ka�
 ze-srodka | Gol prosto z rozpoczęcia się liczy | FUT8 | raz na wiele meczów | każdy | J | 2.3.0
 dwaj-sedziowie | Dwóch sędziów po dwóch stronach, jeden zawsze przy bramce | FUT5 | cały mecz | każdy | J | 2.3.0
 stolik | Trzeci sędzia i mierzący czas przy stoliku między ławkami | FUT6 | cały mecz | od I ligi | J | 2.3.0
-nozyce | Nożyce i przewrotka dozwolone, dopóki nikomu nie zagrażają | FUT12 | rzadko | każdy | B | 2.4.0
+nozyce | Nożyce i przewrotka dozwolone, dopóki nikomu nie zagrażają | FUT12 | rzadko | każdy | B✓ | 2.4.0
 nakolanniki | Nakolanniki i rękawki w kolorze stroju | FUT4 | 1–4 osoby | każdy | U | 2.4.0
-bez-korkow | Płaska podeszwa: pisk przy nagłym skręcie | FUT4 | cały mecz | każdy | U | 2.4.0
-czyste-buty | Wycieranie podeszew dłonią przed wznowieniem | FUT4 | kilka | każdy | B | 2.5.0
+bez-korkow | Płaska podeszwa: pisk przy nagłym skręcie | FUT4 | cały mecz | każdy | U✓ | 2.4.0
+czyste-buty | Wycieranie podeszew o getrę drugiej nogi przed wznowieniem | FUT4 | kilka | każdy | B✓ | 2.4.0
 posredni | Pośredni: ręka sędziego w górze do drugiego dotknięcia | FUT13 | 1–3 | każdy | J | 2.3.0
+po-gwizdku | Po gwizdku: rozłożone ręce, „byłem w piłkę”, przeprosiny i podejście do rywala | FUT12 | 8–15 | każdy | B✓ | 2.4.0
 karne | Seria karnych: wszyscy na linii środkowej, bramkarz strzelających z boku | FUT10 | puchary | każdy | J | 2.3.0
 karne-skala | Dogrywka 2 × 5 minut, faule z drugiej połowy liczą się dalej | FUT10 | puchary | każdy | J | 2.3.0
 podeszwa | Gra podeszwą: trzy na cztery przyjęcia | YIA | setki | każdy | U | 2.4.0

@@ -4,12 +4,13 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 
 | | 11 na 11 | Futsal | Plaża |
 |---|---|---|---|
-| razem na liście | 42 | 42 | 39 |
+| razem na liście | 45 | 43 | 41 |
 | już w grze (zostaje) | 22 | 23 | 18 |
-| 2.4.0: nowe + urealnione | 4 + 7 | 4 + 8 | 6 + 11 |
-| 2.5.0: nowe + urealnione | 5 + 2 | 5 + 1 | 4 + 0 |
+| 2.4.0: nowe + urealnione | 7 + 7 | 6 + 8 | 8 + 11 |
+| 2.5.0: nowe + urealnione | 5 + 2 | 4 + 1 | 4 + 0 |
 | 2.6.0: nowe + urealnione | 1 + 0 | 0 + 0 | 0 + 0 |
 | 2.7.0: nowe + urealnione | 1 + 0 | 1 + 0 | 0 + 0 |
+| z tego zrobione w kodzie (2.4.0) | 6 + 5 | 3 + 1 | 4 + 2 |
 
 ## 11 na 11
 
@@ -18,21 +19,23 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Rozpoczęcie: wszyscy na swojej połowie, rywale poza kołem 9,15 m | [IFAB 8](#ifab) | co gol i połowę | każdy | JEST | jest |
 | Losowanie: kapitanowie i sędziowie na środku, wybór połowy albo piłki | [IFAB 8](#ifab) | 1 | każdy | JEST | jest |
 | Sędzia z podniesioną ręką odlicza bramkarzowi ostatnie 5 z 8 sekund | [IFAB 12](#ifab) | 0–2 | każdy | JEST | jest |
-| Za długie trzymanie piłki: rożny, bramkarz rozkłada ręce | [IFAB 12](#ifab) | 0,1 | każdy | UREALNIĆ | 2.4.0 |
+| Za długie trzymanie piłki: rożny, bramkarz rozkłada ręce | [IFAB 12](#ifab) | 0,1 | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Odliczanie 5 sekund przy rzucie z autu; po czasie aut dla rywala | [IFAB 15](#ifab) | 0,2 | każdy | JEST | jest |
 | Odliczanie 5 sekund przy rzucie od bramki; po czasie rożny | [IFAB 16](#ifab) | 0,1 | każdy | JEST | jest |
-| Źle wykonany rzut z autu (noga w górze, piłka nie zza głowy): aut dla rywala | [IFAB 15](#ifab) | im niższa liga, tym częściej | każdy, najwięcej klasa B i A | BRAK | 2.4.0 |
-| Rywal stoi co najmniej 2 m od rzucającego i skacze, żeby przeszkodzić | [IFAB 15](#ifab) | 43,8 autów | każdy | UREALNIĆ | 2.4.0 |
+| Źle wykonany rzut z autu (noga w górze, piłka nie zza głowy): aut dla rywala | [IFAB 15](#ifab) | im niższa liga, tym częściej | każdy, najwięcej klasa B i A | NOWE, zrobione | 2.4.0 |
+| Rywal stoi co najmniej 2 m od rzucającego i skacze, żeby przeszkodzić | [IFAB 15](#ifab) | 43,8 autów | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Mur 9,15 m od piłki, napastnik co najmniej 1 m od muru | [IFAB 13](#ifab) | 2–5 | każdy | JEST | jest |
-| Sędzia odmierza krokami odległość i cofa mur ręką | [IFAB 13](#ifab) | 2–5 | każdy | UREALNIĆ | 2.4.0 |
-| Bramkarz ustawia mur ze słupka, pokazuje palcami liczbę osób | [IFAB 13](#ifab) | 2–5 | każdy | BRAK | 2.4.0 |
+| Sędzia odmierza krokami odległość i cofa mur ręką | [IFAB 13](#ifab) | 2–5 | każdy | UREALNIONE, zrobione | 2.4.0 |
+| Bramkarz ustawia mur ze słupka, pokazuje palcami liczbę osób | [IFAB 13](#ifab) | 2–5 | każdy | NOWE, zrobione | 2.4.0 |
+| Sędzia znaczy pianą miejsce piłki i kreskę muru; piana osiada i znika po niecałej minucie | [SPR](#spr) | 2–5 | Ekstraklasa, I liga, puchary i kadry | NOWE, zrobione | 2.4.0 |
+| Po gwizdku: rozłożone ręce, „byłem w piłkę”, przeprosiny i podejście do rywala, obrońcy z ręką w górze przy spalonym | [IFAB 12](#ifab) | 20–30 | każdy | NOWE, zrobione | 2.4.0 |
 | Karny: bramkarz z częścią stopy na linii, przy naruszeniu powtórka | [IFAB 14](#ifab) | 0,3 | każdy | JEST | jest |
 | Karny: pozostali poza polem i łukiem, za piłką | [IFAB 14](#ifab) | 0,3 | każdy | JEST | jest |
-| Strzelec sam ustawia piłkę na punkcie, obraca ją, cofa się i czeka na gwizdek | [IFAB 14](#ifab) | 0,3 | każdy | UREALNIĆ | 2.4.0 |
+| Strzelec sam ustawia piłkę na punkcie, obraca ją, cofa się i czeka na gwizdek | [IFAB 14](#ifab) | 0,3 | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Korzyść: sędzia wyciąga ręce przed siebie, gra toczy się dalej | [IFAB 5](#ifab) | 2–4 | każdy | JEST | jest |
 | Kartka za faul z korzyścią dopiero przy najbliższej przerwie | [IFAB 12](#ifab) | 0,2 | każdy | BRAK | 2.5.0 |
 | Z sędzią rozmawia tylko kapitan, reszta trzyma się 4 m dalej | [IFAB 5](#ifab) | 1–3 | każdy | JEST | jest |
-| Opatrzony czeka minutę za linią i wraca na znak sędziego | [IFAB 5](#ifab) | 0,5 | każdy | UREALNIĆ | 2.4.0 |
+| Opatrzony czeka minutę za linią i wraca na znak sędziego | [IFAB 5](#ifab) | 0,5 | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Krew: zejście, opatrzenie, czysty strój, sprawdzenie przez sędziego | [IFAB 4](#ifab) | 0,1 | każdy | JEST | jest |
 | Uraz głowy: lekarz bada na boisku, możliwa dodatkowa zmiana | [IFAB 3](#ifab) | 0,1 | każdy | JEST | jest |
 | Schodzi najbliższą linią; zmiennik wchodzi na środku dopiero po nim | [IFAB 3](#ifab) | 6–10 | każdy | JEST | jest |
@@ -43,7 +46,8 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Chorągiewka pokazuje kierunek autu | [IFAB 6](#ifab) | 43,8 | od ligi z asystentami | JEST | jest |
 | Rożny: piłka w łuku, rywale 9,15 m, chorągiewki nie wolno przestawić | [IFAB 17](#ifab) | 10 | każdy | JEST | jest |
 | Zgubiony but: gra w skarpecie do najbliższej przerwy, potem zakłada | [IFAB 4](#ifab) | raz na kilka meczów | każdy | BRAK | 2.5.0 |
-| Podciąganie getrów i poprawianie ochraniaczy w przerwie w grze | [IFAB 4](#ifab) | 2–5 | każdy | BRAK | 2.4.0 |
+| Podciąganie getrów i poprawianie ochraniaczy w przerwie w grze | [IFAB 4](#ifab) | 2–5 | każdy | NOWE, zrobione | 2.4.0 |
+| W dłuższej przerwie zawodnik przyklęka i wiąże but | [IFAB 4](#ifab) | 1–3 | każdy | NOWE, zrobione | 2.4.0 |
 | Piłka traci powietrze: wymiana i rzut sędziowski | [IFAB 2](#ifab) | raz na wiele meczów | każdy | BRAK | 2.6.0 |
 | Piłka trafia w sędziego i zmienia akcję: rzut sędziowski | [IFAB 9](#ifab) | raz na kilka meczów | każdy | BRAK | 2.5.0 |
 | Rzut sędziowski dla jednej osoby, pozostali 4 m dalej | [IFAB 8](#ifab) | 0,5 | każdy | JEST | jest |
@@ -91,11 +95,12 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Gol prosto z rozpoczęcia się liczy | [FUT 8](#fut) | raz na wiele meczów | każdy | JEST | jest |
 | Dwóch sędziów po dwóch stronach, jeden zawsze przy bramce | [FUT 5](#fut) | cały mecz | każdy | JEST | jest |
 | Trzeci sędzia i mierzący czas przy stoliku między ławkami | [FUT 6](#fut) | cały mecz | od I ligi | JEST | jest |
-| Nożyce i przewrotka dozwolone, dopóki nikomu nie zagrażają | [FUT 12](#fut) | rzadko | każdy | BRAK | 2.4.0 |
+| Nożyce i przewrotka dozwolone, dopóki nikomu nie zagrażają | [FUT 12](#fut) | rzadko | każdy | NOWE, zrobione | 2.4.0 |
 | Nakolanniki i rękawki w kolorze stroju | [FUT 4](#fut) | 1–4 osoby | każdy | UREALNIĆ | 2.4.0 |
-| Płaska podeszwa: pisk przy nagłym skręcie | [FUT 4](#fut) | cały mecz | każdy | UREALNIĆ | 2.4.0 |
-| Wycieranie podeszew dłonią przed wznowieniem | [FUT 4](#fut) | kilka | każdy | BRAK | 2.5.0 |
+| Płaska podeszwa: pisk przy nagłym skręcie | [FUT 4](#fut) | cały mecz | każdy | UREALNIONE, zrobione | 2.4.0 |
+| Wycieranie podeszew o getrę drugiej nogi przed wznowieniem | [FUT 4](#fut) | kilka | każdy | NOWE, zrobione | 2.4.0 |
 | Pośredni: ręka sędziego w górze do drugiego dotknięcia | [FUT 13](#fut) | 1–3 | każdy | JEST | jest |
+| Po gwizdku: rozłożone ręce, „byłem w piłkę”, przeprosiny i podejście do rywala | [FUT 12](#fut) | 8–15 | każdy | NOWE, zrobione | 2.4.0 |
 | Seria karnych: wszyscy na linii środkowej, bramkarz strzelających z boku | [FUT 10](#fut) | puchary | każdy | JEST | jest |
 | Dogrywka 2 × 5 minut, faule z drugiej połowy liczą się dalej | [FUT 10](#fut) | puchary | każdy | JEST | jest |
 | Gra podeszwą: trzy na cztery przyjęcia | [YIA](#yia) | setki | każdy | UREALNIĆ | 2.4.0 |
@@ -114,11 +119,13 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Cztery sekundy na wznowienie, palce sędziego w górze | [PLA 13](#pla) | każde wznowienie | każdy | JEST | jest |
 | Przy wolnym nie ma muru, przed piłką zostaje wolny pas | [PLA 13](#pla) | kilkanaście | każdy | JEST | jest |
 | Wolnego i karnego wykonuje sfaulowany | [PLA 13](#pla) | kilkanaście | każdy | JEST | jest |
-| Zawodnik usypuje stopą lub piłką kopczyk i stawia na nim piłkę | [PLA 13](#pla), [PLA 14](#pla), [PLA 17](#pla) | kilkanaście | każdy | UREALNIĆ | 2.4.0 |
+| Zawodnik usypuje stopą lub piłką kopczyk i stawia na nim piłkę | [PLA 13](#pla), [PLA 14](#pla), [PLA 17](#pla) | kilkanaście | każdy | UREALNIONE, zrobione | 2.4.0 |
+| W przerwie w grze strzepuje piasek ze stopy, z ud i spodenek | [PLA 4](#pla) | kilkanaście | każdy | NOWE, zrobione | 2.4.0 |
 | Przy wolnym wolno udawać strzał | [PLA 13](#pla) | 1–3 | każdy | BRAK | 2.4.0 |
 | Wolny rozpoczęty podbiciem piłki obiema stopami | [PLA 13](#pla) | 1–2 | od Ekstraklasy | BRAK | 2.4.0 |
-| Kto dotknie piłki albo osoby w trakcie przewrotki, powoduje wolny lub karny | [PLA 12](#pla) | 1–2 | każdy | BRAK | 2.4.0 |
-| Obrońca wolno mu skoczyć, byle bez obrotu i bez ruchu do rywala | [PLA 12](#pla), [BK2](#bk2) | 7,6 bloków | każdy | BRAK | 2.4.0 |
+| Kto dotknie piłki albo osoby w trakcie przewrotki, powoduje wolny lub karny | [PLA 12](#pla) | 1–2 | każdy | NOWE, zrobione | 2.4.0 |
+| Obrońca wolno mu skoczyć, byle bez obrotu i bez ruchu do rywala | [PLA 12](#pla), [BK2](#bk2) | 7,6 bloków | każdy | NOWE, zrobione | 2.4.0 |
+| Po gwizdku: rozłożone ręce, przeprosiny i podejście do rywala | [PLA 12](#pla) | 6–12 | każdy | NOWE, zrobione | 2.4.0 |
 | Lżejsze przewinienie na swojej połowie: wolny ze środka boiska | [PLA 12](#pla) | 1–2 | każdy | UREALNIĆ | 2.4.0 |
 | Drużyna ma piłkę we własnym polu karnym najwyżej 4 sekundy | [PLA 12](#pla) | rzadko | każdy | JEST | jest |
 | Drugi raz z rąk po podaniu kolegi: wolny ze środka | [PLA 12](#pla) | rzadko | każdy | JEST | jest |
@@ -138,7 +145,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Zmiany w locie przez strefę | [PLA 3](#pla) | 30–60 | każdy | JEST | jest |
 | Wolny po czasie: gol liczy się też po odbiciu od słupka lub bramkarza | [PLA 13](#pla) | raz na kilka meczów | każdy | BRAK | 2.5.0 |
 | Symulacja na własnej połowie: wolny ze środka | [PLA 12](#pla) | rzadko | każdy | BRAK | 2.5.0 |
-| Karny bez punktu: 9 m, wyobrażony, piłka na kopczyku | [PLA 14](#pla) | 0,9 | każdy | UREALNIĆ | 2.4.0 |
+| Karny bez punktu: 9 m, wyobrażony, piłka na kopczyku | [PLA 14](#pla) | 0,9 | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Rożny: kopczyk, piłka na dalszy słupek, ostatni nabiega | [PLA 17](#pla), [SF1](#sf1) | 23,5 | każdy | UREALNIĆ | 2.4.0 |
 | Żółte słupki i poprzeczka | [PLA 1](#pla) | cały mecz | każdy | JEST | jest |
 | Miękka piłka 0,4–0,6 atm: wolniejsza i mniej bolesna | [PLA 2](#pla) | cały mecz | każdy | JEST | jest |
@@ -185,3 +192,4 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 - <a id="pus"></a>**PUS** Zhang i Shan 2021: 43 techniki strzeleckie i ich udział wśród 579 najładniejszych goli: https://www.physactiv.eu/index.php/par/article/view/270
 - <a id="taj"></a>**TAJ** Abdel-Hakim 2014: 349 goli MŚ w futsalu 2012: https://dergipark.org.tr/en/download/article-file/191814
 - <a id="pzpn"></a>**PZPN** regulaminy rozgrywek PZPN (delegat meczowy i obserwator): https://www.pzpn.pl/federacja/dokumenty
+- <a id="spr"></a>**SPR** UEFA: zgoda na znikający spray sędziów (kreska muru i miejsce piłki, piana znika po ok. minucie): https://uefa.com/uefachampionsleague/news/0253-0d7fdd76e9aa-30a128a937cd-1000--vanishing-spray-paint-approved-for-uefa-games
