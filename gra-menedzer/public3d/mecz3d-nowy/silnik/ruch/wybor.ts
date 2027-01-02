@@ -1,6 +1,7 @@
 // WYBÓR RODZAJU UDERZENIA. Silnik gry już wie, czy to strzał, podanie czy główka, gdzie i kiedy będzie piłka. Tu dochodzi sposób: podbiciem, wewnętrzną, szpicem, wolejem, nożycami, szczupakiem, piętą… Każda dyscyplina ma własne wagi
 // (docs/RUCHY_TRZY_DYSCYPLINY.md): na plaży najwięcej w powietrzu, w hali szpic i gra przy ziemi, na dużym boisku po trochu wszystkiego. Waga × sytuacja × umiejętności; czego nie da się zrobić w tej sytuacji, ma zero.
 // Losuje z własnego ziarna (osoba, dotknięcie, chwila), więc nie przesuwa losów silnika: mecz z ziarna ma ten sam przebieg.
+import { wolnoProbowac } from "../gra/przewrotka";
 import { um } from "../gra/model";
 import type { Akcja, Plan, StanMeczu, Zaw } from "../gra/stan";
 import { Los } from "./skladacz";
@@ -58,4 +59,4 @@ export function podPilke(g: StanMeczu, z: Zaw, za: number, przod = 0.2): void { 
 /** Główka z wyskoku albo z miejsca trafia dopiero w chwili, do której składał się zawodnik. */ export const czasGlowki = (a: { kontakt: number; t: number; rodzaj?: string }): boolean => a.rodzaj === "szczupak" || a.t >= a.kontakt - 0.01;
 /** Czy piłka jest tam, gdzie w szczupaku będzie czoło: przed ciałem i nisko. */ export const przySzczupaku = (a: { r: string; rodzaj?: string; kontakt?: number; t: number }, y: number, d: number): boolean | null => (a.rodzaj !== "szczupak" ? null : y > 0.35 && y < 1.55 && d > 0.3 && d < 1.3 && a.t >= (a.kontakt ?? 0) - 0.06);
 /** Piłka w górze, a zawodnik tyłem do bramki: czy zamiast główki próbuje przewrotki (duże boisko i hala; na plaży decyduje jej własny silnik). */
-export function chcePrzewrotke(g: StanMeczu, z: Zaw, za: number, y: number, d: "11" | "futsal", dg: number): boolean { const k = g.dr[z.sd].kier, t = um(z.u.tech) * 0.6 + um(z.u.skocz) * 0.4; if (za < 0.3 || za > 0.55 || y < 1.35 || y > 2.15 || dg > (d === "11" ? 15 : 9) || z.c.h[0] * k > -0.25 || t < 0.45) return false; return new Los(`${z.id}|${g.nrDotk}|przewrotka`).szansa((d === "11" ? 0.16 : 0.03) * (0.4 + 1.2 * t)); }
+export function chcePrzewrotke(g: StanMeczu, z: Zaw, za: number, y: number, d: "11" | "futsal", dg: number): boolean { const k = g.dr[z.sd].kier, t = um(z.u.tech) * 0.6 + um(z.u.skocz) * 0.4; if (za < 0.3 || za > 0.55 || y < 1.35 || y > 2.15 || dg > (d === "11" ? 15 : 9) || z.c.h[0] * k > -0.25 || t < 0.45 || !wolnoProbowac(g, z)) return false; return new Los(`${z.id}|${g.nrDotk}|przewrotka`).szansa((d === "11" ? 0.16 : 0.03) * (0.4 + 1.2 * t)); }

@@ -4,6 +4,7 @@
 import { ustawia, zacznijUstawiac } from "./ustawia";
 import { ZA_KRESKA } from "./pianka";
 import { krokPrzyAucie } from "./aut";
+import { grozna } from "./przewrotka";
 import { przystan } from "../emocje/poGwizdku";
 import { przeniesRog, ruszRog, ustawRog } from "./rogi";
 import { akcjaGlowki, chwilaKopu, krokDojazdu, naTorze, obrotKopu, planDojazdu } from "../ruch/dojazd";
@@ -274,7 +275,7 @@ export class Gra extends StanMeczu {
   upadek(z: Zaw, s = 2.9) { z.a = { r: "upadek", t: 0, koniec: s }; z.c.celV = 0; z.stun = s; if (this.wl === z) this.wl = null; }
   private krokAkcji(z: Zaw, dt: number) {
     const a = z.a!, c = z.c; a.t += dt; if (a.r === "glowka" && a.skok && a.t >= a.skok.od) { wyskok(c, z.u.skocz, a.skok.vy); a.skok = undefined; }
-    if (a.r === "kop") { const p = a.plan, dx = p ? p.cel[0] - c.p[0] : 0, dz = p ? p.cel[2] - c.p[1] : 0, n = H(dx, dz) || 1, wprost = p ? (dx * c.h[0] + dz * c.h[1]) / n : 1; c.celV = Math.min(c.celV, wprost < 0.3 && !a.zrobione ? 2.2 : a.mocne ? 4.6 : 6.2); if (!a.zrobione && this.faza === "gra") c.h = obrotKopu(z, a, "11", dt); /* tułów obraca się w tempie człowieka (do ok. 550°/s), resztę robi stopa */ if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; if (a.plan) this.uderz(z, a.plan); } }
+    if (a.r === "kop") { const p = a.plan, dx = p ? p.cel[0] - c.p[0] : 0, dz = p ? p.cel[2] - c.p[1] : 0, n = H(dx, dz) || 1, wprost = p ? (dx * c.h[0] + dz * c.h[1]) / n : 1; c.celV = Math.min(c.celV, wprost < 0.3 && !a.zrobione ? 2.2 : a.mocne ? 4.6 : 6.2); if (!a.zrobione && this.faza === "gra") c.h = obrotKopu(z, a, "11", dt); /* tułów obraca się w tempie człowieka (do ok. 550°/s), resztę robi stopa */ if (!a.zrobione && a.t >= a.kontakt) { const gr = a.plan?.styl === "przewrotka" && this.faza === "gra" ? grozna(this, z) : null; a.zrobione = true; if (gr) this.niebezpieczna(z, gr); else if (a.plan) this.uderz(z, a.plan); } }
     else if (a.r === "zwod") { if (a.plan) krokTriku(z, a, dt); else if (a.t < 0.3) { c.cel = [c.p[0] + a.dx * 6, c.p[1] + a.dz * 6]; c.celV = Math.max(3.4, H(c.v[0], c.v[1])); } }
     else if (a.r === "odbior") { if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; this.rozstrzygnijOdbior(z, z === this.ster && this.czl !== null ? 1.3 : 1.02, false); } }
     else if (a.r === "wslizg") { const v = vSlizgu(a); c.v = [c.h[0] * v, c.h[1] * v]; odLezacegoRywala(z, this.zaw); c.cel = [c.p[0] + c.h[0], c.p[1] + c.h[1]]; c.celV = v; if (!a.blok && !a.zrobione && a.t > 0.1 && a.t < a.stop - 0.08 && this.faza === "gra") { const fx = c.p[0] + c.h[0] * 0.8, fz = c.p[1] + c.h[1] * 0.8, o = this.wl; if (H(this.b.p[0] - fx, this.b.p[2] - fz) < 0.7 && this.b.p[1] < 0.6 && !this.trzyma) { a.zrobione = true; this.rozstrzygnijOdbior(z, 2, true); } else if (o && o.sd !== z.sd && H(o.c.p[0] - fx, o.c.p[1] - fz) < 0.5) { a.zrobione = true; if (this.los.szansa(0.6)) this.faul(z, o, true); } } }

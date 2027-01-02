@@ -4,6 +4,7 @@
 // wspólny jest tylko stan (stan.ts — łącze ze sceną i ligą), szkielet kroku i pomocnicza matematyka.
 import { ustawia, zacznijUstawiac } from "../ustawia";
 import { przystan } from "../../emocje/poGwizdku";
+import { grozna } from "../przewrotka";
 import { przeniesRog, ruszRog } from "../rogi";
 import { tempoRzutu } from "../../ruch/bramkarz";
 import { krokTriku, krokZongl, przyjmuje, uciekaGalka, zapowiedzPrzyjecia } from "../../ruch/zwody";
@@ -106,7 +107,7 @@ export class GraHali extends StanMeczu {
   // ——— akcje ciała ———
   upadek(z: Zaw, s = HALA.wstaje.upadek) { z.a = { r: "upadek", t: 0, koniec: s }; z.c.celV = 0; z.stun = s; if (this.wl === z) this.wl = null; }
   private krokAkcji(z: Zaw, dt: number) {
-    const a = z.a!, c = z.c; a.t += dt; if (a.r === "glowka" && a.skok && a.t >= a.skok.od) { wyskok(c, z.u.skocz, a.skok.vy); a.skok = undefined; } if (a.r === "kop") { const p = a.plan, dx = p ? p.cel[0] - c.p[0] : 0, dz = p ? p.cel[2] - c.p[1] : 0, n = H(dx, dz) || 1, w = p ? (dx * c.h[0] + dz * c.h[1]) / n : 1; c.celV = Math.min(c.celV, w < 0.3 && !a.zrobione ? 1.8 : a.mocne ? 4 : 5.8); if (!a.zrobione && this.faza === "gra") c.h = obrotKopu(z, a, "futsal", dt); if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; if (p) uderz(this, z, p); } }
+    const a = z.a!, c = z.c; a.t += dt; if (a.r === "glowka" && a.skok && a.t >= a.skok.od) { wyskok(c, z.u.skocz, a.skok.vy); a.skok = undefined; } if (a.r === "kop") { const p = a.plan, dx = p ? p.cel[0] - c.p[0] : 0, dz = p ? p.cel[2] - c.p[1] : 0, n = H(dx, dz) || 1, w = p ? (dx * c.h[0] + dz * c.h[1]) / n : 1; c.celV = Math.min(c.celV, w < 0.3 && !a.zrobione ? 1.8 : a.mocne ? 4 : 5.8); if (!a.zrobione && this.faza === "gra") c.h = obrotKopu(z, a, "futsal", dt); if (!a.zrobione && a.t >= a.kontakt) { const gr = p?.styl === "przewrotka" && this.faza === "gra" ? grozna(this, z) : null; a.zrobione = true; if (gr) { this.licz("~niebezpieczna gra"); this.dr[z.sd].st.faule++; this.zd.push({ r: "faul", kto: z, ofiara: gr, kartka: 0, karny: false, x: gr.c.p[0], z: gr.c.p[1], posredni: true }, { r: "gwizdek" }); this.przerwa("wolny", gr.sd, gr.c.p[0], gr.c.p[1], 1.6); if (this.nast) this.nast.posredni = true; } else if (p) uderz(this, z, p); } }
     else if (a.r === "zwod") { if (a.plan) krokTriku(z, a, dt); else if (a.t < 0.24) { c.cel = [c.p[0] + a.dx * 5, c.p[1] + a.dz * 5]; c.celV = Math.max(3.4, H(c.v[0], c.v[1])); } } else if (a.r === "odbior") { if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; odbior(this, z); } }
     else if (a.r === "wslizg") { const v = vSlizgu(a); c.v = [c.h[0] * v, c.h[1] * v]; odLezacegoRywala(z, this.zaw); c.celV = 0; slizgTrafia(this, z, a); } else if (a.r === "parada") { const v = a.v * tempoRzutu("futsal", a.rodzaj !== "rzut", a.t); c.v = [c.v[0] * 0.86, a.s * v]; c.cel = [c.p[0], c.p[1]]; c.celV = 0; }
     else if (a.r === "wstaje") { c.celV = 0; const u = kl(a.t / 0.14, 0, 1) * Math.PI * 0.5; c.h = [a.hx * Math.cos(u) + a.dx * Math.sin(u), a.hz * Math.cos(u) + a.dz * Math.sin(u)]; } else if (a.r === "upadek" || a.r === "chwyt") { if (!leciPoPodcieciu(z)) c.celV = Math.min(c.celV, 0.4); }
