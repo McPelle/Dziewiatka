@@ -1,0 +1,149 @@
+diff --git a/gra-menedzer/public3d/mecz3d-nowy/narzedzia/test-tablic.mjs b/gra-menedzer/public3d/mecz3d-nowy/narzedzia/test-tablic.mjs
+index cc0158efa..9ce01362a 100644
+--- a/gra-menedzer/public3d/mecz3d-nowy/narzedzia/test-tablic.mjs
++++ b/gra-menedzer/public3d/mecz3d-nowy/narzedzia/test-tablic.mjs
+@@ -5,6 +5,7 @@
+ //   1. po pierwszym gwizdku WSZYSTKIE narysowane tablice ludzi trafiają na kartę, zanim wiadomo, które są wspólne (naKarcie.ts: __zaWczesnie), a potem idzie zwykły przydział;
+ //   2. mecz 1, 3…: listy trójkątów ludzi i tablice wspólne dla kilku osób mają wrócić w tle; mecz 2, 4…: mecz zamyka się od razu, więc mają wrócić przy zamykaniu;
+ //   3. po zamknięciu i odśmieceniu nie żyje żadna tablica, która została tylko na karcie (wypisane według części: stopy, dłonie, twarz, włosy, buty, ubiór);
++//      i nie ma w pamięci żadnego zamkniętego silnika rysowania (trzymał go wpis „dispose” na rzeczach wspólnych dla wielu meczów, silnik/obraz/sluchaczeKarty.ts);
+ //   4. w następnym meczu nikt nie sięga po brakującą tablicę, nikt nie stoi bez modelu, a każda część każdej osoby ma pełną siatkę (bez pustych list i samych zer).
+ import { bezModelu, bezObrazu, otworz, pominWyjscie, UA } from "./przegladarka.mjs";
+ const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, CO = arg("co", "plaza"), ILE = Number(arg("mecze", "4")), PR = arg("profil", "slaby"), WYMUS = !process.argv.includes("--bez-wymuszenia"), t0 = Date.now(), T = (...x) => console.log(String(Math.round((Date.now() - t0) / 1000)).padStart(4), ...x), zle = [];
+@@ -14,6 +15,8 @@ const s = await otworz({ hash: `profil=${PR}&${HASH}`, ua: UA.iphone, okno: { wi
+ const LUDZIE = `(() => { const W = []; window.__scena?.traverse((x) => { if (!x.isMesh) return; const u = x.userData, L = [x.geometry, u.geoHD, u.geoBaza]; for (const g of [...L]) if (g?.userData?.zrodloP21?.isBufferGeometry) L.push(g.userData.zrodloP21); let k = x; while (k.parent && !k.userData.podOsoba && !k.userData.rig) k = k.parent; for (const g of new Set(L)) if (g?.attributes?.position && (g.attributes.skinIndex || x.isSkinnedMesh)) for (const [n, a0] of [...Object.entries(g.attributes), ...(g.index ? [["lista", g.index]] : [])]) W.push({ o: k.id, cz: u.czesc ?? (x.name || x.type), n, a: a0.isInterleavedBufferAttribute ? a0.data : a0, stala: a0.usage === undefined || a0.usage === 35044 }); }); return W; })()`;
+ /** części, które po przydziale mają mieć kopię w pamięci, a leżą tylko na karcie: listy trójkątów oraz tablice wspólne dla co najmniej dwóch osób */
+ const brakuje = () => p.evaluate((js) => { const W = (0, eval)(js), czyje = new Map(); for (const q of W) { const z = czyje.get(q.a) ?? new Set(); z.add(q.o); czyje.set(q.a, z); } const zl = new Map(); let wsp = 0; const byly = new Set(); for (const q of W) { if (byly.has(q.a) || !(q.n === "lista" || czyje.get(q.a).size > 1)) continue; byly.add(q.a); wsp++; if (window.__tylkoKarta(q.a)) zl.set(`${q.cz}.${q.n}`, (zl.get(`${q.cz}.${q.n}`) ?? 0) + 1); } return { wsp, zl: [...zl] }; }, LUDZIE);
++/** płótna i stan wszystkich silników rysowania, które jeszcze są w pamięci strony */
++const silniki = async () => { const { result: w } = await cdp.send("Runtime.evaluate", { expression: "WebGL2RenderingContext.prototype" }), { objects: o } = await cdp.send("Runtime.queryObjects", { prototypeObjectId: w.objectId }), { result: r } = await cdp.send("Runtime.callFunctionOn", { objectId: o.objectId, returnByValue: true, functionDeclaration: "function () { return this.map((g) => ({ opis: `${g.canvas?.width}×${g.canvas?.height}`, zamkniety: g.isContextLost() })); }" }); for (const q of [o, w]) await cdp.send("Runtime.releaseObject", { objectId: q.objectId }); return r.value; };
+ const spis = (l) => l.sort((a, b) => b[1] - a[1]).slice(0, 14).map(([n, i]) => `${n} ×${i}`).join(", ");
+ for (let i = 1; i <= ILE; i++) {
+   if (i > 1) await p.evaluate((n) => { window.__startSceny = undefined; window.__nastepnyMecz(n); }, i - 1);
+@@ -31,5 +34,6 @@ for (let i = 1; i <= ILE; i++) {
+   await p.waitForTimeout(6000); for (let k = 0; k < 5; k++) { await cdp.send("HeapProfiler.collectGarbage"); await p.waitForTimeout(250); }
+   const z = await p.evaluate(() => { const l = new Map(); let razem = 0; for (const r of window.__kartaSpis) { const a = r.deref(); if (!a) { window.__kartaSpis.delete(r); continue; } razem++; if (window.__tylkoKarta(a)) { const n = window.__etyk.get(a) ?? "?"; l.set(n, (l.get(n) ?? 0) + 1); } } return { razem, l: [...l] }; });
+   T(`   po zamknięciu: żyje ${z.razem} tablic, które bywały na karcie; bez danych ${z.l.length ? spis(z.l) : "żadna"}`); if (z.l.length) zle.push(`po meczu ${i} przeżyły tablice bez danych: ${spis(z.l)}`);
++  const zamk = (await silniki()).filter((q) => q.zamkniety); T(`   zamknięte silniki rysowania w pamięci: ${zamk.length}${zamk.length ? ` (${zamk.map((q) => q.opis).join(", ")})` : ""}`); if (zamk.length) zle.push(`po meczu ${i} zostały w pamięci zamknięte silniki: ${zamk.length}`);
+ }
+ if (s.bledy.length) zle.push(`błędy strony ${s.bledy.length}: ${s.bledy[0]}`); console.log(zle.length ? `✗ TABLICE ${CO}: ${zle.join(" · ")}` : `✓ TABLICE ${CO} ${PR}: ${ILE} mecz(e) z rzędu, także po wymuszonym oddaniu wszystkiego na kartę — niczego nie brakuje`); await s.zamknij(); process.exit(zle.length ? 1 : 0);
+diff --git a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/sluchaczeKarty.ts b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/sluchaczeKarty.ts
+index 58e9158bd..db178ae6d 100644
+--- a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/sluchaczeKarty.ts
++++ b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/sluchaczeKarty.ts
+@@ -1,13 +1,13 @@
+ // three.js dopisuje swoje sprzątanie („dispose”) do każdej rzeczy, którą narysował. Obrazy skóry, włosów i wzorcowy model służą wielu meczom, więc zbierały po jednym takim wpisie na każdy silnik rysowania,
+ // a wpis trzymał ten silnik po jego zamknięciu: płótno, spisy i przez słuchacza płótna całą scenę. Najwięcej ważyły małe portrety ze składów: ich silnik powstaje w trakcie meczu po kilka razy i za każdym
+ // razem zostawał z fryzurami (11 na 11: ok. 19 MB na mecz). Tu wpis prowadzi przez pudełko: dopóki silnik żyje, działa jak dotąd, a gdy silnik oddaje kartę, pudełko jest puste i nic go już nie trzyma.
+-import { EventDispatcher } from "three";
++import { BufferGeometry, EventDispatcher, InstancedMesh, Material, RenderTarget, Texture } from "three";
+ 
+ type Sluchacz = (e: { target: EventDispatcher }) => void; interface Pudelko { f: Sluchacz | null } interface Silnik { pudelka: WeakRef<Pudelko>[] }
+ /** słuchacz three → jego wpis z pudełkiem; słuchacze gry zostają, jakie były */ const wpisy = new WeakMap<Sluchacz, Sluchacz>(), silniki = new WeakMap<object, Silnik>(); /** kto teraz rysuje */ let rysuje: Silnik | null = null, gotowe = false;
+ /** wpis po zamkniętym silniku: pusty, znika przy najbliższej okazji */ const martwy = (f: Sluchacz): boolean => (f as { pudelko?: Pudelko }).pudelko?.f === null;
+ const naWpis = (f: Sluchacz): Sluchacz | null => {
+-  const w = wpisy.get(f); if (w || !rysuje) return w ?? null;
++  const w = wpisy.get(f); if (w || !rysuje || (f as { pudelko?: Pudelko }).pudelko) return w ?? null;
+   const p: Pudelko = { f }, g: Sluchacz = (e) => { if (p.f) p.f(e); else e.target.removeEventListener("dispose" as never, g as never); }; Object.defineProperty(g, "pudelko", { value: p }); rysuje.pudelka.push(new WeakRef(p)); wpisy.set(f, g); return g; };
+ const METODY = ["render", "compile", "compileAsync", "initTexture", "initRenderTarget", "setRenderTarget", "copyTextureToTexture", "copyTextureToTexture3D", "copyFramebufferToTexture"];
+ /** Dla silnika rysowania zaraz po jego powstaniu, zanim cokolwiek narysuje (sceny: three/renderer/utworzRenderer.ts, portrety i miniatury: twarz3d.ts i obraz3d/renderer.ts — wszystkie przez `__sluchaczeKarty`). Przez pudełko idzie tylko to, co dopisuje sam silnik w trakcie rysowania. */
+@@ -15,10 +15,18 @@ export function sluchaczeKarty(r: object): void {
+   if (silniki.has(r)) return; const s: Silnik = { pudelka: [] }, R = r as Record<string, unknown>; silniki.set(r, s);
+   for (const n of METODY) { const m = R[n] as ((...a: unknown[]) => unknown) | undefined; if (typeof m === "function") R[n] = function (this: unknown, ...a: unknown[]) { const byl = rysuje; rysuje = s; try { return m.apply(this, a); } finally { rysuje = byl; } }; }
+   const koniec = R.dispose as (...a: unknown[]) => unknown; R.dispose = function (this: unknown, ...a: unknown[]) { try { return koniec.apply(this, a); } finally { for (const q of s.pudelka) { const p = q.deref(); if (p) p.f = null; } s.pudelka = []; } };
+-  if (gotowe) return; gotowe = true; interface E { addEventListener(t: string, f: Sluchacz): void; removeEventListener(t: string, f: Sluchacz): void; hasEventListener(t: string, f: Sluchacz): boolean; _listeners?: Record<string, Sluchacz[]> }
+-  const P = EventDispatcher.prototype as unknown as E, dodaj = P.addEventListener, usun = P.removeEventListener, ma = P.hasEventListener;
+-  P.addEventListener = function (this: E, t, f) { if (t !== "dispose") return dodaj.call(this, t, f); const L = this._listeners?.dispose; if (L) for (let i = L.length - 1; i >= 0; i--) if (martwy(L[i])) L.splice(i, 1); dodaj.call(this, t, naWpis(f) ?? f); };
+-  P.removeEventListener = function (this: E, t, f) { usun.call(this, t, f); const w = t === "dispose" ? wpisy.get(f) : undefined; if (w) usun.call(this, t, w); };
+-  P.hasEventListener = function (this: E, t, f) { const w = t === "dispose" ? wpisy.get(f) : undefined; return ma.call(this, t, f) || (!!w && ma.call(this, t, w)); };
++  if (!gotowe) { gotowe = true; pudelkaWszedzie(); }
++}
++/** Raz na stronę. Osobno, a nie w sluchaczeKarty(r): te metody zostają na zawsze, a napisane tam pamiętały pierwszy silnik rysowania, czyli cały pierwszy mecz. */
++function pudelkaWszedzie(): void {
++  interface E { addEventListener(t: string, f: Sluchacz): void; removeEventListener(t: string, f: Sluchacz): void; hasEventListener(t: string, f: Sluchacz): boolean; _listeners?: Record<string, Sluchacz[]> }
++  // Siatki (a po otwarciu awatarów i okna 360° także obrazy i materiały) mają własne wersje tych metod: szybkieWczytanie.ts, morfyBezBuforow.ts, zasobyKarty.ts. Powstają wcześniej niż pudełka i wołają prosto
++  // dawną metodę three, więc wpis omijał pudełko: jedna wspólna siatka twarzy (twarzModelu.ts: BUDZIK) trzymała silnik każdego zamkniętego meczu. Dlatego każda klasa z własną metodą dostaje pudełka osobno.
++  for (const K of [EventDispatcher, BufferGeometry, Texture, Material, RenderTarget, InstancedMesh]) {
++    const P = K.prototype as unknown as E, wlasna = (n: keyof E): boolean => K === EventDispatcher || Object.prototype.hasOwnProperty.call(P, n), dodaj = P.addEventListener, usun = P.removeEventListener, ma = P.hasEventListener;
++    if (wlasna("addEventListener")) P.addEventListener = function (this: E, t, f) { if (t !== "dispose") return dodaj.call(this, t, f); const L = this._listeners?.dispose; if (L) for (let i = L.length - 1; i >= 0; i--) if (martwy(L[i])) L.splice(i, 1); dodaj.call(this, t, naWpis(f) ?? f); };
++    if (wlasna("removeEventListener")) P.removeEventListener = function (this: E, t, f) { usun.call(this, t, f); const w = t === "dispose" ? wpisy.get(f) : undefined; if (w) usun.call(this, t, w); };
++    if (wlasna("hasEventListener")) P.hasEventListener = function (this: E, t, f) { const w = t === "dispose" ? wpisy.get(f) : undefined; return ma.call(this, t, f) || (!!w && ma.call(this, t, w)); };
++  }
+ }
+ /* wspólne moduły gry nie znają silnika meczu */ (globalThis as { __sluchaczeKarty?: typeof sluchaczeKarty }).__sluchaczeKarty = sluchaczeKarty;
+diff --git a/gra-menedzer/scripts/jakosc4k/sluchacze.test.ts b/gra-menedzer/scripts/jakosc4k/sluchacze.test.ts
+new file mode 100644
+index 000000000..0816f32d5
+--- /dev/null
++++ b/gra-menedzer/scripts/jakosc4k/sluchacze.test.ts
+@@ -0,0 +1,27 @@
++// npx tsx scripts/jakosc4k/sluchacze.test.ts — zamknięty silnik rysowania niczego nie trzyma (silnik/obraz/sluchaczeKarty.ts); bez przeglądarki, kilka sekund.
++// three.js przy pierwszym rysowaniu dopisuje do siatki, obrazu i materiału nasłuch „dispose”, a ten pamięta swój silnik. Rzeczy wspólne dla wielu meczów prowadzą go przez pudełko, które po zamknięciu silnika jest puste.
++// Trzy miejsca gry zakładają własne wersje tych metod, w kolejności zależnej od tego, co gracz otworzył: mecz od razu po starcie, awatary przed meczem, okno 360° po meczu. Każda kolejność ma osobny proces.
++import { spawnSync } from "node:child_process"; import * as THREE from "three";
++const KOLEJNOSC = { mecz: "mecz od razu po starcie gry", awatary: "awatary przed pierwszym meczem", okno: "okno 360° po pierwszym meczu" }, ktora = process.argv[2] as keyof typeof KOLEJNOSC | undefined;
++type Rzecz = { addEventListener(t: "dispose", f: unknown): void; removeEventListener(t: "dispose", f: unknown): void; hasEventListener(t: "dispose", f: unknown): boolean; dispose(): void; _listeners?: Record<string, unknown[]> };
++async function proba(k: keyof typeof KOLEJNOSC): Promise<number> {
++  const { ZasobyKarty } = await import("../../src/ui/jakosc4k/zasobyKarty"), zle: string[] = [], sprawdz = (w: boolean, opis: string) => { if (!w) zle.push(opis); };
++  if (k === "awatary") new ZasobyKarty();
++  await import("../../src/ui/mecz2/silnik/obraz/szybkieWczytanie"); const { sluchaczeKarty } = await import("../../src/ui/mecz2/silnik/obraz/sluchaczeKarty");
++  const WSPOLNE = { siatka: new THREE.BufferGeometry(), materiał: new THREE.MeshBasicMaterial(), obraz: new THREE.Texture(), cel: new THREE.RenderTarget(4, 4) } as unknown as Record<string, Rzecz>, ile = (o: Rzecz) => o._listeners?.dispose?.length ?? 0, sprzatniete: string[] = [], slady: WeakRef<object>[] = [];
++  /** jak WebGLRenderer: nasłuch powstaje razem z silnikiem i go pamięta, a dopisuje się w trakcie rysowania */
++  const silnik = (nr: number) => { const r = { nr, render() { for (const o of Object.values(WSPOLNE)) o.addEventListener("dispose", na); }, dispose() { /* karta oddana */ } }, na = (e: { target: Rzecz }) => { e.target.removeEventListener("dispose", na); sprzatniete.push(`${r.nr}`); }; sluchaczeKarty(r); return { r, na }; };
++  const mecz = (nr: number) => {
++    const s = silnik(nr); if (k === "okno" && nr === 1) new ZasobyKarty();
++    s.r.render(); s.r.render(); for (const [n, o] of Object.entries(WSPOLNE)) { sprawdz(ile(o) === 1, `mecz ${nr}: ${n} ma ${ile(o)} wpisów zamiast jednego`); sprawdz(o.hasEventListener("dispose", s.na), `mecz ${nr}: ${n} nie pamięta wpisu`); }
++    for (const [n, o] of Object.entries(WSPOLNE)) { sprzatniete.length = 0; o.dispose(); sprawdz(sprzatniete.join() === `${nr}`, `mecz ${nr}: ${n} nie oddał danych żywemu silnikowi (${sprzatniete.join() || "nic"})`); sprawdz(ile(o) === 0, `mecz ${nr}: ${n} po oddaniu ma ${ile(o)} wpisów`); }
++    s.r.render(); s.r.dispose(); slady.push(new WeakRef(s.r)); };
++  for (let nr = 1; nr <= 3; nr++) mecz(nr);
++  for (let i = 0; i < 6; i++) { await new Promise((ok) => setTimeout(ok, 20)); (globalThis as unknown as { gc: () => void }).gc(); }
++  slady.forEach((q, i) => sprawdz(!q.deref(), `zamknięty silnik meczu ${i + 1} został w pamięci`)); console.log(`${zle.length ? "✗" : "✓"} ${KOLEJNOSC[k]}${zle.length ? ": " + zle.slice(0, 8).join(" · ") : ""}`); return zle.length ? 1 : 0;
++}
++if (ktora) void proba(ktora).then((w) => process.exit(w), (e) => { console.error(e); process.exit(1); });
++else {
++  let zle = 0; for (const k of Object.keys(KOLEJNOSC)) { const w = spawnSync(process.execPath, ["--expose-gc", ...process.execArgv, process.argv[1], k], { encoding: "utf8" }); process.stdout.write(w.stdout); if (w.status) { zle++; process.stdout.write(w.stderr.slice(0, 1500)); } }
++  console.log(zle ? `✗ SŁUCHACZE: ${zle} z 3 kolejności trzyma zamknięte silniki` : "✓ SŁUCHACZE: w każdej kolejności zamknięty silnik znika z pamięci, a żywy sprząta jak dotąd"); process.exit(zle ? 1 : 0);
++}
+diff --git a/gra-menedzer/src/ui/mecz2/silnik/obraz/sluchaczeKarty.ts b/gra-menedzer/src/ui/mecz2/silnik/obraz/sluchaczeKarty.ts
+index 58e9158bd..db178ae6d 100644
+--- a/gra-menedzer/src/ui/mecz2/silnik/obraz/sluchaczeKarty.ts
++++ b/gra-menedzer/src/ui/mecz2/silnik/obraz/sluchaczeKarty.ts
+@@ -1,13 +1,13 @@
+ // three.js dopisuje swoje sprzątanie („dispose”) do każdej rzeczy, którą narysował. Obrazy skóry, włosów i wzorcowy model służą wielu meczom, więc zbierały po jednym takim wpisie na każdy silnik rysowania,
+ // a wpis trzymał ten silnik po jego zamknięciu: płótno, spisy i przez słuchacza płótna całą scenę. Najwięcej ważyły małe portrety ze składów: ich silnik powstaje w trakcie meczu po kilka razy i za każdym
+ // razem zostawał z fryzurami (11 na 11: ok. 19 MB na mecz). Tu wpis prowadzi przez pudełko: dopóki silnik żyje, działa jak dotąd, a gdy silnik oddaje kartę, pudełko jest puste i nic go już nie trzyma.
+-import { EventDispatcher } from "three";
++import { BufferGeometry, EventDispatcher, InstancedMesh, Material, RenderTarget, Texture } from "three";
+ 
+ type Sluchacz = (e: { target: EventDispatcher }) => void; interface Pudelko { f: Sluchacz | null } interface Silnik { pudelka: WeakRef<Pudelko>[] }
+ /** słuchacz three → jego wpis z pudełkiem; słuchacze gry zostają, jakie były */ const wpisy = new WeakMap<Sluchacz, Sluchacz>(), silniki = new WeakMap<object, Silnik>(); /** kto teraz rysuje */ let rysuje: Silnik | null = null, gotowe = false;
+ /** wpis po zamkniętym silniku: pusty, znika przy najbliższej okazji */ const martwy = (f: Sluchacz): boolean => (f as { pudelko?: Pudelko }).pudelko?.f === null;
+ const naWpis = (f: Sluchacz): Sluchacz | null => {
+-  const w = wpisy.get(f); if (w || !rysuje) return w ?? null;
++  const w = wpisy.get(f); if (w || !rysuje || (f as { pudelko?: Pudelko }).pudelko) return w ?? null;
+   const p: Pudelko = { f }, g: Sluchacz = (e) => { if (p.f) p.f(e); else e.target.removeEventListener("dispose" as never, g as never); }; Object.defineProperty(g, "pudelko", { value: p }); rysuje.pudelka.push(new WeakRef(p)); wpisy.set(f, g); return g; };
+ const METODY = ["render", "compile", "compileAsync", "initTexture", "initRenderTarget", "setRenderTarget", "copyTextureToTexture", "copyTextureToTexture3D", "copyFramebufferToTexture"];
+ /** Dla silnika rysowania zaraz po jego powstaniu, zanim cokolwiek narysuje (sceny: three/renderer/utworzRenderer.ts, portrety i miniatury: twarz3d.ts i obraz3d/renderer.ts — wszystkie przez `__sluchaczeKarty`). Przez pudełko idzie tylko to, co dopisuje sam silnik w trakcie rysowania. */
+@@ -15,10 +15,18 @@ export function sluchaczeKarty(r: object): void {
+   if (silniki.has(r)) return; const s: Silnik = { pudelka: [] }, R = r as Record<string, unknown>; silniki.set(r, s);
+   for (const n of METODY) { const m = R[n] as ((...a: unknown[]) => unknown) | undefined; if (typeof m === "function") R[n] = function (this: unknown, ...a: unknown[]) { const byl = rysuje; rysuje = s; try { return m.apply(this, a); } finally { rysuje = byl; } }; }
+   const koniec = R.dispose as (...a: unknown[]) => unknown; R.dispose = function (this: unknown, ...a: unknown[]) { try { return koniec.apply(this, a); } finally { for (const q of s.pudelka) { const p = q.deref(); if (p) p.f = null; } s.pudelka = []; } };
+-  if (gotowe) return; gotowe = true; interface E { addEventListener(t: string, f: Sluchacz): void; removeEventListener(t: string, f: Sluchacz): void; hasEventListener(t: string, f: Sluchacz): boolean; _listeners?: Record<string, Sluchacz[]> }
+-  const P = EventDispatcher.prototype as unknown as E, dodaj = P.addEventListener, usun = P.removeEventListener, ma = P.hasEventListener;
+-  P.addEventListener = function (this: E, t, f) { if (t !== "dispose") return dodaj.call(this, t, f); const L = this._listeners?.dispose; if (L) for (let i = L.length - 1; i >= 0; i--) if (martwy(L[i])) L.splice(i, 1); dodaj.call(this, t, naWpis(f) ?? f); };
+-  P.removeEventListener = function (this: E, t, f) { usun.call(this, t, f); const w = t === "dispose" ? wpisy.get(f) : undefined; if (w) usun.call(this, t, w); };
+-  P.hasEventListener = function (this: E, t, f) { const w = t === "dispose" ? wpisy.get(f) : undefined; return ma.call(this, t, f) || (!!w && ma.call(this, t, w)); };
++  if (!gotowe) { gotowe = true; pudelkaWszedzie(); }
++}
++/** Raz na stronę. Osobno, a nie w sluchaczeKarty(r): te metody zostają na zawsze, a napisane tam pamiętały pierwszy silnik rysowania, czyli cały pierwszy mecz. */
++function pudelkaWszedzie(): void {
++  interface E { addEventListener(t: string, f: Sluchacz): void; removeEventListener(t: string, f: Sluchacz): void; hasEventListener(t: string, f: Sluchacz): boolean; _listeners?: Record<string, Sluchacz[]> }
++  // Siatki (a po otwarciu awatarów i okna 360° także obrazy i materiały) mają własne wersje tych metod: szybkieWczytanie.ts, morfyBezBuforow.ts, zasobyKarty.ts. Powstają wcześniej niż pudełka i wołają prosto
++  // dawną metodę three, więc wpis omijał pudełko: jedna wspólna siatka twarzy (twarzModelu.ts: BUDZIK) trzymała silnik każdego zamkniętego meczu. Dlatego każda klasa z własną metodą dostaje pudełka osobno.
++  for (const K of [EventDispatcher, BufferGeometry, Texture, Material, RenderTarget, InstancedMesh]) {
++    const P = K.prototype as unknown as E, wlasna = (n: keyof E): boolean => K === EventDispatcher || Object.prototype.hasOwnProperty.call(P, n), dodaj = P.addEventListener, usun = P.removeEventListener, ma = P.hasEventListener;
++    if (wlasna("addEventListener")) P.addEventListener = function (this: E, t, f) { if (t !== "dispose") return dodaj.call(this, t, f); const L = this._listeners?.dispose; if (L) for (let i = L.length - 1; i >= 0; i--) if (martwy(L[i])) L.splice(i, 1); dodaj.call(this, t, naWpis(f) ?? f); };
++    if (wlasna("removeEventListener")) P.removeEventListener = function (this: E, t, f) { usun.call(this, t, f); const w = t === "dispose" ? wpisy.get(f) : undefined; if (w) usun.call(this, t, w); };
++    if (wlasna("hasEventListener")) P.hasEventListener = function (this: E, t, f) { const w = t === "dispose" ? wpisy.get(f) : undefined; return ma.call(this, t, f) || (!!w && ma.call(this, t, w)); };
++  }
+ }
+ /* wspólne moduły gry nie znają silnika meczu */ (globalThis as { __sluchaczeKarty?: typeof sluchaczeKarty }).__sluchaczeKarty = sluchaczeKarty;

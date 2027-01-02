@@ -282,4 +282,11 @@ Połowy map fałd ubrań sztabu (ok. 5 MB w zbliżeniach) nie ma: na zdjęciu zn
 
 Próba krótka (`pam6`), po pierwszej łatce → po obu: 5. minuta 232 → 199 MB, spokojna gra 231 → 199, po 40 zbliżeniach pod rząd 348 → 313, 75 s później 230 → 200; 0 błędów strony. Razem od początku: 252/259/376/264 → 199/199/313/200. Pełnego meczu po obu łatkach jeszcze nie było; z pomiaru 434 MB w 55. minucie wychodzi po odjęciu kształtów i reszty ok. 380. Zdjęcia: `docs/zrzuty/grafika-230/54-sredni-rezerwa-przed-po.jpg`.
 
+**Zamknięty mecz zostawał w pamięci strony: łatka `docs/latki/230-zamkniety-silnik.patch` (2.01.2027, na cb7430b1d).** Czerwony `test-tablic` w hali: po meczu żyły tablice włosów leżące tylko na karcie, której już nie ma. Migawka pamięci pokazała dwa całe silniki rysowania z zamkniętych meczów. three.js dopisuje do każdej narysowanej rzeczy nasłuch „dispose”, a ten pamięta silnik. `sluchaczeKarty.ts` prowadzi go przez pudełko opróżniane po meczu, ale miało dwie dziury:
+
+- Siatki mają własną wersję tej metody (`szybkieWczytanie`, `morfyBezBuforow`), założoną wcześniej i wołającą prosto starą, więc pudełko je omijało. Trzymała wspólna siatka twarzy `BUDZIK`. Gdy gracz przed meczem obejrzał awatary, to samo dotyczyło obrazów i materiałów (`zasobyKarty`).
+- Metody napisane wewnątrz `sluchaczeKarty(r)` pamiętały pierwszy silnik na zawsze.
+
+Po łatce w hali po każdym z czterech meczów jest w pamięci 0 zamkniętych silników. Pilnują tego `test-tablic.mjs` (liczy silniki) i `npx tsx scripts/jakosc4k/sluchacze.test.ts` (3 s, trzy kolejności: mecz od razu, awatary przed meczem, okno 360° po meczu; bez łatki wszystkie trzy czerwone).
+
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
