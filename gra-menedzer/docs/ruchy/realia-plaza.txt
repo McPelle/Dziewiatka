@@ -5,7 +5,7 @@ bez-muru | Przy wolnym nie ma muru, przed piłką zostaje wolny pas | PLA13 | ki
 sfaulowany | Wolnego i karnego wykonuje sfaulowany | PLA13 | kilkanaście | każdy | J | 2.3.0
 kopczyk | Zawodnik usypuje stopą lub piłką kopczyk i stawia na nim piłkę | PLA13, PLA14, PLA17 | kilkanaście | każdy | U✓ | 2.4.0
 piasek-stopy | W przerwie w grze strzepuje piasek ze stopy, z ud i spodenek | PLA4 | kilkanaście | każdy | B✓ | 2.4.0
-udawany-strzal | Przy wolnym wolno udawać strzał | PLA13 | 1–3 | każdy | B | 2.4.0
+udawany-strzal | Przy wolnym wykonawca robi zamach, zatrzymuje nogę nad piłką, cofa się o krok i dopiero strzela | PLA13 | 1–3 | każdy | B✓ | 2.4.0
 obie-stopy | Wolny rozpoczęty podbiciem piłki obiema stopami | PLA13 | 1–2 | od Ekstraklasy | B | 2.4.0
 ochrona | Kto dotknie piłki albo osoby w trakcie przewrotki, powoduje wolny lub karny | PLA12 | 1–2 | każdy | B✓ | 2.4.0
 skok-obroncy | Obrońca wolno mu skoczyć, byle bez obrotu i bez ruchu do rywala | PLA12, BK2 | 7,6 bloków | każdy | B✓ | 2.4.0

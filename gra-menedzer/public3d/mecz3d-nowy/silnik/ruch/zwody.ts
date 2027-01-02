@@ -5,7 +5,7 @@ import { doNogi } from "../gra/ruch";
 import type { Akcja, Plan, StanMeczu, Zaw } from "../gra/stan";
 import { chwilaKopu, naTorze, wystawSobie } from "./dojazd";
 import { Los } from "./skladacz";
-import { pilkaTriku, planTriku, PODBICIA, podbiciaIds, TRIKI, wagaPodbicia, wTorze, wysPodbicia, type PlanTriku } from "./triki";
+import { pilkaTriku, planTriku, PODBICIA, podbiciaIds, TRIKI, wagaPodbicia, wTorze, wysPodbicia, wzorTriku, type PlanTriku } from "./triki";
 import type { Dysc } from "./wybor";
 import { wybierzDotyk, wybierzPrzyjecie, zasiegDotyku, type PlanZongl } from "./zongl";
 
@@ -32,7 +32,7 @@ export function krokTriku(z: Zaw, a: Zwod, dt: number): void { const P = a.plan!
 /** Piłka w triku: prędkość, z którą za `dt` będzie tam, gdzie każe plan. Zwraca true w chwili dotknięcia (dźwięk, licznik). */
 export function pilkaWTriku(g: StanMeczu, z: Zaw, a: Zwod, dt: number, max = 15): boolean { const P = a.plan!, hx = a.hx!, hz = a.hz!, c = z.c, w = wTorze(P, a.t), q = pilkaTriku(P, a.t + dt), l = q[0] - w[0], f = q[1] - w[1], b = g.b; let vx = (c.p[0] + hz * l + hx * f - b.p[0]) / dt, vz = (c.p[1] - hx * l + hz * f - b.p[2]) / dt; const n = H(vx, vz); if (n > max) { vx *= max / n; vz *= max / n; } b.v = [vx, Math.min(0, b.v[1]), vz]; return P.dot.some((d) => a.t >= d.t && a.t - dt < d.t); }
 /** Piłka odsłonięta: wtedy najłatwiej ją zabrać. */ export const odslonieta = (a: Zwod): boolean => !!a.plan && Math.abs(a.t - a.plan.ryzyko) < 0.1;
-/** Nazwa rodziny triku do statystyk, treningu i komentarza. */ export const rodzinaTriku = (P: PlanTriku): string => (TRIKI[P.id] ?? PODBICIA[P.id]).rodz;
+/** Nazwa rodziny triku do statystyk, treningu i komentarza. */ export const rodzinaTriku = (P: PlanTriku): string => wzorTriku(P.id).rodz;
 
 // ——— piłka w powietrzu: podbicie z podłoża i żonglerka ———
 /** Rywal przy zawodniku: miejsce względem ciała [w lewo, do przodu] i jak bardzo przeszkadza 0..1. */
