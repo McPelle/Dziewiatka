@@ -4,13 +4,13 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 
 | | 11 na 11 | Futsal | Plaża |
 |---|---|---|---|
-| razem na liście | 48 | 48 | 44 |
+| razem na liście | 48 | 48 | 46 |
 | już w grze (zostaje) | 22 | 24 | 18 |
-| 2.4.0: nowe + urealnione | 9 + 8 | 8 + 9 | 10 + 12 |
+| 2.4.0: nowe + urealnione | 9 + 8 | 8 + 9 | 12 + 12 |
 | 2.5.0: nowe + urealnione | 5 + 2 | 5 + 1 | 4 + 0 |
 | 2.6.0: nowe + urealnione | 1 + 0 | 0 + 0 | 0 + 0 |
 | 2.7.0: nowe + urealnione | 1 + 0 | 1 + 0 | 0 + 0 |
-| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 4 + 2 | 6 + 4 |
+| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 4 + 2 | 8 + 4 |
 
 ## 11 na 11
 
@@ -148,7 +148,9 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Zamiast linii wyobrażone linie i dziesięć chorągiewek: czerwone i żółte | [PLA 1](#pla) | cały mecz | każdy | JEST | jest |
 | Linie z taśmy szerokości 10 cm, najlepiej niebieskiej | [PLA 1](#pla) | cały mecz | każdy | JEST | jest |
 | Taśma linii wykopana z piasku: ktoś ją poprawia | [PLA 1](#pla) | kilka | każdy | BRAK | 2.5.0 |
-| Piasek w oczach: woda z butelki, pomaga kolega | [PLA 5](#pla) | raz na kilka meczów | każdy | BRAK | 2.4.0 |
+| Piasek w oczach: trze je, podbiega do bidonu za bramką i płucze wodą | [PLA 5](#pla) | raz na kilka meczów | każdy | NOWE, zrobione | 2.4.0 |
+| Przed trzecią tercją drugi rzut monetą: kto wygra, wybiera bramkę | [PLA 8](#pla) | 1 | każdy | BRAK | 2.4.0 |
+| Bidony z wodą stoją za bramkami; bramkarz pije, gdy gra stoi | [PLA 5](#pla) | cały mecz | każdy | NOWE, zrobione | 2.4.0 |
 | Piasek równany przed meczem i w przerwach | [PLA 1](#pla) | 3 | każdy | BRAK | 2.4.0 |
 | Ślady stóp i dołki zostają do końca tercji i zmieniają toczenie piłki | [PBS 26](#pbs) | cały mecz | każdy | UREALNIĆ | 2.4.0 |
 | Po czerwonej dwie minuty w osłabieniu albo do gola | [PLA 3](#pla) | 0,2 | każdy | JEST | jest |

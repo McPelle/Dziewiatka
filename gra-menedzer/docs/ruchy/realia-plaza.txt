@@ -24,7 +24,9 @@ srodek-strzal | Rozpoczęcie: dotknięcie, podbicie i od razu strzał | SF1 | 2�
 choragiewki | Zamiast linii wyobrażone linie i dziesięć chorągiewek: czerwone i żółte | PLA1 | cały mecz | każdy | J | 2.3.0
 tasma | Linie z taśmy szerokości 10 cm, najlepiej niebieskiej | PLA1 | cały mecz | każdy | J | 2.3.0
 tasma-poprawka | Taśma linii wykopana z piasku: ktoś ją poprawia | PLA1 | kilka | każdy | B | 2.5.0
-piasek-oczy | Piasek w oczach: woda z butelki, pomaga kolega | PLA5 | raz na kilka meczów | każdy | B | 2.4.0
+piasek-oczy | Piasek w oczach: trze je, podbiega do bidonu za bramką i płucze wodą | PLA5 | raz na kilka meczów | każdy | B✓ | 2.4.0
+moneta-trzecia | Przed trzecią tercją drugi rzut monetą: kto wygra, wybiera bramkę | PLA8 | 1 | każdy | B | 2.4.0
+bidony-bramka | Bidony z wodą stoją za bramkami; bramkarz pije, gdy gra stoi | PLA5 | cały mecz | każdy | B✓ | 2.4.0
 rowny-piasek | Piasek równany przed meczem i w przerwach | PLA1 | 3 | każdy | B | 2.4.0
 slady | Ślady stóp i dołki zostają do końca tercji i zmieniają toczenie piłki | PBS26 | cały mecz | każdy | U | 2.4.0
 dwie-minuty | Po czerwonej dwie minuty w osłabieniu albo do gola | PLA3 | 0,2 | każdy | J | 2.3.0
