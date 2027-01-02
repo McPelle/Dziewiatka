@@ -256,7 +256,7 @@ export class OdgrywaczGra implements Boisko {
     for (const [id, c] of this.sedziowie) { krokCiala(c, dt); const p = this.intencjeSedziow.get(id)?.ruch.patrz; if (p) { const x = p[0] - c.p[0], z = p[1] - c.p[1], n = Math.hypot(x, z); if (n > 0.5) obrocKu(c, x / n, z / n, Math.min(1, 6 * dt)); } if (this.nagrywaj && !this.nagranieStoi) this.zapisS.zapisz(this.t, id, c); }
     if (this.nagrywaj) this.krokStrojow();
     if (this.nagrywaj) { const m = this.o.m, r = this.przewagaGoli(); chwilaMeczu.t = this.t; chwilaMeczu.zd = this.zdarzenia; chwilaMeczu.koniec = !m.koniec ? -1 : this.wygralSerie !== null && this.wygralSerie !== undefined ? this.wygralSerie : r > 0 ? 0 : r < 0 ? 1 : 2; } /* twarze (emocje/twarze.ts) */
-    if (this.nagrywaj && g.n % 12 === 0) this.kontaktyCial(); this.przerwy.krok(dt); if (this.nagrywaj && !this.o.mala) this.ludzie.krok(dt); if (this.chceKoniec && !this.koniecGotowy) { const m = this.o.m, kon = (m.polowa === 2 || m.polowa === 4) && !(m.puchar && !m.puchar.remis && this.przewagaGoli() === 0); if (this.przerwy.koniecOkresu(kon)) this.koniecGotowy = true; }
+    if (this.nagrywaj && g.n % 12 === 0) this.kontaktyCial(); this.przerwy.krok(dt); if (this.nagrywaj && this.ludzie.zywi) this.ludzie.krok(dt); if (this.chceKoniec && !this.koniecGotowy) { const m = this.o.m, kon = (m.polowa === 2 || m.polowa === 4) && !(m.puchar && !m.puchar.remis && this.przewagaGoli() === 0); if (this.przerwy.koniecOkresu(kon)) this.koniecGotowy = true; }
   }
 
   // ——— zdarzenia silnika → scena i zapis meczu ———
