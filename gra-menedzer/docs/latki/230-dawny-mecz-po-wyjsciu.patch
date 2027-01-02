@@ -1,0 +1,240 @@
+diff --git a/gra-menedzer/scripts/jakosc4k/sluchacze.test.ts b/gra-menedzer/scripts/jakosc4k/sluchacze.test.ts
+index 0816f32d5..e1c94a62a 100644
+--- a/gra-menedzer/scripts/jakosc4k/sluchacze.test.ts
++++ b/gra-menedzer/scripts/jakosc4k/sluchacze.test.ts
+@@ -1,13 +1,14 @@
+ // npx tsx scripts/jakosc4k/sluchacze.test.ts — zamknięty silnik rysowania niczego nie trzyma (silnik/obraz/sluchaczeKarty.ts); bez przeglądarki, kilka sekund.
+ // three.js przy pierwszym rysowaniu dopisuje do siatki, obrazu i materiału nasłuch „dispose”, a ten pamięta swój silnik. Rzeczy wspólne dla wielu meczów prowadzą go przez pudełko, które po zamknięciu silnika jest puste.
+-// Trzy miejsca gry zakładają własne wersje tych metod, w kolejności zależnej od tego, co gracz otworzył: mecz od razu po starcie, awatary przed meczem, okno 360° po meczu. Każda kolejność ma osobny proces.
+-import { spawnSync } from "node:child_process"; import * as THREE from "three";
+-const KOLEJNOSC = { mecz: "mecz od razu po starcie gry", awatary: "awatary przed pierwszym meczem", okno: "okno 360° po pierwszym meczu" }, ktora = process.argv[2] as keyof typeof KOLEJNOSC | undefined;
++// Trzy miejsca gry zakładają własne wersje tych metod, w kolejności zależnej od tego, co gracz otworzył: mecz od razu po starcie, awatary przed meczem (pudełka powstają z ich silnikiem albo dopiero z meczem), okno 360° po meczu. Każda kolejność ma osobny proces.
++import { spawnSync } from "node:child_process"; import fs from "node:fs"; import path from "node:path"; import * as THREE from "three";
++/** silnik nowego meczu: włożony do gry (wydanie) albo jeszcze w swoim katalogu (źródła) */ const OBRAZ = fs.existsSync(path.join(__dirname, "../../src/ui/mecz2/silnik/obraz")) ? "../../src/ui/mecz2/silnik/obraz" : "../../public3d/mecz3d-nowy/silnik/obraz";
++const KOLEJNOSC = { mecz: "mecz od razu po starcie gry", awatary: "awatary przed pierwszym meczem, pudełka dopiero z meczem", portrety: "pudełka od pierwszych awatarów, spis tablic i mecz po nich", okno: "okno 360° po pierwszym meczu" }, ktora = process.argv[2] as keyof typeof KOLEJNOSC | undefined;
+ type Rzecz = { addEventListener(t: "dispose", f: unknown): void; removeEventListener(t: "dispose", f: unknown): void; hasEventListener(t: "dispose", f: unknown): boolean; dispose(): void; _listeners?: Record<string, unknown[]> };
+ async function proba(k: keyof typeof KOLEJNOSC): Promise<number> {
+   const { ZasobyKarty } = await import("../../src/ui/jakosc4k/zasobyKarty"), zle: string[] = [], sprawdz = (w: boolean, opis: string) => { if (!w) zle.push(opis); };
+-  if (k === "awatary") new ZasobyKarty();
+-  await import("../../src/ui/mecz2/silnik/obraz/szybkieWczytanie"); const { sluchaczeKarty } = await import("../../src/ui/mecz2/silnik/obraz/sluchaczeKarty");
++  if (k === "awatary") new ZasobyKarty(); if (k === "portrety") { const { sluchaczeKarty: pudelka } = await import(`${OBRAZ}/sluchaczeKarty`); pudelka({ render() { /* awatar */ }, dispose() { /* karta oddana */ } }); new ZasobyKarty(); }
++  await import(`${OBRAZ}/szybkieWczytanie`); const { sluchaczeKarty } = await import(`${OBRAZ}/sluchaczeKarty`);
+   const WSPOLNE = { siatka: new THREE.BufferGeometry(), materiał: new THREE.MeshBasicMaterial(), obraz: new THREE.Texture(), cel: new THREE.RenderTarget(4, 4) } as unknown as Record<string, Rzecz>, ile = (o: Rzecz) => o._listeners?.dispose?.length ?? 0, sprzatniete: string[] = [], slady: WeakRef<object>[] = [];
+   /** jak WebGLRenderer: nasłuch powstaje razem z silnikiem i go pamięta, a dopisuje się w trakcie rysowania */
+   const silnik = (nr: number) => { const r = { nr, render() { for (const o of Object.values(WSPOLNE)) o.addEventListener("dispose", na); }, dispose() { /* karta oddana */ } }, na = (e: { target: Rzecz }) => { e.target.removeEventListener("dispose", na); sprzatniete.push(`${r.nr}`); }; sluchaczeKarty(r); return { r, na }; };
+@@ -23,5 +24,5 @@ async function proba(k: keyof typeof KOLEJNOSC): Promise<number> {
+ if (ktora) void proba(ktora).then((w) => process.exit(w), (e) => { console.error(e); process.exit(1); });
+ else {
+   let zle = 0; for (const k of Object.keys(KOLEJNOSC)) { const w = spawnSync(process.execPath, ["--expose-gc", ...process.execArgv, process.argv[1], k], { encoding: "utf8" }); process.stdout.write(w.stdout); if (w.status) { zle++; process.stdout.write(w.stderr.slice(0, 1500)); } }
+-  console.log(zle ? `✗ SŁUCHACZE: ${zle} z 3 kolejności trzyma zamknięte silniki` : "✓ SŁUCHACZE: w każdej kolejności zamknięty silnik znika z pamięci, a żywy sprząta jak dotąd"); process.exit(zle ? 1 : 0);
++  console.log(zle ? `✗ SŁUCHACZE: ${zle} z ${Object.keys(KOLEJNOSC).length} kolejności trzyma zamknięte silniki` : "✓ SŁUCHACZE: w każdej kolejności zamknięty silnik znika z pamięci, a żywy sprząta jak dotąd"); process.exit(zle ? 1 : 0);
+ }
+diff --git a/gra-menedzer/scripts/jakosc4k/zamknietyMecz.test.ts b/gra-menedzer/scripts/jakosc4k/zamknietyMecz.test.ts
+new file mode 100644
+index 000000000..c48862878
+--- /dev/null
++++ b/gra-menedzer/scripts/jakosc4k/zamknietyMecz.test.ts
+@@ -0,0 +1,42 @@
++// npx tsx scripts/jakosc4k/zamknietyMecz.test.ts — zamknięty mecz niczego nie trzyma: moduły, które dostają silnik rysowania. Bez przeglądarki, kilka sekund.
++// Zmienna modułu żyje tak długo jak gra. Zapamiętany w niej silnik (policja konna, kon3d.ts) trzymał po wyjściu cały zamknięty mecz: w dawnym meczu z końmi strona miała po wyjściu 785 MB zamiast ok. 300.
++// Całą grę w przeglądarce (awatary → mecz → wyjście → okno 360° → mecz) sprawdza public3d/mecz3d-nowy/narzedzia/wyciek-gry.mjs, dla dawnego i nowego meczu.
++import { spawnSync } from "node:child_process"; import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url"; import ts from "typescript";
++const GRA = path.resolve(__dirname, "../.."), SRC = path.join(GRA, "src"), /** nowy mecz jest włożony do gry (wydanie); w źródłach przed włożeniem pudełka dokłada dopiero laty.mjs, więc pliki czytamy już z łatami */ WLOZONY = fs.existsSync(path.join(SRC, "ui/mecz2/silnik/obraz/sluchaczeKarty.ts"));
++/** Kto może mieć silnik w zmiennej modułu i dlaczego: własny silnik tego modułu (sam go zamyka i zeruje) albo uchwyt puszczany od razu po użyciu. */
++const WOLNO: Record<string, string> = {
++  "src/ui/obraz3d/renderer.ts: r": "własny silnik miniatur i awatarów, zamykany w tym pliku", "src/ui/three/twarz3d.ts: silnik": "własny silnik portretów, zamykany w tym pliku", "src/ui/stroj360/scena360.ts: wspolny": "własny silnik okna 360°, zamykany w tym pliku",
++  "src/ui/obraz3d/renderer.ts: otocz": "światło tego samego własnego silnika, zerowane razem z nim", "src/ui/three/stroj3d.ts: silnik": "pożyczony silnik miniatur, zerowany przy jego zamknięciu (poZwolnieniu)",
++  "src/ui/three/debugSilnika.ts: uchwyt": "tylko audyt włączony ręcznie (dz_silnik = 1), w grze zawsze pusty", "src/ui/three/twarzSkora4k.ts: karta": "czeka na mapy skóry; puszczana po ich wczytaniu i po błędzie",
++};
++/** próby w osobnym procesie (`--expose-gc`, świeże moduły) */
++const PROBY: Record<string, () => Promise<string>> = {
++  "policja konna nie pamięta silnika rysowania": async () => {
++    const { ustawRendererKoni } = await import("../../src/ui/three/kon3d"); const slad = (() => { const r = { extensions: { has: () => false, get: () => null } }; ustawRendererKoni(r as never); return new WeakRef(r); })();
++    for (let i = 0; i < 6; i++) { await new Promise((ok) => setTimeout(ok, 20)); (globalThis as unknown as { gc: () => void }).gc(); } return slad.deref() ? "silnik został w module kon3d.ts" : ""; },
++  ...Object.fromEntries((WLOZONY ? [["miniatury i awatary", "obraz3d/renderer"], ["portrety", "three/twarz3d"], ["sceny", "three/renderer/utworzRenderer"], ["okno 360°", "stroj360/scena360"]] : []).map(([co, plik]) => [`${co}: pudełka słuchaczy są od razu, bez wczytania meczu`, async () => { await import(`../../src/ui/${plik}`); return typeof (globalThis as { __sluchaczeKarty?: unknown }).__sluchaczeKarty === "function" ? "" : `samo ${plik}.ts nie wczytuje sluchaczeKarty.ts`; }])),
++};
++function pliki(k: string, w: string[] = []): string[] { for (const d of fs.readdirSync(k, { withFileTypes: true })) { const p = path.join(k, d.name); if (d.isDirectory()) pliki(p, w); else if (/\.tsx?$/.test(d.name)) w.push(p); } return w; }
++async function kod(): Promise<string[]> {
++  const zle: string[] = [], uzyte = new Set<string>(), L = WLOZONY ? null : ((await import(pathToFileURL(path.join(GRA, "public3d/mecz3d-nowy/podlaczenie/laty.mjs")).href)) as { LATY: Record<string, unknown>; naloz(n: string, t: string): string });
++  for (const p of pliki(SRC)) {
++    const n = path.relative(GRA, p).split(path.sep).join("/"), t0 = fs.readFileSync(p, "utf8"), t = L?.LATY[n] ? L.naloz(n, t0) : t0;
++    if (/\bodpnijScene = useRef/.test(t) && !/odpnijScene\.current\?\.\(\); odpnijScene\.current = null; \}, \[\]\)/.test(t)) zle.push(`${n}: po wyjściu z meczu odpnijScene zostaje pełne — zapamiętany przycisk ekranu trzyma wtedy całą scenę`);
++    if (!/\bWebGLRenderer\b/.test(t)) continue;
++    const f = ts.createSourceFile(n, t, ts.ScriptTarget.Latest, true, p.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
++    /** typy tego pliku, które mają w sobie silnik */ const typy = new Set<string>(); for (const s of f.statements) if ((ts.isInterfaceDeclaration(s) || ts.isTypeAliasDeclaration(s)) && /\bWebGLRenderer\b/.test(s.getText())) typy.add(s.name.text);
++    const maSilnik = (q: ts.TypeNode): boolean => { const x = q.getText(); if (ts.isFunctionTypeNode(q) || /^(WeakRef|WeakMap|WeakSet)</.test(x)) return false; if (ts.isUnionTypeNode(q)) return q.types.some(maSilnik); if (ts.isParenthesizedTypeNode(q)) return maSilnik(q.type); return /\bWebGLRenderer\b/.test(x) || [...typy].some((y) => new RegExp(`\\b${y}\\b`).test(x)); };
++    for (const s of f.statements) if (ts.isVariableStatement(s)) for (const d of s.declarationList.declarations) { const naj = d.initializer && ts.isNewExpression(d.initializer) ? d.initializer.typeArguments?.filter(() => !/^Weak/.test((d.initializer as ts.NewExpression).expression.getText())) ?? [] : []; if (!((d.type && maSilnik(d.type)) || naj.some(maSilnik))) continue; const k = `${n}: ${d.name.getText()}`; if (WOLNO[k]) uzyte.add(k); else zle.push(`${k} — zmienna modułu z silnikiem rysowania; zapamiętaj tylko to, co z niego potrzebne, albo dopisz własny silnik do WOLNO`); }
++    let tworzy = false; const idz = (q: ts.Node): void => { if (ts.isNewExpression(q) && /(^|\.)WebGLRenderer$/.test(q.expression.getText())) tworzy = true; ts.forEachChild(q, idz); }; idz(f);
++    if (tworzy) { const wczytuje = f.statements.some((s) => ts.isImportDeclaration(s) && /\/sluchaczeKarty["']$/.test(s.moduleSpecifier.getText())), wola = /[^"/\w]sluchaczeKarty\(|__sluchaczeKarty\?\.\(/.test(t); if (!wczytuje || !wola) zle.push(`${n}: tworzy silnik rysowania bez pudełek (${wczytuje ? "" : "brak importu sluchaczeKarty.ts"}${!wczytuje && !wola ? ", " : ""}${wola ? "" : "brak wywołania zaraz po powstaniu"})`); }
++  }
++  for (const k of Object.keys(WOLNO)) if (!uzyte.has(k)) zle.push(`${k} — jest na liście WOLNO, a w kodzie już go nie ma`); return zle;
++}
++const ktora = process.argv[2];
++if (ktora) void PROBY[ktora]().then((w) => { if (w) console.log(w); process.exit(w ? 1 : 0); }, (e) => { console.log(String(e?.message ?? e).slice(0, 300)); process.exit(1); });
++else void (async () => {
++  let zle = 0; const pokaz = (w: boolean, co: string, opis = "") => { if (!w) zle++; console.log(`${w ? "✓" : "✗"} ${co}${opis ? ": " + opis : ""}`); };
++  for (const k of Object.keys(PROBY)) { const w = spawnSync(process.execPath, ["--expose-gc", ...process.execArgv, process.argv[1], k], { encoding: "utf8" }); pokaz(!w.status, k, w.status ? (w.stdout + w.stderr).trim().slice(0, 400) : ""); }
++  const z = await kod(); pokaz(!z.length, "kod gry: żaden moduł nie trzyma cudzego silnika, każdy nowy silnik ma pudełka, ekran meczu puszcza scenę", z.join("\n    "));
++  console.log(zle ? `✗ ZAMKNIĘTY MECZ: ${zle} prób na czerwono` : "✓ ZAMKNIĘTY MECZ: po wyjściu nikt nie trzyma silnika rysowania"); process.exit(zle ? 1 : 0);
++})();
+diff --git a/gra-menedzer/scripts/regresja/wszystkie.sh b/gra-menedzer/scripts/regresja/wszystkie.sh
+index d28794450..d68c8f84d 100644
+--- a/gra-menedzer/scripts/regresja/wszystkie.sh
++++ b/gra-menedzer/scripts/regresja/wszystkie.sh
+@@ -39,6 +39,9 @@ jakosc4k/astc.test.ts
+ jakosc4k/ciasneKsztalty.test.ts
+ jakosc4k/naKarcie.test.ts
+ jakosc4k/obrazyNaKarcie.test.ts
++jakosc4k/wspolneTablice.test.ts
++jakosc4k/sluchacze.test.ts
++jakosc4k/zamknietyMecz.test.ts
+ stabilnosc/tester.ts
+ kibice/halaPlazaBezUltrasow.ts
+ kluby-uefa/karieryRynku.ts
+diff --git a/gra-menedzer/src/ui/MeczNaZywo.tsx b/gra-menedzer/src/ui/MeczNaZywo.tsx
+index 89685c3b5..0cd7fcd9b 100644
+--- a/gra-menedzer/src/ui/MeczNaZywo.tsx
++++ b/gra-menedzer/src/ui/MeczNaZywo.tsx
+@@ -281,7 +281,7 @@ function MeczNaZywoDotad({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnikId
+   // nie w tej samej klatce co zdjęcie ekranu przedmeczowego (długie zadanie po GRAJ na słabym telefonie)
+   const [stronaGotowa, setStronaGotowa] = useState(false);
+   // zapis krok po kroku (sesja 2, magazyn/zapisMeczuKrok): scena podpina migawkę rdzenia i siatek; zapis i wznowienie wywołuje zapis silnika
+-  const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => odpnijScene.current?.(), []);
++  const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => { odpnijScene.current?.(); odpnijScene.current = null; }, []); // 2.3.0 (pamięć): po wyjściu puste, inaczej każdy zapamiętany przycisk tego ekranu trzyma cały mecz
+   const [schodzi, setSchodzi] = useState<string | null>(null);
+   const [kom, setKom] = useState<string | null>(null);
+   const [glosno, setGlosno] = useState(!czyWyciszony() && !wyciszonyMecz());
+diff --git a/gra-menedzer/src/ui/mecz2/ekrany/ui/MeczNaZywo.tsx b/gra-menedzer/src/ui/mecz2/ekrany/ui/MeczNaZywo.tsx
+index c3f8f0a0f..ae5a47abd 100644
+--- a/gra-menedzer/src/ui/mecz2/ekrany/ui/MeczNaZywo.tsx
++++ b/gra-menedzer/src/ui/mecz2/ekrany/ui/MeczNaZywo.tsx
+@@ -283,7 +283,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
+   // nie w tej samej klatce co zdjęcie ekranu przedmeczowego (długie zadanie po GRAJ na słabym telefonie)
+   const [stronaGotowa, setStronaGotowa] = useState(false);
+   // zapis krok po kroku (sesja 2, magazyn/zapisMeczuKrok): scena podpina migawkę rdzenia i siatek; zapis i wznowienie wywołuje zapis silnika
+-  const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => odpnijScene.current?.(), []);
++  const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => { odpnijScene.current?.(); odpnijScene.current = null; }, []); // 2.3.0 (pamięć): po wyjściu puste, inaczej każdy zapamiętany przycisk tego ekranu trzyma cały mecz
+   const [schodzi, setSchodzi] = useState<string | null>(null);
+   const [kom, setKom] = useState<string | null>(null);
+   const [glosno, setGlosno] = useState(!czyWyciszony() && !wyciszonyMecz());
+diff --git a/gra-menedzer/src/ui/obraz3d/renderer.ts b/gra-menedzer/src/ui/obraz3d/renderer.ts
+index 84e7eb49b..45a3b8451 100644
+--- a/gra-menedzer/src/ui/obraz3d/renderer.ts
++++ b/gra-menedzer/src/ui/obraz3d/renderer.ts
+@@ -8,6 +8,7 @@
+ //    do restartu (UI zostaje przy rysunku 2D),
+ //  • moduły z zasobami związanymi z kontekstem (mapa otoczenia PMREM, płótna tekstur) rejestrują sprzątanie (poZwolnieniu).
+ import * as THREE from "three";
++import "../mecz2/silnik/obraz/sluchaczeKarty"; // 2.3.0 (pamięć): zamknięty silnik rysowania niczego nie trzyma; wprost, bo sam nowy mecz wczytuje się później niż awatary
+ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+ import { morfyBezBuforow } from "../jakosc4k/morfyBezBuforow";
+ import { ZasobyKarty, zostajeNaKarcie } from "../jakosc4k/zasobyKarty";
+diff --git a/gra-menedzer/src/ui/stroj360/scena360.ts b/gra-menedzer/src/ui/stroj360/scena360.ts
+index 80ababccc..94fdfa7fe 100644
+--- a/gra-menedzer/src/ui/stroj360/scena360.ts
++++ b/gra-menedzer/src/ui/stroj360/scena360.ts
+@@ -8,6 +8,7 @@
+ // a podgląd pod spodem pokazuje ostatnią klatkę jako obraz), pętla tylko gdy coś się rusza i widok jest na ekranie, kontekst
+ // zwalniany kilkanaście sekund po zamknięciu ostatniego podglądu (iOS ma twardy limit kontekstów i pamięci).
+ import * as THREE from "three";
++import { sluchaczeKarty } from "../mecz2/silnik/obraz/sluchaczeKarty"; // 2.3.0 (pamięć): zamknięty silnik rysowania niczego nie trzyma; wprost, bo sam nowy mecz wczytuje się później niż awatary
+ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+ import { ladujModelPilkarza } from "../three/pilkarzModel";
+ import { opisUbioru } from "../../engine/generatorUbioru";
+@@ -50,7 +51,7 @@ function renderer(): Wspolny | null {
+   try {
+     const tR = performance.now();
+     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "default" });
+-    podepnijDiagnostyke(r, "stroj-360"); morfyBezBuforow(r); morfyPolowki(r); // 2.3.0 (pamięć telefonu): kształty osoby tylko raz i w połowie precyzji (0,05 mm) — ok. 110 MB mniej
++    sluchaczeKarty(r); podepnijDiagnostyke(r, "stroj-360"); morfyBezBuforow(r); morfyPolowki(r); // 2.3.0 (pamięć telefonu): kształty osoby tylko raz i w połowie precyzji (0,05 mm) — ok. 110 MB mniej
+     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05;
+     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+     r.setClearColor(0x000000, 0);
+diff --git a/gra-menedzer/src/ui/three/Mecz3D.tsx b/gra-menedzer/src/ui/three/Mecz3D.tsx
+index 4e44c92a1..1a84dae2d 100644
+--- a/gra-menedzer/src/ui/three/Mecz3D.tsx
++++ b/gra-menedzer/src/ui/three/Mecz3D.tsx
+@@ -31,6 +31,7 @@ import { godzinaDziesietna, orientacjaBoiska, polozenieSlonca, poraZeSlonca } fr
+ import { podlaczStudio, ustawieniaStudia } from "./tv/studio";
+ import { View } from "react-native";
+ import * as THREE from "three";
++import { sluchaczeKarty } from "../mecz2/silnik/obraz/sluchaczeKarty"; // 2.3.0 (pamięć): zamknięty silnik rysowania niczego nie trzyma; wprost, bo sam nowy mecz wczytuje się później niż awatary
+ import { barwyKlubu } from "../../data/barwy";
+ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+@@ -210,7 +211,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
+     if (!model || !el || typeof document === "undefined") return;
+     let renderer: THREE.WebGLRenderer;
+     try { renderer = new THREE.WebGLRenderer({ antialias: ust.lekka || naTelefonie(true, false), powerPreference: "high-performance" }); } catch { onBlad(); return; }
+-    morfyBezBuforow(renderer);
++    sluchaczeKarty(renderer); morfyBezBuforow(renderer);
+     podepnijDiagnostyke(renderer, "mecz");
+     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
+     renderer.setPixelRatio(dprSceny(parametryAktywne(), window.devicePixelRatio || 1, W(), H(), ust.lekka ? 1.25 : 2));
+diff --git a/gra-menedzer/src/ui/three/kon3d.ts b/gra-menedzer/src/ui/three/kon3d.ts
+index b770f12c4..42272b222 100644
+--- a/gra-menedzer/src/ui/three/kon3d.ts
++++ b/gra-menedzer/src/ui/three/kon3d.ts
+@@ -126,10 +126,10 @@ export interface Kon3D {
+ 
+ // ——— Wczytanie modelu (raz; pamięć podręczna Cache API jak paczka ruchu — gra bez internetu) —————————————————————————
+ const WYS_KLEBU_MODELU = 1.645;
+-let renderer: THREE.WebGLRenderer | null = null; let gotowyRenderer: () => void = () => undefined; const czekajRenderer = new Promise<void>((ok) => { gotowyRenderer = ok; });
++let ktx: KTX2Loader | null = null; let gotowyRenderer: () => void = () => undefined; const czekajRenderer = new Promise<void>((ok) => { gotowyRenderer = ok; });
+ const modele = new Map<string, Promise<GLTF | null>>();
+-/** Renderer sceny (KTX2: wykrycie formatów GPU). Wywołać raz po utworzeniu renderera meczu. */
+-export function ustawRendererKoni(r: THREE.WebGLRenderer) { renderer = r; gotowyRenderer(); }
++/** Renderer sceny (KTX2: wykrycie formatów GPU). Wywołać raz po utworzeniu renderera meczu. 2.3.0 (pamięć): z renderera zostają tu tylko rozpoznane formaty. Zapamiętany w module trzymał po meczu z policją konną cały zamknięty mecz (ok. 470 MB). */
++export function ustawRendererKoni(r: THREE.WebGLRenderer) { ktx ??= new KTX2Loader().detectSupport(r); gotowyRenderer(); }
+ async function pobierz(plik: string): Promise<ArrayBuffer | null> {
+   if (typeof document === "undefined" || typeof fetch === "undefined") return null;
+   const url = new URL(plik, document.baseURI).href;
+@@ -147,9 +147,8 @@ async function pobierz(plik: string): Promise<ArrayBuffer | null> {
+ export function ladujModelKonia(): Promise<GLTF | null> {
+   const plik = KON_2K; const jest = modele.get(plik); if (jest) return jest;
+   const p = (async () => {
+-    await czekajRenderer; const buf = await pobierz(plik); if (!buf || !renderer) { modele.delete(plik); return null; } /* brak pliku teraz — następny mecz spróbuje znowu */
+-    const ktx = new KTX2Loader().setTranscoderPath(new URL(BASIS_SCIEZKA, document.baseURI).href).detectSupport(renderer);
+-    const l = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
++    await czekajRenderer; const buf = await pobierz(plik); if (!buf || !ktx) { modele.delete(plik); return null; } /* brak pliku teraz — następny mecz spróbuje znowu */
++    const l = new GLTFLoader().setKTX2Loader(ktx.setTranscoderPath(new URL(BASIS_SCIEZKA, document.baseURI).href)).setMeshoptDecoder(MeshoptDecoder);
+     return await new Promise<GLTF | null>((ok) => l.parse(buf, "", (g) => { oddajPlik(g); bezNajwiekszegoPoziomu(g.scene); ok(g); }, () => ok(null)));
+   })();
+   modele.set(plik, p); return p;
+diff --git a/gra-menedzer/src/ui/three/renderer/utworzRenderer.ts b/gra-menedzer/src/ui/three/renderer/utworzRenderer.ts
+index 43864d1d9..56591c088 100644
+--- a/gra-menedzer/src/ui/three/renderer/utworzRenderer.ts
++++ b/gra-menedzer/src/ui/three/renderer/utworzRenderer.ts
+@@ -15,6 +15,7 @@
+ // Integracja z auto-jakością: lekka grafika (dz_lekka, ds/autoJakosc.ts) nie zmienia wyboru API, ale fabryka podaje `lekka`
+ // i limit pikseli; strażnik kontekstów (stabilnosc/strazWebgl.ts) liczy konteksty WebGL — WebGPU nie zajmuje kontekstu WebGL.
+ import * as THREE from "three";
++import "../../mecz2/silnik/obraz/sluchaczeKarty"; // 2.3.0 (pamięć): zamknięty silnik rysowania niczego nie trzyma; wprost, bo sam nowy mecz wczytuje się później niż awatary
+ import "../sprzatanie"; // bezpieczne compileAsync (stabilnosc/kompilacja.ts) dla rendererów WebGL z fabryki
+ import { zwolnijWidok } from "../sprzatanie";
+ import { morfyBezBuforow } from "../../jakosc4k/morfyBezBuforow";
+diff --git a/gra-menedzer/src/ui/three/twarz3d.ts b/gra-menedzer/src/ui/three/twarz3d.ts
+index 68d42b429..3855a399c 100644
+--- a/gra-menedzer/src/ui/three/twarz3d.ts
++++ b/gra-menedzer/src/ui/three/twarz3d.ts
+@@ -5,6 +5,7 @@
+ // pamięć podręczna w RAM + IndexedDB (z limitem). Bez WebGL — portret3d() zwraca null i UI zostaje przy puli portretów.
+ import { meczTrzymaKarte, naKoniecMeczu, scenaStartuje } from "../obraz3d/wstrzymanie";
+ import * as THREE from "three";
++import "../mecz2/silnik/obraz/sluchaczeKarty"; // 2.3.0 (pamięć): zamknięty silnik rysowania niczego nie trzyma; wprost, bo sam nowy mecz wczytuje się później niż awatary
+ import { GLOWA_BIN, GLOWA_META, GLOWA_TEX_A, GLOWA_TEX_B } from "./zasoby/glowa3d";
+ import { jestStylemKart, kartyWlosow, siatkaOpaskiGlowy, type KartyWlosow } from "./wlosy/karty"; // fryzury: karty włosów generowane na skórze głowy (v14)
+ import { atlasWlosow } from "./wlosy/tekstura";
+diff --git a/gra-menedzer/src/ui/three/twarzSkora4k.ts b/gra-menedzer/src/ui/three/twarzSkora4k.ts
+index 14d10ca89..5eeade96d 100644
+--- a/gra-menedzer/src/ui/three/twarzSkora4k.ts
++++ b/gra-menedzer/src/ui/three/twarzSkora4k.ts
+@@ -28,7 +28,7 @@ function wczytaj(): void {
+     const d = m.TWARZ_4K as Record<string, string>;
+     await Promise.all((Object.keys(PLIKI) as Nazwa[]).map(async (k) => { const t = await new THREE.TextureLoader().loadAsync(d[PLIKI[k]]); ustaw(k, t, true); }));
+     uTwG.value = 1; if (karta) { const r = karta; karta = null; ulepsz(r); }
+-  }).catch((e) => { console.warn("[twarz4k] mapy skóry nie wczytały się — dawna skóra", e); start = false; });
++  }).catch((e) => { console.warn("[twarz4k] mapy skóry nie wczytały się — dawna skóra", e); start = false; karta = null; });
+ }
+ function ustaw(k: Nazwa, t: THREE.Texture, zPaczki: boolean): void {
+   t.colorSpace = THREE.NoColorSpace; if (zPaczki) t.flipY = false; t.wrapS = k === "tTwW" ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = Math.min(8, anizotropia4k()); t.userData.wspolna = true; t.needsUpdate = true;

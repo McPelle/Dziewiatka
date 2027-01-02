@@ -70,7 +70,7 @@ bez odroczenia. Migawka jest odtwarzana tylko dla tego samego meczu (`kluczSceny
 Podpięcie nowej sceny po połączeniu z gałęzią sesji 4 (MeczNaZywo, `<MeczGrany3D … />`; sprawdzone tsc na claude/sesja4-mecz):
 
 ```tsx
-const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => odpnijScene.current?.(), []);
+const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => { odpnijScene.current?.(); odpnijScene.current = null; }, []); // null: zapamiętany przycisk ekranu nie trzyma wtedy całej sceny
 <MeczGrany3D … onGotowe={(g) => { odpnijScene.current?.(); odpnijScene.current = zarejestrujScene(kluczSceny(s, m),
   { migawka: () => g.o.migawkaStanu(), przywroc: (x) => g.o.przywrocStan(x as Parameters<typeof g.o.przywrocStan>[0]) }); }} />
 ```

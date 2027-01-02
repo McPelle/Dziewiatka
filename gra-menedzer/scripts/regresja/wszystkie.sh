@@ -41,6 +41,9 @@ jakosc4k/astc.test.ts
 jakosc4k/ciasneKsztalty.test.ts
 jakosc4k/naKarcie.test.ts
 jakosc4k/obrazyNaKarcie.test.ts
+jakosc4k/wspolneTablice.test.ts
+jakosc4k/sluchacze.test.ts
+jakosc4k/zamknietyMecz.test.ts
 stabilnosc/tester.ts
 kibice/halaPlazaBezUltrasow.ts
 kluby-uefa/karieryRynku.ts

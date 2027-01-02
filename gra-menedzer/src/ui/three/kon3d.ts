@@ -124,11 +124,10 @@ export interface Kon3D {
 
 // ——— Wczytanie modelu (raz; pamięć podręczna Cache API jak paczka ruchu — gra bez internetu) —————————————————————————
 const WYS_KLEBU_MODELU = 1.645;
-let renderer: THREE.WebGLRenderer | null = null; let gotowyRenderer: () => void = () => undefined; const czekajRenderer = new Promise<void>((ok) => { gotowyRenderer = ok; });
+let ktx: KTX2Loader | null = null; let gotowyRenderer: () => void = () => undefined; const czekajRenderer = new Promise<void>((ok) => { gotowyRenderer = ok; });
 const modele = new Map<string, Promise<GLTF | null>>();
-/** Renderer sceny (KTX2: wykrycie formatów GPU). Wywołać raz po utworzeniu renderera meczu. */
-export function ustawRendererKoni(r: THREE.WebGLRenderer) { renderer = r; gotowyRenderer(); }
-/* po ostatniej scenie meczu nikt nie trzyma jego renderera: lista rysowania z przerwanej klatki zatrzymałaby w pamięci cały mecz */ ((globalThis as { __poMeczu?: Set<() => void> }).__poMeczu ??= new Set()).add(() => { renderer = null; });
+/** Renderer sceny (KTX2: wykrycie formatów GPU). Wywołać raz po utworzeniu renderera meczu. 2.3.0 (pamięć): z renderera zostają tu tylko rozpoznane formaty. Zapamiętany w module trzymał po meczu z policją konną cały zamknięty mecz (ok. 470 MB). */
+export function ustawRendererKoni(r: THREE.WebGLRenderer) { ktx ??= new KTX2Loader().detectSupport(r); gotowyRenderer(); }
 async function pobierz(plik: string): Promise<ArrayBuffer | null> {
   if (typeof document === "undefined" || typeof fetch === "undefined") return null;
   const url = new URL(plik, document.baseURI).href;
@@ -146,9 +145,8 @@ async function pobierz(plik: string): Promise<ArrayBuffer | null> {
 export function ladujModelKonia(): Promise<GLTF | null> {
   const plik = KON_2K; const jest = modele.get(plik); if (jest) return jest;
   const p = (async () => {
-    await czekajRenderer; const buf = await pobierz(plik); if (!buf || !renderer) { modele.delete(plik); return null; } /* brak pliku teraz — następny mecz spróbuje znowu */
-    const ktx = new KTX2Loader().setTranscoderPath(new URL(BASIS_SCIEZKA, document.baseURI).href).detectSupport(renderer);
-    const l = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
+    await czekajRenderer; const buf = await pobierz(plik); if (!buf || !ktx) { modele.delete(plik); return null; } /* brak pliku teraz — następny mecz spróbuje znowu */
+    const l = new GLTFLoader().setKTX2Loader(ktx.setTranscoderPath(new URL(BASIS_SCIEZKA, document.baseURI).href)).setMeshoptDecoder(MeshoptDecoder);
     return await new Promise<GLTF | null>((ok) => l.parse(buf, "", (g) => ok(g), () => ok(null)));
   })();
   modele.set(plik, p); return p;
