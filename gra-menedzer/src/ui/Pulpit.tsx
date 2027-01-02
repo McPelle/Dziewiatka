@@ -1,3 +1,4 @@
+import { dopisekPary } from "../engine/kibiceRelacje/pewnosc";
 import { glowneTrofeum, trofeaSezonuGracza } from "../engine/nagrody";
 import { wiekTreneraGracza, dnaTreneraGracza } from "./wiekOsoby";
 import { KafelIkony, TekstZIkona } from "./Ikona";
@@ -264,11 +265,11 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
               {(() => { const b = bilansZRywalem(s, s.kluby[rywalId]?.nazwa ?? ""); return b.mecze ? <Text style={st.maly}>📜 Bilans: {b.w}W {b.r}R {b.p}P{b.ostatni ? ` · ostatnio ${b.ostatni.my}:${b.ostatni.oni}` : ""}</Text> : <Text style={st.maly}>📜 Pierwszy mecz z tym rywalem w Twojej karierze</Text>; })()}
               {jestDerby(s, s.mojKlub, rywalId) ? (
                 <View style={{ marginTop: 5, alignSelf: "flex-start", backgroundColor: "rgba(255,100,112,0.16)", borderWidth: 1, borderColor: K.czerwony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
-                  <Text style={{ color: K.czerwony, fontWeight: "800", fontSize: 12 }}>⚔ {jestDerby(s, s.mojKlub, rywalId)} · mecz podwyższonego ryzyka</Text>
+                  <Text style={{ color: K.czerwony, fontWeight: "800", fontSize: 12 }}>⚔ {jestDerby(s, s.mojKlub, rywalId)}{dopisekPary(s, s.mojKlub, rywalId, jestDerby(s, s.mojKlub, rywalId))} · mecz podwyższonego ryzyka</Text>
                 </View>
               ) : jestPrzyjazn(s, s.mojKlub, rywalId) ? (
                 <View style={{ marginTop: 5, alignSelf: "flex-start", backgroundColor: "rgba(63,212,127,0.16)", borderWidth: 1, borderColor: K.zielony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
-                  <Text style={{ color: K.zielony, fontWeight: "800", fontSize: 12 }}>🤝 {jestPrzyjazn(s, s.mojKlub, rywalId)}</Text>
+                  <Text style={{ color: K.zielony, fontWeight: "800", fontSize: 12 }}>🤝 {jestPrzyjazn(s, s.mojKlub, rywalId)}{dopisekPary(s, s.mojKlub, rywalId, jestPrzyjazn(s, s.mojKlub, rywalId))}</Text>
                 </View>
               ) : null}
               <View style={[st.wiersz, { gap: 8, marginTop: 8, flexWrap: "wrap" }]}>

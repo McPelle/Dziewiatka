@@ -1,3 +1,4 @@
+import { dopisekPary } from "../engine/kibiceRelacje/pewnosc";
 import { Pressable, Text, View } from "react-native";
 
 import { jestDerby, jestPrzyjazn } from "../engine/derby";
@@ -35,7 +36,7 @@ export function Scouting({ s, rywalId, onClose }: { s: StanGry; rywalId: string 
 
               {(derby || przyjazn) && (
                 <View style={{ marginTop: 10, alignSelf: "flex-start", backgroundColor: derby ? "rgba(255,100,112,0.16)" : "rgba(63,212,127,0.16)", borderWidth: 1, borderColor: derby ? K.czerwony : K.zielony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
-                  <Text style={{ color: derby ? K.czerwony : K.zielony, fontWeight: "800", fontSize: 12 }}>{derby ? `⚔ ${derby}` : `🤝 ${przyjazn}`}</Text>
+                  <Text style={{ color: derby ? K.czerwony : K.zielony, fontWeight: "800", fontSize: 12 }}>{derby ? `⚔ ${derby}` : `🤝 ${przyjazn}`}{dopisekPary(s, s.mojKlub, rywalId!, derby ?? przyjazn)}</Text>
                 </View>
               )}
 

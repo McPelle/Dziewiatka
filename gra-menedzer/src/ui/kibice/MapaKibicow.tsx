@@ -1,4 +1,5 @@
 // KM1 — mapa kibicowska: części dokładane do mapy klubów (MapaWojewodztwa). Podkład, przesuwanie, grupowanie i podpisy są wspólne; tu są dane, kółko miejscowości, karta, wyszukiwarka, legenda i lista.
+import { flagaPewna, podzielPewne } from "../../engine/kibiceRelacje/pewnosc";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { barwyKlubu } from "../../data/barwy";
@@ -60,6 +61,7 @@ export function WyszukiwarkaMiejsc({ mk, wybierz }: { mk: MapaK; wybierz: (id: s
 /** Karta na mapie: ten sam wygląd co karta klubu. */
 export function KartaMiejscowosci({ s, w, wys, akcent, zamknij, pokazKlub, odMnie }: { s: StanGry; w: WpisMiejsca; wys: number; akcent: string; zamknij: () => void; pokazKlub: (id: string) => void; odMnie?: (ll: [number, number]) => number }) {
   const k = useMemo(() => kartaMiejsca(w.miejsce, w.woj, w.druzyny), [w]), id = (n: string) => Object.values(s.kluby).find((x) => x.nazwa === n)?.id, [a] = barwyM(k.kluby), stan = k.stan === "jeden" && w.dane?.niepelne ? "znany klub, mogą być też inni" : NAZWA_STANU[k.stan];
+  const zn = (klub: string, l: string[]) => { const p = podzielPewne(null, klub, l); return [...p.pewne, ...p.niepewne.map((x) => `${x} (?)`)]; }, sa = k.relacje.some((r) => podzielPewne(null, r.klub, [...r.zgody, ...r.uklady, ...r.kosy]).niepewne.length > 0);
   const wiersz = (t: string, l: string[], kol: string) => (l.length ? <Text key={t} style={[st.maly, { fontSize: 12.5, marginTop: 3 }]}><Text style={{ color: kol, fontWeight: "800" }}>{t}: </Text>{l.slice(0, 12).join(", ")}{l.length > 12 ? ` i ${l.length - 12} innych` : ""}</Text> : null);
   return <View {...({ dataSet: { sterowanie: "1" } } as object)} style={{ position: "absolute", left: 8, right: 8, bottom: 8, maxHeight: wys - 16, padding: 12, borderRadius: 14, backgroundColor: "rgba(10,18,32,0.96)", borderWidth: 1, borderColor: k.kluby.length ? a : SZARY, ...web({ boxShadow: "0 8px 24px rgba(0,0,0,0.55)" }) }}>
     <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
@@ -68,8 +70,9 @@ export function KartaMiejscowosci({ s, w, wys, akcent, zamknij, pokazKlub, odMni
       <View style={{ alignSelf: "flex-start" }}><PrzyciskZamknij onPress={zamknij} etykieta="Zamknij kartę miejscowości" rozmiar={44} /></View>
     </View>
     <ScrollView style={{ marginTop: 6 }} nestedScrollEnabled>
-      {k.flaga ? wiersz("Flaga", [`„${k.flaga}”`], akcent) : null}{wiersz("Fanklub", k.fankluby, akcent)}
-      {k.relacje.map((r) => <View key={r.klub} style={{ marginTop: 3 }}>{k.relacje.length > 1 ? <Text style={[st.maly, { fontWeight: "800", fontSize: 12.5, color: K.tekst }]}>{r.klub}</Text> : null}{wiersz("Zgody", r.zgody, "#3fe08a")}{wiersz("Układy", r.uklady, "#5aa9ff")}{wiersz("Kosy", r.kosy, "#ff6b6b")}{wiersz("Dawne zgody i układy", r.dawne, K.szary)}</View>)}
+      {k.flaga ? wiersz("Flaga", [`„${k.flaga}”${k.kluby.some((n) => flagaPewna(n, k.flaga!)) ? "" : " (niepotwierdzona)"}`], akcent) : null}{wiersz("Fanklub", k.fankluby, akcent)}
+      {k.relacje.map((r) => <View key={r.klub} style={{ marginTop: 3 }}>{k.relacje.length > 1 ? <Text style={[st.maly, { fontWeight: "800", fontSize: 12.5, color: K.tekst }]}>{r.klub}</Text> : null}{wiersz("Zgody", zn(r.klub, r.zgody), "#3fe08a")}{wiersz("Układy", zn(r.klub, r.uklady), "#5aa9ff")}{wiersz("Kosy", zn(r.klub, r.kosy), "#ff6b6b")}{wiersz("Dawne zgody i układy", r.dawne, K.szary)}</View>)}
+      {sa ? <Text style={[st.maly, { fontSize: 11.5, marginTop: 3, color: K.szary }]}>(?) — relacja niepotwierdzona</Text> : null}
       {wiersz("Przyjaciele w pobliżu", k.przyjacieleBlisko.map((x) => `${x.klub} (${x.miejsce}, ${x.km} km)`), "#3fe08a")}
       {wiersz("Drużyny stąd", k.miejscowe.map((x) => (x.patron ? `${x.klub} (kibice sympatyzują z: ${x.patron})` : x.klub)), K.tekst)}
     </ScrollView>

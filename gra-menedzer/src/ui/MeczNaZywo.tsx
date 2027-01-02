@@ -53,7 +53,7 @@ import { pogodaWDniuMeczu } from "../engine/pogoda";
 import { reakcjaKlubu } from "../engine/zadyma";
 import { przerwaPokazu } from "../engine/generatorKibicow/pokazPiro";
 import { planOpraw } from "../engine/oprawy";
-import { zgodaKibicow } from "../engine/kibice";
+import { zgodaKibicow } from "../engine/kibice"; import { dopisekPary } from "../engine/kibiceRelacje/pewnosc";
 import { grafika3D, lekkaGrafika } from "./leniwe/grafika";
 import { MenuPauzy, WstepnePortrety } from "./mecz/MenuPauzy"; // 2.1.22
 import { EkranRozgrzewki, pierwszaKlatkaSceny } from "./magazyn/Rozgrzewka";
@@ -195,8 +195,8 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       nm.oprawyPlan = planOp; nm.incydenty = [];
       if (zg) {
         nm.zgodaMecz = true; nm.bezp.ryzyko *= 0.08; // przyjaciele nie robią sobie zadym
-        nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 ${zg} — mecz przyjaźni! Kibice ${dopKlubu(kd0.nazwa)} i ${kg0.nazwa} siedzą razem, przemieszani w swoich barwach: szaliki obu klubów, flagi obok siebie na jednym płocie, klatka gości otwarta i pusta.` });
-        nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🎵 Wspólny okrzyk przed gwizdkiem: „${kd0.nazwa.split(" ")[0]} i ${kg0.nazwa.split(" ")[0]} — zgoda na wieki!”` });
+        nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 ${zg}${dopisekPary(s, para[0], para[1], zg)} — mecz przyjaźni! Kibice ${dopKlubu(kd0.nazwa)} i ${kg0.nazwa} siedzą razem, przemieszani w swoich barwach: szaliki obu klubów, flagi obok siebie na jednym płocie, klatka gości otwarta i pusta.` });
+        nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🎵 Wspólny okrzyk przed gwizdkiem: „${kd0.nazwa.split(" ")[0]} i ${kg0.nazwa.split(" ")[0]} ${dopisekPary(s, para[0], para[1], zg) ? "— razem na trybunach!" : "— zgoda na wieki!"}”` });
       }
       for (const p of planOp) {
         nm.incydenty.push({ typ: "oprawa", min: p.min, sektor: p.sektor, opis: `Oprawa ${p.sektor === "gosci" ? "gości" : "gospodarzy"}: ${p.o.opis}`, opanowany: true });

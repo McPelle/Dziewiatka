@@ -2,6 +2,7 @@
 // rzeki i jeziora (Natural Earth), autostrady (OSM), miasta, szczyty i krainy. Kluby jako herby na boiskach z OSM:
 // skalowanie przy oddalaniu, klastry z liczbą, Twój klub pulsuje w barwach klubu, rywale z Twojej ligi podświetleni,
 // derby i rezerwy połączone liniami, filtr lig, karta klubu z odległością i podglądem. Szczypanie / przesuwanie palcem.
+import { podzielPewne } from "../engine/kibiceRelacje/pewnosc";
 import { ligaDruzynyGracza } from "../engine/ligaJuniorow";
 import { PrzyciskZamknij } from "./ds/zamknij";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
@@ -403,7 +404,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
       const fok = (wyb && punkty.find((p) => p.id === wyb)) || ja;
       if (fok) for (const rel of ((r) => ([["zgoda", r.zgody], ["uklad", r.uklady], ["kosa", r.kosy]] as const).flatMap(([typ, l]) => l.map((b) => ({ a: fok.k.nazwa, b, typ }))))(relacjeNazw(s, fok.k))) {
         const a = ek(rel.a), b = ek(rel.b);
-        if (a && b) out.push({ a, b, kolor: rel.typ === "kosa" ? "#ff5a5a" : rel.typ === "uklad" ? "#5aa9ff" : "#3fe08a", w: 2.4, dash: rel.typ === "uklad" ? "6 4" : undefined, o: 0.9 });
+        if (a && b) out.push({ a, b, kolor: rel.typ === "kosa" ? "#ff5a5a" : rel.typ === "uklad" ? "#5aa9ff" : "#3fe08a", ...(podzielPewne(s, rel.a, [rel.b]).pewne.length ? { w: 2.4, dash: rel.typ === "uklad" ? "6 4" : undefined, o: 0.9 } : { w: 1.5, dash: "2 5", o: 0.6 }) /* OD58a: niepotwierdzona — cienka, kropkowana */ });
       }
     }
     return out;
@@ -601,7 +602,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
         <Legenda znak={<View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: "#fff6dc", borderWidth: 1, borderColor: "#081221" }} />} t="miasto woj." />
         <Legenda znak={<Text style={{ color: "#f3e6c4", fontSize: 10 }}>▲</Text>} t="szczyt" />
         {(PODOKREGI[woj]?.length ?? 0) > 0 && <Legenda znak={<Kreska kolor="rgba(255,255,255,0.6)" dash />} t={PODOKREGI[woj]?.[0]?.t === "strefa" ? "granica stref grup" : "granica podokręgu ZPN"} />}
-        <Pressable onPress={() => setRelacje(!relacje)} accessibilityRole="checkbox" accessibilityState={{ checked: relacje }} style={{ minHeight: 44, justifyContent: "center", paddingRight: 8 }}><Legenda znak={<Text style={{ fontSize: 11 }}>{relacje ? "☑" : "☐"}</Text>} t="zgody / kosy kibiców" /></Pressable>
+        <Pressable onPress={() => setRelacje(!relacje)} accessibilityRole="checkbox" accessibilityState={{ checked: relacje }} style={{ minHeight: 44, justifyContent: "center", paddingRight: 8 }}><Legenda znak={<Text style={{ fontSize: 11 }}>{relacje ? "☑" : "☐"}</Text>} t="zgody / kosy kibiców (kropkowane: niepotwierdzone)" /></Pressable>
       </View>}
       {!kibice && (PODOKREGI[woj]?.length ?? 0) > 0 && <Text style={[st.maly, { fontSize: 10.5, marginTop: 4 }]}>{PODOKREGI[woj]?.[0]?.t === "strefa" ? "Strefy terytorialne grup (ZPN bez podokręgów w nazwach lig) odwzorowane z powiatów wg siedzib klubów — B → A → okręgówka jak w przydziale grup (przybliżenie; powiaty mieszane bez przydziału)." : "Podokręgi ZPN odwzorowane z powiatów wg siedzib klubów lig podokręgów (przybliżenie; powiaty mieszane bez przydziału)."}</Text>}
 

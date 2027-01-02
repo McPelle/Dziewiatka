@@ -1,4 +1,5 @@
 import { paraBezZrodla } from "../data/paryNiepotwierdzone";
+import { flagaPewna, opisPewnosci } from "../engine/kibiceRelacje/pewnosc";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { nazwaWyswietlana } from "../data/aliasyNazwKlubow";
 import { wiekTreneraGracza, dnaTreneraGracza } from "./wiekOsoby";
@@ -234,13 +235,13 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                   <Text style={st.maly}>🥁 {kt.mlyn}{kt.gniazdowy ? " · gniazdowy z megafonem, bęben" : ""}</Text>
                   {kt.grupy.length ? <Text style={st.maly}>👥 Grupy: {kt.grupy.join(" · ")}</Text> : null}
                   {(() => { const rk = relacjeKlubuOpis(s, klub); const zg = [...new Set([...rk.zgody, ...(kt.zgody ?? [])])].filter((x) => !paraBezZrodla(klub.nazwa, x) && !rk.kosy.includes(x) && !rk.uklady.includes(x)); return (<>
-                    {zg.length ? <Text style={st.maly}>🤝 Zgody: {zg.join(", ")}</Text> : null}
-                    {rk.uklady.length ? <Text style={st.maly}>🤝 Układy: {rk.uklady.join(", ")}</Text> : null}
-                    {rk.kosy.length ? <Text style={st.maly}>⚔️ Kosy: {rk.kosy.join(", ")}</Text> : null}
+                    {zg.length ? <Text style={st.maly}>🤝 Zgody: {opisPewnosci(s, klub.nazwa, zg)}</Text> : null}
+                    {rk.uklady.length ? <Text style={st.maly}>🤝 Układy: {opisPewnosci(s, klub.nazwa, rk.uklady)}</Text> : null}
+                    {rk.kosy.length ? <Text style={st.maly}>⚔️ Kosy: {opisPewnosci(s, klub.nazwa, rk.kosy)}</Text> : null}
                     {rk.byle.length ? <Text style={st.maly}>🕰️ Dawniej: {rk.byle.join(", ")}</Text> : null}
                     {rk.zagraniczne.length ? <Text style={st.maly}>🌍 Za granicą: {rk.zagraniczne.join(", ")}</Text> : null}
                   </>); })()}
-                  <Text style={[st.maly, { marginTop: 4 }]}>🚩 Flagi na płocie ({kt.flagi.length}){kt.realne ? " — prawdziwe flagi kibiców" : ""}:</Text>
+                  <Text style={[st.maly, { marginTop: 4 }]}>🚩 Flagi na płocie ({kt.flagi.length}){kt.realne ? (kt.flagi.every((f) => flagaPewna(klub.nazwa, f.tekst)) ? " — prawdziwe flagi kibiców" : " — według dostępnych danych, niepotwierdzone") : ""}:</Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 3 }}>
                     {kt.flagi.map((f, i) => <FlagaSvg key={i} f={f} wys={20} herb={HERBY[kluczHerbu(klub) ?? ""]} />)}
                   </View>
