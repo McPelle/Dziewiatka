@@ -3,6 +3,7 @@
 import { krokCiala, noweCialo, obrocKu, type Cialo } from "../../../src/ui/mecz3d/rdzen/ciala";
 import type { Zdarzenie } from "./gra/gra";
 import { H, HX, HZ, kl, type P2, type Strona } from "./gra/model";
+import { R } from "../../../src/ui/mecz3d/rdzen/pilka";
 import type { OdgrywaczGra } from "./odgrywaczGra";
 import { naObraz, type UsciskOsoby } from "./podanieReki";
 import { sytuacjaMeczu } from "./ruch/czekanie";
@@ -21,9 +22,16 @@ export interface Podajacy { x: number; z: number; kat: number; /** od kiedy znó
 /** ile trwa wstanie z krzesła [s] */ const WSTAJE = 0.85, /** stopy siedzącego są przed krzesłem: o tyle przesuwa się miejsce osoby, gdy wstaje i siada [m] */ STOPY = 0.48;
 const CIALO = { masa: 78, wzrost: 180, szyb: 55, przysp: 50, zwin: 50, sila: 55, rown: 55, wytrz: 60, skocz: 40 };
 
+/** Piłka od podającego: skąd, dokąd, kiedy. `nowa` — gra już się nią wznawia. */ export interface LotPodania { a: V; b: V; od: number; do: number; nowa?: boolean }
+/** Gdzie jest w chwili `t`: do rąk leci łukiem, na ziemię — łuk, niskie odbicie i dotoczenie się na miejsce. */
+export function pilkaPodana(L: LotPodania, t: number): V {
+  const T = L.do - L.od, u = Math.min(1, Math.max(0, (t - L.od) / T)), { a, b } = L, luk = (x: number, y: number, s: number, k: number): number => x + (y - x) * k + 4.9 * s * s * k * (1 - k); if (b[1] > 0.5) return [a[0] + (b[0] - a[0]) * u, luk(a[1], b[1], T, u), a[2] + (b[2] - a[2]) * u];
+  const k = u < 0.6 ? (u / 0.6) * 0.72 : u < 0.8 ? 0.72 + ((u - 0.6) / 0.2) * 0.17 : 1 - 0.11 * (1 - (u - 0.8) / 0.2) ** 2, y = u < 0.6 ? luk(a[1], R, T * 0.6, u / 0.6) : u < 0.8 ? luk(R, R, T * 0.2, (u - 0.6) / 0.2) : R; return [a[0] + (b[0] - a[0]) * k, y, a[2] + (b[2] - a[2]) * k];
+}
+
 export class Ludzie {
   readonly osoby = new Map<string, Czlowiek>(); readonly podajacy: Podajacy[] = [];
-  /** piłka rzucona przez podającego: skąd, dokąd, kiedy */ lot: { a: V; b: V; od: number; do: number } | null = null; /** piłka, która wypadła za boisko i jeszcze tam leży */ zgubiona: { p: V; do: number } | null = null;
+  /** piłka rzucona przez podającego: skąd, dokąd, kiedy */ lot: LotPodania | null = null; /** piłka, która wypadła za boisko i jeszcze tam leży */ zgubiona: { p: V; do: number } | null = null;
   private ziarno = 1; private spis = -9; private juzRzucil = -1; private ost: V = [0, 0, 0];
   constructor(private od: OdgrywaczGra) {}
   private los() { this.ziarno = (this.ziarno * 16807) % 2147483647; return this.ziarno / 2147483647; }
@@ -68,12 +76,17 @@ export class Ludzie {
   // ——— podający piłki ———
   /** Piłka wraca od podającego: leci tak, żeby dotarła na wznowienie; stara leży za linią, aż ktoś ją zbierze. */
   private pilki() {
-    const od = this.od, g = od.g, t = od.t, f = od.f, n = g.nast; if (this.zgubiona && t > this.zgubiona.do) this.zgubiona = null;
-    if (g.faza !== "stop" || !n) { if (this.lot && g.faza !== "stop") { this.lot = null; const p = this.ost; if (Math.abs(p[0]) > HX || Math.abs(p[2]) > HZ) this.zgubiona = { p: [...p], do: t + 9 }; } this.ost = [g.b.p[0] * f, g.b.p[1], g.b.p[2] * f]; return; }
+    const od = this.od, g = od.g, t = od.t, f = od.f, n = g.nast, L = this.lot, w = g.wzn; if (this.zgubiona && t > this.zgubiona.do) this.zgubiona = null;
+    if (g.faza !== "stop" || !n) {
+      if (L) { if (!L.nowa) { /* gra wznawia się tą piłką, a stara leży tam, gdzie wypadła */ L.nowa = true; const p = this.ost; if (Math.abs(p[0]) > HX || Math.abs(p[2]) > HZ) this.zgubiona = { p: [...p], do: t + 9 }; }
+        if (g.faza === "wznowienie" && w && !w.gotowy && t < L.do) { /* wykonawca czeka, aż piłka do niego doleci; dopóki leci, na miejscu wznowienia nic nie leży */ w.czekaDo = g.t + (L.do - t); w.skad = [L.a[0] * f, L.a[2] * f]; if (w.typ === "aut") { const c = w.kto.c.p, dx = L.a[0] - c[0] * f, dz = L.a[2] - c[1] * f, d = H(dx, dz) || 1, k = t < L.od ? 1 : 0.16; L.b[0] += (c[0] * f + (dx / d) * 0.45 - L.b[0]) * k; L.b[2] += (c[1] * f + (dz / d) * 0.45 - L.b[2]) * k; L.b[1] = 1.2; } g.b.p[1] = -0.6; return; }
+        if (g.b.p[1] < 0) g.b.p[1] = R; this.lot = null; }
+      this.ost = [g.b.p[0] * f, g.b.p[1], g.b.p[2] * f]; return;
+    }
     this.ost = [g.b.p[0] * f, g.b.p[1], g.b.p[2] * f]; if (this.lot || !/^(aut|rozny|odBramki)$/.test(n.typ)) return; const zost = n.czas - g.tFazy, x = n.x * f, z = n.z * f; if (zost > 3.2 || this.juzRzucil === g.nrDotk) return;
-    let naj: Podajacy | null = null, d0 = 34; for (const p of this.podajacy) { if (t < p.od) continue; const d = H(p.x - x, p.z - z); if (d < d0) { d0 = d; naj = p; } } if (!naj) return; /* blisko oburącz od piersi, daleko znad barku; piłka leci 9–16 m/s, więc zamach zaczyna się tyle wcześniej, żeby doleciała na czas */ const jak = d0 < 10.5 ? "oburacz" : "bark", za = CZAS_REKAMI[jak][0], lot = Math.max(0.4, d0 / (8 + 0.28 * d0)); if (zost > za + lot + 0.05) return; this.juzRzucil = g.nrDotk;
-    const rz = t + za, kat = Math.atan2(x - naj.x, z - naj.z), S = Math.sin(kat), C = Math.cos(kat), [l, w, h] = pilkaWRekach(jak, za, za, !!naj.lewa, 0.88); naj.rzut = rz; naj.jak = jak; naj.cel = [x, z]; naj.podniesie = !!naj.zapas; naj.kat = kat; naj.od = naj.zapas ? rz + 3.5 + 4 * this.los() : 1e9; /* bez zapasowej czeka, aż ktoś mu ją przyniesie */
-    this.lot = { a: [naj.x + S * w + C * l, h, naj.z + C * w - S * l], b: [x, n.typ === "aut" ? 1.25 : 0.12, z], od: rz, do: rz + Math.max(0.35, zost - za) };
+    let naj: Podajacy | null = null, d0 = 34; for (const p of this.podajacy) { if (t < p.od) continue; const d = H(p.x - x, p.z - z); if (d < d0) { d0 = d; naj = p; } } if (!naj) return; /* blisko oburącz od piersi, daleko znad barku; piłka leci 9–16 m/s, więc zamach zaczyna się tyle wcześniej, żeby doleciała na czas */ const jak = d0 < 10.5 ? "oburacz" : "bark", za = CZAS_REKAMI[jak][0], lot = Math.max(0.4, d0 / (8 + 0.28 * d0)), mam = zost - za + (n.typ === "aut" ? 0.5 /* tyle zwykle jeszcze dochodzi do linii */ : 0); if (mam > lot + 0.05) return; this.juzRzucil = g.nrDotk;
+    const rz = t + za, kat = Math.atan2(x - naj.x, z - naj.z), S = Math.sin(kat), C = Math.cos(kat), [l, przed, h] = pilkaWRekach(jak, za, za, !!naj.lewa, 0.88); naj.rzut = rz; naj.jak = jak; naj.cel = [x, z]; naj.podniesie = !!naj.zapas; naj.kat = kat; naj.od = naj.zapas ? rz + 3.5 + 4 * this.los() : 1e9; /* bez zapasowej czeka, aż ktoś mu ją przyniesie */
+    this.lot = { a: [naj.x + S * przed + C * l, h, naj.z + C * przed - S * l], b: [x, n.typ === "aut" ? 1.25 : 0.12, z], od: rz, do: rz + Math.max(lot * 0.72, mam) };
   }
   /** O ile dłużej albo krócej trwa wznowienie: podający są od gospodarzy, a prowadzący pod koniec się nie spieszą. */
   tempoWznowienia(sd: Strona): number { const od = this.od, m = od.o.m, r = od.przewagaGoli() * (sd ? -1 : 1), min = m.min; let d = sd === 0 ? -0.12 : 0.1; if (min > 60 && r < 0) d -= 0.22; if (min > 74 && r === 1) d += 0.5 + this.los() * 0.9; else if (min > 74 && r > 1) d += 0.3; if (sd === 1 && min > 70 && r <= 0 && od.przewagaGoli() > 0) d += 0.4; return d; }

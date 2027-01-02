@@ -12,7 +12,7 @@ import { budowaTreneraKlubu } from "../../../../src/engine/budowaGra";
 import { dnaTreneraKlubu } from "../../../../src/engine/generatorAkcji/trenerAI";
 import type { MeczLive } from "../../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../../src/engine/types";
-import { zapasowa, type Czlowiek, type Ludzie, type NaLawce } from "../ludzie";
+import { pilkaPodana, zapasowa, type Czlowiek, type Ludzie, type NaLawce } from "../ludzie";
 import type { Przerwy } from "../przerwy";
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../../../../src/ui/three/lodKsztalt";
 import { ciecie, dlonie, klipNaGore, poCieciu, policzPoze } from "./cialo3d";
@@ -101,7 +101,7 @@ export class Ludzie3D {
       if (Z.ma(i)) { f.g.visible = false; const m = Z.klatka(i, q, t, dt, kam, px); zap(); if (m) daj(m.x, m.y, m.z); return; }
       f.ubierz(ma ? P3.trzyma : rzuca ? P3.rzuca : P3.stoi); f.klatka(q.x, 0, q.z, q.kat, t, kam.position, px); zap(); if (ma) daj(q.x + Math.sin(q.kat) * P3.pilka[1], P3.pilka[0], q.z + Math.cos(q.kat) * P3.pilka[1]); if (f.px > najPx) { najPx = f.px; naj = i; } });
     if (naj >= 0 && !this.lekka && !tloTrwa()) Z.popros(naj, O.podajacy[naj % O.podajacy.length].zywa, (fn) => { void poKolei(fn); });
-    if (L.lot && t >= L.lot.od) { const { a, b, od, do: k } = L.lot, u = Math.min(1, Math.max(0, (t - od) / (k - od))), T = k - od; daj(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + 4.9 * T * T * u * (1 - u), a[2] + (b[2] - a[2]) * u, 1, OBROT_LOTU.setFromAxisAngle(this.V.set(a[2] - b[2], 0, b[0] - a[0]).normalize(), (t - od) * 7)); } /* rzut spod ręki: lekka rotacja wsteczna */ if (L.zgubiona) daj(...L.zgubiona.p);
+    if (L.lot && t >= L.lot.od) { const { a, b, od } = L.lot, m = pilkaPodana(L.lot, t); daj(m[0], m[1], m[2], 1, OBROT_LOTU.setFromAxisAngle(this.V.set(a[2] - b[2], 0, b[0] - a[0]).normalize(), (t - od) * 7)); } /* lekka rotacja wsteczna */ if (L.zgubiona) daj(...L.zgubiona.p);
     while (n < P.count) P.setMatrixAt(n++, this.M.compose(ZIEMIA, this.Q, this.J)); P.instanceMatrix.needsUpdate = true;
   }
   private bidon: THREE.InstancedMesh | null = null;
