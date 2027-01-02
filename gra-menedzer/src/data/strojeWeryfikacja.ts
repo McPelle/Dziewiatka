@@ -104,6 +104,17 @@ export const prawdziwyWRejestrze = (s: StanKompletu) => s === "2026/27" || s ===
 
 /** III liga i niżej: komplety porównane ze zdjęciem z meczu 2026/27 — bazy koszulek z data/stroje.ts i data/strojeBramkarzy.ts oraz źródło. Pozostałe wpisy tych klubów to dane bez zdjęcia. */
 export const ZDJECIA_NIZSZYCH: Record<string, { pole: string[]; br: string[]; zrodla: string[] }> = {
+  "Sokół Kocmyrzów Baranówka": { pole: ["#1c50c4"], br: [], zrodla: ["https://cracovia.pl/posts/cracovia-ii-sokol-kocmyrzow-galeria/6218"] },
+  "Płomień Kostrze": { pole: ["#f0e01c"], br: [], zrodla: ["https://cracovia.pl/posts/plomien-kostrze-19-cracovia-ii-galeria/6369"] },
+  "Orzeł Ryczów": { pole: ["#1c1b1e"], br: [], zrodla: ["https://cracovia.pl/posts/orzel-ryczow-11-cracovia-ii-galeria/6537"] },
+  "Lubań Maniowy": { pole: ["#f0de1c"], br: [], zrodla: ["https://cracovia.pl/posts/luban-maniowy-03-cracovia-ii-galeria/6510"] },
+  "Błękitni Modlnica": { pole: ["#4fb0e8"], br: [], zrodla: ["https://cracovia.pl/posts/cracovia-ii-92-blekitni-modlnica-galeria/6348"] },
+  "Victoria 1918 Jaworzno": { pole: ["#17181b"], br: [], zrodla: ["https://cracovia.pl/posts/cracovia-ii-52-gks-victoria-jaworzno-galeria/6484"] },
+  "Glinik Gorlice": { pole: ["#1c50c0"], br: [], zrodla: ["https://cracovia.pl/posts/cracovia-ii-42-glinik-gorlice-galeria/6394"] },
+  "Beskid Andrychów": { pole: ["#f4f2f2"], br: ["#5c2ca4"], zrodla: ["https://cracovia.pl/posts/cracovia-ii-41-beskid-andrychow-galeria/6311"] },
+  "Dalin Myślenice": { pole: ["#f4f5f4"], br: [], zrodla: ["https://cracovia.pl/posts/cracovia-ii-31-dalin-myslenice-galeria/6520"] },
+  "Unia Tarnów": { pole: ["#1c44c0"], br: [], zrodla: ["https://cracovia.pl/posts/cracovia-ii-22-unia-tarnow-galeria/6423"] },
+  "Wolania Wola Rzędzińska": { pole: ["#1f4a9c"], br: [], zrodla: ["https://cracovia.pl/posts/cracovia-ii-11-wolania-wola-rzedzinska-galeria/6446"] },
   "Wikęd Luzino": { pole: ["#c01c2c"], br: ["#2a8a4c"], zrodla: ["https://wisla-plock.pl/galeria/26-27-wiked-luzino-wisla-plock/"] },
   "KS CK Troszyn": { pole: ["#f4f4f6"], br: [], zrodla: ["https://wisla-plock.pl/galeria/26-27-wisla-ii-plock-ks-ck-troszyn/"] },
   "Ząbkovia Ząbki": { pole: ["#f4f4f6"], br: [], zrodla: ["https://wisla-plock.pl/galeria/26-27-wisla-ii-plock-zabkovia-zabki/"] },
