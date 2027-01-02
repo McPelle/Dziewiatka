@@ -22,14 +22,14 @@ export function narzedzie(co: Narzedzie): THREE.Group {
   g.traverse((x) => { if ((x as THREE.Mesh).isMesh) x.castShadow = true; }); return g;
 }
 /** Ciało, narzędzie i dłonie na trzonku w tej klatce (wspólne dla gry i podglądu). `wzrok` — punkt roboczy, na który patrzy. */
-export function ulozObsluge(p: Postac, q: Porzadkowy, n: THREE.Group, dt: number): void {
+export function ulozObsluge(p: Postac, q: Porzadkowy, n: THREE.Group, dt: number, /** podgląd bez przeglądarki sam dokłada klip chodu */ bezKlipu = false): void {
   const c = q.c, g = p.g; g.position.set(c.p[0], 0, c.p[1]); g.rotation.y = Math.atan2(c.h[0], c.h[1]); const v = Math.hypot(c.v[0], c.v[1]), sk = g.scale.y || 1, hx = c.h[0], hz = c.h[1], lx = hz, lz = -hx, praca = q.etap === "pracuje";
   // koniec narzędzia: przy pracy na podłożu przed stopami i jeździ tam i z powrotem; w drodze niesione ukośnie przed sobą
   const r = praca ? (q.narzedzie === "grabie" ? 0.92 + 0.26 * Math.sin(q.faza) : 0.98 + 0.05 * Math.sin(q.faza)) : 0.5, yk = praca ? (q.narzedzie === "grabie" ? 0.012 + 0.05 * Math.max(0, Math.cos(q.faza)) /* przy wysuwaniu lekko uniesione */ : 0.002) : 0.52; G.set(c.p[0] + hx * r - lx * (praca ? 0.04 : 0.46), yk, c.p[1] + hz * r - lz * (praca ? 0.04 : 0.46)); K.set(c.p[0] + hx * (praca ? 0.16 : 0.24) + lx * (praca ? 0.13 : 0.3), (praca ? 1.16 : 1.22) * sk, c.p[1] + hz * (praca ? 0.16 : 0.24) + lz * (praca ? 0.13 : 0.3)); D.subVectors(K, G).normalize();
   n.position.copy(G); n.quaternion.setFromUnitVectors(GORA, D); const gl = n.getObjectByName("glowica"); if (gl) { gl.quaternion.copy(n.quaternion).invert(); gl.rotateY(g.rotation.y); if (!praca) gl.rotateX(0.5); }
   const na = (s: number): [number, number, number] => [G.x + D.x * s, G.y + D.y * s, G.z + D.z * s], gora = Math.min(DL - 0.08, K.distanceTo(G) * 0.98);
   obokZPoz(p, v < 0.12 ? stoiObok(p, q.id, "podajacy", 0, "obie") : null, v, dt, wzrokLudzi.pilka, true); dlonie(p, { l: na(gora), r: na(gora - (praca ? 0.42 : 0.5)) }, dt); if (p.rig) { p.rig.pochylenie = praca ? 0.16 : 0; p.rig.patrz = praca ? (p.g.userData.wzrokPracy ??= new THREE.Vector3() as THREE.Vector3).set(G.x, 0.05, G.z) : undefined; }
-  zyjTwarz(p, { id: q.id, rola: "sztab", sd: 0, zmecz: 0 }); animuj(p, v, dt);
+  if (bezKlipu) return; zyjTwarz(p, { id: q.id, rola: "sztab", sd: 0, zmecz: 0 }); animuj(p, v, dt);
 }
 interface Zywy { p: Postac | null; gotowy: boolean; n: THREE.Group; nrC: number }
 
