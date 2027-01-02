@@ -10,7 +10,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | 2.5.0: nowe + urealnione | 5 + 2 | 5 + 1 | 4 + 0 |
 | 2.6.0: nowe + urealnione | 1 + 0 | 0 + 0 | 0 + 0 |
 | 2.7.0: nowe + urealnione | 1 + 0 | 1 + 0 | 0 + 0 |
-| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 4 + 2 | 8 + 4 |
+| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 5 + 4 | 8 + 4 |
 
 ## 11 na 11
 
@@ -71,12 +71,12 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 |---|---|---|---|---|---|
 | Sędzia odlicza cztery sekundy, unosząc kolejne palce | [FUT 13](#fut), [FUT 15](#fut) | każde wznowienie, ok. 160 | każdy | JEST | jest |
 | Po czterech sekundach piłkę dostaje rywal | [FUT 15](#fut) | 1–2 | każdy, częściej niższe ligi | JEST | jest |
-| Zmiennik oddaje narzutkę schodzącemu w strefie zmian i dopiero wchodzi | [FUT 3](#fut) | każda zmiana, 20–40 | każdy | BRAK | 2.4.0 |
+| Zmiennik oddaje narzutkę schodzącemu w strefie zmian i dopiero wchodzi | [FUT 3](#fut) | każda zmiana, 20–40 | każdy | NOWE, zrobione | 2.4.0 |
 | Zmiana bez przerwy w grze, tylko przez własną strefę | [FUT 3](#fut) | 20–40 | każdy | JEST | jest |
 | Po przerwie drużyny zamieniają się ławkami: każda siedzi przy połowie, której broni | [FUT 8](#fut) | 1 | każdy | BRAK | 2.4.0 |
 | Trener wymienia całą czwórkę albo trójkę naraz | [PFU 11](#pfu) | 4–10 | od I ligi | BRAK | 2.5.0 |
 | Zmiennik wbiega za wcześnie: żółta i pośredni | [FUT 3](#fut) | raz na wiele meczów | każdy | BRAK | 2.5.0 |
-| Po piątym faulu sygnał stolika i znak na stole | [FUT 6](#fut) | 0,5–1 | każdy | UREALNIĆ | 2.4.0 |
+| Po piątym faulu sygnał stolika i znak na stole | [FUT 6](#fut) | 0,5–1 | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Faule drużyn na tablicy wyników | [FUT 6](#fut) | cały mecz | od ligi z tablicą | UREALNIĆ | 2.4.0 |
 | Od szóstego faulu rzut z 10 m bez muru, trzeba strzelać na bramkę | [FUT 13](#fut) | 0,2–1 | każdy | JEST | jest |
 | Rzut z 10 m albo karny przyznany przed syreną wykonuje się po niej | [FUT 7](#fut) | raz na kilka meczów | każdy | BRAK | 2.5.0 |
@@ -84,7 +84,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | W czasie minuty pije się poza boiskiem, trener nie mówi na boisku | [FUT 7](#fut) | 0–4 | każdy | JEST | jest |
 | Zmiany dopiero po drugiej syrenie | [FUT 7](#fut) | 0–4 | każdy | UREALNIĆ | 2.5.0 |
 | Zegar staje przy każdej przerwie w grze | [FUT 7](#fut) | cały mecz | od ligi z mierzącym czas | JEST | jest |
-| Połowę kończy syrena stolika, nie gwizdek | [FUT 7](#fut) | 2 | od ligi z mierzącym czas | UREALNIĆ | 2.4.0 |
+| Połowę kończy syrena stolika, nie gwizdek | [FUT 7](#fut) | 2 | od ligi z mierzącym czas | UREALNIONE, zrobione | 2.4.0 |
 | Piłka w suficie: aut nogą dla rywala z najbliższego miejsca linii | [FUT 9](#fut) | raz na wiele meczów | niskie hale | BRAK | 2.5.0 |
 | Bramkarz na swojej połowie dotyka piłki raz, potem dopiero po rywalu | [FUT 12](#fut) | cały mecz | każdy | JEST | jest |
 | Lotny bramkarz w koszulce bramkarskiej ze swoim numerem | [FUT 3](#fut) | 1 w co drugim meczu | każdy | UREALNIĆ | 2.4.0 |

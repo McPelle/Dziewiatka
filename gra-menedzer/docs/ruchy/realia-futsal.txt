@@ -1,11 +1,11 @@
 cztery-sekundy | Sędzia odlicza cztery sekundy, unosząc kolejne palce | FUT13, FUT15 | każde wznowienie, ok. 160 | każdy | J | 2.3.0
 cztery-strata | Po czterech sekundach piłkę dostaje rywal | FUT15 | 1–2 | każdy, częściej niższe ligi | J | 2.3.0
-narzutka | Zmiennik oddaje narzutkę schodzącemu w strefie zmian i dopiero wchodzi | FUT3 | każda zmiana, 20–40 | każdy | B | 2.4.0
+narzutka | Zmiennik oddaje narzutkę schodzącemu w strefie zmian i dopiero wchodzi | FUT3 | każda zmiana, 20–40 | każdy | B✓ | 2.4.0
 zmiana-locie | Zmiana bez przerwy w grze, tylko przez własną strefę | FUT3 | 20–40 | każdy | J | 2.3.0
 zamiana-lawek | Po przerwie drużyny zamieniają się ławkami: każda siedzi przy połowie, której broni | FUT8 | 1 | każdy | B | 2.4.0
 kwartety | Trener wymienia całą czwórkę albo trójkę naraz | PFU11 | 4–10 | od I ligi | B | 2.5.0
 zla-zmiana | Zmiennik wbiega za wcześnie: żółta i pośredni | FUT3 | raz na wiele meczów | każdy | B | 2.5.0
-piec-fauli | Po piątym faulu sygnał stolika i znak na stole | FUT6 | 0,5–1 | każdy | U | 2.4.0
+piec-fauli | Po piątym faulu sygnał stolika i znak na stole | FUT6 | 0,5–1 | każdy | U✓ | 2.4.0
 tablica-fauli | Faule drużyn na tablicy wyników | FUT6 | cały mecz | od ligi z tablicą | U | 2.4.0
 rzut-10m | Od szóstego faulu rzut z 10 m bez muru, trzeba strzelać na bramkę | FUT13 | 0,2–1 | każdy | J | 2.3.0
 rzut-po-syrenie | Rzut z 10 m albo karny przyznany przed syreną wykonuje się po niej | FUT7 | raz na kilka meczów | każdy | B | 2.5.0
@@ -13,7 +13,7 @@ minuta | Minuta dla drużyny: kartka na stolik, syrena na początek i koniec | F
 minuta-poza | W czasie minuty pije się poza boiskiem, trener nie mówi na boisku | FUT7 | 0–4 | każdy | J | 2.3.0
 minuta-zmiany | Zmiany dopiero po drugiej syrenie | FUT7 | 0–4 | każdy | U | 2.5.0
 zegar | Zegar staje przy każdej przerwie w grze | FUT7 | cały mecz | od ligi z mierzącym czas | J | 2.3.0
-syrena | Połowę kończy syrena stolika, nie gwizdek | FUT7 | 2 | od ligi z mierzącym czas | U | 2.4.0
+syrena | Połowę kończy syrena stolika, nie gwizdek | FUT7 | 2 | od ligi z mierzącym czas | U✓ | 2.4.0
 sufit | Piłka w suficie: aut nogą dla rywala z najbliższego miejsca linii | FUT9 | raz na wiele meczów | niskie hale | B | 2.5.0
 bramkarz-raz | Bramkarz na swojej połowie dotyka piłki raz, potem dopiero po rywalu | FUT12 | cały mecz | każdy | J | 2.3.0
 lotny-koszulka | Lotny bramkarz w koszulce bramkarskiej ze swoim numerem | FUT3 | 1 w co drugim meczu | każdy | U | 2.4.0
