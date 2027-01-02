@@ -1,6 +1,7 @@
 // PIANA SĘDZIEGO na murawie (silnik/gra/pianka.ts mówi gdzie, ile i kiedy): niski, nierówny wałek piany — łuk przy piłce i kreska muru, która rośnie pod puszką. Potem osiada, robią się w niej dziury i znika.
 // Jedna siatka na rzut wolny (ok. 1000 wierzchołków, bez obrazów), puszka w dłoni i struga tylko na czas rysowania. Puszka bez żadnych znaków. Wymiary: MODEL.
 import * as THREE from "three";
+import { monetaSedziego, type Moneta } from "./moneta3d";
 import type { Piana } from "../gra/pianka";
 import type { Postac } from "../../../../src/ui/three/zawodnik3d";
 
@@ -40,4 +41,4 @@ export class Pianka3d {
 }
 const pianki = new WeakMap<THREE.Object3D, Pianka3d>();
 /** Wołane przy głównym sędzim: jedna piana na scenę. */
-export function pianaSedziego(scena: THREE.Object3D, od: { t: number; przyMurze?: { piana: Piana | null } }, S: Postac, f: number): void { const p = od.przyMurze?.piana ?? null; let q = pianki.get(scena); if (!q) { if (!p) return; pianki.set(scena, (q = new Pianka3d(scena))); } q.krok(p, f, od.t, S); }
+export function pianaSedziego(scena: THREE.Object3D, od: { t: number; przyMurze?: { piana: Piana | null }; przerwy?: { moneta?: Moneta | null } }, S: Postac, f: number): void { monetaSedziego(scena, od.przerwy?.moneta ?? null, S); /* druga rzecz w dłoni sędziego głównego */ const p = od.przyMurze?.piana ?? null; let q = pianki.get(scena); if (!q) { if (!p) return; pianki.set(scena, (q = new Pianka3d(scena))); } q.krok(p, f, od.t, S); }

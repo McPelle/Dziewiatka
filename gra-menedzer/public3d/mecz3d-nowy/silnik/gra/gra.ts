@@ -297,6 +297,7 @@ export class Gra extends StanMeczu {
     const wzgl = H(c.v[0] - o.c.v[0], c.v[1] - o.c.v[1]); if (this.los.szansa(kl(0.36 + 0.2 * zasl + 0.2 * ty + 0.18 * um(z.u.agr) + 0.03 * wzgl + (wsl ? 0.08 : 0) - (this.wPolu(o.c.p[0], o.c.p[1], z.sd) ? 0.2 : 0), 0.04, 0.85) * (this.palec(z) && !wsl ? 0.4 : 1))) this.faul(z, o, wsl, ty > 0); else z.stun = wsl ? 0.5 : lin(0.45, 0.26, od); // minięty
   }
   faul(z: Zaw, o: Zaw, wsl: boolean, zTylu = false) {
+    if (this.pozny && o.sd === this.pozny.z.sd) return this.gwizdzSpalony(this.pozny); /* spalony był pierwszy, więc faul na atakującym już się nie liczy */
     const D = this.dr[z.sd], x = o.c.p[0], y = o.c.p[1], karny = this.wPolu(x, y, z.sd), dgBr = H(-HX * D.kier - x, y), sam = dgBr < 30 && Math.abs(y) < 22 && this.na(z.sd).filter((q) => !q.br && q !== z && q.c.p[0] * D.kier < x * D.kier + 0.5 && this.odl(q, x, y) < 14).length === 0; D.st.faule++; z.st.fau++; this.licz(`~faul ${this.palec(z) ? "palec" : "si"} ${wsl ? "wślizg" : z.a?.r ?? "bez akcji"}${zTylu ? " z tyłu" : ""}`); this.upadek(o); pozniSlizg(z, o); let kartka: 0 | 1 | 2 = 0;
     if (sam && !karny) kartka = 2; else if (sam || (wsl && this.los.szansa(zTylu ? 0.6 : 0.4)) || this.los.szansa(0.15 + 0.14 * um(z.u.agr) + (x * D.kier < -14 ? 0.08 : 0))) kartka = 1; if (kartka === 1) { z.zolte++; if (z.zolte > 1) kartka = 2; } // Przepis 12: pozbawienie realnej szansy (DOGSO)
     if (!karny && !kartka && !this.korzysc && x * -D.kier > -8 && this.los.szansa(0.75)) { // Przepis 5: korzyść — poszkodowani mają piłkę i miejsce, sędzia pokazuje „graj”
@@ -306,13 +307,23 @@ export class Gra extends StanMeczu {
   }
 
   // ——— zasady ———
-  private spalony(z: Zaw): boolean { if (!this.naSpalonym.includes(z)) return false; this.naSpalonym = []; const D = this.dr[z.sd]; D.st.spal++; this.zd.push({ r: "spalony", kto: z, linia: this.liniaPod, nap: z.xSpal ?? z.c.p[0], tPod: this.tKop }, { r: "gwizdek" }); this.przerwa("wolny", (1 - z.sd) as Strona, kl(z.c.p[0], -HX + 2, HX - 2), kl(z.c.p[1], -HZ + 1, HZ - 1), 1.2, true); return true; }
+  private spalony(z: Zaw): boolean {
+    if (!this.naSpalonym.includes(z)) return false; this.naSpalonym = []; const k = this.dr[z.sd].kier, c = z.c.p, p = { z, x: c[0], y: c[1], od: this.t, linia: this.liniaPod, nap: z.xSpal ?? c[0], tPod: this.tKop };
+    if (!this.pozny && H(HX - c[0] * k, c[1]) < 36 && this.na((1 - z.sd) as Strona).filter((q) => !q.br && q.c.p[0] * k > c[0] * k - 0.8 && this.odl(q, c[0], c[1]) < 13).length <= 1 && this.los.szansa(0.85)) { this.pozny = p; this.licz("~późna chorągiewka"); this.zd.push({ r: "pozny", kto: z }); return false; }
+    this.gwizdzSpalony(p); return true;
+  }
+  /** Późna chorągiewka (wskazówki IFAB dla asystentów): gdy napastnik ze spalonego ma otwartą drogę do bramki, asystent biegnie z akcją i podnosi chorągiewkę dopiero, gdy padnie gol albo akcja się skończy. */
+  private pozny: { z: Zaw; x: number; y: number; od: number; linia: number; nap: number; tPod: number } | null = null;
+  private gwizdzSpalony(p: NonNullable<Gra["pozny"]>, gol = false) { const D = this.dr[p.z.sd]; D.st.spal++; this.zd.push({ r: "spalony", kto: p.z, linia: p.linia, nap: p.nap, tPod: p.tPod, ...(this.pozny ? { pozna: true, gol } : {}) }, { r: "gwizdek" }); this.przerwa("wolny", (1 - p.z.sd) as Strona, kl(p.x, -HX + 2, HX - 2), kl(p.y, -HZ + 1, HZ - 1), gol ? 2.6 : 1.2, true); }
+  /** Koniec akcji, na który czeka asystent: piłkę mają obrońcy albo bramkarz, wyszła poza pole, minęło kilka sekund. */
+  private poAkcji(p: NonNullable<Gra["pozny"]>): boolean { const s = p.z.sd, b = this.b.p; return (!!this.wl && this.wl.sd !== s) || (!!this.trzyma && this.trzyma.sd !== s) || (this.ost?.sd !== s && this.t - this.tKop > 0.7) || Math.abs(b[2]) > HZ + R || (Math.abs(b[0]) > HX + R && !(Math.abs(b[2]) < BZ && b[1] < BY)) || this.t - p.od > 7; }
   /** Przepis 12: niebezpieczna gra — noga na wysokości głowy rywala, bez kontaktu. Rzut wolny pośredni; w polu bramkowym z jego linii (Przepis 13). */
   private niebezpieczna(z: Zaw, o: Zaw) { const D = this.dr[z.sd]; let x = o.c.p[0]; const y = o.c.p[1]; D.st.faule++; z.st.fau++; this.licz("~niebezpieczna gra"); if (x * D.kier < -(HX - 5.5) && Math.abs(y) < 9.16) x = -(HX - 5.5) * D.kier; this.zd.push({ r: "faul", kto: z, ofiara: o, kartka: 0, karny: false, x, z: y, posredni: true }, { r: "gwizdek" }); this.przerwa("wolny", o.sd, kl(x, -HX + 1, HX - 1), kl(y, -HZ + 0.6, HZ - 0.6), 1.3, true); }
   private zasady() {
+    if (this.pozny && this.faza === "gra" && this.poAkcji(this.pozny)) return this.gwizdzSpalony(this.pozny);
     if (this.trzyma) return; const [x, y, z] = this.b.p, s = znak(x);
     if (this.seria) { if (Math.abs(x) > HX + R) return this.wynikSerii(Math.abs(z) < BZ && y < BY && s > 0); if (Math.abs(z) > HZ || this.t - this.tKop > 3.2) this.wynikSerii(false); return; }
-    if (Math.abs(x) > HX + R) { const br: Strona = this.dr[0].kier === -s ? 0 : 1, at = (1 - br) as Strona, strz = this.strzal?.kto ?? null; if (Math.abs(z) < BZ && y < BY && !this.zeWznowienia(at, ["aut", "rekaBr"]) /* Przepisy 10, 15: prosto z autu i z rąk bramkarza gola nie ma */) return this.gol(at);
+    if (Math.abs(x) > HX + R) { const br: Strona = this.dr[0].kier === -s ? 0 : 1, at = (1 - br) as Strona, strz = this.strzal?.kto ?? null; if (Math.abs(z) < BZ && y < BY && !this.zeWznowienia(at, ["aut", "rekaBr"]) /* Przepisy 10, 15: prosto z autu i z rąk bramkarza gola nie ma */) return this.pozny ? this.gwizdzSpalony(this.pozny, true) : this.gol(at);
       if (this.ost?.sd === br) { this.dr[at].st.rozne++; this.zd.push({ r: "roznyDany", sd: at, strzelec: strz }); this.przerwa("rozny", at, s * (HX - 0.25), znak(z) * (HZ - 0.25), 1.6); } else { this.zd.push({ r: "odBramki", sd: br, strzelec: strz }); this.przerwa("odBramki", br, s * (HX - 5.5), znak(z) * 4.5, 1.3); } return; }
     if (Math.abs(z) > HZ + R) { const sd = (this.ost ? 1 - this.ost.sd : 0) as Strona; this.zd.push({ r: "aut", sd, strzelec: null }); this.przerwa("aut", sd, kl(x, -HX + 0.8, HX - 0.8), znak(z) * HZ, 0.7); }
   }
@@ -343,7 +354,7 @@ export class Gra extends StanMeczu {
   koniecSerii(obrona: boolean) { if (this.seria && this.faza === "gra") this.wynikSerii(false, obrona); }
 
   // ——— wznowienia ———
-  przerwa(typ: RodzajWzn, sd: Strona, x: number, z: number, czas: number, posredni = false) { this.narKar = null; if (typ !== "karny" || this.nast?.typ !== "karny") this.powtKar = 0; this.faza = "stop"; this.tFazy = 0; this.nast = { typ, sd, x, z, czas, posredni }; this.wl = this.trzyma = null; this.adresat = null; this.bufor = null; this.naSpalonym = []; this.podawal = null; this.korzysc = null; this.ustawPosiadanie(sd); for (const q of this.zaw) q.bieg = null; this.celeWznowienia(); }
+  przerwa(typ: RodzajWzn, sd: Strona, x: number, z: number, czas: number, posredni = false) { this.narKar = null; if (typ !== "karny" || this.nast?.typ !== "karny") this.powtKar = 0; this.faza = "stop"; this.tFazy = 0; this.nast = { typ, sd, x, z, czas, posredni }; this.wl = this.trzyma = null; this.adresat = null; this.bufor = null; this.naSpalonym = []; this.pozny = null; this.podawal = null; this.korzysc = null; this.ustawPosiadanie(sd); for (const q of this.zaw) q.bieg = null; this.celeWznowienia(); }
   rozpocznij(sd: Strona) { this.przerwa("srodek", sd, 0, 0, 0); this.strzal = null; this.przedPodaniem = null; this.ustaw(true); }
   /** Miejsca zawodników na wznowienie (idą tam już w przerwie). */
   private celeWznowienia() {

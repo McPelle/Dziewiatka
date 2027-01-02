@@ -5,6 +5,7 @@ import { zacznijSzczupak } from "../ruch/wybor";
 import type { Dru, Gra, Zaw } from "./gra";
 import { przeszkadza, przedRzucajacym } from "./aut";
 import { czasDo, H, HX, HZ, kl, KOLO, lin, POLE_KARNE, POLE_KARNE_Z, rampa, STROJ, um, wartosc, znak, type P2, type Strona } from "./model";
+import { pozoruje } from "./pozorny";
 
 /** Blok z silnika (engine/silnikSymulacja: BlokDruzyny) — metry od własnej bramki. */
 export interface Blok { linia: number; pressing: number; dlugosc: number; szerokosc: number; intensywnosc: number; pulapka: boolean }
@@ -70,7 +71,7 @@ function atak(g: Gra, D: Dru, pola: Zaw[]) {
   for (const z of pola) {
     const c = z.c, w2 = pomoc?.get(z); if (w2) { const d = H(w2[0] - c.p[0], w2[1] - c.p[1]); g.idz(z, w2[0], w2[1], d < 0.8 ? 0 : kl(1.2 + d * 0.7, 1.2, spok < 2.5 ? 8 : 6.4), spok < 2.5 ? 0.6 : 0.4); continue; }
     if (z.pole && !z.bieg) { const [px, pz] = z.pole, zw = g.wl && !g.wl.a ? 5 : 0, X = Math.min(px * k - zw, Math.max(D.spal - 0.4, c.p[0] * k)) * k, d = H(X - c.p[0], pz - c.p[1]); g.idz(z, X, pz + (zw ? Math.sin(g.t * 1.9 + z.wzrost) * 0.8 : 0), d > 7 ? 8.6 : d > 1.2 ? 4.8 : 1.6); continue; } // czeka na granicy, rusza z dośrodkowaniem
-    if (z.bieg) { const lin0 = D.spal - 0.35 + (z.bieg.wcz ?? 0); if (o === g.wl && g.wl && z.linia > 1 && c.p[0] * k > lin0 - 0.3 && z.bieg.x * k > lin0 + 3 && (z.bieg.do -= 0.25) < g.t) { z.bieg = null; continue; } const x = o === g.wl && g.wl ? Math.min(z.bieg.x * k, Math.max(lin0, c.p[0] * k)) : z.bieg.x * k; g.idz(z, x * k, z.bieg.z, 9.8, 0.9); continue; } // do podania trzyma linię spalonego
+    if (z.bieg && pozoruje(g, z, 3.2)) continue; if (z.bieg) { const lin0 = D.spal - 0.35 + (z.bieg.wcz ?? 0); if (o === g.wl && g.wl && z.linia > 1 && c.p[0] * k > lin0 - 0.3 && z.bieg.x * k > lin0 + 3 && (z.bieg.do -= 0.25) < g.t) { z.bieg = null; continue; } const x = o === g.wl && g.wl ? Math.min(z.bieg.x * k, Math.max(lin0, c.p[0] * k)) : z.bieg.x * k; g.idz(z, x * k, z.bieg.z, 9.8, 0.9); continue; } // do podania trzyma linię spalonego
     let [x, w] = miejsce(g, D, z, true); const dp = g.odl(z, g.b.p[0], g.b.p[2]);
     // wbiegnięcie za obronę: podający ma czas, zawodnik jest przy linii i ma tempo
     if (g.wl && z.linia >= 2 && spok > 1.4 && bx > -22 && c.p[0] * k > D.spal - 11 && c.p[0] * k < D.spal - (D.spal > 30 ? 0 : 1.8) && D.spal < HX - 7 && dp < 40 && g.los.szansa((0.02 + 0.045 * um(z.u.ust) * (z.linia === 3 ? 1.5 : 0.7)) * STROJ.biegi)) { const dal = kl(D.spal + 9 + g.los.n() * 7, 0, HX - 4); z.bieg = { x: dal * k, z: kl(c.p[1] * 0.72 + g.los.g() * 3, -HZ + 3, HZ - 3), do: g.t + 2.1, wcz: Math.max(0, g.los.g() * lin(1.9, 0.8, um(z.u.ust))) }; /* czasem rusza za wcześnie — spalony */ g.licz("~bieg"); g.podglad?.push(`BIEG ${z.sd ? "G" : "D"} ${z.slot} z ax ${(c.p[0] * k).toFixed(0)} do ${dal.toFixed(0)} linia ${D.spal.toFixed(0)} piłka ax ${bx.toFixed(0)} odl ${dp.toFixed(0)}`); continue; }

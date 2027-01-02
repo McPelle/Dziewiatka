@@ -23,6 +23,8 @@ import { kontakty, type Nawierzchnia } from "./kontaktyPodloza";
 import { Figura, otoczenie, wzrokLudzi, zywi, type OsobyPieczone } from "./pieczone";
 import { obsadaHali } from "./obsadaHali";
 import { PodajacyZBliska } from "./podajacy3d";
+import type { ObslugaNawierzchni } from "../emocje/nawierzchnia";
+import { Nawierzchnia3d } from "./nawierzchnia3d";
 import { Bidony3d, type Trzyma } from "./bidony3d";
 import { Szmatki } from "./szmatka3d";
 import { syrena, TrenerzyHali, type OdTrenerow } from "./trenerzyHali";
@@ -40,7 +42,7 @@ import type { Wierzch } from "../../../../src/engine/generatorUbioru";
 
 const ZIEMIA = new THREE.Vector3(0, -50, 0), PILKA_L = new THREE.Vector3(0, 0.11, 0);
 poOstatniejScenie(() => ustawPodlozeStop({})); // raz, przy wczytaniu modułu: dopisywane w każdym meczu z wnętrza klasy trzymało całą zamkniętą scenę (ok. 550 MB na mecz)
-interface OdLudzi { bidony?: { jak: [string, Trzyma] | null; zabrany: readonly [boolean, boolean] }; /** jaki gest górą ciała pokazuje ta osoba */ gestCo?(id: string): string | undefined; zdarzenia?: OdTrenerow["zdarzenia"]; ludzie?: Ludzie; przerwy?: Przerwy; t: number; /** odbicie układu boiska w obrazie */ f?: number; o?: { mala?: { dysc: "futsal" | "plaza" }; ziarno?: string; dane?: unknown; wymiana?: () => number }; g?: { zaw: Zaw[]; posiada: 0 | 1 | null; faza: string; b?: { p: readonly number[] } }; brud?: { kto: string; czesc: CzescBrudu; strona: 1 | -1; sila: number }[]; nawierzchnia?: () => Nawierzchnia }
+interface OdLudzi { /** mop w hali, grabie na plaży */ obslugaPola?: ObslugaNawierzchni; bidony?: { jak: [string, Trzyma] | null; zabrany: readonly [boolean, boolean] }; /** jaki gest górą ciała pokazuje ta osoba */ gestCo?(id: string): string | undefined; zdarzenia?: OdTrenerow["zdarzenia"]; ludzie?: Ludzie; przerwy?: Przerwy; t: number; /** odbicie układu boiska w obrazie */ f?: number; o?: { mala?: { dysc: "futsal" | "plaza" }; ziarno?: string; dane?: unknown; wymiana?: () => number }; g?: { zaw: Zaw[]; posiada: 0 | 1 | null; faza: string; b?: { p: readonly number[] } }; brud?: { kto: string; czesc: CzescBrudu; strona: 1 | -1; sila: number }[]; nawierzchnia?: () => Nawierzchnia }
 /** Każda piłka u podającego leży inną stroną do kamery; ta w locie obraca się. */ const OBROTY = Array.from({ length: 9 }, (_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.7 + 0.4, i * 2.9, 0))), OBROT_LOTU = new THREE.Quaternion();
 export class Ludzie3D {
   private p = new Map<string, Postac | null>(); private wzrok = new Map<string, THREE.Vector3>(); private nr = 0; private kula = new THREE.Sphere(); private frustum = new THREE.Frustum(); private M = new THREE.Matrix4(); private dzieci: Figura[] = []; private widziane = new Set<string>(); private L: Ludzie | null = null; private pilki: THREE.InstancedMesh | null = null; private V = new THREE.Vector3(); private Q = new THREE.Quaternion(); private J = new THREE.Vector3(1, 1, 1);
@@ -73,10 +75,11 @@ export class Ludzie3D {
   przedGra(dt: number, kam: THREE.PerspectiveCamera): void { const O = this.obsada ?? otoczenie(); if (!O) return; O.obiekt.visible = true; kam.updateMatrixWorld(); O.klatka(dt, kam.position, kam); }
   private piecze = false; private obsada: OsobyPieczone | null = null; private trenerzy = new TrenerzyHali();
   /** Hala i plaża: ławki, trenerzy, stolik sędziowski, porządkowi, fotoreporterzy — upieczone postacie w miejscach obiektu. */
-  private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined, postac?: (id: string) => Postac | undefined) { if (postac) { this.bidony(od, postac); this.narzutki(od, postac, dt); }; if (postac) this.wymiana(od, postac);
+  private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined, postac?: (id: string) => Postac | undefined) { if (postac) { this.bidony(od, postac); this.narzutki(od, postac, dt); }; if (postac) this.wymiana(od, postac); if (od.obslugaPola && od.o?.mala && (od.obslugaPola.trwa || od.t > 30)) (this.obslugaPola ??= new Nawierzchnia3d(this.scena, String(od.o.ziarno ?? "hala"), od.o.mala.dysc === "plaza", this.lekka)).klatka(od.obslugaPola, dt, kam, wysObrazu / (2 * Math.tan((kam.fov * Math.PI) / 360)));
     if (od.ludzie && this.lawkaMala(od.ludzie)) { if (widac) this.lawkiMale(od.ludzie, od, dt, kam, wysObrazu); } else if (widac) this.trenerzy.klatka(this.scena, od, dt, kam, wysObrazu); if (!this.obsada) poLudziach.unshift(...this.zalozObsade(od, kolor));
     const O = this.obsada!; if (O.zostalo() && !tloTrwa() && this.nr++ % 20 === 0) { if (odRazu()) O.piecz(1); else if (!this.piecze) { this.piecze = true; void poKolei(() => O.pieczKroki()).finally(() => { this.piecze = false; }); } } O.obiekt.visible = widac; if (widac) O.klatka(dt, kam.position, kam);
   }
+  private obslugaPola: Nawierzchnia3d | null = null;
   private grupaFP: THREE.Object3D | null = null; private ileFP = -1; private szukanoFP = 0;
   /** Ławki hali i plaży buduje scena gry (futsalPlaza/lawkaFP). Tu silnik dowiaduje się, kto gdzie siedzi, i od tej chwili każda z tych osób żyje jak na dużym boisku. */
   private lawkaMala(L: Ludzie): boolean {
@@ -133,7 +136,7 @@ export class Ludzie3D {
   private szm: Szmatki | null = null; /** narzutki w dłoniach zmienników i schodzących (hala) */ private narzutki(od: OdLudzi, postac: (id: string) => Postac | undefined, dt: number) { const N = od.przerwy?.narzutki; if (!N || (!N.size && !this.szm)) return; (this.szm ??= new Szmatki(this.scena)).klatka([...N].map(([id, kolor]) => ({ id, kolor: this.znacznikDruzyny((this.L ?? od.ludzie)?.osoby.get(id)?.sd ?? od.g?.zaw.find((q) => q.id === id)?.sd)?.kolor ?? kolor, reka: "l" as const })), (id) => postac(id) ?? this.p.get(id) ?? undefined, dt); }
   private bid: Bidony3d | null = null;
   /** Bidony w dłoniach (przerwa na picie, minuta, bramkarz, piasek w oczach) i stojące za bramkami. */
-  private bidony(od: OdLudzi, postac: (id: string) => Postac | undefined) { const B = od.bidony, j = B?.jak ?? null, L: [string, Trzyma][] = []; for (const id of od.przerwy?.bidony ?? []) L.push([id, j && j[0] === id ? j[1] : od.gestCo?.(id) === "pije" ? "pije" : "trzyma"]); (this.bid ??= new Bidony3d(this.scena)).klatka(L, postac, B?.zabrany ?? [false, false]); }
+  private bidony(od: OdLudzi, postac: (id: string) => Postac | undefined) { const B = od.bidony, j = B?.jak ?? null, L: [string, Trzyma][] = []; for (const id of od.przerwy?.bidony ?? []) L.push([id, j && j[0] === id ? j[1] : od.gestCo?.(id) === "pije" ? "pije" : od.gestCo?.(id) === "polewaGlowe" ? "glowa" : "trzyma"]); (this.bid ??= new Bidony3d(this.scena)).klatka(L, postac, B?.zabrany ?? [false, false]); }
   /** Wymiana koszulek po końcowym gwizdku (koszulki3d.ts). */ private zamiana: WymianaKoszulek | null = null; /** temperatura dnia meczu [°C]: od niej zależy, co kto ma pod koszulką */ temp?: number; /** shadery nowych siatek z wyprzedzeniem (ustawia scena: ma kartę) */ skompiluj?: (o: THREE.Object3D) => Promise<unknown>;
   private wymiana(od: OdLudzi, postac: (id: string) => Postac | undefined) {
     const P = od.przerwy; if (!P || (!P.koszulki.length && (this.zamiana || od.t < 25))) return; const nowa = !this.zamiana, W = (this.zamiana ??= new WymianaKoszulek({ poziom: this.m.poziom, temp: this.temp, lekka: this.lekka }, (o) => this.skompiluj?.(o)));

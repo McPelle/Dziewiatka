@@ -12,6 +12,7 @@ import type { Dru, Plan, Wzn, Zaw } from "../stan";
 import type { GraHali } from "./gra";
 import { HALA, poParkiecie } from "./fizyka";
 import { czasDo, odbior, zwod, klad, wslizg } from "./mechanika";
+import { pozoruje } from "../pozorny";
 
 export const SH = {
   /** chęć strzału, wartość utrzymania piłki, ile miejsca zostawia krycie [m] */ strzal: 2.5, utrzymanie: 0.024, luz: 0.78,
@@ -55,7 +56,7 @@ function atak(g: GraHali, D: Dru, pola: Zaw[], o: Zaw | null) {
   const k = D.kier, bx = g.bs[0] * k, bz = g.bs[1]; if (g.strzal && !g.wl && g.strzal.kto.sd === D.sd) { pola.forEach((z, i) => g.idz(z, (HX - 1.4) * k, (i - (pola.length - 1) / 2) * BZ * 1.15, 7, 0.8)); return; } // dobitka
   const lot = lotny(g, D), rp = rolaPrzyPilce(o, bx, bz), M: (P2 | null)[] = lot ? piecNaCztery(bx, bz) : [0, 1, 2, 3].map((r) => (o && r === rp ? null : miejsceRoli(r, bx, bz, kl(D.styl.dlugie, -1, 1)))), wolni = pola.filter((z) => !z.bieg || lot), zaj = new Set<Zaw>(); if (o && !lot) o.miejsceM = rp; M.forEach((m, i) => { if (!m) return; let n: Zaw | null = null, nd = 1e9; for (const z of wolni) { if (zaj.has(z)) continue; const d = g.odl(z, m[0] * k, m[1]) - (z.miejsceM === i ? 2.6 : 0) + (i === 3 && z.linia === 3 ? -2 : 0) + (i === 0 && z.linia === 1 ? -1.3 : 0) + (z.br ? 3 : 0); if (d < nd) { nd = d; n = z; } } if (n) { zaj.add(n); (n as Zaw).miejsceM = i; } });
   const cel = g.strzelecScen(D.sd); for (const z of pola) {
-    const c = z.c; if (!lot) { if (z.id === cel && !z.bieg && g.wl && g.los.szansa(0.25)) z.bieg = { x: (HX - 4.5 - g.los.n() * 3) * k, z: kl(-znak(bz || 1) * (0.8 + g.los.n() * 3), -HZ + 1, HZ - 1), do: g.t + 1.5 }; if (z.bieg) { g.idz(z, z.bieg.x, z.bieg.z, 7.6, 0.95); if (g.odl(z, z.bieg.x, z.bieg.z) < 0.6) z.bieg = null; continue; } }
+    const c = z.c; if (!lot) { if (z.id === cel && !z.bieg && g.wl && g.los.szansa(0.25)) z.bieg = { x: (HX - 4.5 - g.los.n() * 3) * k, z: kl(-znak(bz || 1) * (0.8 + g.los.n() * 3), -HZ + 1, HZ - 1), do: g.t + 1.5 }; if (z.bieg && pozoruje(g, z, 2.2)) continue; if (z.bieg) { g.idz(z, z.bieg.x, z.bieg.z, 7.6, 0.95); if (g.odl(z, z.bieg.x, z.bieg.z) < 0.6) z.bieg = null; continue; } }
     const m = M[z.miejsceM ?? 1] ?? M.find((q) => q) ?? [bx - 4, 0]; let x = m[0], w = m[1]; if (g.t > z.szuka.do) z.szuka = szukaj(g, D, z, x, w, o, lot ? 1.1 : 1.9); x = kl(x + z.szuka.dx * k, -HX + 1, HX - 0.9); w = kl(w + z.szuka.dz, -HZ + 0.5, HZ - 0.5); const d = H(x * k - c.p[0], w - c.p[1]);
     if (!lot && g.wl && g.wl.sd === D.sd && z.miejsceM !== 0 && g.presja(g.wl) < 0.75 && g.los.szansa((lin(SH.zryw[0], SH.zryw[1], um(z.u.ust)) / 12) * (bx > -HX * 0.3 ? 1 : 0.55))) { // zerwanie krycia: wzdłuż linii za plecy albo skosem w pole karne
       const s = znak(c.p[1] || 1), linia = g.los.szansa(0.45); z.bieg = { x: kl(c.p[0] * k + 4.5 + g.los.n() * 4, 0, HX - 1.4) * k, z: linia ? kl(c.p[1] * 0.95, -HZ + 0.8, HZ - 0.8) : kl(-s * (0.6 + g.los.n() * 2.6), -HZ + 1, HZ - 1), do: g.t + 1.25 }; g.licz(linia ? "~bieg wzdłuż linii" : "~bieg skosem"); continue; }
@@ -144,7 +145,7 @@ function biegnij(g: GraHali, z: Zaw, w = swobodnie(g, z)) { const c = z.c, pr = 
   const stoi = z.wolno !== undefined && g.t < z.wolno && pr < 0.4; g.idz(z, c.p[0] + w.ux * 4, c.p[1] + w.uz * 4, Math.min(stoi ? 0.55 : v, Math.sqrt(11 * Math.max(0.05, linia - 0.35))), 0.6 + 0.4 * pr); } // w bok i do tyłu spokojnie z podeszwą, do przodu — szybko; przy linii zwalnia
 /** Z pierwszej piłki: strzał przy dalszym słupku i z ustawionego podania, zgranie pivota do nadbiegającego. */
 export function zPierwszej(g: GraHali, z: Zaw, K: Chwila): boolean {
-  if (z.a || z.br) return false; const k = g.dr[z.sd].kier, ax = K.p[0] * k, dg = H(HX - ax, K.p[2]), v = H(g.b.v[0], g.b.v[2]), los = g.los; if (dg < 11 && v < 19) { const w = szansa(ax, K.p[2]) * (1 - 0.6 * zaslona(g, z)) * lin(0.6, 1.15, um(z.u.wyk)); if (w > 0.05 && los.szansa(0.34 + 0.45 * g.presja(z)) && (!g.scen || g.chceGola(z) || los.szansa(0.4))) { g.kopnij(z, { ...planStrzalu(g, z, dg, 0.6), typ: "strzal", zPierwszej: true, noga: K.noga, wolej: K.p[1] > 0.34 }, K.za); return true; } }
+  if (z.a || z.br) return false; const k = g.dr[z.sd].kier, ax = K.p[0] * k, dg = H(HX - ax, K.p[2]), v = H(g.b.v[0], g.b.v[2]), los = g.los; if (dg < 11 && v < 19) { const w = szansa(ax, K.p[2]) * (1 - 0.6 * zaslona(g, z)) * lin(0.6, 1.15, um(z.u.wyk)); if (w > (g.plan?.naStrzal ? 0.015 : 0.05) && los.szansa(g.plan?.naStrzal && g.plan.odbiorca === z.id ? 0.94 /* rożny nad nogami obrony: po to tam stał */ : 0.34 + 0.45 * g.presja(z)) && (!g.scen || g.chceGola(z) || los.szansa(0.4))) { g.kopnij(z, { ...planStrzalu(g, z, dg, 0.6), typ: "strzal", zPierwszej: true, noga: K.noga, wolej: K.p[1] > 0.34 }, K.za); return true; } }
   if (z.miejsceM === 3 && g.presja(z) > 0.45 && los.szansa(0.4)) { const P = podania(g, z, g.presja(z)).filter((o) => o.p > 0.72).sort((a, b) => b.w - a.w)[0]; if (P && P.w > 0.02) { g.licz("~ściana pivota"); g.kopnij(z, { ...P.plan, zPierwszej: true, noga: K.noga }, K.za); return true; } } return false;
 }
 

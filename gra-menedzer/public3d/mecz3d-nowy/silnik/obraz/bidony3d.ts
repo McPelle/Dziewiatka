@@ -14,7 +14,7 @@ function bidon(): THREE.BufferGeometry {
 /** złożony ręcznik rzucony na trawę: nierówny prostokąt z fałdami */
 function recznik(los: Los): THREE.BufferGeometry { const g = new THREE.PlaneGeometry(0.52, 0.3, 18, 11).rotateX(-Math.PI / 2), p = g.attributes.position, a = los.od(0, 6), b = los.od(0, 6); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setXYZ(i, x + 0.02 * Math.sin(z * 17 + a), 0.014 + 0.02 * Math.max(0, Math.sin(x * 15 + a)) + 0.014 * Math.max(0, Math.sin(z * 23 + x * 6 + b)), z + 0.016 * Math.sin(x * 13 + b)); } g.computeVertexNormals(); return g; }
 
-export type Trzyma = "trzyma" | "pije" | "oczy";
+export type Trzyma = "trzyma" | "pije" | "oczy" | "glowa";
 export class Bidony3d {
   private b: THREE.InstancedMesh; private r: THREE.Mesh[] = []; private woda: THREE.Mesh; private stojace: [number, number, number, 0 | 1][] = [];
   constructor(private readonly scena: THREE.Object3D, bezRecznikow = false) {
@@ -27,7 +27,7 @@ export class Bidony3d {
     let i = 0; const byl = [false, false]; for (const [x, z, lezy, k] of this.stojace) { if (zabrany[k] && !byl[k]) { byl[k] = true; continue; } if (lezy) Q.setFromAxisAngle(V.set(1, 0, 0.3).normalize(), Math.PI / 2); else Q.identity(); this.b.setMatrixAt(i++, M.compose(V.set(x, lezy ? 0.037 : 0.11, z), Q, J)); } this.woda.visible = false;
     for (const [id, co] of kto) { const p = postac(id), r = p?.rig; if (!p || !r || i >= ILE) continue; const h = r.kosci.hand_r, o = (n: string): THREE.Object3D | undefined => r.korzen.getObjectByName(n), sr = o("middle_01_r"), sr3 = o("middle_03_r"), wsk = o("index_01_r"), maly = o("pinky_01_r"), gl = r.kosci.head; if (!h || !sr || !sr3 || !wsk || !maly) continue;
       sr.getWorldPosition(V); h.getWorldPosition(W); D.subVectors(V, W).normalize(); sr3.getWorldPosition(P).sub(V); P.addScaledVector(D, -P.dot(D)).normalize(); wsk.getWorldPosition(O); maly.getWorldPosition(W); O.sub(W).normalize(); V.addScaledVector(P, 0.036).addScaledVector(D, 0.008);
-      if (co !== "trzyma" && gl) { /* szyjka do ust albo nad oczy */ gl.getWorldPosition(W); const sk = p.g.scale.y || 1; P.set(Math.sin(p.g.rotation.y), 0, Math.cos(p.g.rotation.y)); W.addScaledVector(P, 0.115 * sk); W.y += (co === "pije" ? 0.035 : 0.13) * sk; W.sub(V); const d = W.length(); if (d < 0.34) { O.lerp(W.normalize(), 0.86).normalize(); if (co === "oczy") { const w = this.woda; w.visible = true; w.position.copy(V).addScaledVector(O, 0.125); w.scale.set(1, Math.max(0.03, d - 0.13), 1); w.quaternion.setFromUnitVectors(G, P.copy(O).negate()); } } }
+      if (co !== "trzyma" && gl) { /* szyjka do ust albo nad oczy */ gl.getWorldPosition(W); const sk = p.g.scale.y || 1; P.set(Math.sin(p.g.rotation.y), 0, Math.cos(p.g.rotation.y)); W.addScaledVector(P, (co === "glowa" ? 0.02 : 0.115) * sk); W.y += (co === "pije" ? 0.035 : co === "glowa" ? 0.17 : 0.13) * sk; W.sub(V); const d = W.length(); if (d < (co === "glowa" ? 0.46 : 0.34)) { O.lerp(W.normalize(), 0.86).normalize(); if (co !== "pije") { const w = this.woda; w.visible = true; w.position.copy(V).addScaledVector(O, 0.125); w.scale.set(1, Math.max(0.03, d - 0.13), 1); w.quaternion.setFromUnitVectors(G, P.copy(O).negate()); } } }
       this.b.setMatrixAt(i++, M.compose(V, Q.setFromUnitVectors(G, O), J)); }
     while (i < ILE) this.b.setMatrixAt(i++, M.compose(POD, Q.identity(), J)); this.b.instanceMatrix.needsUpdate = true;
   }

@@ -132,3 +132,26 @@ Podgląd kilku części (sama postać z modelu gry, bez stroju klubu): `docs/zrz
 - **Silnik meczu**: język, układanie ciała, składacz, ruch ludzi na boisku i przy linii, sygnały.
 - **Trybuny**: własne części (siedzenie, wstawanie, skakanie, szalik, flaga, oklaski w rzędach, fala) w osobnym pliku z tym samym typem `Czesc`, wypiekanie tłumu, rozkład zachowań w sektorach.
 - Nowe liczby w języku póz dodaje się tylko w `pozy.ts` i `cialoPoz.ts`, żeby zapis został jeden.
+
+## Ruch dla tkaniny (UBR1)
+
+Każda osoba, która jest pełną postacią (zawodnik, bramkarz, sędzia, trener, sztab, ławka, medyk, podający, służby), ma raz na klatkę policzony wspólny opis ruchu. Ubranie nie musi niczego zgadywać z pozycji: bierze gotowe liczby.
+
+- Gdzie: `p.g.userData.ruchTkaniny` (typ `RuchTkaniny` w `silnik/obraz/ruchStroju.ts`, odczyt także przez `ruchTkaniny(p.g)`). To jeden obiekt na osobę, który tylko zmienia wartości, więc można go trzymać w uniformach.
+- Kiedy: `krokStroju(p)` woła `policzPoze` przed ułożeniem kości. Źródłem są położenia kości, więc każdy nowy ruch (trik, przewrotka, cieszynka, klęczenie przy rannym) ma opis bez dodatkowej pracy.
+- Układ: osoby. `x` w lewo, `y` w górę, `z` do przodu.
+
+| pole | co to | jednostka |
+|---|---|---|
+| `v` | prędkość ciała; w pionie prędkość bioder | m/s |
+| `a` | przyspieszenie, wygładzone | m/s² |
+| `wiatr` | wiatr odczuwany: wiatr na boisku z podmuchami minus własny ruch | m/s |
+| `obrot` | obrót całego ciała | rad/s |
+| `skret`, `vSkret` | barki względem bioder i szybkość tego skrętu | rad, rad/s |
+| `lot` | w powietrzu: 1 po wybiciu, −1 tuż przed ziemią; na ziemi 0 | −1..1 |
+| `ladowanie` | uderzenie o ziemię, gaśnie w ok. 0,3 s | 0..1 |
+| `rece`, `pochyl`, `mokro` | ręce w górze, pochylenie tułowia, mokry materiał | 0..1 |
+
+Wiatr: `silnik/ruch/wiatr.ts` (`WIATR`, `podmuch(t, faza)`). Plaża bierze ten sam wiatr, który niesie piłkę, trawa z pogody meczu, w hali jest zero. Ten sam `WIATR` nadaje się do chorągiewek, siatek i banerów.
+
+Koszulka i spodenki zawodników używają tego opisu już teraz (`GORA`, `DOL` w tym samym pliku): dół zostaje w tyle przy starcie, unosi się przy opadaniu, siada po lądowaniu, odstaje przy obrocie i faluje na wietrze.
