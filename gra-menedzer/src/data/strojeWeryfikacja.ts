@@ -11,7 +11,7 @@
 // Niedostępne: footballkitarchive.com (Cloudflare + zakaz dla botów AI w robots.txt — nie obchodzimy), sklepy Widzewa, Motoru
 // i Górnika Zabrze (403), Wikipedia (429 — wycofanie), Facebook/Instagram (zakaz).
 // Nie znaleziono (szukane 2.01.2027, galerie meczowe 2026/27 klubu i rywali, footyheadlines, flashscore, wyszukiwarka): trzeci strój z pola — Korona Kielce, Motor Lublin,
-// Raków Częstochowa, Wisła Płock, Chrobry Głogów, Odra Opole, Polonia Bytom, Pogoń Grodzisk Mazowiecki; kolejne stroje bramkarzy — Avia Świdnik, Podhale Nowy Targ,
+// Raków Częstochowa, Wisła Płock, Chrobry Głogów, Odra Opole, Polonia Bytom, Pogoń Grodzisk Mazowiecki, Stal Rzeszów, Warta Poznań, Unia Skierniewice, Sokół Kleczew, Resovia, Zawisza, Świt Szczecin, Chojniczanka; kolejne stroje bramkarzy — Avia Świdnik, Podhale Nowy Targ,
 // Rekord Bielsko-Biała, Sokół Kleczew, Olimpia Grudziądz. Te komplety zostają z barw klubu (MODEL). Przejrzane też mecze pucharowe i sparingi: Wisła Płock z Unią, Puszczą i Łęczną, Zagłębie–Miedź, Górnik–Odra, Znicz–Cracovia.
 
 /** Stan kompletu w rejestrze:
