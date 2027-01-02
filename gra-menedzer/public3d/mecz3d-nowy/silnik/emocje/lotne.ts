@@ -10,7 +10,7 @@ import type { Czlowiek } from "../ludzie";
 import type { OdgrywaczGra } from "../odgrywaczGra";
 
 interface Lotna { sd: Strona; /** kogo zmienia: zawodnik z boiska */ z: Zaw; kto: SkladOdgrywacza; c: Czlowiek; i: number; etap: "podchodzi" | "czeka" | "schodzi"; od: number; pilna: boolean }
-/** co ile sekund obrazu najwyżej zmienia jedna drużyna i jak długo zmiennik czeka przy linii na dobrą chwilę */ const ODSTEP = [15, 26] as const, CZEKA = 16;
+/** co ile sekund obrazu najwyżej zmienia jedna drużyna i jak długo zmiennik czeka przy linii na dobrą chwilę */ const ODSTEP = [15, 26] as const, CZEKA = 16; /** najpierw czeka, aż schodzący sam znajdzie się blisko strefy [m]: wtedy drużyna krócej gra w czterech (9 s, potem schodzi skądkolwiek) */ const BLISKO = 13;
 
 export class Lotne {
   private L: Lotna[] = []; private los: Los | null = null; private nast: [number, number] = [14, 20]; private krokT = 0; private okres = -1; /** od kiedy gra i ile wytrzyma [minuty meczu]; od kiedy siedzi */ private gra = new Map<string, { od: number; ile: number }>(); private siedzi = new Map<string, number>();
@@ -58,7 +58,7 @@ export class Lotne {
   }
   /** Chwila, w której drużyna może na moment zostać bez jednego zawodnika: ma piłkę i nie przy własnym polu albo gra stoi, a schodzący nie jest przy piłce. */
   private dobraChwila(q: Lotna, t: number): boolean {
-    const g = this.od.g, z = q.z, kier = g.dr[q.sd].kier, b = g.b.p, dl = H(z.c.p[0] - b[0], z.c.p[1] - b[2]); if (z === g.wl || z === g.ster || z.a || z.stun > 0 || z === g.adresat || dl < 4.5) return false; if (g.faza === "stop") return g.nast?.typ !== "karny" && g.nast?.kto !== z; if (g.faza === "wznowienie") return !!g.wzn && g.wzn.typ !== "karny" && g.wzn.kto !== z && (g.wzn.sd === q.sd || b[0] * kier > -HX * 0.35);
+    const g = this.od.g, z = q.z, kier = g.dr[q.sd].kier, b = g.b.p, dl = H(z.c.p[0] - b[0], z.c.p[1] - b[2]); if (z === g.wl || z === g.ster || z.a || z.stun > 0 || z === g.adresat || dl < 4.5) return false; if (!q.pilna && t - q.od < 9 && H(z.c.p[0] * this.od.f - this.od.strefaZmian(q.sd, q.i), z.c.p[1] * this.od.f - HZ) > BLISKO) return false; if (g.faza === "stop") return g.nast?.typ !== "karny" && g.nast?.kto !== z; if (g.faza === "wznowienie") return !!g.wzn && g.wzn.typ !== "karny" && g.wzn.kto !== z && (g.wzn.sd === q.sd || b[0] * kier > -HX * 0.35);
     return g.faza === "gra" && !g.strzal && (g.posiada === q.sd ? b[0] * kier > -HX * 0.55 : t - q.od > CZEKA * 0.6 && b[0] * kier > HX * 0.25);
   }
   /** Zmiennik staje się zawodnikiem na boisku, a schodzący — kimś z ławki. Nikt nie powstaje od nowa: to te same dwie postacie. */

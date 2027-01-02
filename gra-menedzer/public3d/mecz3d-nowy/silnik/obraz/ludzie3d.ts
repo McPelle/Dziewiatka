@@ -5,7 +5,7 @@ import { maGest } from "../ruch/gesty";
 import { zyjTwarz } from "./twarze3d";
 import { gwizdek } from "../../../../src/ui/three/dzwiek";
 import * as THREE from "three";
-import { animuj, stworzPostac, wyglad3D, type Postac } from "../../../../src/ui/three/zawodnik3d";
+import { animuj, stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac, type PozaZdjecia } from "../../../../src/ui/three/zawodnik3d";
 import { gestStudia } from "../../../../src/ui/three/sedziowie3d";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, dresZawodnikaKlubu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../../../../src/ui/ubiorSztabu3d";
 import { budowaTreneraKlubu } from "../../../../src/engine/budowaGra";
@@ -35,6 +35,8 @@ import { PILKA } from "../../../../src/ui/mecz3d/rdzen/stale";
 import { odRazu, poLudziach, tloTrwa } from "./dobudowa";
 import { HX, HZ } from "../gra/model";
 import type { Zaw } from "../gra/gra";
+import { nrOsoby, siadaFP, wstajeFP, znacznikFP3d } from "./zmiany3d";
+import type { Wierzch } from "../../../../src/engine/generatorUbioru";
 
 const ZIEMIA = new THREE.Vector3(0, -50, 0), PILKA_L = new THREE.Vector3(0, 0.11, 0);
 poOstatniejScenie(() => ustawPodlozeStop({})); // raz, przy wczytaniu modułu: dopisywane w każdym meczu z wnętrza klasy trzymało całą zamkniętą scenę (ok. 550 MB na mecz)
@@ -83,8 +85,30 @@ export class Ludzie3D {
     const R = (G.userData.rozgrzewka ?? []) as { sd?: 0 | 1; x0: number; x1: number; z: number }[], grz = ([0, 1] as const).map((sd) => { const q = R.find((r) => r.sd === sd); return q ? ([q.x0, q.x1, q.z] as const) : null; }); if (spis.length) { G.userData.naZywo = true; L.zglos(spis, grz); } return L.zywi;
   }
   private lawkiMale(L: Ludzie, od: OdLudzi, dt: number, kam: THREE.PerspectiveCamera, wysObrazu: number): void {
-    this.nr++; this.stat.liczone = 0; this.L = L; this.widziane.clear(); kam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.M.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)); const px = (1.8 * wysObrazu) / (2 * Math.tan((kam.fov * Math.PI) / 360)); let i = 0; for (const q of L.osoby.values()) { i++; const p = this.p.get(q.id); if (p) this.osoba(q, p, L, od, dt, kam, px, 1, i, true, true, true); }
+    this.nr++; this.stat.liczone = 0; this.L = L; this.widziane.clear(); kam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.M.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)); const px = (1.8 * wysObrazu) / (2 * Math.tan((kam.fov * Math.PI) / 360)); let i = 0; for (const q of L.osoby.values()) { i++; const p = this.p.get(q.id); if (!p || this.wPowtorce.has(q.id)) continue; if (q.rola === "rezerwowy" && !q.sztab) this.ubiorLawki(q, p, od); this.osoba(q, p, L, od, dt, kam, px, 1, i, true, true, true); }
   }
+  /** id osób z ławki, które właśnie grają w powtórce (zeszły już po tej akcji) */ private readonly wPowtorce = new Set<string>();
+  private znacznikDruzyny(sd: 0 | 1 | undefined): Wierzch | undefined { return sd === undefined ? undefined : (this.grupaFP?.userData.znaczniki as [Wierzch?, Wierzch?] | undefined)?.[sd]; }
+  /** Rezerwowy hali i plaży: znacznik ma na sobie, chyba że trzyma go w ręce (zmiana w locie); spodenki układają się do siadu i z powrotem. */
+  private ubiorLawki(q: Czlowiek, p: Postac, od: OdLudzi): void { const w = this.znacznikDruzyny(q.sd), u = p.g.userData as { siedziFP?: boolean }, s = q.stan === "siedzi" && !(q.poza && od.t < q.do); if (w) znacznikFP3d(p, od.przerwy?.narzutki.has(q.id) ? null : w, this.lekka); if (u.siedziFP !== s) { u.siedziFP = s; if (s) siadaFP(p, nrOsoby(q.id), this.lekka); else wstajeFP(p); } }
+  /** Postać, która siedzi na ławce tej hali albo plaży (`br` — w stroju bramkarza). */
+  zmiennik(id: string): { p: Postac; br: boolean } | undefined { const G = (this.grupaFP ??= this.scena.getObjectByName("rezerwowi-fp") ?? null), p = this.p.get(id) ?? (G?.children.find((x) => x.userData.idOsoby === id)?.userData.postac as Postac | undefined); return p?.rig && G && (p.g.parent === G || !p.g.parent) ? { p, br: !!p.g.userData.bramkarzFP } : undefined; }
+  /** Wchodzi z ławki na boisko: od tej chwili prowadzi go scena gry. */
+  zLawki(id: string): void { const q = this.zmiennik(id), G = this.grupaFP; if (!q || !G) return; this.p.delete(id); this.scena.add(q.p.g); this.ileFP = G.children.length; this.graFP(q.p); }
+  private graFP(p: Postac): void { znacznikFP3d(p, null, this.lekka); wstajeFP(p); const u = p.g.userData; u.siedziFP = false; delete u.wysLawki; delete u.podloze3d; delete u.progBliski; p.g.visible = true; }
+  /** Zszedł z boiska i siada na ławce (silnik: Ludzie.dosiada). Zwraca, czy ławka go przejęła. */
+  siada(od: OdLudzi, id: string, p: Postac): boolean { const q = od.ludzie?.osoby.get(id), G = this.grupaFP; if (!q || !G || q.rola !== "rezerwowy") return false; const u = p.g.userData; u.postac = p; u.sd = q.sd; u.idOsoby = id; u.wysLawki = 0; u.bramkarzFP = false; this.p.set(id, p); G.add(p.g); this.ileFP = G.children.length; p.g.visible = true; return true; }
+  /** Powtórka: kto grał w tamtej chwili, a teraz siedzi na ławce, wraca na boisko na czas powtórki. Poza powtórką (`gra` = null) siada z powrotem. */
+  zPowtorki(postacie: ReadonlyMap<string, Postac>, gra: ((id: string) => boolean) | null): Iterable<[string, Postac]> {
+    if (!gra) { this.wPowtorce.clear(); return postacie; } const wynik: [string, Postac][] = []; for (const [id, p] of this.p) { if (!p || !this.grupaFP || p.g.parent !== this.grupaFP || !p.g.userData.idOsoby) continue; if (gra(id)) { if (!this.wPowtorce.has(id)) { this.wPowtorce.add(id); this.graFP(p); p.g.userData.wysLawki = 0; } wynik.push([id, p]); } else this.wPowtorce.delete(id); }
+    return wynik.length ? [...postacie, ...wynik] : postacie;
+  }
+  /** Zawodnik pierwszego składu: znacznik gotowy, zanim kiedykolwiek siądzie na ławce (krok budowania pod ekranem składów). */
+  przymierz(p: Postac, sd: 0 | 1): void { const w = ((this.grupaFP ??= this.scena.getObjectByName("rezerwowi-fp") ?? null), this.znacznikDruzyny(sd)); if (w) { znacznikFP3d(p, w, this.lekka); znacznikFP3d(p, null, this.lekka); } }
+  /** Plaża: rezerwowi wychodzą w kolumnie z drużyną — ta sama postać, bez znacznika i na nogach; potem (`poPrzedmeczu`) wraca na swoje miejsce na ławce. */
+  private wyszli: Postac[] = [];
+  naWyjscie(id: string): Postac | undefined { const q = this.zmiennik(id); if (!q) return undefined; this.graFP(q.p); ustawPozeZdjecia(q.p, "stoi" as PozaZdjecia, 0); this.wyszli.push(q.p); return q.p; }
+  poPrzedmeczu(): void { const G = this.grupaFP; if (G) for (const p of this.wyszli) { G.add(p.g); p.g.visible = true; p.g.userData.siedziFP = undefined; p.g.userData.wysLawki = 0; } this.wyszli = []; }
   /** Spis ludzi wokół boiska hali albo plaży i kroki, w których powstają. */
   private zalozObsade(od: OdLudzi, kolor?: (id: string) => string | undefined): (() => unknown)[] {
     if (this.obsada) return []; const kos = ([0, 1] as const).map((sd) => { const z = od.g?.zaw.find((q) => q.sd === sd && !q.br); return [(z && kolor?.(z.id)) || (sd ? "#c8102e" : "#1d8a4a"), "#1b2130"] as [string, string]; }) as [[string, string], [string, string]];
@@ -106,7 +130,7 @@ export class Ludzie3D {
     if (L.lot && t >= L.lot.od) { const { a, b, od } = L.lot, m = pilkaPodana(L.lot, t); daj(m[0], m[1], m[2], 1, OBROT_LOTU.setFromAxisAngle(this.V.set(a[2] - b[2], 0, b[0] - a[0]).normalize(), (t - od) * 7)); } /* lekka rotacja wsteczna */ if (L.zgubiona) daj(...L.zgubiona.p);
     while (n < P.count) P.setMatrixAt(n++, this.M.compose(ZIEMIA, this.Q, this.J)); P.instanceMatrix.needsUpdate = true;
   }
-  private szm: Szmatki | null = null; /** narzutki w dłoniach zmienników i schodzących (hala) */ private narzutki(od: OdLudzi, postac: (id: string) => Postac | undefined, dt: number) { const N = od.przerwy?.narzutki; if (!N || (!N.size && !this.szm)) return; (this.szm ??= new Szmatki(this.scena)).klatka([...N].map(([id, kolor]) => ({ id, kolor, reka: "l" as const })), postac, dt); }
+  private szm: Szmatki | null = null; /** narzutki w dłoniach zmienników i schodzących (hala) */ private narzutki(od: OdLudzi, postac: (id: string) => Postac | undefined, dt: number) { const N = od.przerwy?.narzutki; if (!N || (!N.size && !this.szm)) return; (this.szm ??= new Szmatki(this.scena)).klatka([...N].map(([id, kolor]) => ({ id, kolor: this.znacznikDruzyny((this.L ?? od.ludzie)?.osoby.get(id)?.sd ?? od.g?.zaw.find((q) => q.id === id)?.sd)?.kolor ?? kolor, reka: "l" as const })), (id) => postac(id) ?? this.p.get(id) ?? undefined, dt); }
   private bid: Bidony3d | null = null;
   /** Bidony w dłoniach (przerwa na picie, minuta, bramkarz, piasek w oczach) i stojące za bramkami. */
   private bidony(od: OdLudzi, postac: (id: string) => Postac | undefined) { const B = od.bidony, j = B?.jak ?? null, L: [string, Trzyma][] = []; for (const id of od.przerwy?.bidony ?? []) L.push([id, j && j[0] === id ? j[1] : od.gestCo?.(id) === "pije" ? "pije" : "trzyma"]); (this.bid ??= new Bidony3d(this.scena)).klatka(L, postac, B?.zabrany ?? [false, false]); }
