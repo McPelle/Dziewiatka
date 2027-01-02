@@ -15,11 +15,11 @@ export const POWOD = {
 /** kartka, której nie pokazuje się w chwili przewinienia */ export interface DoKartki { z: Zaw; kartka: 1 | 2; powod: string; /** zapisał ją już silnik meczu (koszulka po golu) — na boisku tylko ją widać */ zapisana?: boolean }
 const dys = (g: StanMeczu) => (g.mala ?? "11") as "11" | "futsal" | "plaza";
 
-/** Liczby dyscyplin: [rywale od piłki przy rzucie sędziowskim, ręka przy bloku: szansa poza polem i we własnym polu, ile z nich to przewinienie poza polem i w polu, symulowanie na jeden nieudany odbiór, sędzia każe grać dalej zamiast kartki, za blisko przy wolnym (na jeden rzut wolny)] */
+/** Liczby dyscyplin: [rywale od piłki przy rzucie sędziowskim, ręka przy bloku: szansa poza polem i we własnym polu, ile z nich to przewinienie poza polem i w polu, symulowanie na jeden nieudany odbiór, sędzia każe grać dalej zamiast kartki, za blisko przy wolnym (na jeden rzut wolny), wznawiający zapomina się i dotyka piłki drugi raz (na jedną taką okazję), przypadkowa ręka atakującego pod bramką (na przyjęcie na wysokości rąk), faul w ataku bez gwizdka (na odbiór na połowie rywala)] */
 const NA = {
-  "11": { odstep: 4.3, reka: 0.1, rekaPole: 0.045, zla: 0.62, zlaPole: 0.34, udaje: 0.012, puszcza: 0.4, blisko: 0.009 },
-  futsal: { odstep: 2.3, reka: 0.05, rekaPole: 0.02, zla: 0.6, zlaPole: 0.3, udaje: 0.005, puszcza: 0.4, blisko: 0 },
-  plaza: { odstep: 2.3, reka: 0.05, rekaPole: 0.02, zla: 0.6, zlaPole: 0.3, udaje: 0.005, puszcza: 0.4, blisko: 0 },
+  "11": { odstep: 4.3, reka: 0.16, rekaPole: 0.06, zla: 0.62, zlaPole: 0.34, udaje: 0.025, puszcza: 0.4, blisko: 0.006, zapomni: 0.025, rekaAtak: 0.14, faulAtak: 0.13 },
+  futsal: { odstep: 2.3, reka: 0.05, rekaPole: 0.02, zla: 0.6, zlaPole: 0.3, udaje: 0.005, puszcza: 0.4, blisko: 0, zapomni: 0.01, rekaAtak: 0, faulAtak: 0 },
+  plaza: { odstep: 2.3, reka: 0.05, rekaPole: 0.02, zla: 0.6, zlaPole: 0.3, udaje: 0.005, puszcza: 0.4, blisko: 0, zapomni: 0.01, rekaAtak: 0, faulAtak: 0 },
 };
 /** zmiana liczb w testach strojenia */ export const przepisyStroj = NA;
 
@@ -70,7 +70,7 @@ function poSedzim(g: StanMeczu): boolean {
 // ——— drugi kontakt wznawiającego ———
 const sam = (g: StanMeczu, z: Zaw) => { const q = g.zWzn; return q && q.kto === z && q.typ !== "rekaBr" && q.typ !== "sedziowski" /* po rzucie sędziowskim wolno prowadzić dalej */ && g.ost === z && g.tKop === q.t ? q : null; };
 /** Kto wznawiał, nie może zagrać piłki drugi raz, zanim dotknie jej ktoś inny (Przepisy 8 i 13–17), więc ją odpuszcza. SI zapomina się rzadko; graczowi gra w tym pomaga zawsze. */
-export function musiOdpuscic(g: StanMeczu, z: Zaw): boolean { const q = sam(g, z); if (!q || g.t - q.t < 0.1) return false; q.zapomni ??= !g.palec(z) && g.los.szansa(0.05); return !q.zapomni; }
+export function musiOdpuscic(g: StanMeczu, z: Zaw): boolean { const q = sam(g, z); if (!q || g.t - q.t < 0.1) return false; q.zapomni ??= !g.palec(z) && g.los.szansa(NA[dys(g)].zapomni); return !q.zapomni; }
 /** Woła silnik, zanim zapisze dotknięcie piłki. */
 export function dotykaPonownie(g: StanMeczu, z: Zaw): void { const q = sam(g, z); if (q && g.faza === "gra" && !g.seria && g.t - q.t > 0.25) g.drugi = z; }
 function drugiKontakt(g: StanMeczu, z: Zaw): boolean {
@@ -85,6 +85,18 @@ export function rekaPrzyBloku(g: StanMeczu, z: Zaw, strzal: boolean): boolean {
   const blisko = H(-HX * D.kier - x, w) < (g.mala ? 10 : 22), kartka: 0 | 1 | 2 = g.scen ? 0 : pole ? 0 /* niecelowa, w polu karnym: od 2024/25 bez kartki */ : strzal || blisko ? (g.los.szansa(0.6) ? 1 : 0) : 0; let kk: 0 | 1 | 2 = kartka; if (kk === 1 && ++z.zolte > 1) kk = 2;
   D.st.faule++; z.st.fau++; if (g.mala === "futsal") g.akum[z.sd]++; g.licz(pole ? "~ręka: karny" : "~ręka: wolny"); g.zd.push({ r: "faul", kto: z, ofiara: o, kartka: kk, karny: pole, x, z: w, rodzaj: "reka", powod: POWOD.reka }, { r: "gwizdek" }); const k = -D.kier;
   g.przerwa(pole ? "karny" : "wolny", o.sd, pole ? k * (HX - KARNY) : kl(x, -HX + 1, HX - 1), pole ? 0 : kl(w, -HZ + 0.6, HZ - 0.6), kk ? 2.4 : 1.4); if (kk === 2) g.wyklucz(z); return true;
+}
+
+/** Przepis 12.1: gol zdobyty zaraz po tym, jak piłka dotknęła ręki strzelca, jest nieważny, nawet gdy ręka była przypadkowa. Samo takie dotknięcie nie jest przewinieniem, więc gra toczy się dalej. */
+export function rekaAtakujacego(g: StanMeczu, z: Zaw): void {
+  const q = g.spornyAtak; if (q && (q.co === "reka" ? q.z !== z : q.z.sd !== z.sd)) g.spornyAtak = null; /* ktoś inny dotknął piłki */
+  const y = g.b.p[1] - (z.c.y ?? 0), k = g.dr[z.sd].kier, [x, , w] = g.b.p; if (g.mala || g.spornyAtak || z.br || g.seria || g.faza !== "gra" || g.ost === z || y < 0.8 || y > 1.6 || HX - x * k > 20 || Math.abs(w) > 18 || !g.los.szansa(NA["11"].rekaAtak)) return;
+  g.licz("~ręka strzelca"); g.spornyAtak = { co: "reka", z, x, y: w, t: g.t };
+}
+/** Faul atakującego przy odbiorze, którego sędzia nie dostrzegł: rywal leży, gra toczy się dalej, a gol z tej akcji sprawdza VAR. */
+export function faulAtakujacego(g: StanMeczu, z: Zaw, o: Zaw): boolean {
+  const k = g.dr[z.sd].kier; if (g.mala || g.seria || o.br || z.br || o.c.p[0] * k < 4 || !g.los.szansa(NA["11"].faulAtak)) return false;
+  g.licz("~faul w ataku bez gwizdka"); g.spornyAtak = { co: "faul", z, o, x: o.c.p[0], y: o.c.p[1], t: g.t }; g.upadek(o, 2.1); g.zd.push({ r: "przeoczony", kto: z, ofiara: o, atak: true }); return true;
 }
 
 // ——— symulowanie ———
@@ -110,7 +122,7 @@ function sufit(g: StanMeczu): boolean {
 // ——— za blisko przy wolnym ———
 /** Przepis 13.2 i 12: przy wolnym ktoś staje tuż przed piłką i nie pozwala szybko zagrać — kartka i cofa się na swoje miejsce. Woła `przerwa` dużego boiska, gdy miejsca są już rozdane. */
 export function zaBlisko(g: StanMeczu): void {
-  g.blisko = null; const n = g.nast; if (n?.typ !== "wolny" || g.seria || g.doKartki.length || !g.los.szansa(NA[dys(g)].blisko)) return; const k = g.dr[n.sd].kier, q = g.na((1 - n.sd) as Strona).filter((z) => !z.br && !g.palec(z) && z.stun <= 0 && g.odl(z, n.x, n.z) < 14).sort((a, b) => g.odl(a, n.x, n.z) - g.odl(b, n.x, n.z))[0]; if (!q) return;
+  g.blisko = null; const n = g.nast; if (n?.typ !== "wolny" || g.seria || g.doKartki.length || !g.los.szansa(NA[dys(g)].blisko)) return; const k = g.dr[n.sd].kier, q = g.na((1 - n.sd) as Strona).filter((z) => !z.br && !g.palec(z) && z.stun <= 0 && g.odl(z, n.x, n.z) < 14).sort((a, b) => g.odl(a, n.x, n.z) - g.odl(b, n.x, n.z))[0]; if (!q || (q.zolte && !g.los.szansa(0.2)) /* z żółtą na koncie nikt nie ryzykuje */) return;
   const x = HX * k - n.x, y = -n.z, d = H(x, y) || 1, c = g.cele.get(q.id) ?? [n.x + (x / d) * 9.6, n.z + (y / d) * 9.6]; g.blisko = { z: q, t: 2.1, cel: [c[0], c[1]] }; g.cele.set(q.id, [n.x + (x / d) * 2.1, n.z + (y / d) * 2.1]); n.czas = Math.max(n.czas, 2.4);
 }
 function krokBlisko(g: StanMeczu): void { const q = g.blisko, n = g.nast; if (!q || !n) return; if (q.t > 0 && g.tFazy >= q.t) { q.t = -1; q.z.zolte++; const kk: 1 | 2 = q.z.zolte > 1 ? 2 : 1; g.licz("~za blisko przy wolnym"); g.zd.push({ r: "kartka", kto: q.z, kartka: kk, powod: POWOD.odleglosc }); n.czas = Math.max(n.czas, g.tFazy + 2.6); g.cele.set(q.z.id, q.cel); if (kk === 2) g.wyklucz(q.z); } }
