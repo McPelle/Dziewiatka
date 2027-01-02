@@ -1,5 +1,6 @@
 // SI z piłką: porównuje strzał, podania (do nogi, w uliczkę, górą, dośrodkowanie), prowadzenie i wybicie jedną miarą — szansą gola
 // (wartość miejsca × prawdopodobieństwo, że piłka tam dojdzie − strata). Umiejętności decydują, jak dobrze to widzi i wykona.
+import { planRogu } from "./rogi";
 import { jakiPodStrzal, type Chwila } from "../ruch/dojazd";
 import { chcePodniesc, podniesSobie } from "../ruch/zwody";
 import type { Gra, Plan, Wzn, Zaw } from "./gra";
@@ -120,7 +121,7 @@ export function zagranieWznowienia(g: Gra, w: Wzn) {
   if (w.typ === "aut") { if (!do_(wolny(3, 24, (m) => (m.c.p[0] - w.x) * k * 0.05), "aut")) g.kopnij(z, { typ: "aut", cel: [w.x + k * 12, 0.5, w.z - znak(w.z) * 9], sila: 0.5 }); return; }
   if (w.typ === "odBramki") { const m = wolny(8, 34, (q) => (q.linia === 1 ? 2.5 : 0)); if (m && g.najblizszy(m.c.p[0], m.c.p[1], nieprz).d > 6.5 && los.szansa(0.72)) { do_(m, "podanie", 0.45); return; } wprowadzenie(g, z); return; }
   const wPolu = D.z.filter((m) => m !== z && !m.poza && !m.br && m.c.p[0] * k > HX - 19 && Math.abs(m.c.p[1]) < 14), cel = wPolu.map((m) => ({ m, w: m.u.glow + m.wzrost * 0.35 + los.g() * 11 })).sort((a, b) => b.w - a.w)[0]?.m;
-  if (w.typ === "rozny") { const kr = wolny(4, 15); if (!cel || (kr && los.szansa(0.14))) { if (do_(kr, "podanie", 0.35)) return; } const c = cel ?? kr!, roz = lin(2.6, 1.1, um(z.u.rozne)); g.kopnij(z, { typ: "dosrodkowanie", cel: [kl(c.c.p[0] * k + los.g() * roz + 0.8, HX - 13, HX - 2.8) * k, 2.05, kl(c.c.p[1] + los.g() * roz, -7, 7)], odbiorca: c.id, sila: 0.6 }); return; } /* wrzutka w strefę, nie na centymetr */
+  if (w.typ === "rozny") { const P = planRogu(g, w, um(z.u.rozne)); if (P) { g.kopnij(z, P); return; } const kr = wolny(4, 15); if (!cel || (kr && los.szansa(0.14))) { if (do_(kr, "podanie", 0.35)) return; } const c = cel ?? kr!, roz = lin(2.6, 1.1, um(z.u.rozne)); g.kopnij(z, { typ: "dosrodkowanie", cel: [kl(c.c.p[0] * k + los.g() * roz + 0.8, HX - 13, HX - 2.8) * k, 2.05, kl(c.c.p[1] + los.g() * roz, -7, 7)], odbiorca: c.id, sila: 0.6 }); return; } /* wrzutka w strefę, nie na centymetr */
   if (w.posredni && w.dg < 32 && do_(wolny(2.5, 14, (m) => (m.c.p[0] - w.x) * k * 0.04), "podanie", 0.25)) return; // pośredni: krótkie zagranie do kolegi, dopiero on strzela
   if (!w.posredni && w.dg < 28 && Math.abs(w.z) < 17 && los.szansa(w.dg < 24 ? 0.8 : 0.35)) { const nad = los.szansa(0.6), s = nad ? g.bokMuru : -g.bokMuru; /* nad murem albo w róg pilnowany przez bramkarza */ g.kopnij(z, { typ: "technicznie", cel: [HX * k, (nad ? 1.45 : 0.6) + los.n() * (nad ? 0.7 : 1.4), s * lin(2, 3.1, um(z.u.wolne))], sila: kl(0.45 + (w.dg - 17) * 0.03, 0.45, 0.95) }); return; }
   if (w.dg < 46 && cel) { g.kopnij(z, { typ: "dosrodkowanie", cel: [kl(cel.c.p[0] * k + 1, HX - 14, HX - 5) * k, 2, kl(cel.c.p[1], -8, 8)], odbiorca: cel.id, sila: 0.6 }); return; }
