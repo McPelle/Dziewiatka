@@ -3,6 +3,7 @@
 // Decyzje: siBezPilki.ts (ustawienie, krycie, pressing), siPilka.ts (zawodnik z piłką), siBramkarz.ts, gracz.ts (sterowanie).
 import { ustawia, zacznijUstawiac } from "./ustawia";
 import { ZA_KRESKA } from "./pianka";
+import { krokPrzyAucie } from "./aut";
 import { przystan } from "../emocje/poGwizdku";
 import { przeniesRog, ruszRog, ustawRog } from "./rogi";
 import { akcjaGlowki, chwilaKopu, krokDojazdu, naTorze, obrotKopu, planDojazdu } from "../ruch/dojazd";
@@ -66,7 +67,7 @@ export class Gra extends StanMeczu {
       l.forEach((c, i) => { const x = c.v[0] - P[i * 2], y = c.v[1] - P[i * 2 + 1], h = H(x, y), m = 17 * dt; if (h > m) { c.v[0] = P[i * 2] + (x * m) / h; c.v[1] = P[i * 2 + 1] + (y * m) / h; } }); } // ciała są miękkie: pchnięcie trwa ~0,1 s, a nie jedną klatkę
     if (gra && this.trzyma?.br && this.trzyma.trzymaOd > 8) { const q = odlicza(this); if (q) zaDlugo(this, q); } // Przepis 12.3: bramkarz trzyma piłkę ponad 8 s — rzut rożny
     if (gra && this.o.pogoda?.mokro && this.n % 6 === 0) for (const z of this.zaw) { const q = z.ruch; if (!q || z.poza || z.a || z.br || this.steruje(z)) continue; const v = H(q.v[0], q.v[1]); if (v > 4.8 && Math.abs(q.v[0] * q.a[1] - q.v[1] * q.a[0]) / v > 5 && this.los.szansa(0.012 * (1.4 - um(z.u.rown)))) { this.upadek(z, 1.5); if (this.wl === z) this.wl = null; } } // mokra murawa: w ostrym zwrocie w biegu ktoś się pośliźnie (raz, dwa razy na mecz)
-    if (this.faza === "stop" && this.nast) this.podsunPilke();
+    if (this.faza === "stop" && this.nast) this.podsunPilke(); if (this.zastawia || this.zlyAut) krokPrzyAucie(this);
     this.krokPilki(dt);
     if (this.faza === "gra") { if (!this.sprawdzKarny()) this.zasady(); } else if (this.faza === "stop" && this.nast && this.tFazy > this.nast.czas) this.ustaw(); else if (this.faza === "wznowienie") this.czekajNaWznowienie(dt);
   }

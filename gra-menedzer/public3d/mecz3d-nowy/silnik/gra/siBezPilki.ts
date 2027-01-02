@@ -3,6 +3,7 @@
 import { krokRogu } from "./rogi";
 import { zacznijSzczupak } from "../ruch/wybor";
 import type { Dru, Gra, Zaw } from "./gra";
+import { przeszkadza, przedRzucajacym } from "./aut";
 import { czasDo, H, HX, HZ, kl, KOLO, lin, POLE_KARNE, POLE_KARNE_Z, rampa, STROJ, um, wartosc, znak, type P2, type Strona } from "./model";
 
 /** Blok z silnika (engine/silnikSymulacja: BlokDruzyny) — metry od własnej bramki. */
@@ -151,8 +152,9 @@ export function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
 // ——— stałe fragmenty i po golu ———
 function naWznowienie(g: Gra, D: Dru, pola: Zaw[], ma: boolean) {
   const w = g.wzn, n = g.nast, typ = w?.typ ?? n?.typ, bx = w?.x ?? n?.x ?? 0, bz = w?.z ?? n?.z ?? 0, k = D.kier; if (g.seria) { for (const z of pola) { const c = g.cele.get(z.id); if (c && z !== w?.kto) g.idz(z, c[0], c[1]); } return; }
+  const przy = typ === "aut" && !ma ? przeszkadza(g, pola, k, bx, bz) : null;
   for (const z of pola) {
-    if (z === w?.kto) continue; const c = g.cele.get(z.id); if (c) { const d = H(c[0] - z.c.p[0], c[1] - z.c.p[1]), rusza = w && typ === "rozny" && g.t - w.od > 0.5; g.idz(z, c[0] + (rusza ? Math.sin(g.t * 2.1 + z.wzrost) * 1.3 : 0), c[1] + (rusza ? Math.cos(g.t * 1.7 + z.u.agr) * 1.3 : 0), z.bieg && typ === "rozny" ? 6.6 /* rusza na swoje miejsce ze schematu */ : d > 6 ? 5.5 : d > 0.8 ? 2.6 : rusza ? 1.8 : 0); continue; } // walka o miejsce w polu karnym
+    if (z === w?.kto) continue; if (z === przy) { const m = przedRzucajacym(k, bx, bz), d = H(m[0] - z.c.p[0], m[1] - z.c.p[1]); g.idz(z, m[0], m[1], d > 3 ? 4.8 : d > 0.4 ? 2.4 : 0, 0.3); if (d < 3) g.patrz(z, 0.2); continue; } const c = g.cele.get(z.id); if (c) { const d = H(c[0] - z.c.p[0], c[1] - z.c.p[1]), rusza = w && typ === "rozny" && g.t - w.od > 0.5; g.idz(z, c[0] + (rusza ? Math.sin(g.t * 2.1 + z.wzrost) * 1.3 : 0), c[1] + (rusza ? Math.cos(g.t * 1.7 + z.u.agr) * 1.3 : 0), z.bieg && typ === "rozny" ? 6.6 /* rusza na swoje miejsce ze schematu */ : d > 6 ? 5.5 : d > 0.8 ? 2.6 : rusza ? 1.8 : 0); continue; } // walka o miejsce w polu karnym
     let [x, y] = miejsce(g, D, z, ma); if (typ === "aut" && Math.abs(bx - x) < 22) { const blisko = kl(1 - Math.abs(bx - x) / 24, 0, 1) * 0.55; y = lin(y, bz * 0.8, blisko); if (!ma) { const q = g.najblizszy(x, y, (1 - D.sd) as Strona, w?.kto, false); if (q.z && q.d < 9) { x = q.z.c.p[0] - k * 1.1; y = q.z.c.p[1]; } } }
     const min = typ === "aut" ? 2.2 : KOLO + 0.2; if (!ma && typ !== "odBramki") { const d = H(x - bx, y - bz); if (d < min) { x = bx + ((x - bx) / (d || 1)) * min; y = bz + ((y - bz) / (d || 1)) * min; } } // odległość od piłki (Przepisy 13, 15, 17)
     if (typ === "odBramki" && !ma) { const X = x * -k; if (X > HX - POLE_KARNE - 1 && Math.abs(y) < POLE_KARNE_Z + 1) x = -k * (HX - POLE_KARNE - 1.5); if (x * k > HX - POLE_KARNE - 1.5) x = k * (HX - POLE_KARNE - 1.5); } // Przepis 16
