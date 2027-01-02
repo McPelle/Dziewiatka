@@ -24,6 +24,7 @@ import { getrZeSkory, getrZeSkoryKroki, skarpetaPodGetrem } from "./getrZeSkory"
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
+import { mniejszaSkora, obrazNazwy } from "./sredniPamiec";
 import { zeraWPostaci } from "../jakosc4k/morfyBezBuforow";
 import { dopasujKrojStroju, KROJ_SPODENEK } from "./krojStroju";
 import { CYWIL_GLB } from "./zasoby/cywil";
@@ -148,8 +149,8 @@ export function ladujModelPilkarza(): Promise<boolean> {
         await poKolei(() => przygotujKoszulkeKroki(g.scene)); await nowyTakt();
         try { await poKolei(() => gladkiBarkKroki(g.scene)); } catch { /* wagi barku jak w pliku */ } await nowyTakt(); await krok(rownyDolKoszulki); await krok(rabekModelu); await krok(zeraWPostaci); (g as { parser?: unknown }).parser = undefined; // 2.3.0: puste kształty na wspólnych zerach (46 MB) i plik modelu (7 MB) nie leżą w pamięci
         try { await poKolei(() => zageszczSkoreKolanaKroki(g.scene)); while (!krokMapySkory(24)) await oddech(); } catch { /* policzy się przy pierwszej postaci */ }
-        gltf = g; oddajPlik(g); odchudzModel(g.scene); ok(true);
-        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); zeraWPostaci(c.scene); gltfCywil = c; oddajPlik(c); }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
+        await mniejszaSkora(g.scene); gltf = g; oddajPlik(g); odchudzModel(g.scene); ok(true);
+        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); zeraWPostaci(c.scene); gltfCywil = c; oddajPlik(c); void mniejszaSkora(c.scene); }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
         } catch { ok(false); } })();
       }, () => ok(false));
     } catch { ok(false); }
@@ -1329,7 +1330,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
         let W = [tx]; if (sl.length > 1 && sz(tx) > 900) { let naj = Infinity; for (let i = 1; i < sl.length; i++) { const a = sl.slice(0, i).join(" "), b = sl.slice(i).join(" "), m = Math.max(sz(a), sz(b)); if (m < naj) { naj = m; W = [a, b]; } } }
         const f = Math.min(132 / W.length + 14, (740 * 100) / Math.max(...W.map(sz))), jas = new THREE.Color(o.koszulka), L = 0.2126 * jas.r + 0.7152 * jas.g + 0.0722 * jas.b; x.fillStyle = 1.05 / (L + 0.05) >= 4.5 ? "#ffffff" : "#14181f"; x.font = `bold ${f}px Arial`;
         x.textAlign = "center"; x.textBaseline = "middle"; W.forEach((t, i) => x.fillText(t, 384, 144 + (i - (W.length - 1) / 2) * f * 1.12));
-        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+        const t = obrazNazwy(`${W.join("|")}|${x.fillStyle}`, c); t.colorSpace = THREE.SRGBColorSpace;
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.1275), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
         pl.position.set(0, o.napis ? 1.265 : 1.42, -(o.cywil && !c4k ? 0.175 : 0.16)); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
       }
@@ -1640,7 +1641,7 @@ export async function stworzModelKroki(o: OpcjeModelu): Promise<{ g: THREE.Group
         if (pora()) await oddechKroku(); let W = [tx]; if (pora()) await oddechKroku(); if (sl.length > 1 && sz(tx) > 900) { if (pora()) await oddechKroku(); let naj = Infinity; if (pora()) await oddechKroku(); for (let i = 1; i < sl.length; i++) { if (poraP(kL30_)) await oddechKroku();  const a = sl.slice(0, i).join(" "), b = sl.slice(i).join(" "), m = Math.max(sz(a), sz(b)); if (m < naj) { naj = m; W = [a, b]; } } }
         if (pora()) await oddechKroku(); const f = Math.min(132 / W.length + 14, (740 * 100) / Math.max(...W.map(sz))), jas = new THREE.Color(o.koszulka), L = 0.2126 * jas.r + 0.7152 * jas.g + 0.0722 * jas.b; if (pora()) await oddechKroku(); x.fillStyle = 1.05 / (L + 0.05) >= 4.5 ? "#ffffff" : "#14181f"; if (pora()) await oddechKroku(); x.font = `bold ${f}px Arial`;
         if (pora()) await oddechKroku(); x.textAlign = "center"; if (pora()) await oddechKroku(); x.textBaseline = "middle"; if (pora()) await oddechKroku(); W.forEach((t, i) => x.fillText(t, 384, 144 + (i - (W.length - 1) / 2) * f * 1.12));
-        if (pora()) await oddechKroku(); const t = new THREE.CanvasTexture(c); if (pora()) await oddechKroku(); t.colorSpace = THREE.SRGBColorSpace;
+        if (pora()) await oddechKroku(); const t = obrazNazwy(`${W.join("|")}|${x.fillStyle}`, c); if (pora()) await oddechKroku(); t.colorSpace = THREE.SRGBColorSpace;
         if (pora()) await oddechKroku(); const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.1275), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
         if (pora()) await oddechKroku(); pl.position.set(0, o.napis ? 1.265 : 1.42, -(o.cywil && !c4k ? 0.175 : 0.16)); if (pora()) await oddechKroku(); pl.rotation.y = Math.PI; if (pora()) await oddechKroku(); g.add(pl); if (pora()) await oddechKroku(); g.updateMatrixWorld(true); if (pora()) await oddechKroku(); kosc.attach(pl);
       }

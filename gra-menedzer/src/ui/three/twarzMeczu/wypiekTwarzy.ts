@@ -3,6 +3,7 @@
 // zamiast oczu, wszyscy z tą samą miną. Mapa jest rozwinięciem walcowym głowy w położeniu spoczynkowym siatki, z przodem dwa razy gęstszym niż tył.
 // Koszt: jedno małe rysowanie na osobę (raz, po kolei — najwyżej jedna osoba na klatkę), potem jeden odczyt tekstury zamiast całej farby twarzy.
 import * as THREE from "three";
+import { zrodloGlowy } from "./mimikaGlowy";
 
 /** Zakres mapy w położeniu spoczynkowym siatki [m]: od nasady szyi po czubek; oś walca przechodzi przez środek czaszki. */
 const Y0 = 1.555, Y1 = 1.9, Z0 = 0.058;
@@ -17,8 +18,8 @@ export const mapaTwarzyLod = (): MapaTwarzyLod => ({ uTwarzL: { value: null }, u
 
 const GEO = new WeakMap<THREE.BufferGeometry, { glowna: THREE.BufferGeometry; szew: THREE.BufferGeometry | null }>();
 /** Głowa z siatki z bliska (te same bufory, własny indeks): trójkąty przez tył głowy osobno — rozwinięcie rysuje je przy obu brzegach mapy. */
-function glowa(g: THREE.BufferGeometry): { glowna: THREE.BufferGeometry; szew: THREE.BufferGeometry | null } {
-  const z = GEO.get(g); if (z) return z; const P = g.getAttribute("position"), ix = g.getIndex(), A: number[] = [], B: number[] = [], n = ix ? ix.count : P.count, v = (i: number) => (ix ? ix.getX(i) : i);
+function glowa(g0: THREE.BufferGeometry): { glowna: THREE.BufferGeometry; szew: THREE.BufferGeometry | null } {
+  const g = zrodloGlowy(g0) /* „Średni”: wspólna dla wszystkich osób */, z = GEO.get(g); if (z) return z; const P = g.getAttribute("position"), ix = g.getIndex(), A: number[] = [], B: number[] = [], n = ix ? ix.count : P.count, v = (i: number) => (ix ? ix.getX(i) : i);
   for (let i = 0; i + 2 < n; i += 3) { const t = [v(i), v(i + 1), v(i + 2)]; if (!t.every((q) => P.getY(q) > Y0 - 0.03)) continue; const tyl = t.every((q) => P.getZ(q) < Z0) && t.some((q) => P.getX(q) >= 0) && t.some((q) => P.getX(q) < 0); (tyl ? B : A).push(...t); }
   const nowa = (L: number[]) => { const w = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) w.setAttribute(k, a); w.setIndex(L); w.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e3); return w; };
   const w = { glowna: nowa(A), szew: B.length ? nowa(B) : null }; GEO.set(g, w); return w;

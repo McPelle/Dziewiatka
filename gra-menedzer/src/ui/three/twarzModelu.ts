@@ -19,6 +19,7 @@ import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { maskaLiniiWlosow } from "./postac4k/liniaWlosow4k"; // sesja 5: linia włosów wypalona w Blenderze
 import { dopasujGlowe } from "./sylwetka3d";
 import { jestKrotka, zMaszynka } from "./wlosy/fryzKrotka";
+import { GLSL_MIMIKA, GLSL_MIMIKA_DEKL } from "./twarzMeczu/mimikaGlowy";
 import { wspolneKsztalty } from "../jakosc4k/morfyBezBuforow";
 import { poKolei } from "../mecz2/silnik/obraz/szybkieWczytanie";
 import { wTleMeczu } from "../mecz2/silnik/obraz/dobudowa";
@@ -500,7 +501,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
   if (mW || s4) mat.defines = { ...(mat.defines ?? {}), ...(mW ? { LINIA_W: "" } : {}), ...(s4 ? { SKORA_4K: "" } : {}) };
   mat.onBeforeCompile = (sh, renderer) => {
     Object.assign(sh.uniforms, uni); if (s4) { klatkaSkory4k(renderer); sh.fragmentShader = sh.fragmentShader.replace("uniform vec3 diffuse;", ""); } // deklaracja przeniesiona przed funkcję twarzy
-    sh.vertexShader = GLSL_NORMALNE_DEKL + "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw; varying vec3 vTwN;\n" + sh.vertexShader.replace("#include <beginnormal_vertex>", GLSL_NORMALNE).replace("#include <begin_vertex>", "#include <begin_vertex>\n  vTw = (position - uTwT) * uTwS; vTwN = normal;");
+    const lekka = mat.defines?.MIMIKA_GLOWY !== undefined; /* „Średni”: lodKsztalt.lekkaGlowa */ sh.vertexShader = GLSL_NORMALNE_DEKL + (lekka ? GLSL_MIMIKA_DEKL : "") + "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw; varying vec3 vTwN;\n" + sh.vertexShader.replace("#include <beginnormal_vertex>", GLSL_NORMALNE).replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (lekka ? GLSL_MIMIKA : "") + "  vTw = (position - uTwT) * uTwS; vTwN = normal;");
     // 2.1.20 (E2, skóra wg N10 — nie wosk): „wrap lighting” rozproszenia podpowierzchniowego — światło owija się za granicę
     // cienia (miękkie przejście zamiast twardej linii), w strefie przejścia ciepły, czerwonawy pas (krew pod naskórkiem); połysk bez
     // zmian (twarde dotNL). Tylko skóra 4K (uOczy3d), lustro TSL: portyPostaci.SkoraLM
