@@ -289,4 +289,6 @@ Próba krótka (`pam6`), po pierwszej łatce → po obu: 5. minuta 232 → 199 M
 
 Po łatce w hali po każdym z czterech meczów jest w pamięci 0 zamkniętych silników. Pilnują tego `test-tablic.mjs` (liczy silniki) i `npx tsx scripts/jakosc4k/sluchacze.test.ts` (3 s, trzy kolejności: mecz od razu, awatary przed meczem, okno 360° po meczu; bez łatki wszystkie trzy czerwone).
 
+**Wspólne siatki ludzi zostawały tylko na karcie: łatka `docs/latki/230-wspolne-tablice.patch` (2.01.2027, na 1f8706225).** `test-tablic` na plaży wychodził czerwony raz na kilka meczów: „Spodenki.position ×1”. Spodenki rysowała jedna osoba z obsługi, a u drugiej ta sama siatka była źródłem jej kroju (`userData.zrodloP21`), z którego liczy się odzież. `osobyNaKarcie` nie liczyło źródeł jako użycia, więc dane nie wracały do pamięci. Teraz liczy. Test bez przeglądarki, w którym ten układ jest zawsze: `npx tsx scripts/jakosc4k/wspolneTablice.test.ts` (1 s; bez łatki 3 z 9 czerwone).
+
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
