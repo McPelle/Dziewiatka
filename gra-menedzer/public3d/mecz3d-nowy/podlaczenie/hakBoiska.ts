@@ -8,6 +8,7 @@ import type { StanGry } from "../../../src/engine/types";
 export interface ApiMinuty {
   zapiszGol(s: StanGry, m: MeczLive, z: ZespolLive, strona: "dom" | "gosc", sid: string, asysta: string | undefined, typ: ScenGol["typ"], min: number, minTxt: string, tekst: string, akcja?: string): void;
   dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: number, minTxt: string, typ: "zolta" | "czerwona", powod: string): void;
+  /** Przepis 5.3: faulowany opatrywany na boisku schodzi na minutę (`z` — drużyna, która faulowała). */ opieka?(s: StanGry, m: MeczLive, z: ZespolLive, min: number, minTxt: string, id: string, /** uraz po starciu, nie po faulu */ bezFaulu?: boolean): void;
   ocena(m: MeczLive, id: string | undefined, d: number, powod: string): void;
 }
 export interface Boisko {

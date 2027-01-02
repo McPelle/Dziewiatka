@@ -1,15 +1,18 @@
 // SI bez piłki: blok drużyny (linia obrony, długość, szerokość — z taktyki silnika), krycie wg zagrożenia, doskok i asekuracja,
 // kontrpressing, wychodzenie na pozycję, wbiegnięcia za linię obrony, miejsca przy stałych fragmentach.
+import { krokRogu } from "./rogi";
 import { zacznijSzczupak } from "../ruch/wybor";
 import type { Dru, Gra, Zaw } from "./gra";
+import { przeszkadza, przedRzucajacym } from "./aut";
 import { czasDo, H, HX, HZ, kl, KOLO, lin, POLE_KARNE, POLE_KARNE_Z, rampa, STROJ, um, wartosc, znak, type P2, type Strona } from "./model";
+import { pozoruje } from "./pozorny";
 
 /** Blok z silnika (engine/silnikSymulacja: BlokDruzyny) — metry od własnej bramki. */
 export interface Blok { linia: number; pressing: number; dlugosc: number; szerokosc: number; intensywnosc: number; pulapka: boolean }
 
 export function ruchBezPilki(g: Gra, D: Dru) {
   if (g.faza === "gol") return radosc(g, D); if (g.faza === "koniec") { for (const z of D.z) if (!z.poza) z.c.celV = Math.min(z.c.celV, 1.2); return; }
-  const ma = g.posiada === D.sd, pola = D.z.filter((z) => !z.poza && !z.br && !g.steruje(z) && z !== g.wl && z !== g.trzyma && z.stun <= 0 && (!z.a || z.a.r === "zwod"));
+  const ma = g.posiada === D.sd, pola = krokRogu(g, D.sd, D.z.filter((z) => !z.poza && !z.br && !g.steruje(z) && z !== g.wl && z !== g.trzyma && z.stun <= 0 && (!z.a || z.a.r === "zwod")));
   if (g.faza !== "gra") return naWznowienie(g, D, pola, ma); if (g.seria) { for (const z of pola) g.wSerii(z); return; }
   wyborDoskoku(g, D, ma); if (!ma) blokiWslizgiem(g, D);
   if (g.wl || g.trzyma) { if (ma) atak(g, D, pola); else obrona(g, D, pola); } else { wolnaPilka(g, D, pola, ma); }
@@ -68,7 +71,7 @@ function atak(g: Gra, D: Dru, pola: Zaw[]) {
   for (const z of pola) {
     const c = z.c, w2 = pomoc?.get(z); if (w2) { const d = H(w2[0] - c.p[0], w2[1] - c.p[1]); g.idz(z, w2[0], w2[1], d < 0.8 ? 0 : kl(1.2 + d * 0.7, 1.2, spok < 2.5 ? 8 : 6.4), spok < 2.5 ? 0.6 : 0.4); continue; }
     if (z.pole && !z.bieg) { const [px, pz] = z.pole, zw = g.wl && !g.wl.a ? 5 : 0, X = Math.min(px * k - zw, Math.max(D.spal - 0.4, c.p[0] * k)) * k, d = H(X - c.p[0], pz - c.p[1]); g.idz(z, X, pz + (zw ? Math.sin(g.t * 1.9 + z.wzrost) * 0.8 : 0), d > 7 ? 8.6 : d > 1.2 ? 4.8 : 1.6); continue; } // czeka na granicy, rusza z dośrodkowaniem
-    if (z.bieg) { const lin0 = D.spal - 0.35 + (z.bieg.wcz ?? 0); if (o === g.wl && g.wl && z.linia > 1 && c.p[0] * k > lin0 - 0.3 && z.bieg.x * k > lin0 + 3 && (z.bieg.do -= 0.25) < g.t) { z.bieg = null; continue; } const x = o === g.wl && g.wl ? Math.min(z.bieg.x * k, Math.max(lin0, c.p[0] * k)) : z.bieg.x * k; g.idz(z, x * k, z.bieg.z, 9.8, 0.9); continue; } // do podania trzyma linię spalonego
+    if (z.bieg && pozoruje(g, z, 3.2)) continue; if (z.bieg) { const lin0 = D.spal - 0.1 + (z.bieg.wcz ?? 0); if (o === g.wl && g.wl && z.linia > 1 && c.p[0] * k > lin0 - 0.3 && z.bieg.x * k > lin0 + 3 && (z.bieg.do -= 0.25) < g.t) { z.bieg = null; continue; } const x = o === g.wl && g.wl ? Math.min(z.bieg.x * k, Math.max(lin0, c.p[0] * k)) : z.bieg.x * k; g.idz(z, x * k, z.bieg.z, 9.8, 0.9); continue; } // do podania trzyma linię spalonego
     let [x, w] = miejsce(g, D, z, true); const dp = g.odl(z, g.b.p[0], g.b.p[2]);
     // wbiegnięcie za obronę: podający ma czas, zawodnik jest przy linii i ma tempo
     if (g.wl && z.linia >= 2 && spok > 1.4 && bx > -22 && c.p[0] * k > D.spal - 11 && c.p[0] * k < D.spal - (D.spal > 30 ? 0 : 1.8) && D.spal < HX - 7 && dp < 40 && g.los.szansa((0.02 + 0.045 * um(z.u.ust) * (z.linia === 3 ? 1.5 : 0.7)) * STROJ.biegi)) { const dal = kl(D.spal + 9 + g.los.n() * 7, 0, HX - 4); z.bieg = { x: dal * k, z: kl(c.p[1] * 0.72 + g.los.g() * 3, -HZ + 3, HZ - 3), do: g.t + 2.1, wcz: Math.max(0, g.los.g() * lin(1.9, 0.8, um(z.u.ust))) }; /* czasem rusza za wcześnie — spalony */ g.licz("~bieg"); g.podglad?.push(`BIEG ${z.sd ? "G" : "D"} ${z.slot} z ax ${(c.p[0] * k).toFixed(0)} do ${dal.toFixed(0)} linia ${D.spal.toFixed(0)} piłka ax ${bx.toFixed(0)} odl ${dp.toFixed(0)}`); continue; }
@@ -150,8 +153,9 @@ export function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
 // ——— stałe fragmenty i po golu ———
 function naWznowienie(g: Gra, D: Dru, pola: Zaw[], ma: boolean) {
   const w = g.wzn, n = g.nast, typ = w?.typ ?? n?.typ, bx = w?.x ?? n?.x ?? 0, bz = w?.z ?? n?.z ?? 0, k = D.kier; if (g.seria) { for (const z of pola) { const c = g.cele.get(z.id); if (c && z !== w?.kto) g.idz(z, c[0], c[1]); } return; }
+  const przy = typ === "aut" && !ma ? przeszkadza(g, pola, k, bx, bz) : null;
   for (const z of pola) {
-    if (z === w?.kto) continue; const c = g.cele.get(z.id); if (c) { const d = H(c[0] - z.c.p[0], c[1] - z.c.p[1]), rusza = w && typ === "rozny" && g.t - w.od > 0.5; g.idz(z, c[0] + (rusza ? Math.sin(g.t * 2.1 + z.wzrost) * 1.3 : 0), c[1] + (rusza ? Math.cos(g.t * 1.7 + z.u.agr) * 1.3 : 0), d > 6 ? 5.5 : d > 0.8 ? 2.6 : rusza ? 1.8 : 0); continue; } // walka o miejsce w polu karnym
+    if (z === w?.kto) continue; if (z === przy) { const m = przedRzucajacym(k, bx, bz), d = H(m[0] - z.c.p[0], m[1] - z.c.p[1]); g.idz(z, m[0], m[1], d > 3 ? 4.8 : d > 0.4 ? 2.4 : 0, 0.3); if (d < 3) g.patrz(z, 0.2); continue; } const c = g.cele.get(z.id); if (c) { const d = H(c[0] - z.c.p[0], c[1] - z.c.p[1]), rusza = w && typ === "rozny" && g.t - w.od > 0.5; g.idz(z, c[0] + (rusza ? Math.sin(g.t * 2.1 + z.wzrost) * 1.3 : 0), c[1] + (rusza ? Math.cos(g.t * 1.7 + z.u.agr) * 1.3 : 0), z.bieg && typ === "rozny" ? 6.6 /* rusza na swoje miejsce ze schematu */ : d > 6 ? 5.5 : d > 0.8 ? 2.6 : rusza ? 1.8 : 0); continue; } // walka o miejsce w polu karnym
     let [x, y] = miejsce(g, D, z, ma); if (typ === "aut" && Math.abs(bx - x) < 22) { const blisko = kl(1 - Math.abs(bx - x) / 24, 0, 1) * 0.55; y = lin(y, bz * 0.8, blisko); if (!ma) { const q = g.najblizszy(x, y, (1 - D.sd) as Strona, w?.kto, false); if (q.z && q.d < 9) { x = q.z.c.p[0] - k * 1.1; y = q.z.c.p[1]; } } }
     const min = typ === "aut" ? 2.2 : KOLO + 0.2; if (!ma && typ !== "odBramki") { const d = H(x - bx, y - bz); if (d < min) { x = bx + ((x - bx) / (d || 1)) * min; y = bz + ((y - bz) / (d || 1)) * min; } } // odległość od piłki (Przepisy 13, 15, 17)
     if (typ === "odBramki" && !ma) { const X = x * -k; if (X > HX - POLE_KARNE - 1 && Math.abs(y) < POLE_KARNE_Z + 1) x = -k * (HX - POLE_KARNE - 1.5); if (x * k > HX - POLE_KARNE - 1.5) x = k * (HX - POLE_KARNE - 1.5); } // Przepis 16

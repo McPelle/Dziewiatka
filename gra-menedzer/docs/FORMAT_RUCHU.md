@@ -11,6 +11,14 @@ Pliki (nie zależą od meczu, można je importować osobno): `public3d/mecz3d-no
 | `skladacz.ts` | losowanie z ziarna, stałe cechy osoby, składanie ruchu z części, odcisk, pamięć bez powtórek |
 | `czekanie.ts` | ok. 40 części „czekania” (nogi, tułów, ręce, wzrok): działający przykład |
 | `akcjeStudia.ts` | 70 programów ze studia ruchu; z tych samych powstały klipy gry |
+| `kroki.ts` | kroki na znany czas: od tego, na czym ktoś stoi, do chwili i miejsca, w którym ma być gotowy |
+| `chod.ts` | chód, trucht i bieg bez znanego końca: każda stopa ma swoje miejsce na podłożu |
+| `siedzenie.ts` | czekanie na siedząco: ławka, sztab, trybuna |
+| `gesty.ts` | gesty górą ciała (sygnały sędziów, machanie, oklaski); nogi prowadzi czekanie albo chód |
+| `emocje.ts` | radość, zawód i sceny po meczu; kto i co robi, układa `silnik/emocje/ukladacz.ts` |
+| `upadki.ts`, `wstawanie.ts`, `opatrunek.ts` | wślizg, upadek, leżenie, wstawanie z podparciem, opatrywanie na klęczkach |
+| `uderzenia.ts`, `dojazd.ts`, `zongl.ts`, `triki.ts`, `rekami.ts`, `bramkarz.ts` | ruch z piłką; z tych plików trybuny nie korzystają |
+| `powierzchnia.ts`, `dlonie.ts` | na czym leży dłoń i w co nie może wejść: ciało w stroju, druga ręka |
 
 ## Układ i jednostki
 Postać stoi w zerze: **x w lewo, y do tyłu (przód to −y), z w górę**. Metry dla człowieka 180 cm, kąty w stopniach. Proporcje osoby uwzględnia układanie ciała.
@@ -78,6 +86,19 @@ const { ruch, uklad, odcisk } = zloz(ziarno, T, CZESCI, ["nogi", "tulow", "rece"
 ## Sygnały z meczu dla trybun
 Silniki trzech dyscyplin zgłaszają te same zdarzenia z chwilą i miejscem: gol, strzał (niecelny, obrona, słupek), faul, kartka, karny, zmiana, kontuzja, wznowienie, koniec okresu, koniec meczu, wejście drużyn. W 2.4.0 dochodzą rodzaj strzału (np. przewrotka) i udany trik. Siła 0..1 liczy się z wyniku, minuty i stawki, tak samo jak dla zawodników (`silnik/emocje`).
 
+## Chód i kroki
+`chod.ts` dostaje co klatkę prędkość, kierunek ciała i wzrok; sam dobiera kroki. Dwie rzeczy, o których trzeba pamiętać:
+- stopa stojąca nie rusza się z miejsca; gdy druga jest w powietrzu, a pierwsza zostaje dalej niż 54 cm od biodra, następny krok przychodzi wcześniej i jest krótszy,
+- dodatki: `kuleje` (boli noga), `schyl` (głowa w dół po pudle), `skan` (rozglądanie się), `pod` (podeszwa na piłce). To liczby przy wywołaniu, nie osobne ruchy.
+
+## Klęczenie i podpory
+Noga, na której ktoś klęczy, to `nogaKleczy(strona, tył, bok, droga)` z `pozy.ts`: kolano, piszczel i palce leżą na podłożu. Stopa ustawiona względem miednicy (`w: 1`) obraca się razem z nią, więc klęczący z pochylonym tułowiem wisiałby piszczelem w powietrzu.
+Przy wstawaniu dłonie mają podpory (`podpory` w `wstawanie.ts`): na ziemi albo na kolanie, w miejscu, które zależy od sposobu wstawania.
+Sprawdzenie liczbami: `node narzedzia/lab.mjs --podparcia --t=…` (wysokość kolan, kostek, palców, miednicy i dłoni) i `--golenie` (kto klęczy z piszczelem w powietrzu).
+
+## Żywe osoby przy boisku
+Osoba, której ruch prowadzi silnik, ma w jednej klatce: pozę z czekania, siedzenia albo sceny (`silnik/obraz/warstwaPoz.ts`: `stoiObok`, `ruchZPoz`, `obokZPoz`), gest górą ciała (`gestZPoz`), twarz i oczy (`silnik/obraz/twarze3d.ts`: `zyjTwarz`) i stopy na podłożu. Ławki, trenerzy, służby z bliska i podający piłki korzystają z tej samej drogi co piłkarze. Osoba, która potem wchodzi na boisko (hala, plaża), zostaje tą samą postacią.
+
 ## Jeden poziom jakości
 Nowe i dotychczasowe ruchy mają wyglądać tak samo dobrze:
 - każdy ruch prowadzi stopy, kolana, miednicę, tułów, barki, głowę, wzrok i dłonie z palcami; żadna część ciała nie zostaje sztywna,
@@ -95,6 +116,8 @@ Część, która sama prowadzi dłonie (na kolanach, rozciąganie, gotowość), 
 - **Przenikanie** (`node narzedzia/lab.mjs --przenikanie`): na siatkach postaci mierzy, jak głęboko dłoń i przedramię wchodzą w koszulkę, spodenki i głowę. Pięć sylwetek, wszystkie części rąk, próg 6 mm. To samo na prawdziwej postaci w stroju z gry: `arkusz-ruchu.mjs --przenikanie --osoba=…`.
 - **Dotyk dwóch rąk** (`node narzedzia/lab.mjs --dlonie`): założone ręce, dłoń w dłoni, oklaski, rozcieranie, chwyt nadgarstka. Mierzy, jak głęboko jedna ręka jest w drugiej. Próg 6 mm.
 - **Podgląd bez przeglądarki** (`node narzedzia/lab.mjs --plik=k.jpg …`): postać z modelu gry liczona w samym Node, ok. 0,1 s na kadr i ok. 200 MB. Do szybkiego oglądania; do przyjęcia ruchu potrzebny jest arkusz z prawdziwego meczu.
+- **Scena meczu bez przeglądarki** (`node narzedzia/scena-node.mjs --dys=… --co=…`): zawodnicy, sędziowie, ławki i rekwizyty z prawdziwego silnika w samym Node. `--slizg` wypisuje, ile jadą postawione stopy.
+- **Częstości** (`node narzedzia/test-dyscyplin.mjs --gra=plaza --cele`): ile czego wypada na mecz obok liczb z prawdziwych meczów.
 - **Prawdziwe postacie**: `arkusz-ruchu.mjs --osoba=… --stroj=11|futsal|plaza` (kilkanaście sekund) i `pracownia.mjs` (otwarty mecz, do którego wkłada się nowe ruchy bez budowania).
 ```
 node narzedzia/test-ruchu.mjs                 # zgodność z klipami studia, odczyt pozy, 10 000 złożonych ruchów, koszt
@@ -109,3 +132,26 @@ Podgląd kilku części (sama postać z modelu gry, bez stroju klubu): `docs/zrz
 - **Silnik meczu**: język, układanie ciała, składacz, ruch ludzi na boisku i przy linii, sygnały.
 - **Trybuny**: własne części (siedzenie, wstawanie, skakanie, szalik, flaga, oklaski w rzędach, fala) w osobnym pliku z tym samym typem `Czesc`, wypiekanie tłumu, rozkład zachowań w sektorach.
 - Nowe liczby w języku póz dodaje się tylko w `pozy.ts` i `cialoPoz.ts`, żeby zapis został jeden.
+
+## Ruch dla tkaniny (UBR1)
+
+Każda osoba, która jest pełną postacią (zawodnik, bramkarz, sędzia, trener, sztab, ławka, medyk, podający, służby), ma raz na klatkę policzony wspólny opis ruchu. Ubranie nie musi niczego zgadywać z pozycji: bierze gotowe liczby.
+
+- Gdzie: `p.g.userData.ruchTkaniny` (typ `RuchTkaniny` w `silnik/obraz/ruchStroju.ts`, odczyt także przez `ruchTkaniny(p.g)`). To jeden obiekt na osobę, który tylko zmienia wartości, więc można go trzymać w uniformach.
+- Kiedy: `krokStroju(p)` woła `policzPoze` przed ułożeniem kości. Źródłem są położenia kości, więc każdy nowy ruch (trik, przewrotka, cieszynka, klęczenie przy rannym) ma opis bez dodatkowej pracy.
+- Układ: osoby. `x` w lewo, `y` w górę, `z` do przodu.
+
+| pole | co to | jednostka |
+|---|---|---|
+| `v` | prędkość ciała; w pionie prędkość bioder | m/s |
+| `a` | przyspieszenie, wygładzone | m/s² |
+| `wiatr` | wiatr odczuwany: wiatr na boisku z podmuchami minus własny ruch | m/s |
+| `obrot` | obrót całego ciała | rad/s |
+| `skret`, `vSkret` | barki względem bioder i szybkość tego skrętu | rad, rad/s |
+| `lot` | w powietrzu: 1 po wybiciu, −1 tuż przed ziemią; na ziemi 0 | −1..1 |
+| `ladowanie` | uderzenie o ziemię, gaśnie w ok. 0,3 s | 0..1 |
+| `rece`, `pochyl`, `mokro` | ręce w górze, pochylenie tułowia, mokry materiał | 0..1 |
+
+Wiatr: `silnik/ruch/wiatr.ts` (`WIATR`, `podmuch(t, faza)`). Plaża bierze ten sam wiatr, który niesie piłkę, trawa z pogody meczu, w hali jest zero. Ten sam `WIATR` nadaje się do chorągiewek, siatek i banerów.
+
+Koszulka i spodenki zawodników używają tego opisu już teraz (`GORA`, `DOL` w tym samym pliku): dół zostaje w tyle przy starcie, unosi się przy opadaniu, siada po lądowaniu, odstaje przy obrocie i faluje na wietrze.

@@ -11,8 +11,10 @@ import type { Plan, Zaw } from "../stan";
 import type { GraHali } from "./gra";
 import { chwilaKopu } from "../../ruch/dojazd";
 import { klad, wslizg, zwod } from "./mechanika";
-import { doPilki, naciska, przejdzie } from "./si";
+import { doPilki, naciska, podania, przejdzie } from "./si";
 import { poParkiecie } from "./fizyka";
+import { wolaZwodu } from "../wolaZwodu";
+import { zacznijPodbicie } from "../../ruch/zwody";
 
 /** Kogo prowadzi gracz: ten, kto ma albo zaraz dostanie piłkę; w obronie — najbliższy akcji (nie częściej niż co 0,9 s). */
 function wybierz(g: GraHali, z: Zaw | null): Zaw | null {
@@ -37,10 +39,14 @@ export function krokGracza(g: GraHali, we: Wejscie, dt: number) {
   const b = g.bufor; if (!b) return; if (g.t > b.do) { g.bufor = null; return; } if (gotowyDoWznowienia(g, g.ster)) { g.bufor = null; zagraj(g, g.ster!, b.akcja, we, false); } else if (g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); }
   else if (g.adresat === z && !z.a && g.faza === "gra" && g.b.p[1] < 0.75) { const s = g.spotkanie(z); if (s.t < 0.5 && s.d < 1.3) { const pl = planGracza(g, z, b.akcja, we), K = pl && chwilaKopu(g, z, "futsal", [pl.cel[0], pl.cel[2]], { od: 0.12, do: 0.3, maxY: 0.95 }); if (pl && K) { g.bufor = null; g.kopnij(z, { ...pl, zPierwszej: true, noga: K.noga, wolej: K.p[1] > 0.34 }, K.za); } } } // z pierwszej piłki: zamach zaczyna się, zanim piłka dojdzie
 }
+/** „Podaj!” (kariera: gracz prowadzi jednego zawodnika): podnosi rękę i woła, a kolega z piłką gra do niego, jeśli widzi drogę. Przycisk mówi, jak: po ziemi, górą albo na wolne pole. */
+function wolaPodaj(g: GraHali, o: Zaw, z: Zaw, p: Polecenie): void {
+  g.zd.push({ r: "wola", kto: z }); if (o.a && o.a.r !== "zwod" && o.a.r !== "przyjecie") return; const gora = p.b === "gora" || p.b === "prostopadleGora", wolne = p.b.startsWith("prostopadle"), L = podania(g, o, g.presja(o)).filter((q) => q.plan.odbiorca === z.id).map((q) => ({ q, w: q.p + (gora && q.plan.typ === "gora" ? 0.3 : 0) + (wolne && q.plan.typ === "prostopadle" ? 0.3 : 0) })).sort((a, b) => b.w - a.w)[0]; if (!L || L.q.p < 0.34) return; if (o.a) o.a = null; o.tDec = 0.3; g.kopnij(o, { ...L.q.plan, p: L.q.p });
+}
 function polecenie(g: GraHali, z0: Zaw, p: Polecenie, we: Wejscie) {
   const z = doWykonawcy(g, z0, p); if (!z) return;
-  const o = g.wl, br = g.bramkarz(z.sd); if (p.b === "zmiana") return zmien(g, z); if (p.b === "podwojenie") return void podwoj(g, z); if (p.b === "wyjscie") { g.wyjscieDo[z.sd] = g.t + CZAS_WYJSCIA; return; }
-  if (p.b === "zwod") { if (o === z) { const s = we.x * -z.c.h[1] + we.z * z.c.h[0]; zwod(g, z, (Math.abs(s) > 0.2 ? znak(s) : g.los.n() < 0.5 ? -1 : 1) as 1 | -1); } return; }
+  const o = g.wl, br = g.bramkarz(z.sd); if (p.b === "zmiana") return zmien(g, z); if (p.b === "podwojenie") return void podwoj(g, z); if (p.b === "wyjscie") { g.wyjscieDo[z.sd] = g.t + CZAS_WYJSCIA; return; } if (g.tylko && g.faza === "gra" && !g.trzyma && o && o !== z && o.sd === z.sd && /^(podanie|gora|prostopadle|prostopadleGora)$/.test(p.b)) return wolaPodaj(g, o, z, p);
+  if (p.b === "zwod") { if (o === z) { const w = wolaZwodu(z, p, we, () => g.los.n()); if (w.rodzaj === "miejsce" && w.trudny && !z.niesie && g.presja(z) < 0.3 && g.b.p[1] < 0.35 && g.wolny(z)) { const a = zacznijPodbicie(g, z, "futsal", (x, y) => Math.abs(x) < HX - 0.5 && Math.abs(y) < HZ - 0.5); if (a) { z.a = a; z.dotk = z.fD = 0; return; } } zwod(g, z, w.strona, w.cofa, w.trudny, w.rodzaj); } return; }
   if (p.b === "wslizg") { if (g.faza !== "gra" || (o && o.sd === z.sd)) return; const a = o?.a; if (a?.r === "kop" && !a.zrobione && a.plan) { const x = a.plan.cel[0] - g.b.p[0], y = a.plan.cel[2] - g.b.p[2], n = H(x, y) || 1, L = kl(((z.c.p[0] - g.b.p[0]) * x + (z.c.p[1] - g.b.p[2]) * y) / n + 0.2, 0.6, 4); klad(g, z, g.b.p[0] + (x / n) * L, g.b.p[2] + (y / n) * L); } else wslizg(g, z); return; }
   if (p.b === "oslona") { if (o === z) { const r = g.najblizszy(z.c.p[0], z.c.p[1], (1 - z.sd) as Strona, null, false).z; if (r) { const x = z.c.p[0] - r.c.p[0], y = z.c.p[1] - r.c.p[1], n = H(x, y) || 1; g.idz(z, z.c.p[0] + (x / n) * 1.5, z.c.p[1] + (y / n) * 1.5, 1.4, 1); } } return; } // plecami do rywala, piłka pod podeszwą po drugiej stronie
   if (br && g.trzyma === br && !br.a && (g.faza === "gra" || g.wzn?.gotowy)) { const pl = planGracza(g, br, p, we); if (pl) g.kopnij(br, pl); return; }

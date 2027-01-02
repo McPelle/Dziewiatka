@@ -9,7 +9,8 @@ import type { Plan, Zaw } from "../stan";
 import type { GraPlazy } from "./gra";
 import { chwilaKopu, jakiPodStrzal } from "../../ruch/dojazd";
 import { klad, naWysokosci, podnies, wslizg, zwod } from "./mechanika";
-import { doPilki, naciska } from "./si";
+import { doPilki, naciska, podania } from "./si";
+import { wolaZwodu } from "../wolaZwodu";
 
 /** Najdalsze podanie po piasku [m] — dalej piłka hamuje na nierównościach, więc leci. */
 const DOLEM = 5.5;
@@ -38,10 +39,14 @@ export function krokGracza(g: GraPlazy, we: Wejscie, dt: number) {
 }
 /** Strzał z powietrza: kierunek i wysokość z gałki i paska, reszta (chwila i miejsce uderzenia) z lotu piłki. */
 function celuj(g: GraPlazy, pl: Plan, z: Zaw, p: Polecenie, we: Pick<Wejscie, "x" | "z">) { const q = planGracza(g, z, p, we); if (q && q.typ === "strzal") { pl.cel = [...q.cel]; pl.sila = kl(pl.sila * 0.4 + q.sila * 0.6, 0.3, 1); } }
+/** „Podaj!” (kariera: gracz prowadzi jednego zawodnika): podnosi rękę i woła, a kolega z piłką gra do niego, jeśli widzi drogę. Przycisk mówi, jak: po ziemi, górą albo na wolne pole. */
+function wolaPodaj(g: GraPlazy, o: Zaw, z: Zaw, p: Polecenie): void {
+  g.zd.push({ r: "wola", kto: z }); if (o.a && o.a.r !== "zwod" && o.a.r !== "przyjecie") return; const gora = p.b === "gora" || p.b === "prostopadleGora", wolne = p.b.startsWith("prostopadle"), L = podania(g, o, g.presja(o)).filter((q) => q.plan.odbiorca === z.id).map((q) => ({ q, w: q.p + (gora && q.plan.typ === "gora" ? 0.3 : 0) + (wolne && q.plan.typ === "prostopadle" ? 0.3 : 0) })).sort((a, b) => b.w - a.w)[0]; if (!L || L.q.p < 0.3) return; if (o.a) o.a = null; o.tDec = 0.3; g.kopnij(o, { ...L.q.plan, p: L.q.p });
+}
 function polecenie(g: GraPlazy, z0: Zaw, p: Polecenie, we: Wejscie) {
   const z = doWykonawcy(g, z0, p); if (!z) return;
-  const o = g.wl, br = g.bramkarz(z.sd), m = H(we.x, we.z); if (p.b === "zmiana") return zmien(g, z); if (p.b === "podwojenie") return void podwoj(g, z); if (p.b === "wyjscie") { g.wyjscieDo[z.sd] = g.t + CZAS_WYJSCIA; return; }
-  if (p.b === "zwod") { if (o !== z) return; if (m < 0.2 && !z.niesie && g.b.p[1] < 0.35) return podnies(g, z); const s = we.x * -z.c.h[1] + we.z * z.c.h[0]; zwod(g, z, (Math.abs(s) > 0.2 ? znak(s) : g.los.n() < 0.5 ? -1 : 1) as 1 | -1); return; }
+  const o = g.wl, br = g.bramkarz(z.sd), m = H(we.x, we.z); if (p.b === "zmiana") return zmien(g, z); if (p.b === "podwojenie") return void podwoj(g, z); if (p.b === "wyjscie") { g.wyjscieDo[z.sd] = g.t + CZAS_WYJSCIA; return; } if (g.tylko && g.faza === "gra" && !g.trzyma && o && o !== z && o.sd === z.sd && /^(podanie|gora|prostopadle|prostopadleGora)$/.test(p.b)) return wolaPodaj(g, o, z, p);
+  if (p.b === "zwod") { if (o !== z) return; if (m < 0.2 && !p.palec && !z.niesie && g.b.p[1] < 0.35) return podnies(g, z); const w = wolaZwodu(z, p, we, () => g.los.n()); zwod(g, z, w.strona, w.cofa, w.trudny, w.rodzaj); return; }
   if (p.b === "wslizg") { if (g.faza !== "gra" || (o && o.sd === z.sd)) return; const a = o?.a; if (a?.r === "kop" && !a.zrobione && a.plan && a.plan.styl !== "przewrotka") { const x = a.plan.cel[0] - g.b.p[0], y = a.plan.cel[2] - g.b.p[2], n = H(x, y) || 1, L = kl(((z.c.p[0] - g.b.p[0]) * x + (z.c.p[1] - g.b.p[2]) * y) / n + 0.2, 0.6, 3.5); klad(g, z, g.b.p[0] + (x / n) * L, g.b.p[2] + (y / n) * L); } else wslizg(g, z); return; }
   if (p.b === "oslona") { if (o === z) { const r = g.najblizszy(z.c.p[0], z.c.p[1], (1 - z.sd) as Strona, null, false).z; if (r) { const x = z.c.p[0] - r.c.p[0], y = z.c.p[1] - r.c.p[1], n = H(x, y) || 1; g.idz(z, z.c.p[0] + (x / n) * 1.5, z.c.p[1] + (y / n) * 1.5, 1.1, 1); } } return; }
   if (br && g.trzyma === br && !br.a && (g.faza === "gra" || g.wzn?.gotowy)) { const pl = planGracza(g, br, p, we); if (pl) g.kopnij(br, pl); return; }

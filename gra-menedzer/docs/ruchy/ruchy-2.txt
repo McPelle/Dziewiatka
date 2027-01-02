@@ -69,5 +69,5 @@ strzal-dystans | Z dystansu | C 10,3 (ponad 18 m) PAP | c* większość strzał�
 strzal-kozlem | Celowo z kozłem przed bramkarzem | m* mokra trawa, 10,3 strzałów z dystansu PAP | r* piłka się nie odbija YIA | c PBS73 | nierówny piasek zmienia kierunek | BBU | plaza/fizyka.ts (ziarno piasku), celu brak | 2.4.0
 strzal-pusta | Do pustej bramki z daleka | r* bramkarz wychodzi dopiero w ostatniej minucie PAP | M 0,7 gola F5 | m* bramkarze grają wysoko BR | hala: rywal gra lotnym bramkarzem | BJB | futsal/si.ts pusta | 2.5.0
 dobitka | Dobitka po obronie lub słupku | m* 5,6 obron odruchowych i 5,3 bloków PAP | c* 21,7 obron na małym polu F5 | c* 23 obrony na mecz P2S | – | JJJ | siBezPilki.ts atak · si.ts atak | 2.3.0
-strzal-bramkarza | Strzał bramkarza z gry | r* bramkarz nie wychodzi z bramki PAP | c F5 | C 12,8 BR | pole gry 35–40 m | BJU | futsal/si.ts lotny · plaza/si.ts planStrzalu (dziś 2,8) | 2.4.0
+strzal-bramkarza | Strzał bramkarza z gry | r* bramkarz nie wychodzi z bramki PAP | c F5 | C 12,8 BR | pole gry 35–40 m | BJU | futsal/si.ts lotny · plaza/si.ts planStrzalu (12) | 2.4.0
 strzal-ze-srodka | Akcja strzelecka prosto z rozpoczęcia | r* 50 m do bramki IFAB8 | r* rywal stoi na drodze FUT8 | M 0,6 gola SF1 | plaża: od środka do bramki 18 m, bez spalonego; gol tylko po dotknięciu drugiej osoby PLA8 | UUJ | plaza/gra.ts rozpocznij | 2.5.0

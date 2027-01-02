@@ -105,6 +105,11 @@ Hala i plaża kończą próbę na ekranie kariery zawodnika, który sam pokazuje
 |---|---|---|---|---|---|
 | plaża | 419 / 448 | 449 / 478 | 405 / 434 | mecz 2: 464 / 493 | 406, 411, 401 |
 | hala | 391 / 420 | 415 / 444 | 440 / 469 | mecz 3: 444 / 473 | 363, 363, 360 (do 13. minuty) |
+| 11 (śnieg, 43 tys. widzów, mecz 1 z dogrywką) | 430 / 459 | 425 / 454 | — | mecz 2: 446 / 475 | — |
+
+Liczba z samego końca meczu zależy od ostatnich scen: ten sam mecz na 11 grany osobno dał raz 392, raz 446 MB. Pewniejsza jest średnia z całego meczu: 394 (mecz 1), 395 (mecz 2), 396 (mecz 2 osobno). Po wyjściu z meczu w 4K na karcie nie zostaje nic (obrazy 0, siatki 0, po pierwszym i po drugim meczu).
+
+**Jakość „Średni”, pełny mecz** (grafika przy pomiarach / w środku scen / strona, MB): hala 291 / 350 / 577, plaża 336 / 381 / 562; granica grafiki 420.
 
 Różne mecze mają różnych ludzi i różne areny, więc kolejny może skończyć wyżej niż pierwszy, choć nic nie zostaje w pamięci. Dlatego próba porównuje każdy mecz z nim samym granym osobno (najwyżej +20 MB), a z pierwszym tylko wtedy, gdy to ten sam mecz (`--ci-sami`). Granice się nie zmieniły: 620 MB, z płótnem 650 MB, na „Słabym” wzrost od 5. minuty do 30 MB.
 
@@ -141,4 +146,5 @@ Twarze prawdziwych osób (etap T) robi sesja grafiki.
 
 ## Zapisane na 2.4.0
 - **Przerwa, gdy murawa jest zajęta** (środki pirotechniczne albo osoba spoza gry na boisku; tylko 11 na 11): zdarzenie z miejscem `{x, z}` i promieniem. Sędzia gwiżdże, piłka jest martwa, zawodnicy odchodzą poza promień, bramkarz odsuwa się, jeśli to jego pole karne; sygnał „murawa czysta” od modułu kibiców; wznowienie rzutem sędziowskim (Przepis 8, przed budową sprawdzić aktualny tekst; piłka w polu karnym → bramkarz drużyny broniącej). Zegar, doliczanie i kary liczy już `m.przerwaRac` w silniku minutowym — podpiąć się pod nie, nie liczyć drugi raz.
+- **Lustro parkietu co druga klatka.** `oszczedneOdbicie` liczy przebiegi, a nie klatki. Scena hali rysuje się dwa razy na klatkę (mały podgląd i obraz), więc odbicie odświeża się w każdej klatce zamiast w co drugiej (zmierzone: 32 przebiegi lustra w 32 klatkach). Liczyć po numerze klatki; oszczędność ok. 280 wywołań i 0,7 mln trójkątów w co drugiej klatce.
 - Reszta treningu (ćwiczenia poza stałymi fragmentami), pełna tkanina koszulki, film z kamery zawodnika.

@@ -22,7 +22,7 @@ export class Krwawienie {
   constructor(private od: OdgrywaczGra, private P: Przerwy) {}
   ma(id: string) { return this.lista.has(id); }
   /** Silnik ligi zdjął zawodnika z boiska: krwawi (rana) albo wymaga opatrzenia. Schodzi w najbliższej przerwie, a gdy gra się ciągnie — po kilku sekundach. */
-  zacznij(z: Zaw, rana: string | null) { if (this.lista.has(z.id)) return; const f = this.od.f, x = f * (z.sd ? 8.5 : -8.5) + (z.c.p[0] > 0 ? 1 : -1) * 1.5; this.lista.set(z.id, { z, rana, faza: "gra", t: this.od.t, miejsce: [x, f * (HZ + 0.75)], moze: false, od0: this.od.t }); }
+  zacznij(z: Zaw, rana: string | null) { if (this.lista.has(z.id)) return; const f = this.od.f, x = f * this.od.lawkaPo(z.sd) * 8.5 + (z.c.p[0] > 0 ? 1 : -1) * 1.5; this.lista.set(z.id, { z, rana, faza: "gra", t: this.od.t, miejsce: [x, f * (HZ + 0.75)], moze: false, od0: this.od.t }); }
   /** Liga wpuszcza go z powrotem (minuta minęła, krew zatamowana). */
   wolno(id: string) { const q = this.lista.get(id); if (q) q.moze = true; }
   /** Zmieniony albo ukarany w tym czasie: z linii idzie prosto na ławkę. */
@@ -45,7 +45,7 @@ export class Krwawienie {
   /** Sędzia główny zwraca się do zawodnika i wskazuje ręką. */
   private znakSedziego(gdzie: P2, zadanie: string, ile: number) { const S = this.od.sedziowie.get("S"), t = this.od.t; if (!S) return; this.P.prowadzSedziego("S", { do: t + ile, i: { id: "S", ruch: { cel: [S.p[0], S.p[1]], v: 0, patrz: [gdzie[0], gdzie[1]], chod: "stoi" }, zadanie, gest: { klip: "sedziaWskazanie", od: t + 0.15, do: t + ile } } as IntencjaSedziego }); }
   /** Medyk biegnie wzdłuż linii do strefy i opatruje; po wszystkim wraca na ławkę. */
-  private medyk(q: Krwawiacy) { const f = this.od.f, rola = this.P.pomoc.has("fizjo") ? "lekarz" as const : "fizjo" as const; if (this.P.pomoc.has(rola)) return; const s = q.z.sd ? 1 : -1, c = noweCialo(rola, q.z.sd, false, { masa: 78, wzrost: 178, szyb: 55, przysp: 50, zwin: 50, sila: 55, rown: 55, wytrz: 60, skocz: 40 }, [f * (8.5 * s + 4), f * (HZ + 2.6)]); c.h = [-f, 0]; this.P.pomoc.set(rola, { c, sd: q.z.sd, rola, faza: 0, cele: [[q.miejsce[0] + f * 0.12, q.miejsce[1] - f * 0.62]], krew: q }); }
+  private medyk(q: Krwawiacy) { const f = this.od.f, rola = this.P.pomoc.has("fizjo") ? "lekarz" as const : "fizjo" as const; if (this.P.pomoc.has(rola)) return; const s = this.od.lawkaPo(q.z.sd), c = noweCialo(rola, q.z.sd, false, { masa: 78, wzrost: 178, szyb: 55, przysp: 50, zwin: 50, sila: 55, rown: 55, wytrz: 60, skocz: 40 }, [f * (8.5 * s + 4), f * (HZ + 2.6)]); c.h = [-f, 0]; this.P.pomoc.set(rola, { c, sd: q.z.sd, rola, faza: 0, cele: [[q.miejsce[0] + f * 0.12, q.miejsce[1] - f * 0.62]], krew: q }); }
   /** W przerwie w grze krótkie zbliżenie: dłoń przy ranie, krew na stroju. */
   private ujecie(q: Krwawiacy) { const c = q.z.c, f = this.od.f; this.P.dodajUjecie({ od: this.od.t + 0.5, do: this.od.t + 3.1, szyb: 3, kadr: (): KadrPrzerwy => ({ poz: [c.p[0] + c.h[0] * 4.9 + f * 1.2, 1.62, c.p[1] + c.h[1] * 4.9], cel: [c.p[0], 1.42, c.p[1]], fov: 16 }) }); }
 

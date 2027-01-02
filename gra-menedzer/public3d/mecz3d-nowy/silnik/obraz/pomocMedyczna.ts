@@ -2,15 +2,16 @@
 import * as THREE from "three";
 import { wypalKsztaltBlisko, wypalKsztaltLod } from "../../../../src/ui/three/lodKsztalt";
 import { animuj, stworzPostac, type Postac } from "../../../../src/ui/three/zawodnik3d";
-import { gestStudia } from "../../../../src/ui/three/sedziowie3d";
 import { opcjePostaciSztabu, ubiorSztabuKlubu } from "../../../../src/ui/ubiorSztabu3d";
 import { osobaSztabuMeczu } from "../../../../src/engine/generatorSztabu/sztabWGrze";
 import { dnaOsoby } from "../../../../src/engine/dna";
 import type { MeczLive } from "../../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../../src/engine/types";
-import type { Przerwy } from "../przerwy";
+import type { Pomocnik, Przerwy } from "../przerwy";
+import type { Boli } from "../ruch/upadki";
+import type { ZlecRuchu } from "../ruch/zlecenie";
 import { dlonie, policzPoze } from "./cialo3d";
-import { obokZPoz, stoiObok } from "./warstwaPoz";
+import { obokZPoz, ruchZPoz, stoiObok } from "./warstwaPoz";
 import { zyjTwarz } from "./twarze3d";
 import { odRazu } from "./dobudowa";
 import { stworzPostacKroki } from "./osobyKroki";
@@ -18,7 +19,7 @@ import { poKolei, zKrokami } from "./szybkieWczytanie";
 import { odziezKlubu, ubierzOsobe, ubierzOsobeKroki } from "./ubiorKlubu";
 import { TORBA, torbaMedyka } from "./torbaMedyka";
 
-const R1 = new THREE.Vector3(), R2 = new THREE.Vector3();
+const R1 = new THREE.Vector3(), R2 = new THREE.Vector3(), R3 = new THREE.Vector3(); type V3 = [number, number, number];
 
 export class PomocMedyczna {
   private p = new Map<string, Postac | null>();
@@ -32,9 +33,25 @@ export class PomocMedyczna {
     q.kol += (Math.sin(q.faza - 0.5) * 0.09 * (1 - u) - q.kol) * Math.min(1, dt * 8); q.o.position.set(R1.x + ((q.x || R1.x) - R1.x) * u, Math.max(0, (R1.y - TORBA.uchwyt - 0.012) * (1 - u)), R1.z + ((q.z || R1.z) - R1.z) * u); q.o.rotation.set(q.kol, a + ((q.a || a) - a) * u, 0, "YXZ");
   }
   constructor(private s: StanGry, private m: MeczLive, private scena: THREE.Scene, private lekka: boolean, private data: Date = new Date(2026, 8, 20)) {}
+  private zlecone = new Map<string, { zl: ZlecRuchu; od: number }>();
+  /** Gdzie teraz jest bolące miejsce i twarz rannego (układ obrazu): dłonie medyka leżą na nim z góry. Lekarz trzyma go za bark, a przy urazie głowy za skronie. */
+  private rana(p: Postac | undefined, rola: "lekarz" | "fizjo", medyk?: Postac, miejsce?: "kolano" | "glowa"): Record<"rana" | "ranaDruga" | "twarz", V3> | null {
+    const K = p?.rig?.kosci as Record<string, THREE.Object3D | undefined> | undefined; if (!p || !K?.head) return null; const b = (p.g.userData.boli as Boli | undefined) ?? { co: miejsce === "glowa" ? "twarz" : "kolano", strona: "l" }, w = (n: string): V3 | null => { const e = K[n]?.matrixWorld.elements; return e ? [e[12], e[13], e[14]] : null; }, G = w("head")!, sr = (x: V3, y: V3, u: number, g: number): V3 => [x[0] + (y[0] - x[0]) * u, x[1] + (y[1] - x[1]) * u + g, x[2] + (y[2] - x[2]) * u], a = medyk?.g.rotation.y ?? 0, C = Math.cos(a) * 0.1, S = Math.sin(a) * 0.1;
+    if (miejsce === "glowa" || b.co === "twarz") return rola === "lekarz" ? { rana: [G[0] - C, G[1] + 0.06, G[2] + S], ranaDruga: [G[0] + C, G[1] + 0.06, G[2] - S], twarz: G } : (() => { const r = w("clavicle_r") ?? G, l = w("clavicle_l") ?? G; return { rana: sr(r, l, 0.1, 0.06), ranaDruga: sr(r, l, 0.8, 0.06), twarz: G }; })();
+    if (rola === "lekarz") { const r = w("upperarm_r") ?? G, l = w("upperarm_l") ?? G, m = medyk?.g.position, blizej = m && Math.hypot(r[0] - m.x, r[2] - m.z) < Math.hypot(l[0] - m.x, l[2] - m.z) ? r : l; return { rana: [blizej[0], blizej[1] + 0.07, blizej[2]], ranaDruga: sr(blizej, G, 0.45, 0.02), twarz: G }; }
+    const s = b.strona, kol = w(`calf_${s}`), st = w(`foot_${s}`), ud = w(`thigh_${s}`); if (!kol || !st || !ud) return null; const u = b.co === "kolano" ? -0.16 : b.co === "lydka" ? 0.35 : 0.86, gr = b.co === "kostka" ? 0.05 : 0.065; return { rana: u < 0 ? sr(kol, ud, -u, gr) : sr(kol, st, u, gr), ranaDruga: sr(kol, st, Math.max(0.06, u - 0.4), gr), twarz: G };
+  }
+  /** Medyk klęczy przy rannym i pracuje (ruch/opatrunek.ts); null — idzie, stoi albo już skończył. */
+  private opatruje(p: Postac, id: string, q: Pomocnik, od: { przerwy?: Przerwy; t: number }, f: number, ranny: Postac | undefined, postac?: (id: string) => Postac | undefined): ZlecRuchu | null {
+    let z = this.zlecone.get(id); if (z && (od.t > z.od + z.zl.T || od.t < z.od || q.faza === 0)) { this.zlecone.delete(id); z = undefined; }
+    const krew = q.krew?.faza === "opatrunek" ? q.krew : null, kto = krew ? postac?.(krew.z.id) : ranny; if (!z && (q.faza !== 1 || !q.poza || !kto)) return null; const W = this.rana(kto, q.rola, p, krew ? (krew.rana === "kolano" ? "kolano" : "glowa") : q.bada ? "glowa" : undefined); if (!W && !z) return null;
+    if (!z) { const T = krew ? 6 : od.przerwy!.leczonyDo + 1 - od.t; if (T < 2.2 || W!.rana[1] > 1) return null; const c = q.c; z = { od: od.t, zl: { nr: `${id}|opatruje|${Math.round(od.t * 10)}`, co: "opatruje", rodzaj: q.bada || krew?.rana === "glowa" ? "glowa" : "noga", noga: "r", tK: 0, t: 0, T, x: c.p[0] * f, z: c.p[1] * f, hx: c.h[0] * f, hz: c.h[1] * f, pilka: [...W!.rana], kier: [0, 0, 1], sila: 0, v: 0, zmecz: 0, punkty: { ...W! } } }; this.zlecone.set(id, z); }
+    const P = z.zl.punkty!; if (W) for (const n of ["rana", "ranaDruga", "twarz"] as const) for (let i = 0; i < 3; i++) P[n][i] += (W[n][i] - P[n][i]) * 0.3; return { ...z.zl, t: od.t - z.od };
+  }
   klatka(od: { przerwy?: Przerwy; t: number }, f: number, dt: number, widac: boolean, kam: THREE.Camera, postac?: (id: string) => Postac | undefined) {
     const P = od.przerwy?.pomoc; if (!P || (!P.size && !this.p.size)) return; const na = new Set<string>(), lez = od.przerwy!.leczonyId, gl = lez ? postac?.(lez)?.rig?.kosci.head : undefined; let G: [number, number, number] | null = null; if (gl) { const e = gl.matrixWorld.elements; if (e[13] < 0.6) { G = [e[12], e[13], e[14]]; od.przerwy!.glowaLez = [e[12] * f, e[14] * f]; } }
-    for (const q of P.values()) { const id = `${q.rola}|${q.sd}`; na.add(id); const p = this.osoba(q.rola, q.sd); if (!p) continue; const c = q.c, v = Math.hypot(c.v[0], c.v[1]); p.g.visible = widac; p.g.position.set(c.p[0] * f, 0, c.p[1] * f); p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f); if (q.poza) gestStudia(p, q.poza, 0.3); const zTorba = q.rola === "fizjo" || ![...P.values()].some((x) => x.rola === "fizjo" && x.sd === q.sd); obokZPoz(p, !q.poza && v < 0.3 && q.faza !== 1 ? stoiObok(p, id, "sztab", q.sd, zTorba ? "r" : undefined) : null, v, dt, undefined, !q.poza && q.faza !== 1); zyjTwarz(p, { id, rola: "sztab", sd: q.sd as 0 | 1, zmecz: 0 }, od.t); const tb = this.torby.get(p); if (tb) tb.dol = q.faza === 1; const tor = zTorba && widac ? this.uchwyt(p, v, dt) : null; { const s = Math.sin(p.g.rotation.y) * 0.1, k = Math.cos(p.g.rotation.y) * 0.1; const kG = q.krew?.faza === "opatrunek" && q.faza === 1 ? postac?.(q.krew.z.id)?.rig?.kosci[q.krew.rana === "kolano" ? "calf_l" : "head"]?.matrixWorld.elements : undefined; dlonie(p, kG ? { l: [kG[12] + k * 0.9 - s * 1.1, kG[13] - 0.03 + 0.03 * Math.sin(od.t * 4), kG[14] - s * 0.9 - k * 1.1], r: [kG[12] - k * 0.9 - s * 1.1, kG[13] - 0.01 + 0.03 * Math.cos(od.t * 4), kG[14] + s * 0.9 - k * 1.1] } : q.bada && G ? { l: [G[0] + k, G[1] + 0.07, G[2] - s], r: [G[0] - k, G[1] + 0.07, G[2] + s] } : tor ? { r: tor } : null, dt); } animuj(p, v, dt); policzPoze(p, kam, id); this.postaw(p, dt, widac && zTorba); }
+    const ranny = lez ? postac?.(lez) : undefined, W = this.rana(ranny, "fizjo"); if (W && G) od.przerwy!.ranaLez = [W.rana[0] * f, W.rana[2] * f];
+    for (const q of P.values()) { const id = `${q.rola}|${q.sd}`; na.add(id); const p = this.osoba(q.rola, q.sd); if (!p) continue; const c = q.c, v = Math.hypot(c.v[0], c.v[1]); p.g.visible = widac; p.g.position.set(c.p[0] * f, 0, c.p[1] * f); p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f); const zTorba = q.rola === "fizjo" || ![...P.values()].some((x) => x.rola === "fizjo" && x.sd === q.sd); const op = this.opatruje(p, id, q, od, f, ranny, postac); if (op) { ruchZPoz(p, op, 1, dt, R3.set(op.pilka[0], op.pilka[1], op.pilka[2])); } else obokZPoz(p, v < 0.3 && (!q.poza || q.faza === 1) ? stoiObok(p, id, "sztab", q.sd, zTorba && q.faza !== 1 ? "r" : undefined) : null, v, dt, undefined, true); zyjTwarz(p, { id, rola: "sztab", sd: q.sd as 0 | 1, zmecz: 0 }, od.t); const tb = this.torby.get(p); if (tb) tb.dol = q.faza === 1; const tor = zTorba && widac ? this.uchwyt(p, v, dt) : null; dlonie(p, tor && !op ? { r: tor } : null, dt); animuj(p, v, dt); policzPoze(p, kam, id); this.postaw(p, dt, widac && zTorba); }
     for (const [id, p] of this.p) if (p && !na.has(id)) { p.g.visible = false; const tb = this.torby.get(p); if (tb) tb.o.visible = false; }
   }
   private readonly powstaje = new Set<string>();

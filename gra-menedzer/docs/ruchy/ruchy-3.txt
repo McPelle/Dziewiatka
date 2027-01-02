@@ -44,11 +44,11 @@ karny-ruch | Karny: ruch rąk i nóg na linii przed strzałem | m* przy 0,3 karn
 powrot-do-bramki | Szybki powrót do bramki po akcji z przodu | r* bramkarz rzadko wychodzi daleko PAP | c F5 | c PBS48 | – | UJU | wyjscie · lotny | 2.5.0
 bramkarz-w-ataku | Bramkarz idzie w pole karne rywala w ostatniej minucie | r* przy przegrywaniu jednym golem, 10 rożnych na mecz PAP | N | N | hala i plaża: bramkarz i tak gra z przodu | B–– | – | 2.5.0
 # Stałe fragmenty
-aut | Wprowadzenie z linii bocznej | C 43,8 ręką PAP | C 99 nogą YIA | c nogą albo ręką PLA15 | hala: linia blisko, piłka ciągle wychodzi | JUJ | wykonawca, zagranie (dziś hala 25, plaża 60) | 2.4.0
+aut | Wprowadzenie z linii bocznej | C 43,8 ręką PAP | C 99 nogą YIA | c nogą albo ręką PLA15 | hala: linia blisko, piłka ciągle wychodzi | JUJ | wykonawca, zagranie (hala 80, plaża 54) | 2.4.0
 aut-daleki | Daleki wyrzut z autu w pole karne | M 3,4 PL25 | X (aut wykonuje się nogą) FUT15 | c (17 goli na turnieju) SF1 | przepis | B–U | plaza/si.ts zagranie | 2.4.0
 aut-zwod | Aut nogą z udawanym podaniem | X (aut ręką) IFAB15 | c PFU12 | m* udawanie jest dozwolone PLA13 | 4 sekundy na decyzję | –BB | – | 2.4.0
 aut-udawany | Aut ręką: udany zamach i podanie komuś innemu albo za siebie do kolegi | m* część z 43,8 autów PAP | N | m* część autów ręką PLA15 | przepis każe puścić piłkę zza głowy | B–B | – | 2.5.0
-rozny | Rzut rożny | C 9,95 PAP | C 27 YIA | C 23,5 RO2 | – | JUU | naWznowienie (dziś hala 15,7, plaża 4,8) | 2.4.0
+rozny | Rzut rożny | C 9,95 PAP | C 27 YIA | C 23,5 RO2 | – | JUU | naWznowienie (hala 26, plaża 24) | 2.4.0
 rozny-krotki | Rożny krótki | m* część z 10 rożnych PAP | c* część z 27 rożnych YIA | m* część z 23,5 rożnych RO2 | – | UUU | zagranieWznowienia | 2.5.0
 rozny-dalszy | Rożny górą na dalszy słupek pod woleja | c* część z 10 rożnych PAP | c PFU13 | c (10 z 16 goli) SF1 | – | UBB | – | 2.4.0
 rozny-blizszy | Rożny na bliższy słupek | c* część z 10 rożnych PAP | m* część z 27 rożnych YIA | c RO1 | – | UBB | – | 2.4.0

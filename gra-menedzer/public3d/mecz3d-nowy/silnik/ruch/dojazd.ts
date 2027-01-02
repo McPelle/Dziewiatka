@@ -20,7 +20,7 @@ export function naTorze(g: StanMeczu, t: number, po = false): [number, number, n
 const OBROT: Record<Dysc, readonly [number, number, number]> = { "11": [0.64, 7.6, 9.6], futsal: [0.66, 9, 11.5], plaza: [0.7, 6.5, 8.6] };
 /** Obrót ciała w zamachu o jeden krok: ku celowi, aż noga sięgnie stamtąd piłki w jego stronę (do ok. 550°/s, resztę robi stopa). Do przewrotki — plecami, przy pięcie ciało się nie odwraca. */
 export function obrotKopu(z: Zaw, a: Kop, d: Dysc, dt: number, h: P2 = z.c.h, t = a.t): P2 {
-  const p = a.plan; if (!p || a.rodzaj === "pieta") return h; const s = a.rodzaj === "przewrotka" || p.styl === "przewrotka" ? -1 : 1, dx = (p.cel[0] - z.c.p[0]) * s, dz = (p.cel[2] - z.c.p[1]) * s, n = H(dx, dz) || 1, [prog, v0, v1] = OBROT[d]; if ((dx * h[0] + dz * h[1]) / n >= prog) return h;
+  const p = a.plan; if (!p || a.rodzaj === "pieta" || a.rodzaj === "podeszwaTyl") return h; const s = a.rodzaj === "przewrotka" || p.styl === "przewrotka" ? -1 : 1, dx = (p.cel[0] - z.c.p[0]) * s, dz = (p.cel[2] - z.c.p[1]) * s, n = H(dx, dz) || 1, [prog, v0, v1] = OBROT[d]; if ((dx * h[0] + dz * h[1]) / n >= prog) return h;
   const mx = lin(v0, v1, um(z.u.zwin)) * kl(0.3 + t / 0.09, 0.3, 1) * dt, q = kl(Math.atan2(h[0] * dz - h[1] * dx, h[0] * dx + h[1] * dz), -mx, mx), C = Math.cos(q), S = Math.sin(q); return [h[0] * C - h[1] * S, h[0] * S + h[1] * C];
 }
 const kierunekZa = (z: Zaw, a: Kop, d: Dysc, za: number): P2 => { let h: P2 = [z.c.h[0], z.c.h[1]]; for (let t = 0; t < za; t += 1 / 60) h = obrotKopu(z, a, d, 1 / 60, h, a.t + t); return h; };
