@@ -13,6 +13,7 @@ import type { DecyzjeSedziow, IntencjaSedziego, MigawkaSedziow, StanVar } from "
 import { krokCiala, noweCialo, obrocKu, type Cialo, type ProfilCiala, type Strona } from "../../../src/ui/mecz3d/rdzen/ciala";
 import { nowaPilka, type StanPilki } from "../../../src/ui/mecz3d/rdzen/pilka";
 import { BOISKO } from "../../../src/ui/mecz3d/rdzen/stale";
+import { zapiszBlad } from "../../../src/ui/stabilnosc/czarnaSkrzynka";
 import type { SkladOdgrywacza, WejscieMinuty, Zdarzenie3D } from "../../../src/ui/mecz3d/rdzen/odgrywacz";
 import type { ApiMinuty, Boisko } from "../podlaczenie/hakBoiska";
 import { type Gra } from "./gra/gra";
@@ -150,10 +151,17 @@ export class OdgrywaczGra implements Boisko {
   get gotowa(): boolean { this.zywy = Date.now(); if (this.trening) return false; const m = this.o.m, g = this.g; if (this.o.mala) { if (this.rzutMaly) return !!this.seriaWyn && (this.rzutMaly.ostatni !== null || this.t - this.seriaT > 1.7); /* seria: następny rzut po chwili na radość albo rozpacz */ if (g.zegar < this.minutaDo * 60 || (g.faza === "gol" && g.tFazy < 4) || this.karnyTrwa()) return false; const q = g.scen, tak = !q || q.gole[0] + q.gole[1] <= 0 || this.t - Math.max(q.min, m.koniec || KONCE_OKRESOW[this.o.mala.dysc].includes(m.min) ? Math.max(...q.od) : 0) > (m.koniec || KONCE_OKRESOW[this.o.mala.dysc].includes(m.min) ? 150 : 26); /* przy kilku golach naraz czas liczy się od ostatniego */ /* okres i mecz kończą się po golach, które są w nich zapisane */ if (tak && m.koniec && !this.malaPo) { this.malaPo = true; if (this.nagrywaj) this.przerwy.koniecOkresu(true); } return tak; } /* gol z ligi jeszcze nie padł — minuta czeka na okazję */ if (m.karne) return !g.seria || (!!this.seriaWyn && (!this.seriaKoniec || !this.nagrywaj || this.przerwy.koniecOkresu(true))); if (this.pilne() || (this.chceKoniec && this.koniecGotowy)) return true; if (g.zegar < this.minutaDo * 60) return false; if (m.min !== this.minutaDo && !this.chceKoniec) return true; // ekran już policzył następną minutę i odbierze ją teraz (zamówienie i odbiór są w dwóch klatkach)
     const prog = [45, 90, 105, 120][m.polowa - 1] ?? 999, kon = prog + ((m.polowa < 3 ? m.dolicz?.[m.polowa - 1] : m.dolDog?.[m.polowa - 3]) ?? 0), o = g.wl; if (m.min < prog || m.min < kon - 1 || m.koniec) return true; // doliczony czas jest znany dopiero od 45. (90.) minuty
     if (this.karnyTrwa()) return false;
-    if (((o && g.b.p[0] * g.dr[o.sd].kier > 26) || g.strzal || g.faza === "gol") && g.zegar < this.minutaDo * 60 + 40) return false; // sędzia nie kończy połowy w trakcie ataku
+    if (this.karnyPo?.min !== this.minutaDo && ((o && g.b.p[0] * g.dr[o.sd].kier > 26) || g.strzal || g.faza === "gol") && g.zegar < this.minutaDo * 60 + 40) return false; // sędzia nie kończy połowy w trakcie ataku
     if (!this.nagrywaj) return true; this.chceKoniec = true; return this.koniecGotowy; }
-  /** Przepis 7: podyktowany karny (w hali także rzut z 10 m) jest wykonany do końca, choć czas części gry minął: od gwizdka do chwili, gdy piłka wpadnie (wtedy jeszcze radość), wyjdzie, stanie albo zagra ją ktoś poza strzelcem i broniącym bramkarzem. */
-  private karnyTrwa(): boolean { const g = this.g, q = g.zWzn, v = g.b.v; if (g.seria) return false; if ((g.faza === "stop" && g.nast?.typ === "karny") || (g.faza === "wznowienie" && g.wzn?.typ === "karny")) return true; if (q?.typ !== "karny" || g.tKop !== q.t) return false; if (g.faza === "gol") return !this.o.mala; return g.faza === "gra" && g.t - q.t < 8 && !g.wl && !g.trzyma && (!g.ost || g.ost === q.kto || (!!g.ost.br && g.ost.sd !== q.kto.sd)) && Math.hypot(v[0], v[1], v[2]) > 0.3; }
+  /** Karny (w hali także rzut z 10 m) podyktowany przed końcem części gry jest wykonywany do końca, choć czas minął — IFAB, Przepisy 7 i 14; Futsal Laws 2025/26 i Beach Soccer Laws 2024/25, Przepis 7: aż piłka wpadnie, wyjdzie, stanie albo zagra ją ktoś poza broniącym bramkarzem. Zaraz potem koniec, bez dobitki. Gra nie może na nim zawisnąć: po 40 s bez kopnięcia (albo 120 s razem) część gry kończy się i tak, a powód trafia do dziennika błędów. */
+  private karnyPo: { min: number; od: number; blad?: boolean } | null = null;
+  private karnyTrwa(): boolean {
+    const g = this.g, q = g.zWzn, v = g.b.v; if (g.seria) return false; const stop = g.faza === "stop" && g.nast?.typ === "karny", czeka = stop || (g.faza === "wznowienie" && g.wzn?.typ === "karny"), rzut = !czeka && q?.typ === "karny" && g.tKop === q.t;
+    if (!czeka && !(rzut && (g.faza === "gol" ? !this.o.mala : g.faza === "gra" && g.t - q!.t < 8 && !g.wl && !g.trzyma && (!g.ost || g.ost === q!.kto || (!!g.ost.br && g.ost.sd !== q!.kto.sd)) && Math.hypot(v[0], v[1], v[2]) > 0.3))) return false;
+    if (this.karnyPo?.min !== this.minutaDo) this.karnyPo = { min: this.minutaDo, od: this.t }; const k = this.karnyPo!; if (k.blad) return false;
+    if ((czeka && g.tFazy > (stop ? g.nast!.czas : 0) + 40) || this.t - k.od > 120) { k.blad = true; const co = `karny po czasie nie został wykonany (minuta ${this.minutaDo}, ${g.faza}, ${(this.t - k.od).toFixed(0)} s)`; console.warn("[mecz3d]", co); zapiszBlad("mecz3d", co); return false; }
+    return true;
+  }
   /** scenka po ostatnim gwizdku połowy albo meczu już była (scena czeka na nią, zanim weźmie następną minutę) */ koniecGotowy = false; /** kto wygrał rzuty karne (gdy były) */ wygralSerie: Strona | null = null;
   pilne(): boolean { return this.pilneT >= 0 && !this.o.mala; }
   /** Klip zawodnika prowadzony przez silnik (kopnięcie, główka, parada, wślizg, przyjęcie, upadek) albo null — zwykła lokomocja. */
