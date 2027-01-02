@@ -10,6 +10,7 @@ obie-stopy | Wolny rozpoczęty podbiciem piłki obiema stopami | PLA13 | 1–2 |
 ochrona | Kto dotknie piłki albo osoby w trakcie przewrotki, powoduje wolny lub karny | PLA12 | 1–2 | każdy | B✓ | 2.4.0
 skok-obroncy | Obrońca wolno mu skoczyć, byle bez obrotu i bez ruchu do rywala | PLA12, BK2 | 7,6 bloków | każdy | B✓ | 2.4.0
 po-gwizdku | Po gwizdku: rozłożone ręce, przeprosiny i podejście do rywala | PLA12 | 6–12 | każdy | B✓ | 2.4.0
+bramkarz-dyryguje | Bramkarz kieruje zespołem ręką: zaczyna prawie każdą akcję i ustawia obronę | PBS37 | kilkadziesiąt | każdy | B✓ | 2.4.0
 rozglada | Zawodnik czekający na podanie odrywa wzrok od piłki i zerka przez ramię, średnio co ok. 2 sekundy | SKA | setki | każdy | U✓ | 2.4.0
 ze-srodka | Lżejsze przewinienie na swojej połowie: wolny ze środka boiska | PLA12 | 1–2 | każdy | U | 2.4.0
 pole-cztery | Drużyna ma piłkę we własnym polu karnym najwyżej 4 sekundy | PLA12 | rzadko | każdy | J | 2.3.0

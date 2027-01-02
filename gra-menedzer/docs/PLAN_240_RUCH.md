@@ -33,11 +33,11 @@ Liczby: wiersze tabeli ruchów (nowe + urealnione) oraz smaczki (nowe + urealnio
 <!-- liczby -->
 | Łatka | 11 na 11: ruchy | Futsal: ruchy | Plaża: ruchy | 11 na 11: smaczki | Futsal: smaczki | Plaża: smaczki |
 |---|---|---|---|---|---|---|
-| 2.4.0 | 67 + 34 | 68 + 37 | 59 + 61 | 7 + 8 | 6 + 9 | 9 + 12 |
+| 2.4.0 | 67 + 34 | 68 + 37 | 59 + 61 | 9 + 8 | 8 + 9 | 10 + 12 |
 | 2.5.0 | 47 + 14 | 48 + 20 | 48 + 20 | 5 + 2 | 5 + 1 | 4 + 0 |
 | 2.6.0 | 5 + 2 | 7 + 1 | 7 + 1 | 1 + 0 | 0 + 0 | 0 + 0 |
 | 2.7.0 | 0 + 0 | 0 + 0 | 0 + 0 | 1 + 0 | 1 + 0 | 0 + 0 |
-| już w grze | 76 | 70 | 53 | 22 | 23 | 18 |
+| już w grze | 76 | 70 | 53 | 22 | 24 | 18 |
 <!-- koniec liczb -->
 
 | Łatka | Na pewno |
