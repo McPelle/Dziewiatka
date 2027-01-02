@@ -14,6 +14,7 @@ import { GLSL_LOS_MIEJSCA, GLSL_KROJ_CZAPKI, GLSL_DOL_KIBICA, GLSL_UBIOR, GLSL_U
 import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
 import { TWARZE_ELITY } from "./twarzeElityDane";
 import { ELITA_DALEKI, ELITA_DANE, ELITA_GLOWA, ELITA_N, ELITA_T } from "./kibicElitaDane";
+import { GLSL_TKANINA_TLUMU, GLSL_TKANINA_TLUMU_DEKL, WIATR_TLUMU } from "../ruchTlumu";
 import { KIBIC4K_DANE, KIBIC4K_GLOWA, KIBIC4K_N, KIBIC4K_T } from "./kibic4kDane"; // 2.1.20 (sesja 5): kibic z modelu postaci 4K // koszulka/kurtka/szalik/czapka — jak sylwetki z atlasu
 
 type V3 = [number, number, number];
@@ -323,12 +324,13 @@ export function materialKibica3D(U: Record<string, { value: number }>, barwy: Re
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide /* 2.2.0: pod pachą i na barku widać wnętrze rękawa, nie tło (trójkątne dziury) */ }), uBlisko = { value: 0 };
   m.userData.kibic3d = { U, uBlisko, uNocWys: noc?.uNocWys ?? { value: 0 }, uRozbl: noc?.uRozbl ?? { value: 0 }, barwy } satisfies DaneMaterialuKibica;
   m.onBeforeCompile = (sh) => {
-    podlaczRuchTlumu(sh.uniforms); sh.uniforms.uTwarze = teksturaTwarzy(); sh.uniforms.uTwarzeE = teksturaTwarzyElity(); sh.uniforms.uBlisko = uBlisko; sh.uniforms.uCienK = U_CIEN; for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
+    podlaczRuchTlumu(sh.uniforms); sh.uniforms.uTwarze = teksturaTwarzy(); sh.uniforms.uTwarzeE = teksturaTwarzyElity(); sh.uniforms.uBlisko = uBlisko; sh.uniforms.uCienK = U_CIEN; sh.uniforms.uWiatrTl = WIATR_TLUMU; for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
     sh.uniforms.uNocWys3 = noc?.uNocWys ?? { value: 0 }; sh.uniforms.uRozbl3 = noc?.uRozbl ?? { value: 0 };
     sh.uniforms.uLod = U_LOD; sh.uniforms.uLata = U_LATA; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; sh.uniforms.uLato = U_UBIOR.uLato; sh.uniforms.uSiatka = U_UBIOR.uSiatka; Object.assign(sh.uniforms, barwy);
     const un = Object.keys(U).map((k) => `uniform float ${k};`).join(" ");
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", `#include <common>
+${GLSL_TKANINA_TLUMU_DEKL}
 // limit 16 atrybutów wierzchołka (iPhone, część Androidów, SwiftShader): position, normal, instanceMatrix ×4, instanceColor,
 // aPG (próg + sektor gości), aDna, aP1, aN1, aP2, aN2, aCzL (część + położenie w części), aKurtka = 15
 attribute vec2 aPG; attribute vec4 aDna; attribute vec3 aP1; attribute vec3 aN1; attribute vec3 aP2; attribute vec3 aN2; attribute vec3 aCzL; attribute vec3 aKurtka; float vKrec = 0.0; float czapE() { return step(aCzL.x, -3.0); } float szmatE() { return step(-2.5, aCzL.x) * step(aCzL.x, -1.5); } /* SW1: czapka z daszkiem elity ma numer głowy ze znakiem minus */
@@ -500,7 +502,7 @@ if (aKij < 0.5 && objW < 0.5) { float gr = mix(0.31, 0.38, wstal), nad = abs(tra
 if (rece > 0.05 && ((aCzL.x > 0.99 && aCzL.x < 1.2) || aCzL.x > 4.9)) { float odR = distance((modelMatrix * instanceMatrix * vec4(0.0, 0.4, 0.0, 1.0)).xyz, cameraPosition); transformed += normalize(aN2) * 0.03 * rece * smoothstep(9.0, 22.0, odR); } /* uniesione ręce dalekiego kibica: jego krótsza lista trójkątów robiła z nich kreski */
 #endif
 transformed.x += kol * (transformed.y + 0.5) * (1.0 - 0.6 * wsp);
-transformed.y += skok * (1.0 - aPlot) * (1.0 - step(0.02, wsp));
+transformed.y += skok * (1.0 - aPlot) * (1.0 - step(0.02, wsp)); ${GLSL_TKANINA_TLUMU}
 if (wsp > 0.0) { // droga na płot: krok do przodu, w górę po przęśle, przełożenie nóg i siad; wysokości z plotnaMlyna (poręcz 1,13 m, siatka gości do 2,37 m nad podłogą)
   float siatW = uSiatka * aGosc, gora = mix(${SIAD_PLOT.porecz}, ${SIAD_PLOT.siatka}, siatW); /* pośladki na rurze (pomiar: test.ts) */ if (bN != 0.0) transformed = zegnij(transformed, 1.0, aP1.y, bN, zgN); if (zgR > 0.0) transformed.yz = obrX(transformed.yz - vec2(0.70, 0.09), -zgR) + vec2(0.70, 0.09); if (wspR * gorW > 0.0) transformed.yz = obrX(transformed.yz - vec2(0.87, 0.08), 0.42 * gorW) + vec2(0.87, 0.08); /* raca wysunięta przed płot */
   float cW = cos(wspO), sW = sin(wspO); transformed.xz = vec2(cW * transformed.x + sW * transformed.z, cW * transformed.z - sW * transformed.x);

@@ -5,6 +5,7 @@
 // macha do trybun, tańczy, po golu gospodarzy skacze z rękami w górze i kręci się. Tylko za linią boiska (poza polem gry).
 // 2.4.0 (MAS1): przeniesione z gałęzi 2.1.18; dobór zwierzęcia, barwy i ruch bez zmian, ciało nowe — jedna gładka bryła pluszu (pole odległości → siatka) na
 // szkielecie zamiast osobnych kul, na niej koszulka i spodenki. Proporcje stroju (wielka głowa, rękawice, kapcie, ok. 2 m): MODEL.
+import { krokTkaniny, nowyStanTkaniny, ruchTlumu, type StanTkaniny } from "./ruchTlumu";
 import * as THREE from "three";
 
 export type GlowaMaskotki = "okragle" | "spiczaste" | "rogi" | "poroze" | "dziob" | "czulki" | "grzywa" | "kly" | "kolce" | "ryba";
@@ -100,12 +101,12 @@ vec2 rzedy(vec3 p) { float g = ${F === 2 ? "12.0" : "26.0"}, r = p.y * g, w = fl
 /** Koszulka meczowa na maskotce: rysunek kompletu (przód | tył obok siebie, wzorStroju.malujProjekt) rzutowany z przodu i z tyłu, przeskalowany na większy tułów. */
 export interface KoszulkaMaskotki { /** górna połowa płótna projektu: przód po lewej, tył po prawej */ tekstura: THREE.Texture }
 const RZUT_M = { x: 0.355, y0: 0.955, y1: 1.62, x0: -0.37, yg: 1.68, s: 0.74 }; // obszar koszulki na płótnie projektu (metry kompletu)
-function tkaninaKoszulki(kolor: string, k: KoszulkaMaskotki | undefined, szer: number, dol: number, gora: number): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ color: k ? "#ffffff" : kolor, roughness: 0.78, side: THREE.DoubleSide }); if (!k) return m;
+function tkaninaKoszulki(kolor: string, k: KoszulkaMaskotki | undefined, szer: number, dol: number, gora: number, tk: StanTkaniny): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ color: k ? "#ffffff" : kolor, roughness: 0.78, side: THREE.DoubleSide }); if (!k) { ruchTlumu(m, "maskotka", tk); return m; }
   m.onBeforeCompile = (s) => { s.uniforms.tKm = { value: k.tekstura }; s.uniforms.uKm = { value: new THREE.Vector4(RZUT_M.x / szer, dol, gora, 0) }; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vKm; varying float vKz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvKm = position; vKz = normal.z;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vKm; varying float vKz; uniform sampler2D tKm; uniform vec4 uKm;").replace("#include <color_fragment>", `#include <color_fragment>
 { float tyl = vKz < 0.0 ? 1.0 : 0.0, x = clamp(vKm.x * uKm.x, ${(-RZUT_M.x).toFixed(3)}, ${RZUT_M.x.toFixed(3)}), y = mix(${RZUT_M.y0.toFixed(3)}, ${RZUT_M.y1.toFixed(3)}, clamp((vKm.y - uKm.y) / (uKm.z - uKm.y), 0.0, 1.0)); vec2 uv = vec2(((tyl > 0.5 ? -x : x) - (${RZUT_M.x0.toFixed(3)})) / ${RZUT_M.s} * 0.5 + tyl * 0.5, 1.0 - (${RZUT_M.yg} - y) / ${RZUT_M.s}); diffuseColor.rgb *= textureGrad(tKm, uv, dFdx(vKm.xy) * 0.7, dFdy(vKm.xy) * 0.7).rgb; }`); };
-  m.customProgramCacheKey = () => "koszulkaMaskotki"; return m;
+  m.customProgramCacheKey = () => "koszulkaMaskotki"; ruchTlumu(m, "maskotka", tk); return m;
 }
 
 /**
@@ -160,9 +161,9 @@ export function zbudujMaskotke(nazwa: string, barwy: [string, string], o: OpcjeM
     skora(bryla(M([0.06, 0.12, 0.18].flatMap((zz, i) => obie(LL, LP, (z, k) => stozek(k, [z * 0.19 - 0.05, 0.208 - i * 0.012, zz], [z * 0.19 + 0.05, 0.208 - i * 0.012, zz], 0.012, 0.012, 0.004))).concat(obie(LL, LP, (z, k) => stozek(k, [z * 0.318, 0.12, 0.02], [z * 0.312, 0.13, 0.15], 0.016, 0.016, 0.004)))), h * 0.34, true), gladki(k3, 0.6)); }
 
   // —— koszulka (krój i rysunek kompletu) i spodenki: ta sama bryła o 1,5–3 cm grubsza, z otworami na szyję, ręce i nogi ——
-  const dolK = c.spodenki ? 0.8 : 0.84;
+  const tkM = nowyStanTkaniny(); const dolK = c.spodenki ? 0.8 : 0.84;
   skora(bryla(M([elips(TUL, [0, 1.07, 0.02], [0.352, 0.4, 0.302], 0.08), elips(MIED, [0, 0.86, 0], [0.325, 0.2, 0.282], 0.12), ...(c.spodenki ? [] : [elips(MIED, [0, 0.84, 0.03], [0.336, 0.25, 0.298], 0.1)]), ...obie(RL, RP, (z, k) => stozek(k, [z * 0.27, 1.33, 0], [z * 0.46, 1.11, 0.02], 0.137, 0.127, 0.07))]), h, true,
-    (x, y, z) => Math.max(dolK + dy - y, y - dy - 1.415 - z * 0.1, Math.min((Math.abs(x) - bark - 0.27) * 0.654 + (1.33 + dy - y) * 0.757 - 0.18, Math.abs(x) - 0.372 * Math.max(1, c.tusza)) /* koniec rękawa w poprzek ręki */)), tkaninaKoszulki(barwy[0], o.koszulka, 0.47 + bark, dolK + dy, 1.43 + dy));
+    (x, y, z) => Math.max(dolK + dy - y, y - dy - 1.415 - z * 0.1, Math.min((Math.abs(x) - bark - 0.27) * 0.654 + (1.33 + dy - y) * 0.757 - 0.18, Math.abs(x) - 0.372 * Math.max(1, c.tusza)) /* koniec rękawa w poprzek ręki */)), tkaninaKoszulki(barwy[0], o.koszulka, 0.47 + bark, dolK + dy, 1.43 + dy, tkM));
   if (c.spodenki) skora(bryla(M([elips(MIED, [0, 0.79, 0], [0.315, 0.2, 0.272], 0.1), ...obie(UL, UP, (z, k) => stozek(k, [z * 0.15, 0.72, 0], [z * 0.175, 0.46, 0], 0.172, 0.168, 0.05))]), h, true, (_x, y) => Math.max(0.5 * c.nogi - y, y - 0.86 - dy)), Object.assign(gladki(o.spodenki ?? barwy[1], 0.78), { side: THREE.DoubleSide }));
   sztywne([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => { const a = (i / 12) * Math.PI * 2, b = ((i + 1) / 12) * Math.PI * 2, q = (x: number): V3 => [Math.sin(x) * 0.186, 1.41 + Math.cos(x) * 0.014, 0.02 + Math.cos(x) * 0.158]; return stozek(TUL, q(a), q(b), 0.02, 0.02, 0.004); }), gladki(barwy[1], 0.78), 0.017);
 
@@ -224,7 +225,7 @@ export function zbudujMaskotke(nazwa: string, barwy: [string, string], o: OpcjeM
       tw.set(0, 0, k * (tan ? 0.1 : 0.03)); gw.set(0, Math.sin(t * 0.6) * 0.3 * (1 - sluch), -k * 0.04 - 0.22 * sluch); const n = tan ? Math.sin(t * 4) * 0.22 : 0; noga(true, Math.max(0, n), Math.max(0, n) * 1.6); noga(false, Math.max(0, -n), Math.max(0, -n) * 1.6); }
     if (smT > 0.02 && radT <= 0) { // strata i porażka: zwieszona głowa, opuszczone łapy, kręci głową z niedowierzaniem
       const w = smT; gw.set(0.42 * w, Math.sin(t * 2.2) * 0.28 * w, 0); tw.set(0.2 * w, 0, 0); m.position.y = baza - 0.02 * w; reka(true, 0.1, 0.2); if (!c.flaga) reka(false, 0.1, 0.2); noga(true, 0, 0); noga(false, 0, 0); }
-    m.rotation.y = obrot; };
+    m.rotation.y = obrot; m.updateWorldMatrix(true, false); krokTkaniny(tkM, m.matrixWorld, dt, { wys: 0.1, rece: radT > 0 ? 1 : 0, czas: t }); /* UBR1g: koszulka maskotki zostaje w tyle za skokiem i obrotem */ };
   aktualizuj(0, false);
   return { g, aktualizuj, projekt: pr, trojkatow };
 }

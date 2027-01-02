@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import type { Postac } from "./zawodnik3d";
 import { rDekoltu, yDekoltu } from "./odziez4k";
+import { nowyStanTkaniny, ruchTlumu } from "./ruchTlumu";
 import { nalozTkanineCywilna } from "./zasoby/tkaninyCywilne";
 
 const gl = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -25,7 +26,7 @@ export function suknia(p: Postac, kolor: string, o: { dol?: number; rozciecie?: 
       const x = pl(Math.cos(a)) * rx, l = gl(-0.09, 0.09, x), ud = gl(0.98, 0.82, y), ly = gl(0.56, 0.44, y); const wg: [number, number][] = ly > 0.001 ? [[uL, l * ud * (1 - ly)], [uP, (1 - l) * ud * (1 - ly)], [lL, l * ly], [lP, (1 - l) * ly]] : [[mi, 1 - ud], [uL, l * ud], [uP, (1 - l) * ud], [mi, 0]]; for (const [b, v] of wg) { si.push(b); sw.push(v); }
       if (w && k) { const q = w * (K + 1) + k; ix.push(q - K - 2, q - K - 1, q - 1, q - 1, q - K - 1, q); } } }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); if (!o.rozciecie) szewNormalnych(g, K + 1, W + 1, true);
-  const m = new THREE.SkinnedMesh(g, new THREE.MeshStandardMaterial({ name: "suknia", color: kolor, roughness: 0.82, side: THREE.DoubleSide })); nalozTkanineCywilna(m.material as THREE.Material, o.rozciecie ? "welna" : "dzianina"); /* faktura materiału zamiast gładkiej powłoki */ m.name = o.rozciecie ? "dolPlaszcza" : "suknia"; m.userData.czesc = "Suknia"; m.userData.wszystkieLod = true; m.castShadow = false; m.frustumCulled = false; sp.parent!.add(m); m.position.copy(sp.position); m.quaternion.copy(sp.quaternion); m.scale.copy(sp.scale); m.updateMatrixWorld(true); m.bind(sp.skeleton, sp.bindMatrix); return m;
+  const m = new THREE.SkinnedMesh(g, new THREE.MeshStandardMaterial({ name: "suknia", color: kolor, roughness: 0.82, side: THREE.DoubleSide })); nalozTkanineCywilna(m.material as THREE.Material, o.rozciecie ? "welna" : "dzianina"); /* faktura materiału zamiast gładkiej powłoki */ { const s = nowyStanTkaniny(); ruchTlumu(m.material as THREE.Material, "suknia", s); m.userData.tkanina = s; } m.name = o.rozciecie ? "dolPlaszcza" : "suknia"; m.userData.czesc = "Suknia"; m.userData.wszystkieLod = true; m.castShadow = false; m.frustumCulled = false; sp.parent!.add(m); m.position.copy(sp.position); m.quaternion.copy(sp.quaternion); m.scale.copy(sp.scale); m.updateMatrixWorld(true); m.bind(sp.skeleton, sp.bindMatrix); return m;
 }
 /** JL1: dziany ściągacz swetra pod szyją. Sweter nie ma tam krawędzi — kończy się tam, gdzie przecina go szyja, po trójkątach obu siatek (z bliska ząbki). Ściągacz leży na tej linii dookoła:
  *  dół zachodzi na dzianinę, góra dochodzi do szyi. Szerokość ok. 2 cm jak w swetrach z okrągłym dekoltem: MODEL. Wołać przed wpisaniem kształtu osoby na stałe albo po — czyta kształt z wag. */
