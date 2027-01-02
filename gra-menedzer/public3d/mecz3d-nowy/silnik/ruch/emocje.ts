@@ -4,7 +4,7 @@
 import type { Odcinek, Reka } from "../emocje/ukladacz";
 import { NAGRANE } from "./akcjeNagrane";
 import { BIODRO, dlon, drobneCzekania, GRUPY, luzem, naBiodrze, NOGI, przestaw, RECE, st, towarzyszy, zyj, type Sytuacja } from "./czekanie";
-import { lustroPozy, Uklad, type Par, type Poza, type Ruch, type Spojrzenie, type Uchwyt } from "./pozy";
+import { lustroPozy, nogaKleczy, Uklad, type Par, type Poza, type Ruch, type Spojrzenie, type Uchwyt } from "./pozy";
 import { zloz, type Cechy, type Czesc, type Kladka, type Los } from "./skladacz";
 import { KLEK, LEZY } from "./wstawanie";
 
@@ -18,9 +18,9 @@ const ust = (k: K, t: number, p: Poza): void => { k.u.daj(t, p); }, wejscie = (k
 // ——— CAŁE CIAŁO ———
 /** Na kolanach. `styl`: prosto — uda pionowo; piety — siedzi na piętach; jedno — jedno kolano w górze. Zejście trwa tym krócej, im szybciej biegł. */
 function klekaj(k: K, o: { zejscie: number; styl: "prosto" | "piety" | "jedno"; tyl: number; glowa: number; szer: number }): number {
-  const n = k.zn, a = o.zejscie, t1 = k.od + a, P: Poza = o.styl === "jedno" ? { ...(n > 0 ? KLEK : lustroPozy(KLEK)) } : o.styl === "piety" ? { pz: -0.7, ...obie({ w: 1, by: 0.15, bz: -0.27, pitch: 80, kpe: 0 }, { bx: o.szer, kp: 9 }) } : { pz: -0.5, ...obie({ w: 1, by: 0.44, bz: -0.44, pitch: 76, kpe: 0 }, { bx: o.szer, kp: 7 }) };
-  wejscie(k); ust(k, k.od + a * 0.5, { pz: -0.25, ppitch: 11, s_pitch: 8, ...st(n, { w: 1, bx: n * 0.13, by: 0.3, bz: -0.52, pitch: 58, kpe: 0 }), ...st(-n, { w: 0, gy: -0.24, lift: 0, pitch: 0 }) });
-  ust(k, t1, { ...P, px: 0, py: 0, pyaw: 0, proll: 0, ppitch: o.styl === "jedno" ? 6 + o.tyl * 0.1 : o.tyl * 0.3, s_pitch: o.tyl * 0.7, s_yaw: k.los.kolo(0, 6), s_roll: k.los.kolo(0, 4), h_pitch: o.glowa, stab: 0.3 }); return t1;
+  const n = k.zn, a = o.zejscie, t1 = k.od + a, P: Poza = o.styl === "jedno" ? { ...(n > 0 ? KLEK : lustroPozy(KLEK)) } : o.styl === "piety" ? { pz: -0.7, ...obie({ w: 0, gy: 0.18, lift: 0, pitch: 74, kpe: 0 }, { gx: o.szer, kp: 9 }) } : { pz: -0.5, ...obie({ w: 0, gy: 0.46, lift: 0, pitch: 72, kpe: 0 }, { gx: o.szer, kp: 7 }) };
+  wejscie(k); ust(k, k.od + a * 0.5, { pz: -0.25, ppitch: 11, s_pitch: 8, ...nogaKleczy(n > 0 ? "L" : "R", 0.3, 0.13, true), ...st(-n, { w: 0, gy: -0.24, lift: 0, pitch: 0 }) });
+  ust(k, t1, { ...P, px: 0, py: o.styl === "jedno" ? 0.04 : 0, pyaw: 0, proll: 0, ppitch: o.styl === "jedno" ? 6 + o.tyl * 0.1 : o.tyl * 0.3, s_pitch: o.tyl * 0.7, s_yaw: k.los.kolo(0, 6), s_roll: k.los.kolo(0, 4), h_pitch: o.glowa, stab: 0.3 }); return t1;
 }
 /** Ciało na kolanach żyje: kołysze się, oddycha, pochyla mocniej albo prostuje. */
 function naKolanachZyje(k: K, t1: number, t2: number, tyl: number, moc = 1): void { for (let t = t1 + k.los.od(0.5, 0.9); t < t2 - 0.2; t += k.los.od(0.5, 1.1)) ust(k, t, { s_pitch: tyl * 0.7 + k.los.kolo(0, 7 * moc), ppitch: tyl * 0.3 + k.los.kolo(0, 3 * moc), s_yaw: k.los.kolo(0, 9 * moc), s_roll: k.los.kolo(0, 5 * moc), h_yaw: k.los.kolo(0, 10 * moc) }); }

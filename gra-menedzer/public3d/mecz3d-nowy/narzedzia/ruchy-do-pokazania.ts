@@ -18,7 +18,7 @@ import { dopnijChwyt, drogaRzutu, ulozRzut } from "../silnik/ruch/bramkarz";
 import { pilkaTriku, planTriku, ulozTrik, wysPodbicia } from "../silnik/ruch/triki";
 import { DOTYKI, pozaCiagu, torMiedzy, ulozOdcinek, wybierzDotyk, zLiczb, type Ciag, type WyborDotyku } from "../silnik/ruch/zongl";
 import type { CzescCiala, Poza } from "../silnik/ruch/pozy";
-import { ILE } from "../silnik/ruch/pozy";
+import { ILE, PAR, STOI } from "../silnik/ruch/pozy";
 import { Chod, type OChodu } from "../silnik/ruch/chod";
 
 export interface Obraz { nazwa: string; ruch: Ruch; /** piłka [m, układ modelu] w chwili t; null — bez piłki */ pilka?(t: number): [number, number, number] | null; gdzie?: Record<string, [number, number, number]>; /** raz, gdy jest już postać: dosunięcie do piłki; zwraca opis */ przygotuj?(c: CialoPoz): string; /** miejsce postaci w chwili t */ droga?(t: number): { x: number; z: number; kat: number } | null; /** ciąg ruchów: liczby pozy w chwili t i ruch, z którego są */ liczby?(t: number, w: Float32Array): { ruch: Ruch; t: number } }
@@ -70,6 +70,8 @@ function zonglerka(nazwa: string, zi: string, D: WyborDotyku[], v: number, skr: 
 dodaj("dotyk", (a) => { const [czym, zi = "1", v = "0", noga = "r", T = "0.55", ile = "2"] = a.split(":"), W = DOTYKI[czym as CzescCiala]!, los = new Los(`dot|${zi}`); return zonglerka(czym, zi, Array.from({ length: Number(ile) }, () => ({ czym: czym as CzescCiala, noga: noga as "r", T: Number(T), vy: 0, h: los.od(...(W.h as [number, number])), le: los.od(...(W.le as [number, number])), bo: los.od(...(W.bo as [number, number])) })), Number(v), 0, "", true); });
 /** zongl:dyscyplina:ziarno[:v[:ile[:skręt na odcinek]]] — dowolna kolejność dotknięć wybierana jak w grze */
 dodaj("zongl", (a) => { const [dys = "plaza", zi = "1", v = "0", ile = "6", skr = "0", umie = "0.8", nacisk = "0"] = a.split(":"), los = new Los(`zongl|${zi}`), D: WyborDotyku[] = []; let y = 0.4; const ost: { czym: CzescCiala; noga: "l" | "r" }[] = []; for (let i = 0; i < Number(ile); i++) { const w = wybierzDotyk({ dys: dys as "plaza", v: Number(v), y, vy: null, umie: Number(umie), rywal: null, nacisk: Number(nacisk), skret: Number(skr), ost, lewa: false }, los); D.push(w); y = w.h; ost.unshift({ czym: w.czym, noga: w.noga }); ost.length = Math.min(2, ost.length); } return zonglerka("zongl", zi, D, Number(v), Number(skr), "", dys === "plaza"); });
+/** poza:{"pz":-0.5,"L_w":1,…} — nieruchoma poza z podanych liczb (reszta jak w staniu); do sprawdzania podparć: lab.mjs --podparcia */
+dodaj("poza", (a) => { const q = JSON.parse(a) as Record<string, number>, stale = new Float32Array(ILE); for (let i = 0; i < ILE; i++) stale[i] = q[PAR[i]] ?? (STOI as Record<string, number>)[PAR[i]]; return { nazwa: "poza", ruch: { T: 1, stale, tory: [], dotyki: [] }, gdzie: GDZIE, przygotuj: () => "poza" }; });
 /** wstaje:plecy|brzuch|bok:ziarno[:T] */
 dodaj("wstaje", (a) => { const [z, zi, T = "1.7"] = a.split(":"), w = ulozWstawanie(z as "plecy", Number(T), new Los(`w|${zi}`), cechy({ id: `os${zi}` }), {}); return { nazwa: w.uklad, ruch: w.ruch, gdzie: GDZIE, przygotuj: () => w.uklad }; });
 const GDZIE: Record<string, [number, number, number]> = { rana: [0.05, 0.14, 0.5], ranaDruga: [-0.12, 0.12, 0.5], twarz: [0.75, 0.18, 0.55], pilka: [-4, 0.1, 9], kolega: [7, 1.2, 8], trybuny: [3, 6, -30], rywal: [-3, 1.2, 5], lawka: [20, 1, 4], tablica: [-20, 12, 30], sedzia: [5, 1.4, 12], sasiadL: [0.62, 1.22, 0], sasiadP: [-0.62, 1.22, 0], trener: [-3, 1.6, 2.2] };
