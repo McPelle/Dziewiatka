@@ -10,7 +10,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | 2.5.0: nowe + urealnione | 5 + 2 | 5 + 1 | 4 + 0 |
 | 2.6.0: nowe + urealnione | 1 + 0 | 0 + 0 | 0 + 0 |
 | 2.7.0: nowe + urealnione | 1 + 0 | 1 + 0 | 0 + 0 |
-| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 5 + 4 | 8 + 4 |
+| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 5 + 4 | 8 + 5 |
 
 ## 11 na 11
 
@@ -152,7 +152,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Przed trzecią tercją drugi rzut monetą: kto wygra, wybiera bramkę | [PLA 8](#pla) | 1 | każdy | BRAK | 2.4.0 |
 | Bidony z wodą stoją za bramkami; bramkarz pije, gdy gra stoi | [PLA 5](#pla) | cały mecz | każdy | NOWE, zrobione | 2.4.0 |
 | Piasek równany przed meczem i w przerwach | [PLA 1](#pla) | 3 | każdy | BRAK | 2.4.0 |
-| Ślady stóp i dołki zostają do końca tercji i zmieniają toczenie piłki | [PBS 26](#pbs) | cały mecz | każdy | UREALNIĆ | 2.4.0 |
+| Ślady stóp i dołki zostają do końca tercji i zmieniają toczenie piłki | [PBS 26](#pbs) | cały mecz | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Po czerwonej dwie minuty w osłabieniu albo do gola | [PLA 3](#pla) | 0,2 | każdy | JEST | jest |
 | Zmiany w locie przez strefę | [PLA 3](#pla) | 30–60 | każdy | JEST | jest |
 | Wolny po czasie: gol liczy się też po odbiciu od słupka lub bramkarza | [PLA 13](#pla) | raz na kilka meczów | każdy | BRAK | 2.5.0 |
