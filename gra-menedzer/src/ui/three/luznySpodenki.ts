@@ -12,24 +12,52 @@ const OX = (KOLANO.x - BIODRO.x) / (BIODRO.y - KOLANO.y), OZ = (KOLANO.z - BIODR
 /** `opad` — o tyle niżej krok; `krok` — wysokość kroku w modelu; `wciecie` — najgłębiej tyle przód między udami leży za linią ud; `dol` — o tyle dalej od uda brzeg nogawki. */
 export const LUZ_SPODENEK = { opad: 0.05, krok: 0.835, wciecie: 0.005, dol: 0.007 } as const;
 /** Przód ud (największe z) na każdym centymetrze wysokości: od 0,70 m, wygładzony. */
-export interface PrzodUd { z: Float32Array; x: Float32Array }
+export interface PrzodUd { z: Float32Array; x: Float32Array; /** napięty przód (z w siatce co 1 cm) — patrz `napietyPrzod` */ m: Float32Array; /** przód siatki przed napięciem */ m0: Float32Array }
 const Y0 = 0.7, IL = 36, H = 0.01;
 export function przodUd(g: THREE.BufferGeometry): PrzodUd {
   const P = g.getAttribute("position") as Atr, z0 = new Float32Array(IL).fill(-9), x0 = new Float32Array(IL); for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), b = Math.round((P.getY(i) - Y0) / H), z = P.getZ(i); if (x < 0.05 || x > 0.19) continue; for (let q = Math.max(0, b - 1); q <= Math.min(IL - 1, b + 1); q++) if (z > z0[q]) { z0[q] = z; x0[q] = x; } }
-  const gl = (A: Float32Array) => A.map((_, b) => { let s = 0, w = 0; for (let q = Math.max(0, b - 4); q <= Math.min(IL - 1, b + 4); q++) { if (z0[q] < -1) continue; const h = Math.exp(-(((q - b) / 2.2) ** 2)); s += A[q] * h; w += h; } return w ? s / w : 0; }); return { z: gl(z0), x: gl(x0) };
+  const gl = (A: Float32Array) => A.map((_, b) => { let s = 0, w = 0; for (let q = Math.max(0, b - 4); q <= Math.min(IL - 1, b + 4); q++) { if (z0[q] < -1) continue; const h = Math.exp(-(((q - b) / 2.2) ** 2)); s += A[q] * h; w += h; } return w ? s / w : 0; }); return { z: gl(z0), x: gl(x0), ...napietyPrzod(g) };
 }
+const MX = 37, MY = 30, MX0 = -0.18, MY0 = 0.74;
+/** Przód luźnych spodenek jak tkanina napięta od gumy w pasie do ud: wysokości przodu siatki, na nich najmniejsza powłoka wypukła w poprzek i z góry na dół (zakrywa wklęsły brzuch, pachwiny i
+ *  miejsce między udami), lekko wygładzona. Z niej położenie punktów i kierunek światła — ten sam na gęstej i rzadkiej siatce. */
+function napietyPrzod(g: THREE.BufferGeometry): { m: Float32Array; m0: Float32Array } {
+  const P = g.getAttribute("position") as Atr, I = g.getIndex()!, Z = new Float32Array(MX * MY).fill(-9), v = [0, 1, 2].map(() => new THREE.Vector3());
+  for (let t = 0; t + 2 < I.count; t += 3) { for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(P, I.getX(t + k)); const [a, b, c] = v, d = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y); if (Math.abs(d) < 1e-9 || Math.max(a.z, b.z, c.z) < 0.03) continue;
+    const i0 = Math.max(0, Math.ceil((Math.min(a.x, b.x, c.x) - MX0) / H)), i1 = Math.min(MX - 1, Math.floor((Math.max(a.x, b.x, c.x) - MX0) / H)), j0 = Math.max(0, Math.ceil((Math.min(a.y, b.y, c.y) - MY0) / H)), j1 = Math.min(MY - 1, Math.floor((Math.max(a.y, b.y, c.y) - MY0) / H));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = MX0 + i * H, y = MY0 + j * H, l = ((b.y - c.y) * (x - c.x) + (c.x - b.x) * (y - c.y)) / d, m = ((c.y - a.y) * (x - c.x) + (a.x - c.x) * (y - c.y)) / d; if (l < -1e-3 || m < -1e-3 || l + m > 1.001) continue; const z = l * a.z + m * b.z + (1 - l - m) * c.z; if (z > Z[j * MX + i]) Z[j * MX + i] = z; } }
+  const m0 = Z.slice();
+  const powloka = (n: number, ix: (k: number) => number) => { const s: number[] = []; for (let k = 0; k < n; k++) { const z = Z[ix(k)]; if (z < -1) continue; while (s.length > 1) { const a = s[s.length - 2], b = s[s.length - 1]; if ((Z[ix(b)] - Z[ix(a)]) * (k - a) <= (z - Z[ix(a)]) * (b - a)) s.pop(); else break; } s.push(k); } for (let q = 0; q + 1 < s.length; q++) for (let k = s[q] + 1; k < s[q + 1]; k++) Z[ix(k)] = Z[ix(s[q])] + ((Z[ix(s[q + 1])] - Z[ix(s[q])]) * (k - s[q])) / (s[q + 1] - s[q]); };
+  for (let r = 0; r < 2; r++) { for (let j = 0; j < MY; j++) powloka(MX, (k) => j * MX + k); for (let i = 0; i < MX; i++) powloka(MY - 6, (k) => (k + 6) * MX + i); } // z góry na dół dopiero od 0,80 m: niżej są już dwie nogawki
+  for (let r = 0; r < 2; r++) { const W = Z.slice(); for (let j = 0; j < MY; j++) for (let i = 0; i < MX; i++) { if (W[j * MX + i] < -1) continue; let s = 0, w = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const q = W[(j + b) * MX + i + a]; if (j + b < 0 || j + b >= MY || i + a < 0 || i + a >= MX || q < -1) continue; const h = Math.exp(-(a * a + b * b) / 3); s += q * h; w += h; } Z[j * MX + i] = s / w; } }
+  return { m: Z, m0 };
+}
+/** Wysokość napiętego przodu i jej spadki w punkcie (x, y); null — poza mapą. */
+function zPrzodu(M: Float32Array, x: number, y: number): [number, number, number] | null {
+  const u = (x - MX0) / H, w = Math.min(MY - 1.001, (y - MY0) / H), i = Math.floor(u), j = Math.floor(w); if (i < 0 || i >= MX - 1 || j < 0) return null; const a = M[j * MX + i], b = M[j * MX + i + 1], c = M[(j + 1) * MX + i], d = M[(j + 1) * MX + i + 1]; if (Math.min(a, b, c, d) < -1) return null;
+  const f = u - i, e = w - j; return [(a * (1 - f) + b * f) * (1 - e) + (c * (1 - f) + d * f) * e, ((b - a) * (1 - e) + (d - c) * e) / H, ((c - a) * (1 - f) + (d - b) * f) / H];
+}
+/** Jak mocno punkt należy do napiętego przodu (0–1): przód, od kroku do gumy, bez boków. */
+const naPrzodzie = (a: number, y: number, z: number) => ss(0.765, 0.825, y) * ss(0.03, 0.07, z) * (1 - ss(0.13, 0.165, a));
 const naY = (A: Float32Array, y: number) => { const q = Math.min(IL - 1.001, Math.max(0, (y - Y0) / H)), a = Math.floor(q); return A[a] + (A[a + 1] - A[a]) * (q - a); };
+const opuszczenie = (a: number, y: number) => LUZ_SPODENEK.opad * (1 - ss(0.004, 0.085, a)) * ss(0.68, LUZ_SPODENEK.krok - 0.04, y) * (1 - ss(LUZ_SPODENEK.krok + 0.005, 0.965, y));
 /** Punkt spodenek (poza spoczynkowa) w luźnym kroju — czysta funkcja położenia, więc punkty na szwach zostają razem. */
 export function luznyPunkt(p: { x: number; y: number; z: number }, U: PrzodUd): void {
   const L = LUZ_SPODENEK, zn = p.x < 0 ? -1 : 1, a = Math.abs(p.x), y = p.y;
   // nogawka: brzeg odsuwa się od osi uda, ku biodru coraz mniej; od środka nóg bez zmian (nogawki nie wchodzą w siebie)
   { const t = BIODRO.y - y, qx = a - BIODRO.x - OX * t, qz = p.z - BIODRO.z - OZ * t, r = Math.hypot(qx, qz) || 1, d = L.dol * (1 - ss(KROJ_SPODENEK.brzeg + 0.02, 0.93, y)) * ss(-0.75, 0.1, qx / r); p.x += (zn * qx * d) / r; p.z += (qz * d) / r; }
-  // przód między udami: linia od uda do uda z lekkim wgłębieniem zamiast rowków w pachwinach
-  { const xg = Math.max(0.06, naY(U.x, y)), w = ss(0.69, 0.84, y) * (1 - ss(0.95, 1.02, y)) * ss(0.03, 0.065, p.z); if (w > 0 && a < xg) { const cel = naY(U.z, y) - L.wciecie * (1 - (a / xg) ** 2); if (cel > p.z) p.z += (cel - p.z) * w; } }
   // klin pod krokiem (ścianki do 1 cm od środka) zamknięty: lewa i prawa nogawka schodzą się w jednej linii zamiast zostawiać szparę
   p.x *= 1 - (1 - ss(0.0095, 0.014, a)) * ss(0.78, 0.8, y) * (1 - ss(0.85, 0.87, y));
   // krok niżej; im dalej od środka i od kroku, tym mniej
-  p.y -= L.opad * (1 - ss(0.004, 0.085, a)) * ss(0.68, L.krok - 0.04, y) * (1 - ss(L.krok + 0.005, 0.965, y));
+  p.y -= opuszczenie(a, y);
+  // przód: napięty od gumy do ud, między udami z lekkim wgłębieniem
+  { const m = zPrzodu(U.m, p.x, p.y), w = naPrzodzie(a, p.y, p.z); if (m && w > 0) { const cel = m[0] - L.wciecie * (1 - ss(0, 0.07, a)) * (1 - ss(0.86, 0.95, p.y)); if (cel > p.z) p.z += (cel - p.z) * w; } }
+}
+let PRZOD: PrzodUd | null = null;
+/** Siedzący: luźny przód i niski krok nie mają w siadzie gdzie opaść (przód wychodził przez znacznik, przy udzie zostawała szpara) — punkt wraca do kroju po ciele, a dalej układa go spodenkiNaUdzie. */
+export function bezLuzu(p: { x: number; y: number; z: number }): void {
+  if (!PRZOD) return; const a = Math.abs(p.x), m = zPrzodu(PRZOD.m, p.x, p.y), n = zPrzodu(PRZOD.m0, p.x, p.y), w = naPrzodzie(a, p.y, p.z); if (m && n && w > 0) p.z -= Math.max(0, m[0] - n[0]) * w;
+  let y = p.y; for (let k = 0; k < 12; k++) y = p.y + opuszczenie(a, y); p.y = y;
 }
 /** Punkty szwu odległe o mniej niż 0,3 mm łączą się w jeden (położenie, kości, kształty budowy): ściany zerowej szerokości między nimi obracały się w pozie tyłem i rysowały się jako
  *  ciemne kreski w kroku. Nic nie znika z siatki — taka ściana ma po prostu dwa rogi w tym samym miejscu. */
@@ -60,7 +88,7 @@ function rozluznijKrok(g: THREE.BufferGeometry, nasz: (i: number) => boolean, il
 }
 /** Raz na siatkę: `czesc` < 0 — same spodenki, inaczej część scalonej siatki dalszego planu. */
 export function luzneSpodenki(g: THREE.BufferGeometry, czesc: number, U: PrzodUd): void {
-  const P = g.getAttribute("position") as Atr, N = g.getAttribute("normal") as Atr | undefined, C = g.getAttribute("_czesc") as Atr | undefined, I = g.getIndex(); if (g.userData.luzneSpodenki || !I || (czesc >= 0 && !C)) return; g.userData.luzneSpodenki = true;
+  const P = g.getAttribute("position") as Atr, N = g.getAttribute("normal") as Atr | undefined, C = g.getAttribute("_czesc") as Atr | undefined, I = g.getIndex(); if (g.userData.luzneSpodenki || !I || (czesc >= 0 && !C)) return; g.userData.luzneSpodenki = true; if (czesc < 0) PRZOD = U;
   const nasz = (i: number) => czesc < 0 || Math.round(C!.getX(i)) === czesc, v = { x: 0, y: 0, z: 0 }, ile = new Float32Array(P.count);
   zlaczBliskie(g, nasz);
   // punkty w tym samym miejscu (szwy UV) mają jedno przesunięcie, a punkt leżący na krawędzi innej ściany (drzazga szwu) jedzie dokładnie z tą krawędzią — inaczej szew rozchodził się w kreski
@@ -73,5 +101,7 @@ export function luzneSpodenki(g: THREE.BufferGeometry, czesc: number, U: PrzodUd
   // światło z nowego kształtu, tylko tam, gdzie punkty się przesunęły; punkty w tym samym miejscu dostają jedno światło, spód podwinięcia zostaje spodem
   const id = new Map<string, number>(), gr = new Int32Array(P.count).fill(-1), S: number[] = []; for (let i = 0; i < P.count; i++) { if (!nasz(i)) continue; const k = `${Math.round(P.getX(i) * 1e4)},${Math.round(P.getY(i) * 1e4)},${Math.round(P.getZ(i) * 1e4)}`; let q = id.get(k); if (q === undefined) { q = S.length / 3; id.set(k, q); S.push(0, 0, 0); } gr[i] = q; }
   const A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(); for (let t = 0; t + 2 < I.count; t += 3) { const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2); if (gr[a] < 0 || gr[b] < 0 || gr[c] < 0) continue; A.fromBufferAttribute(P, a); B.fromBufferAttribute(P, b).sub(A); D.fromBufferAttribute(P, c).sub(A); B.cross(D); for (const i of [a, b, c]) { S[gr[i] * 3] += B.x; S[gr[i] * 3 + 1] += B.y; S[gr[i] * 3 + 2] += B.z; } }
-  for (let i = 0; i < P.count; i++) { const w = ss(0.001, 0.008, ile[i]); if (w <= 0 || P.getY(i) < KROJ_SPODENEK.brzeg + 0.02) continue; A.set(S[gr[i] * 3], S[gr[i] * 3 + 1], S[gr[i] * 3 + 2]); if (A.length() < 1e-9) continue; A.normalize(); B.set(N.getX(i), N.getY(i), N.getZ(i)); if (A.dot(B) < 0) continue; B.lerp(A, w).normalize(); N.setXYZ(i, B.x, B.y, B.z); } N.needsUpdate = true;
+  for (let i = 0; i < P.count; i++) { const w = ss(0.001, 0.008, ile[i]); if (w <= 0 || P.getY(i) < KROJ_SPODENEK.brzeg + 0.02) continue; A.set(S[gr[i] * 3], S[gr[i] * 3 + 1], S[gr[i] * 3 + 2]); if (A.length() < 1e-9) continue; A.normalize(); B.set(N.getX(i), N.getY(i), N.getZ(i)); if (A.dot(B) < 0) continue; B.lerp(A, w).normalize(); N.setXYZ(i, B.x, B.y, B.z); }
+  // przód świeci jak jedna napięta tkanina (kierunek z mapy, nie z rzadkich ścian): bez litery V od pasa do kroku i bez ciemnej plamy w kroku
+  for (let i = 0; i < P.count; i++) { if (!nasz(i) || P.getY(i) > 1.03) continue; const x = P.getX(i), y = P.getY(i), w = naPrzodzie(Math.abs(x), y, P.getZ(i)), m = w > 0 ? zPrzodu(U.m, x, y) : null; B.set(N.getX(i), N.getY(i), N.getZ(i)); if (!m || B.z < -0.2) continue; A.set(-m[1], -m[2], 1).normalize(); B.lerp(A, 0.85 * w).normalize(); N.setXYZ(i, B.x, B.y, B.z); } N.needsUpdate = true;
 }
