@@ -10,16 +10,16 @@ import type { StanMeczu, Zaw } from "./stan";
 export const POWOD = {
   dogso: "pozbawienie rywala realnej szansy na bramkę", dogsoKarny: "pozbawienie szansy na bramkę przy próbie gry piłką (w polu karnym — żółta)", ostre: "ostre wejście zagrażające zdrowiu rywala", brutalny: "brutalny faul",
   obiecujaca: "faul taktyczny — zatrzymanie obiecującej akcji", zTylu: "faul od tyłu", nierozwazny: "nierozważny atak na rywala", uporczywe: "uporczywe przewinienia", odleglosc: "niezachowanie odległości przy stałym fragmencie",
-  symulacja: "symulowanie", reka: "zagranie ręką przerywające obiecującą akcję", rekaDogso: "zagranie ręką pozbawiające realnej szansy na bramkę", koszulka: "zdjęcie koszulki przy celebracji gola", wejscie: "wejście na boisko bez zgody sędziego",
+  symulacja: "symulowanie", reka: "zagranie ręką przerywające obiecującą akcję", rekaDogso: "zagranie ręką pozbawiające realnej szansy na bramkę", koszulka: "zdjęcie koszulki przy celebracji gola", wejscie: "wejście na boisko bez zgody sędziego", odepchniecie: "odepchnięcie rywala po gwizdku", uderzenie: "uderzenie rywala",
 } as const;
 /** kartka, której nie pokazuje się w chwili przewinienia */ export interface DoKartki { z: Zaw; kartka: 1 | 2; powod: string; /** zapisał ją już silnik meczu (koszulka po golu) — na boisku tylko ją widać */ zapisana?: boolean }
 const dys = (g: StanMeczu) => (g.mala ?? "11") as "11" | "futsal" | "plaza";
 
-/** Liczby dyscyplin: [rywale od piłki przy rzucie sędziowskim, ręka przy bloku: szansa poza polem i we własnym polu, ile z nich to przewinienie poza polem i w polu, symulowanie na jeden nieudany odbiór, sędzia każe grać dalej zamiast kartki, za blisko przy wolnym (na jeden rzut wolny), wznawiający zapomina się i dotyka piłki drugi raz (na jedną taką okazję), przypadkowa ręka atakującego pod bramką (na przyjęcie na wysokości rąk), faul w ataku bez gwizdka (na odbiór na połowie rywala)] */
+/** Liczby dyscyplin: [rywale od piłki przy rzucie sędziowskim, ręka przy bloku: szansa poza polem i we własnym polu, ile z nich to przewinienie poza polem i w polu, symulowanie na jeden nieudany odbiór, sędzia każe grać dalej zamiast kartki, za blisko przy wolnym (na jeden rzut wolny), wznawiający zapomina się i dotyka piłki drugi raz (na jedną taką okazję), przypadkowa ręka atakującego pod bramką (na przyjęcie na wysokości rąk), faul w ataku bez gwizdka (na odbiór na połowie rywala), odwet kolegi faulowanego (na faul)] */
 const NA = {
-  "11": { odstep: 4.3, reka: 0.16, rekaPole: 0.06, zla: 0.62, zlaPole: 0.34, udaje: 0.025, puszcza: 0.4, blisko: 0.006, zapomni: 0.025, rekaAtak: 0.14, faulAtak: 0.13 },
-  futsal: { odstep: 2.3, reka: 0.05, rekaPole: 0.02, zla: 0.6, zlaPole: 0.3, udaje: 0.005, puszcza: 0.4, blisko: 0, zapomni: 0.01, rekaAtak: 0, faulAtak: 0 },
-  plaza: { odstep: 2.3, reka: 0.05, rekaPole: 0.02, zla: 0.6, zlaPole: 0.3, udaje: 0.005, puszcza: 0.4, blisko: 0, zapomni: 0.01, rekaAtak: 0, faulAtak: 0 },
+  "11": { odstep: 4.3, reka: 0.16, rekaPole: 0.06, zla: 0.62, zlaPole: 0.34, udaje: 0.025, puszcza: 0.4, blisko: 0.006, zapomni: 0.025, rekaAtak: 0.14, faulAtak: 0.13, odwet: 0.009 },
+  futsal: { odstep: 2.3, reka: 0.05, rekaPole: 0.02, zla: 0.6, zlaPole: 0.3, udaje: 0.005, puszcza: 0.4, blisko: 0, zapomni: 0.01, rekaAtak: 0, faulAtak: 0, odwet: 0.006 },
+  plaza: { odstep: 2.3, reka: 0.05, rekaPole: 0.02, zla: 0.6, zlaPole: 0.3, udaje: 0.005, puszcza: 0.4, blisko: 0, zapomni: 0.01, rekaAtak: 0, faulAtak: 0, odwet: 0.006 },
 };
 /** zmiana liczb w testach strojenia */ export const przepisyStroj = NA;
 
@@ -151,9 +151,20 @@ export function golNiewazny(g: StanMeczu): "gwizdek" | "zBoku" | null {
   const q = g.odSedziego; if (q && q.sd >= 0 && g.ost === q.ost) { g.odSedziego = null; rzutSedziowski(g, "piłka wpadła do bramki prosto od sędziego", q.sd as Strona, q.x, q.z); return "gwizdek"; } return g.rzutS ? "zBoku" : null;
 }
 
+// ——— odwet po faulu ———
+/** Przepis 12, gwałtowne zachowanie i odepchnięcie po gwizdku: kolega faulowanego rusza do winnego. Żółta, przy uderzeniu czerwona; gra i tak stoi, więc wznowienie się nie zmienia. W hali i na plaży tylko, gdy liga ma jeszcze kartkę tej drużyny. */
+export function odwet(g: StanMeczu, z: Zaw, o: Zaw, ostry: boolean): void {
+  const n = g.nast; g.odwet = null; if (!n || g.seria || g.korzysc || z.poza || z.br) return; const q = g.na(o.sd).filter((x) => x !== o && !x.br && x.stun <= 0 && !x.a && !g.palec(x) && g.odl(x, z.c.p[0], z.c.p[1]) < (g.mala ? 9 : 15)).sort((a, b) => g.odl(a, z.c.p[0], z.c.p[1]) - g.odl(b, z.c.p[0], z.c.p[1]))[0]; if (!q || !g.los.szansa(NA[dys(g)].odwet * lin(0.4, 1.8, um(q.u.agr)) * (ostry ? 4 : 1))) return;
+  const czerwona = g.los.szansa(0.25) || q.zolte > 0; if (g.scen && (czerwona || g.zolteLigi[q.sd] <= 0)) return; const t = 1 + g.odl(q, z.c.p[0], z.c.p[1]) / 4.5 + (ostry ? 1.6 : 0.6); g.odwet = { kto: q, komu: z, t, kartka: czerwona ? 2 : 1, cel: g.cele.get(q.id) ?? null }; n.czas = Math.max(n.czas, t + 4); g.licz(czerwona ? "~odwet: czerwona" : "~odwet: żółta"); g.zd.push({ r: "odwet", kto: q, komu: z, t });
+}
+function krokOdwetu(g: StanMeczu): void {
+  const q = g.odwet, n = g.nast; if (!q || !n) return; const a = q.kto, b = q.komu, dx = a.c.p[0] - b.c.p[0], dy = a.c.p[1] - b.c.p[1], d = H(dx, dy) || 1; if (q.t > 0) { g.cele.set(a.id, [b.c.p[0] + (dx / d) * 0.55, b.c.p[1] + (dy / d) * 0.55]); a.pil = 0.8; }
+  if (q.t > 0 && g.tFazy >= q.t) { q.t = -1; if (q.cel) g.cele.set(a.id, q.cel); if (q.kartka === 1) a.zolte++; if (d < 1.6) { b.c.v[0] -= (dx / d) * 1.5; b.c.v[1] -= (dy / d) * 1.5; } const kk: 1 | 2 = q.kartka === 2 || a.zolte > 1 ? 2 : 1; n.czas = Math.max(n.czas, g.tFazy + 3); g.zd.push({ r: "kartka", kto: a, kartka: kk, powod: q.kartka === 2 && a.zolte < 2 ? POWOD.uderzenie : POWOD.odepchniecie }); if (kk === 2) g.wyklucz(a); }
+}
+
 /** Jeden krok przepisów: silnik woła go po ruchu piłki. Zwraca, czy był gwizdek. */
 export function krokPrzepisow(g: StanMeczu): boolean {
-  if (g.faza === "stop") { krokBlisko(g); return false; } if (g.faza !== "gra" || g.seria) { g.drugi = null; return false; } if (g.rzutS && g.ost && g.ost !== g.rzutS) g.rzutS = null;
+  if (g.faza === "stop") { krokBlisko(g); krokOdwetu(g); return false; } g.odwet = null; if (g.faza !== "gra" || g.seria) { g.drugi = null; return false; } if (g.rzutS && g.ost && g.ost !== g.rzutS) g.rzutS = null;
   { const w = g.wl, q = w && !g.drugi ? sam(g, w) : null; if (q && g.t - q.t > 0.3) g.drugi = w; } /* zagrał i poprowadził sam */
   if (g.drugi) { const z = g.drugi; g.drugi = null; if (drugiKontakt(g, z)) return true; } return sufit(g) || poSedzim(g);
 }

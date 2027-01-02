@@ -30,7 +30,7 @@ import { akcjaSlizgu, leciPoPodcieciu, odLezacego, odLezacegoRywala, ODSTEP_SERI
 import { NT, StanMeczu, type Akcja, type LosKarnego, type Plan, type RodzajWzn, type Rozbieg, type SpornyGol, type Wzn, type Zaw } from "./stan";
 import { CZAS_REKAMI, rekami, wRekach } from "./rekami";
 import type { RodzajZwodu } from "./wolaZwodu";
-import { dotykaPonownie, faulAtakujacego, golNiewazny, kartkaZaFaul, krokPrzepisow, musiOdpuscic, odstepSedziowski, pilkaWSedziego, rekaAtakujacego, rekaPrzyBloku, rzutSedziowski, symuluje, szybkiWolny, zaBlisko, zalegleKartki, zaslaniaBramkarza } from "./przepisyGry";
+import { dotykaPonownie, faulAtakujacego, golNiewazny, kartkaZaFaul, krokPrzepisow, musiOdpuscic, odstepSedziowski, odwet, pilkaWSedziego, rekaAtakujacego, rekaPrzyBloku, rzutSedziowski, symuluje, szybkiWolny, zaBlisko, zalegleKartki, zaslaniaBramkarza } from "./przepisyGry";
 
 export * from "./stan";
 export interface OpcjeGry2 { ziarno: number; pogoda?: { mokro?: boolean; snieg?: boolean; mroz?: boolean }; /** minuty prawdziwego czasu na połowę (45 min zegara) */ minuty: number; /** 0..1 — jak dobrze myśli SI rywala gracza */ poziom: number }
@@ -315,7 +315,7 @@ export class Gra extends StanMeczu {
       const b = this.b.p, m = this.dr[o.sd].z.filter((q) => q !== o && !q.poza && q.stun <= 0 && !q.br).map((q) => ({ q, d: this.odl(q, b[0], b[2]) })).sort((p, q) => p.d - q.d)[0], r = this.dr[z.sd].z.filter((q) => q !== z && !q.poza && q.stun <= 0).map((q) => this.odl(q, b[0], b[2])).sort((p, q) => p - q)[0] ?? 9; z.stun = Math.max(z.stun, 0.6);
       if (m && m.d < 7 && m.d < r - 0.8) { if (kartka && K.obiecujaca) z.zolte--; else if (kartka) this.doKartki.push({ z, kartka: 1, powod: K.powod }); this.korzysc = { sd: o.sd, do: this.t + 2.6, typ: "wolny", x: kl(x, -HX + 1, HX - 1), z: kl(y, -HZ + 0.6, HZ - 0.6) }; this.adresat = m.q; this.wl = null; this.zd.push({ r: "korzysc", kto: z, ofiara: o, x, z: y, kartka: !!kartka && !K.obiecujaca }); return; } }
     const los = karny && this.jestVar && !this.przeoczonyKarny ? this.los.n() : 1; if (los < CZESTOSC_VAR.karnyZVar && !this.korzysc) { /* sędzia z daleka nie widział kontaktu: gra toczy się dalej, a wóz VAR daje mu znać */ this.przeoczonyKarny = { z, o, kartka, powod: K.powod, x, y, t: this.t }; z.stun = Math.max(z.stun, 0.4); this.licz("~karny przeoczony"); this.zd.push({ r: "przeoczony", kto: z, ofiara: o }); return; }
-    this.zd.push({ r: "faul", kto: z, ofiara: o, kartka, karny, x, z: y, powod: K.powod }, { r: "gwizdek" }); this.przerwa(karny ? "karny" : "wolny", o.sd, karny ? -D.kier * (HX - KARNY) : kl(x, -HX + 1, HX - 1), karny ? 0 : kl(y, -HZ + 0.6, HZ - 0.6), kartka ? 2.4 : 1.3); if (kartka === 2) this.wyklucz(z);
+    this.zd.push({ r: "faul", kto: z, ofiara: o, kartka, karny, x, z: y, powod: K.powod }, { r: "gwizdek" }); this.przerwa(karny ? "karny" : "wolny", o.sd, karny ? -D.kier * (HX - KARNY) : kl(x, -HX + 1, HX - 1), karny ? 0 : kl(y, -HZ + 0.6, HZ - 0.6), kartka ? 2.4 : 1.3); if (kartka === 2) this.wyklucz(z); if (!karny) odwet(this, z, o, wsl && zTylu);
     if (los < CZESTOSC_VAR.karnyZVar + 0.05 && !kartka) { this.doOdwolania = { z, o, t: CZAS_MONITORA }; this.nast!.czas = Math.max(this.nast!.czas, CZAS_MONITORA + 3); this.zd.push({ r: "karnyVar", etap: "odwolany", kto: z, ofiara: o, czas: CZAS_MONITORA }); } else if (los < 0.62) { this.nast!.czas = Math.max(this.nast!.czas, 6.4); this.zd.push({ r: "karnyVar", etap: "sprawdzenie", kto: z, ofiara: o, czas: 4.6 }); }
   }
 
