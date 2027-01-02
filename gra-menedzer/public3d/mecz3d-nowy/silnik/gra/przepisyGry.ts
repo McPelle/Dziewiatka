@@ -6,7 +6,7 @@ import { predkosc, R } from "../../../../src/ui/mecz3d/rdzen/pilka";
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, rampa, um, type Cialo, type Strona } from "./model";
 import { gwizdekZaPodanie } from "./podanieDoBramkarza";
 import { czekaNaPiasek, gwizdekStrefy } from "./strefaWolnego";
-import { krokProtestu } from "./protest";
+import { krokProtestu, porzucProtest } from "./protest";
 import type { StanMeczu, Zaw } from "./stan";
 
 /** powody kartek — dokładnie te zdania, po których raport meczu i komisja rozpoznają przewinienie (engine/przepisyIfab/sytuacje) */
@@ -188,7 +188,7 @@ function krokOdwetu(g: StanMeczu): void {
 /** Jeden krok przepisów: silnik woła go po ruchu piłki. Zwraca, czy był gwizdek. */
 export function krokPrzepisow(g: StanMeczu): boolean {
   if (g.bezZgody && krokBezZgody(g)) return true;
-  if (g.faza === "stop") { g.rekaOdKolegi = [false, false]; g.zlePodanie = null; krokBlisko(g); krokOdwetu(g); if (g.protest) krokProtestu(g); return false; } g.protest = null; if (g.zlePodanie && gwizdekZaPodanie(g)) return true; if (g.zleStrefa && gwizdekStrefy(g)) return true; g.odwet = null; if (g.faza !== "gra" || g.seria) { g.drugi = null; return false; } if (g.rzutS && g.ost && g.ost !== g.rzutS) g.rzutS = null;
+  if (g.faza === "stop") { g.rekaOdKolegi = [false, false]; g.zlePodanie = null; krokBlisko(g); krokOdwetu(g); if (g.protest) krokProtestu(g); return false; } if (g.protest) porzucProtest(g); if (g.zlePodanie && gwizdekZaPodanie(g)) return true; if (g.zleStrefa && gwizdekStrefy(g)) return true; g.odwet = null; if (g.faza !== "gra" || g.seria) { g.drugi = null; return false; } if (g.rzutS && g.ost && g.ost !== g.rzutS) g.rzutS = null;
   { const w = g.wl, q = w && !g.drugi ? sam(g, w) : null; if (q && g.t - q.t > 0.3) g.drugi = w; } /* zagrał i poprowadził sam */
   if (g.drugi) { const z = g.drugi; g.drugi = null; if (drugiKontakt(g, z)) return true; } return sufit(g) || poSedzim(g);
 }

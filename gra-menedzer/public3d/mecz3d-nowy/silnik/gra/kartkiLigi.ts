@@ -3,11 +3,15 @@
 import { POWOD } from "./przepisyGry";
 import type { StanMeczu, Zaw } from "./stan";
 
-export interface CzerwonaLigi { z: Zaw; /** od kiedy czeka [s] */ od: number }
+export interface CzerwonaLigi { z: Zaw; /** od kiedy czeka [s] */ od: number; /** przy najbliższej przerwie, bez dalszego czekania na faul */ zaraz?: boolean }
 /** MODEL: po tylu sekundach bez okazji do faulu czerwona idzie przy najbliższej przerwie w grze (druga żółta za protesty albo obraźliwe słowa) */
 export const CZEKA_NA_FAUL = 7;
 /** MODEL: na ile minut przed czerwoną jej zawodnik może dostać pierwszą z dwóch żółtych */ export const PIERWSZA_ZOLTA_OD = 11;
 /** MODEL: ile czerwonych kartek jest z dwóch żółtych, gdy drużyna ma w zapisie choć jedną żółtą (mistrzostwa świata w piłce plażowej 2011: dwie z trzech czerwonych) */ export const Z_DWOCH_ZOLTYCH = 0.6;
+
+/** MODEL: tyle najdłużej ostatnia minuta okresu czeka na zapisaną w niej czerwoną [s] */ const KONIEC_CZEKA = 32;
+/** Czerwona z ostatniej minuty okresu albo meczu: gra trwa, aż zawodnik ją dostanie. */
+export function czekaNaCzerwona(g: StanMeczu): boolean { const q = g.czerwLigi[0]; return g.protest?.liga !== undefined || (!!q && g.t - q.od < KONIEC_CZEKA); }
 
 /** Kto teraz szuka faulu: czekający na czerwoną albo ten, kto ma dostać pierwszą żółtą. */
 const szuka = (g: StanMeczu): Zaw | null => g.czerwLigi[0]?.z ?? g.pierwszaZolta;
@@ -31,9 +35,9 @@ export function czerwonaZaFaul(g: StanMeczu, z: Zaw, o: Zaw, zTylu: boolean): st
   const i = g.czerwLigi.findIndex((q) => q.z === z); if (i < 0) return null; g.czerwLigi.splice(i, 1); if (z.zolte > 0) { z.zolte = 2; return zTylu ? POWOD.zTylu : POWOD.nierozwazny; }
   const k = -g.dr[z.sd].kier, dg = Math.hypot((g.mala === "plaza" ? 18 : 20) * k - o.c.p[0], o.c.p[1]), wolna = !g.na(z.sd).some((p) => p !== z && !p.br && p.c.p[0] * k > o.c.p[0] * k); return dg < 13 && wolna ? POWOD.dogso : zTylu ? POWOD.brutalny : POWOD.ostre;
 }
-/** Przerwa w grze: kto czeka za długo, dostaje kartkę teraz. `koniec` — kończy się część gry, więc bez czekania. */
-export function czerwonaWPrzerwie(g: StanMeczu, koniec = false): { z: Zaw; powod: string } | null {
-  const q = g.czerwLigi[0]; if (!q || (!koniec && g.t - q.od < CZEKA_NA_FAUL)) return null; g.czerwLigi.shift(); const druga = q.z.zolte > 0; if (druga) q.z.zolte = 2; return { z: q.z, powod: druga ? POWOD.protesty : POWOD.slowa };
+/** Przerwa w grze: kto czeka za długo, dostaje kartkę teraz. `zaraz` — próbowano już w poprzedniej. */
+export function czerwonaWPrzerwie(g: StanMeczu): { z: Zaw; druga: boolean; od: number } | null {
+  const q = g.czerwLigi[0]; if (!q || (!q.zaraz && g.t - q.od < CZEKA_NA_FAUL)) return null; g.czerwLigi.shift(); const druga = q.z.zolte > 0; if (druga) q.z.zolte = 2; return { z: q.z, druga, od: q.od };
 }
 /** Czy z tej czerwonej będą dwie żółte; rozstrzyga ziarno meczu, więc przy powtórzeniu meczu jest tak samo. */
 export function zDwochZoltych(los01: number, zolteDruzyny: number): boolean { return zolteDruzyny > 0 && los01 < Z_DWOCH_ZOLTYCH; }
