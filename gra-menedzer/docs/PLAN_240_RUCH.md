@@ -81,3 +81,9 @@ W opisach dużych gier nie ma mechanizmu „nic się nie powtarza”; opisują b
 ## Czego brakuje
 - **Liczb**: duża część pól nie ma liczby na mecz w żadnym znalezionym źródle (np. przewrotki i przekładanki na 11, rodzaje zwodów w futsalu). Każde takie pole ma ocenę ze znakiem MODEL i podaną podstawę: policzone mecze, podręcznik, przepis albo podobny ruch. Następny krok: policzenie ich z nagrań, po pięć pełnych meczów na dyscyplinę.
 - **Nagrań**: triki podeszwą i pojedynki 1 na 1 z bliska w hali; rozegrania autów i rożnych w hali; żonglerka i gra zespołu w powietrzu na plaży; rzuty i gra nogami bramkarza na plaży; pojedynki na skrzydle na 11 w ujęciu z bliska; mecze niskich lig.
+
+## Włosy przed zbliżeniem (do zrobienia razem z kodem ruchów)
+
+Dziś przez 2–16 klatek po cięciu na zbliżenie widać rzadszą fryzurę, bo gęsta liczy się dopiero wtedy, gdy głowa jest już duża. Reżyser ujęć zna następne ujęcie wcześniej, więc ma zamówić gęste włosy osoby chwilę przed cięciem
+(`userData.przygotujGestosc` na siatce włosów, w tle) i ciąć, gdy są gotowe albo po najwyżej 0,5 s. Sprawdzian: `test-zblizen.mjs` liczy klatki od cięcia do pełnej fryzury, ma wyjść 0 we wszystkich zbliżeniach (11, hala, plaża).
+Na „Słabym” bez zmian w pamięci: gęste włosy najwyżej kilku osób naraz, jak dotąd.

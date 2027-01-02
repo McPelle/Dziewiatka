@@ -7,7 +7,7 @@ import { BY, BZ, H, HX, HZ, kl, lin, rampa, znak, type P2, type Strona } from ".
 import { tempoGalki, type Polecenie, type Wejscie } from "../wejscie";
 import type { Plan, Zaw } from "../stan";
 import type { GraPlazy } from "./gra";
-import { chwilaKopu } from "../../ruch/dojazd";
+import { chwilaKopu, jakiPodStrzal } from "../../ruch/dojazd";
 import { klad, naWysokosci, podnies, wslizg, zwod } from "./mechanika";
 import { doPilki, naciska } from "./si";
 
@@ -45,6 +45,7 @@ function polecenie(g: GraPlazy, z0: Zaw, p: Polecenie, we: Wejscie) {
   if (p.b === "wslizg") { if (g.faza !== "gra" || (o && o.sd === z.sd)) return; const a = o?.a; if (a?.r === "kop" && !a.zrobione && a.plan && a.plan.styl !== "przewrotka") { const x = a.plan.cel[0] - g.b.p[0], y = a.plan.cel[2] - g.b.p[2], n = H(x, y) || 1, L = kl(((z.c.p[0] - g.b.p[0]) * x + (z.c.p[1] - g.b.p[2]) * y) / n + 0.2, 0.6, 3.5); klad(g, z, g.b.p[0] + (x / n) * L, g.b.p[2] + (y / n) * L); } else wslizg(g, z); return; }
   if (p.b === "oslona") { if (o === z) { const r = g.najblizszy(z.c.p[0], z.c.p[1], (1 - z.sd) as Strona, null, false).z; if (r) { const x = z.c.p[0] - r.c.p[0], y = z.c.p[1] - r.c.p[1], n = H(x, y) || 1; g.idz(z, z.c.p[0] + (x / n) * 1.5, z.c.p[1] + (y / n) * 1.5, 1.1, 1); } } return; }
   if (br && g.trzyma === br && !br.a && (g.faza === "gra" || g.wzn?.gotowy)) { const pl = planGracza(g, br, p, we); if (pl) g.kopnij(br, pl); return; }
+  if (o === z && z.niesie && !z.a && g.faza === "gra" && (p.b === "strzal" || p.b === "technicznie")) { const pl = planGracza(g, z, p, we); if (pl) { /* w żonglerce: gałka do tyłu — przewrotka, w bok — nożyce, do przodu albo puszczona — wolej */ const k = g.dr[z.sd].kier, n = H(we.x, we.z), w = n > 0.35 ? (we.x * k) / n : null; z.chce = { rodzaj: w === null ? jakiPodStrzal(g, z, "plaza") : w < -0.4 ? "przewrotka" : w < 0.5 ? (z.u.tech > 68 && z.u.skocz > 60 ? "nozyceLot" : "nozyceMiejsce") : "wolejWprost", plan: pl, do: g.t + 1.3 }; } return; }
   if (o === z || (g.faza === "wznowienie" && g.wzn?.kto === z && g.wzn.gotowy)) { if (z.a?.r === "zwod") z.a = null; if (!z.a) zagraj(g, z, p, we, false); else if (z.a.r !== "kop") g.bufor = { akcja: p, do: g.t + (g.faza === "gra" ? 1.3 : 2.5) }; /* wstaje albo przyjmuje: polecenie czeka, aż skończy */ } else if (g.faza === "gra") g.bufor = { akcja: p, do: g.t + 1.3 };
 }
 const zagraj = (g: GraPlazy, z: Zaw, p: Polecenie, we: Wejscie, pierwsza: boolean) => { const pl = planGracza(g, z, p, we); if (!pl) return; const wPowietrzu = g.b.p[1] > 0.35; g.kopnij(z, { ...pl, ...(pierwsza ? { zPierwszej: true } : {}), ...(wPowietrzu ? { wolej: true } : {}) }); };

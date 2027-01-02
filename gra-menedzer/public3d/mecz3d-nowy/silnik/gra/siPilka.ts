@@ -1,6 +1,7 @@
 // SI z piłką: porównuje strzał, podania (do nogi, w uliczkę, górą, dośrodkowanie), prowadzenie i wybicie jedną miarą — szansą gola
 // (wartość miejsca × prawdopodobieństwo, że piłka tam dojdzie − strata). Umiejętności decydują, jak dobrze to widzi i wykona.
-import type { Chwila } from "../ruch/dojazd";
+import { jakiPodStrzal, type Chwila } from "../ruch/dojazd";
+import { chcePodniesc, podniesSobie } from "../ruch/zwody";
 import type { Gra, Plan, Wzn, Zaw } from "./gra";
 import { BZ, czasDo, czasGora, H, HX, HZ, kl, lin, podanieNaCzas, podanieZiemia, rampa, sig, STROJ, um, wartosc, xG, znak, type P2, type Strona } from "./model";
 
@@ -18,6 +19,7 @@ export function decyzjaZPilka(g: Gra, z: Zaw) {
   if (z.br) { if (z.trzymaOd > 0.5) wprowadzenie(g, z); return; } if (z.tDec > 0) return prowadz(g, z);
   const D = g.dr[z.sd], k = D.kier, c = z.c, ax = c.p[0] * k, az = c.p[1], pr = g.presja(z), los = g.los, moj = g.czl === z.sd, I = lin(0.45, 1, um(z.u.dec)) * (g.czl === null || moj ? 1 : lin(0.62, 1.05, g.o.poziom)), szum = (s: number) => 1 + los.g() * s * (1.15 - I), pilne = D.kier * 0 + rampa(g.zegar / 60, 80, 93) * (g.dr[1 - z.sd].gole >= D.gole ? 1 : 0);
   z.tDec = lin(0.36, 0.17, um(z.u.dec)) * (0.8 + 0.5 * los.n()) * (pr > 0.6 ? 0.7 : 1) * (g.czl === null || moj ? 1 : lin(2.1, 0.95, g.o.poziom)); /* słabszy poziom rywala: wolniejsze decyzje */
+  { const ile = g.scen ? 0 : chcePodniesc(g, z, "11", pr); if (ile && podniesSobie(g, z, "11", ile, (x, y) => Math.abs(x) < HX - 1 && Math.abs(y) < HZ - 0.6)) return; }
   const V0 = wartosc(ax, az), dg = H(HX - ax, az), strata = (x: number, w: number) => 0.75 * wartosc(-x, w) + 0.0035, naj: Opcja[] = [];
   // strzał
   if (dg < 32 && ax < HX - 0.5) { const uS = dg > 18 ? z.u.dyst * 0.65 + z.u.wyk * 0.35 : z.u.wyk, bl = blokada(g, z), x0 = xG(ax, az), w = x0 * lin(0.72, 1.32, um(uS)) * (1 - 0.62 * bl) * (1 - 0.28 * pr) * lin(STROJ.skut * g.przewaga[z.sd], 1, rampa(dg, 11, 19)) * (1 + 0.5 * pilne); // z dystansu: gdy jest miejsce i umiejętność
@@ -38,6 +40,11 @@ export function decyzjaZPilka(g: Gra, z: Zaw) {
   if (n && n.w > wP) { z.tDec = 0.4; n.plan.p = n.p; g.kopnij(z, n.plan); return; }
   if (pr > 0.6 && dryb > 0.3 && ax > -15 && los.szansa((0.1 + 0.28 * dryb) * STROJ.zwody * lin(0.8, 1.6, rampa(ax, 5, 30)))) { const r = g.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona).z; if (r) { const s = (r.c.p[0] - c.p[0]) * -c.h[1] + (r.c.p[1] - c.p[1]) * c.h[0] > 0 ? -1 as const : 1 as const; g.zwod(z, s); } }
   prowadz(g, z, wol);
+}
+/** W ŻONGLERCE (trawa: kilka dotknięć na luzie albo po przyjęciu): dokąd iść i czym skończyć. Pod naciskiem następne dotknięcie kładzie piłkę na murawie, blisko bramki może ją sobie wystawić do strzału z powietrza. */
+export function wZonglerce(g: Gra, z: Zaw) {
+  if (z.chce && g.t >= z.chce.do) z.chce = null; if (z.tDec > 0 || z.chce) return prowadz(g, z); z.tDec = 0.25; const k = g.dr[z.sd].kier, c = z.c, pr = g.presja(z), dg = H(HX - c.p[0] * k, c.p[1]); if (pr > 0.45) z.zg = 1;
+  else if (dg < 24 && dg > 6 && !g.scen && g.los.szansa(0.3 * rampa(dg, 28, 14))) z.chce = { rodzaj: jakiPodStrzal(g, z, "11"), plan: planStrzalu(g, z, dg, pr), do: g.t + 1.5 }; prowadz(g, z);
 }
 export function planStrzalu(g: Gra, z: Zaw, dg: number, pr: number): Plan {
   const br = g.bramkarz((1 - z.sd) as Strona), k = g.dr[z.sd].kier, c = z.c, los = g.los, bz = br ? br.c.p[1] : 0, wol = bz > c.p[1] * 0.08 ? -1 : 1, rog = los.szansa(0.68) ? wol : -wol, tz = rog * lin(1.7, 3.15, 0.35 + 0.65 * um(z.u.wyk) * (0.6 + 0.4 * los.n())), wych = br ? H(br.c.p[0] - HX * k, br.c.p[1]) : 0;

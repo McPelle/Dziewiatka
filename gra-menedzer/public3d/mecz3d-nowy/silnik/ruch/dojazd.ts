@@ -1,8 +1,9 @@
 // DOJAZD DO PIŁKI W LOCIE: od decyzji do uderzenia ciało jedzie jedną gładką drogą tam, skąd ta noga albo czoło trafi piłkę — tak samo jak w żonglerce i przyjęciu. Bez tego zawodnik biegł po swojemu, a noga albo piłka musiały się dociągać.
 // Tu też jest chwila uderzenia z pierwszej piłki: kiedy stopa zdąży się zamachnąć, a ciało dojechać bez szarpnięcia.
 import { kl, lin, um, type P2 } from "../gra/model";
-import { NT, type Akcja, type StanMeczu, type Zaw } from "../gra/stan";
-import { miejscePilki, type Dysc } from "./wybor";
+import { NT, type Akcja, type Plan, type StanMeczu, type Zaw } from "../gra/stan";
+import { Los } from "./skladacz";
+import { miejscePilki, nadajRodzaj, type Dysc } from "./wybor";
 
 type Kop = Extract<Akcja, { r: "kop" }>; type Glowka = Extract<Akcja, { r: "glowka" }>; const H = Math.hypot;
 /** Od chwili `od` (czas akcji) przez T sekund ciało jedzie z a do b: miejsce [x, z] i prędkość [układ boiska]. Ważne, dopóki piłki nikt inny nie dotknie. */
@@ -26,18 +27,35 @@ const kierunekZa = (z: Zaw, a: Kop, d: Dysc, za: number): P2 => { let h: P2 = [z
 /** Gdzie ma być ciało, gdy piłka jest w miejscu b, a noga (albo czoło) uderza ją `le` przed i `bo` w bok od niego. */
 const skad = (b: readonly number[], h: P2, le: number, bo: number, sk: number): P2 => [b[0] - (h[0] * le + h[1] * bo) * sk, b[2] - (h[1] * le - h[0] * bo) * sk];
 
+/** WYSKOK DO GŁÓWKI: ciało składa się do niej ok. 0,3 s wcześniej, a nogi odrywają się wtedy, gdy szczyt lotu wypadnie w chwili kontaktu. Null — za wcześnie albo za późno, żeby się złożyć. */
+export function akcjaGlowki(z: Zaw, za: number, y: number, /** najmocniejsze wybicie [m/s] */ vMax: number, po: number): Glowka | null {
+  const h = kl(y - z.wzrost * 0.0094 + 0.05, 0, 0.75), vy = Math.min(vMax, Math.sqrt(19.62 * h)), wznosi = h > 0.06 ? vy / 9.81 : 0; if (za < 0.17 || za > Math.max(0.36, wznosi + 0.06)) return null; return { r: "glowka", t: 0, kontakt: za, koniec: za + po, plan: null, zrobione: false, ...(wznosi ? { skok: { od: Math.max(0, za - wznosi), vy } } : {}) };
+}
 /** Układa dojazd dla kopnięcia piłki w locie albo nadlatującej i dla główki. Wołane zaraz po wyborze sposobu uderzenia. Kto stoi za daleko, jedzie tak blisko, jak zdąży. */
 export function planDojazdu(g: StanMeczu, z: Zaw, d: Dysc): void {
   const a = z.a; if (!a || (a.r !== "kop" && a.r !== "glowka") || !a.rodzaj || a.rodzaj === "szczupak" || g.faza !== "gra" || g.trzyma || z.br) return; const T = a.kontakt - a.t, b = g.b; if (T < 0.06 || (g.wl === z && b.p[1] < 0.35 && Math.abs(b.v[1]) < 1)) return; /* piłkę przy nodze prowadzi silnik */
-  const c = z.c, p = naTorze(g, T), h = a.r === "kop" ? kierunekZa(z, a, d, T) : c.h, [le, bo] = W_LOCIE[a.rodzaj] ?? miejscePilki(a, 0.46, 0.12), s = skad(p, h, le, a.r === "kop" && a.noga === "r" ? -bo : bo, z.wzrost / 180), lot = a.r === "glowka", ex = s[0] - c.p[0] - c.v[0] * T, ez = s[1] - c.p[1] - c.v[1] * T, e = H(ex, ez), mx = lot ? 3 * T : 0.5 * ROZPED[d] * T * T + 0.03, m = e > mx ? mx / e : 1;
-  const qx = c.p[0] + c.v[0] * T + ex * m, qz = c.p[1] + c.v[1] * T + ez * m; let vx = c.v[0] + ((lot ? 1 : 2) * ex * m) / T, vz = c.v[1] + ((lot ? 1 : 2) * ez * m) / T; const v = H(vx, vz), vm = lot ? 99 : H(c.v[0], c.v[1]) + 1.2; if (v > vm) { vx *= vm / v; vz *= vm / v; } /* w wyskoku rozpęd się już nie zmienia: odbija się od razu w dobrą stronę */
-  a.dojazd = { nr: g.nrDotk, od: a.t, T, a: lot ? [c.p[0], c.p[1], vx, vz] : [c.p[0], c.p[1], c.v[0], c.v[1]], b: [qx, qz, vx, vz] };
+  const c = z.c, p = naTorze(g, T), h = a.r === "kop" ? kierunekZa(z, a, d, T) : c.h, [le, bo] = W_LOCIE[a.rodzaj] ?? miejscePilki(a, 0.46, 0.12), s = skad(p, h, le, a.r === "kop" && a.noga === "r" ? -bo : bo, z.wzrost / 180), ex = s[0] - c.p[0] - c.v[0] * T, ez = s[1] - c.p[1] - c.v[1] * T, e = H(ex, ez), mx = 0.5 * (a.r === "glowka" ? 11 : ROZPED[d]) * T * T + 0.03, m = e > mx ? mx / e : 1;
+  const qx = c.p[0] + c.v[0] * T + ex * m, qz = c.p[1] + c.v[1] * T + ez * m; let vx = c.v[0] + (2 * ex * m) / T, vz = c.v[1] + (2 * ez * m) / T; const v = H(vx, vz), vm = H(c.v[0], c.v[1]) + (a.r === "glowka" ? 2 : 1.2); if (v > vm) { vx *= vm / v; vz *= vm / v; }
+  a.dojazd = { nr: g.nrDotk, od: a.t, T, a: [c.p[0], c.p[1], c.v[0], c.v[1]], b: [qx, qz, vx, vz] };
 }
 /** Prędkość ciała na drodze do uderzenia w tej klatce. Zwraca false, gdy dojazdu nie ma, skończył się albo piłkę odbił ktoś inny — wtedy rusza się jak zwykle. */
 export function krokDojazdu(g: StanMeczu, z: Zaw, dt: number): boolean {
   const a = z.a, D = a && (a.r === "kop" || a.r === "glowka") && !a.zrobione ? a.dojazd : undefined; if (!a || !D || D.nr !== g.nrDotk) return false; const u = kl((a.t - D.od - dt / 2) / D.T, 0, 1), u2 = u * u, w = (i: 0 | 1): number => ((6 * u2 - 6 * u) * (D.a[i] - D.b[i])) / D.T + (3 * u2 - 4 * u + 1) * D.a[i + 2] + (3 * u2 - 2 * u) * D.b[i + 2]; z.c.v = [w(0), w(1)]; return true;
 }
 /** Chwila uderzenia nadlatującej piłki: za ile sekund, którą nogą i gdzie będzie wtedy piłka. */ export interface Chwila { za: number; noga: "l" | "r"; p: [number, number, number] }
+/** Strzały, pod które zawodnik sam wystawia sobie piłkę w żonglerce: na jakiej wysokości ją uderzy [m, człowiek 180 cm] i po ilu sekundach. */
+const POD_STRZAL = { wolejWprost: { h: [0.45, 0.66], T: [0.4, 0.54] }, wolejBok: { h: [0.5, 0.68], T: [0.44, 0.56] }, nozyceMiejsce: { h: [0.9, 1.1], T: [0.5, 0.64] }, nozyceLot: { h: [1.2, 1.4], T: [0.56, 0.7] }, przewrotka: { h: [1.6, 1.78], T: [0.62, 0.8] } } as const; export type PodStrzal = keyof typeof POD_STRZAL;
+/** Z ŻONGLERKI W STRZAŁ. Ostatnim dotknięciem posyła piłkę dokładnie tam, skąd za chwilę uderzy ją wolejem, nożycami albo przewrotką, i od razu się do tego składa. Im słabsza technika, tym dalej piłka spada od zamierzonego miejsca. `miesci` — czy to miejsce jest jeszcze na boisku. */
+export function wystawSobie(g: StanMeczu, z: Zaw, d: Dysc, rodzaj: PodStrzal, plan: Plan, miesci: (x: number, z: number) => boolean): boolean {
+  const W = POD_STRZAL[rodzaj], los = new Los(`wystaw|${z.id}|${g.nrDotk}|${Math.round(g.t * 100)}`), T = los.od(W.T[0], W.T[1]), sk = z.wzrost / 180, c = z.c, b = g.b, lep = z.lewa ? "l" as const : "r" as const, noga = los.szansa(0.86) ? lep : lep === "l" ? "r" as const : "l" as const;
+  const a: Kop = { r: "kop", t: 0, kontakt: T, koniec: T + 0.36, plan: { ...plan, wolej: true, noga, rodzaj, ...(rodzaj === "przewrotka" ? { styl: "przewrotka" as const } : {}) }, zrobione: false, noga, mocne: true }, h = kierunekZa(z, { ...a, rodzaj }, d, T), [le, bo] = W_LOCIE[rodzaj], s = noga === "r" ? -bo : bo, x1 = c.p[0] + c.v[0] * T * 0.5, z1 = c.p[1] + c.v[1] * T * 0.5, X = x1 + (h[0] * le + h[1] * s) * sk, Z = z1 + (h[1] * le - h[0] * s) * sk; if (!miesci(X, Z) || !miesci(x1, z1)) return false;
+  const e = lin(0.15, 0.035, um(z.u.tech)); b.v = [(X + los.kolo(0, e) - b.p[0]) / T, (los.od(W.h[0], W.h[1]) * sk - b.p[1]) / T + 4.903 * T, (Z + los.kolo(0, e) - b.p[2]) / T]; b.w = [0, 0, 0]; b.ziemia = false; g.torT = -1; z.a = a; nadajRodzaj(g, z, d); planDojazdu(g, z, d); return true;
+}
+/** Który strzał z własnej wystawki: tyłem do bramki przewrotka, bokiem nożyce, przodem wolej; w hali i na trawie rzadsze w powietrzu. */
+export function jakiPodStrzal(g: StanMeczu, z: Zaw, d: Dysc): PodStrzal {
+  const k = g.dr[z.sd].kier, w = d === "plaza" ? 2 : d === "futsal" ? 1 : 0, t = um(z.u.tech) * 0.6 + um(z.u.skocz) * 0.4, przod = z.c.h[0] * k, W: Record<PodStrzal, number> = { wolejWprost: [30, 30, 22][w] * (przod > -0.2 ? 1 : 0.25), wolejBok: [10, 10, 9][w] * (przod > -0.5 ? 1 : 0.3), nozyceMiejsce: [6, 2, 18][w] * (0.3 + t) * (Math.abs(przod) < 0.8 ? 1.3 : 0.7), nozyceLot: [1, 0.2, 12][w] * (0.1 + 1.2 * t), przewrotka: [0.8, 0.1, 34][w] * (0.1 + 1.2 * t) * (przod < -0.2 ? 1 : przod < 0.4 ? 0.35 : 0.1) };
+  return new Los(`podstrzal|${z.id}|${g.nrDotk}|${Math.round(g.t * 50)}`).z(Object.keys(W) as PodStrzal[], (x) => W[x])!;
+}
 /** Kiedy i którą nogą uderzyć nadlatującą piłkę bez przyjęcia: zamach zdąży, a ciało dojedzie na miejsce spokojnie. Null — nie ma takiej chwili. */
 export function chwilaKopu(g: StanMeczu, z: Zaw, d: Dysc, cel: P2, o: { od?: number; do?: number; maxY?: number } = {}): Chwila | null {
   const c = z.c, sk = z.wzrost / 180, probny = { r: "kop", t: 0, kontakt: 1, koniec: 1, plan: { typ: "strzal", cel: [cel[0], 0, cel[1]], sila: 0.5 }, zrobione: false, noga: "r", mocne: true } as Kop; let naj: Chwila | null = null, kn = 1e9, h: P2 = [c.h[0], c.h[1]], t = 0;

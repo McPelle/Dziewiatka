@@ -8,6 +8,7 @@ import type { AkcjaObrazu } from "../odgrywaczGra";
 import type { ObrazCiala } from "./cialo3d";
 import type { ZleceniePowtorki } from "./powtorki";
 import type { CialoSedziego } from "./widokSedziego";
+import { odbijZlec } from "../ruch/zlecenie";
 import { ZapisRuchu } from "./zapisRuchu";
 
 const PIERSCIEN = 600, SLOTY = 40, NP = 6, SEDZ = 4, HZ_KLIPU = 30, MAKS = 12, PRZED = 7;
@@ -63,7 +64,7 @@ export class OdtwarzaczKlipu {
     const daj = (F: Float32Array, m: number, s: number, c: Cialo) => { const q = (i * m + s) * NP, r = (j * m + s) * NP; if (Number.isNaN(F[q])) { c.p = [0, 200]; c.v = [0, 0]; return; } const d = Number.isNaN(F[r]) || Math.hypot(F[r] - F[q], F[r + 1] - F[q + 1]) > 1 ? 0 : a, k = F[q + 2] + Math.atan2(Math.sin(F[r + 2] - F[q + 2]), Math.cos(F[r + 2] - F[q + 2])) * (d ? a : 0); c.p = [(F[q] + (F[r] - F[q]) * d) * z, (F[q + 1] + (F[r + 1] - F[q + 1]) * d) * z]; c.v = stoi ? [0, 0] : [F[q + 3] * z, F[q + 4] * z]; c.h = [Math.sin(k) * z, Math.cos(k) * z]; c.y = F[q + 5]; };
     K.ids.forEach((o, s) => daj(K.P, K.ids.length, s, this.ciala.get(o.id)!)); K.sed.ids.forEach((id, s) => daj(K.sed.S, K.sed.ids.length, s, this.sedziowie.get(id)!));
   }
-  private odczyt(t: number, id: string, kat: number, v: number) { const w = this.klip.ruch.odczyt(this.u(t), id, kat, v); if (!w) return null; const o = w.ob; o.t = t; for (const k of o.kontakty) k.t += t - this.u(t); if (this.zn < 0) { o.a[0] *= -1; o.a[1] *= -1; for (const k of o.kontakty) { k.x *= -1; k.z *= -1; k.ux *= -1; k.uz *= -1; } } o.nrC = 0; return w; }
+  private odczyt(t: number, id: string, kat: number, v: number) { const w = this.klip.ruch.odczyt(this.u(t), id, kat, v); if (!w) return null; const o = w.ob; o.t = t; for (const k of o.kontakty) k.t += t - this.u(t); if (this.zn < 0) { o.a[0] *= -1; o.a[1] *= -1; for (const k of o.kontakty) { k.x *= -1; k.z *= -1; k.ux *= -1; k.uz *= -1; } if (w.ak?.ruch) w.ak.ruch = odbijZlec(w.ak.ruch); const s = o.stoi; if (s) o.stoi = { ...s, patrz: (n) => { const q = s.patrz(n); return q && ([-q[0], q[1], -q[2]] as const); } }; } o.nrC = 0; return w; }
   private teraz(id: string) { const c = this.ciala.get(id); return c ? this.odczyt(this.t, id, Math.atan2(c.h[0], c.h[1]), Math.hypot(c.v[0], c.v[1])) : null; }
   akcjaObrazu(id: string): AkcjaObrazu | null { return this.teraz(id)?.ak ?? null; }
   obrazCiala(id: string): ObrazCiala | null { return this.teraz(id)?.ob ?? null; }

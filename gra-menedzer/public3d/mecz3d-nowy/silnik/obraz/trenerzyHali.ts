@@ -1,6 +1,8 @@
 // TRENERZY W HALI I NA PLAŻY: postać z ławki gry (ui/futsalPlaza/lawkaFP) stała jak posąg. Tu żyje: mówi do drużyny w przerwie na żądanie, w grze pokazuje i woła,
 // po golu się cieszy, po pudle i straconej bramce łapie się za głowę — te same klipy co trenerzy na dużym boisku (silnik/ludzie.ts).
-import { obokZPoz, stoiObok } from "./warstwaPoz";
+import { gestZPoz, obokZPoz, stoiObok } from "./warstwaPoz";
+import { maGest } from "../ruch/gesty";
+import { zyjTwarz } from "./twarze3d";
 import * as THREE from "three";
 import { gestStudia } from "../../../../src/ui/three/sedziowie3d";
 import { ustawLodSceny } from "../../../../src/ui/three/lodKsztalt";
@@ -35,7 +37,7 @@ export class TrenerzyHali {
       for (const z of nowe) { const moj = z.sd === q.sd; if (z.typ === "gol") { if (moj) { q.poza = this.los() < 0.5 ? "radoscPiesc" : "lawkaRadosc"; q.gest = null; q.do = t + 3.4; } else { q.poza = null; q.gest = "lawkaZaGlowe"; q.do = t + 2.4; } } else if (moj && (z.typ === "obok" || z.typ === "slupek")) { q.poza = null; q.gest = "lawkaZaGlowe"; q.do = t + 1.7; } else if (!moj && z.typ === "faul" && this.los() < 0.6) { q.poza = null; q.gest = "trenerZlosc"; q.do = t + 2.4; } }
       if (mowi) { q.poza = null; q.gest = "trenerDyryguje"; q.do = t + 0.3; q.nast = t + 3; } else if (t > q.do) { q.gest = q.poza = null; if (t > q.nast) { const r = this.los(); q.nast = t + 4 + this.los() * 6; if (r < 0.45) { q.gest = od.g?.posiada === q.sd || this.los() < 0.5 ? "trenerDyryguje" : "wolaPilke"; q.do = t + 1.8 + this.los() * 1.4; } else if (r < 0.75) { q.poza = "rekeSkrzyz"; q.do = t + 4 + this.los() * 4; } } }
       q.p.g.getWorldPosition(this.V); this.V.y = 0.9; if (!q.p.g.visible || !this.F.intersectsSphere(this.kula)) continue; const d = kam.position.distanceTo(this.V), akt = (q.p.g.userData.lodAkt as 0 | 1 | 2) ?? 1, k = px / Math.max(0.5, d), n = k >= 160 * (akt === 0 ? 0.87 : 1.15) ? 0 : k >= 55 * (akt <= 1 ? 0.87 : 1.15) ? 1 : 2; if (n !== akt) ustawLodSceny(q.p.g, n as 0 | 1 | 2);
-      const co = d > 22 ? 2 : 1; if (co > 1 && this.nr % co) continue; { const czeka = !q.gest && (!q.poza || /^reke/.test(q.poza)); obokZPoz(q.p, czeka ? stoiObok(q.p, `trener-fp|${q.sd}`, "trener", q.sd) : null, 0, dt * co); if (czeka) q.poza = null; } if (q.poza && !gestStudia(q.p, q.poza, 0.3)) { q.p.poza = q.poza as Postac["poza"]; q.p.pozaT = 0.3; } q.p.rig!.gornaPoza = q.gest && !q.poza ? klipNaGore(q.p.rig!, q.gest) : undefined; dlonie(q.p, null, dt * co); animuj(q.p, 0, dt * co); policzPoze(q.p, kam, `trener-fp|${q.sd}`);
+      const co = d > 22 ? 2 : 1; if (co > 1 && this.nr % co) continue; let gestZ = false; { const gest = maGest(q.gest) ? q.gest : maGest(q.poza) ? q.poza : null, czeka = (!q.gest || !!gest) && (!q.poza || /^reke/.test(q.poza) || q.poza === gest); obokZPoz(q.p, czeka ? stoiObok(q.p, `trener-fp|${q.sd}`, "trener", q.sd) : null, 0, dt * co); gestZ = gestZPoz(q.p, czeka ? gest : null, dt * co); if (czeka && q.poza !== gest) q.poza = null; zyjTwarz(q.p, { id: `trener-fp|${q.sd}`, rola: "trener", sd: q.sd, zmecz: 0 }, od.t); } if (q.poza && !gestZ && !gestStudia(q.p, q.poza, 0.3)) { q.p.poza = q.poza as Postac["poza"]; q.p.pozaT = 0.3; } q.p.rig!.gornaPoza = q.gest && !q.poza && !gestZ ? klipNaGore(q.p.rig!, q.gest) : undefined; dlonie(q.p, null, dt * co); animuj(q.p, 0, dt * co); policzPoze(q.p, kam, `trener-fp|${q.sd}`);
     }
   }
 }
