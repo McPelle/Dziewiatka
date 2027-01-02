@@ -28,6 +28,10 @@ const SPOSOBY: readonly Sposob[] = [
   { id: "zBokuObie", z: "bok", waga: (_, z) => 2 + 2 * z, czas: [0.56, 0.8], p: [
     [0.16, { pz: -0.82, h_yaw: -14, R_sw: -62, R_el: 56, L_abd: -12, L_sw: -20, L_el: 100 }], [0.38, { px: 0.05, pz: -0.66, pyaw: 16, ppitch: 44, proll: 24, s_pitch: 10, stab: 0.4, L_by: 0, L_bz: -0.5, L_pitch: 58, L_kpe: 10, R_by: -0.12, R_bz: -0.56, R_pitch: 54, L_abd: 20, L_sw: -66, L_el: 12, R_abd: 22, R_sw: -66, R_el: 14 }], [0.6, { ...KLEK, pyaw: 4, ppitch: 32, L_abd: 36, L_sw: -54, L_el: 12, R_abd: 32, R_sw: -50, R_el: 48 }], ...WSTAL] },
 ];
+/** Dopisuje samo wstanie z leżenia: od chwili `od` przez `ile` sekund; `odb` — przez drugą stronę. Wraca do miejsca, w którym ma stanąć. */
+export function dopiszWstanie(u: Uklad, z: "plecy" | "brzuch" | "bok", od: number, ile: number, los: Los, c: Cechy, zm: number, odb: boolean): string {
+  const s = los.z(SPOSOBY.filter((q) => q.z === z), (q) => q.waga(c, zm))!, O = (p: Poza): Poza => (odb ? lustroPozy(p) : p), x0 = u.teraz("px", od), y0 = u.teraz("py", od); s.p.forEach(([x, p]) => { const q: Poza = { ...p }, k = 1 - Math.min(1, x / 0.9); for (const n in q) if (!/^(px|py|[LR]_(w|gx|gy|lift))$/.test(n) && x < 1) q[n as keyof Poza] = q[n as keyof Poza]! + los.kolo(0, Math.abs(q[n as keyof Poza]!) * 0.06); const m = O(q); m.px = (m.px ?? 0) + x0 * k * k; m.py = (q.py ?? 0) + y0 * k * k; u.daj(od + x * ile, m); }); return s.id;
+}
 /** Leży i wstaje w `T` sekund. `start` — poza teraz w układzie miejsca, w którym ma stanąć. */
 export function ulozWstawanie(z: "plecy" | "brzuch" | "bok", T: number, los: Los, c: Cechy, o: { start?: Poza; rece?: { l: Uchwyt[]; r: Uchwyt[] }; zmecz?: number; strona?: 1 | -1 } = {}): { ruch: Ruch; uklad: string } {
   const zm = o.zmecz ?? 0.3, s = los.z(SPOSOBY.filter((q) => q.z === z), (q) => q.waga(c, zm))!, odb = (o.strona ?? (los.szansa(0.5) ? 1 : -1)) < 0, O = (p: Poza): Poza => (odb ? lustroPozy(p) : p), u = new Uklad(o.start), ile = Math.min(T, Math.max(0.75, T * (s.czas[0] + (s.czas[1] - s.czas[0]) * los.n()))), od = T - ile, baza = LEZY[z];

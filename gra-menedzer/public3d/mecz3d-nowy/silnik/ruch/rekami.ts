@@ -2,7 +2,8 @@
 // Każdy rzuca po swojemu: długość kroku, skręt, wysokość zamachu, tempo. Rzut z autu: obie dłonie, zza głowy i nad głową, obie stopy na podłożu (Przepisy Gry, art. 15). Wielkości: MODEL na podstawie opisów techniki w materiałach szkoleniowych bramkarzy.
 // Nie zna three. Silniki trzech dyscyplin biorą stąd czas zamachu i miejsce piłki, obraz — ruch ciała.
 import { Uklad, lustroPozy, type Poza, type Ruch, type Uchwyt } from "./pozy";
-import { Los, type Cechy } from "./skladacz";
+import { GRUPY, NOGI, type Sytuacja } from "./czekanie";
+import { Los, zloz, type Cechy, type Czesc } from "./skladacz";
 
 type V3 = [number, number, number]; export type Wyrzut = "bark" | "zBoku" | "dolny" | "oburacz"; export type Rekami = Wyrzut | "aut";
 /** ile trwa zamach do puszczenia piłki i cały ruch [s] */ export const CZAS_REKAMI: Record<Rekami | "wykop", readonly [number, number]> = { aut: [0.5, 1], bark: [0.62, 1.2], zBoku: [0.58, 1.12], dolny: [0.56, 1.1], oburacz: [0.38, 0.8], wykop: [0.66, 1.15] };
@@ -14,6 +15,11 @@ export function wybierzWyrzut(L: number, y: number, los: Los): Wyrzut { return l
 export function pilkaWRekach(r: Rekami | "wykop", t: number, tK: number, lewa: boolean, sk = 1): V3 { const P = PUNKT[r], s = lewa ? 1 : -1, u = Math.min(1, Math.max(0, (t - tK * 0.35) / (tK * 0.5))), k = u * u * (3 - 2 * u), A: V3 = r === "aut" ? [0, -0.1, 2.02] : [0, 0.33, 1.08], m = (i: number): number => A[i] + (P[i] - A[i]) * k, sp = r === "wykop" ? Math.max(0, t - (tK - PUSZCZA)) : 0; return [(0 + P[0] * k) * s * sk, m(1) * sk, Math.max(0.2, m(2) - 4.9 * sp * sp) * sk]; }
 
 const lin = (a: number, b: number, u: number): number => a + (b - a) * u;
+/** Stoi za linią z piłką i szuka kolegi: trzyma ją przy klatce, unosi nad głowę, czasem markuje rzut; nogi jak w czekaniu. Długo, bo nikt nie wie, kiedy rzuci. */
+export function ulozZPilkaCzeka(los: Los, c: Cechy, s: Sytuacja, start: Poza, rece?: { l: Uchwyt[]; r: Uchwyt[] }): { ruch: Ruch; uklad: string } {
+  const T = 14, R: Czesc<Sytuacja> = { id: "zPilka", grupa: "rece", waga: 1, czas: [T, T], daj: (k) => { let t = k.od, i = 0; while (t < k.do - 0.3) { const gora = i % 2 === (k.zn > 0 ? 0 : 1), marker = gora && k.los.szansa(0.3), d = gora ? k.los.od(0.9, 2.6) : k.los.od(1.2, 3.4), y = k.los.od(-0.36, -0.2); for (const q of [k.rece.l, k.rece.r]) { const u = { od: t, doj: 0.42, odj: 0.4, dlon: "chwyt" as const, przodem: true }; if (gora) { q.push({ ...u, do: t + d + 0.1, kotw: "glowa", p: [0.115, 0.27, 0.03], lok: [0.8, 0.1, 0.5] }); if (marker) q.push({ ...u, od: t + d * 0.55, do: t + d * 0.55 + 0.35, doj: 0.16, odj: 0.25, kotw: "barki", p: [0.115, 0.42, 0.3], lok: [0.7, -0.1, 0.5] }); } else q.push({ ...u, do: t + d + 0.1, kotw: "barki", p: [0.115, y, 0.28], lok: [0.75, -0.75, -0.3] }); } if (marker) { k.u.trzymaj(t + d * 0.5, t + d * 0.5 + 0.02, ["s_pitch"]); k.u.daj(t + d * 0.55 + 0.17, { s_pitch: 12 }); k.u.daj(t + d * 0.55 + 0.5, { s_pitch: 2 + k.c.garb }); } t += d; i++; } } }, G: Czesc<Sytuacja> = { id: "szuka", grupa: "glowa", waga: 1, czas: [T, T], daj: (k) => { for (let t = k.od; t < k.do; t += k.los.od(0.5, 1.7)) k.wzrok.push({ od: t, cel: k.los.szansa(0.75) ? [k.los.kolo(0, 9), -12, k.los.od(1, 1.7)] : "kolega", sila: k.los.od(0.8, 1) }); } };
+  const w = zloz(los.n().toString(36), T, [...NOGI.filter((n) => ["ciezar", "rowno", "wykrok", "krok"].includes(n.id)).map((n) => ({ ...n, kiedy: undefined })), R, G], GRUPY, c, s, { start, rece }); return { ruch: w.ruch, uklad: "zPilka" };
+}
 export interface ZlecRekami { co: Rekami; tK: number; T: number; lewa: boolean; start: Poza; rece?: { l: Uchwyt[]; r: Uchwyt[] }; /** 0..1 jak mocno */ sila: number; zmecz?: number }
 /** Rzut ułożony dla prawej ręki; lewa przez odbicie. */
 export function ulozRekami(z: ZlecRekami, los: Los, c: Cechy): { ruch: Ruch; uklad: string } {
