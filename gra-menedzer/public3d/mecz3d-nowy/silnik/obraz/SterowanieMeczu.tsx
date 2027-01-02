@@ -9,6 +9,7 @@ import { CZCIONKA } from "../../../../src/ui/styl";
 import { ustawieniaGry } from "../../podlaczenie/ustawieniaGry";
 import { PROG_SPRINTU } from "../gra/wejscie";
 import { AKCENT, drazek, pierscienSily, promien, tarcza, ZA_MOCNO, ZNAK_NAPISU } from "./rysunekSterowania";
+import { zwodZPalca } from "../gra/wejscie";
 
 type Zd = { nativeEvent: { pageX: number; pageY: number } };
 const F = CZCIONKA ?? "system-ui, sans-serif", H_ = (x: string) => ({ __html: x }), POLE: React.CSSProperties = { position: "absolute", left: 0, top: 0, pointerEvents: "none" };
@@ -59,8 +60,9 @@ const Przycisk = memo(function Przycisk({ d, x, y, D, H, nl, np, glowny, jasne, 
   const [spocz, naci] = useMemo(() => [false, true].map((w) => tarcza(d.akcja, znak, D, { glowny, strzal, wcisniety: w, jasne })), [d.akcja, znak, D, glowny, strzal, jasne]), P = useMemo(() => pierscienSily(D, glowny), [D, glowny]), r = promien(D, glowny), fs = pismo(H);
   // długi napis („PROSTOPADŁE”) odsuwa się od sąsiedniej tarczy; dopiero gdy i to nie starcza, jest węższy, nigdy mniejszy
   const [nx, skala] = useMemo(() => { const w = szerNapisu(d.podpis, fs), k = Math.max(0.72, Math.min(1, (np - nl) / w)), p = (w * k) / 2; return [Math.max(nl + p, Math.min(np - p, 0)), k]; }, [d.podpis, fs, nl, np]);
-  const wcisk = () => { setWcis(true); t0.current = performance.now(); if (!d.sila) return; const k = () => { const s = Math.min(1, (performance.now() - t0.current) / LADUJE), e = kolo.current; if (e) { e.setAttribute("stroke-dasharray", `${(s * 100).toFixed(1)} 100`); e.setAttribute("stroke", kolorSily(s)); } pasek(d, s); raf.current = requestAnimationFrame(k); }; raf.current = requestAnimationFrame(k); };
-  const pusc = () => { setWcis(false); cancelAnimationFrame(raf.current); const s = d.sila ? Math.max(0.15, Math.min(1, (performance.now() - t0.current) / LADUJE)) : 1; if (d.sila) pasek(d, -1); onAkcja(d.akcja, s); };
+  /** ZWÓD: gdzie palec dotknął przycisku — przesunięcie wybiera widowiskowy trik w tę stronę */ const skad = useRef<[number, number]>([0, 0]);
+  const wcisk = (z: { nativeEvent: { pageX: number; pageY: number } }) => { setWcis(true); t0.current = performance.now(); skad.current = [z.nativeEvent.pageX, z.nativeEvent.pageY]; if (!d.sila) return; const k = () => { const s = Math.min(1, (performance.now() - t0.current) / LADUJE), e = kolo.current; if (e) { e.setAttribute("stroke-dasharray", `${(s * 100).toFixed(1)} 100`); e.setAttribute("stroke", kolorSily(s)); } pasek(d, s); raf.current = requestAnimationFrame(k); }; raf.current = requestAnimationFrame(k); };
+  const pusc = (z: { nativeEvent: { pageX: number; pageY: number } }) => { setWcis(false); cancelAnimationFrame(raf.current); if (d.akcja === "zwod") { const { pageX: x1, pageY: y1 } = z.nativeEvent, jest = x1 !== 0 || y1 !== 0; /* (0, 0): przycisk zniknął spod palca */ return onAkcja("zwod", zwodZPalca((performance.now() - t0.current) / LADUJE, jest ? x1 - skad.current[0] : 0, jest ? y1 - skad.current[1] : 0, Math.max(18, D * 0.3))); } const s = d.sila ? Math.max(0.15, Math.min(1, (performance.now() - t0.current) / LADUJE)) : 1; if (d.sila) pasek(d, -1); onAkcja(d.akcja, s); };
   const dotyk = useWieloDotyk({ start: wcisk, koniec: pusc, czynny: !nieaktywny }); useEffect(() => () => cancelAnimationFrame(raf.current), []);
   return (
     <div data-testid={`przycisk-${d.akcja}`} role="button" aria-label={d.podpis.toLowerCase()} aria-disabled={nieaktywny} ref={dotyk as never} style={{ position: "absolute", left: x - D / 2, top: y - D / 2, width: D, height: D, opacity: nieaktywny ? 0 : wcis ? 1 : powtorzony ? 0 : przygas ? 0.3 : 0.9, pointerEvents: nieaktywny ? "none" : undefined, transition: "opacity .14s" }}>

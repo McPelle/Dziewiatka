@@ -18,7 +18,7 @@ export const LUDZIE_POZA_KADREM: Record<ProfilGrafiki, number> = { slaby: 60, sr
 const NAJDLUZEJ_PROFIL: Record<ProfilGrafiki, [number, number]> = { slaby: [14, 14], sredni: [30, 120], wysoki: [30, 120], ultra: [30, 30] };
 /** Ile siatek z bliska [MB] mogą trzymać na karcie ludzie meczu, których kamera od 2,5 s pokazuje tylko z daleka albo wcale. W 4K każde zbliżenie z długim obiektywem ściąga pełne siatki wszystkich w kadrze (ok. 4 MB na osobę),
  *  a kilka ujęć pod rząd (zmiany, gol, cieszynka) zostawiało ich na karcie ponad dwudziestu naraz. Ponad ten zapas schodzą najdawniej widziani; przy następnym zbliżeniu wracają w tej samej klatce, jak za pierwszym razem. */
-const ZAPAS_BLISKICH: Record<ProfilGrafiki, number> = { slaby: Infinity, sredni: Infinity, wysoki: 20, ultra: 20 }, BLISKI_WIEK = 2.5;
+const ZAPAS_BLISKICH: Record<ProfilGrafiki, number> = { slaby: Infinity, sredni: 12, wysoki: 20, ultra: 20 }, BLISKI_WIEK = 2.5;
 /** znaki na siatce i materiale: kiedy ostatnio rysowane (zegar rysowania), w której klatce, ile ma czekać, kiedy oddane */ interface Znaki { __kl?: number; __nr?: number; __cz?: number; __od?: number }
 type Silnik = THREE.WebGLRenderer & { renderBufferDirect: (k: THREE.Camera, s: THREE.Scene | null, g: THREE.BufferGeometry, m: THREE.Material, o: THREE.Object3D, gr: unknown) => void };
 export const stanPorzadkow = { /** z tego siatki ludzi, których strona nie miała już u siebie */ ludzie: 0, siatki: 0, obrazy: 0, mb: 0, wrocilo: 0, przegladow: 0, /** zrobione od razu: przed sceną, w powtórce i po scenie */ pilnych: 0, najdluzszy: 0 }; if (typeof window !== "undefined") (window as unknown as { __porzadki?: unknown }).__porzadki = stanPorzadkow;

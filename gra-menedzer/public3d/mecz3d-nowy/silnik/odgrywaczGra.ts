@@ -20,6 +20,7 @@ import { nowySilnik } from "./gra/silniki";
 import { nowyZaw, type StanMeczu, type Zaw, type Zdarzenie } from "./gra/stan";
 import type { LosKarnego, MalaGra } from "./gra/stan";
 import { planZagrania, PROG_SPRINTU, type Polecenie } from "./gra/gracz";
+import { palecZeZwodu } from "./gra/wejscie";
 import type { Plan } from "./gra/stan";
 import { dlKroku } from "./gra/ruch";
 import type { Kontakt, ObrazCiala } from "./obraz/cialo3d";
@@ -252,7 +253,8 @@ export class OdgrywaczGra implements Boisko {
 
   // ——— sterowanie ———
   zmienSterowanego() { this.pol.push({ b: "zmiana", sila: 1 }); }
-  akcjaGracza(a: string, sila = 1) { if (PRZYCISKI[a]) this.pol.push({ b: PRZYCISKI[a], sila }); else if (a === "pressing" || a === "odbior") this.odbiorDo = this.t + 0.8 + 1.2 * sila; }
+  /** gałka i palec na ekranie → kierunek na boisku (obrót kamery i strona); ustawia scena */ mapaEkranu: ((x: number, y: number) => readonly [number, number]) | null = null;
+  akcjaGracza(a: string, sila = 1) { if (a === "zwod") { const q = palecZeZwodu(sila), k = q.kier && (this.mapaEkranu?.(q.kier[0], q.kier[1]) ?? q.kier); this.pol.push({ b: "zwod", sila: q.trzyma, ...(k ? { palec: { x: k[0], z: k[1] } } : {}) }); } else if (PRZYCISKI[a]) this.pol.push({ b: PRZYCISKI[a], sila }); else if (a === "pressing" || a === "odbior") this.odbiorDo = this.t + 0.8 + 1.2 * sila; }
 
   /** Gałka w układzie boiska; przy karnym i wolnym z bliska kamera stoi za strzelcem, więc gałka działa względem ekranu. */
   private galka(): { x: number; z: number } { const w = this.g.wzn, za = this.ujecieSfg() && w && w.typ !== "rozny" && this.t < this.sfgDo ? this.g.dr[w.sd].kier * this.f : 0; return { x: za ? -this.joy[1] * za : this.joy[0], z: za ? this.joy[0] * za : this.joy[1] }; }

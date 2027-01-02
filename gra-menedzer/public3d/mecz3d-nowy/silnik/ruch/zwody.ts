@@ -11,15 +11,21 @@ import { wybierzDotyk, wybierzPrzyjecie, zasiegDotyku, type PlanZongl } from "./
 
 const NR: Record<Dysc, number> = { "11": 0, futsal: 1, plaza: 2 };
 const WAGI: Record<string, readonly [number, number, number]> = { przekladanka: [20, 12, 9], przekladankaPodwojna: [6, 5, 2], przekladankaOdwrotna: [7, 5, 3], zwodCialem: [26, 15, 24], zmianaWewnetrzna: [24, 17, 20], zmianaZewnetrzna: [22, 15, 16], ruleta: [2, 3, 0.8], elastico: [1.2, 2.6, 1.2], siatka: [5, 5, 2], puszczenieBokiem: [8, 3, 3], nawrotZaNoga: [7, 5, 2], nawrotPodeszwa: [3, 13, 5], rolka: [3.5, 26, 6], falszywyStrzal: [9, 12, 12], falszywePodanie: [7, 8, 6], stopStart: [8, 8, 3] };
-export interface SytZwodu { /** rywal względem ciała: w lewo, do przodu [m]; null — daleko */ rywal: [number, number] | null; /** do bramki [m] */ dg: number; /** ile miejsca za rywalem [m] */ zaNim: number; /** gracz wychylił gałkę do tyłu albo nie ma dokąd iść do przodu */ cofa: boolean; /** przytrzymany przycisk: trudniejszy trik */ trudny?: boolean; /** zawężenie do rodzaju (trening, palec) */ tylko?: string }
+export interface SytZwodu { /** rywal względem ciała: w lewo, do przodu [m]; null — daleko */ rywal: [number, number] | null; /** do bramki [m] */ dg: number; /** ile miejsca za rywalem [m] */ zaNim: number; /** gracz wychylił gałkę do tyłu albo nie ma dokąd iść do przodu */ cofa: boolean; /** przytrzymany przycisk: trudniejszy trik */ trudny?: boolean; /** zawężenie do rodzaju (trening, palec) */ tylko?: string; /** czego chce gracz (gałka): wyjście w bok, przed siebie, gra w miejscu */ rodzaj?: "bok" | "przod" | "tyl" | "miejsce" }
 type Zwod = Extract<Akcja, { r: "zwod" }>;
 const zakr = (x: number, a: number, b: number, m: number) => (x < a ? Math.max(0, 1 - (a - x) / m) : x > b ? Math.max(0, 1 - (x - b) / m) : 1), ostatni = new WeakMap<object, string>();
 
+/** Jak wola gracza zmienia wagi: przed siebie — między nogami, obok rywala i nagły start; w miejscu — podeszwa i udawanie; w bok — wszystko, co wyprowadza w tę stronę. */
+const WOLA: Record<"bok" | "przod" | "miejsce", Record<string, number>> = {
+  bok: { siatka: 0.1, puszczenieBokiem: 0.15, stopStart: 0.15, rolka: 1.2, elastico: 1.6, zmianaWewnetrzna: 1.2, zmianaZewnetrzna: 1.2 },
+  przod: { siatka: 8, puszczenieBokiem: 7, stopStart: 5, przekladanka: 0.6, przekladankaPodwojna: 0.8, zwodCialem: 0.5, zmianaWewnetrzna: 0.15, zmianaZewnetrzna: 0.15, rolka: 0.3, falszywyStrzal: 0.5, falszywePodanie: 1 },
+  miejsce: { rolka: 4, falszywyStrzal: 3, falszywePodanie: 3, przekladanka: 1.3, zwodCialem: 0.8, zmianaWewnetrzna: 0.4, zmianaZewnetrzna: 0.4, siatka: 0.4, puszczenieBokiem: 0.1, stopStart: 0.2, elastico: 0.6 },
+};
 /** Waga triku w tej sytuacji; zero — nie da się albo nie ma sensu. */
 export function wagaTriku(id: string, dys: Dysc, v: number, dryb: number, s: SytZwodu): number {
   const W = TRIKI[id], tylko = s.tylko ?? (globalThis as { __trik?: string }).__trik /* próby: jeden trik */; if (tylko) return tylko === id ? 1 : 0; let w = WAGI[id][NR[dys]] * zakr(v, W.v[0], W.v[1], 1.2), q = s.rywal; const nawrot = Math.abs(W.kat[0]) > 100; if (w <= 0) return 0; if (nawrot !== s.cofa) return s.cofa ? 0 : id.startsWith("nawrot") ? w * (q && q[1] > 0.3 && q[1] < 1.3 && s.zaNim < 3 ? 0.5 : 0.03) : 0;
   /* trudne triki robią tylko ci, którzy umieją */ const um0 = dryb * 1.12 - W.trud; w *= um0 > 0 ? 1 + 0.6 * um0 : Math.exp(um0 * 7); if (s.trudny) w *= W.trud * W.trud * 6;
-  if (id === "siatka") w *= q && q[1] > 0.6 && q[1] < 1.9 && Math.abs(q[0]) < 0.5 ? 2.2 : 0; if (id === "puszczenieBokiem") w *= q && q[1] > 0.5 && q[1] < 2.2 && s.zaNim > 6 ? 1.6 : 0; if (W.rodz === "fałszywy strzał") w *= s.dg < (dys === "11" ? 24 : 13) ? 1.8 : 0.15; if (id === "stopStart") w *= v > 2.5 && q && q[1] < 1.4 ? 1.3 : 0.5; return w;
+  if (id === "siatka") w *= q && q[1] > 0.6 && q[1] < 1.9 && Math.abs(q[0]) < 0.5 ? 2.2 : 0; if (id === "puszczenieBokiem") w *= q && q[1] > 0.5 && q[1] < 2.2 && s.zaNim > 6 ? 1.6 : 0; if (W.rodz === "fałszywy strzał") w *= s.dg < (dys === "11" ? 24 : 13) ? 1.8 : 0.15; if (id === "stopStart") w *= v > 2.5 && q && q[1] < 1.4 ? 1.3 : 0.5; if (s.rodzaj && s.rodzaj !== "tyl") w *= WOLA[s.rodzaj][id] ?? 1; return w;
 }
 /** Zaczyna trik: plan i akcja silnika. `strona` — dokąd chce wyjść (1 w lewo, −1 w prawo), `wolne(x, z)` — czy tam można stanąć. Null, gdy żaden trik nie pasuje. */
 export function zacznijTrik(g: StanMeczu, z: Zaw, dys: Dysc, strona: 1 | -1, s: SytZwodu, wolne: (x: number, z: number) => boolean): Zwod | null {
