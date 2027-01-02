@@ -1,6 +1,7 @@
 // Przerwy w grze: kartka z bliska, zmiana przy linii (tablica, jeden schodzi — drugi wbiega), zejście po czerwonej, twarz strzelca po pudle.
 // Gra stoi („stop”), a tu ustala się, kto gdzie idzie, jaką ma pozę i skąd patrzy kamera. Układ boiska silnika; scena odbija go w 2. połowie.
 // Dotąd schodzący znikał z murawy, a zmiennik pojawiał się w środku akcji (Przepis 3: wchodzi po zejściu kolegi, przy linii środkowej, w przerwie w grze).
+import { Los } from "./ruch/skladacz";
 import { krokCiala, noweCialo, obrocKu, type Cialo } from "../../../src/ui/mecz3d/rdzen/ciala";
 import type { IntencjaSedziego } from "../../../src/engine/aiSedziow3d";
 import { szczegolyDyscypliny3d } from "../../../src/ui/futsalPlaza/profilDyscypliny3d";
@@ -150,7 +151,7 @@ export class Przerwy {
   // ——— kontuzja ———
   /** Uraz z silnika meczu: zawodnik pada, sędzia przerywa grę, podchodzi kolega, wbiegają lekarz i fizjoterapeuta. Potem wstaje: gra dalej albo powoli schodzi z nimi (zmiana, opatrzenie). */
   uraz(z: Zaw, glowa = false) {
-    const od = this.od, g = od.g, t = od.t, c = z.c, f = od.f, T = glowa ? 11.5 : 8.8; this.badanie = glowa; this.glowaLez = null; if (z.poza || z.br || g.seria || g.faza === "gol" || g.faza === "koniec" || this.leczony || this.koniecT >= 0) return; g.upadek(z, T); if (z.a?.r === "upadek") { z.a.glowa = glowa; z.a.vx = c.v[0]; z.a.vz = c.v[1]; } this.leczony = { z, do: t + T }; this.ranaLez = null;
+    const od = this.od, g = od.g, t = od.t, c = z.c, f = od.f, T = glowa ? 11.5 : 8.8; this.badanie = glowa; this.glowaLez = null; if (z.poza || z.br || g.seria || g.faza === "gol" || g.faza === "koniec" || this.leczony || this.koniecT >= 0) return; g.upadek(z, T); if (z.a?.r === "upadek") { const los = new Los(`${z.id}|uraz|${Math.round(t * 10)}`); z.a.strona = los.szansa(0.5) ? "l" : "r"; if (!glowa) z.kuleje = { b: z.a.strona === "l" ? 1 : -1, od: t + T - 0.5, do: t + T + los.od(14, 34), moc: los.od(0.55, 1) }; z.a.glowa = glowa; z.a.vx = c.v[0]; z.a.vz = c.v[1]; } this.leczony = { z, do: t + T }; this.ranaLez = null;
     const w = g.wzn, sd = g.posiada ?? z.sd, b = g.b.p; if (g.faza === "gra") { g.zd.push({ r: "gwizdek" }); g.przerwa("sedziowski", sd, kl(b[0], -HX + 6, HX - 6), kl(b[2], -HZ + 2, HZ - 2), T + 0.7); } else if (g.faza === "stop" && g.nast) g.nast.czas = Math.max(g.nast.czas, g.tFazy + T + 0.7); else if (w) g.przerwa(w.typ, w.sd, w.x, w.z, T + 0.7);
     const kol = g.na(z.sd).filter((q) => q !== z && !q.br).sort((p, q) => g.odl(p, c.p[0], c.p[1]) - g.odl(q, c.p[0], c.p[1])); kol.slice(0, 2).forEach((q, i) => g.aktorzy.set(q.id, { x: c.p[0] - f * (1.3 + i * 0.5), y: c.p[1] - f * (0.9 - i * 1.9), v: 2.4, patrz: [c.p[0], c.p[1]] }));
     const n = H(-c.p[0] * 0.4, f * HZ - c.p[1]) || 1, ux = (-c.p[0] * 0.4) / n, uz = (f * HZ - c.p[1]) / n; (["fizjo", "lekarz"] as const).forEach((rola, i) => { const d = 11 + i * 1.6, p: P2 = [c.p[0] + ux * d + (i ? 0.7 : 0), c.p[1] + uz * d], q = noweCialo(rola, z.sd, false, { masa: 78, wzrost: 178, szyb: 55, przysp: 50, zwin: 50, sila: 55, rown: 55, wytrz: 60, skocz: 40 }, p); q.h = [-ux, -uz]; this.pomoc.set(rola, { c: q, sd: z.sd, rola, faza: 0, cele: [[c.p[0] + ux * 0.8 - uz * (i ? 0.75 : -0.35), c.p[1] + uz * 0.8 + ux * (i ? 0.75 : -0.35)]] }); });
