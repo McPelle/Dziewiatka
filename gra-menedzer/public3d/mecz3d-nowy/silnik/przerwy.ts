@@ -68,6 +68,8 @@ export class Przerwy {
   private przestawZ(z: Zaw, p: P2, patrz: P2, cel?: P2, v = 1.3) { const c = z.c, x = patrz[0] - p[0], y = patrz[1] - p[1], n = H(x, y) || 1; z.poza = false; z.a = null; z.bieg = null; z.stun = 0; c.p = [p[0], p[1]]; c.v = cel ? [(x / n) * v * 0.8, (y / n) * v * 0.8] : [0, 0]; c.h = [x / n, y / n]; c.cel = [p[0], p[1]]; c.celV = 0; c.y = c.vy = 0; zerujRuch(z); z.nrC = (z.nrC ?? 0) + 1; this.od.g.aktorzy.set(z.id, { x: cel?.[0] ?? p[0], y: cel?.[1] ?? p[1], v: cel ? v : 0, patrz }); }
   schodzi(id: string) { return this.idacy.has(id); }
   zawroc(id: string) { this.idacy.delete(id); }
+  /** Zmiana w locie: zbiega z boiska podaną drogą, bez ujęcia i bez ręki trenera. */ zbiega(z: Zaw, cele: P2[], v: number) { this.wylacz(z); this.idacy.set(z.id, { z, cele, v, rusza: this.od.t, wita: true }); }
+  /** Coś przechodzi z lewej dłoni jednej osoby do prawej dłoni drugiej: obie ręce spotykają się w pół drogi. */ podajeDalej(a: Zaw | Czlowiek, b: Zaw | Czlowiek, ile: number) { const t = this.od.t, M = (): V => { const p = this.gdzie(a), q = this.gdzie(b); return [(p[0] + q[0]) / 2, 1.08, (p[1] + q[1]) / 2]; }; this.chwyt(a, t, ile, () => ({ l: M() })); this.chwyt(b, t, ile, () => ({ r: M() })); }
   get wScence() { const t = this.od.t; return this.wlaczone && this.ujecia.some((u) => u.weszlo && t >= u.od && t < u.do); }
   czeka(id: string) { const Z = this.zmiana; return !!Z && (Z.wchodzi.some((z) => z.id === id) || (!Z.trwa && Z.schodzi.some((z) => z.id === id))); }
   /** Sędzia prowadzony przez scenkę: jego zamiar zamiast tego z SI. */
@@ -211,7 +213,7 @@ export class Przerwy {
   }
 
   // ——— przerwa na nawodnienie, rozmowa z sędzią ———
-  private chcePic = -1; private poPiciu = -1; private stali = new Map<string, [number, number, number, number]>(); /** kto trzyma bidon (rysuje obraz/ludzie3d.ts) */ readonly bidony = new Set<string>(); /** hala: kto ma w dłoni narzutkę i jaką (Przepis 3: zmiennik oddaje ją schodzącemu) */ readonly narzutki = new Map<string, string>(); private kolorNarzutki(sd: number): string { const K = ["#f4e51c", "#ff7a1f", "#39d353", "#ff4fa3", "#22c7e8"], h = Math.abs(Math.round(Math.sin((this.od.o.ziarno?.length ?? 3) * 7.1 + 3) * 1000)); return K[(h + sd * 2) % K.length]; }
+  private chcePic = -1; private poPiciu = -1; private stali = new Map<string, [number, number, number, number]>(); /** kto trzyma bidon (rysuje obraz/ludzie3d.ts) */ readonly bidony = new Set<string>(); /** hala: kto ma w dłoni narzutkę i jaką (Przepis 3: zmiennik oddaje ją schodzącemu) */ readonly narzutki = new Map<string, string>(); kolorNarzutki(sd: number): string { const K = ["#f4e51c", "#ff7a1f", "#39d353", "#ff4fa3", "#22c7e8"], h = Math.abs(Math.round(Math.sin((this.od.o.ziarno?.length ?? 3) * 7.1 + 3) * 1000)); return K[(h + sd * 2) % K.length]; }
   /** Upał: sędzia zarządza przerwę przy najbliższym zatrzymaniu gry. */ nawodnienie() { this.chcePic = this.od.t; }
   /** Drużyny przy swoich ławkach: trener tłumaczy w środku koła, zawodnicy piją; potem wszyscy wracają na miejsca. */
   private pijcie() {
