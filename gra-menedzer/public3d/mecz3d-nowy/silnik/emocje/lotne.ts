@@ -2,6 +2,7 @@
 // i dopiero gdy jest za linią, tamten wbiega (Przepisy Gry w Futsal 2025/26, art. 3 i 4; Przepisy Gry w Piłkę Plażową, art. 3 i 4). Schodzący siada na zwolnionym miejscu i może wrócić na boisko.
 // Ile stoi na boisku: futsal 7,2 min w pierwszej i 9,5 min w drugiej połowie (pomiar jednego meczu ligi stanowej São Paulo, repozytorium UNESP); plaża: MODEL (4 min — krótsze okresy, ciężki piasek).
 // Kto z zapisu ligi zaraz strzeli gola albo dostanie kartkę, jest wtedy na boisku: wchodzi wcześniej i nie schodzi.
+import { zaWczesnie } from "../gra/przepisyGry";
 import type { SkladOdgrywacza } from "../../../../src/ui/mecz3d/rdzen/odgrywacz";
 import { H, HX, HZ, type P2, type Strona } from "../gra/model";
 import { Los } from "../ruch/skladacz";
@@ -9,8 +10,8 @@ import type { Zaw } from "../gra/gra";
 import type { Czlowiek } from "../ludzie";
 import type { OdgrywaczGra } from "../odgrywaczGra";
 
-interface Lotna { sd: Strona; /** kogo zmienia: zawodnik z boiska */ z: Zaw; kto: SkladOdgrywacza; c: Czlowiek; i: number; etap: "podchodzi" | "czeka" | "schodzi"; od: number; pilna: boolean }
-/** co ile sekund obrazu najwyżej zmienia jedna drużyna i jak długo zmiennik czeka przy linii na dobrą chwilę */ const ODSTEP = [15, 26] as const, CZEKA = 16; /** najpierw czeka, aż schodzący sam znajdzie się blisko strefy [m]: wtedy drużyna krócej gra w czterech (9 s, potem schodzi skądkolwiek) */ const BLISKO = 13;
+interface Lotna { sd: Strona; /** kogo zmienia: zawodnik z boiska */ z: Zaw; kto: SkladOdgrywacza; c: Czlowiek; i: number; etap: "podchodzi" | "czeka" | "schodzi"; od: number; pilna: boolean; /** zmiennik wbiegnie, zanim kolega zejdzie (Przepis 3.7: kartka i wolny) */ zaWczesnie?: boolean }
+/** co ile sekund obrazu najwyżej zmienia jedna drużyna i jak długo zmiennik czeka przy linii na dobrą chwilę */ const ODSTEP = [15, 26] as const, CZEKA = 16; /** najpierw czeka, aż schodzący sam znajdzie się blisko strefy [m]: wtedy drużyna krócej gra w czterech (9 s, potem schodzi skądkolwiek) */ const BLISKO = 13; /** jak często zmiennik nie poczeka, aż kolega zejdzie: raz na kilkanaście meczów (MODEL) */ const ZA_WCZESNIE = 0.004;
 
 export class Lotne {
   private L: Lotna[] = []; private los: Los | null = null; private nast: [number, number] = [14, 20]; private krokT = 0; private okres = -1; /** od kiedy gra i ile wytrzyma [minuty meczu]; od kiedy siedzi */ private gra = new Map<string, { od: number; ile: number }>(); private siedzi = new Map<string, number>();
@@ -51,10 +52,10 @@ export class Lotne {
     const d = H(c.c.p[0] - x, c.c.p[1] - (HZ + 1.05)); if (q.etap !== "schodzi" && !c.cele.length && d > 0.6 && !P.emo.zlecenie(c.id)) { c.stan = "scenka"; c.poza = null; c.cele = [[x, HZ + 1.05]]; } /* radość po golu go odciągnęła: wraca do linii */
     if (q.etap === "podchodzi") { if (d < 0.5) { q.etap = "czeka"; q.od = t; P.narzutki.set(c.id, P.kolorNarzutki(q.sd)); } else if (t - q.od > 14) this.usun(q); return; }
     if (q.etap === "czeka") { c.patrz = [g.b.p[0] * f, g.b.p[2] * f]; if (P.mowia || P.wScence || g.faza === "gol" || !this.dobraChwila(q, t)) { if (t - q.od > CZEKA * (q.pilna ? 3 : 1)) this.usun(q); return; }
-      q.etap = "schodzi"; q.od = t; od.ustawGest(z.id, "rekaWGorze", t, t + 0.8); c.gest = "machaReka"; c.gestDo = t + 1.1; c.patrz = [z.c.p[0] * f, z.c.p[1] * f]; const dom: P2 = c.dom ? [c.dom[0], c.dom[1]] : [x, HZ + 2.4]; P.zbiega(z, [[x * f, f * (HZ - 0.15)], [(x + Math.sign(x) * 0.75) * f, f * (HZ + 1.25)], [dom[0] * f, f * (dom[1] - 0.95)]], 5.4); return; }
+      q.etap = "schodzi"; q.od = t; q.zaWczesnie = los.n() < ZA_WCZESNIE && g.faza === "gra" && (!g.scen || g.zolteLigi[q.sd] > 0) /* kartki w hali i na plaży są tylko te z zapisu ligi */; od.ustawGest(z.id, "rekaWGorze", t, t + 0.8); c.gest = "machaReka"; c.gestDo = t + 1.1; c.patrz = [z.c.p[0] * f, z.c.p[1] * f]; const dom: P2 = c.dom ? [c.dom[0], c.dom[1]] : [x, HZ + 2.4]; P.zbiega(z, [[x * f, f * (HZ - 0.15)], [(x + Math.sign(x) * 0.75) * f, f * (HZ + 1.25)], [dom[0] * f, f * (dom[1] - 0.95)]], 5.4); return; }
     /* schodzi: podaje rękę po znacznik, a gdy jest cały za linią, zmiennik wbiega */ const yz = z.c.p[1] * f, blisko = H(z.c.p[0] * f - c.c.p[0], yz - c.c.p[1]); c.patrz = [z.c.p[0] * f, z.c.p[1] * f];
     if (blisko < 1.6 && P.narzutki.has(c.id)) { const k = P.narzutki.get(c.id)!; P.podajeDalej(c, z, 0.42); P.narzutki.delete(c.id); P.narzutki.set(z.id, k); }
-    if (yz > HZ + 0.12 && !P.narzutki.has(c.id)) { this.wchodzi(q, los, min); } else if (t - q.od > 9) { /* nie zdążył zejść (faul, kartka) — wszystko wraca */ P.zawroc(z.id); z.poza = false; od.ciala.set(z.id, z.c); this.usun(q); }
+    if (q.zaWczesnie && g.faza === "gra" && yz > HZ - 3.2 && yz < HZ - 0.5) { const w = this.wchodzi(q, los, min); zaWczesnie(g, w); P.narzutki.delete(c.id); } else if (yz > HZ + 0.12 && !P.narzutki.has(c.id)) { this.wchodzi(q, los, min); } else if (t - q.od > 9) { /* nie zdążył zejść (faul, kartka) — wszystko wraca */ P.zawroc(z.id); z.poza = false; od.ciala.set(z.id, z.c); this.usun(q); }
   }
   /** Chwila, w której drużyna może na moment zostać bez jednego zawodnika: ma piłkę i nie przy własnym polu albo gra stoi, a schodzący nie jest przy piłce. */
   private dobraChwila(q: Lotna, t: number): boolean {
@@ -62,9 +63,9 @@ export class Lotne {
     return g.faza === "gra" && !g.strzal && (g.posiada === q.sd ? b[0] * kier > -HX * 0.55 : t - q.od > CZEKA * 0.6 && b[0] * kier > HX * 0.25);
   }
   /** Zmiennik staje się zawodnikiem na boisku, a schodzący — kimś z ławki. Nikt nie powstaje od nowa: to te same dwie postacie. */
-  private wchodzi(q: Lotna, los: Los, min: number): void {
+  private wchodzi(q: Lotna, los: Los, min: number): Zaw {
     const od = this.od, f = od.f, z = q.z, c = q.c, L = od.ludzie, m = this.miejsceKogo(z.id), dom: P2 = c.dom ? [c.dom[0], c.dom[1]] : [c.c.p[0], HZ + 2.4]; L.osoby.delete(c.id); const w = od.zLawki(q.kto, [c.c.p[0] * f, c.c.p[1] * f], [c.c.h[0] * f, c.c.h[1] * f]); this.przejmij(z, w); if (m === w.id) this.zamiast.delete(m); else this.zamiast.set(m, w.id);
-    w.c.v = [0, -f * 1.8]; this.nowyCzas(w.id, min, los); this.siedzi.set(z.id, min); L.zamienMiejsce(c.id, z.id); this.L.splice(this.L.indexOf(q), 1); this.ile[q.sd]++; this.pozegnaj.push({ z, dom, od: od.t });
+    w.c.v = [0, -f * 1.8]; this.nowyCzas(w.id, min, los); this.siedzi.set(z.id, min); L.zamienMiejsce(c.id, z.id); this.L.splice(this.L.indexOf(q), 1); this.ile[q.sd]++; this.pozegnaj.push({ z, dom, od: od.t }); return w;
   }
   /** schodzący, którzy jeszcze idą do ławki: gdy są za linią, siadają jak wszyscy na ławce */ private pozegnaj: { z: Zaw; dom: P2; od: number }[] = [];
   private doLawki(): void { const od = this.od, f = od.f; for (const id of od.przerwy.narzutki.keys()) if (od.ludzie.osoby.get(id)?.stan === "siedzi" && !this.zajety(id)) od.przerwy.narzutki.delete(id); /* usiadł i założył znacznik */ for (const q of [...this.pozegnaj]) { const c = q.z.c; if (q.z.poza && c.p[1] * f < HZ + 0.9 && od.t - q.od < 4) continue; this.pozegnaj.splice(this.pozegnaj.indexOf(q), 1); if (!q.z.poza) continue; od.przerwy.zawroc(q.z.id); od.ciala.delete(q.z.id); od.ludzie.dosiada(q.z.id, q.z.sd, q.dom, [c.p[0] * f, c.p[1] * f], [c.h[0] * f, c.h[1] * f], [c.v[0] * f, c.v[1] * f]); } }

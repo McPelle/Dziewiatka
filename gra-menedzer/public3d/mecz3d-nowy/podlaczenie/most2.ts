@@ -1,5 +1,6 @@
 // Most sceny MeczGrany3D z nowym silnikiem: te same funkcje co src/ui/mecz3d/most.ts, ale odgrywaczMeczu daje silnik grywalny.
 // Podstawiany za "./most" przy budowaniu (narzedzia/buduj.mjs); w grze — jeden warunek w most.ts (DO_PODPIECIA.md).
+import { opiekaPoFaulu, zdjecieKoszulki } from "../../../src/engine/przepisyIfab/sytuacje";
 import * as most from "../../../src/ui/mecz3d/most";
 import { tempoGoli, type MeczLive } from "../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../src/engine/types";
@@ -49,6 +50,9 @@ export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Opcje = {}): Odgrywac
     tempo: () => tempoGoli(s, m), styl: (sd) => stylDruzyny(s, m, sd), wymiana: () => paryWymiany(m.poziom, { derby: m.derby || m.bezp?.derby, mlodziez: !!m.juniorzy, fifa: /mistrzostwa świata|mundial/i.test(m.puchar?.nazwa ?? "") }),
     ceremonia: () => { try { if (m.akcjeKibicow?.some((q) => /minuta ciszy/.test(q.tekst))) return { typ: "cisza" }; const li = !m.puchar && m.poziom === 1 ? s.ligi[0] : null; if (!li) return null; const [a, b] = tabelaLigi(s, li); if (!a || !b || a.m < 20 || a.pkt - b.pkt <= 3 * (li.terminarz.length - b.m)) return null; return a.klubId === m.dom.klubId ? { typ: "szpaler", mistrz: 0 } : a.klubId === m.gosc.klubId ? { typ: "szpaler", mistrz: 1 } : null; } catch { return null; } },
     debiut: (id) => { const z = s.zawodnicy[id]; if (!z || (z.mecze ?? 0) > 0 || (m as { towarzyski?: unknown; tylkoSparing?: unknown }).towarzyski) return null; const K = z.kariera ?? [], tu = K.find((k) => k.do === null), razem = K.reduce((a, k) => a + (k.bezStat ? 1 : k.mecze ?? 0), 0); return razem === 0 && z.wiek <= 21 ? "DEBIUT W SENIORACH" : tu && !tu.bezStat && (tu.mecze ?? 0) === 0 ? "DEBIUT W KLUBIE" : null; },
+    varMeczu: () => !!m.var,
+    opieka: (kto) => opiekaPoFaulu(`ifab|l53|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${m.polowa}|${m.min}|${kto}`, "zywo", { kartka: false, bramkarz: false })?.schodzi ?? false,
+    koszulka: (kto) => zdjecieKoszulki(`ifab|kosz|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${kto}|${Math.max(1, m.polowa === 1 ? Math.min(45, m.min) : m.polowa === 3 ? Math.min(105, m.min) : m.polowa === 4 ? Math.min(120, m.min) : m.min)}`),
     cieszynka: (kto, klucz) => { const z = s.zawodnicy[kto]; try { return z ? cieszynkaNaGol(z, { wazny: false, klucz: `${m.dom.klubId}|${m.gosc.klubId}|${klucz}` }).id3d : 0; } catch { return 0; } },
     emocje: (id) => { const z = s.zawodnicy[id]; if (!z) return null; const rywal = z.klubId === m.dom.klubId ? m.gosc.klubId : m.dom.klubId; let typ = -1; try { typ = cieszynkaNaGol(z, { wazny: false, klucz: "ulubiona" }).id3d; } catch { /* bez ulubionej */ } return { nrGola: (z.goleKariera ?? 0) + (z.gole ?? 0), ulubiony: ["wyskokPiesc", "wyskok", undefined, "slizgKolana", "kolyska", "stoiDumnie"][typ], bylyKlub: (z.kariera ?? []).some((k) => (k as { klubId?: string }).klubId === rywal), lider: !!z.cechy?.some((q) => /lider|kapitan/i.test(String(q))) }; } });
   podlaczBoisko(m, od); (globalThis as unknown as { __boisko: OdgrywaczGra }).__boisko = od; // testy i pomiary

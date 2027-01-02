@@ -1,0 +1,59 @@
+// TEST STAŁY: rzut w samej końcówce części gry — karny (11, hala, plaża), rzut z 10 m (hala), rzut wolny (plaża); każda część gry i dogrywka. Bez obrazu, na prawdziwym odgrywaczu: to on decyduje, kiedy część gry się kończy.
+// Przepisy: IFAB 7.4 i 14.1; Futsal Laws of the Game 2025/26, 7; Beach Soccer Laws of the Game 2024/25, 7 i 13. Uruchamia: test-koncowki.mjs.
+import { Los } from "../silnik/gra/model";
+import { OdgrywaczGra, type OpcjeGry } from "../silnik/odgrywaczGra";
+import { ustawDyscypline } from "../../../src/ui/mecz3d/rdzen/stale";
+export type D = "11" | "futsal" | "plaza"; type Str = 0 | 1;
+const S11 = ["BR", "LO", "SO", "SO", "PO", "SP", "SP", "OP", "LS", "PS", "NAP"], S5 = ["BR", "SO", "LP", "PP", "NAP"];
+const WYM = { futsal: { boisko: { dl: 40, sz: 20 }, bramka: { szer: 3, wys: 2, slupek: 0.08, glebokosc: 1 }, linie: { karne: 6, bramkowe: 0, punktKarny: 6, kolo: 3 }, pilka: { obwod: 0.63, masa: 0.42 } }, plaza: { boisko: { dl: 36, sz: 27 }, bramka: { szer: 5.5, wys: 2.2, slupek: 0.11, glebokosc: 1.5 }, linie: { karne: 9, bramkowe: 0, punktKarny: 9, kolo: 0 }, pilka: { obwod: 0.69, masa: 0.42 } } };
+/** części gry: okres, połowa w zapisie, minuta, w której się kończą, doliczone */ const OKR: Record<D, { nazwa: string; okr: number; polowa: number; kon: number; dol: number }[]> = {
+  "11": [{ nazwa: "1. połowa", okr: 1, polowa: 1, kon: 45, dol: 2 }, { nazwa: "2. połowa", okr: 2, polowa: 2, kon: 90, dol: 3 }, { nazwa: "dogrywka 1", okr: 3, polowa: 3, kon: 105, dol: 1 }, { nazwa: "dogrywka 2", okr: 4, polowa: 4, kon: 120, dol: 2 }],
+  futsal: [{ nazwa: "1. połowa", okr: 1, polowa: 1, kon: 20, dol: 0 }, { nazwa: "2. połowa", okr: 2, polowa: 2, kon: 40, dol: 0 }, { nazwa: "dogrywka 1", okr: 3, polowa: 3, kon: 45, dol: 0 }, { nazwa: "dogrywka 2", okr: 4, polowa: 4, kon: 50, dol: 0 }],
+  plaza: [{ nazwa: "1. tercja", okr: 1, polowa: 1, kon: 12, dol: 0 }, { nazwa: "2. tercja", okr: 2, polowa: 2, kon: 24, dol: 0 }, { nazwa: "3. tercja", okr: 3, polowa: 2, kon: 36, dol: 0 }, { nazwa: "dogrywka", okr: 4, polowa: 3, kon: 39, dol: 0 }],
+};
+interface Dost { m: Record<string, unknown> & { min: number; polowa: number; koniec: boolean }; okr: number }
+export function mecz(d: D, nr: number, minuty = 3): { od: OdgrywaczGra; x: Dost } {
+  ustawDyscypline((d === "11" ? null : WYM[d]) as never); const S = d === "11" ? S11 : S5, los = new Los(5100 + nr), druzyna = (s: number) => ({ klubId: `k${s}`, naBoisku: S.map((_, j) => `${s}-${j}`), start: S.map((_, j) => `${s}-${j}`), lawka: Array.from({ length: d === "11" ? 9 : 7 }, (_, j) => `${s}-r${j}`), opaska: `${s}-${S.length - 2}`, zmianyLog: [] as unknown[], zolte: [] as string[], taktyka: {} });
+  const m = { gd: 0, gg: 0, min: 1, polowa: 1, dolicz: [2, 3], dolDog: [1, 2], koniec: false, dom: druzyna(0), gosc: druzyna(1), zdarzenia: [], zmianyLog: [], akcjeKibicow: [], urazy: [], statystyki: {}, poziom: 1, moja: 0, oceny: {} } as unknown as Dost["m"], x: Dost = { m, okr: 1 };
+  const dane: OpcjeGry["dane"] = (id) => { const l = new Los(Number(id.replace(/\D/g, "")) * 7 + nr * 31 + 3), w: Record<string, number> = {}; return { nazwisko: `Z${id}`, numer: 1 + Number(id.split("-")[1].replace("r", "")), wzrost: 176 + l.n() * 16, lewa: los.n() < 0.2, slaba: 3, kondycja: 82, br: id.endsWith("-0") || id.endsWith("-r0"), u: new Proxy(w, { get: (o, k: string) => (o[k] ??= 62 + l.g() * 10) }) as never }; };
+  const od = new OdgrywaczGra({ ziarno: `kk${nr}`, m: m as never, dane, sloty: () => ([0, 1] as const).flatMap((sd) => S.map((slot, j) => ({ id: `${sd}-${j}`, sd, slot: slot as never, bramkarz: j === 0, profil: { masa: 74, wzrost: 180, szyb: 65, przysp: 65, zwin: 65, sila: 65, rown: 65, wytrz: 65, skocz: 65 } as never }))), kondycja: () => 85, minuty, poziom: 1, emocje: () => null, cieszynka: () => 0, ...(d === "11" ? {} : { mala: { dysc: d, okres: () => x.okr, zmiennicy: () => [] } as never }) });
+  od.nagrywaj = true; return { od, x };
+}
+const DT = 1 / 60, wej = (klucz: string, g: [number, number] = [0, 0]) => ({ sek: [], klucz, delta: { strz: [0, 0], faule: [0, 0], gole: g }, kartki: [] }) as never;
+/** ustawia mecz na koniec wybranej części gry i gra parę sekund */
+function ustaw(d: D, nr: number, o: (typeof OKR)[D][number]): { od: OdgrywaczGra; x: Dost } { const { od, x } = mecz(d, nr), g = od.g, kon = o.kon + o.dol; x.okr = o.okr; x.m.polowa = o.polowa; x.m.min = d === "11" ? o.kon : o.kon; od.minuta(wej(`a${nr}`)); for (let n = 0; n < 60 * 25; n++) { if (g.zegar > (kon - 0.4) * 60) g.zegar = (kon - 0.9) * 60; od.krok(DT); od.zdarzenia.length = 0; if (n > 420 && (g.faza as string) === "gra" && g.wl) break; } x.m.min = kon; (od as unknown as { minutaDo: number }).minutaDo = kon; return { od, x }; }
+export interface Wiersz { n: number; kop: number; gole: number; obr: number; poza: number; policz: number; dobitka: number; koniec: number; nast: number; opozn: number; max: number; ucieto: number; bledy: string[] }
+/** karny przyznany `przed` sekund przed końcem (ujemne: już po czasie) */
+export function karny(d: D, o: (typeof OKR)[D][number], ile: number, przed: number, jak: "karny" | "10 m" | "wolny", liga?: [number, number], zepsuty = false): Wiersz {
+  const R: Wiersz = { n: 0, kop: 0, gole: 0, obr: 0, poza: 0, policz: 0, dobitka: 0, koniec: 0, nast: 0, opozn: 0, max: 0, ucieto: 0, bledy: [] };
+  for (let nr = 1; nr <= ile; nr++) {
+    const { od, x } = ustaw(d, nr, o), g = od.g, kon = (o.kon + o.dol) * 60, sd = (nr % 2) as Str, k = g.dr[sd].kier, HX = d === "11" ? 52.5 : d === "futsal" ? 20 : 18, KAR = jak === "10 m" ? 10 : d === "11" ? 11 : d === "futsal" ? 6 : 9, bl = (t: string) => R.bledy.push(`${o.nazwa} nr ${nr}: ${t}`);
+    g.zegar = kon - przed; g.faza = "gra" as never; if (d !== "11") (g as unknown as { scen: unknown }).scen = liga ? { gole: sd ? [liga[1], liga[0]] : [...liga], kto: [[], []], od: [od.t, od.t], min: od.t } : null; const go0 = g.dr[sd].gole, goR = g.dr[1 - sd].gole; R.n++;
+    const typ = jak === "wolny" ? "wolny" as const : "karny" as const; g.przerwa(typ, sd, k * (HX - (jak === "wolny" ? 13 : KAR)), jak === "wolny" ? 3 : 0, 1.3); if (zepsuty) { const q = g as unknown as Record<string, unknown>; q[d === "11" ? "czekajNaWznowienie" : "czekaj"] = () => {}; q.czekajNaWznowienie = () => {}; q.wznawia = () => {}; }
+    let kop = -1, kto: unknown = null, wyn = "", tW = -1, tK = -1, golPo = 0; const t0 = od.t;
+    for (let n = 0; n < 60 * 200; n++) {
+      const w0 = (g.wzn as { typ?: string } | null)?.typ; od.krok(DT); od.zdarzenia.length = 0; const fz = g.faza as string; if (zepsuty && g.wzn) (g.wzn as unknown as { zwleka: boolean }).zwleka = true;
+      if (w0 === typ && fz === "gra" && g.zWzn?.typ === typ && g.tKop === g.zWzn.t && kop !== g.tKop) { kop = g.tKop; kto = g.ost; wyn = ""; }
+      if (kop >= 0 && !wyn) { const b = g.b.v; if (fz === "gol") wyn = "gol"; else if (fz === "stop" && (g.nast?.typ === "karny" || (d === "plaza" && g.nast?.typ === "wolny" && g.nast.sd === sd))) kop = -2; else if (fz === "stop" || fz === "wznowienie") wyn = "poza"; else if (g.trzyma) wyn = "obrona"; else if (g.ost && g.ost !== kto && !(g.ost.br && g.ost.sd !== sd)) wyn = "dobitka"; else if (g.wl) wyn = "dobitka"; else if (Math.hypot(b[0], b[1], b[2]) < 0.3) wyn = "stoi"; if (wyn) tW = od.t; }
+      else if (wyn && wyn !== "gol" && fz === "gol") golPo = 1;
+      const pil = od.pilne(); if (od.gotowa) { if (pil) { od.minuta(wej(`p${n}`)); continue; } tK = od.t; break; }
+    }
+    if (kop > 0) R.kop++; if (wyn === "gol") { R.gole++; if (g.dr[sd].gole - go0 === 1 && g.dr[1 - sd].gole === goR) R.policz++; else bl(`gol niepoliczony (${g.dr[sd].gole - go0})`); } else if (wyn) { if (wyn === "obrona" || wyn === "dobitka") R.obr++; else R.poza++; if (g.dr[sd].gole !== go0) { R.dobitka++; if (!liga && przed < 1) bl("gol z dobitki po czasie"); } } void golPo; if (!wyn && !zepsuty) { R.ucieto++; bl(`przerwany: kopnięty ${kop > 0}, faza ${g.faza}`); }
+    if (tK >= 0) { R.koniec++; const op = tK - (tW >= 0 ? tW : t0); R.opozn += op; R.max = Math.max(R.max, op); } else bl("część gry się nie skończyła");
+    // następna część gry (albo koniec meczu) zaczyna się normalnie
+    const L = OKR[d], i = L.indexOf(o), nx = L[i + 1]; if (tK >= 0 && nx) { x.okr = nx.okr; x.m.polowa = nx.polowa; x.m.min = d === "11" ? o.kon : o.kon + 1; (g as unknown as { scen: unknown }).scen = null; od.minuta(wej(`b${nr}`)); if (!zepsuty) { for (let n = 0; n < 60 * 14; n++) { od.krok(DT); od.zdarzenia.length = 0; } if (g.zegar > o.kon * 60 && (["gra", "stop", "wznowienie", "gol"] as string[]).includes(g.faza)) R.nast++; else bl(`następna część nie ruszyła: faza ${g.faza}, zegar ${g.zegar.toFixed(0)}`); } } else if (!nx) R.nast++;
+  }
+  return R;
+}
+const pisz = (o: string, R: Wiersz) => { console.log(`   ${o.padEnd(44)} ${R.n}: kopnięte ${R.kop}, gol ${R.gole} (policzone ${R.policz}), bramkarz ${R.obr}, obok ${R.poza}, ucięte ${R.ucieto}, gol z dobitki ${R.dobitka}, koniec części ${R.koniec} śr. ${(R.opozn / Math.max(1, R.koniec)).toFixed(1)} s po karnym (najdłużej ${R.max.toFixed(1)}), następna rusza ${R.nast}${R.bledy.length ? `\n      ✗ ${R.bledy.slice(0, 3).join("; ")}` : ""}`); return R.bledy.length; };
+export function test(d: D, ile: number, co = "wszystko"): number {
+  let zle = 0; console.log(`== ${d}`);
+  for (const o of OKR[d]) for (const jak of d === "futsal" ? (["karny", "10 m"] as const) : d === "plaza" ? (["karny", "wolny"] as const) : (["karny"] as const)) { zle += pisz(`${o.nazwa} · ${jak} · 1 s przed końcem`, karny(d, o, ile, 1, jak)); if (co === "wszystko") zle += pisz(`${o.nazwa} · ${jak} · już po czasie`, karny(d, o, ile, -2, jak)); }
+  if (d !== "11") { const o = OKR[d][1]; zle += pisz("liga: nie ma już goli", karny(d, o, ile, -2, "karny", [0, 0])); zle += pisz("liga: zaległy gol tej drużyny", karny(d, o, ile, -2, "karny", [1, 0])); }
+  { const O = console.warn, W: string[] = []; console.warn = (...a: unknown[]) => { W.push(a.join(" ")); }; const R = karny(d, OKR[d][0], 2, -2, "karny", undefined, true); console.warn = O; console.log(`   karny, którego nikt nie kopie: część gry skończona ${R.koniec} z ${R.n} po ${(R.opozn / Math.max(1, R.koniec)).toFixed(0)} s (kopnięte ${R.kop}), dziennik: ${W[0] ?? "—"}`); if (R.koniec !== R.n || !W.length || R.kop) zle++; }
+  console.log(zle ? `   ✗ ${zle} uwag` : "   ✓ wszystko zgodnie z przepisami"); return zle;
+}
+/** zwykłe mecze: gole, długość części gry i stan zegara przy końcu (porównanie przed i po poprawce na tych samych ziarnach) */
+export function mecze(d: D, od0: number, ile: number, minuty: number): { nr: number; gole: [number, number]; czesci: { kroki: number; zegar: number }[]; karne: number }[] {
+  return Array.from({ length: ile }, (_, q) => { const nr = od0 + q, { od, x } = mecz(d, nr, minuty), g = od.g, lg = new Los(7000 + nr), goleMinuty = (): [number, number] => (d === "11" ? [0, 0] : [0, 1].map(() => +(lg.n() < (d === "futsal" ? 3.5 / 40 : 4.7 / 36))) as [number, number]) /* hala i plaża: gole z zapisu ligi */, W: { kroki: number; zegar: number }[] = []; let karne = 0; for (const o of OKR[d].slice(0, d === "plaza" ? 3 : 2)) { x.okr = o.okr; x.m.polowa = o.polowa; const p0 = d === "11" ? (o.polowa === 1 ? 0 : 45) : o.kon - (d === "futsal" ? 20 : 12), kon = o.kon + o.dol; x.m.min = d === "11" ? p0 : p0 + 1; od.minuta(wej(`n${o.okr}`)); if (d === "11") { x.m.min = p0 + 1; od.minuta(wej(`n${o.okr}b`)); } let n = 0, pk = false; for (; n < 60 * 1800; n++) { od.krok(DT); od.zdarzenia.length = 0; const kar = (g.nast?.typ ?? g.wzn?.typ) === "karny" && (g.faza as string) !== "gra"; if (kar && !pk) karne++; pk = kar; if (od.gotowa) { if (od.pilne()) { od.minuta(wej(`p${n}`)); continue; } if (x.m.min >= kon) break; x.m.min++; od.minuta(wej(`m${x.m.min}`, goleMinuty())); } } W.push({ kroki: n, zegar: +g.zegar.toFixed(1) }); } return { nr, gole: [g.dr[0].gole, g.dr[1].gole], czesci: W, karne }; });
+}
