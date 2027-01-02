@@ -41,7 +41,8 @@ import { haszOsoby, klatkaRig } from "../pilkarzModel";
 import { wypalKsztaltLod } from "../lodKsztalt";
 import { postacOsoby, postacZUbioru } from "../osoby3d";
 import { rzadSektora } from "../otoczenieMeczu/plotnaMlyna";
-import { GESTY_STEWARDA, ruchVip } from "../otoczenieMeczu/gestyVip";
+import { obserwuje } from "../zyweOczy";
+import { GESTY_POLICJANTA, GESTY_STEWARDA, ruchVip } from "../otoczenieMeczu/gestyVip";
 import { uniformyTlumu, uproscMaterialy } from "../stadion3d";
 import { pogodaUbioruMeczu } from "../pogodaSwiatlo/plan";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "../realizm3d/lawkaMeczu3d";
@@ -228,7 +229,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   }
 
   // służby: stewardzi parami wzdłuż czterech stron boiska (kierownik ochrony i stewardzi z etatu klubu — trwałe osoby)
-  const stewardzi: { o: Osoba; baza: THREE.Vector3; ry: number }[] = [], /** JL1: ruch rąk stewarda z bliska */ ruchSt = new Map<Osoba, { nr: number; f: ReturnType<typeof ruchVip> | null }>();
+  const stewardzi: { o: Osoba; baza: THREE.Vector3; ry: number }[] = [], /** JL1: ruch rąk stewarda z bliska */ ruchSt = new Map<Osoba, { nr: number; f: ReturnType<typeof ruchVip> | null; z: typeof GESTY_STEWARDA }>();
   const ileSt = otoP.sluzby.ile;
   const obsada = Array.from({ length: ileSt }, (_, i) => postacSwiata(s, m.dom.klubId, i === 0 ? "kierownikOchrony" : "steward", i === 0 ? 0 : i - 1, { rola: "porzadkowy", kontekst: m.dom.klubId, nr: i, osoba: `steward-${m.dom.klubId}-${i}` }));
   const kolejnosc = (() => { try { const t = obsada.map((o) => parametryTwarzy({ dna: o.dna, seed: o.osoba, rola: "steward" })); return ulozParami(ileSt, (a, b) => podobni(t[a], t[b])); } catch { return obsada.map((_, i) => i); } })(); // para obok siebie nie wygląda jak bliźniacy
@@ -240,7 +241,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const idS = os.osoba ?? `steward-${m.dom.klubId}-${i}`, wS = { ...wOs, kamizelka: otoP.sluzby.kolory[i % 2] } as WarunkiOsoby;
     // pełny profil: z bliska postać (głowa, twarz, kamizelka z ubioru osoby — jak Mecz3D), z daleka sylwetka; lekki — sama sylwetka
     const o = dodaj({ x, z, ry, ...kolUbioru(otoP.sluzby.rodzaj, idS, wS) }, () => postacOsoby(otoP.sluzby.rodzaj, idS, wS, { dna: os.dna, budowa: os.budowa, seed: 300 + kolejnosc[i], lekka: lekki, lod: 2 } as never, false), { karta: (roz) => akredytacjaMediowSluzb(idS, "steward", roz) });
-    stewardzi.push({ o, baza: new THREE.Vector3(x, 0, z), ry }); ruchSt.set(o, { nr: i, f: null });
+    stewardzi.push({ o, baza: new THREE.Vector3(x, 0, z), ry }); ruchSt.set(o, { nr: i, f: null, z: GESTY_STEWARDA });
   }
   // PK35: gdzie naprawdę siedzą goście (sektor w stadionie 3D) — tam stoi policja i prowadzący gości
   const rzG = !pusto && d.sektorGosci && !m.zgodaMecz ? rzadSektora(stadion, true, DL, SZ) : null;
@@ -253,7 +254,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const idP = os.osoba ?? `policja-${idM}-${i}`, wP = { ...wOs, tarcze: otoP.policja.tarcze } as WarunkiOsoby;
     // 2.2.0: z bliska postać w pełnym rynsztunku (rynsztunek3d), z daleka sylwetka
     policja.push({ o: dodaj({ x, z, ry: ryP, ...kolUbioru("policjant", idP, wP) }, () => { const p = postacOsoby("policjant", idP, wP, { dna: os.dna, budowa: os.budowa, seed: 500 + i, lekka: lekki, lod: 2 } as never, false);
-      p.g.userData.postawa = postawa; return p; }, { karta: (roz) => akredytacjaMediowSluzb(idP, "policja", roz) }), baza: new THREE.Vector3(x, 0, z), ry: ryP });
+      p.g.userData.postawa = postawa; return p; }, { karta: (roz) => akredytacjaMediowSluzb(idP, "policja", roz) }), baza: new THREE.Vector3(x, 0, z), ry: ryP }); if (!otoP.policja.tarcze) ruchSt.set(policja[policja.length - 1].o, { nr: i, f: null, z: GESTY_POLICJANTA });
   }
   for (let i = 0; i < otoP.ratownicy; i++) { const x = (i % 2 ? 1 : -1) * (DL / 2 + 3.2), z = (i < 2 ? 1 : -1) * (SZ / 2 + 3.4); dodaj({ x, z, ry: Math.atan2(-x, -z), ...kolUbioru("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs) }, () => postacOsoby("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs, { dna: postacMeczu(s, m.dom.klubId, "ratownik", i).dna, seed: 600 + i, lekka: lekki, lod: 2 } as never, false), { karta: (roz) => akredytacjaMediowSluzb(`ratownik-${m.dom.klubId}-${i}`, "ratownik", roz) }); } // 2.2.0: z bliska postać
   // fotoreporterzy za bramkami (fotoreporter lokalnej gazety — ta sama osoba co sezon), podający piłki wg szczebla
@@ -387,14 +388,15 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       if ((klatkaNr % 10 === 0 || skok) && !tylkoSylwetki) for (const o of postacie) { const dal = o.p!.g.position.distanceToSquared(kam) > progLod * progLod; if (dal !== o.dal) { o.dal = dal; pokazOsobe(o); }
         if (!dal && o.p!.g.visible) lodPostaci(o.p!, kam, kamera, o.wierzch); }
       // EM1: stewardzi i ochrona patrzą na trybuny; po golu gospodarzy część najwyżej lekko się uśmiechnie (policja nigdy)
-      if (klatkaNr % 15 === 0) { const R = REAKCJE_TERAZ[0], tR = R ? uniformyTlumu().uCzas.value - R.od : 0; stewardzi.forEach(({ o }, i) => { const p = o.p; if (!p?.g.visible) return; { const ts = performance.now() / 1000 / (1.7 + ((i * 0.618) % 1) * 1.9) + i * 0.37, kr = Math.floor(ts), f = (x: number) => x - Math.floor(x); p.twarzM?.zywa?.wymusWzrok({ yaw: (f(kr * 0.618 + i * 0.37) - 0.5) * 0.95, pitch: (f(kr * 0.377 + i * 0.71) - 0.25) * 0.34 }); } /* JL1: oczy chodzą po trybunie, każdy w swoim rytmie */ const u = reakcjaRoli(i ? "steward" : "ochrona", R?.r ?? null, ((i + 1) * 0.618) % 1, tR).usmiech; if (Math.abs(u - ((p.g.userData.usmiechSl as number | undefined) ?? 0)) > 0.02) { p.g.userData.usmiechSl = u; lekkiUsmiech(p, u); } }); }
+      if (klatkaNr % 15 === 7) policja.forEach(({ o }, i) => { if (o.p?.g.visible) obserwuje(o.p, i + 40); });
+      if (klatkaNr % 15 === 0) { const R = REAKCJE_TERAZ[0], tR = R ? uniformyTlumu().uCzas.value - R.od : 0; stewardzi.forEach(({ o }, i) => { const p = o.p; if (!p?.g.visible) return; obserwuje(p, i); /* JL1: oczy chodzą po trybunie, każdy w swoim rytmie */ const u = reakcjaRoli(i ? "steward" : "ochrona", R?.r ?? null, ((i + 1) * 0.618) % 1, tR).usmiech; if (Math.abs(u - ((p.g.userData.usmiechSl as number | undefined) ?? 0)) > 0.02) { p.g.userData.usmiechSl = u; lekkiUsmiech(p, u); } }); }
       // animacja: lekki oddech i maniery — po kolei 3 postacie na klatkę (pozostałe stoją w ostatniej pozie)
       for (const o of postacie) o.akum += dt;
       for (let n = 0; n < Math.min(3, postacie.length); n++) {
         const o = postacie[kolej++ % postacie.length], p = o.p!; if (!p.g.visible || (o.nr && rozgrzewkaStart)) { o.akum = 0; continue; } // rozgrzewka animowana wyżej (trucht)
         if (o === tabO) { o.akum = 0; continue; } // kierownik z tabliczką — niżej, co klatkę
         if (o.siedzi) { p.poza = o.pozaS ?? "siedzi"; p.pozaT = 1; } else if (p.g.userData.postawa) { p.poza = p.g.userData.postawa as Postac["poza"]; p.pozaT = 1; } // kordon: każdy stoi inaczej
-        { const rS = ruchSt.get(o); if (rS) { const blisko = !rozproszeni && !lekki && p.g.userData.lodAkt === 0; if (blisko) { rS.f ??= ruchVip(p, rS.nr, null, 0, GESTY_STEWARDA); rS.f(reakcjaRoli("steward", null, 0, 0), performance.now() / 1000, Math.min(0.5, o.akum), true); } else rS.f?.(null, 0, 0, true); } }
+        { const rS = ruchSt.get(o); if (rS) { const blisko = !rozproszeni && !lekki && p.g.userData.lodAkt === 0; if (blisko) { rS.f ??= ruchVip(p, rS.nr, null, 0, rS.z); rS.f(reakcjaRoli("steward", null, 0, 0), performance.now() / 1000, Math.min(0.5, o.akum), true); } else rS.f?.(null, 0, 0, true); } }
         animuj(p, 0, Math.min(0.5, o.akum)); o.akum = 0; if (o.y0) p.g.position.y = o.y0; rekiFoto(o);
       }
       if (tabO) { tabT -= dt; const p = tabO.p; tabR.obj.visible = tabT > 0; if (p?.g.visible) { p.poza = tabT > 0 ? "trzymaSzal" : "stoi"; p.pozaT = 0.2; animuj(p, 0, dt); } if (tabT <= 0) tabO = undefined; } // tabliczka nad głową

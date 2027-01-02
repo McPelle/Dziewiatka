@@ -13,13 +13,16 @@ import { animuj, gestZgiety, stworzPostac, type Postac } from "../zawodnik3d";
 import { zbudujSprzetRealizacji, ZA_KAMERA } from "../sprzetRealizacji3d";
 import { OBNIZENIE_KLECZACEGO, rekiFotoreportera, rodzajStanowiska, stanowiskoFotoreportera } from "../otoczenieMeczu/sceneria3d";
 import { lodPostaci } from "./ludzie";
+import { reakcjaRoli } from "../../../engine/generatorKibicow/reakcje";
+import { GESTY_STEWARDA, ruchVip } from "../otoczenieMeczu/gestyVip";
+import { obserwuje, wzrokPostaci } from "../zyweOczy";
 import { planObslugiHali } from "./planHali";
 import { barwyKlubu } from "../../../data/barwy";
 import { osobaPilota, pilot3d, type Pilot3D } from "../otoczenieMeczu/pilot3d";
 import { planPilota } from "../otoczenieMeczu/pilotPlan";
 import { U_WZROK } from "../zasoby/kibic3d";
 
-interface Os { p: Postac; rodzaj: "steward" | "foto" | "operator"; y: number; akum: number }
+interface Os { ruch?: ReturnType<typeof ruchVip>; p: Postac; rodzaj: "steward" | "foto" | "operator"; y: number; akum: number }
 export interface LudzieHali { kroki: (() => void)[]; klatka: (dt: number, kamera: THREE.Camera, pilka?: THREE.Vector3) => void; /** SW5: pokaz spadochroniarza — tylko plaża i tylko przed pierwszym gwizdkiem */ przed: (t: number, dt: number, kamera: THREE.Camera) => void; koniecPokazu: () => void; zwolnij: () => void }
 
 export function ludzieHali(k: KontekstOtoczenia, root: THREE.Object3D): LudzieHali {
@@ -52,7 +55,7 @@ export function ludzieHali(k: KontekstOtoczenia, root: THREE.Object3D): LudzieHa
   const koniecPokazu = () => { pokazByl = true; if (!pokaz) return; pokaz.zdejmij(); pokaz = null; U_WZROK.value.set(0, 0, 0, 0); };
   return { kroki: kroki.map((f) => () => { try { f(); } catch { /* bez tej osoby — mecz trwa */ } }),
     klatka(dt, kamera, pilka) { kamera.getWorldPosition(kp); nr++; if (kam && pilka) { let q = Math.atan2(kam.x - pilka.x, kam.z - pilka.z) - kam.rotY; q = Math.atan2(Math.sin(q), Math.cos(q)); q = kam.rotY + Math.max(-1, Math.min(1, q)) - kam.kat; if (Math.abs(q) > 0.004) { kam.kat += Math.max(-1.1 * dt, Math.min(1.1 * dt, q * Math.min(1, dt * 3))); kam.obroc(0, kam.kat); } }
-      osoby.forEach((o, i) => { o.akum += dt; if ((nr + i) % 3 === 0) { if (o.rodzaj === "foto") { o.p.poza = "siedzi"; o.p.pozaT = 1; } animuj(o.p, 0, Math.min(0.4, o.akum)); o.akum = 0; o.p.g.position.y = o.y; if (nr % 9 < 3) lodPostaci(o.p, kp, kamera); }
+      osoby.forEach((o, i) => { o.akum += dt; if ((nr + i) % 3 === 0) { if (o.rodzaj === "foto") { o.p.poza = "siedzi"; o.p.pozaT = 1; } if (o.rodzaj === "steward" && !lekka) { /* JL1: ten sam ruch rąk i oczu co u stewarda na stadionie */ if (nr % 15 < 3) obserwuje(o.p, i); if (o.p.g.userData.lodAkt === 0) { o.ruch ??= ruchVip(o.p, i, null, 0, GESTY_STEWARDA); o.ruch(reakcjaRoli("steward", null, 0, 0), performance.now() / 1000, Math.min(0.4, o.akum), true); } else o.ruch?.(null, 0, 0, true); } else if (pilka && nr % 6 < 3) wzrokPostaci(o.p, pilka); animuj(o.p, 0, Math.min(0.4, o.akum)); o.akum = 0; o.p.g.position.y = o.y; if (nr % 9 < 3) lodPostaci(o.p, kp, kamera); }
         if (o.rodzaj === "foto") rekiFotoreportera(o.p); if (o.rodzaj === "operator" && kam) { o.p.g.position.x = kam.x + Math.sin(kam.kat) * ZA_KAMERA; o.p.g.position.z = kam.z + Math.cos(kam.kat) * ZA_KAMERA; o.p.g.rotation.y = kam.kat + Math.PI; gestZgiety(o.p, 0, [-0.12, -0.92, 0.32], [0.12, 0.3, 1]); gestZgiety(o.p, 1, [0.12, -0.92, 0.32], [-0.12, 0.3, 1]); } }); },
     koniecPokazu, przed(t, dt, kamera) { if (!pokazByl) { if (planPilota(z2, { poziom: 1, widzowie: widzow >= 250 ? 3000 : 0, opad: /deszcz|burza|snieg|śnieg/i.test(JSON.stringify(k.pogoda ?? "")), noc: k.noc })?.rodzaj === "pokaz" || studio()) zacznij(); else pokazByl = true; } if (!pokaz) return; { const q = studio(); if (q?.poz && q.cel) { kamera.position.set(...q.poz); kamera.lookAt(...q.cel); kamera.updateMatrixWorld(); } for (; q && (q.przewin ?? 0) > 0; q.przewin! -= 0.05) pokaz.klatka(0.05, { t, kam: kp, kamera }); } kamera.getWorldPosition(kp); pokaz.klatka(dt, { t, kam: kp, kamera }); { const q = studio(); if (q) q.stan = pokaz.stan(); } const u = pokaz.uwaga(); if (u) U_WZROK.value.set(u.x, u.y, u.z, u.moc * 0.9 + (u.brawa ? 2 : 0)); else koniecPokazu(); },
     zwolnij() { koniecPokazu(); g.removeFromParent(); setTimeout(() => { g.clear(); osoby.length = 0; siatki.length = 0; }); /* po zwolnijScene */ } };
