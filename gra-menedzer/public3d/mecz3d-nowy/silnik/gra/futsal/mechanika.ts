@@ -74,7 +74,7 @@ export function zamach(g: GraHali, z: Zaw, plan: Plan, za?: number): { kontakt: 
 function stronaKarnego(g: GraHali, z: Zaw, tz: number, wynik: string): 1 | -1 { if (g.czl === 1 - z.sd && g.wyborBr && wynik !== "pudlo") return (wynik === "gol" ? -g.wyborBr : g.wyborBr) as 1 | -1; return Math.abs(tz) > BZ * 0.2 ? (tz > 0 ? 1 : -1) : g.los.n() < 0.5 ? -1 : 1; }
 /** Chwila kontaktu: prędkość i kierunek z planu, techniki, presji, biegu i słabszej nogi. */
 export function uderz(g: GraHali, z: Zaw, plan: Plan) {
-  if (!g.maPilke(z)) return; if (plan.zPierwszej) g.podanieDoszlo(z); const b = g.b, c = z.c, D = g.dr[z.sd], k = D.kier, los = g.los, w = g.faza === "wznowienie" ? g.wzn : null, strzal = /^(strzal|technicznie|podcinka)$/.test(plan.typ), st: V3 = [b.p[0], Math.max(R, b.p[1]), b.p[2]], m = plan.odbiorca ? g.po.get(plan.odbiorca) : undefined, v = H(c.v[0], c.v[1]);
+  if (!g.maPilke(z)) return; if (plan.zPierwszej && g.uprzedzony(z) && !g.chceGola(z)) { g.licz("~uprzedzony"); return; } if (plan.zPierwszej) g.podanieDoszlo(z); const b = g.b, c = z.c, D = g.dr[z.sd], k = D.kier, los = g.los, w = g.faza === "wznowienie" ? g.wzn : null, strzal = /^(strzal|technicznie|podcinka)$/.test(plan.typ), st: V3 = [b.p[0], Math.max(R, b.p[1]), b.p[2]], m = plan.odbiorca ? g.po.get(plan.odbiorca) : undefined, v = H(c.v[0], c.v[1]);
   let [tx, ty, tz] = plan.cel; const kx = tx - b.p[0], kz = tz - b.p[2], kn = H(kx, kz) || 1, obrot = w ? 0 : kl((1 - (kx * c.h[0] + kz * c.h[1]) / kn) / 2, 0, 1), slab = z.a?.r === "kop" && (z.a.noga === "l") !== z.lewa && z.slaba < 4 ? 1 : 0, pr = w ? 0 : g.presja(z), trud = 1 + 0.55 * pr + 0.035 * v + 0.3 * slab + (plan.zPierwszej ? 0.35 : 0) + 0.4 * obrot, obroc = (q: V3, a: number, s: number, pion: number): V3 => { const ca = Math.cos(a), sa = Math.sin(a); return [(q[0] * ca - q[2] * sa) * s, q[1] * s + pion, (q[0] * sa + q[2] * ca) * s]; };
   if (strzal) {
     const gx = HX * k, dg = H(gx - b.p[0], b.p[2]), kar = w?.typ === "karny", u = kar ? z.u.karne : w ? z.u.wolne : dg > 9 ? z.u.dyst * 0.6 + z.u.wyk * 0.4 : z.u.wyk, s = kl(plan.sila, 0, 1), sil = lin(0.9, 1.07, um(z.u.sila * 0.5 + z.u.tech * 0.5)), P = g.przewaga[z.sd], styl = plan.styl ?? "podbicie", V = plan.v ?? (styl === "szpic" ? lin(MH.szpic[0], MH.szpic[1], s) : styl === "wewn" ? lin(MH.wewn[0], MH.wewn[1], s) : lin(MH.podbicie[0], MH.podbicie[1], s)) * sil;
@@ -115,7 +115,7 @@ export function kontakty(g: GraHali) {
       if (!swoj && odKopu < 2.5) { if (z.proba === g.nrDotk) continue; const reak = lin(0.27, 0.15, um(z.u.przew)); if (odKopu < reak && d > 0.4) continue; const r = przejmuje(g, z); if (r === "odbija") { blokuje(g, z); return; } if (r !== "ma") continue; }
       if (d < nd) { nd = d; naj = z; } }
     else if (y < 1.42 && z.a?.r !== "glowka") { if (d > 0.3 || z.proba === g.nrDotk || (swoj && rv < 9)) continue; z.proba = g.nrDotk; blokuje(g, z); return; } /* niezapowiedziana, za szybka na przyjęcie: odbija się od ciała */
-    else if (z.a?.r === "glowka" && !z.a.zrobione && czasGlowki(z.a) && (przySzczupaku(z.a, y, d) ?? (y < z.wzrost / 100 + 0.12 + c.y && d < 0.55))) { zGlowy(g, z); return; }
+    else if (z.a?.r === "glowka" && !z.a.zrobione && !g.uprzedzony(z) && czasGlowki(z.a) && (przySzczupaku(z.a, y, d) ?? (y < z.wzrost / 100 + 0.12 + c.y && d < 0.55))) { zGlowy(g, z); return; }
   }
   if (naj) { przyjmij(g, naj, g.steruje(naj) ? naj.c.h : g.dokad(naj)); }
 }

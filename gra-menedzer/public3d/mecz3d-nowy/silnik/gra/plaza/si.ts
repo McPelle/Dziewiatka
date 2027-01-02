@@ -12,7 +12,7 @@ import { czasLotu, poPiasku } from "./fizyka";
 import { czasDo, klad, naWysokosci, podnies, wslizg, zwod } from "./mechanika";
 
 export const SP = {
-  strzal: 0.23, utrzymanie: 0.034, luz: 0.92, strata: 1, /** warta chwila spokoju z piłką */ spokoj: 0.006,
+  strzal: 0.25, utrzymanie: 0.034, luz: 0.92, strata: 1, /** warta chwila spokoju z piłką */ spokoj: 0.006,
   /** jak często ktoś zrywa się do biegu [na sekundę]; dochodzenie na miejsce, przesuwanie się [m/s] */ zryw: [0.08, 0.22] as P2, dojscie: 3, przesuw: 1.8,
   /** skłonność do przewrotki, woleja, główki przy piłce na wysokości */ przewrotka: 1, /** nożyce w locie */ nozyce: 0.16, wolej: 0.16, glowa: 0.42,
   /** bramkarz, który ma piłkę z gry, strzela zamiast wyrzucać; strzał prosto z rozpoczęcia */ brStrzela: 0.46, zRozpoczecia: 0.7, /** z tych: podbicie do kolegi i strzał z powietrza zamiast piłki po piasku (FIFA, podręcznik plażowy 2024, 8.5.3) */ podbicieZRozpoczecia: 0.42, /** strzał w piasek tuż przed bramkarzem: z gry i z wolnego */ koziol: 0.1, koziolWolny: 0.28,
@@ -43,7 +43,7 @@ const czyGlowa = (g: GraPlazy, z: Zaw) => { const m = naWysokosci(g, 1.75); retu
 /** Obrońca pilnujący strzelca widzi ten sam lot piłki i próbuje go uprzedzić: głową, gdy piłka jest wysoko, nogą, gdy niżej. Im bliżej stoi i im lepiej czyta grę, tym częściej zdąży.
  *  Przewrotka z podania albo wrzutki: dopóki strzelec nie opanował piłki, obrońca może jej dotknąć (Beach Soccer Laws 2024/25, art. 12), ale uważa, żeby nie wpaść w nogi — próbuje dwa razy rzadziej. Opanowaną i podbitą piłkę przepis już chroni. */
 function uprzedza(g: GraPlazy, z: Zaw, x: number, w: number, y: number, za: number, ile = 1): void {
-  if (g.chceGola(z) || za < 0.14) return; const rog = g.wznTyp === "rozny" && g.t - g.tKop < 2; let q: Zaw | null = null, d = rog ? 2 : 1.5; for (const o of g.dr[1 - z.sd].z) { if (o.poza || o.br || !g.wolny(o) || g.steruje(o)) continue; const e = H(o.c.p[0] - x, o.c.p[1] - w); if (e < d) { d = e; q = o; } } if (!q || !g.los.szansa(kl((rog ? 1 : 0.7) - 0.28 * d + 0.5 * (um(q.u.przew) * 0.5 + um(q.u.glow) * 0.5 - um(z.u.tech)), 0.12, 0.88) * ile)) return; /* przy rożnym obrońca stoi już przy swoim zawodniku i twarzą do piłki: 753 rożne MŚ 2024 dały 8 goli */
+  if (g.chceGola(z) || za < 0.14) return; const rog = g.wznTyp === "rozny" && g.t - g.tKop < 2; let q: Zaw | null = null, d = rog ? 2.4 : 1.5; if (rog) ile = Math.max(ile, 0.8); for (const o of g.dr[1 - z.sd].z) { if (o.poza || o.br || !g.wolny(o) || g.steruje(o)) continue; const e = H(o.c.p[0] - x, o.c.p[1] - w); if (e < d) { d = e; q = o; } } if (!q || !g.los.szansa(kl((rog ? 1.2 : 0.7) - (rog ? 0.25 : 0.28) * d + 0.5 * (um(q.u.przew) * 0.5 + um(q.u.glow) * 0.5 - um(z.u.tech)), 0.12, rog ? 0.94 : 0.88) * ile)) return; /* przy rożnym obrońca stoi już przy swoim zawodniku i twarzą do piłki: 753 rożne MŚ 2024 dały 8 goli */
   const t = Math.max(0.12, za - 0.05), dx = x - q.c.p[0], dz = w - q.c.p[1], krok = Math.min(4.6, Math.max(0, d - 0.3) / t), k = g.dr[q.sd].kier; q.c.v = [lin(q.c.v[0], (dx / (d || 1)) * krok, 0.75), lin(q.c.v[1], (dz / (d || 1)) * krok, 0.75)]; q.c.cel = [x, w]; q.c.celV = krok; g.licz("~uprzedza"); if (y > 1.3) g.wyskocz(q, t, y, false); else g.kopnij(q, { typ: "wybicie", cel: [q.c.p[0] + k * (9 + 8 * g.los.n()), 0.3, kl(q.c.p[1] + znak(q.c.p[1] || g.los.g()) * (3 + 6 * g.los.n()), -HZ - 2, HZ + 2)], sila: 0.7, styl: "wolej", wolej: true, zPierwszej: true }, t);
 }
 /** Bieg na spotkanie piłki; w powietrzu — dokładnie tam, gdzie będzie na wysokości zamierzonego uderzenia, i na czas. */
