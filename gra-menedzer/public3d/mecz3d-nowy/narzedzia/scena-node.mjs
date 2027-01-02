@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node narzedzia/scena-node.mjs --dys=11|futsal|plaza --co=gol|samoboj|koniec --nr=1,2,3 [--plik=k.jpg --t=0.5,2,3.5,5,7,9,11,13 | --co-ile=1.5 --kol=8] [--kamera=gra|obok|gora] [--osob=9] [--slad] [--wynik=1:1] [--w=300 --h=170]
+// node narzedzia/scena-node.mjs --dys=11|futsal|plaza --co=gol|samoboj|koniec|polowa|po --nr=1,2,3 [--plik=k.jpg --t=0.5,2,3.5,5,7,9,11,13 | --co-ile=1.5 --kol=8] [--kamera=gra|obok|gora] [--osob=9] [--slad] [--wynik=1:1] [--w=300 --h=170]
 //   Scena z prawdziwego odgrywacza (scenki, kamera, ludzie) w samym Node, ok. 300 MB: wiersz na scenę. Bez przeglądarki; do przyjęcia ruchu potrzebny jest arkusz z prawdziwego meczu.
 import { createRequire } from "node:module"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url"; import { spawnSync } from "node:child_process"; import { GRA, MOJE, wtyczka } from "./wtyczka.mjs";
 const plik = path.join(os.tmpdir(), `scena-node-${process.pid}.mjs`), arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, N = (n, d) => Number(arg(n, d)); process.on("exit", () => fs.rmSync(plik, { force: true }));
