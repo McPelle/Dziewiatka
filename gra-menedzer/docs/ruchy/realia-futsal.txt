@@ -22,7 +22,7 @@ oslabienie | Po czerwonej dwie minuty we czterech albo do gola rywala | FUT3 | 0
 rozgrzewka-piec | Naraz grzeje się najwyżej pięciu rezerwowych | FUT3 | cały mecz | każdy | J | 2.3.0
 aut-noga | Aut nogą: piłka na linii, rywal 5 m dalej | FUT15 | 99 | każdy | J | 2.3.0
 aut-gol | Prosto z autu gola nie ma | FUT15 | rzadko | każdy | J | 2.3.0
-aut-zwod | Zawodnik trzyma stopę na piłce, udaje podanie i gra do kogoś innego | PFU12 | 30–60 | każdy | B | 2.4.0
+aut-zwod | Zawodnik trzyma stopę na piłce, udaje podanie i gra do kogoś innego | PFU12 | 30–60 | każdy | B✓ | 2.4.0
 rozny | Rożny z łuku, rywale 5 m, cztery sekundy | FUT17 | 27 | każdy | J | 2.3.0
 rozny-wolej | Rożny nad nogami obrony na woleja | PFU13, F5 | 1–3 | od I ligi | B | 2.4.0
 od-bramki | Bramkarz wznawia ręką, rywale poza polem karnym | FUT16 | 27 | każdy | J | 2.3.0

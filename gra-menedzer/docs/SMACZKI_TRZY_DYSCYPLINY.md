@@ -10,7 +10,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | 2.5.0: nowe + urealnione | 5 + 2 | 5 + 1 | 4 + 0 |
 | 2.6.0: nowe + urealnione | 1 + 0 | 0 + 0 | 0 + 0 |
 | 2.7.0: nowe + urealnione | 1 + 0 | 1 + 0 | 0 + 0 |
-| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 5 + 4 | 8 + 5 |
+| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 6 + 4 | 8 + 5 |
 
 ## 11 na 11
 
@@ -93,7 +93,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Naraz grzeje się najwyżej pięciu rezerwowych | [FUT 3](#fut) | cały mecz | każdy | JEST | jest |
 | Aut nogą: piłka na linii, rywal 5 m dalej | [FUT 15](#fut) | 99 | każdy | JEST | jest |
 | Prosto z autu gola nie ma | [FUT 15](#fut) | rzadko | każdy | JEST | jest |
-| Zawodnik trzyma stopę na piłce, udaje podanie i gra do kogoś innego | [PFU 12](#pfu) | 30–60 | każdy | BRAK | 2.4.0 |
+| Zawodnik trzyma stopę na piłce, udaje podanie i gra do kogoś innego | [PFU 12](#pfu) | 30–60 | każdy | NOWE, zrobione | 2.4.0 |
 | Rożny z łuku, rywale 5 m, cztery sekundy | [FUT 17](#fut) | 27 | każdy | JEST | jest |
 | Rożny nad nogami obrony na woleja | [PFU 13](#pfu), [F5](#f5) | 1–3 | od I ligi | BRAK | 2.4.0 |
 | Bramkarz wznawia ręką, rywale poza polem karnym | [FUT 16](#fut) | 27 | każdy | JEST | jest |
