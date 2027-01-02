@@ -1,5 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><body style="margin:0"><script>
-const at=o=>({szyb:o,przysp:o,zwin:o,sila:o,rown:o,wytrz:90,skocz:o,strz:o,pod:o,drb:o,obr:o,bram:o}),sk=(p,o)=>[0,1,1,1,1,2,2,2,2,3,3,0,1,2,3].map((l,i)=>[p+i,l,i+1,180,at(o),p.toLowerCase()+i]);
-window.W=[];addEventListener('message',e=>{if(e.data.typ==='dz3d:gotowy')f.contentWindow.postMessage({typ:'dz3d:mecz',id:'t',druzyny:[{nazwa:'Lech Poznań',skrot:'LPO',c1:'01499c',c2:'ffffff',wz:1,sp:'01499c',ge:'01499c',g1:'f4f4f2',g2:'01499c',ovr:76,form:'4-4-2',sklad:sk('Dom',76),herb:location.origin+'/tmp/307.png'},{nazwa:'Klub Własny',skrot:'KWŁ',c1:'c8102e',c2:'ffffff',wz:0,sp:'ffffff',ge:'c8102e',g1:'f4f4f2',g2:'c8102e',ovr:70,form:'4-4-2',sklad:sk('Gosc',70)}],strona:0,szczebel:1,liga:'Ekstraklasa',slot:10,pogoda:0,stadion:{nazwa:'Stadion Poznań',pojemnosc:42837,ksztalt:window.KS}},location.origin);else W.push(e.data)});
-fetch('dane.json').then(r=>r.json()).then(d=>{window.KS=d.stad[0][2];const i=document.createElement('iframe');i.id='f';i.src='index.html#most';i.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0';window.f=i;document.body.append(i)});
-</script>
