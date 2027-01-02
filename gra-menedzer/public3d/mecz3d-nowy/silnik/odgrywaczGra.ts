@@ -100,6 +100,10 @@ export class OdgrywaczGra implements Boisko {
 
   /** scenki w przerwach w grze (kartka, zmiana, zejście, zbliżenia) */ readonly przerwy = new Przerwy(this); /** rzut wolny blisko bramki: sędzia znaczy pianą albo cofa mur */ readonly przyMurze = new SedziaPrzyMurze(); /** co robią ciała po gwizdku */ private readonly reakcje = new Reakcje(); /** bramkarz i obrońcy rozmawiają rękami */ private readonly dyryguje = new Dyryguje(); /** bidony za bramkami */ readonly bidony = new Bidony(); gestCo(id: string): string | undefined { const q = this.gesty.get(id); return q && this.t >= q.od && this.t <= q.do ? q.co : undefined; } gestTrwa(id: string): boolean { const q = this.gesty.get(id); return !!q && this.t < q.do; } /** trenerzy, rezerwowi, podający piłki (układ obrazu) */ readonly ludzie = new Ludzie(this); /** numery cięć sędziów (przestawieni na scenkę) */ readonly nrS: Record<string, number> = {};
   /** odbicie boiska w obrazie: w 2. połowie strony się zmieniają */ get f(): 1 | -1 { const p = this.o.m.polowa; return p === 2 || p === 4 ? -1 : 1; }
+  /** Po której stronie obrazu drużyna ma ławkę i strefę zmian. W futsalu zawsze po tej, której broni, więc po zmianie stron się przenosi (Przepisy Gry w Futsal, art. 1 pkt 6 i art. 8); na dużym boisku i na plaży ławki stoją w miejscu. */
+  lawkaPo(sd: number): 1 | -1 { return ((sd ? 1 : -1) * (this.o.mala?.dysc === "futsal" ? this.f : 1)) as 1 | -1; }
+  /** Gdzie na linii staje i-ty zmiennik drużyny (układ obrazu): futsal — strefa zmian 5–10 m od połowy, przed własną ławką; plaża — 2,5 m od połowy; duże boisko — przy linii środkowej. */
+  strefaZmian(sd: number, i: number): number { const d = this.o.mala?.dysc; return this.lawkaPo(sd) * (d === "futsal" ? 5.9 + Math.min(i, 4) * 0.9 : d === "plaza" ? Math.min(2.3, 0.8 + i * 0.7) : 1.1 + i * 0.85); }
   ustawGest(id: string, co: string, od: number, do_: number) { this.gesty.set(id, { co, od, do: do_ }); }
   zszedl(z: Zaw) { this.ciala.delete(z.id); this.zeszli.push(z.c); }
   /** trening stałych fragmentów (null — zwykły mecz) */ trening: Trening | null = null;

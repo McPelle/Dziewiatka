@@ -50,6 +50,9 @@ export class Ludzie {
     /* od 8. minuty dwóch z drużyny grzeje się za końcem ławki i co kilka minut się zmienia (MODEL) */ for (const sd of [0, 1] as const) { const Z = this.grz[sd], R = [...this.osoby.values()].filter((q) => q.sd === sd && q.rola === "rezerwowy" && !q.sztab), grzeje = R.filter((q) => q.stan === "grzeje"), ile = !Z || this.od.o.m.min < 8 || this.od.o.m.koniec ? 0 : R.length > 4 ? 2 : R.length > 2 ? 1 : 0; if (grzeje.length < ile) { const S = R.filter((q) => q.stan === "siedzi" && !this.od.o.dane(q.id).br), q = S[Math.floor(this.los() * S.length)]; if (q) { this.wstan(q); q.stan = "grzeje"; q.v = 2.2; q.do = this.od.t + 2; this.zmianaGrz[sd] = this.od.t + 70 + this.los() * 60; } } else if (grzeje.length && (grzeje.length > ile || this.od.t > this.zmianaGrz[sd])) { this.wroc(grzeje[0]); this.zmianaGrz[sd] = this.od.t + 70 + this.los() * 60; } }
   }
   private zmianaGrz = [0, 0];
+  /** Futsal: po zmianie stron drużyny siadają na drugich ławkach (art. 8: po przerwie ławka jest po stronie, której drużyna broni). Kamera i tak ma wtedy cięcie, więc nikt nie przechodzi przez boisko na oczach widza. */
+  private poStronie: 1 | -1 = 1; private naSwoichLawkach(): void { const s = this.od.lawkaPo(1); if (s === this.poStronie) return; this.poStronie = s; for (const q of this.osoby.values()) { q.c.p[0] *= -1; if (q.dom) q.dom[0] *= -1; if (q.stan !== "siedzi") { q.c.p = q.dom ? [q.dom[0], q.dom[1]] : q.c.p; q.stan = q.rola === "trener" || q.sztab ? "stoi" : "siedzi"; q.cele = []; q.wraca = false; } q.c.v = [0, 0]; q.c.cel = [q.c.p[0], q.c.p[1]]; q.poza = q.gest = null; q.wst = null; q.nrC++; q.do = this.od.t + 1 + this.los() * 4; }
+    this.spisMaly = this.spisMaly.map((q) => ({ ...q, x: -q.x })); this.grz = this.grz.map((z) => (z ? ([-z[1], -z[0], z[2]] as const) : null)); }
   /** Podnosi się z krzesła: miejsce osoby przechodzi nad stopy, a ciało wstaje tam, gdzie siedziało. */
   wstan(q: Czlowiek): void { if (q.stan !== "siedzi") return; q.stan = "scenka"; q.c.p[1] -= STOPY; q.c.v = [0, 0]; q.wst = { od: this.od.t, nr: (q.wst?.nr ?? 0) + 1 + q.nrC * 100 }; q.wraca = false; }
   /** Zlecenie ruchu dla obrazu, gdy osoba wstaje z krzesła (układ boiska jak w emocjach). */
@@ -59,7 +62,7 @@ export class Ludzie {
   private siada(q: Czlowiek): boolean { const c = q.c, d = q.dom!; q.patrz = [c.p[0], c.p[1] - 8]; if (c.h[1] > -0.96 || H(c.v[0], c.v[1]) > 0.12) return false; q.stan = "siedzi"; q.wraca = false; q.c.p = [d[0], d[1]]; q.c.v = [0, 0]; q.c.h = [0, -1]; q.poza = q.gest = null; return true; }
 
   /** Spis osób przed pierwszym krokiem meczu: scena buduje je jeszcze pod ekranem składów. */
-  przygotuj() { const t = this.od.t; if (this.od.o.mala) { if (this.spisMaly.length && t - this.spis > 1.5) { this.spis = t; this.przegladMaly(); } return; } if (!this.podajacy.length) this.start(); if (t - this.spis > 1.5) { this.spis = t; this.przeglad(); } }
+  przygotuj() { const t = this.od.t; if (this.od.o.mala) { if (this.spisMaly.length && this.od.g.faza !== "gol") this.naSwoichLawkach(); if (this.spisMaly.length && t - this.spis > 1.5) { this.spis = t; this.przegladMaly(); } return; } if (!this.podajacy.length) this.start(); if (t - this.spis > 1.5) { this.spis = t; this.przeglad(); } }
   krok(dt: number) {
     const od = this.od, g = od.g, t = od.t, f = od.f; this.przygotuj();
     const bx = g.b.p[0] * f, bz = g.b.p[2] * f;
