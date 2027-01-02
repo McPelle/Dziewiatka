@@ -1,7 +1,7 @@
 // Ile klubów gry ma zgody, układy, kosy i flagi — i jak mocno są potwierdzone. Reguła: oficjalna strona klubu / grupy albo dwa zgodne, niezależne
 // serwisy; dwie karty tego samego serwisu to wciąż jedno źródło. Tylko pierwsze drużyny (rezerwy dziedziczą). Niczego nie zmienia w danych.
 //   npx tsx scripts/kibice/licz.ts [plik.md]     (domyślnie docs/LUKI_KIBICE_220.md)
-import { potwierdzone } from "./regula"; import { readFileSync, writeFileSync } from "fs"; import { join } from "path";
+import { drugieZrodla, potwierdzone } from "./regula"; import { readFileSync, writeFileSync } from "fs"; import { join } from "path";
 import { SCIEZKI } from "../../src/data/sciezki"; import { wojKlubu, wojSciezki } from "../../src/engine/regiony"; import { RELACJE_KIBICOW } from "../../src/data/relacjeKibicow"; import { FLAGI_KIBICOW } from "../../src/data/flagiKibicow"; import { relacjaDanych, toRezerwy } from "../../src/engine/kibiceRelacje/siec";
 type Stan = 0 | 1 | 2; // 2 — potwierdzone regułą, 1 — jedno źródło albo bez zapisanego źródła, 0 — brak
 const czytaj = (p: string) => JSON.parse(readFileSync(join(__dirname, p), "utf8")), Z = czytaj("zrodla.json").relacje as Record<string, { url: string; typ: string; stan: string; oficjalna?: boolean }[]>, F = czytaj("flagi_zrodla.json").kluby as Record<string, { t: string; zrodlo?: string; oficjalna?: boolean }[]>;
@@ -10,7 +10,7 @@ const kluby = new Map<string, W>(), PIERWSZE = new Set<string>();
 for (const sc of SCIEZKI) { const w0 = wojSciezki(sc.nazwa) ?? ""; sc.ligi.forEach((l, i) => { for (const k of l.kluby) { if (toRezerwy(k.nazwa)) continue; PIERWSZE.add(k.nazwa); const w = (i >= 4 ? w0 : "") || wojKlubu(k as never) || "nieustalone", b = kluby.get(k.nazwa); if (!b) kluby.set(k.nazwa, { woj: w, poziom: i + 1, zgoda: 0, kosa: 0, flaga: 0 }); else { b.poziom = Math.min(b.poziom, i + 1); if (b.woj === "nieustalone") b.woj = w; } } }); }
 const typPary = { zgoda: { mocne: 0, slabe: 0, bez: 0 }, kosa: { mocne: 0, slabe: 0, bez: 0 } }; let pary = 0; const byla = new Set<string>();
 for (const r of RELACJE_KIBICOW) { const kl = [r.a, r.b].sort().join(" | "); if (byla.has(kl)) continue; byla.add(kl); const t = relacjaDanych(r.a, r.b); if (!t || (!PIERWSZE.has(r.a) && !PIERWSZE.has(r.b))) continue; pary++;
-  const q = t === "kosa" ? "kosa" : "zgoda", d = [...(Z[`${r.a} | ${r.b}`] ?? []), ...(Z[`${r.b} | ${r.a}`] ?? [])].filter((x) => x.stan === "aktualna" && (x.typ === "kosa") === (t === "kosa")), s: Stan = potwierdzone(d) ? 2 : 1; typPary[q][s === 2 ? "mocne" : d.length ? "slabe" : "bez"]++;
+  const q = t === "kosa" ? "kosa" : "zgoda", d = [...[...(Z[`${r.a} | ${r.b}`] ?? []), ...(Z[`${r.b} | ${r.a}`] ?? [])].filter((x) => x.stan === "aktualna" && (x.typ === "kosa") === (t === "kosa")), ...drugieZrodla(r.a, r.b, t === "kosa")], s: Stan = potwierdzone(d) ? 2 : 1; typPary[q][s === 2 ? "mocne" : d.length ? "slabe" : "bez"]++;
   for (const n of [r.a, r.b]) { const w = kluby.get(n); if (w && w[q] < s) w[q] = s; } }
 let flag = 0, flagM = 0; for (const [n, l] of Object.entries(FLAGI_KIBICOW)) { const w = kluby.get(n); if (!w || !l.length) continue; for (const f of l) { flag++; const d = (F[n] ?? []).filter((x) => x.t === f.t), m = potwierdzone(d); if (m) flagM++; w.flaga = Math.max(w.flaga, m ? 2 : 1) as Stan; } }
 const NAZ = ["", "Ekstraklasa", "1. liga", "2. liga", "3. liga", "4. liga", "5. liga / okręgówka", "okręgówka / klasa A", "klasa A / B", "klasa B / C", "klasa C"];

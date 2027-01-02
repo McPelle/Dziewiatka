@@ -4,44 +4,44 @@ Plik z `npx tsx scripts/kibice/licz.ts` (tylko liczy, danych nie zmienia). Pierw
 W kolumnach: **potwierdzone / jedno źródło / brak**. Potwierdzone = oficjalna strona albo dwa zgodne, niezależne serwisy. Dwie karty jednego serwisu to jedno źródło.
 
 ## Pary i flagi
-- Pary w grze: 1429. Zgody i układy: 18 potwierdzone, 159 z jednego źródła, 87 bez zapisanego źródła. Kosy: 10 potwierdzone, 595 z jednego źródła, 560 bez zapisanego źródła.
+- Pary w grze: 1429. Zgody i układy: 44 potwierdzone, 133 z jednego źródła, 87 bez zapisanego źródła. Kosy: 52 potwierdzone, 553 z jednego źródła, 560 bez zapisanego źródła.
 - Flagi: 1417, w tym 4 potwierdzonych regułą; reszta ma jedno źródło.
 
 ## Województwa
 | województwo | kluby | zgody i układy | kosy | flagi | nic |
 |---|---:|---:|---:|---:|---:|
-| dolnośląskie | 518 | 2 / 29 / 487 | 0 / 33 / 485 | 0 / 20 / 498 | 478 |
-| kujawsko-pomorskie | 182 | 2 / 21 / 159 | 0 / 42 / 140 | 0 / 11 / 171 | 135 |
-| lubelskie | 226 | 1 / 7 / 218 | 0 / 11 / 215 | 0 / 9 / 217 | 214 |
+| dolnośląskie | 518 | 3 / 28 / 487 | 2 / 31 / 485 | 0 / 20 / 498 | 478 |
+| kujawsko-pomorskie | 182 | 3 / 20 / 159 | 0 / 42 / 140 | 0 / 11 / 171 | 135 |
+| lubelskie | 226 | 3 / 5 / 218 | 2 / 9 / 215 | 0 / 9 / 217 | 214 |
 | lubuskie | 198 | 0 / 6 / 192 | 0 / 28 / 170 | 0 / 5 / 193 | 168 |
-| łódzkie | 263 | 0 / 9 / 254 | 0 / 9 / 254 | 1 / 8 / 254 | 249 |
-| małopolskie | 583 | 3 / 17 / 563 | 1 / 28 / 554 | 0 / 20 / 563 | 546 |
-| mazowieckie | 361 | 2 / 30 / 329 | 4 / 23 / 334 | 0 / 22 / 339 | 321 |
+| łódzkie | 263 | 2 / 7 / 254 | 2 / 7 / 254 | 1 / 8 / 254 | 249 |
+| małopolskie | 583 | 7 / 13 / 563 | 4 / 25 / 554 | 0 / 20 / 563 | 546 |
+| mazowieckie | 361 | 3 / 29 / 329 | 4 / 23 / 334 | 0 / 22 / 339 | 321 |
 | opolskie | 240 | 2 / 3 / 235 | 0 / 10 / 230 | 0 / 6 / 234 | 228 |
-| podkarpackie | 507 | 2 / 15 / 490 | 1 / 24 / 482 | 0 / 22 / 485 | 479 |
+| podkarpackie | 507 | 3 / 14 / 490 | 1 / 24 / 482 | 0 / 22 / 485 | 479 |
 | podlaskie | 67 | 2 / 5 / 60 | 3 / 15 / 49 | 0 / 5 / 62 | 48 |
-| pomorskie | 229 | 2 / 22 / 205 | 0 / 42 / 187 | 0 / 12 / 217 | 185 |
-| śląskie | 460 | 4 / 28 / 428 | 0 / 43 / 417 | 1 / 21 / 438 | 410 |
-| świętokrzyskie | 99 | 1 / 6 / 92 | 1 / 9 / 89 | 0 / 8 / 91 | 89 |
-| warmińsko-mazurskie | 134 | 3 / 11 / 120 | 1 / 31 / 102 | 0 / 10 / 124 | 98 |
-| wielkopolskie | 409 | 2 / 9 / 398 | 0 / 21 / 388 | 0 / 17 / 392 | 381 |
-| zachodniopomorskie | 237 | 0 / 30 / 207 | 0 / 40 / 197 | 0 / 6 / 231 | 190 |
-| **razem** | 4713 | 28 / 248 / 4437 | 11 / 409 / 4293 | 2 / 202 / 4509 | 4219 |
+| pomorskie | 229 | 4 / 20 / 205 | 2 / 40 / 187 | 0 / 12 / 217 | 185 |
+| śląskie | 460 | 7 / 25 / 428 | 8 / 35 / 417 | 1 / 21 / 438 | 410 |
+| świętokrzyskie | 99 | 2 / 5 / 92 | 1 / 9 / 89 | 0 / 8 / 91 | 89 |
+| warmińsko-mazurskie | 134 | 3 / 11 / 120 | 4 / 28 / 102 | 0 / 10 / 124 | 98 |
+| wielkopolskie | 409 | 4 / 7 / 398 | 1 / 20 / 388 | 0 / 17 / 392 | 381 |
+| zachodniopomorskie | 237 | 1 / 29 / 207 | 1 / 39 / 197 | 0 / 6 / 231 | 190 |
+| **razem** | 4713 | 49 / 227 / 4437 | 35 / 385 / 4293 | 2 / 202 / 4509 | 4219 |
 
 ## Szczeble
 | szczebel | kluby | zgody i układy | kosy | flagi | nic |
 |---|---:|---:|---:|---:|---:|
-| Ekstraklasa | 18 | 4 / 12 / 2 | 5 / 12 / 1 | 2 / 16 / 0 | 0 |
-| 1. liga | 18 | 6 / 9 / 3 | 1 / 15 / 2 | 0 / 18 / 0 | 0 |
-| 2. liga | 16 | 3 / 11 / 2 | 1 / 14 / 1 | 0 / 13 / 3 | 1 |
-| 3. liga | 61 | 5 / 25 / 31 | 2 / 46 / 13 | 0 / 28 / 33 | 13 |
-| 4. liga | 253 | 4 / 63 / 186 | 2 / 102 / 149 | 0 / 56 / 197 | 132 |
-| 5. liga / okręgówka | 629 | 6 / 59 / 564 | 0 / 109 / 520 | 0 / 44 / 585 | 501 |
+| Ekstraklasa | 18 | 12 / 4 / 2 | 15 / 2 / 1 | 2 / 16 / 0 | 0 |
+| 1. liga | 18 | 8 / 7 / 3 | 6 / 10 / 2 | 0 / 18 / 0 | 0 |
+| 2. liga | 16 | 5 / 9 / 2 | 3 / 12 / 1 | 0 / 13 / 3 | 1 |
+| 3. liga | 61 | 10 / 20 / 31 | 4 / 44 / 13 | 0 / 28 / 33 | 13 |
+| 4. liga | 253 | 7 / 60 / 186 | 5 / 99 / 149 | 0 / 56 / 197 | 132 |
+| 5. liga / okręgówka | 629 | 7 / 58 / 564 | 2 / 107 / 520 | 0 / 44 / 585 | 501 |
 | okręgówka / klasa A | 1344 | 0 / 45 / 1299 | 0 / 76 / 1268 | 0 / 22 / 1322 | 1244 |
 | klasa A / B | 1777 | 0 / 19 / 1758 | 0 / 27 / 1750 | 0 / 3 / 1774 | 1740 |
 | klasa B / C | 578 | 0 / 5 / 573 | 0 / 8 / 570 | 0 / 2 / 576 | 569 |
 | klasa C | 19 | 0 / 0 / 19 | 0 / 0 / 19 | 0 / 0 / 19 | 19 |
-| **razem** | 4713 | 28 / 248 / 4437 | 11 / 409 / 4293 | 2 / 202 / 4509 | 4219 |
+| **razem** | 4713 | 49 / 227 / 4437 | 35 / 385 / 4293 | 2 / 202 / 4509 | 4219 |
 
 ## Luki na szczeblu centralnym i w 3. lidze (brak jakichkolwiek danych)
 ### Zgody i układy
