@@ -4,13 +4,13 @@ import { lustroPozy, STOI, Uklad, type Poza, type Ruch, type Uchwyt } from "./po
 import type { Cechy, Los } from "./skladacz";
 
 type P = [number, Poza]; interface Sposob { id: string; z: "plecy" | "brzuch" | "bok"; waga: (c: Cechy, zmecz: number) => number; /** ułamek czasu na samo wstanie, reszta to leżenie */ czas: [number, number]; p: P[] }
-const LEZY: Record<"plecy" | "brzuch" | "bok", Poza> = {
+export const LEZY: Record<"plecy" | "brzuch" | "bok", Poza> = {
   plecy: { px: 0, pz: -0.86, ppitch: -88, proll: 0, s_pitch: 6, s_yaw: 0, s_roll: 0, h_pitch: 20, h_yaw: 0, stab: 0, L_w: 1, R_w: 1, L_bx: 0.13, L_by: -0.34, L_bz: -0.74, L_pitch: 20, L_kpe: 36, R_bx: -0.13, R_by: -0.2, R_bz: -0.84, R_pitch: 22, R_kpe: 26, L_abd: 10, R_abd: 6, L_sw: 24, R_sw: 26, L_el: 50, R_el: 46 },
   brzuch: { px: 0, pz: -0.85, ppitch: 88, proll: 0, s_pitch: -8, s_yaw: 0, s_roll: 0, h_pitch: -24, h_yaw: 20, stab: 0, L_w: 1, R_w: 1, L_bx: 0.12, L_by: 0.06, L_bz: -0.92, L_pitch: 60, L_kpe: 0, R_bx: -0.12, R_by: 0.05, R_bz: -0.92, R_pitch: 62, R_kpe: 0, L_abd: -10, R_abd: -8, L_sw: -42, R_sw: -40, L_el: 112, R_el: 114 },
   bok: { px: 0, pz: -0.82, ppitch: 4, proll: 82, s_pitch: 8, s_yaw: 0, s_roll: -8, h_pitch: 6, h_yaw: 0, stab: 0, L_w: 1, R_w: 1, L_bx: 0.1, L_by: -0.34, L_bz: -0.64, L_pitch: 30, L_kpe: 30, R_bx: -0.14, R_by: -0.46, R_bz: -0.54, R_pitch: 20, R_kpe: 30, L_abd: -22, R_abd: 16, L_sw: 8, R_sw: -36, L_el: 84, R_el: 50 },
 };
 /* klęk na lewym kolanie, prawa stopa z przodu; stąd wstaje każdy sposób */
-const KLEK: Poza = { px: 0.02, py: 0.04, pz: -0.5, pyaw: 0, ppitch: 14, proll: 0, s_pitch: 16, s_yaw: 0, s_roll: 0, h_pitch: 2, h_yaw: 0, stab: 0.6, L_w: 1, L_bx: 0.1, L_by: 0.42, L_bz: -0.36, L_pitch: 62, L_kp: 4, L_kpe: 0, R_w: 0, R_gx: -0.13, R_gy: -0.34, R_lift: 0, R_pitch: 0, R_yaw: -6, R_kp: -6, R_kpe: 20 };
+export const KLEK: Poza = { px: 0.02, py: 0.04, pz: -0.5, pyaw: 0, ppitch: 14, proll: 0, s_pitch: 16, s_yaw: 0, s_roll: 0, h_pitch: 2, h_yaw: 0, stab: 0.6, L_w: 1, L_bx: 0.1, L_by: 0.42, L_bz: -0.36, L_pitch: 62, L_kp: 4, L_kpe: 0, R_w: 0, R_gx: -0.13, R_gy: -0.34, R_lift: 0, R_pitch: 0, R_yaw: -6, R_kp: -6, R_kpe: 20 };
 const WSTAL: P[] = [[0.84, { px: 0, py: -0.12, pz: -0.2, ppitch: 20, s_pitch: 16, h_pitch: -2, stab: 0.8, L_w: 0, L_gx: 0.13, L_gy: 0.16, L_lift: 0.02, L_pitch: 46, L_yaw: 4, L_kp: 4, R_kpe: 0 }], [0.93, { py: -0.1, pz: -0.07, ppitch: 9, s_pitch: 9, L_gy: -0.08, L_lift: 0.05, L_pitch: 20 }], [1, { px: 0, py: 0, pz: -0.014, ppitch: 0, s_pitch: 3, h_pitch: 0, stab: 1, L_gy: -0.13, L_lift: 0, L_pitch: 0, R_gy: -0.13, R_pitch: 0, L_abd: 46, R_abd: 46, L_sw: 0, R_sw: 0, L_el: 20, R_el: 20, L_tw: 0, R_tw: 0 }]];
 const SPOSOBY: readonly Sposob[] = [
   { id: "siad", z: "plecy", waga: (c, z) => 5 * c.tempo - 2 * z, czas: [0.5, 0.72], p: [ // siada z rozpędu nóg, podpiera się jedną ręką i wstaje przez klęk
