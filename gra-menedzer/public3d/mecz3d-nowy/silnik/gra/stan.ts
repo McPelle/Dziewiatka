@@ -26,7 +26,7 @@ export type Akcja =
   | { r: "chwyt"; t: number; koniec: number; niski: boolean; /** piłka nad głową */ wysoki?: boolean }
   | { r: "przyjecie"; t: number; koniec: number; czym: "klatka" | "udo" | "glowa" }
   | { r: "zwod"; t: number; koniec: number; s: 1 | -1; /** kierunek odejścia */ dx: number; dz: number; /** trik złożony na żywo: wspólny plan ciała i piłki, kierunek ciała na starcie */ plan?: import("../ruch/triki").PlanTriku; hx?: number; hz?: number }
-  | { r: "upadek"; t: number; koniec: number; /** pęd, z którym leci po podcięciu [m/s] */ vx?: number; vz?: number; /** po przewrotce, nożycach, szczupaku: jak leży */ plecy?: boolean; lezy?: "plecy" | "brzuch" | "bok" }
+  | { r: "upadek"; t: number; koniec: number; /** pęd, z którym leci po podcięciu [m/s] */ vx?: number; vz?: number; /** kontuzja głowy */ glowa?: boolean; /** po przewrotce, nożycach, szczupaku: jak leży */ plecy?: boolean; lezy?: "plecy" | "brzuch" | "bok" }
   | { r: "wstaje"; t: number; koniec: number; /** po którym rzucie bramkarza: to dalszy ciąg tego samego ruchu */ po?: Extract<Akcja, { r: "parada" }>; /** kierunek ciała przed i po przetoczeniu się na brzuch */ hx: number; hz: number; dx: number; dz: number };
 export interface Zaw {
   id: string; sd: Strona; c: Cialo; u: Umiejetnosci; wzrost: number; lewa: boolean; /** słabsza noga 1–5 */ slaba: number; br: boolean;
