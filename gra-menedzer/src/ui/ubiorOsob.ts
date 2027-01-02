@@ -151,6 +151,8 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
     u.spodnie = "#1b1b1b"; u.buty = "#16181c"; u.skarpety = "#1b1b1b"; u.kolorCzapki = "#1b1b1b";
     // kamizelka na kurtce / bluzie: rękawy ciemne (wzór „rękaw”), latem — na koszulce z krótkim rękawem
     if (u.dlugiRekaw) { u.wzor = "rekaw"; u.dodatek = u.kurtka ? "#1b1f27" : "#2b2f36"; } else u.dodatek = u.koszulka;
+    /* JL1: steward nosi kamizelkę na własnym ubraniu (kluby dają znacznik, nie mundur) — rękawy i spodnie każdy swoje, stonowane; ochrona zostaje w jednolitym czarnym stroju. Kolory i udziały: MODEL */
+    if (r !== "ochrona") { u.dodatek = u.kurtka ? wyb(["#1b1f27", "#24344d", "#33383f", "#3a2f28", "#2f3b30", "#1b1f27"], id, "kurtkaSluzb") : u.dlugiRekaw ? wyb(["#2b2f36", "#24344d", "#4a4f57", "#5b1e27", "#3f4a3a", "#1d2026"], id, "bluzaSluzb") : wyb(["#1b1b1b", "#24344d", "#e9e9e6", "#3b3e44", "#5b1e27", "#8d9096"], id, "koszulkaSluzb"); u.spodnie = wyb(["#1b1b1b", "#22283a", "#2f3a52", "#3b3e44", "#4a4336", "#1b1b1b"], id, "spodnieSluzb"); }
     u.akcesoria.push("radio", "identyfikator");
   };
   switch (rola) {
