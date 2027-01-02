@@ -14,7 +14,7 @@ import { HALA, poParkiecie } from "./fizyka";
 import { czasDo, odbior, zwod, klad, wslizg } from "./mechanika";
 
 export const SH = {
-  /** chęć strzału, wartość utrzymania piłki, ile miejsca zostawia krycie [m] */ strzal: 1.95, utrzymanie: 0.024, luz: 0.78,
+  /** chęć strzału, wartość utrzymania piłki, ile miejsca zostawia krycie [m] */ strzal: 2.5, utrzymanie: 0.024, luz: 0.78,
   /** ile kosztuje strata (× wartość piłki dla rywala w tym miejscu) */ strata: 1.05,
   /** ile warta jest chwila z piłką bez nacisku (spokojne rozegranie zamiast natychmiastowego podania) */ spokoj: 0.005,
   /** jak często ktoś zrywa się do biegu bez piłki [na sekundę] (słabe → świetne ustawianie się); tempo dochodzenia na miejsce [m/s] */ zryw: [0.12, 0.3] as P2, dojscie: 3.4, przesuw: 2,
