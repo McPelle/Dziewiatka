@@ -134,3 +134,17 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 ## Strona sektora gości
 - Bierzemy ją z danych stadionu (`stronaSektoraGosci`), źródło ma na razie tylko Raków (W). Reszta stadionów: E.
 - Strony N i S gra na razie traktuje jak E, bo żaden stadion ich jeszcze nie ma. Młyn stoi zawsze za przeciwną bramką (MODEL).
+
+## Przegląd punktów 2.4.0 w kodzie (stan gałęzi kibiców)
+| punkt | stan | gdzie |
+|---|---|---|
+| SW2 potężni kibice (tylko 11) | jest | `kibiceZBliska.ts` (koszulka za paskiem i na ramieniu, oparcie o płot, tatuaże), `zasoby/kibic3d.ts` (nosy, uszy, blizny, zdejmowanie koszulek), `plotnaMlyna.ts` (koszulki na poręczy) |
+| PK31 policja, ochrona i jej koszt | jest | `engine/bezpieczenstwo.ts`, `otoczenieNowejSceny/ludzie.ts` |
+| PK34 polewaczka na podwyższonym ryzyku | jest | `akcjeKibicow.ts` (stoi na zewnątrz od początku, wjeżdża przy interwencji) |
+| PK36 kary i zamknięcia | jest | `engine/bezpieczenstwo.ts`, `engine/realia.ts`, `engine/kibice.ts` (szkody) |
+| PK37 flagi dzielnic z czasem | jest | `engine/swiat.ts`, `engine/flagi.ts`, test `scripts/kibice/flagi/test.ts` |
+| PK40 kombinezony i kominiarki z racami | jest | `zamaskowani3d.ts`, `srodkiPirotechniczne3d.ts` |
+| PK41 główna flaga zawsze | jest | `flagiKibicow.ts`, test `scripts/kibice/flagiGlowne.ts` |
+| PK44 wędrująca oprawa z orłem | jest | `engine/trybunyKibicow/wedrujaca.ts` („Do boju Polsko”) |
+| PK46 kibice zgód razem, w swoich barwach | jest | `engine/kibiceRelacje/wsparcie.ts`, `stadion3d.ts`, szalik zgodowy w `ubiorKibicow.ts` |
+| OD58 zgody, kosy i flagi klubów | część | dane i liczby na początku tego pliku; brakuje drugich źródeł, wymaga szukania w sieci |
