@@ -84,7 +84,7 @@ function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
   const nz = (i: 0 | 1) => k.druzyny?.[i]?.nazwa ?? k.s.kluby[i ? k.m.gosc.klubId : k.m.dom.klubId]?.nazwa ?? "", rea = rezyserReakcji({ stadion: k.stadion, dom: nz(0), gosc: nz(1), mecz: `hala|${k.s.sezon}|${k.s.kolejka ?? 0}|${nz(0)}-${nz(1)}`, stawka: 0.3, derby: false, spokojnie: true, dysc: k.scena.getObjectByName("arenaFP") ? "plaza" : "hala" }); // EM1: zwykli kibice, spokojniej
   let mT = k.m; /* mecz w tej chwili (podaje klatkaPrzed) — podpis `klatka` bez zmian, trafiają w niego łatki nowego meczu */
   const kroki = [...kb.kroki.map(() => krok), ...obs.kroki.map(() => krokO)];
-  return { kroki, klatka(_t, dt, { kamera, pilka, powtorka }) { while (i < kb.kroki.length) krok(); while (j < obs.kroki.length) krokO(); obs.klatka(dt, kamera, powtorka ? undefined : pilka); obs.koniecPokazu(); if (!powtorka) rea.krok(dt, { gd: mT.gd, gg: mT.gg, min: mT.min, koniec: !!mT.koniec }); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, klatkaPrzed: (t, dt, { m, kamera }) => { mT = m ?? mT; obs.przed(t, dt, kamera); }, zwolnij: () => { rea.zwolnij(); bezDiagnostyki("__reakcjaHali"); bezDiagnostyki("__kibiceZBliska", kb.stan); kb.zwolnij(); obs.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } bb.clear(); kroki.length = 0; } };
+  return { kroki, klatka(_t, dt, { kamera, pilka, powtorka }) { while (i < kb.kroki.length) krok(); while (j < obs.kroki.length) krokO(); obs.klatka(dt, kamera, powtorka ? undefined : pilka); obs.koniecPokazu(); if (!powtorka) rea.krok(dt, { gd: mT.gd, gg: mT.gg, min: mT.min, koniec: !!mT.koniec }); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru(), pilka); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, klatkaPrzed: (t, dt, { m, kamera }) => { mT = m ?? mT; obs.przed(t, dt, kamera); }, zwolnij: () => { rea.zwolnij(); bezDiagnostyki("__reakcjaHali"); bezDiagnostyki("__kibiceZBliska", kb.stan); kb.zwolnij(); obs.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } bb.clear(); kroki.length = 0; } };
 }
 
 export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null {
@@ -167,7 +167,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       kamera.getWorldPosition(kam);
       ludzie.klatka(dt, kam, kamera, powtorka ? undefined : pilka);
       if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(scena); // odzież i stopy: krótsze listy trójkątów z daleka i w cieniu
-      kbl?.klatka(kamera, dt, wysKadru());
+      kbl?.klatka(kamera, dt, wysKadru(), pilka);
       // gol gospodarzy — race w młynie (jak Mecz3D); incydenty i zadyma — race, kordon policji / stewardów przy sektorze
       if (mL.gd > ostGd) raceT = Math.max(raceT, 7); ostGd = mL.gd;
       if (mL.zadyma && !mL.zadyma.koniec) { const z = mL.zadyma, zS = z.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xS = z.sektor === "gosci" ? d.zg * (DL / 2 - 10) : 0;
@@ -190,7 +190,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
         raz("race", od("race"), () => { srodki = { dym: q.p.dym, stroboskopy: q.p.stroboskopy }; odpal(Math.max(14, Math.min(26, (q.p.czas ?? 30) * 0.5)), 2); }); if (q.t > 70) pokaz = null; }
       fajer?.krok(dt); zaslona?.krok(dt, !!pokaz && pokaz.bylo.has("zaslona") && (raceT > 0 || raceZa > 0 || pokaz.t < 9), raceT > 0);
       if (raceZa > 0) { raceZa -= dt; if (raceZa <= 0) { raceT = Math.max(raceT, raceNa); raceNa = 0; } }
-      const zak = akcje.klatka({ t, dt, m: mL, kam, kamera, ludzie, raceT, raceZa, srodki, race: race?.punkty.geometry.getAttribute("position") as THREE.BufferAttribute | undefined }).race; if (zak > 0) odpal(zak);
+      const zak = akcje.klatka({ t, dt, m: mL, kam, kamera, ludzie, raceT, raceZa, srodki, race: race?.punkty.geometry.getAttribute("position") as THREE.BufferAttribute | undefined, pilka: powtorka ? undefined : pilka }).race; if (zak > 0) odpal(zak);
       if (raceT <= 0 && raceZa <= 0) { if ((srodkiT -= dt) <= 0) srodki = undefined; } else srodkiT = 6;
       if (szalUklad) uniformyTlumu().uSzal.value = 1; else { const wz = U_WZROK.value.w, uS = uniformyTlumu().uSzal; if (((wz > 2 && wz < 4) || rezReak?.szaliki()) && uS.value < 0.3) uS.value = 0.4; else if (rezReak?.smutek() && uS.value < 0.3) uS.value = -1; else if (uS.value === 0.4 || uS.value < 0) uS.value = 0; } /* krokOpraw wyżej zeruje */ if (raceT > 0) napiecieSektora("dom", 0.5); if (plotR) { const U = uniformyTlumu(); plotR.klatka({ t: U.uCzas.value, dt, pali: raceT > 0, gosc: !!pokaz?.gosc, golD: U.uGolD.value, golG: U.uGolG.value, k: U.uPlotK.value }); }
       if (race) { raceT = Math.max(0, raceT - dt); raceWidac = raceT > 0 ? 9 : Math.max(0, raceWidac - dt); // dym wygasa ~8 s po zgaszeniu

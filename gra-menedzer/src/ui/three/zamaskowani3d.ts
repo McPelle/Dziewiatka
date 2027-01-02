@@ -45,9 +45,11 @@ export function kombinezonGrupy(pirotechnika: number, ziarno: number): string | 
 
 /** rysunek mankietu rękawiczek zależy tylko od ich koloru: jeden na kolor, nie osobny dla każdej osoby w grupie (po 2,6 MB pamięci karty) */
 const MANKIETY = new Map<string, { map: THREE.Texture | null; bumpMap: THREE.Texture | null }>();
+/** JL1 (pamięć 4K): rysunek mankietu w czwartej części boku — ok. 1 px na milimetr, a zamaskowanych nie ogląda się z bliska jak zawodnika; 8 MB → 0,5 MB na karcie */
+function mniejszyRysunek(t: THREE.Texture | null): THREE.Texture | null { const c = t?.image as HTMLCanvasElement | undefined; if (!t || typeof document === "undefined" || !c?.getContext || c.width < 512) return t; const m = document.createElement("canvas"); m.width = c.width >> 2; m.height = c.height >> 2; const x = m.getContext("2d"); if (!x) return t; x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, m.width, m.height); const n = new THREE.CanvasTexture(m); n.colorSpace = t.colorSpace; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.repeat.copy(t.repeat); n.offset.copy(t.offset); n.flipY = t.flipY; n.channel = t.channel; n.anisotropy = t.anisotropy; t.dispose(); return n; }
 function wspolnyMankiet(p: Postac, kolor: string): void {
   p.g.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "MankietRekawic") return; const k = m.material as THREE.MeshStandardMaterial; if (!k.map) return;
-    const j = MANKIETY.get(kolor); if (!j) { MANKIETY.set(kolor, { map: k.map, bumpMap: k.bumpMap ?? null }); return; } if (j.map === k.map) return; k.map.dispose(); k.bumpMap?.dispose(); k.map = j.map; if (k.bumpMap) k.bumpMap = j.bumpMap; });
+    const j = MANKIETY.get(kolor); if (!j) { k.map = mniejszyRysunek(k.map); if (k.bumpMap) k.bumpMap = mniejszyRysunek(k.bumpMap); MANKIETY.set(kolor, { map: k.map, bumpMap: k.bumpMap ?? null }); return; } if (j.map === k.map) return; k.map.dispose(); k.bumpMap?.dispose(); k.map = j.map; if (k.bumpMap) k.bumpMap = j.bumpMap; });
 }
 /** Zamaskowany człowiek. `nr` — numer w grupie (wariant i kolory), `ziarno` — wspólne dla grupy (kolor peleryn). */
 export function zamaskowany(id: string, nr: number, ziarno: number, w: WarunkiOsoby, o: { dna?: number; budowa?: OpcjeOsoby3D["budowa"]; seed?: number; lekka?: boolean; maska?: Maska; /** kolor kombinezonu grupy (pod oprawę) */ kombinezon?: string }): Postac {
