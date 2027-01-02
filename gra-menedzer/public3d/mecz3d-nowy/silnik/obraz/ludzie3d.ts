@@ -23,6 +23,7 @@ import { kontakty, type Nawierzchnia } from "./kontaktyPodloza";
 import { Figura, otoczenie, wzrokLudzi, zywi, type OsobyPieczone } from "./pieczone";
 import { obsadaHali } from "./obsadaHali";
 import { PodajacyZBliska } from "./podajacy3d";
+import { Bidony3d, type Trzyma } from "./bidony3d";
 import { syrena, TrenerzyHali, type OdTrenerow } from "./trenerzyHali";
 import { stworzPostacKroki } from "./osobyKroki";
 import { oddechKroku, poKolei, pora, zKrokami } from "./szybkieWczytanie";
@@ -36,7 +37,7 @@ import type { Zaw } from "../gra/gra";
 
 const ZIEMIA = new THREE.Vector3(0, -50, 0), PILKA_L = new THREE.Vector3(0, 0.11, 0);
 poOstatniejScenie(() => ustawPodlozeStop({})); // raz, przy wczytaniu modułu: dopisywane w każdym meczu z wnętrza klasy trzymało całą zamkniętą scenę (ok. 550 MB na mecz)
-interface OdLudzi { zdarzenia?: OdTrenerow["zdarzenia"]; ludzie?: Ludzie; przerwy?: Przerwy; t: number; /** odbicie układu boiska w obrazie */ f?: number; o?: { mala?: { dysc: "futsal" | "plaza" }; ziarno?: string; dane?: unknown; wymiana?: () => number }; g?: { zaw: Zaw[]; posiada: 0 | 1 | null; faza: string; b?: { p: readonly number[] } }; brud?: { kto: string; czesc: CzescBrudu; strona: 1 | -1; sila: number }[]; nawierzchnia?: () => Nawierzchnia }
+interface OdLudzi { bidony?: { jak: [string, Trzyma] | null; zabrany: readonly [boolean, boolean] }; /** jaki gest górą ciała pokazuje ta osoba */ gestCo?(id: string): string | undefined; zdarzenia?: OdTrenerow["zdarzenia"]; ludzie?: Ludzie; przerwy?: Przerwy; t: number; /** odbicie układu boiska w obrazie */ f?: number; o?: { mala?: { dysc: "futsal" | "plaza" }; ziarno?: string; dane?: unknown; wymiana?: () => number }; g?: { zaw: Zaw[]; posiada: 0 | 1 | null; faza: string; b?: { p: readonly number[] } }; brud?: { kto: string; czesc: CzescBrudu; strona: 1 | -1; sila: number }[]; nawierzchnia?: () => Nawierzchnia }
 /** Każda piłka u podającego leży inną stroną do kamery; ta w locie obraca się. */ const OBROTY = Array.from({ length: 9 }, (_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.7 + 0.4, i * 2.9, 0))), OBROT_LOTU = new THREE.Quaternion();
 export class Ludzie3D {
   private p = new Map<string, Postac | null>(); private wzrok = new Map<string, THREE.Vector3>(); private nr = 0; private kula = new THREE.Sphere(); private frustum = new THREE.Frustum(); private M = new THREE.Matrix4(); private dzieci: Figura[] = []; private widziane = new Set<string>(); private L: Ludzie | null = null; private pilki: THREE.InstancedMesh | null = null; private V = new THREE.Vector3(); private Q = new THREE.Quaternion(); private J = new THREE.Vector3(1, 1, 1);
@@ -52,7 +53,7 @@ export class Ludzie3D {
       i++; let p = this.p.get(q.id); const siedzi = q.stan === "siedzi"; if (p === undefined) { if (!nowa || (this.lekka && siedzi && q.fotel > 5) || (siedzi && tloTrwa())) continue; nowa = false; if (!odRazu()) { if (!this.powstaje.has(q.id)) void poKolei(() => this.wKrokach(q), !siedzi); continue; } /* w grze powstaje w krokach i pojawia się, gdy jest gotowa */ const t0 = performance.now(); p = this.stworz(q); this.p.set(q.id, p); this.stat.msTworzenia = Math.max(this.stat.msTworzenia, performance.now() - t0); this.stat.jest++; } if (!p) continue;
       this.osoba(q, p, L, od, dt, kam, px, sl, i, widac, nisko, false);
     }
-    for (const [id, p] of this.p) if (p && !L.osoby.has(id)) p.g.visible = false; this.drobne(L, od.t, dt, widac, kam, px, wysObrazu); if (postac) this.bidony(od.przerwy, postac); if (postac) this.wymiana(od, postac);
+    for (const [id, p] of this.p) if (p && !L.osoby.has(id)) p.g.visible = false; this.drobne(L, od.t, dt, widac, kam, px, wysObrazu); if (postac) this.bidony(od, postac); if (postac) this.wymiana(od, postac);
   }
   /** Jedna osoba przy boisku w tej klatce: miejsce, plan z odległości, czekanie, chód, siedzenie, gest, scena i twarz. `mala` — hala i plaża: postać postawiła scena gry, więc jej widoczność i plan zostają po tamtej stronie. */
   private osoba(q: Czlowiek, p: Postac, L: Ludzie, od: OdLudzi, dt: number, kam: THREE.PerspectiveCamera, px: number, sl: number, i: number, widac: boolean, nisko: boolean, mala: boolean): void {
@@ -69,7 +70,7 @@ export class Ludzie3D {
   przedGra(dt: number, kam: THREE.PerspectiveCamera): void { const O = this.obsada ?? otoczenie(); if (!O) return; O.obiekt.visible = true; kam.updateMatrixWorld(); O.klatka(dt, kam.position, kam); }
   private piecze = false; private obsada: OsobyPieczone | null = null; private trenerzy = new TrenerzyHali();
   /** Hala i plaża: ławki, trenerzy, stolik sędziowski, porządkowi, fotoreporterzy — upieczone postacie w miejscach obiektu. */
-  private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined, postac?: (id: string) => Postac | undefined) { if (postac) this.bidony(od.przerwy, postac); if (postac) this.wymiana(od, postac);
+  private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined, postac?: (id: string) => Postac | undefined) { if (postac) this.bidony(od, postac); if (postac) this.wymiana(od, postac);
     if (od.ludzie && this.lawkaMala(od.ludzie)) { if (widac) this.lawkiMale(od.ludzie, od, dt, kam, wysObrazu); } else if (widac) this.trenerzy.klatka(this.scena, od, dt, kam, wysObrazu); if (!this.obsada) poLudziach.unshift(...this.zalozObsade(od, kolor));
     const O = this.obsada!; if (O.zostalo() && !tloTrwa() && this.nr++ % 20 === 0) { if (odRazu()) O.piecz(1); else if (!this.piecze) { this.piecze = true; void poKolei(() => O.pieczKroki()).finally(() => { this.piecze = false; }); } } O.obiekt.visible = widac; if (widac) O.klatka(dt, kam.position, kam);
   }
@@ -104,9 +105,9 @@ export class Ludzie3D {
     if (L.lot && t >= L.lot.od) { const { a, b, od } = L.lot, m = pilkaPodana(L.lot, t); daj(m[0], m[1], m[2], 1, OBROT_LOTU.setFromAxisAngle(this.V.set(a[2] - b[2], 0, b[0] - a[0]).normalize(), (t - od) * 7)); } /* lekka rotacja wsteczna */ if (L.zgubiona) daj(...L.zgubiona.p);
     while (n < P.count) P.setMatrixAt(n++, this.M.compose(ZIEMIA, this.Q, this.J)); P.instanceMatrix.needsUpdate = true;
   }
-  private bidon: THREE.InstancedMesh | null = null;
-  /** Bidony w prawych dłoniach w czasie przerwy na nawodnienie. */
-  private bidony(P: Przerwy | undefined, postac: (id: string) => Postac | undefined) { const n = P?.bidony.size ?? 0; if (!this.bidon) { if (!n) return; const g = new THREE.CylinderGeometry(0.034, 0.036, 0.19, 10).translate(0, 0.05, 0); this.bidon = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: "#e8eef4", roughness: 0.4 }), 24); this.bidon.frustumCulled = false; this.scena.add(this.bidon); } const B = this.bidon; B.visible = n > 0; if (!n) return; let i = 0; this.J.setScalar(1); for (const id of P!.bidony) { const h = postac(id)?.rig?.kosci.hand_r; if (!h || i >= 24) continue; h.getWorldPosition(this.V); this.V.y += 0.03; B.setMatrixAt(i++, this.M.compose(this.V, this.Q, this.J)); } while (i < 24) B.setMatrixAt(i++, this.M.compose(ZIEMIA, this.Q, this.J)); B.instanceMatrix.needsUpdate = true; }
+  private bid: Bidony3d | null = null;
+  /** Bidony w dłoniach (przerwa na picie, minuta, bramkarz, piasek w oczach) i stojące za bramkami. */
+  private bidony(od: OdLudzi, postac: (id: string) => Postac | undefined) { const B = od.bidony, j = B?.jak ?? null, L: [string, Trzyma][] = []; for (const id of od.przerwy?.bidony ?? []) L.push([id, j && j[0] === id ? j[1] : od.gestCo?.(id) === "pije" ? "pije" : "trzyma"]); (this.bid ??= new Bidony3d(this.scena)).klatka(L, postac, B?.zabrany ?? [false, false]); }
   /** Wymiana koszulek po końcowym gwizdku (koszulki3d.ts). */ private zamiana: WymianaKoszulek | null = null; /** temperatura dnia meczu [°C]: od niej zależy, co kto ma pod koszulką */ temp?: number; /** shadery nowych siatek z wyprzedzeniem (ustawia scena: ma kartę) */ skompiluj?: (o: THREE.Object3D) => Promise<unknown>;
   private wymiana(od: OdLudzi, postac: (id: string) => Postac | undefined) {
     const P = od.przerwy; if (!P || (!P.koszulki.length && (this.zamiana || od.t < 25))) return; const nowa = !this.zamiana, W = (this.zamiana ??= new WymianaKoszulek({ poziom: this.m.poziom, temp: this.temp, lekka: this.lekka }, (o) => this.skompiluj?.(o)));
