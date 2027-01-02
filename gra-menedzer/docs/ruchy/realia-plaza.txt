@@ -35,7 +35,8 @@ zolte-slupki | Żółte słupki i poprzeczka | PLA1 | cały mecz | każdy | J | 
 pilka-miekka | Miękka piłka 0,4–0,6 atm: wolniejsza i mniej bolesna | PLA2 | cały mecz | każdy | J | 2.3.0
 podbicie | Przed strzałem piłka idzie w górę z piasku | PBS73 | kilkadziesiąt | każdy | U | 2.4.0
 przewrotki | Kilkanaście przewrotek w meczu, po niej leżenie na plecach i szybkie wstanie | BK1 | 15,3 | każdy | U | 2.4.0
+start-podbicie | Rozpoczęcie: podbicie piłki z piasku do kolegi i strzał z powietrza za pierwszym razem | BSM | 1–3 | od Ekstraklasy | B✓ | 2.4.0
 bramkarz-strzelec | Bramkarz wychodzi, podbija piłkę i strzela z własnej połowy | BR | 12,8 | od Ekstraklasy | U | 2.4.0
 okulary | Ochraniacze na głowę, okulary i rękawiczki dozwolone, gdy bezpieczne | PLA4 | 1–2 osoby | każdy | B | 2.5.0
-koziol | Strzał z kozłem w dołek przed bramkarzem | PBS73 | 1–3 | każdy | U | 2.4.0
+koziol | Strzał z kozłem w dołek przed bramkarzem | PBS73, BSM | 1–3 | każdy | U✓ | 2.4.0
 powietrze | Gra bez kontaktu z piaskiem: trzy i więcej podań z powietrza | PBS29 | kilka | każdy | J | 2.3.0

@@ -4,13 +4,13 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 
 | | 11 na 11 | Futsal | Plaża |
 |---|---|---|---|
-| razem na liście | 45 | 43 | 41 |
+| razem na liście | 45 | 43 | 42 |
 | już w grze (zostaje) | 22 | 23 | 18 |
-| 2.4.0: nowe + urealnione | 7 + 7 | 6 + 8 | 8 + 11 |
+| 2.4.0: nowe + urealnione | 7 + 7 | 6 + 8 | 9 + 11 |
 | 2.5.0: nowe + urealnione | 5 + 2 | 4 + 1 | 4 + 0 |
 | 2.6.0: nowe + urealnione | 1 + 0 | 0 + 0 | 0 + 0 |
 | 2.7.0: nowe + urealnione | 1 + 0 | 1 + 0 | 0 + 0 |
-| z tego zrobione w kodzie (2.4.0) | 6 + 5 | 3 + 1 | 4 + 2 |
+| z tego zrobione w kodzie (2.4.0) | 6 + 5 | 3 + 1 | 5 + 3 |
 
 ## 11 na 11
 
@@ -151,9 +151,10 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Miękka piłka 0,4–0,6 atm: wolniejsza i mniej bolesna | [PLA 2](#pla) | cały mecz | każdy | JEST | jest |
 | Przed strzałem piłka idzie w górę z piasku | [PBS 73](#pbs) | kilkadziesiąt | każdy | UREALNIĆ | 2.4.0 |
 | Kilkanaście przewrotek w meczu, po niej leżenie na plecach i szybkie wstanie | [BK1](#bk1) | 15,3 | każdy | UREALNIĆ | 2.4.0 |
+| Rozpoczęcie: podbicie piłki z piasku do kolegi i strzał z powietrza za pierwszym razem | [BSM](#bsm) | 1–3 | od Ekstraklasy | NOWE, zrobione | 2.4.0 |
 | Bramkarz wychodzi, podbija piłkę i strzela z własnej połowy | [BR](#br) | 12,8 | od Ekstraklasy | UREALNIĆ | 2.4.0 |
 | Ochraniacze na głowę, okulary i rękawiczki dozwolone, gdy bezpieczne | [PLA 4](#pla) | 1–2 osoby | każdy | BRAK | 2.5.0 |
-| Strzał z kozłem w dołek przed bramkarzem | [PBS 73](#pbs) | 1–3 | każdy | UREALNIĆ | 2.4.0 |
+| Strzał z kozłem w dołek przed bramkarzem | [PBS 73](#pbs), [BSM](#bsm) | 1–3 | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Gra bez kontaktu z piaskiem: trzy i więcej podań z powietrza | [PBS 29](#pbs) | kilka | każdy | JEST | jest |
 
 ## Źródła
@@ -193,3 +194,4 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 - <a id="taj"></a>**TAJ** Abdel-Hakim 2014: 349 goli MŚ w futsalu 2012: https://dergipark.org.tr/en/download/article-file/191814
 - <a id="pzpn"></a>**PZPN** regulaminy rozgrywek PZPN (delegat meczowy i obserwator): https://www.pzpn.pl/federacja/dokumenty
 - <a id="spr"></a>**SPR** UEFA: zgoda na znikający spray sędziów (kreska muru i miejsce piłki, piana znika po ok. minucie): https://uefa.com/uefachampionsleague/news/0253-0d7fdd76e9aa-30a128a937cd-1000--vanishing-spray-paint-approved-for-uefa-games
+- <a id="bsm"></a>**BSM** FIFA Beach Soccer Coaching Manual 2024 (rozdz. 8.5: rożny, wolny, rozpoczęcie, aut; 6.8: przewrotka i nożyce): https://fifatrainingcentre.com/media/native/bs-manuals/FIFA_Beach_Soccer_Manual_2024_EN_2.pdf
