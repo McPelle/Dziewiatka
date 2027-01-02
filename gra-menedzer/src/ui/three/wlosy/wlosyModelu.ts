@@ -9,6 +9,8 @@ import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, wUchu
 import type { ParametryTwarzy } from "../twarzParametry";
 import { barwaWlosow3D } from "../twarzParametry";
 import { liniaCzola } from "../twarzSkora4k";
+import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
+import { naSrednim } from "../sredniPamiec";
 import { lukLinii, skosPrzedUchem } from "./liniaKobiet";
 import { dlugoscKrotkiej, jestKrotka } from "./fryzKrotka";
 import { profilAktywny } from "../../jakosc4k/profil";
@@ -99,7 +101,7 @@ export function teksturaRdzenia4k(): THREE.Texture | null {
   for (let i = 0; i < W * H; i++) { const pel = A[i] > 0.3 ? 255 : 0; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = 165 + 0.29 * d.data[i * 4]; o.data[i * 4 + 3] = pel; } // głąb włosów: o połowę ciemniejsza od pasm, z ich rysunkiem (jednolite 150 dawało czarne kreski w jasnych i rudych włosach)
   g2.putImageData(o, 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
-  texRdzenia4k = t; return t;
+  texRdzenia4k = t; if (naSrednim()) void skompresuj(t); /* „Średni”: 1,2 zamiast 4,7 MB; rdzeń jest pełny albo pusty, bez miękkich brzegów */ return t;
 }
 const glowy4k = new WeakMap<THREE.BufferGeometry, GlowaKart>();
 /** 2.1.20 (sesja 5, E2): głowa postaci 4K dla generatora kart (karty.ts) w układzie głowy portretu (x_p = (x − T)·S): skóra głowy

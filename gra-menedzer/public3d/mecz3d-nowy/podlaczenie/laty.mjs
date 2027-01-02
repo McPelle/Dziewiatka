@@ -19,7 +19,7 @@ export const LATY = {
     { opis: "losowanie: po przedmeczu postawa meczowa", szukaj: "if (koniec) return; koniec = true; cancelAnimationFrame(raf);", zamien: "if (koniec) return; koniec = true; koniecLosowania(); cancelAnimationFrame(raf);" },
   ],
   "src/ui/three/kon3d.ts": [
-    { opis: "plik modelu nie zostaje w pamięci: koń", szukaj: 'l.parse(buf, "", (g) => ok(g), () => ok(null))', zamien: 'l.parse(buf, "", (g) => { oddajPlik(g); ok(g); }, () => ok(null))' },
+    { opis: "plik modelu nie zostaje w pamięci: koń", szukaj: 'l.parse(buf, "", (g) => { bezNajwiekszegoPoziomu(g.scene); ok(g); }, () => ok(null))', zamien: 'l.parse(buf, "", (g) => { oddajPlik(g); bezNajwiekszegoPoziomu(g.scene); ok(g); }, () => ok(null))' },
     { opis: "plik modelu nie zostaje w pamięci: koń, import", szukaj: 'import * as THREE from "three";', zamien: `import * as THREE from "three";\nimport { oddajPlik } from ${JSON.stringify(SZYBKO)};` },
   ],
   "src/ui/three/ruchStudio.ts": [ // klipy studia także na samą górę ciała (gest w biegu: ręce na głowie po pudle, wołanie o piłkę)

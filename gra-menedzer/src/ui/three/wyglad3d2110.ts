@@ -22,6 +22,7 @@ import { projektOpaskiKlubowej, tonWTon, type DruzynaOpaski, type ZnakWodnyOpask
 import { herbWodny, kluczZnakowOpaski, koloryTla, pierwszyPlan, tloOpaski, wczytajZnakiOpaski, wariantOpaski, type WariantOpaski, type ObrazyOpaski, type PomiarPlanu, type UkladOpaski, type ZnakiOpaski } from "./opaskaZnaki"; // G41: herb i znak rozgrywek na opasce
 import { dostosujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; import { naTelefonie } from "../jakosc4k/pamiecKarty"; // 2.1.18: tekstury opasek przez potok 4K // 2.1.15: opaska kapitana zawsze kontrastowa do rękawa (ten sam generator co nadruk)
 import { KOLUMNY } from "./wlosy/karty";
+import { skompresuj } from "../jakosc4k/kompresjaNaKarcie"; import { naSrednim } from "./sredniPamiec";
 import type { FryzuraMeczowa, PlasterNosa } from "../../engine/wygladDodatki";
 
 type V3 = THREE.Vector3;
@@ -794,6 +795,7 @@ export function teksturaOpaskiKapitana(o: OpaskaKapitana3D, sx: number = OP_C.sx
   t = new THREE.CanvasTexture(c); t.userData.pomiar = () => pomiar; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.userData.wspolna = true;
   if (o.znaki && (o.znaki.herb || o.znaki.znakR)) { const tt = t; tt.userData.gotowa = wczytajZnakiOpaski(o.znaki, o.kolor).then((ob) => { if (ob.herb || ob.znak) { rysuj(ob); tt.needsUpdate = true; } return ob; }).catch(() => undefined); } // G41
   dostosujTeksture(t, undefined, { nazwa: "opaska-kapitana", scena: "wspolne" }); t.anisotropy = Math.max(8, t.anisotropy);
+  if (naSrednim()) { const tt = t; void Promise.resolve(tt.userData.gotowa as Promise<unknown> | undefined).then(() => skompresuj(tt)); } /* „Średni”: dwie opaski 2048 × 256 to 5,3 MB bez kompresji, 1,3 po niej; dopiero z wczytanym herbem, bo płótno potem znika */
   if (texKapitana.size > 8) { const [k0, t0] = texKapitana.entries().next().value as [string, THREE.CanvasTexture]; texKapitana.delete(k0); t0.dispose(); }
   texKapitana.set(k, t); return t;
 }

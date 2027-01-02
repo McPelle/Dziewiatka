@@ -5,6 +5,7 @@
 // Układ map: azymut i elewacja od środka czaszki w pozycji spoczynkowej, zagęszczony z przodu — morfy tożsamości i mimika niosą skórę ze sobą.
 // Podpięcie: twarzModelu.przygotujMaterial (define SKORA_4K, tylko skóra 4K w pełnej grafice WebGL). Do wczytania map: dawna skóra.
 import * as THREE from "three";
+import { naSrednim } from "./sredniPamiec";
 import { anizotropia4k, zarejestrujTeksture } from "../jakosc4k/tekstury3d";
 import { ladujTeksture } from "../jakosc4k/ktx2";
 import { naTelefonie } from "../jakosc4k/pamiecKarty";
@@ -47,7 +48,7 @@ export const mapyTwarzy = (): string[] => (Object.keys(PLIKI) as Nazwa[]).map((k
 const OSTRE: Nazwa[] = ["tTwN", "tTwM", "tTwC", "tTwS", "tTwZ", "tTwW"], KOMPRESJE = ["WEBGL_compressed_texture_astc", "EXT_texture_compression_bptc", "WEBGL_compressed_texture_etc"];
 function ulepsz(renderer: THREE.WebGLRenderer): void {
   const p = profilAktywny().profil; if (ulepszone || !uTwG.value || p === "slaby" || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return;
-  const zKompresja = KOMPRESJE.some((e) => { try { return renderer.extensions.has(e); } catch { return false; } }), n4k = zKompresja && renderer.capabilities.maxTextureSize >= 4096; if (!zKompresja && p !== "wysoki" && p !== "ultra") return; ulepszone = true;
+  const zKompresja = KOMPRESJE.some((e) => { try { return renderer.extensions.has(e); } catch { return false; } }), n4k = zKompresja && renderer.capabilities.maxTextureSize >= 4096 && !naSrednim() /* „Średni”: wypukłość skóry twarzy z mapy 2048 px, 2,7 zamiast 10,7 MB */; if (!zKompresja && p !== "wysoki" && p !== "ultra") return; ulepszone = true;
   void (async () => { await new Promise((ok) => setTimeout(ok, naTelefonie(0, 4000))); // telefon: najpierw scena
     for (const k of OSTRE) { const plik = k === "tTwN" && n4k ? "twarz-n-4k" : PLIKI[k]; try { const t = await ladujTeksture({ ktx2: `3d/tekstury/twarz/${plik}.ktx2`, zapas: `3d/tekstury/twarz/${PLIKI[k]}.webp` }, renderer, { srgb: false, scena: "wspolne", nazwa: plik }), c = !!(t as THREE.CompressedTexture).isCompressedTexture; if (!c && naTelefonie(false, true)) { t.dispose(); return; /* plik KTX2 się nie wczytał: zwykły obraz 2048 px zająłby pięć razy więcej pamięci */ } ustaw(k, t, !c); } catch { /* zostaje wersja z paczki */ } } })();
 }

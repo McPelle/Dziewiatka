@@ -13,6 +13,7 @@
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
+import { bezNajwiekszegoPoziomu } from "./sredniPamiec";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as klonujSzkielet } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { posadzOsobe, SIAD_KON } from "./posadzOsobe";
@@ -147,7 +148,7 @@ export function ladujModelKonia(): Promise<GLTF | null> {
   const p = (async () => {
     await czekajRenderer; const buf = await pobierz(plik); if (!buf || !ktx) { modele.delete(plik); return null; } /* brak pliku teraz — następny mecz spróbuje znowu */
     const l = new GLTFLoader().setKTX2Loader(ktx.setTranscoderPath(new URL(BASIS_SCIEZKA, document.baseURI).href)).setMeshoptDecoder(MeshoptDecoder);
-    return await new Promise<GLTF | null>((ok) => l.parse(buf, "", (g) => ok(g), () => ok(null)));
+    return await new Promise<GLTF | null>((ok) => l.parse(buf, "", (g) => { bezNajwiekszegoPoziomu(g.scene); ok(g); }, () => ok(null)));
   })();
   modele.set(plik, p); return p;
 }

@@ -7,6 +7,8 @@
 import * as THREE from "three";
 import { profilAktywny } from "../../jakosc4k/profil";
 import { zglosObraz } from "../../jakosc4k/obrazyNaKarcie";
+import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
+import { naSrednim } from "../sredniPamiec";
 
 /** Powtórzenie kafla mikrostruktury na atlasie UV skóry. */
 export const REPEAT_SKORY = 16;
@@ -99,7 +101,7 @@ function* mapySkoryKroki(): Generator<void, { normalne: THREE.DataTexture; szors
   const tex = (d: Uint8Array<ArrayBuffer>, kolor: boolean) => { const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(powt, powt); t.name = "porySkory"; zglosObraz(t); /* bajty zostają tylko na karcie */
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = kolor ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t; };
   if (pamiec) return pamiec; // policzone w międzyczasie synchronicznie (pierwsza postać) — ten sam wynik, bez drugiej kopii
-  pamiec = { normalne: tex(nor, false), szorstkosc: tex(sz, false) };
+  pamiec = { normalne: tex(nor, false), szorstkosc: tex(sz, false) }; if (naSrednim()) { void skompresuj(pamiec.normalne); void skompresuj(pamiec.szorstkosc); } /* „Średni”: pory i szorstkość skóry 2,7 zamiast 10,7 MB na karcie przez cały mecz */
   return pamiec;
 }
 

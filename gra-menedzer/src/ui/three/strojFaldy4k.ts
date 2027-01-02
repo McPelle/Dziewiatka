@@ -3,12 +3,14 @@
 // Podpięcie: pilkarzModel (luznyStroj — raz po wczytaniu modelu, przed gęstą siatką koszulki), zasoby/tkaniny.nalozTkanine (shader).
 import * as THREE from "three";
 import { FALDY_STROJU } from "./zasoby/strojFaldyDane";
+import { skompresuj } from "../jakosc4k/kompresjaNaKarcie";
+import { naSrednim } from "./sredniPamiec";
 
 /** okno rzutu map (x0, x1, y0, y1 modelu) — jak w faldy_rzut.py: lewa połowa mapy — przód, prawa — tył */
 export const OKNO_FALD: Record<"koszulka" | "spodenki", [number, number, number, number]> = { koszulka: FALDY_STROJU.koszulka.okno, spodenki: FALDY_STROJU.spodenki.okno };
 const mapy: Partial<Record<"koszulka" | "spodenki", THREE.Texture>> = {};
 export function mapaFald(r: "koszulka" | "spodenki"): THREE.Texture {
-  let t = mapy[r]; if (!t) { t = new THREE.TextureLoader().load(FALDY_STROJU[r].mapa); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; t.userData.wspolna = true; mapy[r] = t; } return t;
+  let t = mapy[r]; if (!t) { t = new THREE.TextureLoader().load(FALDY_STROJU[r].mapa, naSrednim() ? (q) => void skompresuj(q) : undefined); /* „Średni”: łagodne nachylenia fałd skompresowane, 1,9 zamiast 7,4 MB (koszulka i spodenki) */ t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; t.userData.wspolna = true; mapy[r] = t; } return t;
 }
 const bajty = (s: string) => { const b = atob(s), w = new Int8Array(b.length); for (let i = 0; i < b.length; i++) w[i] = b.charCodeAt(i); return w; };
 

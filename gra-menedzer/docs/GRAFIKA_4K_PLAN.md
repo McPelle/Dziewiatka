@@ -291,6 +291,25 @@ Po łatce w hali po każdym z czterech meczów jest w pamięci 0 zamkniętych si
 
 **Wspólne siatki ludzi zostawały tylko na karcie: łatka `docs/latki/230-wspolne-tablice.patch` (2.01.2027, na 1f8706225).** `test-tablic` na plaży wychodził czerwony raz na kilka meczów: „Spodenki.position ×1”. Spodenki rysowała jedna osoba z obsługi, a u drugiej ta sama siatka była źródłem jej kroju (`userData.zrodloP21`), z którego liczy się odzież. `osobyNaKarcie` nie liczyło źródeł jako użycia, więc dane nie wracały do pamięci. Teraz liczy. Test bez przeglądarki, w którym ten układ jest zawsze: `npx tsx scripts/jakosc4k/wspolneTablice.test.ts` (1 s; bez łatki 3 z 9 czerwone).
 
+**Dawny mecz po wyjściu: łatka `docs/latki/230-dawny-mecz-po-wyjsciu.patch` (2.01.2027, na 972c0db25).** W 2.3.0 dawny mecz jest domyślny. Po meczu Lech–Legia w pamięci strony zostawał cały zamknięty mecz. Migawka pamięci pokazała, kto go trzyma:
+
+- Policja konna (`kon3d.ts`) zapamiętywała w module silnik rysowania, choć potrzebuje z niego tylko listy formatów karty. Konie są w derbach i meczach podwyższonego ryzyka, od „Średniego” w górę. Na „Słabym” ich nie ma, więc tam wycieku nie było. U siebie zamknąłem to dzień wcześniej (0efcaac0c), ale do wydania te dwie linijki nie trafiły.
+- Przycisk ekranu meczu zapamiętany przez cokolwiek (tu: przez samą próbę) trzymał przez `odpnijScene` całą scenę. Po wyjściu jest teraz pusty.
+
+Przy okazji `sluchaczeKarty` działa od pierwszego awatara, bo wczytują go wprost wszystkie pliki tworzące silnik rysowania, także okno 360° i najstarsza scena (`Mecz3D.tsx`), które dotąd go nie miały.
+
+| Strona gry, MB (`wyciek-gry.mjs`: awatary → mecz → wyjście → okno 360° → mecz → wyjście) | w 1. meczu | po wyjściu | w 2. meczu | po wyjściu | zamknięte silniki |
+|---|---|---|---|---|---|
+| dawny mecz, Lech–Legia z końmi, jakość automatyczna, bez łatki | 851 | 785 | – | – | 1 |
+| dawny mecz, Lech–Legia z końmi, „Średni”, z łatką | 875 | 357 | 871 | 365 | 0 |
+| dawny mecz bez koni (Piast–Radomiak), „Średni”, z łatką | 806 | 326 | – | – | 0 |
+| dawny mecz, „Słaby”, bez łatki | 543 | 305 | – | – | 0 (1, póki próba trzyma przycisk) |
+| dawny mecz, „Słaby”, z łatką | 542 | 308 | 542 | 309 | 0 |
+
+Pilnują tego: `npx tsx scripts/jakosc4k/zamknietyMecz.test.ts` (kilka sekund, bez łatki 5 prób na czerwono; sprawdza też, czy nowy plik nie trzyma cudzego silnika i czy każdy nowy silnik ma pudełka), `sluchacze.test.ts` z czwartą kolejnością (pudełka od pierwszych awatarów) i cała gra w przeglądarce: `node public3d/mecz3d-nowy/narzedzia/wyciek-gry.mjs --strona=KATALOG --dawny --profil=sredni`. Stronę buduje `strona-gry.mjs`.
+
+**Poprawki „Średniego” z 2.3.0 są już w źródłach (2.01.2027, do 2.4.0).** Łatki `230-sredni-pamiec` i `230-sredni-rezerwa` powstały wprost na wydaniu i nie miała ich ani ta gałąź, ani silnik; ponowne włożenie nowego meczu do gry by je zgubiło. Przeniesione: `sredniPamiec.ts`, mniejsze zdjęcie skóry, wspólny napis na plecach, kompresja darni, szyldów, skóry, fałd, opaski i rdzenia włosów, koń bez największego poziomu, zapas siatek 5 MB. Kształt gości honorowych, konnej policji i obsługi hali wpisuje się teraz na każdym poziomie, bo lekką głowę mają od 2.4.0 wszyscy.
+
 **JL1, jeden poziom ludzi (2.01.2027, do 2.4.0, w toku).** Gracz zauważył, że kibice, służby i sztab mają gorsze twarze niż piłkarze i nie wyglądają tak żywo. Stała próba: `node scripts/grafika4k/poziomLudzi.mjs` stawia po kolei zawodnika, trenera, rezerwowego, lekarza, sędziego, fotoreportera, operatora, podającego i służby z tego samego meczu w tym samym miejscu, przed tą samą kamerą i w tym samym świetle (twarz, popiersie, sylwetka; 11, hala, plaża; „Słaby” i 4K). Arkusz: `arkusz-ludzi.py`. Widać różnicę = poprawka.
 
 Co się różniło i co jest zrobione:

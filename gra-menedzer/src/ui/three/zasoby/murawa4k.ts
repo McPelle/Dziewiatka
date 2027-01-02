@@ -14,6 +14,8 @@ import * as THREE from "three";
 import { anizotropia4k, zarejestrujTeksture } from "../../jakosc4k/tekstury3d";
 import { ladujTeksture } from "../../jakosc4k/ktx2";
 import { profilAktywny } from "../../jakosc4k/profil";
+import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
+import { naSrednim } from "../sredniPamiec";
 import { M4_DARN_A, M4_DARN_N, M4_GLEBA_A, M4_GLEBA_N } from "./murawa4kDane";
 import { GLSL_FUNKCJE, KOL_MURAWY_4K } from "./murawa";
 import { GLSL_POL_LINII } from "../liniiBoiska";
@@ -23,7 +25,7 @@ const PLIKI: [keyof typeof tk, string, string, boolean][] = [["uDarnA", M4_DARN_
 /** Mapy darni: od razu wersja z paczki (1024 / 512 px), na wysokim poziomie zaraz potem 2048 px z pliku (KTX2 — skompresowane w pamięci karty). */
 function tekstury(renderer?: THREE.WebGLRenderer): void {
   if (!tk.uDarnA.value) for (const [k, url, nazwa, srgb] of PLIKI) {
-    const t = new THREE.TextureLoader().load(url); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.max(8, anizotropia4k()); t.userData.wspolna = true;
+    const t = new THREE.TextureLoader().load(url, naSrednim() ? (q) => void skompresuj(q) : undefined); /* „Średni”: darń i gleba skompresowane jak w 4K, tylko z wersji 1024 px — 4 zamiast 16 MB przez cały mecz */ t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.max(8, anizotropia4k()); t.userData.wspolna = true;
     zarejestrujTeksture(t, { nazwa, scena: "wspolne" }); tk[k].value = t; }
   const p = profilAktywny().profil; if (!renderer || ulepszone || (p !== "wysoki" && p !== "ultra") || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return;
   ulepszone = true;

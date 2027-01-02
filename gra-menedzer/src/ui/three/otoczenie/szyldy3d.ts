@@ -2,6 +2,8 @@
 // Wieczorem i nocą lekko podświetlone (emisja z tej samej tekstury).
 import * as THREE from "three";
 import type { SzyldNaScianie } from "./budynki3d";
+import { naSrednim } from "../sredniPamiec";
+import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
 
 const KOM_W = 512, KOM_H = 112, KOL = 2, WIER = 9;
 
@@ -21,7 +23,7 @@ export function siatkaSzyldow(lista: SzyldNaScianie[], ciemno: number): THREE.Me
     if (pod) { let f2 = 30; g.font = `italic bold ${f2}px Georgia, serif`; while (g.measureText(pod).width > KOM_W - 50 && f2 > 14) { f2 -= 2; g.font = `italic bold ${f2}px Georgia, serif`; } g.fillText(pod, x0 + KOM_W / 2, y0 + 86); }
     if (s.rodzaj === "apteka") { g.fillStyle = "#1f9a3a"; g.fillRect(x0 + 24, y0 + 36, 40, 14); g.fillRect(x0 + 37, y0 + 23, 14, 40); }
   }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; if (naSrednim()) void skompresuj(tex); /* „Średni”: 1,3 zamiast 5,2 MB na karcie */
   const pos: number[] = [], uv: number[] = [], nor: number[] = [];
   for (let i = 0; i < n; i++) {
     const { a, b, y0, y1, nx, nz } = lista[i], u0 = (i % KOL) / KOL, u1 = u0 + 1 / KOL, v1 = 1 - Math.floor(i / KOL) / WIER, v0 = v1 - 1 / WIER;
