@@ -28,7 +28,7 @@ function wczytaj(): void {
     const d = m.TWARZ_4K as Record<string, string>;
     await Promise.all((Object.keys(PLIKI) as Nazwa[]).map(async (k) => { const t = await new THREE.TextureLoader().loadAsync(d[PLIKI[k]]); ustaw(k, t, true); }));
     uTwG.value = 1; if (karta) { const r = karta; karta = null; ulepsz(r); }
-  }).catch((e) => { console.warn("[twarz4k] mapy skóry nie wczytały się — dawna skóra", e); start = false; });
+  }).catch((e) => { console.warn("[twarz4k] mapy skóry nie wczytały się — dawna skóra", e); start = false; karta = null; });
 }
 function ustaw(k: Nazwa, t: THREE.Texture, zPaczki: boolean): void {
   t.colorSpace = THREE.NoColorSpace; if (zPaczki) t.flipY = false; t.wrapS = k === "tTwW" ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = Math.min(8, anizotropia4k()); t.userData.wspolna = true; t.needsUpdate = true;

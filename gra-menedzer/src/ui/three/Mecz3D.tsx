@@ -31,6 +31,7 @@ import { godzinaDziesietna, orientacjaBoiska, polozenieSlonca, poraZeSlonca } fr
 import { podlaczStudio, ustawieniaStudia } from "./tv/studio";
 import { View } from "react-native";
 import * as THREE from "three";
+import { sluchaczeKarty } from "../mecz2/silnik/obraz/sluchaczeKarty"; // 2.3.0 (pamięć): zamknięty silnik rysowania niczego nie trzyma; wprost, bo sam nowy mecz wczytuje się później niż awatary
 import { barwyKlubu } from "../../data/barwy";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
@@ -210,7 +211,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     if (!model || !el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: ust.lekka || naTelefonie(true, false), powerPreference: "high-performance" }); } catch { onBlad(); return; }
-    morfyBezBuforow(renderer);
+    sluchaczeKarty(renderer); morfyBezBuforow(renderer);
     podepnijDiagnostyke(renderer, "mecz");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(dprSceny(parametryAktywne(), window.devicePixelRatio || 1, W(), H(), ust.lekka ? 1.25 : 2));

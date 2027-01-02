@@ -281,7 +281,7 @@ function MeczNaZywoDotad({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnikId
   // nie w tej samej klatce co zdjęcie ekranu przedmeczowego (długie zadanie po GRAJ na słabym telefonie)
   const [stronaGotowa, setStronaGotowa] = useState(false);
   // zapis krok po kroku (sesja 2, magazyn/zapisMeczuKrok): scena podpina migawkę rdzenia i siatek; zapis i wznowienie wywołuje zapis silnika
-  const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => odpnijScene.current?.(), []);
+  const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => { odpnijScene.current?.(); odpnijScene.current = null; }, []); // 2.3.0 (pamięć): po wyjściu puste, inaczej każdy zapamiętany przycisk tego ekranu trzyma cały mecz
   const [schodzi, setSchodzi] = useState<string | null>(null);
   const [kom, setKom] = useState<string | null>(null);
   const [glosno, setGlosno] = useState(!czyWyciszony() && !wyciszonyMecz());
