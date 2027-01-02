@@ -4,6 +4,7 @@ import { pora, oddechKroku, poraP, miejsce, KROKOWE } from "../mecz2/silnik/obra
 const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce();
 import * as THREE from "three";
 import { doswietl } from "../mecz2/silnik/obraz/swiatloOdbite";
+import { krokStrojuPodglad } from "../mecz2/silnik/obraz/ruchStroju";
 import { krojKolnierza3d, krojKolnierza3dKroki } from "./krojKolnierza3d";
 import { dlugiRekaw3d, dlugiRekaw3dKroki } from "./rekawDlugi3d";
 import { kolorLamowki, nalozBieliznePostaci, nalozRekawice3d, nalozRekawice3dKroki } from "./bielizna3d";
@@ -261,7 +262,7 @@ export function animuj(p: Postac, vSur: number, dt: number) {
   p.vS = (p.vS ?? vSur) + (vSur - (p.vS ?? vSur)) * (1 - Math.exp(-dt * 7)); const v = p.vS;
   p.pozaT = Math.max(0, p.pozaT - dt);
   if (p.pozaT <= 0 && p.poza !== "lezy") p.poza = v > 0.4 ? "bieg" : "stoi";
-  if (p.rig) { for (const o of [p.tulow, ...p.ramiona, ...p.uda, ...p.lydki]) o.rotation.set(0, 0, 0); animujModel(p.rig, p.poza, v, dt, (p.kierParady ?? 1) < 0); if (p.poza !== "radosc") p.g.position.y = 0; return; } // gesty sceny ustawiane po animuj() działają tylko w tej klatce
+  if (p.rig) { krokStrojuPodglad(p); for (const o of [p.tulow, ...p.ramiona, ...p.uda, ...p.lydki]) o.rotation.set(0, 0, 0); animujModel(p.rig, p.poza, v, dt, (p.kierParady ?? 1) < 0); if (p.poza !== "radosc") p.g.position.y = 0; return; } // gesty sceny ustawiane po animuj() działają tylko w tej klatce
   const grupaPozy = p.poza === "stoi" ? "bieg" : p.poza;
   if (p.ostPoza !== undefined && p.ostPoza !== grupaPozy) { p.snap = STAWY(p).flatMap((r) => [r.x, r.y, r.z]); p.snap.push(p.g.position.y); p.przejT = PRZEJSCIE; }
   p.ostPoza = grupaPozy;

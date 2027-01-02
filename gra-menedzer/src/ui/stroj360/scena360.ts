@@ -19,6 +19,7 @@ import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/
 import { parametryAktywne } from "../jakosc4k/profil";
 import { ustawLod } from "../three/pilkarzModel";
 import { rozluznijRece } from "./poza360";
+import { krokStrojuPodglad } from "../mecz2/silnik/obraz/ruchStroju";
 import { opaskaKapitana3D } from "../three/wyglad3d2110";
 import { drugaOpaska3D, kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy, type OpcjeStroju3D } from "../three/wzorStroju";
 import { nalozTkanine } from "../three/zasoby/tkaniny";
@@ -705,6 +706,7 @@ export class Widok360 {
   private rysuj(r: THREE.WebGLRenderer) {
     const t0 = performance.now();
     this.obrotnica.rotation.y = this.kat;
+    if (this.postac?.rig && this.tryb !== "stroj") krokStrojuPodglad(this.postac); // przy obracaniu palcem dół koszulki i nogawki zostają w tyle
     const d = this.odlDomyslna() / this.zoom;
     const cel = new THREE.Vector3(this.tgt.x, this.cy, this.tgt.z);
     this.kamera.position.set(cel.x, cel.y + Math.sin(this.pochyl) * d, cel.z + Math.cos(this.pochyl) * d);

@@ -13,7 +13,18 @@ Cel: przy każdym ruchu każdej osoby strój i ubranie poruszają się jak prawd
 
 Sprężyna działa dla wszystkich, którzy przechodzą przez `cialo3d.policzPoze`: zawodnicy, bramkarze, sędziowie, trenerzy, rezerwowi na trawie, medycy. Dla osób w ubraniach cywilnych przesuwa jednak tylko koszulkę modelu, nie kurtkę ani spodnie.
 
-## Kto i czego brakuje
+## Zrobione w kodzie 2.4.0 (punkty 1–3, zawodnicy, bramkarze, sędziowie)
+
+- skręt tułowia: fałdy po skosie od biodra do barku wysuniętego w przód, zmieniają stronę z każdym krokiem; zgięcie i siedzenie: poprzeczne fałdy na brzuchu, tył koszulki podjeżdża;
+- pion i ciężar: w locie tkanina podlatuje i rozchyla się, przy lądowaniu opada i się buja; w leżeniu zwisa do ziemi, głową w dół zsuwa się do barków; to samo nogawki;
+- obrót: dół koszulki zostaje w tyle i przelatuje; każda ręka podciąga swój bok osobno;
+- pęd: przód dociśnięty i bez łopotu, plecy lekko nadęte; mokra koszulka przylega i rusza się mniej;
+- światło z tych samych fałd, także na „Słabym”; z daleka gaśnie, żeby nie migotało;
+- poza meczem (360°, szatnia, prezentacje, ceremonie, treningi): ten sam ruch przez `zawodnik3d.animuj`.
+
+Zostaje: wiatr meczu, pot (dziś liczy się tylko woda), krój plaży i hali, kurtki i spodnie sztabu, figury stałe, kibice.
+
+## Kto i czego brakuje (stan sprzed 2.4.0)
 
 ✔ jest · ◐ częściowo · ✘ brak
 
@@ -86,4 +97,5 @@ Każdy krok: film z bliska i z kamery TV przed/po, test „żaden punkt nie wcho
 
 - Luźna tkanina przesuwa się względem ciała średnio do ok. 3,6 cm, a przy szybszych ruchach więcej (artykuł „Sensors” 2020, par.nsf.gov/servlets/purl/10285188; model ruchu tkaniny arxiv.org/pdf/2209.11579). Odczytane z opisu wyszukiwarki, treści jeszcze nie sprawdzono. Dzisiejsze granice w kodzie: koszulka 4,5–5 cm, nogawka 3,5 cm — ten sam rząd wielkości.
 - Ruch ubrania mierzono na biegnącym manekinie (Uniwersytet Minnesoty, experts.umn.edu) — też tylko z opisu.
+- Nagranie meczu 4K, 30 kl./s, domena publiczna (dvidshub.net/video/962113, obejrzane klatka po klatce 2.01.2027): przy biegu fałdy na klatce idą po skosie od biodra do barku wysuniętego w przód, co ok. 4–5 cm, i odwracają się w ok. 0,3 s razem z krokiem; dół luźnego znacznika unosi się po stronie cofniętej ręki. Odczyt na oko, nie pomiar.
 - LUKA: nie znaleziono pomiaru opóźnienia i częstości bujania dołu koszulki piłkarskiej ani przylegania mokrego stroju (szukane 2.01.2027). Do czasu źródła sprężyna zostaje MODELEM, dobieranym do nagrań meczowych oglądanych klatka po klatce przed krokiem 1.
