@@ -6,6 +6,13 @@ import { BARWY_HERB_STROJE } from "./barwyZHerbowStrojow";
 export type StrojPole = { nazwa: string; baza: string; dodatek: string; wzor: "jednolity" | "pasy" | "rekaw"; /** bogatszy wzór (StrojSvg.WzorStroju); `wzor` zostaje najbliższym prostym */ wzorSvg?: string; spodenki?: string; getry?: string };
 export const STROJE_KLUBOW: Record<string, StrojPole[]> = {
   "Świt Nowy Dwór Mazowiecki": [{"nazwa": "Domowy 2026/27", "baza": "#22803f", "dodatek": "#ffffff", "wzor": "jednolity", "spodenki": "#22803f", "getry": "#22803f"}],
+  "Chełmianka Chełm": [{"nazwa": "Domowy 2026/27", "baza": "#f4f5f6", "dodatek": "#157a48", "wzor": "jednolity", "spodenki": "#f4f5f6", "getry": "#f4f5f6"}],
+  "JKS 1909 Jarosław": [{"nazwa": "Domowy 2026/27", "baza": "#2c8cd0", "dodatek": "#17181b", "wzor": "pasy", "spodenki": "#17181b", "getry": "#17181b"}],
+  "AKS 1947 Busko Zdrój": [{"nazwa": "Domowy 2026/27", "baza": "#cc1c2c", "dodatek": "#f4f5f6", "wzor": "jednolity", "spodenki": "#cc1c2c", "getry": "#d8202c"}],
+  "Hetman Zamość": [{"nazwa": "Wyjazdowy 2026/27", "baza": "#f4f5f6", "dodatek": "#c8202c", "wzor": "jednolity", "spodenki": "#c8202c", "getry": "#c8202c"}],
+  "Wiślanie Skawina": [{"nazwa": "Domowy 2026/27", "baza": "#17181b", "dodatek": "#d8cc9c", "wzor": "jednolity", "spodenki": "#17181b", "getry": "#17181b"}],
+  "Wisłoka Dębica": [{"nazwa": "Domowy 2026/27", "baza": "#159050", "dodatek": "#f4f5f6", "wzor": "pasy", "spodenki": "#159050", "getry": "#159050"}],
+  "Sokół Kolbuszowa Dolna": [{"nazwa": "Domowy 2026/27", "baza": "#f2dc20", "dodatek": "#dc2a2c", "wzor": "jednolity", "wzorSvg": "szarfa", "spodenki": "#0f7a50", "getry": "#f2dc20"}, {"nazwa": "Wyjazdowy 2026/27", "baza": "#17181b", "dodatek": "#f2dc20", "wzor": "jednolity", "wzorSvg": "pasSrodek", "spodenki": "#17181b", "getry": "#17181b"}],
   "Ursus Warszawa": [{"nazwa": "Wyjazdowy 2026/27", "baza": "#1c68d4", "dodatek": "#17203a", "wzor": "rekaw", "spodenki": "#1c68d4", "getry": "#1c68d4"}],
   "Omega Kleszczów": [{"nazwa": "Domowy 2026/27", "baza": "#3f9ce4", "dodatek": "#f4f5f6", "wzor": "jednolity", "spodenki": "#3f9ce4", "getry": "#3f9ce4"}],
   "Mławianka Mława": [{"nazwa": "Domowy 2026/27", "baza": "#f4f5f6", "dodatek": "#168a50", "wzor": "jednolity", "wzorSvg": "pasSrodek", "spodenki": "#168a50", "getry": "#168a50"}],

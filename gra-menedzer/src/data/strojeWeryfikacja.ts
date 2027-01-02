@@ -104,6 +104,13 @@ export const prawdziwyWRejestrze = (s: StanKompletu) => s === "2026/27" || s ===
 
 /** III liga i niżej: komplety porównane ze zdjęciem z meczu 2026/27 — bazy koszulek z data/stroje.ts i data/strojeBramkarzy.ts oraz źródło. Pozostałe wpisy tych klubów to dane bez zdjęcia. */
 export const ZDJECIA_NIZSZYCH: Record<string, { pole: string[]; br: string[]; zrodla: string[] }> = {
+  "Chełmianka Chełm": { pole: ["#f4f5f6"], br: [], zrodla: ["https://sokolkolbuszowa.pl/wp-content/uploads/2026/08/766241352_1820193495481983_7206827544390852849_n.jpg"] },
+  "JKS 1909 Jarosław": { pole: ["#2c8cd0"], br: [], zrodla: ["https://sokolkolbuszowa.pl/wp-content/uploads/2026/11/SokolJKS23.jpg"] },
+  "AKS 1947 Busko Zdrój": { pole: ["#cc1c2c"], br: [], zrodla: ["https://sokolkolbuszowa.pl/wp-content/uploads/2026/11/906807169_1129676772804171_8894757280907912209_n.jpg", "https://sokolkolbuszowa.pl/wp-content/uploads/2026/11/Sokol-po-AKS-ie-przed-meczami-z-JKS-em-i-Chelmianka.jpg"] },
+  "Hetman Zamość": { pole: ["#f4f5f6"], br: [], zrodla: ["https://sokolkolbuszowa.pl/wp-content/uploads/2026/11/Sokol-po-meczu-z-Hetmanem-Zamosc.jpg"] },
+  "Wiślanie Skawina": { pole: ["#17181b"], br: ["#e8404c"], zrodla: ["https://sokolkolbuszowa.pl/wp-content/uploads/2026/09/IMG_6717-scaled.jpg"] },
+  "Wisłoka Dębica": { pole: ["#159050"], br: [], zrodla: ["https://sokolkolbuszowa.pl/wp-content/uploads/2026/09/IMG_5654-scaled.jpg"] },
+  "Sokół Kolbuszowa Dolna": { pole: ["#f2dc20", "#17181b"], br: ["#2a8ee8"], zrodla: ["https://sokolkolbuszowa.pl/wp-content/uploads/2026/10/Przed-meczem-z-Hetmanem-Zamosc.jpg", "https://sokolkolbuszowa.pl/wp-content/uploads/2026/09/0X3A9961.jpg", "https://sokolkolbuszowa.pl/wp-content/uploads/2026/09/Kacper-Gierlicki-scaled.jpg"] },
   "Olimpia Elbląg": { pole: ["#1d4aa0", "#f4f5f6"], br: ["#8c1c30"], zrodla: ["https://wisla-plock.pl/galeria/wisla-ii-plock-olimpia-elblag/", "https://lechiatm.pl/wp-content/uploads/2026/09/Lechia-Olimpia-Elblag-1.jpg"] },
   "Ząbkovia Ząbki": { pole: ["#f4f4f6", "#182444"], br: [], zrodla: ["https://wisla-plock.pl/galeria/26-27-wisla-ii-plock-zabkovia-zabki/", "https://lechiatm.pl/wp-content/uploads/2026/09/Zabkovia-Zabki-Lechia.jpg"] },
   "Ursus Warszawa": { pole: ["#1c68d4"], br: [], zrodla: ["https://lechiatm.pl/wp-content/uploads/2026/07/Lechia-Ursus-Warszawa-sparing-lato.jpg"] },

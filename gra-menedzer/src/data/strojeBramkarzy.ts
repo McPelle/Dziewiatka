@@ -3,6 +3,8 @@
 // Kluby bez potwierdzonych danych dostają w grze generowane, różne komplety (strojeDane.ts).
 export type StrojBR = { baza: string; dodatek: string; wzor: "jednolity" | "pasy" | "rekaw"; nazwa: string; zrodlo?: string; spodenki?: string; getry?: string; /** na zdjęciu sama koszulka: spodenki i getry przyjęte z jej barwy — do dalszego szukania */ zKoszulki?: true };
 export const STROJE_BRAMKARZY: Record<string, StrojBR[]> = {
+  "Wiślanie Skawina": [{"nazwa": "BR 1 2026/27", "baza": "#e8404c", "dodatek": "#f4f5f6", "wzor": "jednolity", "spodenki": "#e8404c", "getry": "#e8404c"}],
+  "Sokół Kolbuszowa Dolna": [{"nazwa": "BR 1 2026/27", "baza": "#2a8ee8", "dodatek": "#1c3cb0", "wzor": "jednolity", "spodenki": "#28a4f0", "getry": "#28a4f0"}],
   "Beskid Andrychów": [{"nazwa": "BR 1 2026/27", "baza": "#5c2ca4", "dodatek": "#f2f2f4", "wzor": "jednolity", "spodenki": "#5c2ca4", "getry": "#5c2ca4"}],
   "Wikęd Luzino": [{"nazwa": "BR 1 2026/27", "baza": "#2a8a4c", "dodatek": "#f2f2f4", "wzor": "jednolity", "spodenki": "#2a8a4c", "getry": "#2a8a4c"}],
   "LKS Goczałkowice-Zdrój": [{"nazwa": "BR 1 2026/27", "baza": "#17181c", "dodatek": "#f2f2f4", "wzor": "jednolity", "spodenki": "#17181c", "getry": "#17181c"}],
