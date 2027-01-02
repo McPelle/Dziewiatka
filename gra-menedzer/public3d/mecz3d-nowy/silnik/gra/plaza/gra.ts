@@ -2,6 +2,7 @@
 // wolne bez muru wykonuje sfaulowany, aut nogą albo ręką, pole karne na całą szerokość, strzał prosto z rozpoczęcia. Przepisy: Beach Soccer Laws of
 // the Game 2024/25. Fizyka: fizyka.ts · mechanika: mechanika.ts · decyzje: si.ts. Z halą i 11 × 11 wspólny jest tylko stan (stan.ts) i matematyka.
 import { ustawia, zacznijUstawiac } from "../ustawia";
+import { przystan } from "../../emocje/poGwizdku";
 import { przeniesRog, ruszRog } from "../rogi";
 import { tempoRzutu } from "../../ruch/bramkarz";
 import { krokZongl, krokTriku, przyjmuje, uciekaGalka, zapowiedzPrzyjecia } from "../../ruch/zwody";
@@ -64,7 +65,7 @@ export class GraPlazy extends StanMeczu {
     if (ak) { const x = v > 0.5 ? c.v[0] : (ak.patrz?.[0] ?? c.p[0]) - c.p[0], y = v > 0.5 ? c.v[1] : (ak.patrz?.[1] ?? c.p[1]) - c.p[1], n = H(x, y); if (n > 0.2 && !z.a) obrocKu(c, x / n, y / n, kl(5 * dt, 0, 1)); } else if ((!z.a || z.a.r === "zwod" || z.a.r === "przyjecie") && z !== this.wl && (v < 1.4 || (v < 3 && c.v[0] * (this.b.p[0] - c.p[0]) + c.v[1] * (this.b.p[2] - c.p[1]) < 0))) this.patrz(z, (v < 1.4 ? 5 : 8) * dt); c.p[0] = kl(c.p[0], -HX - 2.5, HX + 2.5); c.p[1] = kl(c.p[1], -HZ - 2.5, HZ + 2.5);
   }
   patrz(z: Zaw, k: number) { const x = this.b.p[0] - z.c.p[0], y = this.b.p[2] - z.c.p[1], n = H(x, y); if (n > 0.3) obrocKu(z.c, x / n, y / n, kl(k, 0, 1)); }
-  idz(z: Zaw, x: number, y: number, v?: number, pil?: number) { const c = z.c, d = H(x - c.p[0], y - c.p[1]); c.cel = [kl(x, -HX - 1.5, HX + 1.5), kl(y, -HZ - 1.5, HZ + 1.5)]; if (v === undefined) { c.celV = d < (H(c.v[0], c.v[1]) < 0.4 ? 1.1 : 0.4) ? 0 : kl(0.5 + d * 0.55, 0.8, 4.6); z.pil = pil ?? (d > 6 ? 0.45 : 0.15); } else { c.celV = v; z.pil = pil ?? (v >= 5.5 ? 0.85 : v >= 4 ? 0.6 : 0.3); } }
+  idz(z: Zaw, x: number, y: number, v?: number, pil?: number) { const c = z.c, d = H(x - c.p[0], y - c.p[1]); c.cel = [kl(x, -HX - 1.5, HX + 1.5), kl(y, -HZ - 1.5, HZ + 1.5)]; if (v === undefined) { c.celV = d < (H(c.v[0], c.v[1]) < 0.4 ? 1.1 : 0.4) ? 0 : kl(0.5 + d * 0.55, 0.8, 4.6); z.pil = pil ?? (d > 6 ? 0.45 : 0.15); } else { c.celV = v; z.pil = pil ?? (v >= 5.5 ? 0.85 : v >= 4 ? 0.6 : 0.3); } if (z.pogw) przystan(this, z); }
   policzTor() { this.torT = this.t; const s = kopia(this.b), T = this.tor; for (let i = 0; i < NT; i++) { if (i) for (let k = 0; k < 4; k++) krokPilki(s, 0.025, this.wiatr, null, false); T[i * 4] = s.p[0]; T[i * 4 + 1] = s.p[1]; T[i * 4 + 2] = s.p[2]; T[i * 4 + 3] = H(s.v[0], s.v[2]); } }
   przeciecie(z: Zaw, reakcja: number, maxY = 1.4): Zaw["prz"] { const T = this.tor; for (let i = 0; i < NT; i++) { const y = T[i * 4 + 1]; if (y > maxY) continue; const x = T[i * 4], w = T[i * 4 + 2]; if (Math.abs(x) > HX + 0.3 || Math.abs(w) > HZ + 0.3) break; if (czasDo(z, x, w, reakcja) - 0.12 <= i * 0.1) return { t: i * 0.1, x, y, z: w }; } const i = (NT - 1) * 4; return { t: 4 + czasDo(z, T[i], T[i + 2]), x: T[i], y: T[i + 1], z: T[i + 2] }; }
   private postrzegaj() { const o = this.wl ?? this.trzyma; if (o) this.posiadanie(o.sd); for (const z of this.zaw) if (!z.poza) z.prz = this.przeciecie(z, z.stun > 0 ? z.stun : 0.06, z.br ? 2.3 : 1.4); }

@@ -3,6 +3,7 @@
 // Przepisy: FIFA Futsal Laws of the Game 2025/26. Fizyka: fizyka.ts · mechanika: mechanika.ts · decyzje i taktyka: si.ts. Z 11 × 11 i plażą
 // wspólny jest tylko stan (stan.ts — łącze ze sceną i ligą), szkielet kroku i pomocnicza matematyka.
 import { ustawia, zacznijUstawiac } from "../ustawia";
+import { przystan } from "../../emocje/poGwizdku";
 import { przeniesRog, ruszRog } from "../rogi";
 import { tempoRzutu } from "../../ruch/bramkarz";
 import { krokTriku, krokZongl, przyjmuje, uciekaGalka, zapowiedzPrzyjecia } from "../../ruch/zwody";
@@ -68,7 +69,7 @@ export class GraHali extends StanMeczu {
   }
   patrz(z: Zaw, k: number) { const x = this.b.p[0] - z.c.p[0], y = this.b.p[2] - z.c.p[1], n = H(x, y); if (n > 0.3) obrocKu(z.c, x / n, y / n, kl(k, 0, 1)); }
   /** Bieg do punktu: v — prędkość albo „ile trzeba”; pil — jak pilnie (0 przesuwa się, 1 pojedynek). */
-  idz(z: Zaw, x: number, y: number, v?: number, pil?: number) { const c = z.c, d = H(x - c.p[0], y - c.p[1]); c.cel = [kl(x, -HX - 1.5, HX + 1.5), kl(y, -HZ - 1.5, HZ + 1.5)]; if (v === undefined) { c.celV = d < (H(c.v[0], c.v[1]) < 0.4 ? 0.9 : 0.35) ? 0 : kl(0.5 + d * 0.8, 0.9, 6); z.pil = pil ?? (d > 6 ? 0.5 : 0.2); } else { c.celV = v; z.pil = pil ?? (v >= 7 ? 0.85 : v >= 5 ? 0.6 : 0.35); } }
+  idz(z: Zaw, x: number, y: number, v?: number, pil?: number) { const c = z.c, d = H(x - c.p[0], y - c.p[1]); c.cel = [kl(x, -HX - 1.5, HX + 1.5), kl(y, -HZ - 1.5, HZ + 1.5)]; if (v === undefined) { c.celV = d < (H(c.v[0], c.v[1]) < 0.4 ? 0.9 : 0.35) ? 0 : kl(0.5 + d * 0.8, 0.9, 6); z.pil = pil ?? (d > 6 ? 0.5 : 0.2); } else { c.celV = v; z.pil = pil ?? (v >= 7 ? 0.85 : v >= 5 ? 0.6 : 0.35); } if (z.pogw) przystan(this, z); }
   policzTor() { this.torT = this.t; const s = kopia(this.b), T = this.tor; for (let i = 0; i < NT; i++) { if (i) for (let k = 0; k < 4; k++) krokPilki(s, 0.025, false); T[i * 4] = s.p[0]; T[i * 4 + 1] = s.p[1]; T[i * 4 + 2] = s.p[2]; T[i * 4 + 3] = H(s.v[0], s.v[2]); } }
   /** Najwcześniejsze spotkanie zawodnika z piłką na jej torze. */
   przeciecie(z: Zaw, reakcja: number, maxY = 1.2): Zaw["prz"] { const T = this.tor; for (let i = 0; i < NT; i++) { const y = T[i * 4 + 1]; if (y > maxY) continue; const x = T[i * 4], w = T[i * 4 + 2]; if (Math.abs(x) > HX + 0.3 || Math.abs(w) > HZ + 0.3) break; if (czasDo(z, x, w, reakcja) - 0.12 <= i * 0.1) return { t: i * 0.1, x, y, z: w }; } const i = (NT - 1) * 4; return { t: 4 + czasDo(z, T[i], T[i + 2]), x: T[i], y: T[i + 1], z: T[i + 2] }; }

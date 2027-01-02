@@ -36,6 +36,7 @@ import type { OChodu } from "./ruch/chod";
 import { gotowoscBramkarza, krokiPola } from "./ruch/zlecenie";
 import { PUSZCZA } from "./gra/rekami";
 import { SedziaPrzyMurze, sprayWRozgrywkach } from "./gra/pianka";
+import { Reakcje } from "./emocje/poGwizdku";
 import { odlicza } from "./gra/odliczanie";
 import { Trening, type RodzajTreningu } from "./trening";
 import { tekst8s, tekstOdliczania } from "../../../src/engine/przepisyIfab/sytuacje";
@@ -95,7 +96,7 @@ export class OdgrywaczGra implements Boisko {
   /** Taktyka z silnika: blok obu drużyn (linia obrony, pressing, długość, szerokość). */
   private bloki() { if (this.o.styl) for (const D of this.g.dr) try { D.styl = this.o.styl(D.sd); } catch { /* zostaje zwyczajny */ } const b = this.o.m.blok; if (!b) return; for (const [i, x] of [b.dom, b.gosc].entries()) this.g.dr[i].blok = { linia: x.linia, pressing: x.pressing, dlugosc: x.dlugosc, szerokosc: x.szerokosc, intensywnosc: x.intensywnosc, pulapka: x.pulapka }; }
 
-  /** scenki w przerwach w grze (kartka, zmiana, zejście, zbliżenia) */ readonly przerwy = new Przerwy(this); /** rzut wolny blisko bramki: sędzia znaczy pianą albo cofa mur */ readonly przyMurze = new SedziaPrzyMurze(); /** trenerzy, rezerwowi, podający piłki (układ obrazu) */ readonly ludzie = new Ludzie(this); /** numery cięć sędziów (przestawieni na scenkę) */ readonly nrS: Record<string, number> = {};
+  /** scenki w przerwach w grze (kartka, zmiana, zejście, zbliżenia) */ readonly przerwy = new Przerwy(this); /** rzut wolny blisko bramki: sędzia znaczy pianą albo cofa mur */ readonly przyMurze = new SedziaPrzyMurze(); /** co robią ciała po gwizdku */ private readonly reakcje = new Reakcje(); /** trenerzy, rezerwowi, podający piłki (układ obrazu) */ readonly ludzie = new Ludzie(this); /** numery cięć sędziów (przestawieni na scenkę) */ readonly nrS: Record<string, number> = {};
   /** odbicie boiska w obrazie: w 2. połowie strony się zmieniają */ get f(): 1 | -1 { const p = this.o.m.polowa; return p === 2 || p === 4 ? -1 : 1; }
   ustawGest(id: string, co: string, od: number, do_: number) { this.gesty.set(id, { co, od, do: do_ }); }
   zszedl(z: Zaw) { this.ciala.delete(z.id); this.zeszli.push(z.c); }
@@ -164,7 +165,7 @@ export class OdgrywaczGra implements Boisko {
     const us = this.przerwy.podanie(id);
     const emo = this.przerwy.emo.scena ? this.przerwy.emo.wDrodze(id) : !a && g.trzyma === z && g.wzn?.typ !== "aut" ? this.zPilka(z) : null; let kto = this.twarze.get(id); if (!kto) this.twarze.set(id, (kto = { id, rola: z.br ? "bramkarz" : "zawodnik", sd: z.sd }));
     const naPilce = !a && !us && !emo ? this.podeszwa(z, v) : null;
-    return { ...(emo ? { emo } : {}), kto, faza: z.fk, doKontaktu: doK, kontakty: naPilce ? [] : [s.przed, s.po].filter((k): k is Kontakt => !!k), a: z.poza ? [0, 0] : z.ruch?.a ?? [0, 0], h: c.h, v, akcja: !!a && a.r !== "zwod", wRekach: (!a && g.trzyma === z && g.wzn?.typ !== "aut") || this.przerwy.emo.niesie === id, nrC: z.nrC ?? 0, t: this.t, zmecz: kl((c.zmecz - 0.4) / 0.35, 0, 1), gest: this.gesty.size ? this.gest(id) : undefined, rece: us?.lewa ? { ...(this.przerwy.dlonie(id) ?? {}), l: us.lewa } : this.przerwy.dlonie(id), uscisk: us?.d, trzyma: a?.r === "upadek" && a.koniec > 5 ? undefined /* ręce na bolącym miejscu układa ruch/upadki.ts */ : this.przerwy.krew.trzyma(id), patrzy: us ? us.patrzy : this.przerwy.spuszczone ? [c.p[0] + c.h[0] * 0.8, 0.35, c.p[1] + c.h[1] * 0.8] : g.aktorzy.size && g.aktorzy.get(id)?.patrz ? [g.aktorzy.get(id)!.patrz![0], 1.6, g.aktorzy.get(id)!.patrz![1]] : undefined, /* w scence patrzy na rozmówcę, trybunę, kamerę — nie na piłkę */ ...(g.faza === "gol" && !a ? this.przerwy.straconyGol(z) : null), ...(z.br ? { czujny: g.faza === "gra" && g.posiada !== z.sd && Math.hypot(b.p[0] - c.p[0], b.p[2] - c.p[1]) < 32, ...(!a && g.trzyma !== z && !z.poza && !us ? { chod: this.gotowosc(z) } : {}) } : !a && g.wl !== z && g.trzyma !== z && !us && v < 3.2 && !(za >= 0 && za < 0.5) ? { chod: this.gotowosc(z) } : {}), ...(naPilce ? { chod: naPilce } : {}), ...(!a && v < 0.45 && !us && g.wl !== z && g.trzyma !== z && !z.poza ? { stoi: this.stoi(z) } : {}), ...(emo && !a ? { chod: this.gotowosc(z), czujny: z.br ? false : undefined } : {}) };
+    return { ...(emo ? { emo } : {}), kto, faza: z.fk, doKontaktu: doK, kontakty: naPilce ? [] : [s.przed, s.po].filter((k): k is Kontakt => !!k), a: z.poza ? [0, 0] : z.ruch?.a ?? [0, 0], h: c.h, v, akcja: !!a && a.r !== "zwod", wRekach: (!a && g.trzyma === z && g.wzn?.typ !== "aut") || this.przerwy.emo.niesie === id, nrC: z.nrC ?? 0, t: this.t, zmecz: kl((c.zmecz - 0.4) / 0.35, 0, 1), gest: this.gesty.size ? this.gest(id) : undefined, gestT: this.gestT(id), rece: us?.lewa ? { ...(this.przerwy.dlonie(id) ?? {}), l: us.lewa } : this.przerwy.dlonie(id), uscisk: us?.d, trzyma: a?.r === "upadek" && a.koniec > 5 ? undefined /* ręce na bolącym miejscu układa ruch/upadki.ts */ : this.przerwy.krew.trzyma(id), patrzy: us ? us.patrzy : this.przerwy.spuszczone ? [c.p[0] + c.h[0] * 0.8, 0.35, c.p[1] + c.h[1] * 0.8] : g.aktorzy.size && g.aktorzy.get(id)?.patrz ? [g.aktorzy.get(id)!.patrz![0], 1.6, g.aktorzy.get(id)!.patrz![1]] : undefined, /* w scence patrzy na rozmówcę, trybunę, kamerę — nie na piłkę */ ...(g.faza === "gol" && !a ? this.przerwy.straconyGol(z) : null), ...(z.br ? { czujny: g.faza === "gra" && g.posiada !== z.sd && Math.hypot(b.p[0] - c.p[0], b.p[2] - c.p[1]) < 32, ...(!a && g.trzyma !== z && !z.poza && !us ? { chod: this.gotowosc(z) } : {}) } : !a && g.wl !== z && g.trzyma !== z && !us && v < 3.2 && !(za >= 0 && za < 0.5) ? { chod: this.gotowosc(z) } : {}), ...(naPilce ? { chod: naPilce } : {}), ...(!a && v < 0.45 && !us && g.wl !== z && g.trzyma !== z && !z.poza ? { stoi: this.stoi(z) } : {}), ...(emo && !a ? { chod: this.gotowosc(z), czujny: z.br ? false : undefined } : {}) };
   }
   private podN = new Map<string, { tak: boolean; b: 1 | -1; nr: number }>();
   /** Kto ma piłkę i stoi albo ledwo idzie, trzyma ją pod podeszwą: w hali tak się gra w wolnym ruchu, na trawie i piasku mniej więcej co drugi postój. Zwraca kroki z nogą na piłce albo null. */
@@ -232,6 +233,7 @@ export class OdgrywaczGra implements Boisko {
   maGest(id: string) { return this.gest(id) !== undefined; }
   /** Seria karnych: część drużyny w rzędzie klaszcze po golu, reszta zostaje objęta. */
   private brawaWRzedzie(sd: Strona, bez: string) { this.g.dr[sd].z.forEach((q, i) => { if (!q.poza && !q.br && q.id !== bez && (hash(q.id + this.t.toFixed(1)) + i) % 5 < 3) this.ustawGest(q.id, "klaszcze", this.t + 0.15 + (i % 4) * 0.12, this.t + 1.5 + (i % 3) * 0.3); }); }
+  /** jak długo ma trwać gest tej osoby [s] */ private gestT(id: string): number | undefined { const q = this.gesty.get(id); return q ? q.do - q.od : undefined; }
   private gest(id: string): string | undefined { const q = this.gesty.get(id); if (!q || this.t < q.od) return undefined; if (this.t > q.do) { this.gesty.delete(id); return undefined; } return q.co; }
   private stopy = new Map<string, { przed: Kontakt | null; po: Kontakt | null }>();
   /** Gdzie jest kostka, gdy stopa dotyka piłki w (x, z) i pcha ją w stronę (kx, kz) — bez kierunku: od ciała. */
@@ -274,6 +276,7 @@ export class OdgrywaczGra implements Boisko {
   private zdarzenie(e: Zdarzenie) {
     this.ludzie.zdarzenie(e);
     const g = this.g, b = g.b.p, k = "kto" in e ? e.kto : undefined, id = k?.id, sd = k?.sd, x = k ? k.c.p[0] : b[0], z = k ? k.c.p[1] : b[2];
+    if (this.nagrywaj) this.reakcje.zdarzenie(this, e, this.o.mala?.dysc === "futsal");
     switch (e.r) {
       case "kop": this.punkt(b[0], b[2], id); return this.pokaz({ typ: "podanie", kto: id, sd, kmh: e.v, x: b[0], z: b[2], dl: e.dl });
       case "strzal": this.strzal = { r: "strzal", sd: sd!, kto: id, x: b[0], z: b[2], dg: e.dg, glowa: e.glowa, xg: e.xg }; this.zapis.push(this.strzal); this.punkt(b[0], b[2], id, "strzal"); this.ostStrzal = { t: this.t, kto: id!, sd: sd!, xg: e.xg, kmh: e.v, dg: e.dg }; return this.pokaz({ typ: "strzal", kto: id, sd, kmh: e.v, x: b[0], z: b[2] });

@@ -3,6 +3,7 @@
 // Decyzje: siBezPilki.ts (ustawienie, krycie, pressing), siPilka.ts (zawodnik z piłką), siBramkarz.ts, gracz.ts (sterowanie).
 import { ustawia, zacznijUstawiac } from "./ustawia";
 import { ZA_KRESKA } from "./pianka";
+import { przystan } from "../emocje/poGwizdku";
 import { przeniesRog, ruszRog, ustawRog } from "./rogi";
 import { akcjaGlowki, chwilaKopu, krokDojazdu, naTorze, obrotKopu, planDojazdu } from "../ruch/dojazd";
 import { chcePrzewrotke, czasDoNogi, czasGlowki, miejscePilki, nadajRodzaj, przySzczupaku } from "../ruch/wybor";
@@ -82,7 +83,7 @@ export class Gra extends StanMeczu {
   idz(z: Zaw, x: number, y: number, v?: number, pil?: number) {
     const c = z.c, d = H(x - c.p[0], y - c.p[1]); c.cel = [kl(x, -HX - 3, HX + 3), kl(y, -HZ - 2, HZ + 2)];
     if (v === undefined) { const stoi = H(c.v[0], c.v[1]) < 0.4; c.celV = d < (stoi ? 1.7 : 0.45) ? 0 : kl(0.5 + d * 0.5, 0.9, 6.8); z.pil = pil ?? (d > 12 ? 0.35 : 0.1); } // na swoje miejsce: spokojnie, a stojąc nie poprawia o krok
-    else { c.celV = v; z.pil = pil ?? (v >= 8.6 ? 0.8 : v >= 6.4 ? 0.55 : 0.3); }
+    else { c.celV = v; z.pil = pil ?? (v >= 8.6 ? 0.8 : v >= 6.4 ? 0.55 : 0.3); } if (z.pogw) przystan(this, z);
   }
   /** Cel ustawienia przesuwa się płynnie — zawodnik reaguje na zmianę gry z opóźnieniem, każdy trochę inaczej. */
   gladko(z: Zaw, x: number, y: number): P2 { const s = z.gl2; if (!s || this.t - s.t > 0.4 || H(s.x - x, s.y - y) > 16) { z.gl2 = { x, y, t: this.t }; return [x, y]; } const k = 1 - Math.exp(-(this.t - s.t) / lin(1, 0.5, um(z.u.ust))); s.x += (x - s.x) * k; s.y += (y - s.y) * k; s.t = this.t; return [s.x, s.y]; }
