@@ -13,6 +13,8 @@ export const zapomnijOsobe = (p: object): void => {
   for (const z of zbiory) if (!z1(z)) for (const q of Object.values(z)) z1(q); /* zbiór złożony: kilka map jednego meczu (ubiór: postacie, wyjście, komplety) */
   for (const f of ludzieModulow) { try { f(p); } catch { /* reszta zapomina dalej */ } }
 };
+/** Osoba, której budowa skończyła się już po zamknięciu meczu (zmiennik w krokach, wyjście w trakcie wczytywania składów): sprzątanie jej nie widziało, więc znika z tych zbiorów tutaj. Zostawiona w jednym z nich trzymałaby przez obiekt meczu całą zamkniętą scenę (ok. 400 MB w następnym meczu). */
+export const porzuconaOsoba = (p: { g: THREE.Object3D }): void => { zapomnijOsobe(p); p.g.removeFromParent(); p.g.traverse((o) => { (o.userData.zapomnijWlosy as (() => void) | undefined)?.(); }); };
 /** Moduł, który pamięta ludzi po swojemu (bez `oddajPoMeczu`), dopisuje tu, jak ich zapomnieć. */
 const ludzieModulow: ((p: object) => void)[] = []; export const przyZapomnieniu = (f: (p: object) => void): void => { ludzieModulow.push(f); };
 const poWszystkich: (() => void)[] = [];

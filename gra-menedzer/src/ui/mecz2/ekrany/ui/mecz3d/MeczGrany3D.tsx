@@ -111,6 +111,7 @@ import { modeleNaMecz } from "../../../../three/pilkarzModel";
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../../../../three/lodKsztalt";
 import { Zwalnianie } from "../../../../mecz3d/zwolnieniePostaci";
 import { Miejsce } from "../../../silnik/obraz/porzadki";
+import { porzuconaOsoba } from "../../../silnik/obraz/koniecSceny";
 import { morfyPolowki } from "../../../../jakosc4k/pamiecKarty";
 import { wspolneKsztalty } from "../../../../jakosc4k/morfyBezBuforow"; import { NaKarcie, nieOddawaj, wolnoOddawac } from "../../../../jakosc4k/naKarcie"; import { lekkaGlebiaCieni, ObrazyNaKarcie } from "../../../../jakosc4k/obrazyNaKarcie"; import { zapiszTeraz } from "../../../../stabilnosc/wznowienie";
 import { zwolnijFryzury } from "../../../../three/wlosy/wlosyModelu";
@@ -586,7 +587,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // rozpoznają postacie po userData.lodAkt (przedmecz: przycinanieKorytarza pomija je); bez znacznika przed pierwszą zmianą LOD
         // korytarz tunelu przycinał materiały postaci — nocą wspólny materiał czapki zimowej znikał, a włosy pod nią były już przycięte
         p.g.userData.lodAkt ??= 0;
-        scena.add(p.g); if (rez) return p; postacie.set(id, p); return undefined;
+        if (anul) { porzuconaOsoba(p); return undefined; } /* mecz zamknięty, zanim ta osoba powstała */ scena.add(p.g); if (rez) return p; postacie.set(id, p); return undefined;
       };
 /** dodajPostac w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
 const dodajPostacKroki = async (id: string, /** Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.27 — rezerwowy plaży na czas przedmeczu (bez ciała rdzenia, poza mapą postaci meczu) */ rez?: { sd: 0 | 1; bramkarz: boolean }): Promise<Postac | undefined> => {
@@ -634,7 +635,7 @@ const dodajPostacKroki = async (id: string, /** Poprawka w obszarze sceny 3D (w�
         // rozpoznają postacie po userData.lodAkt (przedmecz: przycinanieKorytarza pomija je); bez znacznika przed pierwszą zmianą LOD
         // korytarz tunelu przycinał materiały postaci — nocą wspólny materiał czapki zimowej znikał, a włosy pod nią były już przycięte
         if (pora()) await oddechKroku(); p.g.userData.lodAkt ??= 0;
-        if (pora()) await oddechKroku(); scena.add(p.g); if (pora()) await oddechKroku(); if (rez) return p; if (pora()) await oddechKroku(); postacie.set(id, p); if (pora()) await oddechKroku(); return undefined;
+        if (pora()) await oddechKroku(); if (anul) { porzuconaOsoba(p); return undefined; } /* mecz zamknięty, zanim ta osoba powstała */ scena.add(p.g); if (pora()) await oddechKroku(); if (rez) return p; if (pora()) await oddechKroku(); postacie.set(id, p); if (pora()) await oddechKroku(); return undefined;
       };
       const wBudowie = new Set<string>(), rezerwa = new Map<string, { p: Postac; br: boolean }>(); /* gotowi zmiennicy, jeszcze poza boiskiem */
       const zRezerwy = (id: string): boolean => { const q = rezerwa.get(id), c = od.ciala.get(id); if (!q || !c) return false; rezerwa.delete(id); if (q.br !== !!c.bramkarz || (HALA && c.bramkarz && HALA.stan.lotni[c.sd] === id)) { q.p.g.removeFromParent(); return false; } if (!q.p.g.parent) scena.add(q.p.g); q.p.g.visible = true; postacie.set(id, q.p); if (id === kapitanowie[c.sd]) nalozOpaske(id, true); return true; };
@@ -673,7 +674,7 @@ const dodajPostacKroki = async (id: string, /** Poprawka w obszarze sceny 3D (w�
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t + czasPowt.t); if (!((p.g.userData.lodAkt ?? 0) > 1)) korygujRece(r.kosci, r.korzen, 0.03); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
         rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
         p.g.userData.sedziaMeczu = true; // krok boczny prawie wyprostowany (pilkarzModel)
-        wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); p.g.userData.lodAkt ??= 0; scena.add(p.g); sedziowie3d.set(id, p); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
+        wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); p.g.userData.lodAkt ??= 0; if (anul) { porzuconaOsoba(p); return p; } scena.add(p.g); sedziowie3d.set(id, p); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
       };
 /** dodajSedziego w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
 const dodajSedziegoKroki = async (id: string) => {
@@ -692,7 +693,7 @@ const dodajSedziegoKroki = async (id: string) => {
         if (pora()) await oddechKroku(); if (p.rig) { if (pora()) await oddechKroku(); const inr = new InercjaPozy(); if (pora()) await oddechKroku(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t + czasPowt.t); if (!((p.g.userData.lodAkt ?? 0) > 1)) korygujRece(r.kosci, r.korzen, 0.03); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
         if (pora()) await oddechKroku(); rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
         if (pora()) await oddechKroku(); p.g.userData.sedziaMeczu = true; // krok boczny prawie wyprostowany (pilkarzModel)
-        if (pora()) await oddechKroku(); wypalKsztaltLod(p.g); if (pora()) await oddechKroku(); wypalKsztaltBlisko(p.g); if (pora()) await oddechKroku(); p.g.userData.lodAkt ??= 0; if (pora()) await oddechKroku(); scena.add(p.g); if (pora()) await oddechKroku(); sedziowie3d.set(id, p); if (pora()) await oddechKroku(); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
+        if (pora()) await oddechKroku(); wypalKsztaltLod(p.g); if (pora()) await oddechKroku(); wypalKsztaltBlisko(p.g); if (pora()) await oddechKroku(); p.g.userData.lodAkt ??= 0; if (pora()) await oddechKroku(); if (anul) { porzuconaOsoba(p); return p; } scena.add(p.g); if (pora()) await oddechKroku(); sedziowie3d.set(id, p); if (pora()) await oddechKroku(); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
       };
       // oficjalna piłka rozgrywek (katalog 2026/27: wzór paneli, barwy, znak) — zimą wersja zimowa
       let matP: THREE.Material; try { const pS = pilkaSceny(s, m, HALA?.h as never, pogodaW); (globalThis as unknown as { __pilkaMeczu?: unknown }).__pilkaMeczu = pS; matP = materialPilki(pS.pilka, { zima: pS.zima, jakosc: reg.jakosc.tekstury >= 2048 ? 2 : 1, lekka }); } catch { matP = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }); }
