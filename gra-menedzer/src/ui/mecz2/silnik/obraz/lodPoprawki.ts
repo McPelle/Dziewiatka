@@ -19,7 +19,9 @@ export function skoraBezUkrytej(src: THREE.BufferGeometry, ix: THREE.BufferAttri
     if (y > 1.73 && z < 0.135) { let d = 1; for (let i = 0; i < cz.length; i += 3) d = Math.min(d, (cz[i] - x) ** 2 + (cz[i + 1] - y) ** 2 + (cz[i + 2] - z) ** 2); if (d < 0.024 ** 2) pod[v] = 1; } // pod czapką włosów
     else if ((y > 0.7 && y < 1.52) || (y < wersja / 100 - POD_GETREM && !boso)) pod[v] = 1;
   }
-  const prog = src.userData.lod === 2 ? 2 : 3, wy: number[] = []; for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2); if (pod[a] + pod[b] + pod[c] < prog) wy.push(a, b, c); } // plan daleki ma długie trójkąty — wystarczą dwa schowane rogi
+  // u piłkarza od pełnej listy: pilkarzModel.indeksLod wycina łydkę do 0,445 m, a opuszczony getr kończy się na 0,34–0,42 m (szpary między kolanem a getrem)
+  const pilkarz = !cywil && !boso, lista = (pilkarz && src.getIndex()) || ix, wGetrze = (v: number) => Math.round(nr.getX(v)) === 11 || P.getY(v) < 0.33;
+  const prog = src.userData.lod === 2 ? 2 : 3, wy: number[] = []; for (let t = 0; t < lista.count; t += 3) { const a = lista.getX(t), b = lista.getX(t + 1), c = lista.getX(t + 2); if (pilkarz && wGetrze(a) && wGetrze(b) && wGetrze(c)) continue; if (pod[a] + pod[b] + pod[c] < prog) wy.push(a, b, c); } // plan daleki ma długie trójkąty — wystarczą dwa schowane rogi
   const at = new THREE.BufferAttribute(P.count > 65535 ? Uint32Array.from(wy) : Uint16Array.from(wy), 1); if (!cywil && !boso) { let w = WERSJE.get(src); if (!w) WERSJE.set(src, (w = new Map())); w.set(wersja, at); (at as IndeksSkory).doGetra = (g) => skoraBezUkrytej(src, ix, cywil, boso, wszystkie, g) ?? at; } return at;
 }
 // oś ramienia w pozycji spoczynkowej (kości upperarm / lowerarm modelu 4K)
