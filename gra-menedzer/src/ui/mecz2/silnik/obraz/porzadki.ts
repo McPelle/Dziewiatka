@@ -8,10 +8,14 @@ import { wPamieci } from "./leniwaTablica";
 import { bajtyNaKarcie } from "./naKarcie";
 
 /** po ilu sekundach niewidoczności, najdłużej, co ile nowy przegląd [s], czas pracy w klatce [ms], mniejszych rzeczy nie rusza [B] */
-const PRZERWA = 3, BUDZET = 1.2, KLATEK = 10, MIN_SIATKA = 8192, MIN_OBRAZ = 49152; let CZEKA = 14, NAJDLUZEJ = 240;
+const PRZERWA = 3, BUDZET = 1.2, KLATEK = 10, MIN_SIATKA = 8192, MIN_OBRAZ = 49152; let CZEKA = 14, NAJDLUZEJ = 240, NAJDLUZEJ_ZYWI = 240;
 /** Ludzie poza kadrem: po ilu sekundach niewidoczna siatka osoby (upieczeni przy boisku, a u grających i sztabu siatki planu, którego kamera teraz nie używa) schodzi z karty także wtedy, gdy strona nie ma już jej kopii. Dane
- *  wracają w tle do pamięci strony (naKarcie.naBok), a na kartę idą w tej samej klatce, w której ktoś znów jest rysowany. PRZEŁĄCZNIK PROFILU: 0 — nigdy. W 4K wystarczy wpisać 60 przy `ultra`. */
-export const LUDZIE_POZA_KADREM: Record<ProfilGrafiki, number> = { slaby: 60, sredni: 0, wysoki: 0, ultra: 0 }; /** ile siatek na klatkę: odbiór danych z karty nie może zatrzymać obrazu */ const LUDZI_NA_KLATKE = 1;
+ *  wracają w tle do pamięci strony (naKarcie.naBok), a na kartę idą w tej samej klatce, w której ktoś znów jest rysowany. PRZEŁĄCZNIK PROFILU: 0 — nigdy. */
+export const LUDZIE_POZA_KADREM: Record<ProfilGrafiki, number> = { slaby: 60, sredni: 60, wysoki: 60, ultra: 60 }; /** ile siatek na klatkę: odbiór danych z karty nie może zatrzymać obrazu */ const LUDZI_NA_KLATKE = 1;
+/** Najdłuższe czekanie tego, co co chwilę wraca [s]: [rzeczy jednej sceny — widzowie z bliska, koń policji, media przy linii; obrazy żywych ludzi meczu (zawodnicy, sędziowie, trenerzy) i obrazy z plików, które przeglądarka przy każdym
+ *  powrocie rozpakowuje od nowa (20–60 ms w jednej klatce)]. Przy 240 s dla wszystkiego pod koniec meczu leżało na karcie 110 MB obrazów, których nikt nie oglądał od 15 s do 4 minut, z tego zawodników tylko ok. 20 MB — a to oni wracają w kadr
+ *  najczęściej, więc czekają dłużej i klatka po zbliżeniu się nie wydłuża. */
+const NAJDLUZEJ_PROFIL: Record<ProfilGrafiki, [number, number]> = { slaby: [14, 14], sredni: [30, 120], wysoki: [30, 120], ultra: [30, 30] };
 /** znaki na siatce i materiale: kiedy ostatnio rysowane (zegar rysowania), w której klatce, ile ma czekać, kiedy oddane */ interface Znaki { __kl?: number; __nr?: number; __cz?: number; __od?: number }
 type Silnik = THREE.WebGLRenderer & { renderBufferDirect: (k: THREE.Camera, s: THREE.Scene | null, g: THREE.BufferGeometry, m: THREE.Material, o: THREE.Object3D, gr: unknown) => void };
 export const stanPorzadkow = { /** z tego siatki ludzi, których strona nie miała już u siebie */ ludzie: 0, siatki: 0, obrazy: 0, mb: 0, wrocilo: 0, przegladow: 0, najdluzszy: 0 }; if (typeof window !== "undefined") (window as unknown as { __porzadki?: unknown }).__porzadki = stanPorzadkow;
@@ -31,19 +35,19 @@ function zrodlo(r: THREE.WebGLRenderer, t: THREE.Texture): number {
 }
 
 export function porzadkiKarty(r0: THREE.WebGLRenderer): void {
-  const r = r0 as Silnik & { __porzadki?: boolean }; if (r.__porzadki || typeof r.renderBufferDirect !== "function") return; r.__porzadki = true; /* „Słaby”: telefon z najmniejszą pamięcią — to, co było tylko do jednej sceny, schodzi z karty szybciej i nigdy nie zostaje na długo; rzeczy są tu małe, więc ponowne wysłanie nic nie kosztuje */ { const sl = profilAktywny().profil === "slaby"; CZEKA = sl ? 9 : 14; NAJDLUZEJ = sl ? 14 : 240; } const GT = globalThis as { __ludziePozaKadrem?: number; __mecz3dTrwa?: boolean }, POZA = GT.__ludziePozaKadrem ?? LUDZIE_POZA_KADREM[profilAktywny().profil]; let LUDZIE = 0;
+  const r = r0 as Silnik & { __porzadki?: boolean }; if (r.__porzadki || typeof r.renderBufferDirect !== "function") return; r.__porzadki = true; /* „Słaby”: telefon z najmniejszą pamięcią — to, co było tylko do jednej sceny, schodzi z karty szybciej i nigdy nie zostaje na długo; rzeczy są tu małe, więc ponowne wysłanie nic nie kosztuje */ { const pr = profilAktywny().profil; CZEKA = pr === "slaby" ? 9 : 14; [NAJDLUZEJ, NAJDLUZEJ_ZYWI] = NAJDLUZEJ_PROFIL[pr]; } const GT = globalThis as { __ludziePozaKadrem?: number; __mecz3dTrwa?: boolean }, POZA = GT.__ludziePozaKadrem ?? LUDZIE_POZA_KADREM[profilAktywny().profil]; let LUDZIE = 0;
   let zegar = 0, nr = 0, ost = 0, glebokosc = 0, scena: THREE.Object3D | null = null, praca: Generator<void> | null = null, nast = 20, zKarty = 0; const czekaO = new WeakMap<THREE.Texture, { cz: number; od: number }>(), st = stanPorzadkow;
   const rysuj = r.renderBufferDirect; r.renderBufferDirect = function (k, s, g, m, o, gr) {
     const z = g as unknown as Znaki; if (z.__od !== undefined) { st.wrocilo++; if (zegar - z.__od < 90) z.__cz = Math.min(NAJDLUZEJ, (z.__cz ?? CZEKA) * 2); z.__od = undefined; } z.__kl = zegar; z.__nr = nr; (m as unknown as Znaki).__kl = zegar; (m as unknown as Znaki).__nr = nr; rysuj.call(r, k, s, g, m, o, gr); };
   const stare = (z: Znaki, cz = z.__cz ?? CZEKA): boolean => z.__kl !== undefined && zegar - z.__kl > cz && nr - z.__nr! > KLATEK, budzet = (): number => (globalThis as { __budzetPorzadkow?: number }).__budzetPorzadkow ?? BUDZET;
   function* przeglad(s: THREE.Object3D): Generator<void> {
     LUDZIE = GT.__mecz3dTrwa ? POZA : 0; /* dawny mecz bez zmian */
-    const A = new Map<object, THREE.BufferGeometry[]>(), G = new Set<THREE.BufferGeometry>(), M = new Set<THREE.Material>(), T = new Map<THREE.Texture, THREE.Material[]>(), stos: THREE.Object3D[] = [s], LU = new Set<THREE.BufferGeometry>(), luS: boolean[] = [false]; let n = 0; if ((s as THREE.Scene).environment) T.set((s as THREE.Scene).environment!, []);
+    const A = new Map<object, THREE.BufferGeometry[]>(), G = new Set<THREE.BufferGeometry>(), M = new Set<THREE.Material>(), T = new Map<THREE.Texture, THREE.Material[]>(), stos: THREE.Object3D[] = [s], LU = new Set<THREE.BufferGeometry>(), luS: boolean[] = [false], ZY = new Set<THREE.Material>(), zyS: boolean[] = [false]; let n = 0; if ((s as THREE.Scene).environment) T.set((s as THREE.Scene).environment!, []);
     while (stos.length) {
-      const o = stos.pop()!, lu = luS.pop()! || (LUDZIE > 0 && (o.userData.lodAkt !== undefined || o.name === "ludzie-upieczeni")); for (let i = 0; i < o.children.length; i++) { stos.push(o.children[i]); luS.push(lu); } if ((++n & 31) === 0) yield;
+      const o = stos.pop()!, zy = zyS.pop()! || (o.parent === s && o.userData.lodAkt !== undefined), lu = luS.pop()! || (LUDZIE > 0 && (o.userData.lodAkt !== undefined || o.name === "ludzie-upieczeni")); for (let i = 0; i < o.children.length; i++) { stos.push(o.children[i]); luS.push(lu); zyS.push(zy); } if ((++n & 31) === 0) yield;
       const m = o as THREE.Mesh, g = m.geometry as THREE.BufferGeometry | undefined; if (!g?.isBufferGeometry || !m.material) continue; if (lu) LU.add(g);
       if (!G.has(g)) { G.add(g); for (const k in g.attributes) { const a = baza(g.attributes[k]), l = A.get(a); if (l) l.push(g); else A.set(a, [g]); } if (g.index) { const l = A.get(g.index); if (l) l.push(g); else A.set(g.index, [g]); } }
-      for (const q of Array.isArray(m.material) ? m.material : [m.material]) if (!M.has(q)) { M.add(q); if ((q as unknown as Znaki).__kl !== undefined) obrazy(r, q, (t) => { const l = T.get(t); if (l) { if (l[l.length - 1] !== q) l.push(q); } else T.set(t, [q]); }); }
+      for (const q of Array.isArray(m.material) ? m.material : [m.material]) { if (zy) ZY.add(q); if (!M.has(q)) { M.add(q); if ((q as unknown as Znaki).__kl !== undefined) obrazy(r, q, (t) => { const l = T.get(t); if (l) { if (l[l.length - 1] !== q) l.push(q); } else T.set(t, [q]); }); } }
     }
     yield; // siatki: znika tylko to, czego nie używa żadna siatka rysowana ostatnio; wspólne tablice zostają na karcie
     const wolna = (a: THREE.BufferAttribute, dawno: boolean): boolean => (dawno || wPamieci(a)) && a.usage === THREE.StaticDrawUsage && (A.get(a) ?? []).every((g) => { const z = g as unknown as Znaki; return z.__kl === undefined || stare(z, dawno ? LUDZIE : undefined); }), waga = (a: THREE.BufferAttribute): number => (wPamieci(a) ? (a.array as unknown as ArrayBufferView).byteLength : bajtyNaKarcie(a));
@@ -53,7 +57,7 @@ export function porzadkiKarty(r0: THREE.WebGLRenderer): void {
       for (const [k] of zost) delete g.attributes[k]; if (zI) g.index = null; try { g.dispose(); } finally { for (const [k, a] of zost) g.attributes[k] = a; if (zI) g.index = I; } z.__kl = undefined; z.__od = zegar; st.siatki++; st.mb += b / 1048576; if (tk) { st.ludzie++; zKarty++; yield; }
     }
     yield; // obrazy
-    for (const [t, L] of T) { if ((++n & 7) === 0) yield; if (!L.length) continue; const c = czekaO.get(t), jest = !!(r.properties.get(t) as { __webglTexture?: unknown }).__webglTexture; if (c && c.od >= 0 && jest) { st.wrocilo++; if (zegar - c.od < 180) c.cz = Math.min(NAJDLUZEJ, c.cz * 4); c.od = -1; }
+    for (const [t, L] of T) { if ((++n & 7) === 0) yield; if (!L.length) continue; const c = czekaO.get(t), jest = !!(r.properties.get(t) as { __webglTexture?: unknown }).__webglTexture; if (c && c.od >= 0 && jest) { st.wrocilo++; if (zegar - c.od < 180) c.cz = Math.min(t.image instanceof HTMLImageElement || L.some((m) => ZY.has(m)) ? NAJDLUZEJ_ZYWI : NAJDLUZEJ, c.cz * 4); c.od = -1; }
       if (!jest || !L.every((m) => stare(m as unknown as Znaki, c?.cz ?? CZEKA))) continue; const b = zrodlo(r, t); if (b < MIN_OBRAZ || (b > 2e6 && L.length >= 12) /* skóra i twarze wszystkich: przy zbliżeniu musiałoby wejść naraz kilkadziesiąt MB */) continue; t.dispose(); czekaO.set(t, { cz: c?.cz ?? CZEKA, od: zegar }); st.obrazy++; st.mb += b / 1048576; }
     st.przegladow++;
   }
