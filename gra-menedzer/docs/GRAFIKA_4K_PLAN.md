@@ -262,4 +262,24 @@ Próba silnika `pamiec-meczu.mjs` z samym `#profil=slaby` zawyżała „Słabego
 
 Próba krótka (`pam6`, karta razem z celami rysowania): 5. minuta 252 → 232 MB, spokojna gra z kamery TV 259 → 231, po 40 zbliżeniach pod rząd 376 → 348, 75 s później 264 → 230; 0 błędów strony. Zysk z zapasu siatek jest dla telefonu mniejszy niż na karcie, bo część z nich wraca wtedy do pamięci strony.
 
+**„Średni”, druga łatka: `docs/latki/230-sredni-rezerwa.patch` (2.01.2027, na 62a8c3d11).** Ten sam jeden warunek (`naSrednim`). Szczyt pełnego meczu po pierwszej łatce: 413–415 MB, a skok w 83. minucie to m.in. koń policji (2 × 2048² + 4 × 512²), włosy z bliska i kształty kibiców.
+
+| Co leży na karcie | przed | po |
+|---|---|---|
+| wypukłość skóry twarzy: mapa 2048 zamiast 4096 px | 10,7 MB | 2,7 MB |
+| pory i szorstkość skóry (dwa kafle 1024 liczone w grze): kompresja | 10,7 MB | 2,7 MB |
+| mapy fałd koszulki i spodenek: kompresja | 7,4 MB | 1,9 MB |
+| opaska kapitana 2048 × 256, dwie sztuki: kompresja po wczytaniu herbu | 5,3 MB | 1,3 MB |
+| koń policji: kolor i wypukłość bez największego poziomu (w skoku) | 10,7 MB | 2,7 MB |
+| rdzeń długich fryzur 1152 × 768: kompresja (jest pełny albo pusty, bez miękkich brzegów) | 4,7 MB | 1,2 MB |
+| **kształty głowy, które wracały w trakcie meczu** (8192 × 3 × 101), i ubrania tych osób | 18,9 MB i więcej | 0 |
+
+Kto omijał lekką głowę: sześcioro gości honorowych na trybunie głównej (`lozaVip.ts`), policjanci na koniach (`policjaKonna.ts`), a w hali i na plaży porządkowi, fotoreporterzy i operator (`ludzieHali.ts`). Nikt nie wołał dla nich `wypalKsztaltLod` ani `wypalKsztaltBlisko`. Goście siedzą za ławkami, więc przy zmianie zawodnika, kartce albo faulu po tej stronie długi obiektyw pokazywał ich z bliska i karta dostawała komplet kształtów głowy. Teraz `lodKsztalt.ksztaltOdRazu` robi to zaraz po złożeniu osoby, a `lodPostaci` i `ustawLodSceny` sprawdzają jeszcze raz przed pierwszym rysowaniem z bliska, więc nowa droga budowy też nie ominie.
+
+Stała próba: `node public3d/mecz3d-nowy/narzedzia/test-ksztaltow.mjs [--co=11|futsal|plaza]`. Kamera podchodzi do każdego na scenie (ok. 100 osób), potem jest zmiana, uraz z lekarzem i kartka; próba mówi, kto trzyma pełne kształty. Na wersji bez poprawki wychodzi czerwona (8192 × 3 × 101 już na początku meczu), po poprawce zielona.
+
+Połowy map fałd ubrań sztabu (ok. 5 MB w zbliżeniach) nie ma: na zdjęciu znikały ząbki zamka kurtki trenera.
+
+Próba krótka (`pam6`), po pierwszej łatce → po obu: 5. minuta 232 → 199 MB, spokojna gra 231 → 199, po 40 zbliżeniach pod rząd 348 → 313, 75 s później 230 → 200; 0 błędów strony. Razem od początku: 252/259/376/264 → 199/199/313/200. Pełnego meczu po obu łatkach jeszcze nie było; z pomiaru 434 MB w 55. minucie wychodzi po odjęciu kształtów i reszty ok. 380. Zdjęcia: `docs/zrzuty/grafika-230/54-sredni-rezerwa-przed-po.jpg`.
+
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).

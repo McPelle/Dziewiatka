@@ -1,0 +1,368 @@
+diff --git a/gra-menedzer/public3d/mecz3d-nowy/narzedzia/test-ksztaltow.mjs b/gra-menedzer/public3d/mecz3d-nowy/narzedzia/test-ksztaltow.mjs
+new file mode 100644
+index 000000000..c5c75053d
+--- /dev/null
++++ b/gra-menedzer/public3d/mecz3d-nowy/narzedzia/test-ksztaltow.mjs
+@@ -0,0 +1,31 @@
++#!/usr/bin/env node
++// node narzedzia/test-ksztaltow.mjs [--co=11|futsal|plaza] [--profil=sredni] [--pelna] — STAŁA PRÓBA „Średniego”: nikt na meczu nie ma na karcie graficznej tekstury wszystkich kształtów głowy (8192 × 3 × 101, 18,9 MB) ani ubrania (ok. 80 kształtów).
++// Kamera podchodzi z bliska do każdego człowieka na scenie: zawodnicy, sędziowie, trenerzy, ławka, służby, goście honorowi na trybunie, policja konna, media. Potem dzieje się to, po czym ta tekstura już raz wróciła: zmiana zawodnika,
++// uraz z wejściem lekarza i fizjoterapeuty, żółta kartka; po każdym zdarzeniu kamera znów podchodzi do wszystkich, także do tych, którzy właśnie powstali. Wynik mówi, kto trzyma dawne siatki.
++//   `--pelna`: lekka głowa wyłączona — próba MUSI wtedy wyjść czerwona (sprawdzenie samej próby). Profile „slaby”, „wysoki” i „ultra” trzymają kształty po staremu, więc tej próby nie dotyczą.
++import { bezObrazu, otworz, pominWyjscie, UA } from "./przegladarka.mjs";
++const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, CO = arg("co", "11"), PR = arg("profil", "sredni"), PELNA = process.argv.includes("--pelna"), t0 = Date.now(), T = (...x) => console.log(String(Math.round((Date.now() - t0) / 1000)).padStart(5), ...x);
++const HASH = { 11: "tylko=scena&ziarno=11&noc=1&widzowie=43000&minuty=3&para=Lech Poznań|Śląsk Wrocław", futsal: "tylko=hala&dysc=futsal&minuty=3", plaza: "tylko=hala&dysc=plaza&minuty=3" }[CO];
++/** spis tekstur-tablic o 40 i więcej warstwach (tak three.js trzyma kształty siatki), które żyją na karcie */
++const spis = () => { const P = WebGL2RenderingContext.prototype, L = (window.__ksztaltyKarty = new Map()), zap = (g, w, h, d) => { if (d < 40 || w * h * d < 400000) return; const t = g.getParameter(g.TEXTURE_BINDING_2D_ARRAY); if (t) L.set(t, { w, h, d, min: window.__boisko?.o?.m?.min ?? 0 }); }, a = P.texStorage3D, b = P.texImage3D, c = P.deleteTexture;
++  P.texStorage3D = function (k, l, f, w, h, d) { a.apply(this, arguments); zap(this, w, h, d); }; P.texImage3D = function (k, l, f, w, h, d) { b.apply(this, arguments); zap(this, w, h, d); }; P.deleteTexture = function (t) { L.delete(t); return c.call(this, t); }; };
++const s = await otworz({ hash: HASH, ua: UA.iphone, okno: { width: 956, height: 440 }, dpr: 3, przed: spis, start: async (p) => { await p.addInitScript(([d, pelna]) => { localStorage.setItem("dz_profil", d); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("dz_przedmecz", "1"); window.__czasNaKlatke = 0.1; window.__dobudowa = "tlo"; if (pelna) window.__pelnaGlowa = true; }, [PR, PELNA]); await p.addInitScript(bezObrazu); } }), p = s.p;
++if (CO !== "11") await pominWyjscie(p, 900000); await p.waitForFunction(() => (window.__boisko?.t ?? 0) > 0.5 && window.__rdzen?.narz?.postacie?.size && window.__scena, null, { timeout: 1200000, polling: 500 }); T("gra ruszyła"); await p.waitForTimeout(12000);
++/** Kamera po kolei przy każdym: od strony boiska, 6 m przed twarzą, długi obiektyw (stadion na ten czas ukryty, żeby próba szła szybciej). Potem przy ludziach „upieczonych” przy boisku: ci dostają pełną postać dopiero z bliska. Zwraca, ilu ludzi z której grupy było widać z bliska. */
++const obejdz = () => p.evaluate(async () => {
++  const S = window.__scena, kl = (n) => new Promise((ok) => { let i = 0; const f = () => (++i >= n ? ok() : requestAnimationFrame(f)); requestAnimationFrame(f); }), widac = (o) => { for (let x = o; x && x !== S; x = x.parent) if (!x.visible) return false; return true; }, L = [], zLudzmi = new Set(), G = {}; let blisko = 0;
++  S.traverse((o) => { if (o.userData.lodAkt === undefined || o.isMesh) return; L.push(o); for (let x = o; x && x !== S; x = x.parent) zLudzmi.add(x); }); const ukryte = []; const chowaj = (o) => { for (const c of o.children) { if (c.userData.lodAkt !== undefined || c.name === "ludzie-upieczeni") continue; if (zLudzmi.has(c)) chowaj(c); else if (c.visible && !c.isLight && !c.isCamera) { c.visible = false; ukryte.push(c); } } }; chowaj(S);
++  const przy = async (x, y, z, n) => { const d = Math.hypot(x, z) || 1; window.__rdzen.narz.kamera = { poz: [x - (x / d) * 6, y + 0.9, z - (z / d) * 6], cel: [x, y, z], fov: 13 }; await kl(n); };
++  try { for (const g of L) { if (!g.parent) continue; const e = g.matrixWorld.elements; await przy(e[12], e[13] + 1.1, e[14], 3); if (!widac(g) || g.userData.lodAkt !== 0) continue; blisko++; let n = "scena"; for (let x = g.parent; x && x !== S; x = x.parent) if (x.name) { n = x.name; break; } G[n] = (G[n] ?? 0) + 1; }
++    for (const q of (window.__pieczone?.st ?? []).filter((q) => q.f).slice(0, 40)) { await przy(q.x, (q.y ?? 0) + 1.1, q.z, 2); blisko++; G.upieczeni = (G.upieczeni ?? 0) + 1; }
++  } finally { for (const c of ukryte) c.visible = true; window.__rdzen.narz.kamera = null; } return { blisko, grupy: Object.entries(G).map(([k, n]) => `${k} ${n}`).join(", ") }; });
++/** kto na scenie ma jeszcze siatkę z kompletem kształtów */
++const kto = () => p.evaluate(() => { const S = window.__scena, W = new Map(); S.traverse((m) => { const n = m.geometry?.morphAttributes?.position?.length ?? 0; if (n < 40 || !m.isSkinnedMesh || n * m.geometry.attributes.position.count < 400000 /* rzęsy, zęby, oczy: małe */ || !m.visible) return; let n0 = [], os = ""; for (let x = m; x && x !== S; x = x.parent) { if (x.name) n0.push(x.name); os ||= x.userData?.osoba || x.userData?.obsluga || x.userData?.kto || ""; } const k = `${os || n0.slice(-2).reverse().join("/") || "osoba bez nazwy"}`; const q = W.get(k) ?? new Set(); q.add(`${m.userData.czesc ?? m.name}${m.userData.lod ? " (plan " + m.userData.lod + ")" : ""}`); W.set(k, q); }); return { karta: [...window.__ksztaltyKarty.values()].map((q) => `${q.w}×${q.h}×${q.d} (${(q.w * q.h * q.d * 16 / 1048576 / (q.d > 90 ? 2 : 2)).toFixed(1)} MB, ${q.min}')`), ludzie: [...W].map(([k, c]) => `${k}: ${[...c].join(", ")}`) }; });
++let zle = 0; const sprawdz = async (kiedy) => { const o = await obejdz(), q = await kto(), ok = !q.karta.length && !q.ludzie.length; if (!ok) zle++; T(`${ok ? "✓" : "✗"} ${kiedy}: z bliska ${o.blisko} osób (${o.grupy}); kształty na karcie: ${q.karta.length ? q.karta.join(", ") : "brak"}${q.ludzie.length ? `; pełne siatki ma ${q.ludzie.length}: ${q.ludzie.slice(0, 12).join(" | ")}` : ""}`); if (o.blisko < 20) { zle++; T("✗ za mało osób widzianych z bliska — próba nic nie sprawdziła"); } };
++const graj = async (sek) => { const t = await p.evaluate(() => window.__boisko.t); await p.waitForFunction(([t, x]) => window.__boisko.t > t + x || window.__boisko.o.m.koniec, [t, sek], { timeout: 600000, polling: 200 }); };
++await sprawdz("początek meczu");
++if (CO === "11") { const q = await p.evaluate(() => { const D = window.__boisko.o.m.dom, P = window.__rdzen.narz.postacie, br = window.__boisko.g.zaw.filter((z) => z.br).map((z) => z.id), z = D.naBoisku.filter((id) => !br.includes(id))[3], w = D.lawka.find((id) => !P.has(id) && !D.naBoisku.includes(id)); if (!z || !w) return null; D.naBoisku[D.naBoisku.indexOf(z)] = w; D.lawka = D.lawka.filter((id) => id !== w); return w; });
++  const wszedl = q && (await p.waitForFunction((id) => window.__rdzen.narz.postacie.has(id) && window.__boisko.ciala.has(id), q, { timeout: 600000, polling: 300 }).then(() => true, () => false)); if (!wszedl) { zle++; T("✗ zmiennik nie powstał"); } else { await graj(3); await sprawdz("po zmianie zawodnika"); } }
++await p.evaluate(() => { const od = window.__boisko, z = od.g.zaw.find((q) => !q.br && !q.poza); od.przerwy.uraz(z); }); await graj(8); await sprawdz("uraz, lekarz i fizjoterapeuta na boisku");
++await p.evaluate(() => { const od = window.__boisko, z = od.g.zaw.find((q) => !q.br && !q.poza && !od.przerwy.pomoc?.size) ?? od.g.zaw.find((q) => !q.br); od.przerwy.kartka(z, "zolta"); }); await graj(3); await sprawdz("żółta kartka");
++if (s.bledy.length) { zle++; T("✗ błędy strony:", s.bledy.slice(0, 3)); } T(zle ? `✗ NIE PRZECHODZI (${zle})` : "✓ nikt nie ma na karcie kompletu kształtów"); await s.zamknij(); process.exit(zle ? 1 : 0);
+diff --git a/gra-menedzer/src/ui/jakosc4k/kompresjaNaKarcie.ts b/gra-menedzer/src/ui/jakosc4k/kompresjaNaKarcie.ts
+index 46868f2a4..3041cc75b 100644
+--- a/gra-menedzer/src/ui/jakosc4k/kompresjaNaKarcie.ts
++++ b/gra-menedzer/src/ui/jakosc4k/kompresjaNaKarcie.ts
+@@ -79,7 +79,7 @@ async function bloki(r: THREE.WebGLRenderer, zr: THREE.Texture, W: number, H: nu
+   } finally { cel.dispose(); u.tZr.value = null; }
+ }
+ /** Tekstura dostaje skompresowaną treść; obiekt zostaje ten sam, więc materiały nic nie zauważają. */
+-function wstaw(t: THREE.Texture, mips: Poziom[], W: number, H: number, dane?: object): void { const C = t as unknown as THREE.CompressedTexture & { isCompressedTexture: boolean }; C.isCompressedTexture = true; C.mipmaps = mips; C.format = THREE.RGBA_ASTC_4x4_Format; C.flipY = false; C.generateMipmaps = false; (C as { image: unknown }).image = { width: W, height: H, dataset: dane }; C.needsUpdate = true; }
++function wstaw(t: THREE.Texture, mips: Poziom[], W: number, H: number, dane?: object): void { const C = t as unknown as THREE.CompressedTexture & { isCompressedTexture: boolean; isDataTexture?: boolean }; if (C.isDataTexture) C.isDataTexture = false; C.isCompressedTexture = true; C.mipmaps = mips; C.format = THREE.RGBA_ASTC_4x4_Format; C.flipY = false; C.generateMipmaps = false; (C as { image: unknown }).image = { width: W, height: H, dataset: dane }; C.needsUpdate = true; }
+ 
+ const POROWNAJ = `precision highp float; precision highp int; precision highp sampler2D; uniform sampler2D tA, tB; uniform int uPoziom; uniform bool uSRGB; layout(location = 0) out vec4 wy;
+ vec3 doSRGB(vec3 c) { c = max(c, vec3(0.0)); return mix(1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, c * 12.92, vec3(lessThanEqual(c, vec3(0.0031308)))); }
+@@ -112,7 +112,7 @@ async function jeden(t: THREE.Texture): Promise<boolean> {
+   const r = zywa(), im = t.image as (CanvasImageSource & { width: number; height: number; dataset?: DOMStringMap }) | undefined, W = im?.width ?? 0, H = im?.height ?? 0, srgb = t.colorSpace === THREE.SRGBColorSpace;
+   if (!r) { if (!wylaczona && urzadzenieMobilne()) odlozone.push(new WeakRef(t)); return false; }
+   if (!im || !W || !H || !umie(r) || (t as { isCompressedTexture?: boolean }).isCompressedTexture || (t.format !== THREE.RGBAFormat && t.format !== undefined) || t.type !== THREE.UnsignedByteType || !(await proba(r))) { if (!wylaczona && umie(r) && zajeta(statKompresji.proba?.blad)) ponow(t); if (statKompresji.pominiete.length < 12) statKompresji.pominiete.push(`${W}×${H} umie ${umie(r)} format ${t.format} typ ${t.type}`); return false; }
+-  const t0 = performance.now(), wersja = t.version, zr = new THREE.Texture(im as unknown as HTMLCanvasElement); zr.colorSpace = t.colorSpace; zr.flipY = t.flipY; zr.premultiplyAlpha = t.premultiplyAlpha; zr.generateMipmaps = true; zr.minFilter = THREE.LinearMipmapLinearFilter; zr.needsUpdate = true;
++  const t0 = performance.now(), wersja = t.version, dane = (t as THREE.DataTexture).isDataTexture ? (im as unknown as { data: Uint8Array<ArrayBuffer> | null }).data : null, zr = dane ? new THREE.DataTexture(dane, W, H) /* obraz policzony w tablicy */ : new THREE.Texture(im as unknown as HTMLCanvasElement); zr.colorSpace = t.colorSpace; zr.flipY = t.flipY; zr.premultiplyAlpha = t.premultiplyAlpha; zr.generateMipmaps = true; zr.minFilter = THREE.LinearMipmapLinearFilter; zr.needsUpdate = true;
+   try {
+     const mips = await bloki(r, zr, W, H, srgb); if (t.image !== im || t.version !== wersja) return false; /* ktoś przemalował obraz w trakcie */ if (t.version > 0) t.dispose(); // pełny obraz schodzi z karty
+     const p = im instanceof HTMLCanvasElement ? im : null; wstaw(t, mips, W, H, p ? { ...p.dataset } : undefined); if (p) { p.width = 1; p.height = 1; }
+diff --git a/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieMeczu/lozaVip.ts b/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieMeczu/lozaVip.ts
+index ac76df833..41c52ad1e 100644
+--- a/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieMeczu/lozaVip.ts
++++ b/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieMeczu/lozaVip.ts
+@@ -10,6 +10,7 @@ import { postacOsoby } from "../../../../../three/osoby3d";
+ import { posadzOsobe, SIAD_KRZESLO } from "../../../../../three/posadzOsobe";
+ import { animuj, gestZgiety, type Postac } from "../../../../../three/zawodnik3d";
+ import { rzadVip, type Miejsce } from "../../../../../three/otoczenieMeczu/rzadVip";
++import { ksztaltOdRazu } from "../../../../../three/lodKsztalt";
+ import { lodPostaci } from "../otoczenieNowejSceny/ludzie";
+ 
+ export interface LozaVip { g: THREE.Group; kroki: (() => void)[]; klatka: (dt: number, kam: THREE.Vector3, kamera: THREE.Camera) => void }
+@@ -23,7 +24,7 @@ export function lozaVip(o: { s: StanGry; klubId: string; stadion: THREE.Object3D
+   /** prezes pośrodku, obok działacze, na skrajach goście */
+   const posadz = (i: number) => { const n = miejsca.length, m = miejsca[i]; if (!m) return; const kol = [...Array(n).keys()].sort((a, b) => Math.abs(a - (n - 1) / 2) - Math.abs(b - (n - 1) / 2)), kto = kol.indexOf(i), tlo = { rola: "kibic" as const, kontekst: o.klubId, nr: 700 + i, osoba: `vip-${o.klubId}-${i}` };
+     const sw = kto === 0 ? postacSwiata(o.s, o.klubId, "prezes", 0, tlo) : kto < 3 ? postacSwiata(o.s, o.klubId, "dzialacz", kto - 1, tlo) : null, os = sw?.trwala ? sw : postacMeczu(o.s, o.klubId, "gosc", i);
+-    const p = postacOsoby(kto === 0 ? "prezes" : "vip", os.osoba, o.wOs, { dna: os.dna, budowa: os.budowa, seed: 820 + i, lekka: o.lekki }, false), k = new THREE.Group(); p.poza = "siedzi"; p.pozaT = 999; p.g.traverse((q) => { q.castShadow = false; });
++    const p = postacOsoby(kto === 0 ? "prezes" : "vip", os.osoba, o.wOs, { dna: os.dna, budowa: os.budowa, seed: 820 + i, lekka: o.lekki }, false), k = new THREE.Group(); p.poza = "siedzi"; p.pozaT = 999; p.g.traverse((q) => { q.castShadow = false; }); ksztaltOdRazu(p.g);
+     k.position.set(m.x, m.y - 0.5, m.z); k.rotation.y = Math.atan2(-m.x * 0.35, -m.z); k.add(p.g); g.add(k); osoby.push({ p, k, y: m.y + 0.02, t: 0 }); };
+   return { g, kroki: [znajdz, ...Array.from({ length: 6 }, (_, i) => () => posadz(i))],
+     klatka(dt, kam, kamera) { nr++; const lim = tlum?.userData.limKib as ((c: THREE.Camera) => number) | undefined; g.visible = !lim || lim(kamera) > nrMaks; if (!g.visible) return; /* trybuna schowana, bo kamera stoi w niej — goście też */ osoby.forEach((q, i) => { q.t += dt; const d = q.k.position.distanceTo(kam), co = d < 25 ? 1 : d < 60 ? 3 : 12; if ((nr + i) % co) return; q.p.poza = "siedzi"; q.p.pozaT = 1; animuj(q.p, 0, q.t); q.t = 0; for (const r of [0, 1] as const) { const s = r ? 1 : -1; gestZgiety(q.p, r, [s * 0.1, -1, 0.28], [-s * 0.12, -0.42, 1]); } /* dłonie na udach */ posadzOsobe(q.p.rig?.korzen, q.k, SIAD_KRZESLO(q.y)); lodPostaci(q.p, kam, kamera); }); } };
+diff --git a/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieMeczu/policjaKonna.ts b/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieMeczu/policjaKonna.ts
+index 1c770a049..38786b656 100644
+--- a/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieMeczu/policjaKonna.ts
++++ b/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieMeczu/policjaKonna.ts
+@@ -9,6 +9,7 @@ import type { StanGry } from "../../../../../../engine/types";
+ import type { WarunkiOsoby } from "../../../../../ubiorOsob";
+ import { postacOsoby } from "../../../../../three/osoby3d";
+ import { animuj, gestZgiety, type Postac } from "../../../../../three/zawodnik3d";
++import { ksztaltOdRazu } from "../../../../../three/lodKsztalt";
+ import { lodPostaci } from "../otoczenieNowejSceny/ludzie";
+ import { ustawRendererKoni, zbudujKonia, type Kon3D } from "../../../../../three/kon3d";
+ 
+@@ -34,7 +35,7 @@ export function policjaKonna(o: { s: StanGry; klubId: string; ile: number; miejs
+   let renderer = false; znak.onBeforeRender = (r) => { if (!renderer) { renderer = true; ustawRendererKoni(r as THREE.WebGLRenderer); znak.visible = false; const w = wolneMiejsce(o.miejsce, pnie(g)); g.position.set(w.x, 0, w.z); } }; g.add(znak);
+   const zbuduj = (i: number) => {
+     const os = postacMeczu(o.s, o.klubId, "konny", i), id = os.osoba;
+-    const j = postacOsoby("policjant", id, { ...o.wOs, konny: true }, { dna: os.dna, budowa: os.budowa, seed: 560 + i }, false); j.poza = "siedzi"; j.pozaT = 999;
++    const j = postacOsoby("policjant", id, { ...o.wOs, konny: true }, { dna: os.dna, budowa: os.budowa, seed: 560 + i }, false); j.poza = "siedzi"; j.pozaT = 999; ksztaltOdRazu(j.g);
+     const kon = zbudujKonia(os.dna, { rozdzielczosc: 512 } /* rząd z odległości ulicy: 5 MB zamiast 21 */); kon.siodlo.add(j.g); // maść i wzrost konia z DNA jeźdźca: ta sama para na każdym meczu
+     kon.g.position.set(i * 0.9, 0, (i - (o.ile - 1) / 2) * 2.4); kon.g.rotation.y = -Math.PI / 2 + (i % 2 ? 0.22 : -0.16); g.add(kon.g); para.push({ kon, j });
+   };
+diff --git a/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieNowejSceny/ludzieHali.ts b/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieNowejSceny/ludzieHali.ts
+index c90d35e87..b09fcaa5d 100644
+--- a/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieNowejSceny/ludzieHali.ts
++++ b/gra-menedzer/src/ui/mecz2/ekrany/ui/three/otoczenieNowejSceny/ludzieHali.ts
+@@ -13,6 +13,7 @@ import { postacOsoby } from "../../../../../three/osoby3d";
+ import { animuj, gestZgiety, stworzPostac, type Postac } from "../../../../../three/zawodnik3d";
+ import { zbudujSprzetRealizacji, ZA_KAMERA } from "../../../../../three/sprzetRealizacji3d";
+ import { OBNIZENIE_KLECZACEGO, rekiFotoreportera, rodzajStanowiska, stanowiskoFotoreportera } from "../../../../../three/otoczenieMeczu/sceneria3d";
++import { ksztaltOdRazu } from "../../../../../three/lodKsztalt";
+ import { lodPostaci } from "./ludzie";
+ import { planObslugiHali } from "../../../../../three/otoczenieNowejSceny/planHali";
+ 
+@@ -30,7 +31,7 @@ export function ludzieHali(k: KontekstOtoczenia, root: THREE.Object3D): LudzieHa
+   /** nic nie dzieli dwóch miejsc (banda, siatka) */
+   const droga = (x: number, z: number, x2: number, z2: number): boolean => [0.3, 0.9].every((y) => [[x, z, x2, z2], [x2, z2, x, z]].every(([a, b, c, d]) => { const kier = new THREE.Vector3(c - a, 0, d - b); r.far = kier.length(); r.set(v.set(a, y, b), kier.normalize()); return !r.intersectObjects(siatki, false).length; }));
+   const osoby: Os[] = [], glowna = Math.sign(sr) || 1; let kam: { obroc: (i: number, kat: number) => void; x: number; z: number; rotY: number; kat: number } | undefined;
+-  const dodaj = (rola: "steward" | "fotoreporter" | "operator", nr: number, x: number, z: number, ry: number, rodzaj: Os["rodzaj"], y = 0): Postac => { const id = `${rola}-hala-${idM}-${nr}`, nT = 700 + nr * 13 + rola.length, p = plaza ? naPlaze(rola, id, nT, nr) : postacOsoby(rola, id, w, { dna: dnaTla("dziennikarz", idM, nT), budowa: osobaTla(rodzaj === "steward" ? "porzadkowy" : "kibic", idM, nT).budowa, seed: 2300 + nr * 7 + rola.length, lekka, lod: 1 } as never, false); p.g.position.set(x, y, z); p.g.rotation.y = ry; p.g.traverse((o) => { o.castShadow = false; }); if (p.rig) p.rig.maniera = rodzaj === "steward"; p.g.userData.obsluga = rola; g.add(p.g); osoby.push({ p, rodzaj, y, akum: 0.3 }); return p; };
++  const dodaj = (rola: "steward" | "fotoreporter" | "operator", nr: number, x: number, z: number, ry: number, rodzaj: Os["rodzaj"], y = 0): Postac => { const id = `${rola}-hala-${idM}-${nr}`, nT = 700 + nr * 13 + rola.length, p = plaza ? naPlaze(rola, id, nT, nr) : postacOsoby(rola, id, w, { dna: dnaTla("dziennikarz", idM, nT), budowa: osobaTla(rodzaj === "steward" ? "porzadkowy" : "kibic", idM, nT).budowa, seed: 2300 + nr * 7 + rola.length, lekka, lod: 1 } as never, false); p.g.position.set(x, y, z); p.g.rotation.y = ry; p.g.traverse((o) => { o.castShadow = false; }); if (p.rig) p.rig.maniera = rodzaj === "steward"; p.g.userData.obsluga = rola; ksztaltOdRazu(p.g); g.add(p.g); osoby.push({ p, rodzaj, y, akum: 0.3 }); return p; };
+   const kroki: (() => void)[] = [];
+   /** piasek: letni strój z krótkimi spodenkami, boso jak widzowie i sztab na plaży, na wierzchu koszulka obsługi z napisem (MODEL) */
+   function naPlaze(rola: "steward" | "fotoreporter" | "operator", id: string, nT: number, nr: number): Postac { const dna = dnaTla("dziennikarz", idM, nT), kol = rola === "steward" ? (nr % 2 ? "#ff8a1a" : "#d8f01a") : rola === "fotoreporter" ? "#1f56a8" : "#22252b", o = { ...ubiorPlazowy({ dna, osoba: id, seed: 2300 + nr * 7, lekka }), koszulka: kol, dodatek: kol, spodenki: ["#2b3442", "#8a7d62", "#3d4a3a", "#22252b"][(nr + rola.length) % 4], wzor: "jednolity", budowa: osobaTla(rola === "steward" ? "porzadkowy" : "kibic", idM, nT).budowa, ...(rola === "steward" ? { napis: "STEWARD", napisKolor: "#15171b" } : rola === "fotoreporter" ? { napis: "FOTO", napisKolor: "#ffd400" } : {}) }; return stworzPostac(o as Parameters<typeof stworzPostac>[0]); }
+diff --git a/gra-menedzer/src/ui/three/kon3d.ts b/gra-menedzer/src/ui/three/kon3d.ts
+index 423469baf..b770f12c4 100644
+--- a/gra-menedzer/src/ui/three/kon3d.ts
++++ b/gra-menedzer/src/ui/three/kon3d.ts
+@@ -14,6 +14,7 @@ import * as THREE from "three";
+ import { oddajPlik } from "../mecz2/silnik/obraz/szybkieWczytanie";
+ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+ import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
++import { bezNajwiekszegoPoziomu } from "./sredniPamiec";
+ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+ import { clone as klonujSzkielet } from "three/examples/jsm/utils/SkeletonUtils.js";
+ import { posadzOsobe, SIAD_KON } from "./posadzOsobe";
+@@ -149,7 +150,7 @@ export function ladujModelKonia(): Promise<GLTF | null> {
+     await czekajRenderer; const buf = await pobierz(plik); if (!buf || !renderer) { modele.delete(plik); return null; } /* brak pliku teraz — następny mecz spróbuje znowu */
+     const ktx = new KTX2Loader().setTranscoderPath(new URL(BASIS_SCIEZKA, document.baseURI).href).detectSupport(renderer);
+     const l = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
+-    return await new Promise<GLTF | null>((ok) => l.parse(buf, "", (g) => { oddajPlik(g); ok(g); }, () => ok(null)));
++    return await new Promise<GLTF | null>((ok) => l.parse(buf, "", (g) => { oddajPlik(g); bezNajwiekszegoPoziomu(g.scene); ok(g); }, () => ok(null)));
+   })();
+   modele.set(plik, p); return p;
+ }
+diff --git a/gra-menedzer/src/ui/three/lodKsztalt.ts b/gra-menedzer/src/ui/three/lodKsztalt.ts
+index 0c6d155a3..edf293220 100644
+--- a/gra-menedzer/src/ui/three/lodKsztalt.ts
++++ b/gra-menedzer/src/ui/three/lodKsztalt.ts
+@@ -53,5 +53,8 @@ function wypalKsztalt(g: THREE.Object3D, czesc: (cz: string) => boolean): number
+   });
+   return ile;
+ }
++/** 2.3.0, tylko „Średni” w nowym meczu: osoba, której nikt nie wpisał kształtu w siatki (goście honorowi, policjant na koniu, obsługa hali, kibice na dachu), dostaje to zaraz po złożeniu, a najpóźniej przed pierwszym
++ *  rysowaniem z bliska. Bez tego jedna taka osoba w tle zbliżenia (zmiana, kartka, faul przy ławkach) kładła na kartę wszystkie kształty głowy, 18,9 MB, i drugie tyle za strój. Na innych profilach nic nie robi. */
++export function ksztaltOdRazu(g: THREE.Object3D): void { if (g.userData.ksztaltWpisany || !(globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa || !naSrednim()) return; wypalKsztaltLod(g); wypalKsztaltBlisko(g); g.userData.ksztaltWpisany = true; }
+ /** Plan w locie w scenach meczu: najpierw kształt osoby wpisany w dalsze plany, potem przełączenie. */
+-export function ustawLodSceny(g: THREE.Object3D, n: 0 | 1 | 2): void { if (n > 0) wypalKsztaltLod(g); ustawLod(g, n); }
++export function ustawLodSceny(g: THREE.Object3D, n: 0 | 1 | 2): void { if (n > 0) wypalKsztaltLod(g); else ksztaltOdRazu(g); ustawLod(g, n); }
+diff --git a/gra-menedzer/src/ui/three/lodPostaci.ts b/gra-menedzer/src/ui/three/lodPostaci.ts
+index b2ad00bb9..b297e0128 100644
+--- a/gra-menedzer/src/ui/three/lodPostaci.ts
++++ b/gra-menedzer/src/ui/three/lodPostaci.ts
+@@ -1,6 +1,6 @@
+ // Poziom szczegółu osób poza boiskiem — osobny lekki plik: używa go też ławka hali i plaży (bez wciągania całego otoczenia stadionu i interfejsu).
+ import * as THREE from "three";
+-import { ustawLodSceny } from "./lodKsztalt";
++import { ksztaltOdRazu, ustawLodSceny } from "./lodKsztalt";
+ import type { Postac } from "./zawodnik3d";
+ 
+ const PROG_LOD = [160, 55] as const, _lp = new THREE.Vector3();
+@@ -11,7 +11,7 @@ export function lodPostaci(p: Postac, kam: THREE.Vector3, kamera?: THREE.Camera,
+   const akt = (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0, h = (n: 0 | 1 | 2) => (n === akt ? 1 : n < akt ? 1.15 : 1 / 1.15);
+   // 2.2.0: wierzch rezerwowego (bluza, kurtka, znacznik) ma kolory także na planach 1/2 (wierzchLod.kolorWierzchuLod) — plan średni jak u innych
+   const n: 0 | 1 | 2 = px >= ((p.g.userData.progBliski as number | undefined) ?? PROG_LOD[0]) * h(0) ? 0 : px >= PROG_LOD[1] * h(1) ? 1 : 2; void wierzch;
+-  if (n === akt) return; ustawLodSceny(p.g, n);
++  if (n === 0) ksztaltOdRazu(p.g); /* świeżo złożona osoba jest od razu na planie bliskim */ if (n === akt) return; ustawLodSceny(p.g, n);
+   // 2.2.0: plan daleki służb i zamaskowanych — bez osobnych brył ubrania (5–8 tys. trójkątów każda); scalona postać ma te same kolory
+   if (p.g.userData.scalonaZDaleka) p.g.traverse((o) => { if (o.userData.czesc === "Odziez") o.visible = n < 2; });
+ }
+diff --git a/gra-menedzer/src/ui/three/otoczenieMeczu/lozaVip.ts b/gra-menedzer/src/ui/three/otoczenieMeczu/lozaVip.ts
+index 467b0c7d0..c3f0618e7 100644
+--- a/gra-menedzer/src/ui/three/otoczenieMeczu/lozaVip.ts
++++ b/gra-menedzer/src/ui/three/otoczenieMeczu/lozaVip.ts
+@@ -9,6 +9,7 @@ import { postacOsoby } from "../osoby3d";
+ import { posadzOsobe, SIAD_KRZESLO } from "../posadzOsobe";
+ import { animuj, gestZgiety, type Postac } from "../zawodnik3d";
+ import { rzadVip, type Miejsce } from "./rzadVip";
++import { ksztaltOdRazu } from "../lodKsztalt";
+ import { lodPostaci } from "../otoczenieNowejSceny/ludzie";
+ 
+ export interface LozaVip { g: THREE.Group; kroki: (() => void)[]; klatka: (dt: number, kam: THREE.Vector3, kamera: THREE.Camera) => void }
+@@ -22,7 +23,7 @@ export function lozaVip(o: { s: StanGry; klubId: string; stadion: THREE.Object3D
+   /** prezes pośrodku, obok działacze, na skrajach goście */
+   const posadz = (i: number) => { const n = miejsca.length, m = miejsca[i]; if (!m) return; const kol = [...Array(n).keys()].sort((a, b) => Math.abs(a - (n - 1) / 2) - Math.abs(b - (n - 1) / 2)), kto = kol.indexOf(i), tlo = { rola: "kibic" as const, kontekst: o.klubId, nr: 700 + i, osoba: `vip-${o.klubId}-${i}` };
+     const sw = kto === 0 ? postacSwiata(o.s, o.klubId, "prezes", 0, tlo) : kto < 3 ? postacSwiata(o.s, o.klubId, "dzialacz", kto - 1, tlo) : null, os = sw?.trwala ? sw : postacMeczu(o.s, o.klubId, "gosc", i);
+-    const p = postacOsoby(kto === 0 ? "prezes" : "vip", os.osoba, o.wOs, { dna: os.dna, budowa: os.budowa, seed: 820 + i, lekka: o.lekki }, false), k = new THREE.Group(); p.poza = "siedzi"; p.pozaT = 999; p.g.traverse((q) => { q.castShadow = false; });
++    const p = postacOsoby(kto === 0 ? "prezes" : "vip", os.osoba, o.wOs, { dna: os.dna, budowa: os.budowa, seed: 820 + i, lekka: o.lekki }, false), k = new THREE.Group(); p.poza = "siedzi"; p.pozaT = 999; p.g.traverse((q) => { q.castShadow = false; }); ksztaltOdRazu(p.g);
+     k.position.set(m.x, m.y - 0.5, m.z); k.rotation.y = Math.atan2(-m.x * 0.35, -m.z); k.add(p.g); g.add(k); osoby.push({ p, k, y: m.y + 0.02, t: 0 }); };
+   return { g, kroki: [znajdz, ...Array.from({ length: 6 }, (_, i) => () => posadz(i))],
+     klatka(dt, kam, kamera) { nr++; const lim = tlum?.userData.limKib as ((c: THREE.Camera) => number) | undefined; g.visible = !lim || lim(kamera) > nrMaks; if (!g.visible) return; /* trybuna schowana, bo kamera stoi w niej — goście też */ osoby.forEach((q, i) => { q.t += dt; const d = q.k.position.distanceTo(kam), co = d < 25 ? 1 : d < 60 ? 3 : 12; if ((nr + i) % co) return; q.p.poza = "siedzi"; q.p.pozaT = 1; animuj(q.p, 0, q.t); q.t = 0; for (const r of [0, 1] as const) { const s = r ? 1 : -1; gestZgiety(q.p, r, [s * 0.1, -1, 0.28], [-s * 0.12, -0.42, 1]); } /* dłonie na udach */ posadzOsobe(q.p.rig?.korzen, q.k, SIAD_KRZESLO(q.y)); lodPostaci(q.p, kam, kamera); }); } };
+diff --git a/gra-menedzer/src/ui/three/otoczenieMeczu/policjaKonna.ts b/gra-menedzer/src/ui/three/otoczenieMeczu/policjaKonna.ts
+index f55d526fb..cf2b25146 100644
+--- a/gra-menedzer/src/ui/three/otoczenieMeczu/policjaKonna.ts
++++ b/gra-menedzer/src/ui/three/otoczenieMeczu/policjaKonna.ts
+@@ -8,6 +8,7 @@ import type { StanGry } from "../../../engine/types";
+ import type { WarunkiOsoby } from "../../ubiorOsob";
+ import { postacOsoby } from "../osoby3d";
+ import { animuj, gestZgiety, type Postac } from "../zawodnik3d";
++import { ksztaltOdRazu } from "../lodKsztalt";
+ import { lodPostaci } from "../otoczenieNowejSceny/ludzie";
+ import { ustawRendererKoni, zbudujKonia, type Kon3D } from "../kon3d";
+ 
+@@ -33,7 +34,7 @@ export function policjaKonna(o: { s: StanGry; klubId: string; ile: number; miejs
+   let renderer = false; znak.onBeforeRender = (r) => { if (!renderer) { renderer = true; ustawRendererKoni(r as THREE.WebGLRenderer); znak.visible = false; const w = wolneMiejsce(o.miejsce, pnie(g)); g.position.set(w.x, 0, w.z); } }; g.add(znak);
+   const zbuduj = (i: number) => {
+     const os = postacMeczu(o.s, o.klubId, "konny", i), id = os.osoba;
+-    const j = postacOsoby("policjant", id, { ...o.wOs, konny: true }, { dna: os.dna, budowa: os.budowa, seed: 560 + i }, false); j.poza = "siedzi"; j.pozaT = 999;
++    const j = postacOsoby("policjant", id, { ...o.wOs, konny: true }, { dna: os.dna, budowa: os.budowa, seed: 560 + i }, false); j.poza = "siedzi"; j.pozaT = 999; ksztaltOdRazu(j.g);
+     const kon = zbudujKonia(os.dna, { rozdzielczosc: 512 } /* rząd z odległości ulicy: 5 MB zamiast 21 */); kon.siodlo.add(j.g); // maść i wzrost konia z DNA jeźdźca: ta sama para na każdym meczu
+     kon.g.position.set(i * 0.9, 0, (i - (o.ile - 1) / 2) * 2.4); kon.g.rotation.y = -Math.PI / 2 + (i % 2 ? 0.22 : -0.16); g.add(kon.g); para.push({ kon, j });
+   };
+diff --git a/gra-menedzer/src/ui/three/otoczenieNowejSceny/ludzieHali.ts b/gra-menedzer/src/ui/three/otoczenieNowejSceny/ludzieHali.ts
+index dc511102f..a2ecabd10 100644
+--- a/gra-menedzer/src/ui/three/otoczenieNowejSceny/ludzieHali.ts
++++ b/gra-menedzer/src/ui/three/otoczenieNowejSceny/ludzieHali.ts
+@@ -12,6 +12,7 @@ import { postacOsoby } from "../osoby3d";
+ import { animuj, gestZgiety, stworzPostac, type Postac } from "../zawodnik3d";
+ import { zbudujSprzetRealizacji, ZA_KAMERA } from "../sprzetRealizacji3d";
+ import { OBNIZENIE_KLECZACEGO, rekiFotoreportera, rodzajStanowiska, stanowiskoFotoreportera } from "../otoczenieMeczu/sceneria3d";
++import { ksztaltOdRazu } from "../lodKsztalt";
+ import { lodPostaci } from "./ludzie";
+ import { planObslugiHali } from "./planHali";
+ 
+@@ -29,7 +30,7 @@ export function ludzieHali(k: KontekstOtoczenia, root: THREE.Object3D): LudzieHa
+   /** nic nie dzieli dwóch miejsc (banda, siatka) */
+   const droga = (x: number, z: number, x2: number, z2: number): boolean => [0.3, 0.9].every((y) => [[x, z, x2, z2], [x2, z2, x, z]].every(([a, b, c, d]) => { const kier = new THREE.Vector3(c - a, 0, d - b); r.far = kier.length(); r.set(v.set(a, y, b), kier.normalize()); return !r.intersectObjects(siatki, false).length; }));
+   const osoby: Os[] = [], glowna = Math.sign(sr) || 1; let kam: { obroc: (i: number, kat: number) => void; x: number; z: number; rotY: number; kat: number } | undefined;
+-  const dodaj = (rola: "steward" | "fotoreporter" | "operator", nr: number, x: number, z: number, ry: number, rodzaj: Os["rodzaj"], y = 0): Postac => { const id = `${rola}-hala-${idM}-${nr}`, nT = 700 + nr * 13 + rola.length, p = plaza ? naPlaze(rola, id, nT, nr) : postacOsoby(rola, id, w, { dna: dnaTla("dziennikarz", idM, nT), budowa: osobaTla(rodzaj === "steward" ? "porzadkowy" : "kibic", idM, nT).budowa, seed: 2300 + nr * 7 + rola.length, lekka, lod: 1 } as never, false); p.g.position.set(x, y, z); p.g.rotation.y = ry; p.g.traverse((o) => { o.castShadow = false; }); if (p.rig) p.rig.maniera = rodzaj === "steward"; p.g.userData.obsluga = rola; g.add(p.g); osoby.push({ p, rodzaj, y, akum: 0.3 }); return p; };
++  const dodaj = (rola: "steward" | "fotoreporter" | "operator", nr: number, x: number, z: number, ry: number, rodzaj: Os["rodzaj"], y = 0): Postac => { const id = `${rola}-hala-${idM}-${nr}`, nT = 700 + nr * 13 + rola.length, p = plaza ? naPlaze(rola, id, nT, nr) : postacOsoby(rola, id, w, { dna: dnaTla("dziennikarz", idM, nT), budowa: osobaTla(rodzaj === "steward" ? "porzadkowy" : "kibic", idM, nT).budowa, seed: 2300 + nr * 7 + rola.length, lekka, lod: 1 } as never, false); p.g.position.set(x, y, z); p.g.rotation.y = ry; p.g.traverse((o) => { o.castShadow = false; }); if (p.rig) p.rig.maniera = rodzaj === "steward"; p.g.userData.obsluga = rola; ksztaltOdRazu(p.g); g.add(p.g); osoby.push({ p, rodzaj, y, akum: 0.3 }); return p; };
+   const kroki: (() => void)[] = [];
+   /** piasek: letni strój z krótkimi spodenkami, boso jak widzowie i sztab na plaży, na wierzchu koszulka obsługi z napisem (MODEL) */
+   function naPlaze(rola: "steward" | "fotoreporter" | "operator", id: string, nT: number, nr: number): Postac { const dna = dnaTla("dziennikarz", idM, nT), kol = rola === "steward" ? (nr % 2 ? "#ff8a1a" : "#d8f01a") : rola === "fotoreporter" ? "#1f56a8" : "#22252b", o = { ...ubiorPlazowy({ dna, osoba: id, seed: 2300 + nr * 7, lekka }), koszulka: kol, dodatek: kol, spodenki: ["#2b3442", "#8a7d62", "#3d4a3a", "#22252b"][(nr + rola.length) % 4], wzor: "jednolity", budowa: osobaTla(rola === "steward" ? "porzadkowy" : "kibic", idM, nT).budowa, ...(rola === "steward" ? { napis: "STEWARD", napisKolor: "#15171b" } : rola === "fotoreporter" ? { napis: "FOTO", napisKolor: "#ffd400" } : {}) }; return stworzPostac(o as Parameters<typeof stworzPostac>[0]); }
+diff --git a/gra-menedzer/src/ui/three/postac4k/skora4k.ts b/gra-menedzer/src/ui/three/postac4k/skora4k.ts
+index 55e328f78..5f3b95bea 100644
+--- a/gra-menedzer/src/ui/three/postac4k/skora4k.ts
++++ b/gra-menedzer/src/ui/three/postac4k/skora4k.ts
+@@ -5,6 +5,8 @@
+ // Wzór: dermatologia (pory 0,05–0,5 mm, gęstość na twarzy ~ kilkaset/cm²; mikrorelief naskórka w siatce bruzd ~0,1–1 mm) —
+ // odwzorowanie proporcji, bez cudzych zdjęć i skanów.
+ import * as THREE from "three";
++import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
++import { naSrednim } from "../sredniPamiec";
+ 
+ /** Powtórzenie kafla mikrostruktury na atlasie UV skóry. */
+ export const REPEAT_SKORY = 16;
+@@ -97,7 +99,7 @@ function* mapySkoryKroki(): Generator<void, { normalne: THREE.DataTexture; szors
+   const tex = (d: Uint8Array<ArrayBuffer>, kolor: boolean) => { const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(REPEAT_SKORY, REPEAT_SKORY);
+     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = kolor ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t; };
+   if (pamiec) return pamiec; // policzone w międzyczasie synchronicznie (pierwsza postać) — ten sam wynik, bez drugiej kopii
+-  pamiec = { normalne: tex(nor, false), szorstkosc: tex(sz, false) };
++  pamiec = { normalne: tex(nor, false), szorstkosc: tex(sz, false) }; if (naSrednim()) { void skompresuj(pamiec.normalne); void skompresuj(pamiec.szorstkosc); } /* „Średni”: pory i szorstkość skóry 2,7 zamiast 10,7 MB na karcie przez cały mecz */
+   return pamiec;
+ }
+ 
+diff --git a/gra-menedzer/src/ui/three/sredniPamiec.ts b/gra-menedzer/src/ui/three/sredniPamiec.ts
+index 33e3b37c4..6a4327765 100644
+--- a/gra-menedzer/src/ui/three/sredniPamiec.ts
++++ b/gra-menedzer/src/ui/three/sredniPamiec.ts
+@@ -19,3 +19,9 @@ export function obrazNazwy(klucz: string, c: HTMLCanvasElement): THREE.CanvasTex
+   if (!naSrednim() || typeof WeakRef === "undefined") return new THREE.CanvasTexture(c); const z = napisy.get(klucz)?.deref(); if (z) return z;
+   const t = new THREE.CanvasTexture(c); napisy.set(klucz, new WeakRef(t)); return t;
+ }
++
++/** Koń policji za linią boiska: kolor i wypukłość sierści 2048 × 2048 wczytane już skompresowane. Bez największego poziomu 2,7 zamiast 10,7 MB, i to w tej samej chwili, gdy na kartę idą ludzie z cieszynki. */
++export function bezNajwiekszegoPoziomu(model: THREE.Object3D): void {
++  if (!naSrednim()) return; const T = new Set<THREE.CompressedTexture>(); model.traverse((x) => { const m = (x as THREE.Mesh).material; for (const q of !m ? [] : Array.isArray(m) ? m : [m]) for (const v of Object.values(q)) if ((v as THREE.CompressedTexture | null)?.isCompressedTexture) T.add(v as THREE.CompressedTexture); });
++  for (const t of T) { const m = t.mipmaps; if (!m || m.length < 2 || m[0].width < 2048) continue; t.mipmaps = m.slice(1); t.image = { width: m[1].width, height: m[1].height } as never; t.needsUpdate = true; }
++}
+diff --git a/gra-menedzer/src/ui/three/strojFaldy4k.ts b/gra-menedzer/src/ui/three/strojFaldy4k.ts
+index 5eba6189f..d7f560d85 100644
+--- a/gra-menedzer/src/ui/three/strojFaldy4k.ts
++++ b/gra-menedzer/src/ui/three/strojFaldy4k.ts
+@@ -3,12 +3,14 @@
+ // Podpięcie: pilkarzModel (luznyStroj — raz po wczytaniu modelu, przed gęstą siatką koszulki), zasoby/tkaniny.nalozTkanine (shader).
+ import * as THREE from "three";
+ import { FALDY_STROJU } from "./zasoby/strojFaldyDane";
++import { skompresuj } from "../jakosc4k/kompresjaNaKarcie";
++import { naSrednim } from "./sredniPamiec";
+ 
+ /** okno rzutu map (x0, x1, y0, y1 modelu) — jak w faldy_rzut.py: lewa połowa mapy — przód, prawa — tył */
+ export const OKNO_FALD: Record<"koszulka" | "spodenki", [number, number, number, number]> = { koszulka: FALDY_STROJU.koszulka.okno, spodenki: FALDY_STROJU.spodenki.okno };
+ const mapy: Partial<Record<"koszulka" | "spodenki", THREE.Texture>> = {};
+ export function mapaFald(r: "koszulka" | "spodenki"): THREE.Texture {
+-  let t = mapy[r]; if (!t) { t = new THREE.TextureLoader().load(FALDY_STROJU[r].mapa); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; t.userData.wspolna = true; mapy[r] = t; } return t;
++  let t = mapy[r]; if (!t) { t = new THREE.TextureLoader().load(FALDY_STROJU[r].mapa, naSrednim() ? (q) => void skompresuj(q) : undefined); /* „Średni”: łagodne nachylenia fałd skompresowane, 1,9 zamiast 7,4 MB (koszulka i spodenki) */ t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; t.userData.wspolna = true; mapy[r] = t; } return t;
+ }
+ const bajty = (s: string) => { const b = atob(s), w = new Int8Array(b.length); for (let i = 0; i < b.length; i++) w[i] = b.charCodeAt(i); return w; };
+ 
+diff --git a/gra-menedzer/src/ui/three/twarzSkora4k.ts b/gra-menedzer/src/ui/three/twarzSkora4k.ts
+index 4a5a8314a..14d10ca89 100644
+--- a/gra-menedzer/src/ui/three/twarzSkora4k.ts
++++ b/gra-menedzer/src/ui/three/twarzSkora4k.ts
+@@ -5,6 +5,7 @@
+ // Układ map: azymut i elewacja od środka czaszki w pozycji spoczynkowej, zagęszczony z przodu — morfy tożsamości i mimika niosą skórę ze sobą.
+ // Podpięcie: twarzModelu.przygotujMaterial (define SKORA_4K, tylko skóra 4K w pełnej grafice WebGL). Do wczytania map: dawna skóra.
+ import * as THREE from "three";
++import { naSrednim } from "./sredniPamiec";
+ import { anizotropia4k, zarejestrujTeksture } from "../jakosc4k/tekstury3d";
+ import { ladujTeksture } from "../jakosc4k/ktx2";
+ import { naTelefonie } from "../jakosc4k/pamiecKarty";
+@@ -41,7 +42,7 @@ export const mapyTwarzy = (): string[] => (Object.keys(PLIKI) as Nazwa[]).map((k
+ const OSTRE: Nazwa[] = ["tTwN", "tTwM", "tTwC", "tTwS", "tTwZ", "tTwW"], KOMPRESJE = ["WEBGL_compressed_texture_astc", "EXT_texture_compression_bptc", "WEBGL_compressed_texture_etc"];
+ function ulepsz(renderer: THREE.WebGLRenderer): void {
+   const p = profilAktywny().profil; if (ulepszone || !uTwG.value || p === "slaby" || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return;
+-  const zKompresja = KOMPRESJE.some((e) => { try { return renderer.extensions.has(e); } catch { return false; } }), n4k = zKompresja && renderer.capabilities.maxTextureSize >= 4096; if (!zKompresja && p !== "wysoki" && p !== "ultra") return; ulepszone = true;
++  const zKompresja = KOMPRESJE.some((e) => { try { return renderer.extensions.has(e); } catch { return false; } }), n4k = zKompresja && renderer.capabilities.maxTextureSize >= 4096 && !naSrednim() /* „Średni”: wypukłość skóry twarzy z mapy 2048 px, 2,7 zamiast 10,7 MB */; if (!zKompresja && p !== "wysoki" && p !== "ultra") return; ulepszone = true;
+   void (async () => { await new Promise((ok) => setTimeout(ok, naTelefonie(0, 4000))); // telefon: najpierw scena
+     for (const k of OSTRE) { const plik = k === "tTwN" && n4k ? "twarz-n-4k" : PLIKI[k]; try { const t = await ladujTeksture({ ktx2: `3d/tekstury/twarz/${plik}.ktx2`, zapas: `3d/tekstury/twarz/${PLIKI[k]}.webp` }, renderer, { srgb: false, scena: "wspolne", nazwa: plik }), c = !!(t as THREE.CompressedTexture).isCompressedTexture; if (!c && naTelefonie(false, true)) { t.dispose(); return; /* plik KTX2 się nie wczytał: zwykły obraz 2048 px zająłby pięć razy więcej pamięci */ } ustaw(k, t, !c); } catch { /* zostaje wersja z paczki */ } } })();
+ }
+diff --git a/gra-menedzer/src/ui/three/wlosy/wlosyModelu.ts b/gra-menedzer/src/ui/three/wlosy/wlosyModelu.ts
+index 685e8a65a..56ca70491 100644
+--- a/gra-menedzer/src/ui/three/wlosy/wlosyModelu.ts
++++ b/gra-menedzer/src/ui/three/wlosy/wlosyModelu.ts
+@@ -5,6 +5,8 @@
+ import { pora, oddechKroku, poraP, miejsce } from "../../mecz2/silnik/obraz/szybkieWczytanie";
+ const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce(), kL28_ = miejsce(), kL29_ = miejsce(), kL30_ = miejsce(), kL31_ = miejsce(), kL32_ = miejsce(), kL33_ = miejsce();
+ import * as THREE from "three";
++import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
++import { naSrednim } from "../sredniPamiec";
+ import { atlasWlosow } from "./tekstura";
+ import { glowaKartSzybko } from "../../mecz2/silnik/obraz/szybkieWczytanie";
+ import { zapomnijKarty, daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
+@@ -115,7 +117,7 @@ export function teksturaRdzenia4k(): THREE.Texture | null {
+   for (let i = 0; i < W * H; i++) { const pel = A[i] > 0.3 ? 255 : 0; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = 165 + 0.29 * d.data[i * 4]; o.data[i * 4 + 3] = pel; } // głąb włosów: o połowę ciemniejsza od pasm, z ich rysunkiem (jednolite 150 dawało czarne kreski w jasnych i rudych włosach)
+   g2.putImageData(o, 0, 0);
+   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+-  texRdzenia4k = t; return t;
++  texRdzenia4k = t; if (naSrednim()) void skompresuj(t); /* „Średni”: 1,2 zamiast 4,7 MB; rdzeń jest pełny albo pusty, bez miękkich brzegów */ return t;
+ }
+ const glowy4k = new WeakMap<THREE.BufferGeometry, GlowaKart>();
+ /** 2.1.20 (sesja 5, E2): głowa postaci 4K dla generatora kart (karty.ts) w układzie głowy portretu (x_p = (x − T)·S): skóra głowy
+diff --git a/gra-menedzer/src/ui/three/wyglad3d2110.ts b/gra-menedzer/src/ui/three/wyglad3d2110.ts
+index d593fbdcb..f630ea689 100644
+--- a/gra-menedzer/src/ui/three/wyglad3d2110.ts
++++ b/gra-menedzer/src/ui/three/wyglad3d2110.ts
+@@ -33,6 +33,7 @@ export const czesciSiatki = (rig: Rig, nazwy: string[]) => { const o: THREE.Skin
+ interface Glowa { top: number; cx: number; cz: number; przod: number; tyl: number; nos: V3 | null; profil: (y: number, nach: number, maks?: boolean) => number[] }
+ /** Pozycje siatki z morfami twarzy tej osoby (kształt głowy z kreatora / DNA) — tak, jak siatka jest rysowana. */
+ import { dodajMorf } from "../mecz2/silnik/obraz/szybkieWczytanie";
++import { skompresuj } from "../jakosc4k/kompresjaNaKarcie"; import { naSrednim } from "./sredniPamiec";
+ function pozycjeZMorfami(m: THREE.Mesh): THREE.BufferAttribute {
+   const P = m.geometry.getAttribute("position") as THREE.BufferAttribute, M = m.geometry.morphAttributes.position, w = m.morphTargetInfluences;
+   if (!M?.length || !w?.some((x) => x)) return P;
+@@ -1004,6 +1005,7 @@ export function teksturaOpaskiKapitana(o: OpaskaKapitana3D, sx: number = OP_C.sx
+   t = new THREE.CanvasTexture(c); t.userData.pomiar = () => pomiar; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.userData.wspolna = true;
+   if (o.znaki && (o.znaki.herb || o.znaki.znakR)) { const tt = t; tt.userData.gotowa = wczytajZnakiOpaski(o.znaki, o.kolor).then((ob) => { if (ob.herb || ob.znak) { rysuj(ob); tt.needsUpdate = true; } return ob; }).catch(() => undefined); } // G41
+   dostosujTeksture(t, undefined, { nazwa: "opaska-kapitana", scena: "wspolne" }); t.anisotropy = Math.max(8, t.anisotropy);
++  if (naSrednim()) { const tt = t; void Promise.resolve(tt.userData.gotowa as Promise<unknown> | undefined).then(() => skompresuj(tt)); } /* „Średni”: dwie opaski 2048 × 256 to 5,3 MB bez kompresji, 1,3 po niej; dopiero z wczytanym herbem, bo płótno potem znika */
+   if (texKapitana.size > 8) { const [k0, t0] = texKapitana.entries().next().value as [string, THREE.CanvasTexture]; texKapitana.delete(k0); t0.dispose(); }
+   texKapitana.set(k, t); return t;
+ }
+@@ -1076,6 +1078,7 @@ export async function teksturaOpaskiKapitanaKroki(o: OpaskaKapitana3D, sx: numbe
+   if (pora()) await oddechKroku(); t = new THREE.CanvasTexture(c); if (pora()) await oddechKroku(); t.userData.pomiar = () => pomiar; if (pora()) await oddechKroku(); t.colorSpace = THREE.SRGBColorSpace; if (pora()) await oddechKroku(); t.wrapS = THREE.RepeatWrapping; if (pora()) await oddechKroku(); t.wrapT = THREE.ClampToEdgeWrapping; if (pora()) await oddechKroku(); t.userData.wspolna = true;
+   if (pora()) await oddechKroku(); if (o.znaki && (o.znaki.herb || o.znaki.znakR)) { if (pora()) await oddechKroku(); const tt = t; if (pora()) await oddechKroku(); tt.userData.gotowa = wczytajZnakiOpaski(o.znaki, o.kolor).then(async (ob) => { if (ob.herb || ob.znak) { if (pora()) await oddechKroku(); (await rysuj(ob)); if (pora()) await oddechKroku(); tt.needsUpdate = true; } if (pora()) await oddechKroku(); return ob; }).catch(() => undefined); } // G41
+   if (pora()) await oddechKroku(); dostosujTeksture(t, undefined, { nazwa: "opaska-kapitana", scena: "wspolne" }); if (pora()) await oddechKroku(); t.anisotropy = Math.max(8, t.anisotropy);
++  if (naSrednim()) { const tt = t; void Promise.resolve(tt.userData.gotowa as Promise<unknown> | undefined).then(() => skompresuj(tt)); }
+   if (pora()) await oddechKroku(); if (texKapitana.size > 8) { if (pora()) await oddechKroku(); const [k0, t0] = texKapitana.entries().next().value as [string, THREE.CanvasTexture]; if (pora()) await oddechKroku(); texKapitana.delete(k0); if (pora()) await oddechKroku(); t0.dispose(); }
+   if (pora()) await oddechKroku(); texKapitana.set(k, t); if (pora()) await oddechKroku(); return t;
+ }
