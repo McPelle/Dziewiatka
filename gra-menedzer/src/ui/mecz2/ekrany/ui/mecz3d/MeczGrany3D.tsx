@@ -110,6 +110,7 @@ import { ladujModele, statRigow, ustawOszczednosc } from "../../../../three/pilk
 import { modeleNaMecz } from "../../../../three/pilkarzModel";
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../../../../three/lodKsztalt";
 import { Zwalnianie } from "../../../../mecz3d/zwolnieniePostaci";
+import { Miejsce } from "../../../silnik/obraz/porzadki";
 import { morfyPolowki } from "../../../../jakosc4k/pamiecKarty";
 import { wspolneKsztalty } from "../../../../jakosc4k/morfyBezBuforow"; import { NaKarcie, nieOddawaj, wolnoOddawac } from "../../../../jakosc4k/naKarcie"; import { lekkaGlebiaCieni, ObrazyNaKarcie } from "../../../../jakosc4k/obrazyNaKarcie"; import { zapiszTeraz } from "../../../../stabilnosc/wznowienie";
 import { zwolnijFryzury } from "../../../../three/wlosy/wlosyModelu";
@@ -500,7 +501,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       odRef.current = od;
       const kamera = new THREE.PerspectiveCamera(31, W() / H(), 0.5, 1500);
       // —— postacie ——
-      morfyPolowki(u!.renderer as THREE.WebGLRenderer); kartaKompresji(u!.renderer as THREE.WebGLRenderer); const zwalnianie = new Zwalnianie(); let nastKszt = 0; /* puste kształty odmian siatek: 2 ms naraz */ (narz as { zwalnianie?: unknown }).zwalnianie = zwalnianie; // 2.2.0: kto zszedł na dobre (zmiana, czerwona), zwalnia pamięć
+      morfyPolowki(u!.renderer as THREE.WebGLRenderer); kartaKompresji(u!.renderer as THREE.WebGLRenderer); const zwalnianie = new Zwalnianie(), miejsce = new Miejsce(); let nastKszt = 0; /* puste kształty odmian siatek: 2 ms naraz */ (narz as { zwalnianie?: unknown }).zwalnianie = zwalnianie; // 2.2.0: kto zszedł na dobre (zmiana, czerwona), zwalnia pamięć
       const przen = new Przenikanie(u!.renderer.domElement); const czasPowt = { t: 0 }, real = new RealizacjaPowtorek(s, m, scena, u!.renderer.domElement.parentElement), pomocMed = new PomocMedyczna(s, m, scena, lekka, dataSceny), ludzie3d = new Ludzie3D(s, m, scena, lekka, dataSceny, () => { let w: THREE.Mesh | null = null; pilka.traverse((x) => { if (!w && (x as THREE.Mesh).isMesh) w = x as THREE.Mesh; }); return w; }), podp = new Podpowiedzi(scena, u!.renderer.domElement.parentElement), krople = new KropleObiektywu(u!.renderer.domElement.parentElement, pogodaW === 'deszcz'); (od as unknown as { nagrywaj?: boolean }).nagrywaj = true;
       const postacie = new Map<string, Postac>(); narz.postacie = postacie; poZwolnieniu.push(() => postacie.clear(), zwolnijFryzury); narz.ustawLod = ustawLodSceny; if (diagStartu) (window as unknown as { __scenaTestu?: THREE.Scene }).__scenaTestu = scena; // testy tożsamości (zrzuty.mjs --tozsamosc)
       const kapitanowie: [string | null, string | null] = HALA ? [0, 1].map((sd) => HALA.h.kapitanowie?.[sd] ?? HALA.h.zrodlo.sklady[sd][1] ?? null) as [string | null, string | null]
@@ -641,7 +642,7 @@ const dodajPostacKroki = async (id: string, /** Poprawka w obszarze sceny 3D (w�
       const dobuduj = () => { for (const id of od.ciala.keys()) { if (postacie.has(id) || wBudowie.has(id) || zRezerwy(id)) continue; if (odRazu()) { dodajPostac(id); continue; } wBudowie.add(id); void poKolei(() => (anul ? undefined : zSiatkamiModelu(() => dodajPostacKroki(id))), true).catch((e) => console.warn("[mecz3d] zmiennik", id, e)).finally(() => wBudowie.delete(id)); } };
       (od as unknown as { maPostac?: (id: string) => boolean }).maPostac = (id) => postacie.has(id); /* zmiana przy linii czeka, aż zmiennik stoi */ silnikSceny = od;
       /** Decyzja o zmianie (gracza albo trenera rywala) zapada przed wejściem przy linii: budowa rusza od razu. */
-      const zmianyWczesniej = () => { if (HALA || o.powtorkaAkcji || odRazu()) return; for (const sd of [0, 1] as const) for (const id of (sd ? m.gosc : m.dom).naBoisku) if (!postacie.has(id) && !od.ciala.has(id) && !rezerwa.has(id) && !wBudowie.has(id)) void przygotuj(id, sd, true); };
+      const zmianyWczesniej = () => { if (HALA || o.powtorkaAkcji || odRazu()) return; for (const sd of [0, 1] as const) for (const id of (sd ? m.gosc : m.dom).naBoisku) if (!postacie.has(id) && !od.ciala.has(id) && !rezerwa.has(id) && !wBudowie.has(id)) { miejsce.zmiana(); void przygotuj(id, sd, true); } };
       { let i = 0; for (const id of od.ciala.keys()) { await poKolei(() => dodajPostacKroki(id)); ekranSkladow.postep(++i, od.ciala.size); await porcja(); if (anul) return; } }
       (diagStartu ? faza2 : faza)("postacie");
       // diagnostyka powtórki akcji (test_powtorki_nz): postacie w scenie wg drużyny i bramkarze (ciała rdzenia, widoczne siatki)
@@ -840,7 +841,7 @@ const dodajSedziegoKroki = async (id: string) => {
           }
           else { const { wejscie } = nastepnaMinuta(s, m, znani(od)); od.minuta(wejscie); zmianNadanych = nadajMinute(m, [kD.nazwa, kG.nazwa], zmianNadanych); dobuduj(); }
         }
-        minutaGotowa = true; if (od.t > nastKszt && !powt) nastKszt = od.t + (wspolneKsztalty(scena, 2) ? 5 : 0.2); if (klatek % 20 === 0) zmianyWczesniej(); if (klatek % 20 === 0 && !HALA && !o.powtorkaAkcji) zwalnianie.krok(od.t, !powt && !(od as unknown as { przerwy?: { wScence: boolean } }).przerwy?.wScence, { r: u!.renderer as THREE.WebGLRenderer, scena, postacie, ciala: od.ciala, m, inni: () => [...sedziowie3d.values(), ...[...rezerwa.values()].map((q) => q.p)] }); // w hali i na plaży zawodnik może wrócić
+        minutaGotowa = true; if (od.t > nastKszt && !powt) nastKszt = od.t + (wspolneKsztalty(scena, 2) ? 5 : 0.2); miejsce.krok(od as never, !!powt || !!o.powtorkaAkcji); if (klatek % 20 === 0) zmianyWczesniej(); if (klatek % 20 === 0 && !HALA && !o.powtorkaAkcji) zwalnianie.krok(od.t, !powt && !(od as unknown as { przerwy?: { wScence: boolean } }).przerwy?.wScence, { r: u!.renderer as THREE.WebGLRenderer, scena, postacie, ciala: od.ciala, m, inni: () => [...sedziowie3d.values(), ...[...rezerwa.values()].map((q) => q.p)] }); // w hali i na plaży zawodnik może wrócić
         // sterowanie
         const st = sterRef.current;
         const od2 = od as unknown as { silnik2?: true; obrotPilki?: (t?: number) => { w: readonly number[]; trzymana: boolean } | null; sterujacy?: string | null; akcjaObrazu?: (id: string) => Parameters<typeof ruchZSilnika>[1]; obrazCiala?: (id: string) => Parameters<typeof ruchZSilnika>[2]; ruchZapisany?: (id: string, t: number, kat: number, v: number) => { ak: Parameters<typeof ruchZSilnika>[1]; ob: NonNullable<Parameters<typeof ruchZSilnika>[2]> } | null; sedziaZapisany?: (id: string, t: number) => { p: [number, number]; v: [number, number]; h: [number, number] } | null; ostStrzal?: { kmh: number } | null; wezPowtorke?: () => ZleceniePowtorki | null; przerwy?: Przerwy; nrS?: Record<string, number>; ujecieSfg?: () => "karny" | "wolny" | "rozny" | null; bokKarnego?: () => 1 | -1; poPowtorce?: () => void; poGolu?: boolean };
