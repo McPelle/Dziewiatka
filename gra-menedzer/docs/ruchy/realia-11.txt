@@ -11,6 +11,7 @@ mur-sedzia | Sędzia odmierza krokami odległość i cofa mur ręką | IFAB13 | 
 mur-bramkarz | Bramkarz ustawia mur ze słupka, pokazuje palcami liczbę osób | IFAB13 | 2–5 | każdy | B✓ | 2.4.0
 spray | Sędzia znaczy pianą miejsce piłki i kreskę muru; piana osiada i znika po niecałej minucie | SPR | 2–5 | Ekstraklasa, I liga, puchary i kadry | B✓ | 2.4.0
 po-gwizdku | Po gwizdku: rozłożone ręce, „byłem w piłkę”, przeprosiny i podejście do rywala, obrońcy z ręką w górze przy spalonym | IFAB12 | 20–30 | każdy | B✓ | 2.4.0
+rozglada | Zawodnik czekający na podanie odrywa wzrok od piłki i zerka przez ramię, średnio co ok. 2 sekundy | SKA | setki | każdy | U✓ | 2.4.0
 karny-linia | Karny: bramkarz z częścią stopy na linii, przy naruszeniu powtórka | IFAB14 | 0,3 | każdy | J | 2.3.0
 karny-strefa | Karny: pozostali poza polem i łukiem, za piłką | IFAB14 | 0,3 | każdy | J | 2.3.0
 karny-ustawienie | Strzelec sam ustawia piłkę na punkcie, obraca ją, cofa się i czeka na gwizdek | IFAB14 | 0,3 | każdy | U✓ | 2.4.0

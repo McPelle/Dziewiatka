@@ -375,4 +375,4 @@ Ten sam rodzaj ruchu może być w każdej dyscyplinie. Różnią się częstośc
 - <a id="taj"></a>**TAJ** Abdel-Hakim 2014: 349 goli MŚ w futsalu 2012: https://dergipark.org.tr/en/download/article-file/191814
 - <a id="pzpn"></a>**PZPN** regulaminy rozgrywek PZPN (delegat meczowy i obserwator): https://www.pzpn.pl/federacja/dokumenty
 - <a id="spr"></a>**SPR** UEFA: zgoda na znikający spray sędziów (kreska muru i miejsce piłki, piana znika po ok. minucie): https://uefa.com/uefachampionsleague/news/0253-0d7fdd76e9aa-30a128a937cd-1000--vanishing-spray-paint-approved-for-uefa-games
-- <a id="bsm"></a>**BSM** FIFA Beach Soccer Coaching Manual 2024 (rozdz. 8.5: rożny, wolny, rozpoczęcie, aut; 6.8: przewrotka i nożyce): https://fifatrainingcentre.com/media/native/bs-manuals/FIFA_Beach_Soccer_Manual_2024_EN_2.pdf
+- <a id="ska"></a>**SKA** Jordet i in. 2020, Premier League: 0,44 spojrzenia na sekundę w ostatnich 10 s przed przyjęciem; najczęściej stoperzy i środkowi pomocnicy, rzadziej pod naciskiem: https://pmc.ncbi.nlm.nih.gov/articles/PMC7573254/

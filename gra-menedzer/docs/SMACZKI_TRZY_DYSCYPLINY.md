@@ -4,13 +4,13 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 
 | | 11 na 11 | Futsal | Plaża |
 |---|---|---|---|
-| razem na liście | 45 | 43 | 42 |
+| razem na liście | 46 | 45 | 43 |
 | już w grze (zostaje) | 22 | 23 | 18 |
-| 2.4.0: nowe + urealnione | 7 + 7 | 6 + 8 | 9 + 11 |
-| 2.5.0: nowe + urealnione | 5 + 2 | 4 + 1 | 4 + 0 |
+| 2.4.0: nowe + urealnione | 7 + 8 | 6 + 9 | 9 + 12 |
+| 2.5.0: nowe + urealnione | 5 + 2 | 5 + 1 | 4 + 0 |
 | 2.6.0: nowe + urealnione | 1 + 0 | 0 + 0 | 0 + 0 |
 | 2.7.0: nowe + urealnione | 1 + 0 | 1 + 0 | 0 + 0 |
-| z tego zrobione w kodzie (2.4.0) | 6 + 5 | 3 + 1 | 5 + 3 |
+| z tego zrobione w kodzie (2.4.0) | 6 + 6 | 3 + 2 | 5 + 4 |
 
 ## 11 na 11
 
@@ -29,6 +29,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Bramkarz ustawia mur ze słupka, pokazuje palcami liczbę osób | [IFAB 13](#ifab) | 2–5 | każdy | NOWE, zrobione | 2.4.0 |
 | Sędzia znaczy pianą miejsce piłki i kreskę muru; piana osiada i znika po niecałej minucie | [SPR](#spr) | 2–5 | Ekstraklasa, I liga, puchary i kadry | NOWE, zrobione | 2.4.0 |
 | Po gwizdku: rozłożone ręce, „byłem w piłkę”, przeprosiny i podejście do rywala, obrońcy z ręką w górze przy spalonym | [IFAB 12](#ifab) | 20–30 | każdy | NOWE, zrobione | 2.4.0 |
+| Zawodnik czekający na podanie odrywa wzrok od piłki i zerka przez ramię, średnio co ok. 2 sekundy | [SKA](#ska) | setki | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Karny: bramkarz z częścią stopy na linii, przy naruszeniu powtórka | [IFAB 14](#ifab) | 0,3 | każdy | JEST | jest |
 | Karny: pozostali poza polem i łukiem, za piłką | [IFAB 14](#ifab) | 0,3 | każdy | JEST | jest |
 | Strzelec sam ustawia piłkę na punkcie, obraca ją, cofa się i czeka na gwizdek | [IFAB 14](#ifab) | 0,3 | każdy | UREALNIONE, zrobione | 2.4.0 |
@@ -70,6 +71,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Po czterech sekundach piłkę dostaje rywal | [FUT 15](#fut) | 1–2 | każdy, częściej niższe ligi | JEST | jest |
 | Zmiennik oddaje narzutkę schodzącemu w strefie zmian i dopiero wchodzi | [FUT 3](#fut) | każda zmiana, 20–40 | każdy | BRAK | 2.4.0 |
 | Zmiana bez przerwy w grze, tylko przez własną strefę | [FUT 3](#fut) | 20–40 | każdy | JEST | jest |
+| Trener wymienia całą czwórkę albo trójkę naraz | [PFU 11](#pfu) | 4–10 | od I ligi | BRAK | 2.5.0 |
 | Zmiennik wbiega za wcześnie: żółta i pośredni | [FUT 3](#fut) | raz na wiele meczów | każdy | BRAK | 2.5.0 |
 | Po piątym faulu sygnał stolika i znak na stole | [FUT 6](#fut) | 0,5–1 | każdy | UREALNIĆ | 2.4.0 |
 | Faule drużyn na tablicy wyników | [FUT 6](#fut) | cały mecz | od ligi z tablicą | UREALNIĆ | 2.4.0 |
@@ -101,6 +103,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Wycieranie podeszew o getrę drugiej nogi przed wznowieniem | [FUT 4](#fut) | kilka | każdy | NOWE, zrobione | 2.4.0 |
 | Pośredni: ręka sędziego w górze do drugiego dotknięcia | [FUT 13](#fut) | 1–3 | każdy | JEST | jest |
 | Po gwizdku: rozłożone ręce, „byłem w piłkę”, przeprosiny i podejście do rywala | [FUT 12](#fut) | 8–15 | każdy | NOWE, zrobione | 2.4.0 |
+| Zawodnik czekający na podanie odrywa wzrok od piłki i zerka przez ramię, średnio co ok. 2 sekundy | [SKA](#ska) | setki | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Seria karnych: wszyscy na linii środkowej, bramkarz strzelających z boku | [FUT 10](#fut) | puchary | każdy | JEST | jest |
 | Dogrywka 2 × 5 minut, faule z drugiej połowy liczą się dalej | [FUT 10](#fut) | puchary | każdy | JEST | jest |
 | Gra podeszwą: trzy na cztery przyjęcia | [YIA](#yia) | setki | każdy | UREALNIĆ | 2.4.0 |
@@ -126,6 +129,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Kto dotknie piłki albo osoby w trakcie przewrotki, powoduje wolny lub karny | [PLA 12](#pla) | 1–2 | każdy | NOWE, zrobione | 2.4.0 |
 | Obrońca wolno mu skoczyć, byle bez obrotu i bez ruchu do rywala | [PLA 12](#pla), [BK2](#bk2) | 7,6 bloków | każdy | NOWE, zrobione | 2.4.0 |
 | Po gwizdku: rozłożone ręce, przeprosiny i podejście do rywala | [PLA 12](#pla) | 6–12 | każdy | NOWE, zrobione | 2.4.0 |
+| Zawodnik czekający na podanie odrywa wzrok od piłki i zerka przez ramię, średnio co ok. 2 sekundy | [SKA](#ska) | setki | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Lżejsze przewinienie na swojej połowie: wolny ze środka boiska | [PLA 12](#pla) | 1–2 | każdy | UREALNIĆ | 2.4.0 |
 | Drużyna ma piłkę we własnym polu karnym najwyżej 4 sekundy | [PLA 12](#pla) | rzadko | każdy | JEST | jest |
 | Drugi raz z rąk po podaniu kolegi: wolny ze środka | [PLA 12](#pla) | rzadko | każdy | JEST | jest |
@@ -151,10 +155,10 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Miękka piłka 0,4–0,6 atm: wolniejsza i mniej bolesna | [PLA 2](#pla) | cały mecz | każdy | JEST | jest |
 | Przed strzałem piłka idzie w górę z piasku | [PBS 73](#pbs) | kilkadziesiąt | każdy | UREALNIĆ | 2.4.0 |
 | Kilkanaście przewrotek w meczu, po niej leżenie na plecach i szybkie wstanie | [BK1](#bk1) | 15,3 | każdy | UREALNIĆ | 2.4.0 |
-| Rozpoczęcie: podbicie piłki z piasku do kolegi i strzał z powietrza za pierwszym razem | [BSM](#bsm) | 1–3 | od Ekstraklasy | NOWE, zrobione | 2.4.0 |
+| Rozpoczęcie: podbicie piłki z piasku do kolegi i strzał z powietrza za pierwszym razem | [PBS 98](#pbs) | 1–3 | od Ekstraklasy | NOWE, zrobione | 2.4.0 |
 | Bramkarz wychodzi, podbija piłkę i strzela z własnej połowy | [BR](#br) | 12,8 | od Ekstraklasy | UREALNIĆ | 2.4.0 |
 | Ochraniacze na głowę, okulary i rękawiczki dozwolone, gdy bezpieczne | [PLA 4](#pla) | 1–2 osoby | każdy | BRAK | 2.5.0 |
-| Strzał z kozłem w dołek przed bramkarzem | [PBS 73](#pbs), [BSM](#bsm) | 1–3 | każdy | UREALNIONE, zrobione | 2.4.0 |
+| Strzał z kozłem w dołek przed bramkarzem | [PBS 73](#pbs), [PBS 97](#pbs) | 1–3 | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Gra bez kontaktu z piaskiem: trzy i więcej podań z powietrza | [PBS 29](#pbs) | kilka | każdy | JEST | jest |
 
 ## Źródła
@@ -194,4 +198,4 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 - <a id="taj"></a>**TAJ** Abdel-Hakim 2014: 349 goli MŚ w futsalu 2012: https://dergipark.org.tr/en/download/article-file/191814
 - <a id="pzpn"></a>**PZPN** regulaminy rozgrywek PZPN (delegat meczowy i obserwator): https://www.pzpn.pl/federacja/dokumenty
 - <a id="spr"></a>**SPR** UEFA: zgoda na znikający spray sędziów (kreska muru i miejsce piłki, piana znika po ok. minucie): https://uefa.com/uefachampionsleague/news/0253-0d7fdd76e9aa-30a128a937cd-1000--vanishing-spray-paint-approved-for-uefa-games
-- <a id="bsm"></a>**BSM** FIFA Beach Soccer Coaching Manual 2024 (rozdz. 8.5: rożny, wolny, rozpoczęcie, aut; 6.8: przewrotka i nożyce): https://fifatrainingcentre.com/media/native/bs-manuals/FIFA_Beach_Soccer_Manual_2024_EN_2.pdf
+- <a id="ska"></a>**SKA** Jordet i in. 2020, Premier League: 0,44 spojrzenia na sekundę w ostatnich 10 s przed przyjęciem; najczęściej stoperzy i środkowi pomocnicy, rzadziej pod naciskiem: https://pmc.ncbi.nlm.nih.gov/articles/PMC7573254/

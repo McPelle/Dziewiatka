@@ -183,7 +183,7 @@ export class OdgrywaczGra implements Boisko {
   private chody = new Map<string, OChodu>(); private twarze = new Map<string, NonNullable<ObrazCiala["kto"]>>();
   /** Kto nic nie robi z piłką, chodzi krokami na żywo; bramkarz (ruch/chod.ts): jak bardzo jest gotowy (0 — idzie zwyczajnie, 1 — ugięty, na palcach, ręce przed sobą) i czy właśnie odbija się na obie nogi, bo rywal zaraz uderzy. */
   private gotowosc(z: Zaw): OChodu {
-    let q = this.chody.get(z.id); if (!q) this.chody.set(z.id, (q = { gotow: 0, skok: 0, piasek: this.o.mala?.dysc === "plaza", sk: 1, zmecz: 0 })); const k = z.kuleje; q.pod = undefined; q.kuleje = k && this.t >= k.od && this.t < k.do ? [k.b, k.moc * Math.min(1, (k.do - this.t) / 8)] : undefined; return z.br ? gotowoscBramkarza(this.g, z, q) : krokiPola(this.g, z, q);
+    let q = this.chody.get(z.id); if (!q) this.chody.set(z.id, (q = { gotow: 0, skok: 0, piasek: this.o.mala?.dysc === "plaza", sk: 1, zmecz: 0 })); const k = z.kuleje; q.pod = undefined; q.skan = this.g.faza === "gra" && !z.br ? (z.linia === 3 ? 0.32 : 0.48) * (this.g.posiada === z.sd ? 1 : 0.7) : undefined; q.kuleje = k && this.t >= k.od && this.t < k.do ? [k.b, k.moc * Math.min(1, (k.do - this.t) / 8)] : undefined; return z.br ? gotowoscBramkarza(this.g, z, q) : krokiPola(this.g, z, q);
   }
   private stojacy = new Map<string, { los: string; syt: Sytuacja & { widzi: string[] }; patrz(n: string): readonly [number, number, number] | null }>();
   /** Zawodnik stoi i nic nie robi: w jakiej jest sytuacji i na co może patrzeć (układ boiska). Ruch układa z tego obraz (ruch/czekanie.ts). */
