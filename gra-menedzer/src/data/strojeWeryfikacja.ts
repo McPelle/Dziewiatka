@@ -104,6 +104,21 @@ export const prawdziwyWRejestrze = (s: StanKompletu) => s === "2026/27" || s ===
 
 /** III liga i niżej: komplety porównane ze zdjęciem z meczu 2026/27 — bazy koszulek z data/stroje.ts i data/strojeBramkarzy.ts oraz źródło. Pozostałe wpisy tych klubów to dane bez zdjęcia. */
 export const ZDJECIA_NIZSZYCH: Record<string, { pole: string[]; br: string[]; zrodla: string[] }> = {
+  "GKS Ossa Biskupiec": { pole: ["#f4f5f6"], br: [], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/11/IMG_9129.jpg", "https://jeziorakilawa.pl/wp-content/uploads/2026/11/IMG_9144.jpg"] },
+  "LKS Tyrowo": { pole: ["#1e2c64"], br: [], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/11/GROstudio-DSC07635.jpg"] },
+  "Motor Lubawa": { pole: ["#f4f5f6"], br: [], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/10/GROstudio-DSC07090.png", "https://jeziorakilawa.pl/wp-content/uploads/2026/10/GROstudio-DSC07180.png"] },
+  "Constract Lubawa": { pole: ["#ece8e0"], br: [], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/10/GROstudio-DSC06669.png"] },
+  "Płomień Turznica": { pole: ["#c41c2c"], br: [], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/10/GROstudio-DSC06056.png"] },
+  "MKS Działdowo": { pole: ["#f4f5f6"], br: ["#dce01c"], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/09/IMG_8596.jpg", "https://jeziorakilawa.pl/wp-content/uploads/2026/09/IMG_8614.jpg"] },
+  "Błękitni Pasym": { pole: ["#3a3c44"], br: ["#cc1c2c"], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/09/GROstudio-DSC01266.png", "https://jeziorakilawa.pl/wp-content/uploads/2026/09/GROstudio-DSC01315.png"] },
+  "Radomniak Radomno": { pole: ["#2c8a48"], br: ["#c81c34"], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/09/GROstudio-DSC00771.png", "https://jeziorakilawa.pl/wp-content/uploads/2026/09/GROstudio-DSC01030.png"] },
+  "Dąb Kadyny": { pole: ["#17181b"], br: [], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/09/GROstudio-DSC09807.png"] },
+  "Huragan Morąg": { pole: ["#f4f5f6"], br: ["#f08a1c"], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/08/GROstudio-DSC09065.bmp", "https://jeziorakilawa.pl/wp-content/uploads/2026/08/GROstudio-DSC09170.bmp"] },
+  "Drwęca Nowe Miasto Lubawskie": { pole: ["#f4f5f6"], br: ["#d41c38"], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/08/IMG_8137.jpg", "https://jeziorakilawa.pl/wp-content/uploads/2026/08/IMG_8077.jpg"] },
+  "MKS Miłakowo": { pole: ["#17181b"], br: [], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/08/GROstudio-DSC05124.bmp", "https://jeziorakilawa.pl/wp-content/uploads/2026/08/GROstudio-DSC05438.bmp"] },
+  "Torpeda Rożental": { pole: ["#f4f5f6"], br: [], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/08/GROstudio-DSC09512.bmp"] },
+  "Jeziorak Iława": { pole: ["#1c4cb8"], br: ["#b848b4"], zrodla: ["https://jeziorakilawa.pl/wp-content/uploads/2026/09/GROstudio-DSC09739.png", "https://jeziorakilawa.pl/wp-content/uploads/2026/09/GROstudio-DSC00771.png", "https://jeziorakilawa.pl/wp-content/uploads/2026/11/GROstudio-DSC07760.jpg"] },
+  "Mrągowia Mrągowo": { pole: ["#d0a06c", "#f4f5f6", "#f0c414"], br: ["#d8242c"], zrodla: ["https://mragowia.pl/wp-content/uploads/2026/09/rybkiewicz-po-vegorii-190926.jpg", "https://mragowia.pl/wp-content/uploads/2026/10/mragowia-olsztynek-031026.jpg", "https://mragowia.pl/wp-content/uploads/2026/09/mragowia2-kozlowo-200926.jpg", "https://mragowia.pl/wp-content/uploads/2026/08/radoscpostomil2-220826.jpg"] },
   "Carina Gubin": { pole: ["#1c3568", "#17181b"], br: [], zrodla: ["https://zaglebie.com/Galeria/2026.09.18-kghm-zaglebie-ii-lubin---carina-gubin_g20310", "https://www.mkskluczbork.pl/wp-content/uploads/2026/11/mksa2026-11-14_22-45-34_836833-scaled.jpeg"] },
   "Stal Brzeg": { pole: ["#f0d01c"], br: [], zrodla: ["https://www.mkskluczbork.pl/wp-content/uploads/2026/08/mksa2026-08-29_14-01-57_536569-scaled.jpg"] },
   "Ślęza Wrocław": { pole: ["#f4c81c"], br: ["#4cdc3c"], zrodla: ["https://www.mkskluczbork.pl/wp-content/uploads/2026/09/mksa2026-09-13_18-21-28_106434.jpg"] },

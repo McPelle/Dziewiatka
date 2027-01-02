@@ -7,7 +7,7 @@ Liczone z danych: `npx tsx scripts/stroje-komplet/licznik.ts --zapisz`. „Zdję
 | Ekstraklasa | 18 | 50 | 0 | 4 | 47 | 0 | 7 | 8 |
 | I liga | 18 | 47 | 0 | 7 | 39 | 3 | 12 | 4 |
 | II liga | 18 | 40 | 0 | 14 | 35 | 0 | 19 | 0 |
-| III liga i niżej (kluby z wpisem w danych) | 333 | 57 | 444 | — | 12 | 64 | — | 0 |
+| III liga i niżej (kluby z wpisem w danych) | 344 | 74 | 442 | — | 19 | 64 | — | 0 |
 | Kluby Europy | 433 | 545 | 580 | 174 | 251 | 19 | 1029 | 31 |
 | Kadry A (rywale) | 211 | 211 | 261 | 161 | 55 | 18 | 560 | 0 |
 | Futsal Ekstraklasa | 16 | 25 | 0 | 23 | 20 | 0 | 28 | 0 |
