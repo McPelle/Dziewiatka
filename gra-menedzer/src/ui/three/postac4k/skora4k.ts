@@ -5,6 +5,8 @@
 // Wzór: dermatologia (pory 0,05–0,5 mm, gęstość na twarzy ~ kilkaset/cm²; mikrorelief naskórka w siatce bruzd ~0,1–1 mm) —
 // odwzorowanie proporcji, bez cudzych zdjęć i skanów.
 import * as THREE from "three";
+import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
+import { naSrednim } from "../sredniPamiec";
 
 /** Powtórzenie kafla mikrostruktury na atlasie UV skóry. */
 export const REPEAT_SKORY = 16;
@@ -97,7 +99,7 @@ function* mapySkoryKroki(): Generator<void, { normalne: THREE.DataTexture; szors
   const tex = (d: Uint8Array<ArrayBuffer>, kolor: boolean) => { const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(REPEAT_SKORY, REPEAT_SKORY);
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = kolor ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t; };
   if (pamiec) return pamiec; // policzone w międzyczasie synchronicznie (pierwsza postać) — ten sam wynik, bez drugiej kopii
-  pamiec = { normalne: tex(nor, false), szorstkosc: tex(sz, false) };
+  pamiec = { normalne: tex(nor, false), szorstkosc: tex(sz, false) }; if (naSrednim()) { void skompresuj(pamiec.normalne); void skompresuj(pamiec.szorstkosc); } /* „Średni”: pory i szorstkość skóry 2,7 zamiast 10,7 MB na karcie przez cały mecz */
   return pamiec;
 }
 

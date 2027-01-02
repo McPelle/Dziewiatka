@@ -33,6 +33,7 @@ export const czesciSiatki = (rig: Rig, nazwy: string[]) => { const o: THREE.Skin
 interface Glowa { top: number; cx: number; cz: number; przod: number; tyl: number; nos: V3 | null; profil: (y: number, nach: number, maks?: boolean) => number[] }
 /** Pozycje siatki z morfami twarzy tej osoby (kształt głowy z kreatora / DNA) — tak, jak siatka jest rysowana. */
 import { dodajMorf } from "../mecz2/silnik/obraz/szybkieWczytanie";
+import { skompresuj } from "../jakosc4k/kompresjaNaKarcie"; import { naSrednim } from "./sredniPamiec";
 function pozycjeZMorfami(m: THREE.Mesh): THREE.BufferAttribute {
   const P = m.geometry.getAttribute("position") as THREE.BufferAttribute, M = m.geometry.morphAttributes.position, w = m.morphTargetInfluences;
   if (!M?.length || !w?.some((x) => x)) return P;
@@ -1004,6 +1005,7 @@ export function teksturaOpaskiKapitana(o: OpaskaKapitana3D, sx: number = OP_C.sx
   t = new THREE.CanvasTexture(c); t.userData.pomiar = () => pomiar; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.userData.wspolna = true;
   if (o.znaki && (o.znaki.herb || o.znaki.znakR)) { const tt = t; tt.userData.gotowa = wczytajZnakiOpaski(o.znaki, o.kolor).then((ob) => { if (ob.herb || ob.znak) { rysuj(ob); tt.needsUpdate = true; } return ob; }).catch(() => undefined); } // G41
   dostosujTeksture(t, undefined, { nazwa: "opaska-kapitana", scena: "wspolne" }); t.anisotropy = Math.max(8, t.anisotropy);
+  if (naSrednim()) { const tt = t; void Promise.resolve(tt.userData.gotowa as Promise<unknown> | undefined).then(() => skompresuj(tt)); } /* „Średni”: dwie opaski 2048 × 256 to 5,3 MB bez kompresji, 1,3 po niej; dopiero z wczytanym herbem, bo płótno potem znika */
   if (texKapitana.size > 8) { const [k0, t0] = texKapitana.entries().next().value as [string, THREE.CanvasTexture]; texKapitana.delete(k0); t0.dispose(); }
   texKapitana.set(k, t); return t;
 }
@@ -1076,6 +1078,7 @@ export async function teksturaOpaskiKapitanaKroki(o: OpaskaKapitana3D, sx: numbe
   if (pora()) await oddechKroku(); t = new THREE.CanvasTexture(c); if (pora()) await oddechKroku(); t.userData.pomiar = () => pomiar; if (pora()) await oddechKroku(); t.colorSpace = THREE.SRGBColorSpace; if (pora()) await oddechKroku(); t.wrapS = THREE.RepeatWrapping; if (pora()) await oddechKroku(); t.wrapT = THREE.ClampToEdgeWrapping; if (pora()) await oddechKroku(); t.userData.wspolna = true;
   if (pora()) await oddechKroku(); if (o.znaki && (o.znaki.herb || o.znaki.znakR)) { if (pora()) await oddechKroku(); const tt = t; if (pora()) await oddechKroku(); tt.userData.gotowa = wczytajZnakiOpaski(o.znaki, o.kolor).then(async (ob) => { if (ob.herb || ob.znak) { if (pora()) await oddechKroku(); (await rysuj(ob)); if (pora()) await oddechKroku(); tt.needsUpdate = true; } if (pora()) await oddechKroku(); return ob; }).catch(() => undefined); } // G41
   if (pora()) await oddechKroku(); dostosujTeksture(t, undefined, { nazwa: "opaska-kapitana", scena: "wspolne" }); if (pora()) await oddechKroku(); t.anisotropy = Math.max(8, t.anisotropy);
+  if (naSrednim()) { const tt = t; void Promise.resolve(tt.userData.gotowa as Promise<unknown> | undefined).then(() => skompresuj(tt)); }
   if (pora()) await oddechKroku(); if (texKapitana.size > 8) { if (pora()) await oddechKroku(); const [k0, t0] = texKapitana.entries().next().value as [string, THREE.CanvasTexture]; if (pora()) await oddechKroku(); texKapitana.delete(k0); if (pora()) await oddechKroku(); t0.dispose(); }
   if (pora()) await oddechKroku(); texKapitana.set(k, t); if (pora()) await oddechKroku(); return t;
 }

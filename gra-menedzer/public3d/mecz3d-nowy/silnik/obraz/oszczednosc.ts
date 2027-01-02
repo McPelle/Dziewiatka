@@ -53,14 +53,17 @@ export function oszczedneCienie(scena: THREE.Scene, slonce: THREE.DirectionalLig
 
 // ——— odbicie w parkiecie ———
 /** Lustro parkietu rysowało całą halę drugi raz co klatkę (ok. 280 wywołań i 0,7 mln trójkątów). Odbicie jest słabe i rozmyte: wystarczy co druga klatka, bez widzów (zostają krzesełka, bandy,
- *  lampy, bramki i ludzie na boisku) i w połowie rozdzielczości na telefonie. Przy cięciu kamery odświeża się od razu. */
+ *  lampy, bramki i ludzie na boisku) i w połowie rozdzielczości na telefonie. Przy cięciu kamery odświeża się od razu.
+ *  Odbicie należy do tej samej klatki co obraz, więc ma jej numer: kroki „raz na klatkę” (poza, twarz, gęstość włosów) liczą się tylko z kamery meczu. Kamera lustra z three.js dostaje od głównej
+ *  samą macierz rzutu, a kąt ma zawsze 50°: krok twarzy brał głowę na zbliżeniu za daleką i co kilka klatek cofał plan twarzy i włosów. Stała próba: narzedzia/test-odbicia.mjs. */
 export function oszczedneOdbicie(lustro: THREE.Mesh): void {
   const L = lustro as THREE.Mesh & { getRenderTarget?: () => THREE.WebGLRenderTarget }, stare = L.onBeforeRender, K = new THREE.Vector3(1e6, 0, 0), k = new THREE.Vector3(), chowane: THREE.Object3D[] = []; let nr = 0, zebrane = 0;
   try { const c = L.getRenderTarget?.(); if (c && typeof navigator !== "undefined" && /iPhone|iPad|Android/.test(navigator.userAgent) && c.width > 1024) c.setSize(Math.round(c.width / 2), Math.round(c.height / 2)); } catch { /* pełny rozmiar */ }
   L.onBeforeRender = function (this: THREE.Object3D, ...a: Parameters<typeof stare>) {
     k.setFromMatrixPosition(a[2].matrixWorld); const ciecie = k.distanceToSquared(K) > 9; K.copy(k); if ((nr++ & 1) === 1 && !ciecie) return;
     if (nr - zebrane > 600 || !zebrane) { zebrane = nr; chowane.length = 0; a[1].traverse((x) => { if (/^(kibiceFP|kibiceZBliska|ludzie-upieczeni|rezerwowi-fp|cienieLamp)$/.test(x.name) && !(x.parent && /^kibiceFP$/.test(x.parent.name))) chowane.push(x); }); }
-    const w = chowane.map((x) => x.visible); for (const x of chowane) x.visible = false; try { stare.apply(this, a); } finally { chowane.forEach((x, i) => { x.visible = w[i]; }); }
+    const G = a[2] as THREE.PerspectiveCamera, V = (L as unknown as { camera?: THREE.PerspectiveCamera }).camera, I = a[0].info.render, klatka = I.frame; if (V && G.isPerspectiveCamera) { V.fov = G.fov; V.zoom = G.zoom; }
+    const w = chowane.map((x) => x.visible); for (const x of chowane) x.visible = false; I.frame = klatka - 1; /* render() doda jeden */ try { stare.apply(this, a); } finally { I.frame = klatka; chowane.forEach((x, i) => { x.visible = w[i]; }); }
   };
 }
 

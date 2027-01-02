@@ -1,6 +1,6 @@
 // Poziom szczegółu osób poza boiskiem — osobny lekki plik: używa go też ławka hali i plaży (bez wciągania całego otoczenia stadionu i interfejsu).
 import * as THREE from "three";
-import { ustawLodSceny } from "./lodKsztalt";
+import { ksztaltOdRazu, ustawLodSceny } from "./lodKsztalt";
 import type { Postac } from "./zawodnik3d";
 
 const PROG_LOD = [160, 55] as const, _lp = new THREE.Vector3();
@@ -11,7 +11,7 @@ export function lodPostaci(p: Postac, kam: THREE.Vector3, kamera?: THREE.Camera,
   const akt = (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0, h = (n: 0 | 1 | 2) => (n === akt ? 1 : n < akt ? 1.15 : 1 / 1.15);
   // 2.2.0: wierzch rezerwowego (bluza, kurtka, znacznik) ma kolory także na planach 1/2 (wierzchLod.kolorWierzchuLod) — plan średni jak u innych
   const n: 0 | 1 | 2 = px >= ((p.g.userData.progBliski as number | undefined) ?? PROG_LOD[0]) * h(0) ? 0 : px >= PROG_LOD[1] * h(1) ? 1 : 2; void wierzch;
-  if (n === akt) return; ustawLodSceny(p.g, n);
+  if (n === 0) ksztaltOdRazu(p.g); /* świeżo złożona osoba jest od razu na planie bliskim */ if (n === akt) return; ustawLodSceny(p.g, n);
   // 2.2.0: plan daleki służb i zamaskowanych — bez osobnych brył ubrania (5–8 tys. trójkątów każda); scalona postać ma te same kolory
   if (p.g.userData.scalonaZDaleka) p.g.traverse((o) => { if (o.userData.czesc === "Odziez") o.visible = n < 2; });
 }

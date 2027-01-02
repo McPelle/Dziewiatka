@@ -15,6 +15,7 @@
 // Integracja z auto-jakością: lekka grafika (dz_lekka, ds/autoJakosc.ts) nie zmienia wyboru API, ale fabryka podaje `lekka`
 // i limit pikseli; strażnik kontekstów (stabilnosc/strazWebgl.ts) liczy konteksty WebGL — WebGPU nie zajmuje kontekstu WebGL.
 import * as THREE from "three";
+import "../../mecz2/silnik/obraz/sluchaczeKarty"; // 2.3.0 (pamięć): zamknięty silnik rysowania niczego nie trzyma; wprost, bo sam nowy mecz wczytuje się później niż awatary
 import "../sprzatanie"; // bezpieczne compileAsync (stabilnosc/kompilacja.ts) dla rendererów WebGL z fabryki
 import { zwolnijWidok } from "../sprzatanie";
 import { morfyBezBuforow } from "../../jakosc4k/morfyBezBuforow";

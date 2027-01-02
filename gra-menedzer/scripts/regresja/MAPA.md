@@ -12,7 +12,7 @@ sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
 z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
 
-## 2.3.0 (01.01.2027)
+## 2.3.0 (02.01.2027)
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|

@@ -37,6 +37,13 @@ const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 const FORMA_PRAWNA = /^(LKS|GKS|KS|UKS|LZS|GLKS|MKS|TS|AP|SKS|KP|GLZS|LUKS)\s+/i;
 export const kluczNazwyKlubu = (nazwa: string) => norm(nazwa.trim().replace(FORMA_PRAWNA, "")).replace(/\s+/g, " ");
 
+/** Klucze nazw zajętych: wszystkie kluby danych gry i kluby tej kariery (bez formy prawnej — „LKS Węgrzce” = „TS Węgrzce”). */
+export function kluczeZajetychNazw(s: StanGry): Set<string> {
+  const z = new Set(wszystkieKlubyDanych().map((klub) => kluczNazwyKlubu(klub.nazwa)));
+  for (const klub of Object.values(s.kluby)) if (klub?.nazwa) z.add(kluczNazwyKlubu(klub.nazwa)); // także fikcyjne kluby tej kariery (sesja 2)
+  return z;
+}
+
 /** Człon nazwy (bez formy prawnej, numeru i słów nazwy miejscowości): „LKS Sokół Prężyna” → „sokol”. */
 export function czlonNazwy(nazwa: string, miejscowosc: string): string {
   const mm = new Set(miejscowosc.split(/[\s-]+/).map(norm));
@@ -232,8 +239,7 @@ export function zalozKlubZPuli(s: StanGry, ost: number, wprowadz: Wprowadz, n = 
   const los = new Los(ziarno, "nowyKlubPula", s.sezon, ost, n, Object.keys(s.kluby).length);
   const rok = s.sezon + 1;
   // Nazw istniejących klubów nie przydzielamy ponownie, także poza ligami tej kariery.
-  const zajeteNazwy = new Set(wszystkieKlubyDanych().map((klub) => kluczNazwyKlubu(klub.nazwa)));
-  for (const klub of Object.values(s.kluby)) if (klub?.nazwa) zajeteNazwy.add(kluczNazwyKlubu(klub.nazwa)); // także fikcyjne kluby tej kariery (sesja 2)
+  const zajeteNazwy = kluczeZajetychNazw(s);
   for (let proba = 0; proba < 6; proba++) {
     const e = los.wazone(kand, (x) => (x.boisko.mini ? 1 : 3) * (NOWE_KLUBY.dane().OSM_BOISK_NOWYCH[x.boisko.osm] ? 2 : 1) * (x.obiekty.length ? 1.5 : 1));
     const realne = czlonyPrawdziwych(s, e.m, woj);

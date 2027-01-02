@@ -23,7 +23,7 @@ export function zwolnijPostac(r: THREE.WebGLRenderer, scena: THREE.Object3D, p: 
   p.g.traverse((o) => { for (const g of siatkiOsoby(o)) if (!G.has(g)) g0.add(g); for (const m of materialy(o)) if (!M.has(m)) { m0.add(m); obrazy(r, m, (t) => { if (!T.has(t)) t0.add(t); }); } const s = (o as THREE.SkinnedMesh).skeleton; if (s && !SK.has(s)) s0.add(s); });
   for (const g of g0) { const komplet = { ...g.attributes }, lista = g.index, ksztalty = { ...g.morphAttributes }; // wspólne atrybuty zostają na karcie: przed zwolnieniem schodzą z tej geometrii
     for (const [n, a] of Object.entries(g.attributes)) if (A.has((a as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as unknown as THREE.InterleavedBufferAttribute).data : a)) g.deleteAttribute(n); if (g.index && A.has(g.index)) g.index = null; for (const [n, l] of Object.entries(g.morphAttributes)) if (l?.some((a) => A.has(a))) delete g.morphAttributes[n as "position"]; try { g.dispose(); } finally { Object.assign(g.attributes, komplet); g.index = lista; Object.assign(g.morphAttributes, ksztalty); } siatki++; }
-  for (const t of t0) { t.dispose(); ob++; } for (const m of m0) m.dispose(); for (const s of s0) s.dispose(); return { siatki, obrazy: ob };
+  for (const t of t0) { t.dispose(); ob++; } for (const m of m0) m.dispose(); for (const s of s0) s.dispose(); p.g.traverse((o) => { (o.userData.zapomnijWlosy as (() => void) | undefined)?.(); }); /* funkcje na włosach trzymałyby całą osobę */ return { siatki, obrazy: ob };
 }
 
 /** Pilnuje, kto zszedł na dobre (tylko 11 na 11: w hali i na plaży zawodnik może wrócić). */

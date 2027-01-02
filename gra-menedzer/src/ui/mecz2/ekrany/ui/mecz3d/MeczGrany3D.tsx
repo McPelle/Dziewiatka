@@ -110,6 +110,8 @@ import { ladujModele, statRigow, ustawOszczednosc } from "../../../../three/pilk
 import { modeleNaMecz } from "../../../../three/pilkarzModel";
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../../../../three/lodKsztalt";
 import { Zwalnianie } from "../../../../mecz3d/zwolnieniePostaci";
+import { Miejsce } from "../../../silnik/obraz/porzadki";
+import { porzuconaOsoba } from "../../../silnik/obraz/koniecSceny";
 import { morfyPolowki } from "../../../../jakosc4k/pamiecKarty";
 import { wspolneKsztalty } from "../../../../jakosc4k/morfyBezBuforow"; import { NaKarcie, nieOddawaj, wolnoOddawac } from "../../../../jakosc4k/naKarcie"; import { lekkaGlebiaCieni, ObrazyNaKarcie } from "../../../../jakosc4k/obrazyNaKarcie"; import { zapiszTeraz } from "../../../../stabilnosc/wznowienie";
 import { zwolnijFryzury } from "../../../../three/wlosy/wlosyModelu";
@@ -500,7 +502,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       odRef.current = od;
       const kamera = new THREE.PerspectiveCamera(31, W() / H(), 0.5, 1500);
       // —— postacie ——
-      morfyPolowki(u!.renderer as THREE.WebGLRenderer); kartaKompresji(u!.renderer as THREE.WebGLRenderer); const zwalnianie = new Zwalnianie(); let nastKszt = 0; /* puste kształty odmian siatek: 2 ms naraz */ (narz as { zwalnianie?: unknown }).zwalnianie = zwalnianie; // 2.2.0: kto zszedł na dobre (zmiana, czerwona), zwalnia pamięć
+      morfyPolowki(u!.renderer as THREE.WebGLRenderer); kartaKompresji(u!.renderer as THREE.WebGLRenderer); const zwalnianie = new Zwalnianie(), miejsce = new Miejsce(); let nastKszt = 0; /* puste kształty odmian siatek: 2 ms naraz */ (narz as { zwalnianie?: unknown }).zwalnianie = zwalnianie; // 2.2.0: kto zszedł na dobre (zmiana, czerwona), zwalnia pamięć
       const przen = new Przenikanie(u!.renderer.domElement); const czasPowt = { t: 0 }, real = new RealizacjaPowtorek(s, m, scena, u!.renderer.domElement.parentElement), pomocMed = new PomocMedyczna(s, m, scena, lekka, dataSceny), ludzie3d = new Ludzie3D(s, m, scena, lekka, dataSceny, () => { let w: THREE.Mesh | null = null; pilka.traverse((x) => { if (!w && (x as THREE.Mesh).isMesh) w = x as THREE.Mesh; }); return w; }), podp = new Podpowiedzi(scena, u!.renderer.domElement.parentElement), krople = new KropleObiektywu(u!.renderer.domElement.parentElement, pogodaW === 'deszcz'); (od as unknown as { nagrywaj?: boolean }).nagrywaj = true;
       const postacie = new Map<string, Postac>(); narz.postacie = postacie; poZwolnieniu.push(() => postacie.clear(), zwolnijFryzury); narz.ustawLod = ustawLodSceny; if (diagStartu) (window as unknown as { __scenaTestu?: THREE.Scene }).__scenaTestu = scena; // testy tożsamości (zrzuty.mjs --tozsamosc)
       const kapitanowie: [string | null, string | null] = HALA ? [0, 1].map((sd) => HALA.h.kapitanowie?.[sd] ?? HALA.h.zrodlo.sklady[sd][1] ?? null) as [string | null, string | null]
@@ -585,7 +587,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // rozpoznają postacie po userData.lodAkt (przedmecz: przycinanieKorytarza pomija je); bez znacznika przed pierwszą zmianą LOD
         // korytarz tunelu przycinał materiały postaci — nocą wspólny materiał czapki zimowej znikał, a włosy pod nią były już przycięte
         p.g.userData.lodAkt ??= 0;
-        scena.add(p.g); if (rez) return p; postacie.set(id, p); return undefined;
+        if (anul) { porzuconaOsoba(p); return undefined; } /* mecz zamknięty, zanim ta osoba powstała */ scena.add(p.g); if (rez) return p; postacie.set(id, p); return undefined;
       };
 /** dodajPostac w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
 const dodajPostacKroki = async (id: string, /** Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.27 — rezerwowy plaży na czas przedmeczu (bez ciała rdzenia, poza mapą postaci meczu) */ rez?: { sd: 0 | 1; bramkarz: boolean }): Promise<Postac | undefined> => {
@@ -633,7 +635,7 @@ const dodajPostacKroki = async (id: string, /** Poprawka w obszarze sceny 3D (w�
         // rozpoznają postacie po userData.lodAkt (przedmecz: przycinanieKorytarza pomija je); bez znacznika przed pierwszą zmianą LOD
         // korytarz tunelu przycinał materiały postaci — nocą wspólny materiał czapki zimowej znikał, a włosy pod nią były już przycięte
         if (pora()) await oddechKroku(); p.g.userData.lodAkt ??= 0;
-        if (pora()) await oddechKroku(); scena.add(p.g); if (pora()) await oddechKroku(); if (rez) return p; if (pora()) await oddechKroku(); postacie.set(id, p); if (pora()) await oddechKroku(); return undefined;
+        if (pora()) await oddechKroku(); if (anul) { porzuconaOsoba(p); return undefined; } /* mecz zamknięty, zanim ta osoba powstała */ scena.add(p.g); if (pora()) await oddechKroku(); if (rez) return p; if (pora()) await oddechKroku(); postacie.set(id, p); if (pora()) await oddechKroku(); return undefined;
       };
       const wBudowie = new Set<string>(), rezerwa = new Map<string, { p: Postac; br: boolean }>(); /* gotowi zmiennicy, jeszcze poza boiskiem */
       const zRezerwy = (id: string): boolean => { const q = rezerwa.get(id), c = od.ciala.get(id); if (!q || !c) return false; rezerwa.delete(id); if (q.br !== !!c.bramkarz || (HALA && c.bramkarz && HALA.stan.lotni[c.sd] === id)) { q.p.g.removeFromParent(); return false; } if (!q.p.g.parent) scena.add(q.p.g); q.p.g.visible = true; postacie.set(id, q.p); if (id === kapitanowie[c.sd]) nalozOpaske(id, true); return true; };
@@ -641,7 +643,7 @@ const dodajPostacKroki = async (id: string, /** Poprawka w obszarze sceny 3D (w�
       const dobuduj = () => { for (const id of od.ciala.keys()) { if (postacie.has(id) || wBudowie.has(id) || zRezerwy(id)) continue; if (odRazu()) { dodajPostac(id); continue; } wBudowie.add(id); void poKolei(() => (anul ? undefined : zSiatkamiModelu(() => dodajPostacKroki(id))), true).catch((e) => console.warn("[mecz3d] zmiennik", id, e)).finally(() => wBudowie.delete(id)); } };
       (od as unknown as { maPostac?: (id: string) => boolean }).maPostac = (id) => postacie.has(id); /* zmiana przy linii czeka, aż zmiennik stoi */ silnikSceny = od;
       /** Decyzja o zmianie (gracza albo trenera rywala) zapada przed wejściem przy linii: budowa rusza od razu. */
-      const zmianyWczesniej = () => { if (HALA || o.powtorkaAkcji || odRazu()) return; for (const sd of [0, 1] as const) for (const id of (sd ? m.gosc : m.dom).naBoisku) if (!postacie.has(id) && !od.ciala.has(id) && !rezerwa.has(id) && !wBudowie.has(id)) void przygotuj(id, sd, true); };
+      const zmianyWczesniej = () => { if (HALA || o.powtorkaAkcji || odRazu()) return; for (const sd of [0, 1] as const) for (const id of (sd ? m.gosc : m.dom).naBoisku) if (!postacie.has(id) && !od.ciala.has(id) && !rezerwa.has(id) && !wBudowie.has(id)) { miejsce.zmiana(); void przygotuj(id, sd, true); } };
       { let i = 0; for (const id of od.ciala.keys()) { await poKolei(() => dodajPostacKroki(id)); ekranSkladow.postep(++i, od.ciala.size); await porcja(); if (anul) return; } }
       (diagStartu ? faza2 : faza)("postacie");
       // diagnostyka powtórki akcji (test_powtorki_nz): postacie w scenie wg drużyny i bramkarze (ciała rdzenia, widoczne siatki)
@@ -672,7 +674,7 @@ const dodajPostacKroki = async (id: string, /** Poprawka w obszarze sceny 3D (w�
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t + czasPowt.t); if (!((p.g.userData.lodAkt ?? 0) > 1)) korygujRece(r.kosci, r.korzen, 0.03); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
         rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
         p.g.userData.sedziaMeczu = true; // krok boczny prawie wyprostowany (pilkarzModel)
-        wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); p.g.userData.lodAkt ??= 0; scena.add(p.g); sedziowie3d.set(id, p); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
+        wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); p.g.userData.lodAkt ??= 0; if (anul) { porzuconaOsoba(p); return p; } scena.add(p.g); sedziowie3d.set(id, p); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
       };
 /** dodajSedziego w krokach (podlaczenie/kroki.mjs): ta sama treść z oddechem dla ekranu. */
 const dodajSedziegoKroki = async (id: string) => {
@@ -691,7 +693,7 @@ const dodajSedziegoKroki = async (id: string) => {
         if (pora()) await oddechKroku(); if (p.rig) { if (pora()) await oddechKroku(); const inr = new InercjaPozy(); if (pora()) await oddechKroku(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t + czasPowt.t); if (!((p.g.userData.lodAkt ?? 0) > 1)) korygujRece(r.kosci, r.korzen, 0.03); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
         if (pora()) await oddechKroku(); rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
         if (pora()) await oddechKroku(); p.g.userData.sedziaMeczu = true; // krok boczny prawie wyprostowany (pilkarzModel)
-        if (pora()) await oddechKroku(); wypalKsztaltLod(p.g); if (pora()) await oddechKroku(); wypalKsztaltBlisko(p.g); if (pora()) await oddechKroku(); p.g.userData.lodAkt ??= 0; if (pora()) await oddechKroku(); scena.add(p.g); if (pora()) await oddechKroku(); sedziowie3d.set(id, p); if (pora()) await oddechKroku(); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
+        if (pora()) await oddechKroku(); wypalKsztaltLod(p.g); if (pora()) await oddechKroku(); wypalKsztaltBlisko(p.g); if (pora()) await oddechKroku(); p.g.userData.lodAkt ??= 0; if (pora()) await oddechKroku(); if (anul) { porzuconaOsoba(p); return p; } scena.add(p.g); if (pora()) await oddechKroku(); sedziowie3d.set(id, p); if (pora()) await oddechKroku(); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
       };
       // oficjalna piłka rozgrywek (katalog 2026/27: wzór paneli, barwy, znak) — zimą wersja zimowa
       let matP: THREE.Material; try { const pS = pilkaSceny(s, m, HALA?.h as never, pogodaW); (globalThis as unknown as { __pilkaMeczu?: unknown }).__pilkaMeczu = pS; matP = materialPilki(pS.pilka, { zima: pS.zima, jakosc: reg.jakosc.tekstury >= 2048 ? 2 : 1, lekka }); } catch { matP = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }); }
@@ -840,7 +842,7 @@ const dodajSedziegoKroki = async (id: string) => {
           }
           else { const { wejscie } = nastepnaMinuta(s, m, znani(od)); od.minuta(wejscie); zmianNadanych = nadajMinute(m, [kD.nazwa, kG.nazwa], zmianNadanych); dobuduj(); }
         }
-        minutaGotowa = true; if (od.t > nastKszt && !powt) nastKszt = od.t + (wspolneKsztalty(scena, 2) ? 5 : 0.2); if (klatek % 20 === 0) zmianyWczesniej(); if (klatek % 20 === 0 && !HALA && !o.powtorkaAkcji) zwalnianie.krok(od.t, !powt && !(od as unknown as { przerwy?: { wScence: boolean } }).przerwy?.wScence, { r: u!.renderer as THREE.WebGLRenderer, scena, postacie, ciala: od.ciala, m, inni: () => [...sedziowie3d.values(), ...[...rezerwa.values()].map((q) => q.p)] }); // w hali i na plaży zawodnik może wrócić
+        minutaGotowa = true; if (od.t > nastKszt && !powt) nastKszt = od.t + (wspolneKsztalty(scena, 2) ? 5 : 0.2); miejsce.krok(od as never, !!powt || !!o.powtorkaAkcji); if (klatek % 20 === 0) zmianyWczesniej(); if (klatek % 20 === 0 && !HALA && !o.powtorkaAkcji) zwalnianie.krok(od.t, !powt && !(od as unknown as { przerwy?: { wScence: boolean } }).przerwy?.wScence, { r: u!.renderer as THREE.WebGLRenderer, scena, postacie, ciala: od.ciala, m, inni: () => [...sedziowie3d.values(), ...[...rezerwa.values()].map((q) => q.p)] }); // w hali i na plaży zawodnik może wrócić
         // sterowanie
         const st = sterRef.current;
         const od2 = od as unknown as { silnik2?: true; obrotPilki?: (t?: number) => { w: readonly number[]; trzymana: boolean } | null; sterujacy?: string | null; akcjaObrazu?: (id: string) => Parameters<typeof ruchZSilnika>[1]; obrazCiala?: (id: string) => Parameters<typeof ruchZSilnika>[2]; ruchZapisany?: (id: string, t: number, kat: number, v: number) => { ak: Parameters<typeof ruchZSilnika>[1]; ob: NonNullable<Parameters<typeof ruchZSilnika>[2]> } | null; sedziaZapisany?: (id: string, t: number) => { p: [number, number]; v: [number, number]; h: [number, number] } | null; ostStrzal?: { kmh: number } | null; wezPowtorke?: () => ZleceniePowtorki | null; przerwy?: Przerwy; nrS?: Record<string, number>; ujecieSfg?: () => "karny" | "wolny" | "rozny" | null; bokKarnego?: () => 1 | -1; poPowtorce?: () => void; poGolu?: boolean };

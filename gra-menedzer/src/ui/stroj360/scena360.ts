@@ -8,6 +8,7 @@
 // a podgląd pod spodem pokazuje ostatnią klatkę jako obraz), pętla tylko gdy coś się rusza i widok jest na ekranie, kontekst
 // zwalniany kilkanaście sekund po zamknięciu ostatniego podglądu (iOS ma twardy limit kontekstów i pamięci).
 import * as THREE from "three";
+import { sluchaczeKarty } from "../mecz2/silnik/obraz/sluchaczeKarty"; // 2.3.0 (pamięć): zamknięty silnik rysowania niczego nie trzyma; wprost, bo sam nowy mecz wczytuje się później niż awatary
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ladujModelPilkarza } from "../three/pilkarzModel";
 import { opisUbioru } from "../../engine/generatorUbioru";
@@ -51,7 +52,7 @@ function renderer(): Wspolny | null {
   try {
     const tR = performance.now();
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "default" });
-    podepnijDiagnostyke(r, "stroj-360"); morfyBezBuforow(r); morfyPolowki(r); // 2.3.0 (pamięć telefonu): kształty osoby tylko raz i w połowie precyzji (0,05 mm) — ok. 110 MB mniej
+    sluchaczeKarty(r); podepnijDiagnostyke(r, "stroj-360"); morfyBezBuforow(r); morfyPolowki(r); // 2.3.0 (pamięć telefonu): kształty osoby tylko raz i w połowie precyzji (0,05 mm) — ok. 110 MB mniej
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.setClearColor(0x000000, 0);

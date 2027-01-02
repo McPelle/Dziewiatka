@@ -8,6 +8,7 @@
 //    do restartu (UI zostaje przy rysunku 2D),
 //  • moduły z zasobami związanymi z kontekstem (mapa otoczenia PMREM, płótna tekstur) rejestrują sprzątanie (poZwolnieniu).
 import * as THREE from "three";
+import "../mecz2/silnik/obraz/sluchaczeKarty"; // 2.3.0 (pamięć): zamknięty silnik rysowania niczego nie trzyma; wprost, bo sam nowy mecz wczytuje się później niż awatary
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { morfyBezBuforow } from "../jakosc4k/morfyBezBuforow";
 import { ZasobyKarty, zostajeNaKarcie } from "../jakosc4k/zasobyKarty";

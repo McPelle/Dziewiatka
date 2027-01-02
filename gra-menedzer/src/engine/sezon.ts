@@ -47,7 +47,7 @@ import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena";
 import { blokadaZgloszenia, przegladKadrAI, przegladKadrAIEtapami, przepisyKadry, wolneMiejsca } from "./kadryLimity"; // cennik transferów polskich lig (kadryLimity / kalibracja cen)
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { ogloszenieReorganizacji, zastosujReorganizacje } from "./reorganizacja";
-import { ileNowychWGrupie, maPule as maPuleNowych, rozwiazStareWycofane, szansaWycofaniaNajnizszej, zalozKlubZPuli } from "./generatorNowychKlubow";
+import { ileNowychWGrupie, kluczeZajetychNazw, kluczNazwyKlubu, maPule as maPuleNowych, rozwiazStareWycofane, szansaWycofaniaNajnizszej, zalozKlubZPuli } from "./generatorNowychKlubow";
 import { epokaPoSezonie, miejscowosciOkregu, migawkaEpoki, nadajTozsamosc, nazwaNowegoKlubu, skrotKlubu } from "./generatorEpoki";
 import { stanSwiata } from "./generatorSwiata/stan";
 import { zakazTransferow } from "./wydzialGier";
@@ -2582,10 +2582,11 @@ export function zalozNowyKlub(s: StanGry, ost: number, n = 0): string | null {
   const miasta = okreg.length ? okreg : [...new Set(s.ligi.slice(Math.max(0, ost - 2)).flatMap((l) => l.kluby).map((id) => s.kluby[id]?.miasto).filter(Boolean))] as string[];
   if (!miasta.length) return null;
   const woj = wojLigi(s.ligi[ost].nazwa)?.[0];
+  const zajeteNazwy = kluczeZajetychNazw(s);
   for (let p = 0; p < 10; p++) {
     const miasto = wybierz(miasta);
     const { nazwa } = nazwaNowegoKlubu(s, stanSwiata(s).ziarno, miasto, woj, s.sezon + 1, p + Object.keys(s.kluby).length);
-    if (Object.values(s.kluby).some((k) => k.nazwa === nazwa) || wprowadzoneTeraz.has(nazwa)) continue;
+    if (zajeteNazwy.has(kluczNazwyKlubu(nazwa)) || wprowadzoneTeraz.has(nazwa)) continue;
     const id = wprowadzKlub(s, { nazwa, skrot: skrotKlubu(nazwa), miasto, stadion: /^(UKS|AP|Akademia)|Academy/.test(nazwa) ? `Orlik ${wMiejscowosci(miasto)}` : `Boisko ${wMiejscowosci(miasto)}` }, ost + 1);
     const k = s.kluby[id];
     k.prawdziwy = false; k.zalozony = s.sezon + 1; k.renoma = 0.05; k.kasa = Math.round(k.kasa * 0.5); k.pojemnosc = 100;
@@ -2641,10 +2642,10 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
     }
     const okreg = miejscowosciOkregu(s, ost);
     const miasto = okreg.length ? okreg[(s.sezon * 7 + out.length * 13 + Object.keys(s.kluby).length) % okreg.length] : s.kluby[s.ligi[ost].kluby[out.length % s.ligi[ost].kluby.length]]?.miasto ?? "Gmina";
-    const zajete = new Set([...Object.values(s.kluby).map((k) => k.nazwa), ...wprowadzoneTeraz]);
+    const zajeteN = kluczeZajetychNazw(s), zajete = (nz: string) => zajeteN.has(kluczNazwyKlubu(nz)) || wprowadzoneTeraz.has(nz);
     let nazwaN = nazwaNowegoKlubu(s, stanSwiata(s).ziarno, miasto, wojLigi(nazwa)?.[0], s.sezon + 1, out.length).nazwa;
-    for (let p = 1; p < 20 && zajete.has(nazwaN); p++) nazwaN = nazwaNowegoKlubu(s, stanSwiata(s).ziarno, miasto, wojLigi(nazwa)?.[0], s.sezon + 1, out.length + p * 31).nazwa;
-    if (zajete.has(nazwaN)) nazwaN = `${wybierz(RDZEN_AMATOR)} ${miasto} ${s.sezon % 100}`;
+    for (let p = 1; p < 20 && zajete(nazwaN); p++) nazwaN = nazwaNowegoKlubu(s, stanSwiata(s).ziarno, miasto, wojLigi(nazwa)?.[0], s.sezon + 1, out.length + p * 31).nazwa;
+    if (zajete(nazwaN)) nazwaN = `${wybierz(RDZEN_AMATOR)} ${miasto} ${s.sezon % 100}`;
     const idN = wprowadzKlub(s, { nazwa: nazwaN, skrot: skrotKlubu(nazwaN), miasto }, ost + 1);
     const kN = s.kluby[idN]; kN.prawdziwy = false; kN.zalozony ??= s.sezon + 1; nadajTozsamosc(s, kN, s.sezon + 1);
     out.push(idN);

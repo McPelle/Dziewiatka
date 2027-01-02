@@ -1172,7 +1172,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   }
   if (zZdarzeniami) for (const e of zdarzenia) if (!e.pol) { e.pol = e.min <= 45 ? 1 : 2; if (e.min > 90) e.dol = e.min - 90; } // 2.1.19: połowa zdarzeń (czasZdarzen)
   if (zZdarzeniami && sedzia) { try { const dl = delegatDoProtokolu(s, dom.klubId, gosc.klubId); if (dl) sedzia = { ...sedzia, delegat: dl }; } catch { /* dodatek */ } } // 2.1.19: delegat meczowy w protokole
-  return { dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia: zZdarzeniami ? zdarzenia : undefined, kara: karaMoja || undefined, staty, sedzia, doliczony, ...(!zZdarzeniami && opcje?.kompakt ? { zt: kompaktZdarzen(zdarzenia, dom.klubId) } : {}) };
+  return { dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia: zZdarzeniami ? zdarzenia : undefined, kara: karaMoja || undefined, staty, sedzia, doliczony, ...(walkower7 && dom.klubId !== s.mojKlub && gosc.klubId !== s.mojKlub ? { walkower: true } : {}), /* 2.3.0: mecz innych klubów skończony przez brak 7 zawodników = walkower także w zapisie (relacja 0:1 przy wyniku 0:3) */ ...(!zZdarzeniami && opcje?.kompakt ? { zt: kompaktZdarzen(zdarzenia, dom.klubId) } : {}) };
 }
 
 /** Łatka 1.17: kara zespołowa za 5+ kartek drużyny w meczu (RESA / R123 2026/27 — generatorDyscypliny/przepisy). */
@@ -1286,5 +1286,5 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
   try { zbierzMinute(m, s); } catch { /* domknięcie statystyk zawodników (strzały po ostatniej minucie) */ }
   statystykiMeczuNaZywo(s, m, zdarzenia, asyM); // statystyki ligowe: minuty z dziennika zmian (engine/statystykiLigowe)
   let dlL: ReturnType<typeof delegatDoProtokolu>; try { dlL = sedzia ? delegatDoProtokolu(s, m.dom.klubId, m.gosc.klubId) : undefined; } catch { dlL = undefined; } // 2.1.19: delegat meczowy (jak w meczu symulowanym)
-  return { dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia, kara: karaMoja || undefined, staty, sedzia: sedzia && dlL ? { ...sedzia, delegat: dlL } : sedzia, doliczony: [Math.round(m.dolicz[0]), Math.round(m.dolicz[1])] };
+  return { dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia, kara: karaMoja || undefined, staty, sedzia: sedzia && dlL ? { ...sedzia, delegat: dlL } : sedzia, doliczony: [Math.round(m.dolicz[0]), Math.round(m.dolicz[1])], ...(m.walkower7 && m.dom.klubId !== s.mojKlub && m.gosc.klubId !== s.mojKlub ? { walkower: true } : {}) };
 }

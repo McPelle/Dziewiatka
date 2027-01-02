@@ -5,6 +5,8 @@
 import { pora, oddechKroku, poraP, miejsce } from "../../mecz2/silnik/obraz/szybkieWczytanie";
 const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce(), kL28_ = miejsce(), kL29_ = miejsce(), kL30_ = miejsce(), kL31_ = miejsce(), kL32_ = miejsce(), kL33_ = miejsce();
 import * as THREE from "three";
+import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
+import { naSrednim } from "../sredniPamiec";
 import { atlasWlosow } from "./tekstura";
 import { glowaKartSzybko } from "../../mecz2/silnik/obraz/szybkieWczytanie";
 import { zapomnijKarty, daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
@@ -115,7 +117,7 @@ export function teksturaRdzenia4k(): THREE.Texture | null {
   for (let i = 0; i < W * H; i++) { const pel = A[i] > 0.3 ? 255 : 0; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = 165 + 0.29 * d.data[i * 4]; o.data[i * 4 + 3] = pel; } // głąb włosów: o połowę ciemniejsza od pasm, z ich rysunkiem (jednolite 150 dawało czarne kreski w jasnych i rudych włosach)
   g2.putImageData(o, 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
-  texRdzenia4k = t; return t;
+  texRdzenia4k = t; if (naSrednim()) void skompresuj(t); /* „Średni”: 1,2 zamiast 4,7 MB; rdzeń jest pełny albo pusty, bez miękkich brzegów */ return t;
 }
 const glowy4k = new WeakMap<THREE.BufferGeometry, GlowaKart>();
 /** 2.1.20 (sesja 5, E2): głowa postaci 4K dla generatora kart (karty.ts) w układzie głowy portretu (x_p = (x − T)·S): skóra głowy

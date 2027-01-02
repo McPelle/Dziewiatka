@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { ustawLod } from "./pilkarzModel";
 import { wypalonaSzybko } from "../mecz2/silnik/obraz/szybkieWczytanie";
 import { normalneOsoby } from "./twarzMeczu/ksztaltTwarzy4k";
+import { mimikaNaKarcie } from "./twarzMeczu/mimikaGlowy";
+import { naSrednim } from "./sredniPamiec";
 
 /** 2.1.26 — kształt osoby (budowa ciała, twarz, wiek) wpisany raz w pozycje siatek planu średniego i dalekiego (SkoraLod, StrojLod).
  *  Każda postać ma własną geometrię tych siatek (kolory wierzchołków), a three trzyma osobną teksturę 81 morfów na KAŻDĄ geometrię:
@@ -16,7 +18,9 @@ export function wypalKsztaltLod(g: THREE.Object3D): number { return wypalKsztalt
  *  ale wierzchołki × 81 × 16 B (buty 10 184 w. → 8192 × 2 × 81 RGBA32F = 21 MB) — wypalone pozycje to wierzchołki × 12 B na osobę.
  *  Głowa zostaje z morfami (mimika twarzy, linia włosów, oczy: twarzModelu / twarzZywa). Wzór S7: wyglad3d2110.wypalMorfyOpaski. */
 export const WYPALANE_BLISKO = new Set(["Koszulka", "Spodenki", "Spodnie", "Buty", "Korki", "KolnierzButa", "Sznurowki", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "NadgarstekRekawic", "Stopy", "KolnierzOdziezy", "Napis"]);
-export function wypalKsztaltBlisko(g: THREE.Object3D): number { if (g.userData.lodDziecka) return 0; return wypalKsztalt(g, (cz) => WYPALANE_BLISKO.has(cz)); }
+export function wypalKsztaltBlisko(g: THREE.Object3D): number { if (g.userData.lodDziecka) return 0; lekkaGlowa(g); return wypalKsztalt(g, (cz) => WYPALANE_BLISKO.has(cz)); }
+/** 2.3.0, tylko „Średni” w nowym meczu: kształt głowy osoby leży przy jej siatce, a na karcie zostaje wspólna tablica samej mimiki (twarzMeczu/mimikaGlowy) — bez tekstury 101 kształtów głowy (18,9 MB). Obraz ten sam. */
+function lekkaGlowa(g: THREE.Object3D): void { const G = globalThis as { __mecz3dTrwa?: boolean; __pelnaGlowa?: boolean }; if (!G.__mecz3dTrwa || G.__pelnaGlowa || !naSrednim()) return; g.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.userData.czesc === "Skora" && m.userData.lod === undefined) mimikaNaKarcie(m, wypalona); }); }
 
 /** Kopia geometrii z kształtem osoby wpisanym w pozycje (bez morfów); reszta atrybutów wspólna. */
 const wypalona = wypalonaSzybko;
@@ -49,5 +53,8 @@ function wypalKsztalt(g: THREE.Object3D, czesc: (cz: string) => boolean): number
   });
   return ile;
 }
+/** 2.3.0, tylko „Średni” w nowym meczu: osoba, której nikt nie wpisał kształtu w siatki (goście honorowi, policjant na koniu, obsługa hali, kibice na dachu), dostaje to zaraz po złożeniu, a najpóźniej przed pierwszym
+ *  rysowaniem z bliska. Bez tego jedna taka osoba w tle zbliżenia (zmiana, kartka, faul przy ławkach) kładła na kartę wszystkie kształty głowy, 18,9 MB, i drugie tyle za strój. Na innych profilach nic nie robi. */
+export function ksztaltOdRazu(g: THREE.Object3D): void { if (g.userData.ksztaltWpisany || !(globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa || !naSrednim()) return; wypalKsztaltLod(g); wypalKsztaltBlisko(g); g.userData.ksztaltWpisany = true; }
 /** Plan w locie w scenach meczu: najpierw kształt osoby wpisany w dalsze plany, potem przełączenie. */
-export function ustawLodSceny(g: THREE.Object3D, n: 0 | 1 | 2): void { if (n > 0) wypalKsztaltLod(g); ustawLod(g, n); }
+export function ustawLodSceny(g: THREE.Object3D, n: 0 | 1 | 2): void { if (n > 0) wypalKsztaltLod(g); else ksztaltOdRazu(g); ustawLod(g, n); }
