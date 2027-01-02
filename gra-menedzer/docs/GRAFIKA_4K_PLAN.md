@@ -302,7 +302,9 @@ Przy okazji `sluchaczeKarty` działa od pierwszego awatara, bo wczytują go wpro
 |---|---|---|---|---|---|
 | dawny mecz, Lech–Legia z końmi, jakość automatyczna, bez łatki | 851 | 785 | – | – | 1 |
 | dawny mecz, Lech–Legia z końmi, „Średni”, z łatką | 875 | 357 | 871 | 365 | 0 |
+| dawny mecz, Lech–Legia z końmi, 4K (taki poziom dostaje iPhone Pro Max), z łatką | 979 | 410 | 1004 | 417 | 0 |
 | dawny mecz bez koni (Piast–Radomiak), „Średni”, z łatką | 806 | 326 | – | – | 0 |
+| nowy mecz, Lech–Legia z końmi, „Średni”, z łatką | 754 | 361 | 768 | 366 | 0 |
 | dawny mecz, „Słaby”, bez łatki | 543 | 305 | – | – | 0 (1, póki próba trzyma przycisk) |
 | dawny mecz, „Słaby”, z łatką | 542 | 308 | 542 | 309 | 0 |
 
