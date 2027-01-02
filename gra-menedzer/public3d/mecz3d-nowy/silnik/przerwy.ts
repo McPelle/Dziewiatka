@@ -31,7 +31,7 @@ export class Przerwy {
   /** przerywniki włączone (ustawienie gracza) */ wlaczone = true;
   /** krwawiący i opatrywani za linią boczną */ readonly krew: Krwawienie;
   constructor(private od: OdgrywaczGra) { this.krew = new Krwawienie(od, this); this.emo = new WykonanieEmocji(od); }
-  prowadzSedziego(id: string, q: { i: IntencjaSedziego; do: number }) { this.sedzia.set(id, q); }
+  prowadzSedziego(id: string, q: { i: IntencjaSedziego; do: number }) { this.sedzia.set(id, q); } /** sędzia na miejscu od razu (cięcie obrazu) */ postawSedziego(id: string, p: P2, h: P2) { const c = this.od.sedziowie.get(id); if (c) this.przestaw(id, c, p, h); }
   dodajUjecie(u: Ujecie) { if (this.wlaczone && !this.ujecia.length) this.ujecia.push(u); }
 
   /** Klip całego ciała w scence (gest przy zejściu, protest) albo null. */

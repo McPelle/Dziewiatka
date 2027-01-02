@@ -24,7 +24,7 @@ import { czySlizg, ustawSlizg } from "./slizg3d";
 import { zyjTwarz } from "./twarze3d";
 import type { OsobaZTwarza } from "../emocje/twarze";
 import type { WDrodze } from "../emocje/wykonanie";
-import { maGest } from "../ruch/gesty";
+import { maGest, tylkoZywy } from "../ruch/gesty";
 import { gestZPoz, chodZPoz, czekaTeraz, czekaZPoz, obokZPoz, ruchZPoz, stoiObok, type Czeka } from "./warstwaPoz";
 import type { OChodu } from "../ruch/chod";
 import { poOstatniejScenie, przyZapomnieniu } from "./koniecSceny";
@@ -119,7 +119,7 @@ export function obrazCiala(p: Postac, o: ObrazCiala, f: number, dt: number) {
 export function usciskSedziego(p: Postac, od: { przerwy?: { podanie(id: string): UsciskOsoby | null }; f?: number }, id: string) { const q = naObraz(od.przerwy?.podanie(id) ?? null, od.f ?? 1); uscisk(p, q?.d); if (q && p.rig) p.rig.patrz = WZROK_S.set(...q.patrzy); }
 const WZROK_S = new THREE.Vector3();
 /** Sędzia, który stoi i niczego nie pokazuje: czekanie złożone na żywo. Przy geście, biegu, powtórce i z kartką albo tablicą w dłoniach oddaje ciało. Asystent trzyma chorągiewkę, więc rąk nie splata. */
-export function sedziaStoi(p: Postac, id: string, v: number, dt: number, zajety: boolean, rk: { kartka?: THREE.Object3D; tablica?: { g: THREE.Object3D } } | undefined, pilka: THREE.Vector3): void { const gest = maGest(p.poza) && p.pozaT > 0 ? p.poza as string : null, wolny = !zajety && (!!gest || (!rk?.kartka?.visible && !rk?.tablica?.g.visible && (!p.poza || /^(stoi|reke)/.test(p.poza)))); obokZPoz(p, wolny && v < 0.3 ? stoiObok(p, `sedzia|${id}`, "sedzia", -1, /^A/.test(id) ? "r" : undefined) : null, v, dt, pilka, wolny); gestZPoz(p, wolny ? gest : null, dt); zyjTwarz(p, { id: `sedzia|${id}`, rola: "sedzia", sd: -1, zmecz: 0 }); }
+export function sedziaStoi(p: Postac, id: string, v: number, dt: number, zajety: boolean, rk: { kartka?: THREE.Object3D; tablica?: { g: THREE.Object3D } } | undefined, pilka: THREE.Vector3, od?: { t: number; intencjeSedziow?: Map<string, { gest?: { klip: string; od: number; do: number } }> }): void { const gi = od?.intencjeSedziow?.get(id)?.gest, wlasny = !!gi && tylkoZywy(gi.klip) && od!.t >= gi.od && od!.t <= gi.do, gest = wlasny ? gi!.klip : maGest(p.poza) && p.pozaT > 0 ? p.poza as string : null, wolny = !zajety && (!!gest || (!rk?.kartka?.visible && !rk?.tablica?.g.visible && (!p.poza || /^(stoi|reke)/.test(p.poza)))); obokZPoz(p, wolny && v < 0.3 ? stoiObok(p, `sedzia|${id}`, "sedzia", -1, /^A/.test(id) ? "r" : undefined) : null, v, dt, pilka, wolny); gestZPoz(p, wolny ? gest : null, dt, wlasny ? gi!.do - gi!.od : undefined, wlasny && od!.t - gi!.od < 0.12); zyjTwarz(p, { id: `sedzia|${id}`, rola: "sedzia", sd: -1, zmecz: 0 }); }
 /** Kontuzjowany leży, aż go opatrzą. Studio ruchu po każdym upadku samo podnosi postać, gdy poza nie nazywa się „lezy” — dlatego leżenie z bólu idzie jako „lezy” z klipem urazu, a klip upadku przenika w nie płynnie. */
 function lezenie(p: Postac, boli: boolean) {
   const r = p.rig!, ud = p.g.userData; if (!boli) { if (ud.uraz) ud.uraz = undefined; return; } p.poza = "lezy"; if (ud.uraz) return; ud.uraz = true; const j = r.jednorazowa; if (j && r.akcje[j]) { pusc(r); r.akcje._upadek = r.akcje[j]; r.jednorazowa = "_upadek"; }

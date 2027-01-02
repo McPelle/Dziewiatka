@@ -35,6 +35,7 @@ import { BZ, HX, HZ, KARNY, kl, lin, type Styl, type Umiejetnosci } from "./gra/
 import type { OChodu } from "./ruch/chod";
 import { gotowoscBramkarza, krokiPola } from "./ruch/zlecenie";
 import { PUSZCZA } from "./gra/rekami";
+import { SedziaPrzyMurze, sprayWRozgrywkach } from "./gra/pianka";
 import { odlicza } from "./gra/odliczanie";
 import { Trening, type RodzajTreningu } from "./trening";
 import { tekst8s, tekstOdliczania } from "../../../src/engine/przepisyIfab/sytuacje";
@@ -94,7 +95,7 @@ export class OdgrywaczGra implements Boisko {
   /** Taktyka z silnika: blok obu drużyn (linia obrony, pressing, długość, szerokość). */
   private bloki() { if (this.o.styl) for (const D of this.g.dr) try { D.styl = this.o.styl(D.sd); } catch { /* zostaje zwyczajny */ } const b = this.o.m.blok; if (!b) return; for (const [i, x] of [b.dom, b.gosc].entries()) this.g.dr[i].blok = { linia: x.linia, pressing: x.pressing, dlugosc: x.dlugosc, szerokosc: x.szerokosc, intensywnosc: x.intensywnosc, pulapka: x.pulapka }; }
 
-  /** scenki w przerwach w grze (kartka, zmiana, zejście, zbliżenia) */ readonly przerwy = new Przerwy(this); /** trenerzy, rezerwowi, podający piłki (układ obrazu) */ readonly ludzie = new Ludzie(this); /** numery cięć sędziów (przestawieni na scenkę) */ readonly nrS: Record<string, number> = {};
+  /** scenki w przerwach w grze (kartka, zmiana, zejście, zbliżenia) */ readonly przerwy = new Przerwy(this); /** rzut wolny blisko bramki: sędzia znaczy pianą albo cofa mur */ readonly przyMurze = new SedziaPrzyMurze(); /** trenerzy, rezerwowi, podający piłki (układ obrazu) */ readonly ludzie = new Ludzie(this); /** numery cięć sędziów (przestawieni na scenkę) */ readonly nrS: Record<string, number> = {};
   /** odbicie boiska w obrazie: w 2. połowie strony się zmieniają */ get f(): 1 | -1 { const p = this.o.m.polowa; return p === 2 || p === 4 ? -1 : 1; }
   ustawGest(id: string, co: string, od: number, do_: number) { this.gesty.set(id, { co, od, do: do_ }); }
   zszedl(z: Zaw) { this.ciala.delete(z.id); this.zeszli.push(z.c); }
@@ -264,7 +265,7 @@ export class OdgrywaczGra implements Boisko {
     for (const [id, c] of this.sedziowie) { krokCiala(c, dt); const p = this.intencjeSedziow.get(id)?.ruch.patrz; if (p) { const x = p[0] - c.p[0], z = p[1] - c.p[1], n = Math.hypot(x, z); if (n > 0.5) obrocKu(c, x / n, z / n, Math.min(1, 6 * dt)); } if (this.nagrywaj && !this.nagranieStoi) this.zapisS.zapisz(this.t, id, c); }
     if (this.nagrywaj) this.krokStrojow();
     if (this.nagrywaj) { const m = this.o.m, r = this.przewagaGoli(); chwilaMeczu.t = this.t; chwilaMeczu.zd = this.zdarzenia; chwilaMeczu.koniec = !m.koniec ? -1 : this.wygralSerie !== null && this.wygralSerie !== undefined ? this.wygralSerie : r > 0 ? 0 : r < 0 ? 1 : 2; } /* twarze (emocje/twarze.ts) */
-    if (this.nagrywaj && g.n % 12 === 0) this.kontaktyCial(); this.przerwy.krok(dt); if (this.nagrywaj && this.ludzie.zywi) this.ludzie.krok(dt); if (this.chceKoniec && !this.koniecGotowy) { const m = this.o.m, kon = (m.polowa === 2 || m.polowa === 4) && !(m.puchar && !m.puchar.remis && this.przewagaGoli() === 0); if (this.przerwy.koniecOkresu(kon)) this.koniecGotowy = true; }
+    if (this.nagrywaj && g.n % 12 === 0) this.kontaktyCial(); if (this.nagrywaj && this.o.aiSedziow && !this.o.mala) this.przyMurze.krok(this, sprayWRozgrywkach(this.o.m)); this.przerwy.krok(dt); if (this.nagrywaj && this.ludzie.zywi) this.ludzie.krok(dt); if (this.chceKoniec && !this.koniecGotowy) { const m = this.o.m, kon = (m.polowa === 2 || m.polowa === 4) && !(m.puchar && !m.puchar.remis && this.przewagaGoli() === 0); if (this.przerwy.koniecOkresu(kon)) this.koniecGotowy = true; }
   }
 
   // ——— zdarzenia silnika → scena i zapis meczu ———

@@ -14,7 +14,7 @@ import { receWDrodze, ulozEmocje } from "../ruch/emocje";
 import { ulozRekami, ulozZPilkaCzeka, type Rekami } from "../ruch/rekami";
 import { ulozSlizg, ulozUpadek } from "../ruch/upadki";
 import { ulozOpatruje } from "../ruch/opatrunek";
-import { GORA, maGest, ulozGest } from "../ruch/gesty";
+import { GORA, maGest, SCHYL, ulozGest } from "../ruch/gesty";
 import type { WDrodze } from "../emocje/wykonanie";
 import { dopnijChwyt, drogaChwytu, drogaRzutu, ulozObrone, ulozRzut, type RuchBramkarza } from "../ruch/bramkarz";
 import { planPostaci, ulozTrik, wTorze } from "../ruch/triki";
@@ -89,8 +89,8 @@ export function czekaZPoz(p: Postac, q: Czeka | null, f: number, v: number, dt: 
 
 const SYT_GESTU: Sytuacja = { rola: "sedzia", zmecz: 0, zimno: 0, goraco: 0, deszcz: 0, napiecie: 0.5, nastroj: 0, podloze: "trawa", widzi: [] }, NR_GORY = PAR.map((n, i) => (GORA(n) ? i : -1)).filter((i) => i >= 0), W2 = pustaPoza();
 /** Co klatkę: gest osoby, która stoi albo idzie na żywo (`id` puste — skończyła). Ręce z czekania ustępują gestowi, a po nim wracają luźno. Zwraca true, gdy gest pokazuje ta warstwa. */
-export function gestZPoz(p: Postac, id: string | null, dt: number, ile?: number): boolean {
-  const s = p.rig ? stany.get(p.rig) : undefined; if (!s) return false; const g = s.gest, moze = maGest(id) && (!!s.czeka || !!s.zywo); if (moze && g?.id !== id) { const w = ulozGest(id!, new Los(`${id}|gest|${s.nrCz++}|${p.g.uuid}`), s.c, SYT_GESTU, ile); s.gest = { id: id!, ruch: w.ruch, t: 0, T: w.T, w: g ? g.w * 0.5 : 0, trwa: true }; const baza = s.zywo ? s.zywo.ruch : s.ruch, t = s.zywo ? s.zywo.t : s.t; if (baza?.rece) for (const n of ["l", "r"] as const) { baza.rece[n] = baza.rece[n].filter((u) => u.od < t || u.od > t + w.T); for (const u of baza.rece[n]) if (u.od < t) u.do = Math.min(u.do, t + 0.05); } }
+export function gestZPoz(p: Postac, id: string | null, dt: number, ile?: number, /** zaczyna się razem z cięciem obrazu: od razu w pełni */ odRazu = false): boolean {
+  const s = p.rig ? stany.get(p.rig) : undefined; if (!s) return false; const g = s.gest, moze = maGest(id) && (!!s.czeka || !!s.zywo); if (moze && g?.id !== id) { const w = ulozGest(id!, new Los(`${id}|gest|${s.nrCz++}|${p.g.uuid}`), s.c, SYT_GESTU, ile); s.gest = { id: id!, ruch: w.ruch, t: 0, T: w.T, w: odRazu ? 1 : g ? g.w * 0.5 : 0, trwa: true }; const baza = s.zywo ? s.zywo.ruch : s.ruch, t = s.zywo ? s.zywo.t : s.t; if (baza?.rece) for (const n of ["l", "r"] as const) { baza.rece[n] = baza.rece[n].filter((u) => u.od < t || u.od > t + w.T); for (const u of baza.rece[n]) if (u.od < t) u.do = Math.min(u.do, t + 0.05); } }
   const q = s.gest; if (!q) return false; q.t += dt; q.trwa = moze && q.id === id && q.t < q.T - 0.2; q.w += Math.max(-dt / 0.28, Math.min(dt / 0.2, (q.trwa ? 1 : 0) - q.w)); if (!q.trwa && (q.w <= 0.01 || (!s.czeka && !s.zywo))) { s.gest = null; return false; } return moze;
 }
 /** tylko do prób: co warstwa wie o tej osobie */ export const stanWarstwy = (p: Postac): unknown => (p.rig ? stany.get(p.rig) : null);
@@ -113,7 +113,7 @@ const kroki = new WeakMap<Postac, OChodu>();
 /** Ludzie, których nie prowadzi silnik gry: czekanie, chód krokami na żywo (`idzie`: wolno mu iść, nic nie pokazuje i nie trzyma oburącz) i oddanie ciała, gdy biegną albo dostają gest. Od chodu do czekania przechodzi wprost, bez pozy z klipu po drodze. */
 export function obokZPoz(p: Postac, q: Czeka | null, v: number, dt: number, pilka?: THREE.Vector3, idzie = false, emo: WDrodze | null = null, f = 1): void {
   const b = pilka ?? PILKA_OST, gra = pilka ? GRA.copy(PILKA_OST) : null; ruchZPoz(p, null, emo ? f : 1, dt, b); if (gra) PILKA_OST.copy(gra); /* kto patrzy na co innego (trybuna, ranny), nie zmienia piłki pozostałym */ const s = p.rig ? stany.get(p.rig) : undefined, chodzi = !!emo || (idzie && !q && v > 0.05 && v < (s?.zywo ? 3 : 2.5)), staje = !!q && !q.siedzi && !!s?.zywo; let o: OChodu | null = null;
-  if (chodzi || staje) { o = kroki.get(p) ?? null; if (!o) kroki.set(p, (o = { gotow: 0, piasek: false, sk: 1, skok: 0, zmecz: 0 })); o.piasek = sytuacjaMeczu.podloze === "piasek"; o.sk = p.g.scale.y || 1; } chodZPoz(p, o, q?.los.split("|").pop() ?? (p.g.userData.idOsoby as string | undefined) ?? p.g.uuid, dt, b, "pilka", emo); czekaZPoz(p, q, 1, v, dt, b);
+  if (chodzi || staje) { o = kroki.get(p) ?? null; if (!o) kroki.set(p, (o = { gotow: 0, piasek: false, sk: 1, skok: 0, zmecz: 0 })); o.piasek = sytuacjaMeczu.podloze === "piasek"; o.sk = p.g.scale.y || 1; o.schyl = s?.gest && SCHYL[s.gest.id] ? SCHYL[s.gest.id] * s.gest.w * Math.max(0, Math.min(1, (s.gest.T - 0.35 - s.gest.t) / 0.5)) : 0; } chodZPoz(p, o, q?.los.split("|").pop() ?? (p.g.userData.idOsoby as string | undefined) ?? p.g.uuid, dt, b, "pilka", emo); czekaZPoz(p, q, 1, v, dt, b);
 }
 
 /** Co klatkę, po ustawieniu miejsca postaci. Zwraca true, gdy ciało prowadzi ta warstwa (klipu nie trzeba). `f` — odbicie układu boiska w obrazie. */
