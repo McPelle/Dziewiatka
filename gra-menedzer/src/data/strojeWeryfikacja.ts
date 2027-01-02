@@ -12,7 +12,7 @@
 // i Górnika Zabrze (403), Wikipedia (429 — wycofanie), Facebook/Instagram (zakaz).
 // Nie znaleziono (szukane 2.01.2027, galerie meczowe 2026/27 klubu i rywali, footyheadlines, flashscore, wyszukiwarka): trzeci strój z pola — Korona Kielce, Motor Lublin,
 // Raków Częstochowa, Wisła Płock, Chrobry Głogów, Odra Opole, Polonia Bytom, Pogoń Grodzisk Mazowiecki; kolejne stroje bramkarzy — Avia Świdnik, Podhale Nowy Targ,
-// Rekord Bielsko-Biała, Sokół Kleczew, Olimpia Grudziądz. Te komplety zostają z barw klubu (MODEL).
+// Rekord Bielsko-Biała, Sokół Kleczew, Olimpia Grudziądz. Te komplety zostają z barw klubu (MODEL). Przejrzane też mecze pucharowe i sparingi: Wisła Płock z Unią, Puszczą i Łęczną, Zagłębie–Miedź, Górnik–Odra, Znicz–Cracovia.
 
 /** Stan kompletu w rejestrze:
  *  - "2026/27" — prawdziwy komplet tego sezonu potwierdzony w źródle;
