@@ -4,6 +4,9 @@
 // MODEL: częstości (engine/przepisyIfab: NA_MECZ, POWODY_ZOLTEJ) — takich statystyk nikt nie publikuje. O tym, czy do czegoś dojdzie, decyduje to, co dzieje się z piłką i ludźmi na boisku.
 import { predkosc, R } from "../../../../src/ui/mecz3d/rdzen/pilka";
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, rampa, um, type Cialo, type Strona } from "./model";
+import { gwizdekZaPodanie } from "./podanieDoBramkarza";
+import { czekaNaPiasek, gwizdekStrefy } from "./strefaWolnego";
+import { krokProtestu } from "./protest";
 import type { StanMeczu, Zaw } from "./stan";
 
 /** powody kartek — dokładnie te zdania, po których raport meczu i komisja rozpoznają przewinienie (engine/przepisyIfab/sytuacje) */
@@ -11,8 +14,11 @@ export const POWOD = {
   dogso: "pozbawienie rywala realnej szansy na bramkę", dogsoKarny: "pozbawienie szansy na bramkę przy próbie gry piłką (w polu karnym — żółta)", ostre: "ostre wejście zagrażające zdrowiu rywala", brutalny: "brutalny faul",
   obiecujaca: "faul taktyczny — zatrzymanie obiecującej akcji", zTylu: "faul od tyłu", nierozwazny: "nierozważny atak na rywala", uporczywe: "uporczywe przewinienia", odleglosc: "niezachowanie odległości przy stałym fragmencie",
   symulacja: "symulowanie", reka: "zagranie ręką przerywające obiecującą akcję", rekaDogso: "zagranie ręką pozbawiające realnej szansy na bramkę", koszulka: "zdjęcie koszulki przy celebracji gola", wejscie: "wejście na boisko bez zgody sędziego", odepchniecie: "odepchnięcie rywala po gwizdku", uderzenie: "uderzenie rywala",
+  protesty: "okazywanie niezadowolenia słowem lub czynem", slowa: "obraźliwe lub obelżywe słowa", naCzas: "opóźnianie wznowienia gry",
 } as const;
 /** kartka, której nie pokazuje się w chwili przewinienia */ export interface DoKartki { z: Zaw; kartka: 1 | 2; powod: string; /** zapisał ją już silnik meczu (koszulka po golu) — na boisku tylko ją widać */ zapisana?: boolean }
+/** Czy wolno dać mu żółtą. W meczu z zapisu ligi (hala, plaża) tylko wtedy, gdy drużyna ma jeszcze kartkę w zapisie, a on nie ma żadnej: druga to czerwona, a czerwone są z zapisu (gra/kartkiLigi.ts). */
+export const wolnoZolta = (g: StanMeczu, z: Zaw): boolean => !g.scen || (g.zolteLigi[z.sd] > 0 && !z.zolte);
 const dys = (g: StanMeczu) => (g.mala ?? "11") as "11" | "futsal" | "plaza";
 
 /** Liczby dyscyplin: [rywale od piłki przy rzucie sędziowskim, ręka przy bloku: szansa poza polem i we własnym polu, ile z nich to przewinienie poza polem i w polu, symulowanie na jeden nieudany odbiór, sędzia każe grać dalej zamiast kartki, za blisko przy wolnym (na jeden rzut wolny), wznawiający zapomina się i dotyka piłki drugi raz (na jedną taką okazję), przypadkowa ręka atakującego pod bramką (na przyjęcie na wysokości rąk), faul w ataku bez gwizdka (na odbiór na połowie rywala), odwet kolegi faulowanego (na faul)] */
@@ -77,7 +83,7 @@ function poSedzim(g: StanMeczu): boolean {
 // ——— drugi kontakt wznawiającego ———
 const sam = (g: StanMeczu, z: Zaw) => { const q = g.zWzn; return q && q.kto === z && q.typ !== "rekaBr" && q.typ !== "sedziowski" /* po rzucie sędziowskim wolno prowadzić dalej */ && g.ost === z && g.tKop === q.t ? q : null; };
 /** Kto wznawiał, nie może zagrać piłki drugi raz, zanim dotknie jej ktoś inny (Przepisy 8 i 13–17), więc ją odpuszcza. SI zapomina się rzadko; graczowi gra w tym pomaga zawsze. */
-export function musiOdpuscic(g: StanMeczu, z: Zaw): boolean { const q = sam(g, z); if (!q || g.t - q.t < 0.1) return false; q.zapomni ??= !g.palec(z) && g.los.szansa(NA[dys(g)].zapomni); return !q.zapomni; }
+export function musiOdpuscic(g: StanMeczu, z: Zaw): boolean { if (g.strefa && czekaNaPiasek(g, z)) return true; const q = sam(g, z); if (!q || g.t - q.t < 0.1) return false; q.zapomni ??= !g.palec(z) && g.los.szansa(NA[dys(g)].zapomni); return !q.zapomni; }
 /** Woła silnik, zanim zapisze dotknięcie piłki. */
 export function dotykaPonownie(g: StanMeczu, z: Zaw): void { const q = sam(g, z); if (q && g.faza === "gra" && !g.seria && g.t - q.t > 0.25) g.drugi = z; }
 function drugiKontakt(g: StanMeczu, z: Zaw): boolean {
@@ -110,7 +116,7 @@ export function faulAtakujacego(g: StanMeczu, z: Zaw, o: Zaw): boolean {
 /** Przepis 12: po minięciu obrońcy atakujący kładzie się bez kontaktu. Sędzia daje kartkę i wolny pośredni (plaża: z własnej połowy — wolny ze środka boiska) albo pokazuje, żeby grać dalej. Zwraca, czy był upadek. */
 export function symuluje(g: StanMeczu, o: Zaw, z: Zaw): boolean {
   const T = NA[dys(g)], k = g.dr[o.sd].kier, [x, y] = o.c.p; if (g.seria || g.palec(o) || o.br || x * k < (g.mala ? -HX : HX * 0.35) || !g.los.szansa(T.udaje * (g.wPolu(x, y, z.sd) ? 2.5 : 1))) return false; g.upadek(o, 2.3);
-  if (g.los.szansa(T.puszcza) || (g.scen && g.zolteLigi[o.sd] <= 0) /* kartki w hali i na plaży są tylko te z zapisu ligi */) { g.licz("~symulowanie: gramy dalej"); g.zd.push({ r: "udaje", kto: o, ofiara: z }); return true; } o.zolte++; const kk: 1 | 2 = o.zolte > 1 ? 2 : 1, srodek = g.mala === "plaza" && x * k < 0; g.licz("~symulowanie: kartka"); g.zd.push({ r: "faul", kto: o, ofiara: z, kartka: kk, karny: false, x, z: y, rodzaj: "symulacja", powod: POWOD.symulacja, posredni: g.mala !== "plaza", ...(srodek ? { zeSrodka: true } : {}) }, { r: "gwizdek" });
+  if (g.los.szansa(T.puszcza) || !wolnoZolta(g, o)) { g.licz("~symulowanie: gramy dalej"); g.zd.push({ r: "udaje", kto: o, ofiara: z }); return true; } o.zolte++; const kk: 1 | 2 = o.zolte > 1 ? 2 : 1, srodek = g.mala === "plaza" && x * k < 0; g.licz("~symulowanie: kartka"); g.zd.push({ r: "faul", kto: o, ofiara: z, kartka: kk, karny: false, x, z: y, rodzaj: "symulacja", powod: POWOD.symulacja, posredni: g.mala !== "plaza", ...(srodek ? { zeSrodka: true } : {}) }, { r: "gwizdek" });
   g.przerwa("wolny", z.sd, srodek ? 0 : kl(x, -HX + 1, HX - 1), srodek ? 0 : kl(y, -HZ + 0.6, HZ - 0.6), 2.4, g.mala !== "plaza"); if (kk === 2) g.wyklucz(o); return true;
 }
 
@@ -119,6 +125,14 @@ export function symuluje(g: StanMeczu, o: Zaw, z: Zaw): boolean {
 export function zaWczesnie(g: StanMeczu, z: Zaw): void {
   const [x, , y] = g.b.p, r = (1 - z.sd) as Strona, kk: 1 | 2 = ++z.zolte > 1 ? 2 : 1, gra = g.faza === "gra", srodek = g.mala === "plaza" && x * g.dr[z.sd].kier < 0, o = g.najblizszy(x, y, r).z ?? g.na(r)[0]; g.licz("~zmiennik za wcześnie"); if (!gra || !o) { g.zd.push({ r: "kartka", kto: z, kartka: kk, powod: POWOD.wejscie }); if (kk === 2) g.wyklucz(z); return; }
   g.zd.push({ r: "faul", kto: z, ofiara: o, kartka: kk, karny: false, x, z: y, rodzaj: "wejscie", powod: POWOD.wejscie, posredni: g.mala !== "plaza", ...(srodek ? { zeSrodka: true } : {}) }, { r: "gwizdek" }); g.przerwa("wolny", r, srodek ? 0 : kl(x, -HX + 1, HX - 1), srodek ? 0 : kl(y, -HZ + 0.6, HZ - 0.6), 2.4, g.mala !== "plaza"); if (kk === 2) g.wyklucz(z);
+}
+/** Przepis 3.8 (IFAB 2026/27): kto musi czekać na zgodę sędziego, a wraca bez niej, dostaje żółtą. Wpłynął na grę — wolny bezpośredni z tego miejsca (we własnym polu karnym karny); nie wpłynął — pośredni z miejsca piłki. Korzyść rywala ma pierwszeństwo. */
+function krokBezZgody(g: StanMeczu): boolean {
+  const q = g.bezZgody; if (!q) return false; const z = q.z, [bx, , by] = g.b.p, r = (1 - z.sd) as Strona; if (z.poza) { g.bezZgody = null; return false; } const kartka = (): 1 | 2 => (++z.zolte > 1 ? 2 : 1);
+  if (g.faza !== "gra") { if (g.faza === "stop") { g.bezZgody = null; const kk = kartka(); g.zd.push({ r: "kartka", kto: z, kartka: kk, powod: POWOD.wejscie }); if (g.nast) g.nast.czas = Math.max(g.nast.czas, 2.4); if (kk === 2) g.wyklucz(z); } return false; }
+  const d = g.odl(z, bx, by), wplywa = g.wl === z || g.trzyma === z || (g.ost === z && g.t - q.od > 0.2) || (d < 2.5 && g.wl?.sd === r), ile = g.t - q.od; if (!wplywa && (ile < 2.4 || (g.wl?.sd === r && Math.abs(bx - HX * g.dr[r].kier) < 25 && ile < 8))) return false;
+  const o = g.najblizszy(bx, by, r).z ?? g.na(r)[0]; if (!o) return false; g.bezZgody = null; const kk = kartka(), x = wplywa ? z.c.p[0] : bx, y = wplywa ? z.c.p[1] : by, karny = wplywa && g.wPolu(x, y, z.sd); g.licz(`~powrót bez zgody: ${wplywa ? "wpływ na grę" : "bez wpływu"}`);
+  g.zd.push({ r: "faul", kto: z, ofiara: o, kartka: kk, karny, x, z: y, rodzaj: "bezZgody", powod: POWOD.wejscie, ...(wplywa ? {} : { posredni: true }) }, { r: "gwizdek" }); g.przerwa(karny ? "karny" : "wolny", r, karny ? -g.dr[z.sd].kier * (HX - KARNY) : kl(x, -HX + 1, HX - 1), karny ? 0 : kl(y, -HZ + 0.6, HZ - 0.6), 2.4, !wplywa); if (kk === 2) g.wyklucz(z); return true;
 }
 /** spód dźwigarów hali [m]; wpisuje obraz, gdy hala już stoi (obraz/hale.ts). MODEL dla testów bez obrazu: 8,5 m */ export const SUFIT = { wys: 8.5 };
 /** Futsal, Przepis 9.3: piłka trafiła w sufit — wrzut nogą dla rywali drużyny, która ostatnia jej dotknęła, z linii bocznej najbliżej tego miejsca. */
@@ -166,12 +180,13 @@ export function odwet(g: StanMeczu, z: Zaw, o: Zaw, ostry: boolean): void {
 }
 function krokOdwetu(g: StanMeczu): void {
   const q = g.odwet, n = g.nast; if (!q || !n) return; const a = q.kto, b = q.komu, dx = a.c.p[0] - b.c.p[0], dy = a.c.p[1] - b.c.p[1], d = H(dx, dy) || 1; if (q.t > 0) { g.cele.set(a.id, [b.c.p[0] + (dx / d) * 0.55, b.c.p[1] + (dy / d) * 0.55]); a.pil = 0.8; }
-  if (q.t > 0 && g.tFazy >= q.t) { q.t = -1; if (q.cel) g.cele.set(a.id, q.cel); if (q.kartka === 1) a.zolte++; if (d < 1.6) { b.c.v[0] -= (dx / d) * 1.5; b.c.v[1] -= (dy / d) * 1.5; } const kk: 1 | 2 = q.kartka === 2 || a.zolte > 1 ? 2 : 1; n.czas = Math.max(n.czas, g.tFazy + 3); g.zd.push({ r: "kartka", kto: a, kartka: kk, powod: q.kartka === 2 && a.zolte < 2 ? POWOD.uderzenie : POWOD.odepchniecie }); if (kk === 2) g.wyklucz(a); }
+  if (q.t > 0 && g.tFazy >= q.t) { q.t = -1; if (q.cel) g.cele.set(a.id, q.cel); if (q.kartka === 1 && !wolnoZolta(g, a)) return; if (q.kartka === 1) a.zolte++; if (d < 1.6) { b.c.v[0] -= (dx / d) * 1.5; b.c.v[1] -= (dy / d) * 1.5; } const kk: 1 | 2 = q.kartka === 2 || a.zolte > 1 ? 2 : 1; n.czas = Math.max(n.czas, g.tFazy + 3); g.zd.push({ r: "kartka", kto: a, kartka: kk, powod: q.kartka === 2 && a.zolte < 2 ? POWOD.uderzenie : POWOD.odepchniecie }); if (kk === 2) g.wyklucz(a); }
 }
 
 /** Jeden krok przepisów: silnik woła go po ruchu piłki. Zwraca, czy był gwizdek. */
 export function krokPrzepisow(g: StanMeczu): boolean {
-  if (g.faza === "stop") { krokBlisko(g); krokOdwetu(g); return false; } g.odwet = null; if (g.faza !== "gra" || g.seria) { g.drugi = null; return false; } if (g.rzutS && g.ost && g.ost !== g.rzutS) g.rzutS = null;
+  if (g.bezZgody && krokBezZgody(g)) return true;
+  if (g.faza === "stop") { g.rekaOdKolegi = [false, false]; g.zlePodanie = null; krokBlisko(g); krokOdwetu(g); if (g.protest) krokProtestu(g); return false; } g.protest = null; if (g.zlePodanie && gwizdekZaPodanie(g)) return true; if (g.zleStrefa && gwizdekStrefy(g)) return true; g.odwet = null; if (g.faza !== "gra" || g.seria) { g.drugi = null; return false; } if (g.rzutS && g.ost && g.ost !== g.rzutS) g.rzutS = null;
   { const w = g.wl, q = w && !g.drugi ? sam(g, w) : null; if (q && g.t - q.t > 0.3) g.drugi = w; } /* zagrał i poprowadził sam */
   if (g.drugi) { const z = g.drugi; g.drugi = null; if (drugiKontakt(g, z)) return true; } return sufit(g) || poSedzim(g);
 }

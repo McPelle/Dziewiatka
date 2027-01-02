@@ -13,6 +13,7 @@ import { protokolMeczuFP } from "../../../src/engine/futsalPlaza/skladyFP";
 import { ocenaDyscypliny } from "../../../src/engine/futsalPlaza/kategorieMMP";
 import type { HalaSceny } from "../../../src/ui/mecz3d/mostFP";
 import type { LosKarnego } from "../silnik/gra/stan";
+import { krotszyMecz } from "./krotszyMecz";
 import { poOstatniejScenie } from "../silnik/obraz/koniecSceny";
 
 export interface RzutSerii { sd: 0 | 1; los: LosKarnego; kto?: string }
@@ -21,7 +22,7 @@ export interface Rozstrzygniecie {
   /** części dogrywki [min] i gole w niej: chwila [s od początku dogrywki] i drużyna */ dogrywka: { czesci: number[]; gole: { t: number; sd: 0 | 1 }[] } | null;
   karne: RzutSerii[]; /** wynik pierwszego meczu pary, od strony gospodarzy tego meczu */ pierwszy?: [number, number];
 }
-export type MeczZRozstrzygnieciem = MeczFP & { roz3d?: Rozstrzygniecie };
+export type MeczZRozstrzygnieciem = MeczFP & { roz3d?: Rozstrzygniecie; /** krótszy mecz młodzieży w hali: ile minut ma czas gry (krotszyMecz.ts) */ minut3d?: number };
 /** Minuta z rzutem karnym serii. */
 export type MinutaRozstrzygniecia = MinutaFP & { karny?: RzutSerii & { nr: number; pierwszy: boolean; /** po tym rzucie jest po meczu: kto wygrał */ ostatni: 0 | 1 | null } };
 
@@ -46,8 +47,8 @@ export function seriaKarnych(x: number, y: number, los: () => number, p = los() 
 }
 
 /** Przebieg meczu z zapisanego wyniku; null — mecz bez dogrywki i karnych. `pierwszy` — wynik pierwszego meczu pary od strony gospodarzy tego meczu. */
-export function rozstrzygnij(klucz: string, dysc: Dyscyplina, m: { ga: number; gb: number; dogr?: boolean; karne?: [number, number] }, pierwszy?: [number, number]): Rozstrzygniecie | null {
-  if (!m.dogr && !m.karne) return null; const fut = dysc === "futsal", los = losyMeczu(`roz|${klucz}`), minut = fut ? 40 : 36, okresy = fut ? 2 : 3; let czas: [number, number] = [m.ga, m.gb], dogrywka: Rozstrzygniecie["dogrywka"] = null;
+export function rozstrzygnij(klucz: string, dysc: Dyscyplina, m: { ga: number; gb: number; dogr?: boolean; karne?: [number, number] }, pierwszy?: [number, number], minut = dysc === "futsal" ? 40 : 36): Rozstrzygniecie | null {
+  if (!m.dogr && !m.karne) return null; const fut = dysc === "futsal", los = losyMeczu(`roz|${klucz}`), okresy = fut ? 2 : 3; let czas: [number, number] = [m.ga, m.gb], dogrywka: Rozstrzygniecie["dogrywka"] = null;
   if (m.dogr) {
     const czesci = ROZSTRZYGNIECIE[dysc].dogrywka, dl = czesci.reduce((a, b) => a + b, 0), d = pierwszy ? pierwszy[1] - pierwszy[0] : 0; // dogrywka jest po remisie w parze meczów
     let b = Math.max(0, Math.min(m.gb, m.ga - d)), a = Math.max(0, b + d); const lam = ((fut ? 3 : 4) * dl) / minut; if (a > 0 && b > 0 && a <= m.ga && los() < (m.karne ? (lam * lam) / (1 + lam * lam) : (lam * lam) / 2)) { a--; b--; } a = Math.min(a, m.ga); czas = [a, b];
@@ -63,7 +64,7 @@ function wykonawcy(s: StanGry, L: LigaFP, m: MeczFP, R: Rozstrzygniecie) {
 }
 /** Mecz do sceny: gole tylko z czasu gry (tyle rozkłada relacja), a dogrywka i karne w `roz3d`. Mecz bez rozstrzygnięcia wraca bez zmian. */
 export function zRozstrzygnieciem(s: StanGry, L: LigaFP, kol: number, m: MeczFP): MeczZRozstrzygnieciem {
-  const q = m as MeczZRozstrzygnieciem & { dogr?: boolean; pierwszy?: [number, number] }; if (q.roz3d || m.wo) return q; const roz = rozstrzygnij(`${L.key}|${kol}|${m.a}|${m.b}`, L.dysc, { ga: m.ga, gb: m.gb, dogr: q.dogr ?? (m.roz === "dogr" || (m.roz === "karne" && L.dysc === "plaza")), karne: m.karne }, q.pierwszy); if (!roz) return q;
+  const q = m as MeczZRozstrzygnieciem & { dogr?: boolean; pierwszy?: [number, number] }; if (q.roz3d || m.wo) return q; const roz = rozstrzygnij(`${L.key}|${kol}|${m.a}|${m.b}`, L.dysc, { ga: m.ga, gb: m.gb, dogr: q.dogr ?? (m.roz === "dogr" || (m.roz === "karne" && L.dysc === "plaza")), karne: m.karne }, q.pierwszy, q.minut3d); if (!roz) return q;
   try { wykonawcy(s, L, m, roz); } catch { /* bez protokołu strzelają zawodnicy z boiska */ } return { ...m, ga: roz.czas[0], gb: roz.czas[1], roz: m.karne ? "karne" : "dogr", roz3d: roz };
 }
 
@@ -91,7 +92,7 @@ function minutaDodatkowa(R: Rozstrzygniecie, z: HalaSceny["zrodlo"], min: number
 
 /** Źródło sceny przedłużone o dogrywkę i karne; mecz bez rozstrzygnięcia — bez zmian. */
 export function halaZRozstrzygnieciem(m: MeczFP, h: HalaSceny): HalaSceny {
-  const R = (m as MeczZRozstrzygnieciem).roz3d, z = { ...h.zrodlo, zolte: m.zolte, fauleLigi: m.fa }; if (!R) return { ...h, zrodlo: z }; let przed: MinutaFP | null = null;
+  h = krotszyMecz(h, (m as MeczZRozstrzygnieciem).minut3d); const R = (m as MeczZRozstrzygnieciem).roz3d, z = { ...h.zrodlo, zolte: m.zolte, fauleLigi: m.fa }; if (!R) return { ...h, zrodlo: z }; let przed: MinutaFP | null = null;
   return { ...h, zrodlo: { ...z, dlugosc: dlugoscMeczu(R), roz3d: R, minuta: (min: number) => { const w = min < R.minut ? (z.minuta(min) as MinutaFP) : minutaDodatkowa(R, z, min, (przed ??= z.minuta(R.minut - 1) as MinutaFP)); if (min < R.minut) przed = w; return w; } } as HalaSceny["zrodlo"] };
 }
 export const rozstrzygniecieZrodla = (z: unknown): Rozstrzygniecie | undefined => (z as { roz3d?: Rozstrzygniecie } | undefined)?.roz3d;
@@ -113,10 +114,11 @@ export function statystykiZBoiska(dysc: Dyscyplina, etap: "przerwa" | "koniec", 
   return { naglowek: etap === "koniec" ? "STATYSTYKI MECZU" : dysc === "futsal" ? "STATYSTYKI · 1. POŁOWA" : `STATYSTYKI · PO ${okres}. TERCJI`, wiersze: [{ etykieta: "POSIADANIE PIŁKI", dom: `${p}%`, gosc: `${100 - p}%`, udzial: S.pos }, w("STRZAŁY", S.strz), w("STRZAŁY CELNE", S.cel), w("STRZAŁY ZABLOKOWANE", S.bloki), w("SŁUPKI I POPRZECZKI", S.slupki), w("RZUTY ROŻNE", S.rozne), w("FAULE", S.faule), ...(S.zolte[0] + S.zolte[1] ? [w("ŻÓŁTE KARTKI", S.zolte)] : []), ...(S.czerwone[0] + S.czerwone[1] ? [w("CZERWONE KARTKI", S.czerwone)] : [])] };
 }
 /** Okres i zegar na belce w minucie `min` meczu: czas do końca okresu odliczany co sekundę, jak na tablicy hali; w serii karnych wynik rzutów. */
-export function belkaMeczu(dysc: Dyscyplina, R: Rozstrzygniecie | undefined, min: number): { okres: string; czas: string } | null {
-  const okr = dysc === "futsal" ? 20 : 12, m = Math.max(0, min), C = R ? chwilaMeczu(R, m) : ({ co: "gra" } as const); if (C.co === "karne") return { okres: "karne", czas: `${seriaNaZywo.w[0]}:${seriaNaZywo.w[1]}` };
+/** Okresy krótszego meczu w kształcie okresyFP; null — zwykły mecz. */ export const okresyMeczu = (m: MeczFP): { dl: number; n: number } | null => { const q = (m as MeczZRozstrzygnieciem).minut3d; return q ? { dl: q / 2, n: 2 } : null; };
+export function belkaMeczu(dysc: Dyscyplina, R: Rozstrzygniecie | undefined, min: number, okr = dysc === "futsal" ? 20 : 12): { okres: string; czas: string } | null {
+  const m = Math.max(0, min), C = R ? chwilaMeczu(R, m) : ({ co: "gra" } as const); if (C.co === "karne") return { okres: "karne", czas: `${seriaNaZywo.w[0]}:${seriaNaZywo.w[1]}` };
   const nr = C.co === "gra" ? Math.min(dysc === "futsal" ? 1 : 2, Math.floor(m / okr)) : C.czesc, dl = C.co === "gra" ? okr : R!.dogrywka!.czesci[C.czesc], od = C.co === "gra" ? nr * okr : R!.minut + R!.dogrywka!.czesci.slice(0, C.czesc).reduce((a, b) => a + b, 0), zg = zegarBoiska.s?.(); if (zg === undefined) return C.co === "gra" ? null : { okres: "dogrywka", czas: `${C.zostalo}:00` };
   const zost = Math.ceil(Math.max(1, Math.min(dl * 60, dl * 60 - (zg - od * 60)))); return { okres: C.co === "gra" ? `${nr + 1}. ${dysc === "futsal" ? "połowa" : "tercja"}` : R!.dogrywka!.czesci.length > 1 ? `dogrywka ${nr + 1}` : "dogrywka", czas: `${Math.floor(zost / 60)}:${String(zost % 60).padStart(2, "0")}` };
 }
 export const wSerii = (m: MeczFP, min: number) => { const R = (m as MeczZRozstrzygnieciem).roz3d; return !!R && chwilaMeczu(R, min).co === "karne"; };
-export const belkaTV = <T extends { okres: string; czas: string }>(dysc: Dyscyplina, m: MeczFP, min: number, t: T): T => ({ ...t, ...(dysc === "futsal" && zegarBoiska.s && zegarBoiska.akum ? { faule: zegarBoiska.akum() } : {}), ...(belkaMeczu(dysc, (m as MeczZRozstrzygnieciem).roz3d, min) ?? {}) });
+export const belkaTV = <T extends { okres: string; czas: string }>(dysc: Dyscyplina, m: MeczFP, min: number, t: T): T => ({ ...t, ...(dysc === "futsal" && zegarBoiska.s && zegarBoiska.akum ? { faule: zegarBoiska.akum() } : {}), ...(belkaMeczu(dysc, (m as MeczZRozstrzygnieciem).roz3d, min, okresyMeczu(m)?.dl) ?? {}) });

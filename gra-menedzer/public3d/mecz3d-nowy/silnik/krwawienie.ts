@@ -14,8 +14,9 @@ import type { KadrPrzerwy, Przerwy } from "./przerwy";
 type V = [number, number, number];
 /** Czasy scenki [s]: dojście sędziego do decyzji, opatrzenie rany, zmiana koszulki (świeża od `ubrany`), najkrótsze czekanie i znak sędziego. */
 const T = { znak: 0.9, opatrunek: 3.6, koszulka: 2.8, ubrany: 1.45, czeka: 1.2, wejscie: 0.8 };
-export type FazaKrwi = "gra" | "znak" | "idzie" | "opatrunek" | "koszulka" | "czeka" | "wraca";
-export interface Krwawiacy { z: Zaw; /** rana z silnika ligi; null — samo opatrzenie po przerwaniu gry */ rana: string | null; faza: FazaKrwi; t: number; miejsce: P2; /** liga pozwala już wrócić */ moze: boolean; od0: number }
+export type FazaKrwi = "gra" | "znak" | "idzie" | "opatrunek" | "koszulka" | "czeka" | "wraca" | /** wrócił bez znaku sędziego: gra go na boisku aż do gwizdka */ "wbiegl";
+/** MODEL: na jedno opatrzenie — wraca, nie czekając na sędziego (Przepis 3.8; w zapisie ligi to ok. 1% żółtych) */ const BEZ_ZGODY = 0.03;
+export interface Krwawiacy { z: Zaw; /** rana z silnika ligi; null — samo opatrzenie po przerwaniu gry */ rana: string | null; faza: FazaKrwi; t: number; miejsce: P2; /** liga pozwala już wrócić */ moze: boolean; od0: number; /** rozstrzygnięte: czy wbiegnie bez zgody */ wbiega?: boolean }
 
 export class Krwawienie {
   readonly lista = new Map<string, Krwawiacy>(); /** opatrzeni i przebrani: od tej chwili scena rysuje czysty strój i opatrunek */ readonly przebrani = new Set<string>();
@@ -32,16 +33,19 @@ export class Krwawienie {
   krok(dt: number) {
     const od = this.od, g = od.g; for (const [id, q] of this.lista) {
       const z = q.z, c = z.c, m = q.miejsce, ile = od.t - q.t, dalej = (f: FazaKrwi) => { q.faza = f; q.t = od.t; };
+      if (q.faza === "wbiegl") continue;
       if (q.faza === "gra") { const stoi = g.faza === "stop" || (g.faza === "wznowienie" && !g.wzn?.rozb && g.wzn?.kto !== z); if ((stoi || (ile > 7 && g.wl !== z && g.adresat !== z) || ile > 14) && !g.seria && g.trzyma !== z) { this.P.wylacz(z); dalej("znak"); this.znakSedziego(c.p, "opuszcza boisko", 1.8); if (stoi) this.ujecie(q); } continue; }
       if (q.faza === "znak") { c.celV = 0; if (ile > T.znak) { dalej("idzie"); this.medyk(q); } }
       else if (q.faza === "idzie") { const d = H(m[0] - c.p[0], m[1] - c.p[1]); c.cel = [m[0], m[1]]; c.celV = d < 0.35 ? 0 : d < 3 ? 1.9 : 4.7; if (d < 0.5 && H(c.v[0], c.v[1]) < 0.6) dalej("opatrunek"); }
       else { c.cel = [m[0], m[1]]; c.celV = 0; const kx = -c.p[0], ky = -c.p[1], n = H(kx, ky) || 1, co = Math.min(1, 5 * dt); c.h = [c.h[0] + (kx / n - c.h[0]) * co, c.h[1] + (ky / n - c.h[1]) * co]; const hn = H(c.h[0], c.h[1]) || 1; c.h = [c.h[0] / hn, c.h[1] / hn];
         if (q.faza === "opatrunek") { if (ile > T.opatrunek) dalej(q.rana ? "koszulka" : "czeka"); } else if (q.faza === "koszulka") { if (ile > T.ubrany) this.przebrani.add(id); if (ile > T.koszulka) dalej("czeka"); }
-        else if (q.faza === "czeka") { if (q.moze && ile > T.czeka && !g.seria && g.faza !== "gol") { dalej("wraca"); this.znakSedziego(c.p, "pozwala wrócić", 1.7); } }
+        else if (q.faza === "czeka") { if (q.moze && ile > T.czeka && !g.seria && g.faza !== "gol") { dalej("wraca"); this.znakSedziego(c.p, "pozwala wrócić", 1.7); } else if (!q.moze && ile > 2.5 && g.faza === "gra" && !od.o.mala && !g.bezZgody && !g.palec(z) && !z.zolte /* z żółtą na koncie nikt nie ryzykuje */ && (q.wbiega ??= g.los.szansa(BEZ_ZGODY))) { q.wbiega = false; dalej("wbiegl"); z.poza = false; z.stun = 0; z.a = null; g.bezZgody = { z, od: g.t }; continue; } }
         else if (ile > T.wejscie) { this.lista.delete(id); z.poza = false; z.stun = 0; continue; } }
       krokCiala(c, dt); const v = H(c.v[0], c.v[1]); z.fk = (z.fk + (v * dt) / dlKroku(v, z.wzrost)) % 1;
     }
   }
+  /** Po gwizdku za powrót bez zgody: sędzia odsyła go za linię, tam czeka na znak. */
+  cofnij(id: string) { const q = this.lista.get(id); if (!q || q.faza !== "wbiegl") return; this.P.wylacz(q.z); q.faza = "idzie"; q.t = this.od.t; }
   /** Sędzia główny zwraca się do zawodnika i wskazuje ręką. */
   private znakSedziego(gdzie: P2, zadanie: string, ile: number) { const S = this.od.sedziowie.get("S"), t = this.od.t; if (!S) return; this.P.prowadzSedziego("S", { do: t + ile, i: { id: "S", ruch: { cel: [S.p[0], S.p[1]], v: 0, patrz: [gdzie[0], gdzie[1]], chod: "stoi" }, zadanie, gest: { klip: "sedziaWskazanie", od: t + 0.15, do: t + ile } } as IntencjaSedziego }); }
   /** Medyk biegnie wzdłuż linii do strefy i opatruje; po wszystkim wraca na ławkę. */

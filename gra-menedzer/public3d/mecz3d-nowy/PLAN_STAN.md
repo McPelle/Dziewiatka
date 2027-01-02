@@ -148,3 +148,12 @@ Twarze prawdziwych osób (etap T) robi sesja grafiki.
 - **Przerwa, gdy murawa jest zajęta** (środki pirotechniczne albo osoba spoza gry na boisku; tylko 11 na 11): zdarzenie z miejscem `{x, z}` i promieniem. Sędzia gwiżdże, piłka jest martwa, zawodnicy odchodzą poza promień, bramkarz odsuwa się, jeśli to jego pole karne; sygnał „murawa czysta” od modułu kibiców; wznowienie rzutem sędziowskim (Przepis 8, przed budową sprawdzić aktualny tekst; piłka w polu karnym → bramkarz drużyny broniącej). Zegar, doliczanie i kary liczy już `m.przerwaRac` w silniku minutowym — podpiąć się pod nie, nie liczyć drugi raz.
 - **Lustro parkietu co druga klatka.** `oszczedneOdbicie` liczy przebiegi, a nie klatki. Scena hali rysuje się dwa razy na klatkę (mały podgląd i obraz), więc odbicie odświeża się w każdej klatce zamiast w co drugiej (zmierzone: 32 przebiegi lustra w 32 klatkach). Liczyć po numerze klatki; oszczędność ok. 280 wywołań i 0,7 mln trójkątów w co drugiej klatce.
 - Reszta treningu (ćwiczenia poza stałymi fragmentami), pełna tkanina koszulki, film z kamery zawodnika.
+
+## Zapisane na 2.5.0
+- **Rzut karny w czasie gry w hali i na plaży (Przepisy 12.1 i 14), pierwszy punkt 2.5.0.** Dziś karny z faulu na boisku może wpaść tylko wtedy, gdy drużyna ma jeszcze gola w zapisie ligi, a `zaleglyGol` czasem gwiżdże karnego po to, żeby dogonić wynik.
+  1. Silnik ligi (`engine/futsalPlaza/liga.ts`, `minutaFP.ts`): osobny los z liczbą karnych meczu, minutą, drużyną i tym, czy wpadł. Gole z karnych są częścią goli już zapisanych, więc wyniki i tabele się nie zmieniają. Częstość i skuteczność z danych turniejowych, a gdy ich nie ma, MODEL z podanym powodem.
+  2. Most (`podlaczenie/most2.ts`): minuta z karnym trafia do boiska tak samo jak czerwona kartka, z kilkuminutowym wyprzedzeniem, żeby właściwe osoby były na boisku.
+  3. Boisko: obrońca fauluje we własnym polu przy najbliższym odbiorze (ten sam mechanizm co `kartkiLigi.ts`, tylko we własnym polu). Rzut ma z góry znany los (gol, obrona, obok) jak w serii karnych; kopnięcie i obronę pokazuje ten sam kod.
+  4. `zaleglyGol` przestaje gwizdać karne dla wyniku. Zaległego gola zdobywa zwykłą akcją.
+  5. Stała próba: w każdym meczu karnych na boisku tyle, ile w zapisie, ten sam los i strzelec; gole na mecz bez zmian (±3%).
+- **Czerwona jako skutek sytuacji** (pozbawienie szansy na gola, brutalny faul, także bramkarz) i dwie czerwone w jednym meczu: razem z karnymi, bo korzysta z tego samego zapisu minut.

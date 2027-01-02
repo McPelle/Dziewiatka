@@ -234,7 +234,8 @@ export const LATY = {
     { opis: "minuty dogrywki i karnych", szukaj: "  return { hala, dyscyplina: { ...profil,", zamien: "  return { hala: halaZRozstrzygnieciem(m, hala), dyscyplina: { ...profil," },
   ],
   "src/ui/futsalPlaza/transmisjaFP.ts": [
-    { opis: "napisy i belka dogrywki: import", szukaj: 'import type { StanGry } from "../../engine/types";', zamien: `import type { StanGry } from "../../engine/types";\nimport { belkaTV, napisPoOkresie, statystykiZBoiska, wSerii } from ${JSON.stringify(ROZSTRZYGNIECIE)};` },
+    { opis: "napisy i belka dogrywki: import", szukaj: 'import type { StanGry } from "../../engine/types";', zamien: `import type { StanGry } from "../../engine/types";\nimport { belkaTV, napisPoOkresie, okresyMeczu, statystykiZBoiska, wSerii } from ${JSON.stringify(ROZSTRZYGNIECIE)};` },
+    { opis: "krótszy mecz młodzieży: długość połowy na belce", szukaj: "const o = okresyFP(t.L.dysc); this.dl = o.dl;", zamien: "const o = okresyMeczu(t.m) ?? okresyFP(t.L.dysc); this.dl = o.dl;" },
     { opis: "napis po czasie gry i po części dogrywki", szukaj: '  napisOkresu(okres: number) { return this.t.L.dysc === "futsal" ?', zamien: '  napisOkresu(okres: number) { return napisPoOkresie(this.t.m, okres) ?? this.t.L.dysc === "futsal" ?' },
     { opis: "gol z serii karnych nie zmienia wyniku meczu", szukaj: '    const j = z.strona === "dom" ? 0 : 1; this.wynik[j] =', zamien: '    if (wSerii(this.t.m, this.min)) return null;\n    const j = z.strona === "dom" ? 0 : 1; this.wynik[j] =' },
     { opis: "statystyki z boiska: rożne, zablokowane, słupki, żółte, posiadanie", szukaj: '    if (this.p.statystyki === "brak") return null;', zamien: '    if (this.p.statystyki === "brak") return null; const zywe = statystykiZBoiska(this.t.L.dysc, etap, this.okres); if (zywe) return zywe;' },

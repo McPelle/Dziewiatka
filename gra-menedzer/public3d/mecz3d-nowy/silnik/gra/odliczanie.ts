@@ -20,12 +20,15 @@ export function odlicza(g: StanMeczu): Odlicza | null {
   return { od: g.t - z.trzymaOd, ile: g.mala ? 4 : 8, sd: z.sd, kto: z, wzn: false };
 }
 
+/** Rzut wolny pośredni we własnym polu karnym (hala): z linii pola, najbliżej miejsca przewinienia (Przepis 13). `sd` — drużyna winna. */
+export function zLiniiPola(g: StanMeczu, sd: Strona, x: number, z: number): [number, number] { const kw = g.dr[sd].kier; return -kw * x > HX - POLE_KARNE && Math.abs(z) < BZ + POLE_KARNE ? [-kw * (HX - POLE_KARNE), z] : [x, z]; }
+
 /** Czas minął: gwizdek i piłka dla rywala. */
 export function zaDlugo(g: StanMeczu, q: Odlicza) {
   const r = (1 - q.sd) as Strona, w = q.wzn ? g.wzn : null, plaza = g.mala === "plaza", kw = g.dr[q.sd].kier; let typ: RodzajWzn = "wolny", x = 0, z = 0, posredni = false;
   if (!g.mala) { typ = w?.typ === "aut" ? "aut" : "rozny"; if (w?.typ === "aut") { x = w.x; z = w.z; } else { x = -kw * (HX - 0.25); z = znak(q.kto.c.p[1] || 1) * (HZ - 0.25); } }
   else if (w?.typ === "aut") { typ = "aut"; x = w.x; z = w.z; } else if (w?.typ === "rozny") { typ = "odBramki"; x = znak(w.x) * (HX - 2); z = znak(w.z) * 0.8; }
   else if (plaza) { if (w && w.typ !== "odBramki" && w.x * kw > 0) { x = w.x; z = w.z; } } // reszta: wolny ze środka boiska
-  else { posredni = true; const px = w && w.typ !== "odBramki" ? w.x : q.kto.c.p[0], pz = w && w.typ !== "odBramki" ? w.z : q.kto.c.p[1]; x = kl(px, -HX + 0.5, HX - 0.5); z = kl(pz, -HZ + 0.4, HZ - 0.4); if (-kw * x > HX - POLE_KARNE && Math.abs(z) < BZ + POLE_KARNE) x = -kw * (HX - POLE_KARNE); } // we własnym polu karnym — z jego linii
+  else { posredni = true; const px = w && w.typ !== "odBramki" ? w.x : q.kto.c.p[0], pz = w && w.typ !== "odBramki" ? w.z : q.kto.c.p[1]; [x, z] = zLiniiPola(g, q.sd, kl(px, -HX + 0.5, HX - 0.5), kl(pz, -HZ + 0.4, HZ - 0.4)); }
   g.licz(`~${q.ile} s`); g.zd.push({ r: "osiem", kto: q.kto, ile: q.ile, po: typ }, { r: "gwizdek" }); if (typ === "rozny") g.dr[r].st.rozne++; g.przerwa(typ, r, x, z, typ === "wolny" ? 1.4 : 1.2); if (posredni && g.nast) g.nast.posredni = true;
 }

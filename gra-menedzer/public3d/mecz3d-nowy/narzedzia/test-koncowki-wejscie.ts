@@ -2,6 +2,7 @@
 // Przepisy: IFAB 7.4 i 14.1; Futsal Laws of the Game 2025/26, 7; Beach Soccer Laws of the Game 2024/25, 7 i 13. Uruchamia: test-koncowki.mjs.
 import { Los } from "../silnik/gra/model";
 import { OdgrywaczGra, type OpcjeGry } from "../silnik/odgrywaczGra";
+import { zacznij } from "../silnik/gra/protest";
 import { ustawDyscypline } from "../../../src/ui/mecz3d/rdzen/stale";
 import { noweCialo } from "../../../src/ui/mecz3d/rdzen/ciala";
 export type D = "11" | "futsal" | "plaza"; type Str = 0 | 1;
@@ -105,7 +106,7 @@ export function sprawy(d: D, ile: number): { opis: string; n: number; dobrze: nu
     { opis: "bez VAR: gol po faulu w ataku zostaje", max: 40, zrob: (g, sd, od) => { Object.assign(od.o, { varMeczu: () => false }); g.jestVar = false; const z = g.na(sd).find((q: G) => !q.br); g.ost = z; g.golSporny(sd, { co: "faul", z, o: g.na(1 - sd)[1], x: 20, y: 6, t: g.t }); }, po: (g, sd, _od, h) => (g.dr[sd].gole === h.gole[sd] + 1 ? "" : "gol niepoliczony") },
     { opis: "VAR: karny sprawdzony i utrzymany", max: 40, zrob: (g, sd) => { const { z, o } = pole(g, sd), w = los(g, 0.5); g.faul(z, o, false); w(); }, po: (_g, sd, _od, h) => (h.typ.includes(`karny${1 - sd}`) ? "" : `brak karnego: ${h.typ}`) },
     { opis: "VAR: karny odwołany przy monitorze", max: 45, zrob: (g, sd) => { const { z, o } = pole(g, sd), w = los(g, 0.3), sz = g.los.szansa; g.los.szansa = () => false; /* bez kartki */ g.faul(z, o, false); g.los.szansa = sz; w(); }, po: (_g, sd, _od, h) => (h.typ.includes(`sedziowski${sd}`) && !h.fazy.includes("gol") ? "" : `po przeglądzie ${h.typ}`) },
-    { opis: "VAR: karny przyznany po przeglądzie", max: 60, zrob: (g, sd) => { const { z, o } = pole(g, sd), w = los(g, 0.1); g.faul(z, o, false); w(); }, po: (_g, sd, _od, h) => (h.typ.includes(`karny${1 - sd}`) ? "" : `karny nie przyznany: ${h.typ}`) },
+    { opis: "VAR: karny przyznany po przeglądzie", max: 60, zrob: (g, sd) => { const { z, o } = pole(g, sd), w = los(g, 0.1); g.faul(z, o, false); w(); }, po: (_g, sd, _od, h) => (h.typ.includes(`karny${1 - sd}`) || h.typ.includes(`srodek${sd}`) /* zanim gra stanęła, poszkodowani strzelili gola: karnego już nie trzeba */ ? "" : `karny nie przyznany: ${h.typ}`) },
   ] : [];
   L.push({ opis: "żółta za zdjętą koszulkę", max: 40, zrob: (g, sd, od) => { const z = g.na(sd).find((q: G) => !q.br); g.ost = z;
     if (d === "11") Object.assign(od.o, { koszulka: () => true }); else { /* hala i plaża: żółtą bierze z zapisu ligi, a o radości decyduje skrót z ziarna meczu — szuka ziarna, przy którym ten strzelec zdejmuje koszulkę */ g.zolteLigi = [3, 3]; const w = [g.dr[0].gole + (sd ? 0 : 1), g.dr[1].gole + (sd ? 1 : 0)]; for (let i = 0; i < 2000; i++) { (od.o as { ziarno: string }).ziarno = `k${i}`; if (hash(`k${i}|koszulka|${z.id}|${w[0]}:${w[1]}`) % 50 === 0) break; } }
@@ -117,6 +118,14 @@ export function sprawy(d: D, ile: number): { opis: string; n: number; dobrze: nu
   L.push({ opis: "rzut sędziowski: sędzia podnosi i upuszcza piłkę", max: 24, zrob: (g, sd, od) => { Object.assign(od.o, { aiSedziow: () => ({ intencje: [{ id: "S", zadanie: "", ruch: { cel: [g.b.p[0] + 6, 8], v: 3, patrz: [g.b.p[0], g.b.p[2]], chod: "trucht" } }] }) }); od.sedziowie.set("S", noweCialo("S", 0, false, { masa: 78, wzrost: 181, szyb: 60, przysp: 60, zwin: 60, sila: 60, rown: 60, wytrz: 70, skocz: 50 } as never, [sd ? 11 : -6, 7])); g.__r = { wys: 0, blisko: 99, sedzia: 99, spadla: false, przed: false, kto: "" }; g.przerwa("sedziowski", sd, d === "11" ? 2 : 1, 4, 1.7); },
     krok: (g, od) => { const q = g.__r, w = g.faza === "wznowienie" && g.wzn?.typ === "sedziowski" ? g.wzn : null, S = od.sedziowie.get("S")!; if (w) { const y = g.b.p[1]; q.wys = Math.max(q.wys, y); if (q.wys > 0.9 && !q.spadla && y < q.wys - 0.06) { q.sedzia = Math.min(q.sedzia, Math.hypot(S.p[0] - w.x, S.p[1] - w.z)); for (const z of g.zaw) if (!z.poza && z !== w.kto) { const r = Math.hypot(z.c.p[0] - w.x, z.c.p[1] - w.z); if (r < q.blisko) { q.blisko = r; q.kto = z.id; } } } if (q.wys > 0.9 && y < 0.15) q.spadla = true; } else if (q.wys && !q.gra && g.faza === "gra") { q.gra = true; q.przed = !q.spadla; } },
     po: (g, sd, _od, h) => { const q = g.__r, min = d === "11" ? 3.6 : 1.7; return !h.typ.includes(`sedziowski${sd}`) ? `wznowienie ${h.typ}` : q.wys < 0.95 ? `piłka najwyżej ${q.wys.toFixed(2)} m: sędzia jej nie podniósł` : q.przed ? "zagrana, zanim dotknęła podłoża" : q.sedzia > 0.75 ? `sędzia ${q.sedzia.toFixed(1)} m od piłki` : q.blisko < min ? `${q.kto} tylko ${q.blisko.toFixed(1)} m od piłki` : ""; } });
+  /* protesty, słowa, odkopnięta piłka (gra/protest.ts): kartka w przerwie, potem to samo wznowienie z tego samego miejsca */
+  for (const [rodzaj, kol, powod] of [["protest", "zolta", "niezadowolenia"], ["slowa", "czerwona", "obraźliwe"], ["naCzas", "zolta", "opóźnianie"]] as const) L.push({ opis: `Przepis 12: ${{ protest: "protest u sędziego", slowa: "obraźliwe słowa", naCzas: "odkopnięta piłka" }[rodzaj]}`, max: 34, zrob: (g, sd) => { if (g.scen) g.zolteLigi = [2, 2]; const z = g.na(sd).find((q: G) => !q.br)!; z.zolte = 0; z.a = null; z.stun = 0; z.c.p = [1.5, 3]; g.b.p = [0.5, 0.11, 2.4]; g.b.v = [0, 0, 0]; g.przerwa("wolny", 1 - sd, 0.5, 2.4, 1.2); zacznij(g as never, z as never, rodzaj); g.__p = { z, daleko: 0, x: 0.5, y: 2.4 }; },
+    krok: (g) => { if (g.faza === "stop") g.__p.daleko = Math.max(g.__p.daleko, Math.hypot(g.b.p[0] - 0.5, g.b.p[2] - 2.4)); else if (g.wzn && !g.__p.w) g.__p.w = [g.wzn.x, g.wzn.z]; },
+    po: (g, sd, _od, h) => { const q = g.__p; return !h.kartki.some((k) => k.startsWith(kol)) || !h.kartki.some((k) => k.includes(powod)) ? `kartki: ${h.kartki.join(", ") || "brak"}` : !h.typ.includes(`wolny${1 - sd}`) ? `wznowienie ${h.typ}` : rodzaj === "slowa" && !q.z.poza ? "ukarany gra dalej" : rodzaj === "naCzas" && q.daleko < 2 ? `piłka tylko ${q.daleko.toFixed(1)} m dalej` : !q.w || Math.hypot(q.w[0] - 0.5, q.w[1] - 2.4) > 1.2 ? `wznowienie z innego miejsca (${q.w?.map((v: number) => v.toFixed(1))})` : ""; } });
+  /* Przepis 3.8: powrót na boisko bez zgody sędziego */
+  if (d === "11") for (const wplywa of [true, false]) L.push({ opis: `3.8: powrót bez zgody, ${wplywa ? "wpływ na grę" : "bez wpływu"}`, max: 40, zrob: (g, sd) => { const z = g.na(sd).find((q: G) => !q.br)!, o = g.na(1 - sd).find((q: G) => !q.br)!; z.zolte = 0; z.a = null; z.stun = 0; o.c.p = [0, 0]; g.b.p = [0.3, 0.11, 0]; g.b.v = [0, 0, 0]; g.wl = o; z.c.p = wplywa ? [1.2, 0.8] : [-30, 33]; if (!wplywa) { g.ster = null; } g.bezZgody = { z, od: g.t }; g.__b = z; }, po: (g, sd, _od, h) => (h.kartki.some((k) => k.includes("bez zgody")) && h.typ.includes(`wolny${1 - sd}`) ? "" : `kartki ${h.kartki.join(", ") || "brak"}, wznowienie ${h.typ}`) });
+  /* Przepis 5.3 w hali i na plaży: uraz w grze — pomoc na boisku, rzut sędziowski, poszkodowany za linią i z powrotem dopiero po wznowieniu (bez zmiennika) */
+  if (d !== "11") L.push({ opis: "5.3: uraz, opatrzenie i rzut sędziowski", max: 60, zrob: (g, sd, od) => { const z = g.na(sd).find((q: G) => !q.br && q !== g.wl)!; z.a = null; z.stun = 0; g.__u = { z, lezal: false, zaLinia: false, wWznowieniu: false }; (od as unknown as { urazMala(z: G): void }).urazMala(z); }, krok: (g) => { const q = g.__u; if (q.z.a?.r === "upadek") q.lezal = true; if (q.z.poza) q.zaLinia = true; }, po: (g, _sd, _od, h) => (!g.__u.lezal ? "nikt nie leżał" : !h.typ.some((t) => t.startsWith("sedziowski")) ? `wznowienie ${h.typ}` : "") });
   return L.map((q) => {
     const R = { opis: q.opis, n: 0, dobrze: 0, czas: 0, napisy: [] as string[], bledy: [] as string[] };
     for (let nr = 1; nr <= ile; nr++) {
@@ -128,6 +137,25 @@ export function sprawy(d: D, ile: number): { opis: string; n: number; dobrze: nu
     }
     return R;
   });
+}
+
+/** Czerwona z zapisu ligi w hali i na plaży (gra/kartkiLigi.ts), całe mecze: kartka wynika z faulu albo z protestów w przerwie, a nie znikąd; przy dwóch żółtych pierwsza jest wcześniej u tego samego zawodnika; nikt nie gra dalej z dwiema żółtymi; ukarany nie wraca (Przepisy 12 i 3.8). */
+export function kartkiLigi(d: "futsal" | "plaza", ile: number): { n: number; zFaulu: number; dwieZolte: number; czas: number; max: number; zolte: number; maZolte: number; bledy: string[] } {
+  type G = Record<string, any>;
+  const R = { n: 0, zFaulu: 0, dwieZolte: 0, czas: 0, max: 0, zolte: 0, maZolte: 0, bledy: [] as string[] }, MIN = d === "futsal" ? 40 : 36;
+  for (let nr = 1; nr <= ile; nr++) {
+    const { od, x } = mecz(d, nr, d === "futsal" ? 2.4 : 1.6), g = od.g as unknown as G, sd = (nr % 2) as Str, T0 = 6 + ((nr * 7) % (MIN - 11)), los = new Los(nr * 13 + 5), ma: [number, number] = [1 + (nr % 4), 2], kto = `${sd}-${1 + (nr % 4)}`, bl = (t: string) => R.bledy.push(`nr ${nr}: ${t}`), K: { id: string; kol: string; druga: boolean; t: number }[] = []; R.n++; R.maZolte += ma[0] + ma[1];
+    Object.assign(od.o.mala!, { zolte: ma, czerwonaWkrotce: () => (x.m.min < T0 && x.m.min >= T0 - 12 ? { id: kto, min: T0 } : null) }); const P = od.przerwy as unknown as G, kart = P.kartka.bind(P); P.kartka = (k: G, kol: string, druga: boolean) => { K.push({ id: k.id, kol, druga: !!druga, t: od.t }); return kart(k, kol, druga); }; let tCz = -1, tR = -1, faul = false, wrocil = false;
+    for (let min = 1; min <= MIN; min++) {
+      x.okr = d === "futsal" ? (min > 20 ? 2 : 1) : Math.ceil(min / 12); x.m.polowa = Math.min(2, x.okr); x.m.min = min; const gol = los.n() < 0.13 ? (los.n() < 0.5 ? 0 : 1) : -1; if (min === T0) tCz = od.t;
+      od.minuta({ ...(wej(`kl${nr}|${min}`, [gol === 0 ? 1 : 0, gol === 1 ? 1 : 0]) as object), kartki: min === T0 ? [{ kto: sd, typ: "czerwona", id: kto }] : [] } as never);
+      for (let n = 0; n < 60 * 120; n++) { od.krok(DT); od.zdarzenia.length = 0; for (const e of (od as unknown as { zapis: G[] }).zapis) if (e.kartka === "czerwona" && e.kto === kto && !e.licz) { e.licz = true; faul = e.r === "faul"; } if (tR < 0 && K.some((k) => k.kol === "czerwona")) tR = od.t; if (tR > 0 && od.t - tR > 12 && g.po.get(kto) && !g.po.get(kto).poza) wrocil = true; if (od.gotowa) break; }
+    }
+    const moje = K.filter((k) => k.id === kto), cz = K.filter((k) => k.kol === "czerwona"), licz: Record<string, number> = {}; for (const k of K) if (k.kol === "zolta") { R.zolte++; if ((licz[k.id] = (licz[k.id] ?? 0) + 1) > 1) bl(`${k.id}: dwie żółte bez czerwonej`); }
+    if (cz.length !== 1 || cz[0].id !== kto) bl(`czerwone: ${cz.map((k) => k.id).join(", ") || "brak"} (miał dostać ${kto} w ${T0}. min)`); else { if (cz[0].druga !== moje.some((k) => k.kol === "zolta")) bl(`druga żółta: pokazana ${cz[0].druga}, a pierwsza ${moje.some((k) => k.kol === "zolta")}`); if (cz[0].druga) R.dwieZolte++; if (faul) R.zFaulu++; const cs = tR - tCz; R.czas += cs; R.max = Math.max(R.max, cs); if (cs > 45) bl(`czerwona dopiero po ${cs.toFixed(0)} s`); }
+    if (wrocil) bl("ukarany wrócił na boisko"); for (const s of [0, 1] as const) { const n = K.filter((k) => k.kol === "zolta" && k.id.startsWith(`${s}-`)).length; if (n > ma[s]) bl(`drużyna ${s}: ${n} żółtych, w zapisie ${ma[s]}`); }
+  }
+  return R;
 }
 
 /** Zmiana w 75. minucie przy prowadzeniu: schodzący nie mieści się w 10 s, zmiennik wchodzi w pierwszej przerwie po minucie gry od wznowienia (Przepis 3.3 od 2026/27). Dla porównania zwykła zmiana. */

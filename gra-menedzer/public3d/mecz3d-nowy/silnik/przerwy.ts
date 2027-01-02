@@ -150,15 +150,16 @@ export class Przerwy {
   }
 
   // ——— kartka ———
-  kartka(z: Zaw, kolor: "zolta" | "czerwona") {
-    const od = this.od, g = od.g, S = od.sedziowie.get("S"), c = z.c, t = od.t, t1 = t + 0.95, czerw = kolor === "czerwona"; z.stun = Math.max(z.stun, czerw ? 9 : 4.4); c.celV = 0; if (g.nast) g.nast.czas = Math.max(g.nast.czas, czerw ? 5.9 : 4.3); if (czerw) this.zejdz(z, 2.3, 3.9); if (!S) return; let ux = 1, uz = 0, s = 1;
-    this.ujecia.push({ od: t1, do: t1 + 2, wejscie: () => { // sędzia staje dwa kroki od ukaranego, od strony środka boiska; kamera zza ramienia zawodnika
-      const n = H(c.p[0], c.p[1]) || 1; ux = -c.p[0] / n; uz = -c.p[1] / n; c.v = [0, 0]; const cel: P2 = [c.p[0] + ux * 1.9, c.p[1] + uz * 1.9]; this.przestaw("S", S, [cel[0] + ux * 0.6, cel[1] + uz * 0.6], [-ux, -uz]); this.sedzia.set("S", { do: t1 + 3.2, i: { id: "S", ruch: { cel, v: 1.3, patrz: [c.p[0], c.p[1]], chod: "marsz" }, zadanie: "pokazuje kartkę", gest: { klip: "sedziaKartka", od: t1 + 0.05, do: t1 + 2.6, kartka: kolor } } as IntencjaSedziego }); c.h = [ux, uz]; z.nrC = (z.nrC ?? 0) + 1;
+  /** `druga`: druga żółta w meczu — sędzia pokazuje żółtą i zaraz potem czerwoną (Przepis 12). */
+  kartka(z: Zaw, kolor: "zolta" | "czerwona", druga = false) {
+    const od = this.od, g = od.g, S = od.sedziowie.get("S"), c = z.c, t = od.t, t1 = t + 0.95, czerw = kolor === "czerwona", dwie = czerw && druga, dl = dwie ? 1.6 : 0; if (dwie) this.napis = { tekst: "DRUGA ŻÓŁTA · CZERWONA KARTKA", od: t + 0.9, do: t + 4.6 }; z.stun = Math.max(z.stun, czerw ? 9 + dl : 4.4); c.celV = 0; if (g.nast) g.nast.czas = Math.max(g.nast.czas, czerw ? 5.9 + dl : 4.3); if (czerw) this.zejdz(z, 2.3, 3.9 + dl); if (!S) return; const gest = (od2: number, do2: number, kk: "zolta" | "czerwona") => ({ klip: "sedziaKartka", od: od2, do: do2, kartka: kk }), g1 = gest(t1 + 0.05, dwie ? t1 + 1.5 : t1 + 2.6, dwie ? "zolta" : kolor), g2 = gest(t1 + 1.66, t1 + 4.2, "czerwona"); let ux = 1, uz = 0, s = 1;
+    this.ujecia.push({ od: t1, do: t1 + 2 + dl, wejscie: () => { // sędzia staje dwa kroki od ukaranego, od strony środka boiska; kamera zza ramienia zawodnika
+      const n = H(c.p[0], c.p[1]) || 1; ux = -c.p[0] / n; uz = -c.p[1] / n; c.v = [0, 0]; const cel: P2 = [c.p[0] + ux * 1.9, c.p[1] + uz * 1.9]; this.przestaw("S", S, [cel[0] + ux * 0.6, cel[1] + uz * 0.6], [-ux, -uz]); this.sedzia.set("S", { do: t1 + 3.2 + dl, i: { id: "S", ruch: { cel, v: 1.3, patrz: [c.p[0], c.p[1]], chod: "marsz" }, zadanie: "pokazuje kartkę", get gest() { return dwie && od.t > t1 + 1.58 ? g2 : g1; } } as IntencjaSedziego }); c.h = [ux, uz]; z.nrC = (z.nrC ?? 0) + 1;
       const zasl = (k: number) => g.zaw.filter((q) => { if (q === z || q.poza) return false; const x = q.c.p[0] - c.p[0] - ux, y = q.c.p[1] - c.p[1] - uz, w = (-x * uz + y * ux) * k, b = Math.abs(x * ux + y * uz); return w > 0.3 && w < 5 && b < 2; }).length; s = zasl(1) > zasl(-1) ? -1 : 1; },
       kadr: () => ({ poz: [c.p[0] - ux * 2.7 - uz * s * 2.2, 1.6, c.p[1] - uz * 2.7 + ux * s * 2.2], cel: [c.p[0] + ux * 2 + uz * s * 0.1, 1.58, c.p[1] + uz * 2 - ux * s * 0.1], fov: 19 }) }); /* zza ramienia ukaranego: sędzia i kartka przodem do kamery (z boku było widać tylko jej krawędź) */
     // z sędzią rozmawia tylko kapitan (wytyczne IFAB): podchodzi po kartce, reszta zostaje z daleka
     const kap = this.rozmowca(z.sd); if (kap && kap !== z && !kap.poza && !kap.br && g.odl(kap, c.p[0], c.p[1]) < 45) { const n = H(c.p[0], c.p[1]) || 1; g.aktorzy.set(kap.id, { x: c.p[0] - (c.p[0] / n) * 3.4 + 1.1, y: c.p[1] - (c.p[1] / n) * 3.4, v: 3.4, patrz: [c.p[0] - (c.p[0] / n) * 1.9, c.p[1] - (c.p[1] / n) * 1.9] }); od.ustawGest(kap.id, "trenerZlosc", t + 3.4, t + 5); }
-    this.mina("frustracja", z); this.pozy.set(z.id, { poza: "trenerZlosc", od: t1 + 1.4, do: t1 + 3.1 }); this.twarz(z, 2.95, czerw ? 2.7 : 1.3, 13);
+    this.mina("frustracja", z); this.pozy.set(z.id, { poza: "trenerZlosc", od: t1 + 1.4 + dl, do: t1 + 3.1 + dl }); this.twarz(z, 2.95 + dl, czerw ? 2.7 : 1.3, 13);
   }
 
   // ——— kontuzja ———
@@ -262,7 +263,7 @@ export class Przerwy {
   }
   private wracajcie() { const g = this.od.g; this.poPiciu = -1; this.mowia = null; this.bidony.clear(); for (const z of g.zaw) { if (z.poza) continue; const c = g.cele.get(z.id), q = this.stali.get(z.id); if (c) this.przestawZ(z, c, [g.nast?.x ?? 0, g.nast?.z ?? 0]); else if (q) this.przestawZ(z, [q[0], q[1]], [q[0] + q[2] * 5, q[1] + q[3] * 5]); } g.aktorzy.clear(); for (const sd of [0, 1] as const) { const T = this.od.ludzie.trener(sd); if (T) this.od.ludzie.zwolnij(T); } }
   /** Kto rozmawia z sędzią: kapitan, a gdy jest nim bramkarz albo go nie ma — najbardziej doświadczony z pola. */
-  private rozmowca(sd: 0 | 1): Zaw | undefined { const g = this.od.g, m = this.od.o.m, k = g.po.get((sd ? m.gosc : m.dom).opaska ?? ""); return k && !k.poza && !k.br ? k : g.na(sd).filter((z) => !z.br).sort((a, b) => b.u.przew - a.u.przew)[0]; }
+  /** kapitan albo ten, kto go zastępuje */ rozmowca(sd: 0 | 1): Zaw | undefined { const g = this.od.g, m = this.od.o.m, k = g.po.get((sd ? m.gosc : m.dom).opaska ?? ""); return k && !k.poza && !k.br ? k : g.na(sd).filter((z) => !z.br).sort((a, b) => b.u.przew - a.u.przew)[0]; }
   /** Sporna decyzja (karny bez kartki): z sędzią rozmawia tylko kapitan, reszta stoi co najmniej 4 m dalej (wytyczne IFAB). */
   kapitan(sd: 0 | 1) {
     const od = this.od, g = od.g, t = od.t, S = od.sedziowie.get("S"), kap = this.rozmowca(sd); if (!S || !kap || kap.poza || kap.br || g.odl(kap, S.p[0], S.p[1]) > 38 || !this.wlaczone) return; if (g.nast) g.nast.czas = Math.max(g.nast.czas, 4.9); const x = kap.c.p[0] - S.p[0], y = kap.c.p[1] - S.p[1], n = H(x, y) || 1, ux = x / n, uz = y / n; g.aktorzy.set(kap.id, { x: S.p[0] + ux * 1.35, y: S.p[1] + uz * 1.35, v: 5.4, patrz: [S.p[0], S.p[1]] });
