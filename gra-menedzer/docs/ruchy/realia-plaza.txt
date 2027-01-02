@@ -30,7 +30,8 @@ bidony-bramka | Bidony z wodą stoją za bramkami; bramkarz pije, gdy gra stoi |
 rowny-piasek | Piasek równany przed meczem i w przerwach | PLA1 | 3 | każdy | B | 2.4.0
 slady | Ślady stóp i dołki zostają do końca tercji i zmieniają toczenie piłki | PBS26 | cały mecz | każdy | U✓ | 2.4.0
 dwie-minuty | Po czerwonej dwie minuty w osłabieniu albo do gola | PLA3 | 0,2 | każdy | J | 2.3.0
-zmiana-locie | Zmiany w locie przez strefę | PLA3 | 30–60 | każdy | J | 2.3.0
+zmiana-locie | Zmiany w locie przez strefę przy środku; kto zszedł, siada na ławce i wraca | PLA3 | 30–60 | każdy | B✓ | 2.4.0
+narzutka | Zmiennik oddaje schodzącemu narzutkę i dopiero wchodzi | PLA3 | każda zmiana | każdy | B✓ | 2.4.0
 po-czasie | Wolny po czasie: gol liczy się też po odbiciu od słupka lub bramkarza | PLA13 | raz na kilka meczów | każdy | B | 2.5.0
 symulacja | Symulacja na własnej połowie: wolny ze środka | PLA12 | rzadko | każdy | B | 2.5.0
 karny | Karny bez punktu: 9 m, wyobrażony, piłka na kopczyku | PLA14 | 0,9 | każdy | U✓ | 2.4.0

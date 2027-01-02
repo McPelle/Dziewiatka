@@ -4,13 +4,13 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 
 | | 11 na 11 | Futsal | Plaża |
 |---|---|---|---|
-| razem na liście | 48 | 48 | 46 |
-| już w grze (zostaje) | 22 | 24 | 18 |
-| 2.4.0: nowe + urealnione | 9 + 8 | 8 + 9 | 12 + 12 |
+| razem na liście | 48 | 48 | 47 |
+| już w grze (zostaje) | 22 | 23 | 17 |
+| 2.4.0: nowe + urealnione | 9 + 8 | 9 + 9 | 14 + 12 |
 | 2.5.0: nowe + urealnione | 5 + 2 | 5 + 1 | 4 + 0 |
 | 2.6.0: nowe + urealnione | 1 + 0 | 0 + 0 | 0 + 0 |
 | 2.7.0: nowe + urealnione | 1 + 0 | 1 + 0 | 0 + 0 |
-| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 6 + 4 | 8 + 5 |
+| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 8 + 4 | 10 + 5 |
 
 ## 11 na 11
 
@@ -72,8 +72,8 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Sędzia odlicza cztery sekundy, unosząc kolejne palce | [FUT 13](#fut), [FUT 15](#fut) | każde wznowienie, ok. 160 | każdy | JEST | jest |
 | Po czterech sekundach piłkę dostaje rywal | [FUT 15](#fut) | 1–2 | każdy, częściej niższe ligi | JEST | jest |
 | Zmiennik oddaje narzutkę schodzącemu w strefie zmian i dopiero wchodzi | [FUT 3](#fut) | każda zmiana, 20–40 | każdy | NOWE, zrobione | 2.4.0 |
-| Zmiana bez przerwy w grze, tylko przez własną strefę | [FUT 3](#fut) | 20–40 | każdy | JEST | jest |
-| Po przerwie drużyny zamieniają się ławkami: każda siedzi przy połowie, której broni | [FUT 8](#fut) | 1 | każdy | BRAK | 2.4.0 |
+| Zmiana bez przerwy w grze, tylko przez własną strefę; kto zszedł, siada na ławce i po odpoczynku wraca | [FUT 3](#fut), [UNE](#une) | 20–40 | każdy | NOWE, zrobione | 2.4.0 |
+| Po przerwie drużyny zamieniają się ławkami: każda siedzi przy połowie, której broni | [FUT 8](#fut) | 1 | każdy | NOWE, zrobione | 2.4.0 |
 | Trener wymienia całą czwórkę albo trójkę naraz | [PFU 11](#pfu) | 4–10 | od I ligi | BRAK | 2.5.0 |
 | Zmiennik wbiega za wcześnie: żółta i pośredni | [FUT 3](#fut) | raz na wiele meczów | każdy | BRAK | 2.5.0 |
 | Po piątym faulu sygnał stolika i znak na stole | [FUT 6](#fut) | 0,5–1 | każdy | UREALNIONE, zrobione | 2.4.0 |
@@ -154,7 +154,8 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Piasek równany przed meczem i w przerwach | [PLA 1](#pla) | 3 | każdy | BRAK | 2.4.0 |
 | Ślady stóp i dołki zostają do końca tercji i zmieniają toczenie piłki | [PBS 26](#pbs) | cały mecz | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Po czerwonej dwie minuty w osłabieniu albo do gola | [PLA 3](#pla) | 0,2 | każdy | JEST | jest |
-| Zmiany w locie przez strefę | [PLA 3](#pla) | 30–60 | każdy | JEST | jest |
+| Zmiany w locie przez strefę przy środku; kto zszedł, siada na ławce i wraca | [PLA 3](#pla) | 30–60 | każdy | NOWE, zrobione | 2.4.0 |
+| Zmiennik oddaje schodzącemu narzutkę i dopiero wchodzi | [PLA 3](#pla) | każda zmiana | każdy | NOWE, zrobione | 2.4.0 |
 | Wolny po czasie: gol liczy się też po odbiciu od słupka lub bramkarza | [PLA 13](#pla) | raz na kilka meczów | każdy | BRAK | 2.5.0 |
 | Symulacja na własnej połowie: wolny ze środka | [PLA 12](#pla) | rzadko | każdy | BRAK | 2.5.0 |
 | Karny bez punktu: 9 m, wyobrażony, piłka na kopczyku | [PLA 14](#pla) | 0,9 | każdy | UREALNIONE, zrobione | 2.4.0 |
@@ -207,3 +208,4 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 - <a id="pzpn"></a>**PZPN** regulaminy rozgrywek PZPN (delegat meczowy i obserwator): https://www.pzpn.pl/federacja/dokumenty
 - <a id="spr"></a>**SPR** UEFA: zgoda na znikający spray sędziów (kreska muru i miejsce piłki, piana znika po ok. minucie): https://uefa.com/uefachampionsleague/news/0253-0d7fdd76e9aa-30a128a937cd-1000--vanishing-spray-paint-approved-for-uefa-games
 - <a id="ska"></a>**SKA** Jordet i in. 2020, Premier League: 0,44 spojrzenia na sekundę w ostatnich 10 s przed przyjęciem; najczęściej stoperzy i środkowi pomocnicy, rzadziej pod naciskiem: https://pmc.ncbi.nlm.nih.gov/articles/PMC7573254/
+- <a id="une"></a>**UNE** pomiar jednego meczu futsalu ligi stanowej São Paulo: ile minut naraz gra zawodnik (7,15 ± 2,39 i 9,49 ± 3,80 min), repozytorium UNESP: https://repositorio.unesp.br/items/f07c681a-c335-4670-89bd-24486d2ffe7a/full

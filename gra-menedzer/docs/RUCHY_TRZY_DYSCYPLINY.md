@@ -376,3 +376,4 @@ Ten sam rodzaj ruchu może być w każdej dyscyplinie. Różnią się częstośc
 - <a id="pzpn"></a>**PZPN** regulaminy rozgrywek PZPN (delegat meczowy i obserwator): https://www.pzpn.pl/federacja/dokumenty
 - <a id="spr"></a>**SPR** UEFA: zgoda na znikający spray sędziów (kreska muru i miejsce piłki, piana znika po ok. minucie): https://uefa.com/uefachampionsleague/news/0253-0d7fdd76e9aa-30a128a937cd-1000--vanishing-spray-paint-approved-for-uefa-games
 - <a id="ska"></a>**SKA** Jordet i in. 2020, Premier League: 0,44 spojrzenia na sekundę w ostatnich 10 s przed przyjęciem; najczęściej stoperzy i środkowi pomocnicy, rzadziej pod naciskiem: https://pmc.ncbi.nlm.nih.gov/articles/PMC7573254/
+- <a id="une"></a>**UNE** pomiar jednego meczu futsalu ligi stanowej São Paulo: ile minut naraz gra zawodnik (7,15 ± 2,39 i 9,49 ± 3,80 min), repozytorium UNESP: https://repositorio.unesp.br/items/f07c681a-c335-4670-89bd-24486d2ffe7a/full

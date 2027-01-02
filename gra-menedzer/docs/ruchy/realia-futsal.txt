@@ -1,8 +1,8 @@
 cztery-sekundy | Sędzia odlicza cztery sekundy, unosząc kolejne palce | FUT13, FUT15 | każde wznowienie, ok. 160 | każdy | J | 2.3.0
 cztery-strata | Po czterech sekundach piłkę dostaje rywal | FUT15 | 1–2 | każdy, częściej niższe ligi | J | 2.3.0
 narzutka | Zmiennik oddaje narzutkę schodzącemu w strefie zmian i dopiero wchodzi | FUT3 | każda zmiana, 20–40 | każdy | B✓ | 2.4.0
-zmiana-locie | Zmiana bez przerwy w grze, tylko przez własną strefę | FUT3 | 20–40 | każdy | J | 2.3.0
-zamiana-lawek | Po przerwie drużyny zamieniają się ławkami: każda siedzi przy połowie, której broni | FUT8 | 1 | każdy | B | 2.4.0
+zmiana-locie | Zmiana bez przerwy w grze, tylko przez własną strefę; kto zszedł, siada na ławce i po odpoczynku wraca | FUT3, UNE | 20–40 | każdy | B✓ | 2.4.0
+zamiana-lawek | Po przerwie drużyny zamieniają się ławkami: każda siedzi przy połowie, której broni | FUT8 | 1 | każdy | B✓ | 2.4.0
 kwartety | Trener wymienia całą czwórkę albo trójkę naraz | PFU11 | 4–10 | od I ligi | B | 2.5.0
 zla-zmiana | Zmiennik wbiega za wcześnie: żółta i pośredni | FUT3 | raz na wiele meczów | każdy | B | 2.5.0
 piec-fauli | Po piątym faulu sygnał stolika i znak na stole | FUT6 | 0,5–1 | każdy | U✓ | 2.4.0
