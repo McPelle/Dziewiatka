@@ -113,16 +113,17 @@ export class Figura {
     if (t > this.nastC) { this.nastC = t + (2.5 + 7 * this.los()) / this.tempo; this.ciezC = (this.los() - 0.5) * 2; } this.ciez += (this.ciezC - this.ciez) * (1 - Math.exp(-dt / 0.55)); const A = (praca ? 0.16 : 1) * (siedzi ? 0.5 : 1), f = this.faza;
     Z.uGl.value.set(this.gy * (praca ? 0.75 : 0.84), this.gp, -this.gy * 0.05 + 0.02 * Math.sin(t * 0.37 + f)); Z.uTu.value.set(this.gy * 0.16 * A, (0.012 * Math.sin(t * 0.43 * this.tempo + f) + 0.01 * this.ciez) * A, 0.03 * this.ciez * A); Z.uOd.value = 0.0035 * (1 + Math.sin(t * 1.7 * this.tempo + f));
   }
+  /** wysokość na ekranie w ostatniej klatce [px] */ px = 0;
   /** `skala` — ile pikseli ekranu ma osoba 1 m od kamery */
   klatka(x: number, y: number, z: number, ry: number, t: number, kam: THREE.Vector3, skala: number, siedzi = false) {
-    const d = Math.max(0.5, Math.hypot(x - kam.x, y + 0.9 - kam.y, z - kam.z)), px = skala / d, n = px >= (this.akt === 0 ? 44 : 55) ? 0 : 1; if (n !== this.akt) { this.akt = n; this.siatki.forEach((l, i) => l.forEach((m) => { m.visible = i === n; })); }
+    const d = Math.max(0.5, Math.hypot(x - kam.x, y + 0.9 - kam.y, z - kam.z)), px = (this.px = skala / d), n = px >= (this.akt === 0 ? 44 : 55) ? 0 : 1; if (n !== this.akt) { this.akt = n; this.siatki.forEach((l, i) => l.forEach((m) => { m.visible = i === n; })); }
     const a = this.faza, k = px > 24 ? (siedzi ? 0.45 : 1) * (this.jak === "praca" ? 0.3 : 1) : 0; if (px > 18) this.zyj(x, y, z, ry, t, siedzi); this.g.matrix.copy(M.compose(P3.set(x, y, z), Q.setFromEuler(E.set(0.007 * k * Math.sin(t * 0.9 + a), ry + 0.018 * k * Math.sin(t * 0.31 + a * 2.1), 0.009 * k * Math.sin(t * 0.57 + a * 1.3), "YXZ")), JEDEN)); this.g.matrixWorldNeedsUpdate = true;
   }
 }
 
 /** Co rysuje silnik meczu sam (silnik/obraz/ludzie3d.ts): kto z ławki jest teraz prawdziwą, ruszającą się postacią. */
 export const zywi: { rysuje: ((id: string) => boolean) | null; /** scena, której to dotyczy (jedna na raz) */ scena: THREE.Object3D | null } = { rysuje: null, scena: null };
-export interface DoPieczenia { i: number; w: WpisSylwetki; p: () => Postac | undefined; o: { siedzi?: boolean; foto?: boolean; idZaw?: string; sd?: "dom" | "gosc"; /** wysokość stóp: fotoreporter na klęczkach siedzi niżej niż na stołku */ y0?: number } }
+export interface DoPieczenia { i: number; w: WpisSylwetki; p: () => Postac | undefined; /** pełna postać tej samej osoby, gdy kamera podejdzie (podający) */ zywa?: () => Promise<Postac | undefined>; o: { siedzi?: boolean; foto?: boolean; idZaw?: string; sd?: "dom" | "gosc"; /** wysokość stóp: fotoreporter na klęczkach siedzi niżej niż na stołku */ y0?: number } }
 type Rodzaj = "lawka" | "grzeje" | "trener" | "podajacy" | "inny";
 const rodzajOsoby = (q: DoPieczenia): Rodzaj => (q.o.idZaw ? (q.w.siedzi ? "lawka" : "grzeje") : q.w.skala !== undefined ? "podajacy" : q.o.sd && !q.w.siedzi && Math.abs(q.w.x) === 9 ? "trener" : "inny");
 /** Czy osobą zajmuje się silnik meczu — wtedy otoczenie nie buduje jej drugi raz jako postaci ze szkieletem. */
@@ -145,7 +146,7 @@ function upozuj(p: Postac, q: DoPieczenia, nr: number) {
   if (q.o.foto) { ustawPozeZdjecia(p, "siedzi", f); rekiFotoreportera(p); fotoreporter(p); } else if (q.w.siedzi) ustawPozeZdjecia(p, SIEDZI[nr % 3], f); else { const l = STOI[rola]; ustawPozeZdjecia(p, l ? l[nr % l.length] : "stoi", f); if (rola === "operator") operator(p, nr, k); }
   p.g.updateMatrixWorld(true);
 }
-export interface Podajacy3D { trzyma: Upieczona; rzuca: Upieczona; stoi: Upieczona; /** środek trzymanej piłki: wysokość i wysunięcie przed ciało [m] */ pilka: [number, number] }
+export interface Podajacy3D { trzyma: Upieczona; rzuca: Upieczona; stoi: Upieczona; /** środek trzymanej piłki: wysokość i wysunięcie przed ciało [m] */ pilka: [number, number]; /** ta sama osoba jako pełna postać (podajacy3d.ts) */ zywa?: () => Promise<Postac | undefined> }
 /** Zastępca `sylwetkiOsob` w otoczeniu sceny: to samo API (miejsce, obrót, widoczność), a zamiast pionków — ludzie. */
 export class OsobyPieczone implements SylwetkiOsob {
   /** do prób: porównanie planów szczegółu obok siebie */ static readonly narzedzia = { upiecz: (p: Postac, a: 0 | 1 | 2, b: 0 | 1 | 2) => upiecz(p, [a, b]), Figura: (u: Upieczona) => new Figura(u) };
@@ -157,7 +158,7 @@ export class OsobyPieczone implements SylwetkiOsob {
     this.ilePodajacych = o.podajacy; this.n = wpisy.length; this.obiekt.name = "ludzie-upieczeni"; this.st = wpisy.map((w) => ({ x: w.x, y: w.y ?? 0, z: w.z, ry: w.ry, widoczna: true, siedzi: !!w.siedzi, f: null, r: "inny" })); let nr = 0;
     for (const q of lista) { const s = this.st[q.i], r = (s.r = rodzajOsoby(q)); s.id = q.o.idZaw; if (q.o.y0 !== undefined) s.y = q.o.y0; if (r === "trener" || r === "grzeje" || (r === "podajacy" && o.dzieci)) continue; this.kolejka.push({ ...q, nr: nr++ }); }
     if (o.dzieci && o.podajacy) { const D = o.dzieci, dzial = D.kto === "dzialacz", ile = o.podajacy < 4 ? Math.max(2, o.podajacy * 2) : 10, w: WpisSylwetki = { x: 0, z: 0, ry: 0, gora: "", dol: "", nogi: "", skala: D.skala };
-      for (let i = ile - 1; i >= 0; i--) { const id = `chlopiec-${D.klucz}-${i}`, dna = dnaTla("inna", D.klucz, 300 + i * 13), opis = (): Parameters<typeof postacZUbioru> => { const u = ubiorOsoby(dzial ? "dzialacz" : "podajacy", id, D.warunki); u.skala = D.skala * (dzial ? 1 : 0.94 + ((dna >>> 5) % 100) / 700); return [u, { dna, osoba: id, seed: 1300 + i, lekka: true, ...(dzial ? {} : { twarzOs: { seed: `podajacy:${id}`, dna, rola: "junior", wiek: 12 + (dna % 4), cechy: { zarost: 0 } } }) } as never, false]; }; this.kolejka.unshift({ i: -1, w, nr: i, o: {}, p: zKrokami(() => postacZUbioru(...opis()), async () => postacZUbioruKroki(...opis())) }); } }
+      for (let i = ile - 1; i >= 0; i--) { const id = `chlopiec-${D.klucz}-${i}`, dna = dnaTla("inna", D.klucz, 300 + i * 13), opis = (): Parameters<typeof postacZUbioru> => { const u = ubiorOsoby(dzial ? "dzialacz" : "podajacy", id, D.warunki); u.skala = D.skala * (dzial ? 1 : 0.94 + ((dna >>> 5) % 100) / 700); return [u, { dna, osoba: id, seed: 1300 + i, lekka: true, ...(dzial ? {} : { twarzOs: { seed: `podajacy:${id}`, dna, rola: "junior", wiek: 12 + (dna % 4), cechy: { zarost: 0 } } }) } as never, false]; }; this.kolejka.unshift({ i: -1, w, nr: i, o: {}, zywa: async () => { const [u, x, b] = opis(); return postacZUbioruKroki(u, { ...(x as object), lekka: false } as never, b); }, p: zKrokami(() => postacZUbioru(...opis()), async () => postacZUbioruKroki(...opis())) }); } }
     if (typeof window !== "undefined") (window as unknown as { __pieczone?: unknown }).__pieczone = this;
   }
   zostalo() { return this.kolejka.length; }
@@ -179,7 +180,7 @@ export class OsobyPieczone implements SylwetkiOsob {
   /** Poza i upieczenie gotowej postaci; po każdym `yield` wolno oddać ekran. */
   private *etapy(q: DoPieczenia & { nr: number }, p: Postac): Generator<void> {
     const s: (typeof this.st)[number] | undefined = this.st[q.i], glowa = () => { if ((q.w.skala ?? 1) < 0.95) p.rig?.kosci.head?.scale.setScalar(1.14); }; /* głowa nastolatka względem ciała */ this.sztuk++; yield;
-    if (!s || s.r === "podajacy") { const k = p.g.scale.y; p.g.traverse((x) => { if (x.name === "rekwizyt-pilka") x.visible = false; }); upozuj(p, q, q.nr); glowa(); yield; const stoi = upiecz(p); yield; if (!s) { const pilka = trzymaj(p, 1.06 * k, 0.24 * k); glowa(); yield; const trzyma = upiecz(p); yield; obie(p, 1.5 * k, 0.5 * k, 0.12); glowa(); this.podajacy.push({ stoi, trzyma, rzuca: upiecz(p), pilka }); } else { s.f = new Figura(stoi, q.nr * 1.7); this.obiekt.add(s.f.g); } }
+    if (!s || s.r === "podajacy") { const k = p.g.scale.y; p.g.traverse((x) => { if (x.name === "rekwizyt-pilka") x.visible = false; }); upozuj(p, q, q.nr); glowa(); yield; const stoi = upiecz(p); yield; if (!s) { const pilka = trzymaj(p, 1.06 * k, 0.24 * k); glowa(); yield; const trzyma = upiecz(p); yield; obie(p, 1.5 * k, 0.5 * k, 0.12); glowa(); this.podajacy.push({ stoi, trzyma, rzuca: upiecz(p), pilka, zywa: q.zywa }); } else { s.f = new Figura(stoi, q.nr * 1.7); this.obiekt.add(s.f.g); } }
     else { upozuj(p, q, q.nr); const rola = (p.g.userData.ubiorOsoby as { rola?: string } | undefined)?.rola ?? q.w.gora; yield; s.f = new Figura(upiecz(p), q.nr * 1.7, q.o.foto || /operator|foto/.test(rola) ? "praca" : /steward|ochrona|policj|porzadk|kordon/.test(rola) ? "tlum" : "pilka"); this.obiekt.add(s.f.g); }
   }
   ustaw(i: number, z: Partial<Pick<WpisSylwetki, "x" | "y" | "z" | "ry">> & { widoczna?: boolean }) { const s = this.st[i]; if (!s) return; if (z.x != null) s.x = z.x; if (z.y != null) s.y = z.y; if (z.z != null) s.z = z.z; if (z.ry != null) s.ry = z.ry; if (z.widoczna != null) s.widoczna = z.widoczna; }

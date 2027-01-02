@@ -6,6 +6,7 @@ import { H, HX, HZ, kl, type P2, type Strona } from "./gra/model";
 import type { OdgrywaczGra } from "./odgrywaczGra";
 import { naObraz, type UsciskOsoby } from "./podanieReki";
 import { sytuacjaMeczu } from "./ruch/czekanie";
+import { CZAS_REKAMI, pilkaWRekach } from "./ruch/rekami";
 import type { ZlecRuchu } from "./ruch/zlecenie";
 
 type V = [number, number, number];
@@ -15,7 +16,8 @@ export type StanLudzi = "stoi" | "siedzi" | "grzeje" | "scenka";
 export interface Czlowiek { id: string; sd: Strona; rola: "trener" | "rezerwowy"; c: Cialo; stan: StanLudzi; /** klip całego ciała */ poza: string | null; /** gest górą ciała (nogi idą dalej) */ gest: string | null; gestDo: number; fotel: number; cele: P2[]; v: number; patrz: P2 | null; dl: { l?: V; r?: V } | null; /** uścisk dłoni (układ obrazu) */ us?: UsciskOsoby | null; /** co robi, gdy dojdzie na miejsce (scenka) */ po?: string; /** następna decyzja */ do: number; /** numer cięcia (przestawiony) */ nrC: number; /** miejsce na ławce albo przy niej (układ obrazu) */ dom?: P2; /** asystent, fizjoterapeuta: nie grzeje się z rezerwowymi */ sztab?: boolean; /** wstaje z krzesła: od kiedy i który raz */ wst?: { od: number; nr: number } | null; /** idzie na swoje miejsce, żeby usiąść */ wraca?: boolean }
 /** Ktoś z ławki hali albo plaży: kto to i gdzie jest jego miejsce (z obiektu, układ obrazu). */
 export interface NaLawce { id: string; sd: Strona; rola: "trener" | "rezerwowy"; sztab?: boolean; x: number; z: number; siedzi: boolean }
-export interface Podajacy { x: number; z: number; kat: number; /** od kiedy znów ma piłkę */ od: number }
+export interface Podajacy { x: number; z: number; kat: number; /** od kiedy znów ma piłkę */ od: number; /** chwila, w której piłka wychodzi mu z rąk (ostatni rzut) i jak rzuca */ rzut?: number; jak?: "dolny" | "oburacz" | "bark"; lewa?: boolean; /** dokąd rzuca */ cel?: readonly [number, number]; /** obok niego leży następna piłka: po której stronie ciała */ zapas?: 1 | -1 | 0; /** następną po rzucie podnosi sam */ podniesie?: boolean }
+/** Gdzie przy nim leży zapasowa piłka: pół kroku przed nim i trochę w bok (MODEL: piłki rozłożone wokół boiska jak przy grze wieloma piłkami). */ export const zapasowa = (p: Podajacy, kat = p.kat): [number, number] => { const s = (p.zapas || 1) * 0.24, S = Math.sin(kat), C = Math.cos(kat); return [p.x + S * 0.4 + C * s, p.z + C * 0.4 - S * s]; };
 /** ile trwa wstanie z krzesła [s] */ const WSTAJE = 0.85, /** stopy siedzącego są przed krzesłem: o tyle przesuwa się miejsce osoby, gdy wstaje i siada [m] */ STOPY = 0.48;
 const CIALO = { masa: 78, wzrost: 180, szyb: 55, przysp: 50, zwin: 50, sila: 55, rown: 55, wytrz: 60, skocz: 40 };
 
@@ -59,7 +61,7 @@ export class Ludzie {
       if (q.gest && t > q.gestDo) q.gest = null; const k = q.cele[0]; if (k && !q.poza) { c.cel = [k[0], k[1]]; const d = H(k[0] - c.p[0], k[1] - c.p[1]); c.celV = d < 0.25 ? 0 : Math.min(q.v, 0.7 + d * 1.6); if (d < 0.35) { q.cele.shift(); if (!q.cele.length && q.po) { q.poza = q.po; q.po = undefined; } } } else c.celV = 0;
       krokCiala(c, dt); const v = H(c.v[0], c.v[1]); if (v < 0.6) { const p = q.patrz ?? [bx, bz], x = p[0] - c.p[0], y = p[1] - c.p[1], n = H(x, y); if (n > 0.3) obrocKu(c, x / n, y / n, Math.min(1, 5 * dt)); }
     }
-    for (const p of this.podajacy) { const w = Math.atan2(bx - p.x, bz - p.z), d = ((w - p.kat + Math.PI * 3) % (Math.PI * 2)) - Math.PI; p.kat += d * Math.min(1, 4 * dt); }
+    for (const p of this.podajacy) { if (p.rzut !== undefined && od.t < p.rzut + 0.7) continue; if (p.od > 1e8 && od.t > (p.rzut ?? 0) + 45) p.od = od.t; const w = Math.atan2(bx - p.x, bz - p.z), d = ((w - p.kat + Math.PI * 3) % (Math.PI * 2)) - Math.PI; p.kat += d * Math.min(1, 4 * dt); }
     if (this.podajacy.length) this.pilki();
   }
 
@@ -68,8 +70,10 @@ export class Ludzie {
   private pilki() {
     const od = this.od, g = od.g, t = od.t, f = od.f, n = g.nast; if (this.zgubiona && t > this.zgubiona.do) this.zgubiona = null;
     if (g.faza !== "stop" || !n) { if (this.lot && g.faza !== "stop") { this.lot = null; const p = this.ost; if (Math.abs(p[0]) > HX || Math.abs(p[2]) > HZ) this.zgubiona = { p: [...p], do: t + 9 }; } this.ost = [g.b.p[0] * f, g.b.p[1], g.b.p[2] * f]; return; }
-    this.ost = [g.b.p[0] * f, g.b.p[1], g.b.p[2] * f]; if (this.lot || !/^(aut|rozny|odBramki)$/.test(n.typ)) return; const zost = n.czas - g.tFazy, x = n.x * f, z = n.z * f; if (zost > 0.85 || this.juzRzucil === g.nrDotk) return;
-    let naj: Podajacy | null = null, d0 = 34; for (const p of this.podajacy) { if (t < p.od) continue; const d = H(p.x - x, p.z - z); if (d < d0) { d0 = d; naj = p; } } if (!naj) return; this.juzRzucil = g.nrDotk; naj.od = t + 11; naj.kat = Math.atan2(x - naj.x, z - naj.z); const T = Math.max(0.35, zost); this.lot = { a: [naj.x, 1.05, naj.z], b: [x, n.typ === "aut" ? 1.25 : 0.12, z], od: t, do: t + T };
+    this.ost = [g.b.p[0] * f, g.b.p[1], g.b.p[2] * f]; if (this.lot || !/^(aut|rozny|odBramki)$/.test(n.typ)) return; const zost = n.czas - g.tFazy, x = n.x * f, z = n.z * f; if (zost > 3.2 || this.juzRzucil === g.nrDotk) return;
+    let naj: Podajacy | null = null, d0 = 34; for (const p of this.podajacy) { if (t < p.od) continue; const d = H(p.x - x, p.z - z); if (d < d0) { d0 = d; naj = p; } } if (!naj) return; /* blisko oburącz od piersi, daleko znad barku; piłka leci 9–16 m/s, więc zamach zaczyna się tyle wcześniej, żeby doleciała na czas */ const jak = d0 < 10.5 ? "oburacz" : "bark", za = CZAS_REKAMI[jak][0], lot = Math.max(0.4, d0 / (8 + 0.28 * d0)); if (zost > za + lot + 0.05) return; this.juzRzucil = g.nrDotk;
+    const rz = t + za, kat = Math.atan2(x - naj.x, z - naj.z), S = Math.sin(kat), C = Math.cos(kat), [l, w, h] = pilkaWRekach(jak, za, za, !!naj.lewa, 0.88); naj.rzut = rz; naj.jak = jak; naj.cel = [x, z]; naj.podniesie = !!naj.zapas; naj.kat = kat; naj.od = naj.zapas ? rz + 3.5 + 4 * this.los() : 1e9; /* bez zapasowej czeka, aż ktoś mu ją przyniesie */
+    this.lot = { a: [naj.x + S * w + C * l, h, naj.z + C * w - S * l], b: [x, n.typ === "aut" ? 1.25 : 0.12, z], od: rz, do: rz + Math.max(0.35, zost - za) };
   }
   /** O ile dłużej albo krócej trwa wznowienie: podający są od gospodarzy, a prowadzący pod koniec się nie spieszą. */
   tempoWznowienia(sd: Strona): number { const od = this.od, m = od.o.m, r = od.przewagaGoli() * (sd ? -1 : 1), min = m.min; let d = sd === 0 ? -0.12 : 0.1; if (min > 60 && r < 0) d -= 0.22; if (min > 74 && r === 1) d += 0.5 + this.los() * 0.9; else if (min > 74 && r > 1) d += 0.3; if (sd === 1 && min > 70 && r <= 0 && od.przewagaGoli() > 0) d += 0.4; return d; }
@@ -83,7 +87,7 @@ export class Ludzie {
   // ——— spis: kto siedzi, kto się grzeje ———
   private start() {
     let h = 7; for (const z of String(this.od.o.m.dom.klubId + this.od.o.m.gosc.klubId)) h = (h * 31 + z.charCodeAt(0)) % 2147483000; this.ziarno = h + 1; for (let i = 0; i < 5; i++) this.los();
-    for (const [x, z] of [[-34, -1], [-12, -1], [12, -1], [34, -1], [-17.5, 1], [17.5, 1]]) this.podajacy.push({ x: (x * HX) / 52.5, z: z * (HZ + 2.9), kat: z > 0 ? Math.PI : 0, od: 0 }); for (const s of [-1, 1]) for (const z of [-13, 13]) this.podajacy.push({ x: s * (HX + 4.6), z, kat: -s * Math.PI / 2, od: 0 });
+    for (const [x, z] of [[-34, -1], [-12, -1], [12, -1], [34, -1], [-17.5, 1], [17.5, 1]]) this.podajacy.push({ x: (x * HX) / 52.5, z: z * (HZ + 2.9), kat: z > 0 ? Math.PI : 0, od: 0 }); for (const s of [-1, 1]) for (const z of [-13, 13]) this.podajacy.push({ x: s * (HX + 4.6), z, kat: -s * Math.PI / 2, od: 0 }); this.podajacy.forEach((p, k) => { p.zapas = k % 2 ? 1 : -1; p.lewa = k % 5 === 3; });
     for (const sd of [0, 1] as const) { const p: P2 = [sd ? 8.6 : -8.6, HZ + 1.5], c = noweCialo(`trener${sd}`, sd, false, CIALO, p); c.h = [0, -1]; this.osoby.set(`trener|${sd}`, { id: `trener|${sd}`, sd, rola: "trener", c, stan: "stoi", poza: null, gest: null, gestDo: -1, fotel: -1, cele: [], v: 1.3, patrz: null, dl: null, do: 2 + sd, nrC: 0 }); }
   }
   /** Ilu rezerwowych się grzeje: od 12. minuty, więcej przy złym wyniku, nikt, gdy zmian już nie ma. */
