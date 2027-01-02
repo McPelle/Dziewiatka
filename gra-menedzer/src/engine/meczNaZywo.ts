@@ -73,6 +73,7 @@ import { czyKarny, kartkaReakcji, kartkaSymulacji, nowyStanOczu, notaNaZywo, ryz
 import { losowanieKapitanow, losowanieKarnych, warunkiLosowania, opaskaNaBoisku, przekazanieOpaski, chwilowoBezKapitana, powrotKapitana, rozmowcaZSedzia, type Losowanie } from "./kapitanowie";
 import { wMiejscowosci } from "./audyt2026/miejsce";
 import { bonusOpanowaniaRytualu, mnoznikFauliRywala, mnoznikKartekCharakteru, wplywStylu } from "./tozsamosc/rdzen"; // 2.1.10: charakter — ten sam mnożnik kartek co mecz w tle i z raportem; 2.1.11: styl gry i rytuał (te same funkcje)
+import { ustawOkazjeMeczu } from "../data/strojeOkolicznosciowe";
 import { rytualyPrzedMeczem, tekstRytualuTunel } from "./tozsamosc/przedmecz"; // 2.1.11: rytuały w relacji z tunelu
 import { bezProbyGry, bramkarz8s, kartkaPoKorzysci, kartkaPrzyKarnym, tekstKartkiPoKorzysci, odliczanie5s, opiekaPoFaulu, powodCzerwonej, powodZoltej, POWOD_KOSZULKA, tekst8s, tekstOdliczania, tekstOpieki, zdjecieKoszulki } from "./przepisyIfab/sytuacje"; // P13–P14, P8 (wspólne z mecz.ts)
 import { kluczMinuty, przebiegKarnego, rozneZdarzenia, rzutSedziowskiPoUrazie, tekstRzutuPoUrazie, tekstyKarnego, tekstZdarzenia, zdarzeniaMinuty, type WynikKopniecia } from "./przepisyIfab"; // P1–P4: Przepisy 8, 12–16 (wspólne z mecz.ts)
@@ -308,6 +309,7 @@ export interface OpcjeStartu {
 /** P43: mecz z ziarnem — `opc.ziarno` albo wylosowane przy starcie; stan generatora w `m.los` (zapis w trakcie, powtórka krok po kroku). */
 export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, opc?: OpcjeStartu): MeczLive {
   const los = { ziarno: opc?.ziarno ?? (Math.floor(rnd() * 4294967296) >>> 0) }; // ziarno losowane raz przy starcie (każdy mecz inny), potem zapisane w meczu — odtworzenie 1:1
+  if (!opc?.tlo) ustawOkazjeMeczu(s, domId, goscId, opc?.towarzyski); // prawdziwy strój okolicznościowy gospodarza
   const m = zLosem(los, () => rozpocznijMeczNaZywoWew(s, domId, goscId, opc)); m.los = los; return m;
 }
 function rozpocznijMeczNaZywoWew(s: StanGry, domId: string, goscId: string, opc?: OpcjeStartu): MeczLive {

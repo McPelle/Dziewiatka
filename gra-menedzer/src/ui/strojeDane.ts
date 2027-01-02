@@ -1,6 +1,7 @@
 // Komplety strojów klubów (3 dla zawodników z pola + 3 bramkarskie) i dobór na mecz bez kolizji kolorów —
 // tak jak przed meczem robi sędzia: gospodarz gra w wybranym komplecie, gość zakłada taki, który się nie zlewa,
 // bramkarze muszą się różnić od obu drużyn, a sędzia zakłada kolor różny od wszystkich.
+import { okazjaMeczu, okolicznosciowy } from "../data/strojeOkolicznosciowe";
 import type { Klub } from "../engine/types";
 import { barwyKlubu, hashNazwy, odcien } from "./barwy";
 import { zrodloBarw } from "../data/barwy";
@@ -20,6 +21,7 @@ export type WzorSvg = "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki
  *  `spodenki`/`getry` — kolory z danych strojów (gdy brak: spodenki w drugim kolorze, getry w kolorze koszulki). */
 export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: WzorSvg; spodenki?: string; getry?: string; /** kołnierz: kod generatora kołnierzy („K1.…”, nadawany w kity) albo krój z danych ("okragly" | "v" | "polo" | "stojka") */ kolnierz?: string; /** krój z danych (podpowiedź dla generatora kołnierzy) */ kolnierzDane?: string; /** kolor numerów, kołnierza, rękawy z danych */ wyglad?: import("./three/wzorStroju").WygladKompletu;
   /** rola kompletu z pola / bramkarski */ rola?: RolaKompletu | "br"; /** komplet z prawdziwych danych (nie z generatora) */ prawdziwy?: boolean;
+  /** prawdziwy strój okolicznościowy: tylko na swój mecz (data/strojeOkolicznosciowe), nie jako zwykły trzeci */ okazja?: true;
   /** komplet BEZ ŹRÓDŁA — nasz model w barwach klubu (generator), nie oryginał; dane, nie pokazujemy w UI (KROK 1 „stroje ULTRA”) */ bezZrodla?: true }
 
 export const PODPIS_ROLI: Record<RolaKompletu, string> = { dom: "Domowy", wyj: "Wyjazdowy", trzeci: "Trzeci" };
@@ -160,7 +162,7 @@ export function kity(klub: Pick<Klub, "nazwa"> & { kolnierzSol?: SolKolnierza },
   const sloty: Partial<Record<RolaKompletu, Kit>> = {};
   const bezRoli: Kit[] = [];
   for (const r of (real ?? []).slice(0, 3)) {
-    const k: Kit = { baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "", prawdziwy: true, ...kolorySpodenek(r), ...((r as { wzorSvg?: WzorSvg }).wzorSvg ? { wzorSvg: (r as { wzorSvg?: WzorSvg }).wzorSvg } : {}), ...((r as { wyglad?: unknown }).wyglad ? { wyglad: (r as { wyglad?: unknown }).wyglad } : {}) } as Kit; // wyglad: osobna barwa rękawów (kadry); wzorSvg: obręcze/szarfa/połówki (kluby zagraniczne — klubyEuropejskieRealne/gosc.ts)
+    const k: Kit = { baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "", prawdziwy: true, ...kolorySpodenek(r), ...((r as { wzorSvg?: WzorSvg }).wzorSvg ? { wzorSvg: (r as { wzorSvg?: WzorSvg }).wzorSvg } : {}), ...((r as { wyglad?: unknown }).wyglad ? { wyglad: (r as { wyglad?: unknown }).wyglad } : {}), ...(okolicznosciowy(klub.nazwa, r.nazwa) ? { okazja: true as const } : {}) } as Kit; // wyglad: osobna barwa rękawów (kadry); wzorSvg: obręcze/szarfa/połówki (kluby zagraniczne — klubyEuropejskieRealne/gosc.ts)
     // ten sam komplet drugi raz pod inną nazwą (dane generatora województw) — nie zajmuje miejsca innej roli
     const klucz = (x: Kit) => [x.baza, x.dodatek, x.wzor, x.spodenki, x.getry].join("|").toLowerCase();
     if ([...Object.values(sloty), ...bezRoli].some((x) => x && klucz(x) === klucz(k))) continue;
@@ -253,11 +255,12 @@ export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc",
   const kd = komplety?.[0] ?? kity(dom), kg = komplety?.[1] ?? kity(gosc);
   const uwagi: string[] = [];
   const wolny = (lista: Kit[], zajete: Kit[], start = 0) => {
-    for (let i = 0; i < lista.length; i++) { const j = (start + i) % lista.length; if (!zajete.some((z) => zlewaSie(lista[j], z))) return j; }
+    for (const tylkoZwykle of [true, false]) for (let i = 0; i < lista.length; i++) { const j = (start + i) % lista.length; if (!(tylkoZwykle && lista[j].okazja) && !zajete.some((z) => zlewaSie(lista[j], z))) return j; } // strój okolicznościowy dopiero, gdy nie ma innego wyjścia
     return -1;
   };
   // gospodarz ogłasza strój (gracz-gospodarz wybiera sam, AI — strój domowy)
-  let d0 = mojaStrona === "dom" ? moj?.[0] ?? 0 : 0;
+  const naOkazje = komplety || !okazjaMeczu(dom.nazwa, gosc.nazwa) ? 0 : Math.max(0, kd.pole.findIndex((k) => k.okazja)); // mecz, na który klub przygotował strój okolicznościowy
+  let d0 = mojaStrona === "dom" ? moj?.[0] ?? naOkazje : naOkazje;
   // gość dobiera strój, który się nie zlewa (gracz-gość: jego wybór, jeśli dozwolony)
   let g0 = mojaStrona === "gosc" && moj && !zlewaSie(kg.pole[moj[0]], kd.pole[d0]) ? moj[0] : wolny(kg.pole, [kd.pole[d0]], mojaStrona === "gosc" ? moj?.[0] ?? 1 : 1);
   let kolizja = false;
@@ -340,6 +343,7 @@ export function dostepneStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc"
   const kd = kity(dom), kg = kity(gosc);
   const moje = mojaStrona === "dom" ? kd : kg;
   const pole = moje.pole.map((k) => {
+    if (k.okazja && !(mojaStrona === "dom" && okazjaMeczu(dom.nazwa, gosc.nazwa))) return "strój okolicznościowy — tylko na jeden mecz w sezonie";
     if (mojaStrona === "gosc" && zlewaSie(k, kd.pole[0])) return "zlewa się ze strojem gospodarza (to gość musi się dostosować)";
     if (mojaStrona === "dom" && kg.pole.every((g) => zlewaSie(k, g))) return "rywal nie ma kompletu w innych barwach — sędzia kazałby zmienić";
     return null;
