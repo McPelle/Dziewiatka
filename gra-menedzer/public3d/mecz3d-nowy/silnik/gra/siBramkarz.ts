@@ -32,7 +32,7 @@ export function brakuje11(z: Zaw, a: Parada, t: number, bok: number, y: number):
 const skutecznosc = (g: Gra, z: Zaw) => lin(STROJ.skut * g.przewaga[1 - z.sd], 1, 0.75 * rampa(g.strzal?.dg ?? 10, 13, 24));
 export function ruchBramkarza(g: Gra, z: Zaw, dt: number) {
   const c = z.c, D = g.dr[z.sd], k = D.kier, gx = -HX * k, b = g.b, bp = b.p; if (z.a || z.stun > 0) return; if (g.trzyma === z && g.faza === "gra") { return wRekach(g, z); } skokPoPilke(g, z);
-  if (g.faza !== "gra") { const m = g.cele.get(z.id); if (g.wzn?.kto === z) return; if (m) g.idz(z, m[0], m[1]); else if (g.faza !== "gol") g.idz(z, gx + k * (g.posiada === z.sd ? 12 : 4), 0); else c.celV = 0; return; } if (g.wl === z) return;
+  if (g.faza !== "gra") { const m = g.cele.get(z.id); if (g.wzn?.kto === z) return; if (m) { const d = H(m[0] - c.p[0], m[1] - c.p[1]), sfg = g.faza === "wznowienie" && /^(wolny|rozny|karny)$/.test(g.wzn?.typ ?? ""); /* ustawił mur albo zaraz padnie strzał: wraca szybkim krokiem dostawnym i nie spuszcza piłki z oczu */ if (sfg && d > 0.25) { g.idz(z, m[0], m[1], d > 0.9 ? 3.2 : 1.9); g.patrz(z, 0.3); } else g.idz(z, m[0], m[1]); } else if (g.faza !== "gol") g.idz(z, gx + k * (g.posiada === z.sd ? 12 : 4), 0); else c.celV = 0; return; } if (g.wl === z) return;
   const v = predkosc(b), T = g.tor; // strzał: gdzie i kiedy piłka minie linię bramkarza
   if (!g.wl && -b.v[0] * k > 5 && v > 7 && g.ost !== z) {
     const lin0 = gx + k * Math.max(0.3, (c.p[0] - gx) * k + 0.15); let tr: { t: number; y: number; z: number } | null = null;
