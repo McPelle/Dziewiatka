@@ -249,4 +249,17 @@ Próba silnika `pamiec-meczu.mjs` z samym `#profil=slaby` zawyżała „Słabego
 
 **Ludzie z pierwszego meczu w drugim (1.01.2027, ta sama łatka).** W próbie 4K po pełnym meczu w pamięci strony zostawała cała zamknięta scena (53 osoby, ok. 310 MB). Ślad z migawki pamięci (sesja Silnik) pokazał dwie przyczyny: uchwyt samej próby i listę rysowania z klatki przerwanej błędem, trzymaną przez renderer w zmiennej modułu. Silnik poprawił oba miejsca, a `kon3d.ts` i `twarzSkora4k.ts` zapominają renderer po ostatniej scenie. Funkcje zawieszone na siatce włosów też pamiętają całą osobę, więc dla pewności `zapomnijWlosy` odpina je przy zejściu zawodnika i po meczu; przyczyną wycieku w migawce nie były. Z łatką w drugim meczu nie zostaje nikt, strona ma 790 MB w pierwszym i w drugim meczu. Łatka na gałąź 2.3.0: `docs/latki/230-slaby-ludzie-poza-kadrem.patch` (dwa commity, `git am`). Zdjęcie `33-slaby-mapy-przed-po.jpg`.
 
+**„Średni” w nowym meczu: łatka `docs/latki/230-sredni-pamiec.patch` (2.01.2027, do 2.3.0, na 180e3e921).** Pełny mecz miał szczyt 438 MB karty przy progu 420. Wszystko poniżej działa tylko dla profilu „sredni” (jeden warunek: `three/sredniPamiec.naSrednim`), pozostałe profile idą starą drogą.
+
+| Co leży na karcie | przed | po |
+|---|---|---|
+| kształty głowy z bliska: wspólna tablica samej mimiki zamiast 101 kształtów (`twarzMeczu/mimikaGlowy`) | 18,9 MB | 1,5 MB |
+| zdjęcie skóry ciała 2048 → 1024 (rysy, pory i zarost mają własne mapy) | 5,3 MB | 1,3 MB na model |
+| darń i gleba 1024 px: kompresja na karcie, jak w 4K | 13,3 MB | 3,3 MB |
+| nazwa klubu na plecach sztabu i rezerwowych: jeden obraz zamiast osobnego u każdego | do 8,8 MB | 1,1 MB |
+| szyldy wokół stadionu (1024 × 1008): kompresja | 5,2 MB | 1,3 MB |
+| zapas siatek z bliska (włosy, dłonie, buty) ludzi spoza kadru (`porzadki.ZAPAS_BLISKICH`) | 12 MB | 5 MB |
+
+Próba krótka (`pam6`, karta razem z celami rysowania): 5. minuta 252 → 232 MB, spokojna gra z kamery TV 259 → 231, po 40 zbliżeniach pod rząd 376 → 348, 75 s później 264 → 230; 0 błędów strony. Zysk z zapasu siatek jest dla telefonu mniejszy niż na karcie, bo część z nich wraca wtedy do pamięci strony.
+
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).

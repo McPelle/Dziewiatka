@@ -1,0 +1,350 @@
+diff --git a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/atrybuty.ts b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/atrybuty.ts
+index a6bc76895..0bf27a337 100644
+--- a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/atrybuty.ts
++++ b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/atrybuty.ts
+@@ -32,7 +32,7 @@ function lzejszy(n: string, a: THREE.BufferAttribute): Atrybut | null {
+ /** Lżejsze atrybuty jednej geometrii. Zmieniane w trakcie gry zostają, jak były. `osobne`: bez wspólnych buforów — dla siatek, które w trakcie meczu znikają z karty w całości (gęste włosy z naKarcie.odlozGeste): wspólny
+  *  atrybut zabierały innym, a policzone od nowa włosy dostawały z pamięci ten już zwolniony i robiły się czarne. */
+ export function lzejszaGeometria<T extends THREE.BufferGeometry | null | undefined>(g: T, osobne = false): T {
+-  if (g) for (const [n, a0] of Object.entries(g.attributes)) { const a = a0 as THREE.BufferAttribute; if (n === "position" || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.usage !== THREE.StaticDrawUsage) continue; let q = osobne ? undefined : zamienione.get(a); if (!q) { const w = lzejszy(n, a); if (!w) continue; q = osobne ? w : wspolnyAtrybut(n, w); if (!osobne) zamienione.set(a, q); } g.setAttribute(n, q as THREE.BufferAttribute); } if (g) odNowaNaKarcie(g); return g;
++  if (g) for (const [n, a0] of Object.entries(g.attributes)) { const a = a0 as THREE.BufferAttribute; if (n === "position" || n === "aKsz" /* kształt głowy: liczony dopiero przy pierwszym zbliżeniu (twarzMeczu/mimikaGlowy) */ || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.usage !== THREE.StaticDrawUsage) continue; let q = osobne ? undefined : zamienione.get(a); if (!q) { const w = lzejszy(n, a); if (!w) continue; q = osobne ? w : wspolnyAtrybut(n, w); if (!osobne) zamienione.set(a, q); } g.setAttribute(n, q as THREE.BufferAttribute); } if (g) odNowaNaKarcie(g); return g;
+ }
+ /** Zamienia atrybuty siatek postaci (raz, przed pierwszym rysowaniem). */
+ export function lzejszaPostac(p: Postac): void {
+diff --git a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/naKarcie.ts b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/naKarcie.ts
+index f8f5dbe39..a49d1d211 100644
+--- a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/naKarcie.ts
++++ b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/naKarcie.ts
+@@ -93,7 +93,7 @@ const ZOSTAJE = new WeakSet<object>(), /** numer osoby, nie ona sama: atrybut pr
+ /** Zostaje w pamięci. Jeśli zdążyła już trafić tylko na kartę (narysowała się wcześniej z kimś innym), wraca w tle, a przy zamykaniu meczu od razu: siatka wzorca służy też następnemu meczowi (na plaży znikały w nim bose stopy). */
+ const wracaja = new Set<Zrodlo>(), zostaje = (a: Zrodlo): void => { if (ZOSTAJE.has(a)) return; ZOSTAJE.add(a); if (!wPamieci(a)) wracaja.add(a); };
+ const wracajcie = (): void => { if (wracaja.size) void pobierz([...wracaja]).then(() => { for (const a of [...wracaja]) if (wPamieci(a)) wracaja.delete(a); }, () => undefined); };
+-const atrybutNaKarcie = (a: Zrodlo): void => { if (zapisane.has(a) || ZOSTAJE.has(a) || a.usage !== THREE.StaticDrawUsage) return; zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ };
++export const atrybutNaKarcie = (a: Zrodlo): void => { if (zapisane.has(a) || ZOSTAJE.has(a) || a.usage !== THREE.StaticDrawUsage) return; zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ };
+ /** Krój odzieży przeżywa mecz razem z modelem, a różnicę kształtu liczy od ciała osoby, na której powstał. Te tablice zostają w pamięci: w następnym meczu ich karty już nie ma i warstwa pod koszulką
+  *  powstawała z samych zer, czyli dwa razy za duża. */
+ export const zostawTablice = (L: readonly (THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined)[] | undefined): void => { for (const a of L ?? []) if (a) zostaje(((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as THREE.InterleavedBufferAttribute).data : a) as unknown as Zrodlo); wracajcie(); };
+diff --git a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/porzadki.ts b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/porzadki.ts
+index 435d8f18a..33f7da9d9 100644
+--- a/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/porzadki.ts
++++ b/gra-menedzer/public3d/mecz3d-nowy/silnik/obraz/porzadki.ts
+@@ -18,7 +18,7 @@ export const LUDZIE_POZA_KADREM: Record<ProfilGrafiki, number> = { slaby: 60, sr
+ const NAJDLUZEJ_PROFIL: Record<ProfilGrafiki, [number, number]> = { slaby: [14, 14], sredni: [30, 120], wysoki: [30, 120], ultra: [30, 30] };
+ /** Ile siatek z bliska [MB] mogą trzymać na karcie ludzie meczu, których kamera od 2,5 s pokazuje tylko z daleka albo wcale. W 4K każde zbliżenie z długim obiektywem ściąga pełne siatki wszystkich w kadrze (ok. 4 MB na osobę),
+  *  a kilka ujęć pod rząd (zmiany, gol, cieszynka) zostawiało ich na karcie ponad dwudziestu naraz. Ponad ten zapas schodzą najdawniej widziani; przy następnym zbliżeniu wracają w tej samej klatce, jak za pierwszym razem. */
+-const ZAPAS_BLISKICH: Record<ProfilGrafiki, number> = { slaby: Infinity, sredni: 12, wysoki: 20, ultra: 20 }, BLISKI_WIEK = 2.5;
++const ZAPAS_BLISKICH: Record<ProfilGrafiki, number> = { slaby: Infinity, sredni: 5 /* dawniej 12: przy zmianie i golu dokładały się do włosów nowych osób */, wysoki: 20, ultra: 20 }, BLISKI_WIEK = 2.5;
+ /** znaki na siatce i materiale: kiedy ostatnio rysowane (zegar rysowania), w której klatce, ile ma czekać, kiedy oddane */ interface Znaki { __kl?: number; __nr?: number; __cz?: number; __od?: number }
+ type Silnik = THREE.WebGLRenderer & { renderBufferDirect: (k: THREE.Camera, s: THREE.Scene | null, g: THREE.BufferGeometry, m: THREE.Material, o: THREE.Object3D, gr: unknown) => void };
+ export const stanPorzadkow = { /** z tego siatki ludzi, których strona nie miała już u siebie */ ludzie: 0, siatki: 0, obrazy: 0, mb: 0, wrocilo: 0, przegladow: 0, /** zrobione od razu: przed sceną, w powtórce i po scenie */ pilnych: 0, najdluzszy: 0 }; if (typeof window !== "undefined") (window as unknown as { __porzadki?: unknown }).__porzadki = stanPorzadkow;
+diff --git a/gra-menedzer/src/ui/mecz2/silnik/obraz/atrybuty.ts b/gra-menedzer/src/ui/mecz2/silnik/obraz/atrybuty.ts
+index db4a3945c..b8b9e6e64 100644
+--- a/gra-menedzer/src/ui/mecz2/silnik/obraz/atrybuty.ts
++++ b/gra-menedzer/src/ui/mecz2/silnik/obraz/atrybuty.ts
+@@ -32,7 +32,7 @@ function lzejszy(n: string, a: THREE.BufferAttribute): Atrybut | null {
+ /** Lżejsze atrybuty jednej geometrii. Zmieniane w trakcie gry zostają, jak były. `osobne`: bez wspólnych buforów — dla siatek, które w trakcie meczu znikają z karty w całości (gęste włosy z naKarcie.odlozGeste): wspólny
+  *  atrybut zabierały innym, a policzone od nowa włosy dostawały z pamięci ten już zwolniony i robiły się czarne. */
+ export function lzejszaGeometria<T extends THREE.BufferGeometry | null | undefined>(g: T, osobne = false): T {
+-  if (g) for (const [n, a0] of Object.entries(g.attributes)) { const a = a0 as THREE.BufferAttribute; if (n === "position" || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.usage !== THREE.StaticDrawUsage) continue; let q = osobne ? undefined : zamienione.get(a); if (!q) { const w = lzejszy(n, a); if (!w) continue; q = osobne ? w : wspolnyAtrybut(n, w); if (!osobne) zamienione.set(a, q); } g.setAttribute(n, q as THREE.BufferAttribute); } if (g) odNowaNaKarcie(g); return g;
++  if (g) for (const [n, a0] of Object.entries(g.attributes)) { const a = a0 as THREE.BufferAttribute; if (n === "position" || n === "aKsz" /* kształt głowy: liczony dopiero przy pierwszym zbliżeniu (twarzMeczu/mimikaGlowy) */ || (a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || a.usage !== THREE.StaticDrawUsage) continue; let q = osobne ? undefined : zamienione.get(a); if (!q) { const w = lzejszy(n, a); if (!w) continue; q = osobne ? w : wspolnyAtrybut(n, w); if (!osobne) zamienione.set(a, q); } g.setAttribute(n, q as THREE.BufferAttribute); } if (g) odNowaNaKarcie(g); return g;
+ }
+ /** Zamienia atrybuty siatek postaci (raz, przed pierwszym rysowaniem). */
+ export function lzejszaPostac(p: Postac): void {
+diff --git a/gra-menedzer/src/ui/mecz2/silnik/obraz/naKarcie.ts b/gra-menedzer/src/ui/mecz2/silnik/obraz/naKarcie.ts
+index f8f5dbe39..a49d1d211 100644
+--- a/gra-menedzer/src/ui/mecz2/silnik/obraz/naKarcie.ts
++++ b/gra-menedzer/src/ui/mecz2/silnik/obraz/naKarcie.ts
+@@ -93,7 +93,7 @@ const ZOSTAJE = new WeakSet<object>(), /** numer osoby, nie ona sama: atrybut pr
+ /** Zostaje w pamięci. Jeśli zdążyła już trafić tylko na kartę (narysowała się wcześniej z kimś innym), wraca w tle, a przy zamykaniu meczu od razu: siatka wzorca służy też następnemu meczowi (na plaży znikały w nim bose stopy). */
+ const wracaja = new Set<Zrodlo>(), zostaje = (a: Zrodlo): void => { if (ZOSTAJE.has(a)) return; ZOSTAJE.add(a); if (!wPamieci(a)) wracaja.add(a); };
+ const wracajcie = (): void => { if (wracaja.size) void pobierz([...wracaja]).then(() => { for (const a of [...wracaja]) if (wPamieci(a)) wracaja.delete(a); }, () => undefined); };
+-const atrybutNaKarcie = (a: Zrodlo): void => { if (zapisane.has(a) || ZOSTAJE.has(a) || a.usage !== THREE.StaticDrawUsage) return; zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ };
++export const atrybutNaKarcie = (a: Zrodlo): void => { if (zapisane.has(a) || ZOSTAJE.has(a) || a.usage !== THREE.StaticDrawUsage) return; zapisane.add(a); a.onUpload(() => oddaj(a)); oddaj(a); /* już wysłana: od razu */ };
+ /** Krój odzieży przeżywa mecz razem z modelem, a różnicę kształtu liczy od ciała osoby, na której powstał. Te tablice zostają w pamięci: w następnym meczu ich karty już nie ma i warstwa pod koszulką
+  *  powstawała z samych zer, czyli dwa razy za duża. */
+ export const zostawTablice = (L: readonly (THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined)[] | undefined): void => { for (const a of L ?? []) if (a) zostaje(((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as THREE.InterleavedBufferAttribute).data : a) as unknown as Zrodlo); wracajcie(); };
+diff --git a/gra-menedzer/src/ui/mecz2/silnik/obraz/porzadki.ts b/gra-menedzer/src/ui/mecz2/silnik/obraz/porzadki.ts
+index 207b382f5..36231bcb9 100644
+--- a/gra-menedzer/src/ui/mecz2/silnik/obraz/porzadki.ts
++++ b/gra-menedzer/src/ui/mecz2/silnik/obraz/porzadki.ts
+@@ -18,7 +18,7 @@ export const LUDZIE_POZA_KADREM: Record<ProfilGrafiki, number> = { slaby: 60, sr
+ const NAJDLUZEJ_PROFIL: Record<ProfilGrafiki, [number, number]> = { slaby: [14, 14], sredni: [30, 120], wysoki: [30, 120], ultra: [30, 30] };
+ /** Ile siatek z bliska [MB] mogą trzymać na karcie ludzie meczu, których kamera od 2,5 s pokazuje tylko z daleka albo wcale. W 4K każde zbliżenie z długim obiektywem ściąga pełne siatki wszystkich w kadrze (ok. 4 MB na osobę),
+  *  a kilka ujęć pod rząd (zmiany, gol, cieszynka) zostawiało ich na karcie ponad dwudziestu naraz. Ponad ten zapas schodzą najdawniej widziani; przy następnym zbliżeniu wracają w tej samej klatce, jak za pierwszym razem. */
+-const ZAPAS_BLISKICH: Record<ProfilGrafiki, number> = { slaby: Infinity, sredni: 12, wysoki: 20, ultra: 20 }, BLISKI_WIEK = 2.5;
++const ZAPAS_BLISKICH: Record<ProfilGrafiki, number> = { slaby: Infinity, sredni: 5 /* dawniej 12: przy zmianie i golu dokładały się do włosów nowych osób */, wysoki: 20, ultra: 20 }, BLISKI_WIEK = 2.5;
+ /** znaki na siatce i materiale: kiedy ostatnio rysowane (zegar rysowania), w której klatce, ile ma czekać, kiedy oddane */ interface Znaki { __kl?: number; __nr?: number; __cz?: number; __od?: number }
+ type Silnik = THREE.WebGLRenderer & { renderBufferDirect: (k: THREE.Camera, s: THREE.Scene | null, g: THREE.BufferGeometry, m: THREE.Material, o: THREE.Object3D, gr: unknown) => void };
+ export const stanPorzadkow = { /** z tego siatki ludzi, których strona nie miała już u siebie */ ludzie: 0, siatki: 0, obrazy: 0, mb: 0, wrocilo: 0, przegladow: 0, /** zrobione od razu: przed sceną, w powtórce i po scenie */ pilnych: 0, najdluzszy: 0 }; if (typeof window !== "undefined") (window as unknown as { __porzadki?: unknown }).__porzadki = stanPorzadkow;
+diff --git a/gra-menedzer/src/ui/three/lodKsztalt.ts b/gra-menedzer/src/ui/three/lodKsztalt.ts
+index afa83c6fb..0c6d155a3 100644
+--- a/gra-menedzer/src/ui/three/lodKsztalt.ts
++++ b/gra-menedzer/src/ui/three/lodKsztalt.ts
+@@ -2,6 +2,8 @@ import * as THREE from "three";
+ import { ustawLod } from "./pilkarzModel";
+ import { wypalonaSzybko } from "../mecz2/silnik/obraz/szybkieWczytanie";
+ import { normalneOsoby } from "./twarzMeczu/ksztaltTwarzy4k";
++import { mimikaNaKarcie } from "./twarzMeczu/mimikaGlowy";
++import { naSrednim } from "./sredniPamiec";
+ 
+ /** 2.1.26 — kształt osoby (budowa ciała, twarz, wiek) wpisany raz w pozycje siatek planu średniego i dalekiego (SkoraLod, StrojLod).
+  *  Każda postać ma własną geometrię tych siatek (kolory wierzchołków), a three trzyma osobną teksturę 81 morfów na KAŻDĄ geometrię:
+@@ -16,7 +18,9 @@ export function wypalKsztaltLod(g: THREE.Object3D): number { return wypalKsztalt
+  *  ale wierzchołki × 81 × 16 B (buty 10 184 w. → 8192 × 2 × 81 RGBA32F = 21 MB) — wypalone pozycje to wierzchołki × 12 B na osobę.
+  *  Głowa zostaje z morfami (mimika twarzy, linia włosów, oczy: twarzModelu / twarzZywa). Wzór S7: wyglad3d2110.wypalMorfyOpaski. */
+ export const WYPALANE_BLISKO = new Set(["Koszulka", "Spodenki", "Spodnie", "Buty", "Korki", "KolnierzButa", "Sznurowki", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "NadgarstekRekawic", "Stopy", "KolnierzOdziezy", "Napis"]);
+-export function wypalKsztaltBlisko(g: THREE.Object3D): number { if (g.userData.lodDziecka) return 0; return wypalKsztalt(g, (cz) => WYPALANE_BLISKO.has(cz)); }
++export function wypalKsztaltBlisko(g: THREE.Object3D): number { if (g.userData.lodDziecka) return 0; lekkaGlowa(g); return wypalKsztalt(g, (cz) => WYPALANE_BLISKO.has(cz)); }
++/** 2.3.0, tylko „Średni” w nowym meczu: kształt głowy osoby leży przy jej siatce, a na karcie zostaje wspólna tablica samej mimiki (twarzMeczu/mimikaGlowy) — bez tekstury 101 kształtów głowy (18,9 MB). Obraz ten sam. */
++function lekkaGlowa(g: THREE.Object3D): void { const G = globalThis as { __mecz3dTrwa?: boolean; __pelnaGlowa?: boolean }; if (!G.__mecz3dTrwa || G.__pelnaGlowa || !naSrednim()) return; g.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.userData.czesc === "Skora" && m.userData.lod === undefined) mimikaNaKarcie(m, wypalona); }); }
+ 
+ /** Kopia geometrii z kształtem osoby wpisanym w pozycje (bez morfów); reszta atrybutów wspólna. */
+ const wypalona = wypalonaSzybko;
+diff --git a/gra-menedzer/src/ui/three/otoczenie/szyldy3d.ts b/gra-menedzer/src/ui/three/otoczenie/szyldy3d.ts
+index d4379ba13..c5f463075 100644
+--- a/gra-menedzer/src/ui/three/otoczenie/szyldy3d.ts
++++ b/gra-menedzer/src/ui/three/otoczenie/szyldy3d.ts
+@@ -2,6 +2,8 @@
+ // Wieczorem i nocą lekko podświetlone (emisja z tej samej tekstury).
+ import * as THREE from "three";
+ import type { SzyldNaScianie } from "./budynki3d";
++import { naSrednim } from "../sredniPamiec";
++import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
+ 
+ const KOM_W = 512, KOM_H = 112, KOL = 2, WIER = 9;
+ 
+@@ -21,7 +23,7 @@ export function siatkaSzyldow(lista: SzyldNaScianie[], ciemno: number): THREE.Me
+     if (pod) { let f2 = 30; g.font = `italic bold ${f2}px Georgia, serif`; while (g.measureText(pod).width > KOM_W - 50 && f2 > 14) { f2 -= 2; g.font = `italic bold ${f2}px Georgia, serif`; } g.fillText(pod, x0 + KOM_W / 2, y0 + 86); }
+     if (s.rodzaj === "apteka") { g.fillStyle = "#1f9a3a"; g.fillRect(x0 + 24, y0 + 36, 40, 14); g.fillRect(x0 + 37, y0 + 23, 14, 40); }
+   }
+-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
++  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; if (naSrednim()) void skompresuj(tex); /* „Średni”: 1,3 zamiast 5,2 MB na karcie */
+   const pos: number[] = [], uv: number[] = [], nor: number[] = [];
+   for (let i = 0; i < n; i++) {
+     const { a, b, y0, y1, nx, nz } = lista[i], u0 = (i % KOL) / KOL, u1 = u0 + 1 / KOL, v1 = 1 - Math.floor(i / KOL) / WIER, v0 = v1 - 1 / WIER;
+diff --git a/gra-menedzer/src/ui/three/pilkarzModel.ts b/gra-menedzer/src/ui/three/pilkarzModel.ts
+index 8b4406870..aa5a478ba 100644
+--- a/gra-menedzer/src/ui/three/pilkarzModel.ts
++++ b/gra-menedzer/src/ui/three/pilkarzModel.ts
+@@ -24,6 +24,7 @@ import { getrZeSkory, getrZeSkoryKroki, skarpetaPodGetrem } from "./getrZeSkory"
+ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+ import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
+ import { PILKARZ_GLB } from "./modelPilkarza";
++import { mniejszaSkora, obrazNazwy } from "./sredniPamiec";
+ import { zeraWPostaci } from "../jakosc4k/morfyBezBuforow";
+ import { dopasujKrojStroju, KROJ_SPODENEK } from "./krojStroju";
+ import { CYWIL_GLB } from "./zasoby/cywil";
+@@ -148,8 +149,8 @@ export function ladujModelPilkarza(): Promise<boolean> {
+         await poKolei(() => przygotujKoszulkeKroki(g.scene)); await nowyTakt();
+         try { await poKolei(() => gladkiBarkKroki(g.scene)); } catch { /* wagi barku jak w pliku */ } await nowyTakt(); await krok(rownyDolKoszulki); await krok(rabekModelu); await krok(zeraWPostaci); (g as { parser?: unknown }).parser = undefined; // 2.3.0: puste kształty na wspólnych zerach (46 MB) i plik modelu (7 MB) nie leżą w pamięci
+         try { await poKolei(() => zageszczSkoreKolanaKroki(g.scene)); while (!krokMapySkory(24)) await oddech(); } catch { /* policzy się przy pierwszej postaci */ }
+-        gltf = g; oddajPlik(g); odchudzModel(g.scene); ok(true);
+-        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); zeraWPostaci(c.scene); gltfCywil = c; oddajPlik(c); }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
++        await mniejszaSkora(g.scene); gltf = g; oddajPlik(g); odchudzModel(g.scene); ok(true);
++        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); zeraWPostaci(c.scene); gltfCywil = c; oddajPlik(c); void mniejszaSkora(c.scene); }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
+         } catch { ok(false); } })();
+       }, () => ok(false));
+     } catch { ok(false); }
+@@ -1329,7 +1330,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
+         let W = [tx]; if (sl.length > 1 && sz(tx) > 900) { let naj = Infinity; for (let i = 1; i < sl.length; i++) { const a = sl.slice(0, i).join(" "), b = sl.slice(i).join(" "), m = Math.max(sz(a), sz(b)); if (m < naj) { naj = m; W = [a, b]; } } }
+         const f = Math.min(132 / W.length + 14, (740 * 100) / Math.max(...W.map(sz))), jas = new THREE.Color(o.koszulka), L = 0.2126 * jas.r + 0.7152 * jas.g + 0.0722 * jas.b; x.fillStyle = 1.05 / (L + 0.05) >= 4.5 ? "#ffffff" : "#14181f"; x.font = `bold ${f}px Arial`;
+         x.textAlign = "center"; x.textBaseline = "middle"; W.forEach((t, i) => x.fillText(t, 384, 144 + (i - (W.length - 1) / 2) * f * 1.12));
+-        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
++        const t = obrazNazwy(`${W.join("|")}|${x.fillStyle}`, c); t.colorSpace = THREE.SRGBColorSpace;
+         const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.1275), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+         pl.position.set(0, o.napis ? 1.265 : 1.42, -(o.cywil && !c4k ? 0.175 : 0.16)); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+       }
+@@ -1640,7 +1641,7 @@ export async function stworzModelKroki(o: OpcjeModelu): Promise<{ g: THREE.Group
+         if (pora()) await oddechKroku(); let W = [tx]; if (pora()) await oddechKroku(); if (sl.length > 1 && sz(tx) > 900) { if (pora()) await oddechKroku(); let naj = Infinity; if (pora()) await oddechKroku(); for (let i = 1; i < sl.length; i++) { if (poraP(kL30_)) await oddechKroku();  const a = sl.slice(0, i).join(" "), b = sl.slice(i).join(" "), m = Math.max(sz(a), sz(b)); if (m < naj) { naj = m; W = [a, b]; } } }
+         if (pora()) await oddechKroku(); const f = Math.min(132 / W.length + 14, (740 * 100) / Math.max(...W.map(sz))), jas = new THREE.Color(o.koszulka), L = 0.2126 * jas.r + 0.7152 * jas.g + 0.0722 * jas.b; if (pora()) await oddechKroku(); x.fillStyle = 1.05 / (L + 0.05) >= 4.5 ? "#ffffff" : "#14181f"; if (pora()) await oddechKroku(); x.font = `bold ${f}px Arial`;
+         if (pora()) await oddechKroku(); x.textAlign = "center"; if (pora()) await oddechKroku(); x.textBaseline = "middle"; if (pora()) await oddechKroku(); W.forEach((t, i) => x.fillText(t, 384, 144 + (i - (W.length - 1) / 2) * f * 1.12));
+-        if (pora()) await oddechKroku(); const t = new THREE.CanvasTexture(c); if (pora()) await oddechKroku(); t.colorSpace = THREE.SRGBColorSpace;
++        if (pora()) await oddechKroku(); const t = obrazNazwy(`${W.join("|")}|${x.fillStyle}`, c); if (pora()) await oddechKroku(); t.colorSpace = THREE.SRGBColorSpace;
+         if (pora()) await oddechKroku(); const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.1275), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+         if (pora()) await oddechKroku(); pl.position.set(0, o.napis ? 1.265 : 1.42, -(o.cywil && !c4k ? 0.175 : 0.16)); if (pora()) await oddechKroku(); pl.rotation.y = Math.PI; if (pora()) await oddechKroku(); g.add(pl); if (pora()) await oddechKroku(); g.updateMatrixWorld(true); if (pora()) await oddechKroku(); kosc.attach(pl);
+       }
+diff --git a/gra-menedzer/src/ui/three/sredniPamiec.ts b/gra-menedzer/src/ui/three/sredniPamiec.ts
+new file mode 100644
+index 000000000..33e3b37c4
+--- /dev/null
++++ b/gra-menedzer/src/ui/three/sredniPamiec.ts
+@@ -0,0 +1,21 @@
++// 2.3.0, pamięć karty na „Średnim”. JEDEN WARUNEK dla całej łatki: tylko profil „sredni”. „Słaby”, „Wysoki” i 4K nie przechodzą przez żadną z tych dróg, więc zostają takie, jakie były.
++import * as THREE from "three";
++import { profilAktywny } from "../jakosc4k/profil";
++
++export const naSrednim = (): boolean => profilAktywny().profil === "sredni" && !(globalThis as { __bezSredniej?: boolean }).__bezSredniej; /* wyłącznik do porównań w próbach */
++
++/** Zdjęcie skóry wbudowane w modele postaci (2048 × 2048) zmniejszone do 1024, zanim pierwszy raz trafi na kartę: 1,3 zamiast 5,3 MB po kompresji, a bez kompresji (na czas kodowania) 5,3 zamiast 21,3 MB.
++ *  Rysy twarzy, pory, zarost i brwi mają własne mapy, a tu jest tylko łagodny odcień skóry całego ciała. */
++const BOK = 1024;
++export async function mniejszaSkora(model: THREE.Object3D): Promise<void> {
++  if (!naSrednim() || typeof createImageBitmap !== "function" || (globalThis as { __pelnaSkora?: boolean }).__pelnaSkora) return; const T = new Set<THREE.Texture>();
++  model.traverse((x) => { const m = (x as THREE.Mesh).material; for (const q of !m ? [] : Array.isArray(m) ? m : [m]) { const t = (q as THREE.MeshStandardMaterial).map, im = t?.image as { width?: number; height?: number } | undefined; if (t && im?.width === 2048 && im.height === 2048) T.add(t); } });
++  for (const t of T) { const im = t.image as ImageBitmap; try { const w = await createImageBitmap(im, { resizeWidth: BOK, resizeHeight: BOK, resizeQuality: "high", premultiplyAlpha: "none", colorSpaceConversion: "none" }); if (w.width !== BOK) { w.close(); continue; } /* stara przeglądarka pomija zmniejszanie */ if (t.version > 0) t.dispose(); t.image = w; t.needsUpdate = true; im.close?.(); } catch { /* zostaje 2048 */ } }
++}
++
++/** Nazwa klubu na plecach sztabu i rezerwowych (768 × 288, 1,2 MB): dotąd osobny, identyczny obraz u każdej osoby (przy ławce 8 sztuk = 9 MB). Ten sam napis w tym samym kolorze leży na karcie raz; znika razem z ostatnią osobą. */
++const napisy = new Map<string, WeakRef<THREE.CanvasTexture>>();
++export function obrazNazwy(klucz: string, c: HTMLCanvasElement): THREE.CanvasTexture {
++  if (!naSrednim() || typeof WeakRef === "undefined") return new THREE.CanvasTexture(c); const z = napisy.get(klucz)?.deref(); if (z) return z;
++  const t = new THREE.CanvasTexture(c); napisy.set(klucz, new WeakRef(t)); return t;
++}
+diff --git a/gra-menedzer/src/ui/three/twarzMeczu/ksztaltTwarzy4k.ts b/gra-menedzer/src/ui/three/twarzMeczu/ksztaltTwarzy4k.ts
+index 691093ead..1eaf0c761 100644
+--- a/gra-menedzer/src/ui/three/twarzMeczu/ksztaltTwarzy4k.ts
++++ b/gra-menedzer/src/ui/three/twarzMeczu/ksztaltTwarzy4k.ts
+@@ -7,6 +7,7 @@
+ import { pora, oddechKroku, drzewoKroki, poraP, miejsce } from "../../mecz2/silnik/obraz/szybkieWczytanie";
+ const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce(), kL28_ = miejsce(), kL29_ = miejsce();
+ import * as THREE from "three";
++import { zrodloGlowy } from "./mimikaGlowy";
+ import { teksturaNaKarcie } from "../../mecz2/silnik/obraz/naKarcie"; import { zglosObraz } from "../../jakosc4k/obrazyNaKarcie";
+ import { zageszczObszar, zageszczObszarKroki, zageszczSkoreKolana, zageszczSkoreKolanaKroki } from "../skoraKolana";
+ import { poprawMorfyKonczyn } from "../morfyKonczyn";
+@@ -297,7 +298,7 @@ function dodajDomkniecie(m: THREE.Mesh, g: THREE.BufferGeometry, d: Record<strin
+ /** Wagi domknięcia ust tej osoby w spoczynku: szpara policzona z siatki z jej kształtem i miną, w przekrojach co 1 mm osobno po lewej i prawej (wspólny pomiar obu stron przy pochylonych ustach wychodził za mały i zostawała
+  *  kreska 0,2–1,3 mm, przez którą było widać zęby). Zakładka 0,6 mm: oddech w spoczynku opuszcza dolną wargę o 0,27 mm. */
+ export function domkniecieUst(m: THREE.Mesh, wagi: readonly number[] = m.morphTargetInfluences ?? [], /** mina spoczynkowa osoby (lekki uśmiech rozchylał wargi i było widać zęby) */ mina: Record<string, number> = {}): [number, number, number] {
+-  const g = m.geometry, d = m.morphTargetDictionary, M = g.morphAttributes.position as Atr[] | undefined, W = WARGI.get(g), P = g.getAttribute("position") as Atr, o: [number, number, number] = [0, 0, 0]; if (!d || !M || !W) return o;
++  const g = zrodloGlowy(m.geometry) /* „Średni”: głowa rysuje się z lżejszej siatki, kształty ma ta */, d = m.morphTargetDictionary, M = g.morphAttributes.position as Atr[] | undefined, W = WARGI.get(g), P = g.getAttribute("position") as Atr, o: [number, number, number] = [0, 0, 0]; if (!d || !M || !W) return o;
+   const akt = Object.entries(d).filter(([n]) => (!n.startsWith("e_") || mina[n]) && !n.startsWith("domk_")).map(([n, j]) => [M[j], mina[n] ?? wagi[j] ?? 0] as const).filter(([, w]) => Math.abs(w) > 1e-4), poz = new Map<number, [number, number]>();
+   const XY = (i: number) => { let q = poz.get(i); if (!q) { let x = P.getX(i), y = P.getY(i); for (const [a, w] of akt) { x += w * a.getX(i); y += w * a.getY(i); } poz.set(i, (q = [x * 1e3, y * 1e3])); } return q; };
+   const D3 = DOMKNIECIE.map((n) => M[d[n]]), Y = (i: number) => XY(i)[1] + (D3[0].getY(i) * o[0] + D3[1].getY(i) * o[1] + D3[2].getY(i) * o[2]) * 1e3;
+diff --git a/gra-menedzer/src/ui/three/twarzMeczu/mimikaGlowy.ts b/gra-menedzer/src/ui/three/twarzMeczu/mimikaGlowy.ts
+new file mode 100644
+index 000000000..bc65a2f4e
+--- /dev/null
++++ b/gra-menedzer/src/ui/three/twarzMeczu/mimikaGlowy.ts
+@@ -0,0 +1,65 @@
++// Głowa planu bliskiego w nowym meczu bez tekstury wszystkich kształtów. 2.3.0: tylko „Średni” (lodKsztalt.lekkaGlowa); pozostałe profile mają po staremu. Dotąd karta trzymała 101 kształtów × 18 851 punktów (19 MB), a każdy punkt głowy sumował w każdej klatce ok. 60 z nich,
++// choć prawie wszystkie są stałe: to budowa twarzy i ciała tej osoby. Teraz kształt osoby jest policzony raz i leży przy jej siatce (`aKsz`: przesunięcie punktu względem wspólnej głowy, 0,15 MB na osobę widzianą z bliska),
++// a na karcie zostaje wspólna dla wszystkich tablica samej mimiki (miny, mowa, mruganie, domknięcie warg) — i tylko dla punktów, które nią ruszają. `position` zostaje wspólne i spoczynkowe, bo shader skóry liczy z niego
++// strefy twarzy, brwi i zarost. Wagi czyta się z tej samej listy morphTargetInfluences co dotąd, więc reszta gry (twarzZywa, twarzModelu) nic o tym nie wie. Siatka z kształtami zostaje w `userData.geoBaza` dla liczących na procesorze.
++import * as THREE from "three";
++import { zabierzTablice } from "../../mecz2/silnik/obraz/leniwaTablica"; import { atrybutNaKarcie } from "../../mecz2/silnik/obraz/naKarcie";
++
++type Atr = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
++/** kształty, które ruszają się w trakcie meczu; każdy inny, gdyby się jednak zmienił, przelicza `aKsz` od nowa */
++const RUCHOME = /^(e_|domk_)|^powieki4k$/;
++/** ile kształtów mimiki naraz (spokojna twarz ma 10–15, krzyk ok. 18), szerokość tablicy na karcie */ const MAKS = 24, SZER = 256;
++
++export const GLSL_MIMIKA_DEKL = /* glsl */ `#ifdef MIMIKA_GLOWY
++attribute vec4 aKsz; attribute float aMim; uniform highp sampler2DArray uMimT; uniform vec2 uMimW[${MAKS}]; uniform float uMimN; uniform float uKszS;
++#endif
++`;
++/** po `#include <begin_vertex>`; siatka bez tych atrybutów (uda i ręce z tym samym materiałem, wypiek mapy twarzy) czyta zera i zostaje, jaka była */
++export const GLSL_MIMIKA = /* glsl */ `#ifdef MIMIKA_GLOWY
++  transformed += aKsz.xyz * uKszS;
++  if (aMim > 0.5) { int nM = int(aMim + 0.5) - 1; ivec2 pM = ivec2(nM % ${SZER}, nM / ${SZER}); for (int i = 0; i < ${MAKS}; i++) { if (float(i) > uMimN - 0.5) break; transformed += texelFetch(uMimT, ivec3(pM, int(uMimW[i].x + 0.5)), 0).xyz * uMimW[i].y; } }
++#endif
++`;
++
++const ZRODLA = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
++/** Siatka z kształtami, z której powstała lekka głowa (wspólna dla wszystkich osób); każda inna — bez zmian. */
++export const zrodloGlowy = (g: THREE.BufferGeometry): THREE.BufferGeometry => ZRODLA.get(g) ?? g;
++interface Wspolne { t: THREE.DataArrayTexture; /** numer punktu w tablicy + 1; 0 — mimika go nie rusza */ nr: THREE.BufferAttribute; /** kształt → warstwa, −1: kształt osoby */ warstwa: Int16Array; /** największe przesunięcie w warstwie [m] */ sila: Float32Array }
++const WSPOLNE = new WeakMap<object, Wspolne>();
++const tablica = (a: Atr): { D: ArrayLike<number>; s: number; o: number; dz: number } => { const z = (a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as THREE.InterleavedBufferAttribute) : null, D = (z ? z.data.array : (a as THREE.BufferAttribute).array) as ArrayLike<number> & { BYTES_PER_ELEMENT: number }; return { D, s: z ? z.data.stride : a.itemSize, o: z?.offset ?? 0, dz: a.normalized ? 2 ** (D.BYTES_PER_ELEMENT * 8 - 1) - 1 : 1 }; };
++/** Wspólna tablica mimiki modelu: liczona raz na komplet kształtów. */
++function wspolne(M: readonly Atr[], d: Record<string, number>, n: number): Wspolne | null {
++  const L = Object.entries(d).filter(([k, j]) => RUCHOME.test(k) && M[j]).map(([, j]) => j).sort((a, b) => a - b); if (!L.length) return null; const kl = M[L[0]] as object, z = WSPOLNE.get(kl); if (z) return z;
++  const warstwa = new Int16Array(M.length).fill(-1), rusza = new Uint8Array(n), pelne: number[] = [], sila: number[] = [];
++  for (const j of L) { const { D, s, o, dz } = tablica(M[j]); let maks = 0; for (let i = 0, k = o; i < n; i++, k += s) { const q = Math.max(Math.abs(D[k]), Math.abs(D[k + 1]), Math.abs(D[k + 2])) / dz; if (q > 1e-5) { rusza[i] = 1; if (q > maks) maks = q; } } if (maks > 0) { warstwa[j] = pelne.length; pelne.push(j); sila.push(maks); } else warstwa[j] = -2; /* kształt bez ruchu w tej siatce */ }
++  const nr = new Uint16Array(n); let ile = 0; for (let i = 0; i < n; i++) if (rusza[i]) nr[i] = ++ile; if (!ile || ile > 65000) return null; const wys = Math.ceil(ile / SZER), H = THREE.DataUtils.toHalfFloat;
++  const licz = (): Uint16Array => { const T = new Uint16Array(SZER * wys * 4 * pelne.length); pelne.forEach((j, q) => { const { D, s, o, dz } = tablica(M[j]); for (let i = 0, k = o; i < n; i++, k += s) { if (!nr[i]) continue; const c = (q * SZER * wys + nr[i] - 1) * 4; for (let e = 0; e < 3; e++) { const x = D[k + e]; if (x) T[c + e] = H(x / dz); } } }); return T; };
++  const t = new THREE.DataArrayTexture(null, SZER, wys, pelne.length); t.type = THREE.HalfFloatType; t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.name = "mimikaGlow"; t.userData.wspolna = true;
++  const im = t.image as unknown as { data: Uint16Array | null }, odloz = (): void => { Object.defineProperty(im, "data", { configurable: true, enumerable: true, get: () => { const T = licz(); Object.defineProperty(im, "data", { configurable: true, enumerable: true, writable: true, value: T }); return T; } }); }; odloz(); t.onUpdate = odloz as unknown as THREE.DataArrayTexture["onUpdate"]; /* 1,5 MB liczone na czas wysyłania na kartę (każdy mecz ma nową), potem znika ze strony */ t.needsUpdate = true;
++  const w = { t, nr: new THREE.BufferAttribute(nr, 1), warstwa, sila: Float32Array.from(sila) }; WSPOLNE.set(kl, w); return w;
++}
++
++/** Tablica atrybutu liczona dopiero, gdy karta pierwszy raz jej potrzebuje; po wysłaniu zostaje tylko na karcie. */
++function naZadanie(a: THREE.BufferAttribute, licz: () => Int16Array): void { zabierzTablice(a as never, () => { const T = licz(); (a as { array: unknown }).array = T; return T as never; }); atrybutNaKarcie(a as never); }
++
++/** Zamienia siatkę głowy na lekką. `wypal` — siatka z wpisanym kształtem (lodKsztalt.wypalona). Zwraca, czy się udało (inaczej zostaje tekstura kształtów). Wołać po złożeniu postaci, przed pierwszym rysowaniem. */
++export function mimikaNaKarcie(m: THREE.SkinnedMesh, wypal: (g: THREE.BufferGeometry, M: Atr[], wagi: readonly number[]) => THREE.BufferGeometry): boolean {
++  const g = m.geometry, M = g.morphAttributes.position as Atr[] | undefined, d = m.morphTargetDictionary, mat = m.material as THREE.Material, U = mat.userData?.twarz as Record<string, THREE.IUniform> | undefined, P = g.getAttribute("position") as Atr, n = P?.count ?? 0;
++  if (!M || M.length < 40 || !d || !m.morphTargetInfluences || !U || Array.isArray(m.material) || !g.morphTargetsRelative || g.morphAttributes.normal || !g.userData.postac4k || n > 65535) return false; const q = wspolne(M, d, n); if (!q) return false;
++  const h = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) h.setAttribute(k, g.attributes[k]); h.setAttribute("aMim", q.nr); h.setIndex(g.getIndex()); for (const r of g.groups) h.addGroup(r.start, r.count, r.materialIndex); h.setDrawRange(g.drawRange.start, g.drawRange.count); h.userData = g.userData; h.boundingSphere = g.boundingSphere; h.boundingBox = g.boundingBox; h.name = g.name;
++  const stale: number[] = []; for (let j = 0; j < M.length; j++) if (q.warstwa[j] === -1) stale.push(j); const wpisane = new Float32Array(stale.length), B = new Float32Array(MAKS * 2); let skala = 1, gotowe = false, ile = 0;
++  const wagi = (): number[] => m.morphTargetInfluences as number[];
++  const ksztalt = (): Int16Array => { // kształt osoby: suma stałych kształtów z jej wagami
++    const W = wagi(), w0 = W.map((x, j) => (q.warstwa[j] === -1 ? x : 0)); stale.forEach((j, i) => { wpisane[i] = W[j] ?? 0; }); const A = tablica(wypal(g, M, w0).getAttribute("position") as Atr), Z = tablica(P), R = new Float32Array(n * 3); let maks = 1e-6;
++    for (let i = 0; i < n; i++) for (let e = 0; e < 3; e++) { const x = A.D[A.o + i * A.s + e] / A.dz - Z.D[Z.o + i * Z.s + e] / Z.dz; R[i * 3 + e] = x; const b = Math.abs(x); if (b > maks) maks = b; }
++    skala = maks; const T = new Int16Array(n * 4), k = 32767 / maks; for (let i = 0; i < n; i++) for (let e = 0; e < 3; e++) T[i * 4 + e] = Math.round(R[i * 3 + e] * k); gotowe = true; return T; };
++  const a = new THREE.BufferAttribute(new Int16Array(0), 4, true); (a as { count: number }).count = n; a.name = "aKsz"; naZadanie(a, ksztalt); h.setAttribute("aKsz", a);
++  const mimika = (): void => { // wagi tej klatki; gdy jest ich za dużo, odpadają najsłabsze
++    const W = wagi(); ile = 0; for (let j = 0; j < q.warstwa.length; j++) { const l = q.warstwa[j], x = W[j]; if (l < 0 || !(Math.abs(x) > 1e-4)) continue; if (ile < MAKS) { B[ile * 2] = l; B[ile * 2 + 1] = x; ile++; continue; } let s = 0, naj = 1e9; for (let i = 0; i < MAKS; i++) { const f = Math.abs(B[i * 2 + 1]) * q.sila[B[i * 2]]; if (f < naj) { naj = f; s = i; } } if (Math.abs(x) * q.sila[l] > naj) { B[s * 2] = l; B[s * 2 + 1] = x; } } };
++  const sprawdz = (): number => { if (gotowe) { const W = wagi(); for (let i = 0; i < stale.length; i++) if (Math.abs((W[stale[i]] ?? 0) - wpisane[i]) > 1e-3) { a.array = ksztalt(); a.needsUpdate = true; break; } } return skala; };
++  const K: Record<string, THREE.IUniform> = { uMimT: { value: q.t }, uMimW: { get value() { mimika(); return B; } } as THREE.IUniform, uMimN: { get value() { mimika(); return ile; } } as THREE.IUniform, uKszS: { get value() { return sprawdz(); } } as THREE.IUniform };
++  Object.assign(U, K); mat.defines = { ...(mat.defines ?? {}), MIMIKA_GLOWY: "" }; mat.needsUpdate = true;
++  // mapa cienia z bliska musi mieć tę samą twarz: cień z głowy wspólnej kładłby się łatami na policzkach osoby szczuplejszej
++  const md = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); md.defines = { MIMIKA_GLOWY: "" }; md.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, K); sh.vertexShader = GLSL_MIMIKA_DEKL + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n" + GLSL_MIMIKA); }; md.customProgramCacheKey = () => "cienGlowy"; m.customDepthMaterial = md;
++  m.userData.geoBaza = g; ZRODLA.set(h, g); m.geometry = h; return true;
++}
+diff --git a/gra-menedzer/src/ui/three/twarzMeczu/wypiekTwarzy.ts b/gra-menedzer/src/ui/three/twarzMeczu/wypiekTwarzy.ts
+index 078e062aa..3e9e85b99 100644
+--- a/gra-menedzer/src/ui/three/twarzMeczu/wypiekTwarzy.ts
++++ b/gra-menedzer/src/ui/three/twarzMeczu/wypiekTwarzy.ts
+@@ -3,6 +3,7 @@
+ // zamiast oczu, wszyscy z tą samą miną. Mapa jest rozwinięciem walcowym głowy w położeniu spoczynkowym siatki, z przodem dwa razy gęstszym niż tył.
+ // Koszt: jedno małe rysowanie na osobę (raz, po kolei — najwyżej jedna osoba na klatkę), potem jeden odczyt tekstury zamiast całej farby twarzy.
+ import * as THREE from "three";
++import { zrodloGlowy } from "./mimikaGlowy";
+ 
+ /** Zakres mapy w położeniu spoczynkowym siatki [m]: od nasady szyi po czubek; oś walca przechodzi przez środek czaszki. */
+ const Y0 = 1.555, Y1 = 1.9, Z0 = 0.058;
+@@ -17,8 +18,8 @@ export const mapaTwarzyLod = (): MapaTwarzyLod => ({ uTwarzL: { value: null }, u
+ 
+ const GEO = new WeakMap<THREE.BufferGeometry, { glowna: THREE.BufferGeometry; szew: THREE.BufferGeometry | null }>();
+ /** Głowa z siatki z bliska (te same bufory, własny indeks): trójkąty przez tył głowy osobno — rozwinięcie rysuje je przy obu brzegach mapy. */
+-function glowa(g: THREE.BufferGeometry): { glowna: THREE.BufferGeometry; szew: THREE.BufferGeometry | null } {
+-  const z = GEO.get(g); if (z) return z; const P = g.getAttribute("position"), ix = g.getIndex(), A: number[] = [], B: number[] = [], n = ix ? ix.count : P.count, v = (i: number) => (ix ? ix.getX(i) : i);
++function glowa(g0: THREE.BufferGeometry): { glowna: THREE.BufferGeometry; szew: THREE.BufferGeometry | null } {
++  const g = zrodloGlowy(g0) /* „Średni”: wspólna dla wszystkich osób */, z = GEO.get(g); if (z) return z; const P = g.getAttribute("position"), ix = g.getIndex(), A: number[] = [], B: number[] = [], n = ix ? ix.count : P.count, v = (i: number) => (ix ? ix.getX(i) : i);
+   for (let i = 0; i + 2 < n; i += 3) { const t = [v(i), v(i + 1), v(i + 2)]; if (!t.every((q) => P.getY(q) > Y0 - 0.03)) continue; const tyl = t.every((q) => P.getZ(q) < Z0) && t.some((q) => P.getX(q) >= 0) && t.some((q) => P.getX(q) < 0); (tyl ? B : A).push(...t); }
+   const nowa = (L: number[]) => { const w = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) w.setAttribute(k, a); w.setIndex(L); w.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e3); return w; };
+   const w = { glowna: nowa(A), szew: B.length ? nowa(B) : null }; GEO.set(g, w); return w;
+diff --git a/gra-menedzer/src/ui/three/twarzModelu.ts b/gra-menedzer/src/ui/three/twarzModelu.ts
+index 87d028852..bdcff8332 100644
+--- a/gra-menedzer/src/ui/three/twarzModelu.ts
++++ b/gra-menedzer/src/ui/three/twarzModelu.ts
+@@ -19,6 +19,7 @@ import { oznaczTSL } from "./renderer/zgodnosc"; // P16
+ import { maskaLiniiWlosow } from "./postac4k/liniaWlosow4k"; // sesja 5: linia włosów wypalona w Blenderze
+ import { dopasujGlowe } from "./sylwetka3d";
+ import { jestKrotka, zMaszynka } from "./wlosy/fryzKrotka";
++import { GLSL_MIMIKA, GLSL_MIMIKA_DEKL } from "./twarzMeczu/mimikaGlowy";
+ import { wspolneKsztalty } from "../jakosc4k/morfyBezBuforow";
+ import { poKolei } from "../mecz2/silnik/obraz/szybkieWczytanie";
+ import { wTleMeczu } from "../mecz2/silnik/obraz/dobudowa";
+@@ -500,7 +501,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
+   if (mW || s4) mat.defines = { ...(mat.defines ?? {}), ...(mW ? { LINIA_W: "" } : {}), ...(s4 ? { SKORA_4K: "" } : {}) };
+   mat.onBeforeCompile = (sh, renderer) => {
+     Object.assign(sh.uniforms, uni); if (s4) { klatkaSkory4k(renderer); sh.fragmentShader = sh.fragmentShader.replace("uniform vec3 diffuse;", ""); } // deklaracja przeniesiona przed funkcję twarzy
+-    sh.vertexShader = GLSL_NORMALNE_DEKL + "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw; varying vec3 vTwN;\n" + sh.vertexShader.replace("#include <beginnormal_vertex>", GLSL_NORMALNE).replace("#include <begin_vertex>", "#include <begin_vertex>\n  vTw = (position - uTwT) * uTwS; vTwN = normal;");
++    const lekka = mat.defines?.MIMIKA_GLOWY !== undefined; /* „Średni”: lodKsztalt.lekkaGlowa */ sh.vertexShader = GLSL_NORMALNE_DEKL + (lekka ? GLSL_MIMIKA_DEKL : "") + "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw; varying vec3 vTwN;\n" + sh.vertexShader.replace("#include <beginnormal_vertex>", GLSL_NORMALNE).replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (lekka ? GLSL_MIMIKA : "") + "  vTw = (position - uTwT) * uTwS; vTwN = normal;");
+     // 2.1.20 (E2, skóra wg N10 — nie wosk): „wrap lighting” rozproszenia podpowierzchniowego — światło owija się za granicę
+     // cienia (miękkie przejście zamiast twardej linii), w strefie przejścia ciepły, czerwonawy pas (krew pod naskórkiem); połysk bez
+     // zmian (twarde dotNL). Tylko skóra 4K (uOczy3d), lustro TSL: portyPostaci.SkoraLM
+diff --git a/gra-menedzer/src/ui/three/zasoby/murawa4k.ts b/gra-menedzer/src/ui/three/zasoby/murawa4k.ts
+index b00bc5fb1..a33ffeb14 100644
+--- a/gra-menedzer/src/ui/three/zasoby/murawa4k.ts
++++ b/gra-menedzer/src/ui/three/zasoby/murawa4k.ts
+@@ -14,6 +14,8 @@ import * as THREE from "three";
+ import { anizotropia4k, zarejestrujTeksture } from "../../jakosc4k/tekstury3d";
+ import { ladujTeksture } from "../../jakosc4k/ktx2";
+ import { profilAktywny } from "../../jakosc4k/profil";
++import { skompresuj } from "../../jakosc4k/kompresjaNaKarcie";
++import { naSrednim } from "../sredniPamiec";
+ import { M4_DARN_A, M4_DARN_N, M4_GLEBA_A, M4_GLEBA_N } from "./murawa4kDane";
+ import { GLSL_FUNKCJE, KOL_MURAWY_4K } from "./murawa";
+ import { GLSL_POL_LINII } from "../liniiBoiska";
+@@ -23,7 +25,7 @@ const PLIKI: [keyof typeof tk, string, string, boolean][] = [["uDarnA", M4_DARN_
+ /** Mapy darni: od razu wersja z paczki (1024 / 512 px), na wysokim poziomie zaraz potem 2048 px z pliku (KTX2 — skompresowane w pamięci karty). */
+ function tekstury(renderer?: THREE.WebGLRenderer): void {
+   if (!tk.uDarnA.value) for (const [k, url, nazwa, srgb] of PLIKI) {
+-    const t = new THREE.TextureLoader().load(url); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.max(8, anizotropia4k()); t.userData.wspolna = true;
++    const t = new THREE.TextureLoader().load(url, naSrednim() ? (q) => void skompresuj(q) : undefined); /* „Średni”: darń i gleba skompresowane jak w 4K, tylko z wersji 1024 px — 4 zamiast 16 MB przez cały mecz */ t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.max(8, anizotropia4k()); t.userData.wspolna = true;
+     zarejestrujTeksture(t, { nazwa, scena: "wspolne" }); tk[k].value = t; }
+   const p = profilAktywny().profil; if (!renderer || ulepszone || (p !== "wysoki" && p !== "ultra") || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return;
+   ulepszone = true;
