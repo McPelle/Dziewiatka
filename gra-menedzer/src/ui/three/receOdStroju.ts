@@ -36,6 +36,8 @@ export function gruboscUda(r: Rig, st: "l" | "r", f: number): number | null {
   const h = Math.round((b.y0 - f * b.dl - Y0) / DY); if (h < b.min || h > b.max) return null; let n = 0; for (let k = -2; k <= 2; k++) n = Math.max(n, b.R[h * KATY + ((KATY * 3) / 4 + k)]);
   _m[0].multiplyMatrices(b.kosci[0].k.matrixWorld, b.kosci[0].inv); return n * _p.setFromMatrixColumn(_m[0], 2).length() / Math.max(1e-6, _q.setFromMatrixColumn(r.g!.matrixWorld, 2).length()); // grubość nóg tęgiego idzie ze skali kości
 }
+/** 2.4.0: jak daleko do przodu od osi tułowia sięga ubrana pierś i górna część brzucha (1,14–1,3 m w spoczynku) — czy da się na niej położyć skrzyżowane ręce (pieczone.ts). null — postać bez siatek stroju. */
+export function glebokoscPiersi(r: Rig): number | null { let pr = profile.get(r); if (pr === undefined) profile.set(r, (pr = zbuduj(r))); const b = pr?.bryly[0]; if (!b) return null; let n = 0; for (let h = Math.round((1.14 - Y0) / DY); h <= Math.round((1.3 - Y0) / DY); h++) if (h >= b.min && h <= b.max) for (let k = -2; k <= 2; k++) n = Math.max(n, b.R[h * KATY + ((KATY * 3) / 4 + k)]); return n || null; }
 const _m: THREE.Matrix4[] = Array.from({ length: 6 }, () => new THREE.Matrix4()), _n: THREE.Matrix4[] = Array.from({ length: 6 }, () => new THREE.Matrix4()), _p = new THREE.Vector3(), _q = new THREE.Vector3(), _s = new THREE.Vector3(), _w = new THREE.Vector3();
 /** Brakujące przesunięcie punktu `p` (świat) o promieniu `gr` poza strój; dodaje do `o` największe. Zwraca głębokość (m). */
 function wypchnij(pr: Profil, p: THREE.Vector3, gr: number, o: THREE.Vector3): number {

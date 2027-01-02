@@ -157,6 +157,15 @@ function wczytaj(n: string, r: THREE.WebGLRenderer, lekka: boolean): void {
     const zl = () => { w.stan = 0; }; if (lekka) new THREE.TextureLoader().loadAsync(`3d/tekstury/odziez/${n}-${k}.webp`).then((t) => got(k === "n" ? polowaNaSlabym(t) : t)).catch(zl); else void ladujTeksture({ ktx2: `3d/tekstury/odziez/${n}-${k}.ktx2`, zapas: `3d/tekstury/odziez/${n}-${k}.webp` }, r, { srgb: false, scena: "wspolne", nazwa: `odziez-${n}-${k}` }).then(got).catch(zl); }
 }
 export type Tkanina = "splot" | "dzianina" | "welna" | "denim" | "ortalion"; const KAFLE = new Map<Tkanina, THREE.DataTexture>(), MMK = 16;
+/** Mniejsze poziomy kafla z filtrem 1-3-3-1. Średnia z czterech pikseli, którą robi karta, przepuszczała oczka dzianiny (co 1,3 mm) na poziom 16 px jako fałszywy wzór co 4 mm. */
+function mniejszeKafle(d: Uint8Array, R: number): { data: Uint8Array; width: number; height: number }[] {
+  const w = [{ data: d, width: R, height: R }]; let z = Float32Array.from(d), r = R;
+  while (r > 1) { const n = r >> 1, t = new Float32Array(n * r * 4), o = new Float32Array(n * n * 4), L = [1, 3, 3, 1];
+    for (let y = 0; y < r; y++) for (let x = 0; x < n; x++) for (let c = 0; c < 4; c++) { let s = 0; for (let q = 0; q < 4; q++) s += L[q] * z[(y * r + ((2 * x + q - 1 + r) % r)) * 4 + c]; t[(y * n + x) * 4 + c] = s / 8; }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let c = 0; c < 4; c++) { let s = 0; for (let q = 0; q < 4; q++) s += L[q] * t[(((2 * y + q - 1 + r) % r) * n + x) * 4 + c]; o[(y * n + x) * 4 + c] = s / 8; }
+    w.push({ data: Uint8Array.from(o, Math.round), width: n, height: n }); z = o; r = n; }
+  return w;
+}
 /** kafel 16 × 16 mm: RG — nachylenia tkaniny, B — jasność nitki */
 function kafel(t: Tkanina): THREE.DataTexture {
   let w = KAFLE.get(t); if (w) return w; const R = 128, px = MMK / R, h = new Float32Array(R * R), j = new Float32Array(R * R).fill(0.5), los = (a: number, b: number) => { let q = (a * 374761393 + b * 668265263) | 0; q = Math.imul(q ^ (q >>> 13), 1274126177); return ((q ^ (q >>> 16)) >>> 0) / 4294967296; }, sz = (u: number, v: number, n: number) => { const x = u * n, y = v * n, i = Math.floor(x), k = Math.floor(y), a = x - i, b = y - k, L = (p: number, q: number) => los((p + n) % n, (q + n) % n); return (L(i, k) * (1 - a) + L(i + 1, k) * a) * (1 - b) + (L(i, k + 1) * (1 - a) + L(i + 1, k + 1) * a) * b; };
@@ -167,7 +176,7 @@ function kafel(t: Tkanina): THREE.DataTexture {
     else if (t === "ortalion") { h[i] = 0.05 * sz(u, v, 9) + 0.012 * Math.sin(2 * Math.PI * u * 32) * Math.sin(2 * Math.PI * v * 32); }
     else { h[i] = 0.022 * Math.sin(2 * Math.PI * u * 24) * Math.sin(2 * Math.PI * v * 24) + 0.012 * sz(u, v, 32); j[i] = 0.5 + 0.2 * (sz(u, v, 40) - 0.5); } }
   const d = new Uint8Array(R * R * 4), k = (v: number) => Math.max(0, Math.min(255, Math.round(127.5 + (v / 0.9) * 127.5))); for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) { const i = y * R + x; d[i * 4] = k((h[y * R + ((x + 1) % R)] - h[y * R + ((x + R - 1) % R)]) / (2 * px)); d[i * 4 + 1] = k((h[((y + 1) % R) * R + x] - h[((y + R - 1) % R) * R + x]) / (2 * px)); d[i * 4 + 2] = Math.max(0, Math.min(255, Math.round(j[i] * 255))); d[i * 4 + 3] = 255; }
-  w = new THREE.DataTexture(d, R, R, THREE.RGBAFormat); w.wrapS = w.wrapT = THREE.RepeatWrapping; w.magFilter = THREE.LinearFilter; w.minFilter = THREE.LinearMipmapLinearFilter; w.generateMipmaps = true; w.anisotropy = 4; w.userData.wspolna = true; w.needsUpdate = true; zarejestrujTeksture(w, { nazwa: `odziez-kafel-${t}`, scena: "wspolne" }); KAFLE.set(t, w); return w;
+  w = new THREE.DataTexture(d, R, R, THREE.RGBAFormat); w.wrapS = w.wrapT = THREE.RepeatWrapping; w.magFilter = THREE.LinearFilter; w.minFilter = THREE.LinearMipmapLinearFilter; w.generateMipmaps = false; w.mipmaps = mniejszeKafle(d, R) as never; w.anisotropy = 4; w.userData.wspolna = true; w.needsUpdate = true; zarejestrujTeksture(w, { nazwa: `odziez-kafel-${t}`, scena: "wspolne" }); KAFLE.set(t, w); return w;
 }
 const TKANINA: Record<RodzajGory | RodzajSpodni | "koszula", { t: Tkanina; sz: number }> = { kurtka: { t: "splot", sz: 0.62 }, puchowka: { t: "ortalion", sz: 0.36 }, bluza: { t: "dzianina", sz: 0.93 }, sweter: { t: "dzianina", sz: 0.95 }, kamizelka: { t: "splot", sz: 0.6 }, mundur: { t: "splot", sz: 0.74 }, marynarka: { t: "welna", sz: 0.88 }, plaszcz: { t: "welna", sz: 0.92 }, jeansy: { t: "denim", sz: 0.88 }, garnitur: { t: "welna", sz: 0.86 }, bojowki: { t: "splot", sz: 0.8 }, dresy: { t: "splot", sz: 0.66 }, koszula: { t: "splot", sz: 0.7 } };
 /** 2.4.0: wełna, dzianina i dżins — wystające włókna zasłaniają odbicie pod ostrym kątem. Ze zwykłym połyskiem granatowe spodnie siedzących gości robiły się w słońcu jasnoszare (MODEL: zdjęcia garniturów pod słońce). `metal` — udział suwaka i taśm. */
