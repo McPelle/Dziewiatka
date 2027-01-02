@@ -36,6 +36,8 @@ export class Chod {
     this.idzie += (ramp(v, 0.15, 0.6) * (t - this.ost.od < K * 1.4 ? 1 : 0) - this.idzie) * (1 - Math.exp(-dt / 0.09));
     /* ciężar: na nodze, która stoi; gdy stoją obie, między nimi, bliżej tej, która stanęła później */ const C0 = this.L.stoi && !this.P.stoi ? 1 : this.P.stoi && !this.L.stoi ? -1 : v > 0.2 ? this.ost.b * 0.4 : (this.c.noga * (1 - g) * 0.45 + 0.35 * Math.sin(t * lin(0.9, 2.3, g) + this.faza)) * (0.5 + this.c.niepokoj); this.cz += (C0 - this.cz) * (1 - Math.exp(-dt / lin(0.13, 0.08, ramp(v, 1, 3))));
   }
+  /** W której chwili kroku jest (0 — staje lewa, 0,5 — staje prawa): od niej bieg z klipu przejmuje nogi, więc nie przeskakują. */
+  fazaBiegu(): number { const a = this.L.stoi || this.P.stoi ? this.ost : this.L.t0 > this.P.t0 ? this.P : this.L; return ((a.b > 0 ? 0 : 0.5) + 0.5 * kl((this.t - a.od) / this.K, 0, 1.1)) % 1; }
   /** O ile uniosła się pięta stojącej stopy: tym bardziej, im dalej ciało jest przed nią. */
   private pieta(s: Stopa, x: number, z: number, v: number, sk: number): number { if (v < 0.15) return 0; const S = Math.sin(this.pk), C = Math.cos(this.pk), vf = (this.vx * S + this.vz * C) / v, d = -((s.x - x) * this.vx + (s.z - z) * this.vz) / v / sk + 0.13 * vf; return vf < 0.2 && !this.g ? 0 : lin(0, lin(34, 48, ramp(v, 1.2, 3.3)), ramp(d, 0.08, 0.42)) * ramp(v, 0.15, 0.7) * (1 - 0.5 * this.g); }
   /** Liczby pozy w tej chwili, w układzie ciała w (x, z) obróconego o k. */

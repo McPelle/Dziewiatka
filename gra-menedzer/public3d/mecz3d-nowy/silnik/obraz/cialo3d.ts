@@ -21,7 +21,7 @@ export { pilkaWDloniach } from "./chwytPilki";
 import { celuj } from "./kosci";
 import { receNaGlowie } from "./receNaGlowie";
 import { czySlizg, ustawSlizg } from "./slizg3d";
-import { chodZPoz, czekaZPoz, obokZPoz, ruchZPoz, stoiObok, type Czeka } from "./warstwaPoz";
+import { chodZPoz, czekaTeraz, czekaZPoz, obokZPoz, ruchZPoz, stoiObok, type Czeka } from "./warstwaPoz";
 import type { OChodu } from "../ruch/chod";
 import { poOstatniejScenie, przyZapomnieniu } from "./koniecSceny";
 import { uscisk, type DaneUscisku } from "./uscisk3d";
@@ -115,7 +115,7 @@ export function obrazCiala(p: Postac, o: ObrazCiala, f: number, dt: number) {
 export function usciskSedziego(p: Postac, od: { przerwy?: { podanie(id: string): UsciskOsoby | null }; f?: number }, id: string) { const q = naObraz(od.przerwy?.podanie(id) ?? null, od.f ?? 1); uscisk(p, q?.d); if (q && p.rig) p.rig.patrz = WZROK_S.set(...q.patrzy); }
 const WZROK_S = new THREE.Vector3();
 /** Sędzia, który stoi i niczego nie pokazuje: czekanie złożone na żywo. Przy geście, biegu, powtórce i z kartką albo tablicą w dłoniach oddaje ciało. Asystent trzyma chorągiewkę, więc rąk nie splata. */
-export function sedziaStoi(p: Postac, id: string, v: number, dt: number, zajety: boolean, rk: { kartka?: THREE.Object3D; tablica?: { g: THREE.Object3D } } | undefined, pilka: THREE.Vector3): void { const stoi = !zajety && !rk?.kartka?.visible && !rk?.tablica?.g.visible && v < 0.3 && (!p.poza || /^(stoi|reke)/.test(p.poza)); obokZPoz(p, stoi ? stoiObok(p, `sedzia|${id}`, "sedzia", -1, /^A/.test(id) ? "r" : undefined) : null, v, dt, pilka); }
+export function sedziaStoi(p: Postac, id: string, v: number, dt: number, zajety: boolean, rk: { kartka?: THREE.Object3D; tablica?: { g: THREE.Object3D } } | undefined, pilka: THREE.Vector3): void { const wolny = !zajety && !rk?.kartka?.visible && !rk?.tablica?.g.visible && (!p.poza || /^(stoi|reke)/.test(p.poza)); obokZPoz(p, wolny && v < 0.3 ? stoiObok(p, `sedzia|${id}`, "sedzia", -1, /^A/.test(id) ? "r" : undefined) : null, v, dt, pilka, wolny); }
 /** Kontuzjowany leży, aż go opatrzą. Studio ruchu po każdym upadku samo podnosi postać, gdy poza nie nazywa się „lezy” — dlatego leżenie z bólu idzie jako „lezy” z klipem urazu, a klip upadku przenika w nie płynnie. */
 function lezenie(p: Postac, boli: boolean) {
   const r = p.rig!, ud = p.g.userData; if (!boli) { if (ud.uraz) ud.uraz = undefined; return; } p.poza = "lezy"; if (ud.uraz) return; ud.uraz = true; const j = r.jednorazowa; if (j && r.akcje[j]) { pusc(r); r.akcje._upadek = r.akcje[j]; r.jednorazowa = "_upadek"; }
@@ -126,8 +126,8 @@ const boli = (r: Rig | undefined) => { const a = r?.jednorazowa && /^lezyBol/.te
 /** Cały ruch postaci na tę klatkę z danych silnika (na żywo albo z zapisu powtórki). Zwraca lot zawarty w klipie główki — do odjęcia od wysokości. */
 export function ruchZSilnika(p: Postac, ak: AkcjaObrazu | null, ob: ObrazCiala | null, v: number, dt: number, f: number, pilka: THREE.Vector3): number {
   const cie = !!ob && ciecie(p, v, ob.nrC ?? 0);
-  const zRuchu = ruchZPoz(p, ak?.ruch ?? null, f, dt, pilka), krokami = !zRuchu && !ak && !!ob?.chod && !ob.gest && !ob.rece && !ob.trzyma && !ob.wRekach && v < (p.g.userData.krokami ? 3.3 : 2.6); p.g.userData.krokami = chodZPoz(p, krokami ? ob!.chod! : null, (p as unknown as { id?: string }).id ?? "br", dt, pilka); if (zRuchu && ak) { ak = null; if (ob) ob = { ...ob, akcja: true, kontakty: [] }; } else if (ak?.poza === "zongl") ak = null; /* żonglerka nie ma klipu: gdy warstwa jej nie rysuje, zostaje bieg */ // ciało prowadzi ruch złożony na żywo: bez klipu
-  czekaZPoz(p, ob?.stoi && !krokami && !ak && !ob.gest && !ob.rece && !ob.trzyma && !ob.wRekach && !(ob.czujny && v < 0.45) ? ob.stoi : null, f, v, dt, pilka);
+  const zRuchu = ruchZPoz(p, ak?.ruch ?? null, f, dt, pilka), sam = !zRuchu && !ak && !ob?.gest && !ob?.rece && !ob?.trzyma && !ob?.wRekach, byly = !!p.g.userData.krokami, czeka = czekaTeraz(p), stanal = sam && !!ob?.stoi && !ob.czujny && v < (czeka ? 0.4 : 0.2) /* stoi: po chwili kroki przechodzą wprost w czekanie */, krokami = sam && !!ob?.chod && v < (ob.czujny !== undefined ? (byly ? 3.3 : 2.6) : byly ? 2.7 : 1.9) && (!stanal || (byly && !czeka)); p.g.userData.krokami = chodZPoz(p, krokami ? ob!.chod! : null, (p as unknown as { id?: string }).id ?? "br", dt, pilka); if (zRuchu && ak) { ak = null; if (ob) ob = { ...ob, akcja: true, kontakty: [] }; } else if (ak?.poza === "zongl") ak = null; /* żonglerka nie ma klipu: gdy warstwa jej nie rysuje, zostaje bieg */ // ciało prowadzi ruch złożony na żywo: bez klipu
+  czekaZPoz(p, stanal ? ob!.stoi! : null, f, v, dt, pilka);
   ustawStyl(p, v, dt, !!ak || !!ob?.gest || !!ob?.wRekach, ob?.zmecz ?? 0);
   const sl = !!ak && czySlizg(ak.poza); ustawSlizg(p.rig, sl ? ak!.poza : null, ak?.noga, ak?.t); if (ak) { p.poza = (sl ? "wslizg" : ak.poza) as Postac["poza"]; p.pozaT = Math.max(p.pozaT, Math.min(ak.zostalo, 0.6)); if (ak.kier) p.kierParady = ak.kier; if (ak.typStrzalu) p.g.userData.typStrzalu = ak.typStrzalu; if (ak.wysoka !== undefined) p.g.userData.paradaWysoka = ak.wysoka; if (ak.parada) p.g.userData.parada = ak.parada; }
   if (p.rig) lezenie(p, ak?.poza === "lezyBol"); chwytPilki(p, ak?.zDolu ? "bramkarzChwytDol" : ak?.poza ?? (ob?.wRekach ? "chwyt" : undefined), pilka, ak ? !!ak.wReku && (ak.poza !== "aut" || (ak.za ?? 1) > 0) : !!ob?.wRekach, PILKA.r + 0.016 /* dłoń przy skórze piłki */, dt, ak?.poza === "bramkarzChwytKlatka" && ak.wysoka ? 1 - gladko(((-(ak.za ?? 0)) - 0.34) / 0.42) : 0);
