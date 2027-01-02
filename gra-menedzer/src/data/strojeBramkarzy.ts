@@ -3,6 +3,7 @@
 // Kluby bez potwierdzonych danych dostają w grze generowane, różne komplety (strojeDane.ts).
 export type StrojBR = { baza: string; dodatek: string; wzor: "jednolity" | "pasy" | "rekaw"; nazwa: string; zrodlo?: string; spodenki?: string; getry?: string; /** na zdjęciu sama koszulka: spodenki i getry przyjęte z jej barwy — do dalszego szukania */ zKoszulki?: true };
 export const STROJE_BRAMKARZY: Record<string, StrojBR[]> = {
+  "Ślęza Wrocław": [{"nazwa": "BR 1 2026/27", "baza": "#4cdc3c", "dodatek": "#17181b", "wzor": "jednolity", "spodenki": "#4cdc3c", "getry": "#4cdc3c"}],
   "Wiślanie Skawina": [{"nazwa": "BR 1 2026/27", "baza": "#e8404c", "dodatek": "#f4f5f6", "wzor": "jednolity", "spodenki": "#e8404c", "getry": "#e8404c"}],
   "Sokół Kolbuszowa Dolna": [{"nazwa": "BR 1 2026/27", "baza": "#2a8ee8", "dodatek": "#1c3cb0", "wzor": "jednolity", "spodenki": "#28a4f0", "getry": "#28a4f0"}],
   "Beskid Andrychów": [{"nazwa": "BR 1 2026/27", "baza": "#5c2ca4", "dodatek": "#f2f2f4", "wzor": "jednolity", "spodenki": "#5c2ca4", "getry": "#5c2ca4"}],
@@ -46,7 +47,7 @@ export const STROJE_BRAMKARZY: Record<string, StrojBR[]> = {
   "Dąbrovia Stara Dąbrowa": [{"nazwa": "BR 1", "baza": "#f5d000", "dodatek": "#111111", "wzor": "jednolity"}],
   "Elana Toruń": [{"nazwa": "BR 1", "baza": "#1c1c1c", "dodatek": "#ffffff", "wzor": "jednolity"}],
   "GKS Tychy": [{"nazwa": "BR 1 2026/27", "baza": "#f0ccd8", "dodatek": "#1a1a1c", "wzor": "jednolity", "spodenki": "#f0ccd8", "getry": "#f0ccd8"}, {"nazwa": "BR 1 2026/27", "baza": "#a8dcc0", "dodatek": "#1a1a1c", "wzor": "jednolity", "spodenki": "#a8dcc0", "getry": "#a8dcc0"}], // rejestr strojeWeryfikacja.ts (zdjęcia z meczów 2026/27)
-  "Garbarnia Kraków": [{"nazwa": "BR 1", "baza": "#e3b127", "dodatek": "#2c2832", "wzor": "jednolity"}],
+  "Garbarnia Kraków": [{"nazwa": "BR 1 2026/27", "baza": "#f0e81c", "dodatek": "#2c2e36", "wzor": "jednolity", "spodenki": "#f0e81c", "getry": "#f0e81c"}, {"nazwa": "BR 1", "baza": "#e3b127", "dodatek": "#2c2832", "wzor": "jednolity"}],
   "Gedania Gdańsk": [{"nazwa": "BR 1", "baza": "#f0442a", "dodatek": "#b01e10", "wzor": "jednolity"}],
   "Góral Istebna": [{"nazwa": "BR 1", "baza": "#e2252f", "dodatek": "#ffffff", "wzor": "jednolity"}],
   "Górnik Łęczna": [{"nazwa": "BR 1 2026/27", "baza": "#f0d80c", "dodatek": "#1a1a1c", "wzor": "jednolity", "spodenki": "#1a1a1c", "getry": "#f0d80c"}, {"nazwa": "BR 1 2026/27", "baza": "#c01c30", "dodatek": "#f2f2f4", "wzor": "jednolity", "spodenki": "#c01c30", "getry": "#c01c30"}], // rejestr strojeWeryfikacja.ts (zdjęcia z meczów 2026/27)
@@ -70,7 +71,7 @@ export const STROJE_BRAMKARZY: Record<string, StrojBR[]> = {
   "Legia Warszawa": [{"nazwa": "BR 1", "baza": "#b0f3a5", "dodatek": "#4a7454", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#dadde7", "dodatek": "#a1a3b2", "wzor": "rekaw"}, {"nazwa": "BR 1 2026/27", "baza": "#f0dc3c", "dodatek": "#1a1a1c", "wzor": "jednolity", "spodenki": "#f0dc3c", "getry": "#f0dc3c"}], // rejestr strojeWeryfikacja.ts (zdjęcia z meczów 2026/27)
   "Lubań Maniowy": [{"nazwa": "BR 1", "baza": "#ff9a1e", "dodatek": "#ffffff", "wzor": "jednolity"}],
   "MKS Działdowo": [{"nazwa": "BR 1", "baza": "#111111", "dodatek": "#ffffff", "wzor": "jednolity"}],
-  "MKS Kluczbork": [{"nazwa": "BR 1", "baza": "#1a1f2e", "dodatek": "#ffffff", "wzor": "jednolity"}],
+  "MKS Kluczbork": [{"nazwa": "BR 1 2026/27", "baza": "#3a3436", "dodatek": "#f4f5f6", "wzor": "jednolity", "spodenki": "#3a3436", "getry": "#3a3436"}, {"nazwa": "BR 2 2026/27", "baza": "#b8d820", "dodatek": "#f0e01c", "wzor": "jednolity", "spodenki": "#f0dc14", "getry": "#f0dc14"}, {"nazwa": "BR 1", "baza": "#1a1f2e", "dodatek": "#ffffff", "wzor": "jednolity"}],
   "Motor Lublin": [{"nazwa": "BR 1 2026/27", "baza": "#f0483c", "dodatek": "#1a1a1c", "wzor": "jednolity", "spodenki": "#f0483c", "getry": "#f0483c"}, {"nazwa": "BR 1 2026/27", "baza": "#54349c", "dodatek": "#f2f2f4", "wzor": "jednolity", "spodenki": "#54349c", "getry": "#54349c"}], // rejestr strojeWeryfikacja.ts (zdjęcia z meczów 2026/27)
   "Okręt Szczecin": [{"nazwa": "BR 1", "baza": "#f07d1a", "dodatek": "#111111", "wzor": "pasy"}],
   "Olimpia Grudziądz": [{"nazwa": "BR 1 2026/27", "baza": "#1c7ae0", "dodatek": "#f2f2f4", "wzor": "jednolity", "spodenki": "#1c7ae0", "getry": "#1c7ae0"}], // rejestr strojeWeryfikacja.ts (zdjęcia z meczów 2026/27)

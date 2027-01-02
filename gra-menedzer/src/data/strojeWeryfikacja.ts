@@ -104,6 +104,12 @@ export const prawdziwyWRejestrze = (s: StanKompletu) => s === "2026/27" || s ===
 
 /** III liga i niżej: komplety porównane ze zdjęciem z meczu 2026/27 — bazy koszulek z data/stroje.ts i data/strojeBramkarzy.ts oraz źródło. Pozostałe wpisy tych klubów to dane bez zdjęcia. */
 export const ZDJECIA_NIZSZYCH: Record<string, { pole: string[]; br: string[]; zrodla: string[] }> = {
+  "Carina Gubin": { pole: ["#1c3568", "#17181b"], br: [], zrodla: ["https://zaglebie.com/Galeria/2026.09.18-kghm-zaglebie-ii-lubin---carina-gubin_g20310", "https://www.mkskluczbork.pl/wp-content/uploads/2026/11/mksa2026-11-14_22-45-34_836833-scaled.jpeg"] },
+  "Stal Brzeg": { pole: ["#f0d01c"], br: [], zrodla: ["https://www.mkskluczbork.pl/wp-content/uploads/2026/08/mksa2026-08-29_14-01-57_536569-scaled.jpg"] },
+  "Ślęza Wrocław": { pole: ["#f4c81c"], br: ["#4cdc3c"], zrodla: ["https://www.mkskluczbork.pl/wp-content/uploads/2026/09/mksa2026-09-13_18-21-28_106434.jpg"] },
+  "Polonia Nysa": { pole: ["#cc1c28"], br: [], zrodla: ["https://www.mkskluczbork.pl/wp-content/uploads/2026/09/mksa2026-09-27_17-50-19_073690-scaled.jpeg"] },
+  "MKS Kluczbork": { pole: ["#f4f5f6", "#1e48b0", "#b81c44"], br: ["#3a3436", "#b8d820"], zrodla: ["https://www.mkskluczbork.pl/wp-content/uploads/2026/10/mksa2026-10-24_18-02-37_175498.jpg", "https://www.mkskluczbork.pl/wp-content/uploads/2026/09/mksa2026-09-27_17-50-19_073690-scaled.jpeg", "https://www.mkskluczbork.pl/wp-content/uploads/2026/08/mksa2026-08-22_20-13-50_384216.png", "https://www.mkskluczbork.pl/wp-content/uploads/2026/09/mksa2026-09-25_00-34-50_267259.jpeg"] },
+  "Garbarnia Kraków": { pole: ["#4a3a35", "#4a3a35"], br: ["#f0e81c"], zrodla: ["https://garbarnia.krakow.pl/wp-content/uploads/2026/08/Mecz-Garbarnia-Puszcza-II-4.jpg", "https://garbarnia.krakow.pl/wp-content/uploads/2026/10/IMG-30.jpg", "https://garbarnia.krakow.pl/wp-content/uploads/2026/10/IMG-27.jpg", "https://garbarnia.krakow.pl/wp-content/uploads/2026/10/844497644_1674831590933043_8530502744348604688_n.jpg"] },
   "Chełmianka Chełm": { pole: ["#f4f5f6"], br: [], zrodla: ["https://sokolkolbuszowa.pl/wp-content/uploads/2026/08/766241352_1820193495481983_7206827544390852849_n.jpg"] },
   "JKS 1909 Jarosław": { pole: ["#2c8cd0"], br: [], zrodla: ["https://sokolkolbuszowa.pl/wp-content/uploads/2026/11/SokolJKS23.jpg"] },
   "AKS 1947 Busko Zdrój": { pole: ["#cc1c2c"], br: [], zrodla: ["https://sokolkolbuszowa.pl/wp-content/uploads/2026/11/906807169_1129676772804171_8894757280907912209_n.jpg", "https://sokolkolbuszowa.pl/wp-content/uploads/2026/11/Sokol-po-AKS-ie-przed-meczami-z-JKS-em-i-Chelmianka.jpg"] },
@@ -144,7 +150,6 @@ export const ZDJECIA_NIZSZYCH: Record<string, { pole: string[]; br: string[]; zr
   "LKS Goczałkowice-Zdrój": { pole: ["#f4f6f8"], br: ["#17181c"], zrodla: ["https://zaglebie.com/Galeria/2026.11.06-kghm-zaglebie-ii-lubin---lks-goczalkowice-zdroj_g20472"] },
   "Świt Nowy Dwór Mazowiecki": { pole: ["#22803f"], br: [], zrodla: ["https://wisla-plock.pl/galeria/wisla-ii-plock-swit-nowy-dwor-maz/"] },
   "Karkonosze Jelenia Góra": { pole: ["#f4f4f6"], br: ["#12936a"], zrodla: ["https://zaglebie.com/Galeria/2026.09.05-kghm-zaglebie-ii-lubin---karkonosze-jelenia-gora_g20251"] },
-  "Carina Gubin": { pole: ["#1c3568"], br: [], zrodla: ["https://zaglebie.com/Galeria/2026.09.18-kghm-zaglebie-ii-lubin---carina-gubin_g20310"] },
   "Zagłębie Sosnowiec": { pole: ["#15171b"], br: [], zrodla: ["https://zaglebie.com/Galeria/2026.10.17-kghm-zaglebie-ii-lubin---zaglebie-sosnowiec_g20405"] },
   "Stilon Gorzów Wielkopolski": { pole: ["#1c4fc8"], br: ["#17181c"], zrodla: ["https://zaglebie.com/Galeria/2026.10.25-kghm-zaglebie-ii-lubin---stilon-gorzow_g20420"] },
 };
