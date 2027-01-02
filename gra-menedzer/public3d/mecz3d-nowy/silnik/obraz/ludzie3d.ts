@@ -15,6 +15,7 @@ import type { StanGry } from "../../../../src/engine/types";
 import { pilkaPodana, zapasowa, type Czlowiek, type Ludzie, type NaLawce } from "../ludzie";
 import type { Przerwy } from "../przerwy";
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../../../../src/ui/three/lodKsztalt";
+import { obrazSceny } from "../../../../src/ui/three/lodPostaci";
 import { ciecie, dlonie, klipNaGore, poCieciu, policzPoze } from "./cialo3d";
 import { terenZSiatki, ustawPodlozeStop } from "./stopyNaPodlozu";
 import { poOstatniejScenie } from "./koniecSceny";
@@ -52,7 +53,7 @@ export class Ludzie3D {
   constructor(private s: StanGry, private m: MeczLive, private scena: THREE.Scene, private lekka: boolean, private data: Date = new Date(2026, 8, 20), private wzorPilki: () => THREE.Mesh | null) { if (typeof window !== "undefined") (window as unknown as { __ludzie3d?: unknown }).__ludzie3d = this; }
 
   klatka(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, postac?: (id: string) => Postac | undefined, kolor?: (id: string) => string | undefined) {
-    { const b = od.g?.b?.p, f = od.f ?? 1; wzrokLudzi.jest = !!b; if (b) wzrokLudzi.pilka.set(b[0] * f, b[1], b[2] * f); }
+    obrazSceny.wys = wysObrazu; { const b = od.g?.b?.p, f = od.f ?? 1; wzrokLudzi.jest = !!b; if (b) wzrokLudzi.pilka.set(b[0] * f, b[1], b[2] * f); }
     if (od.przerwy?.gwizd) { gwizdek(true, od.przerwy.gwizd); od.przerwy.gwizd = 0; } if (od.przerwy?.syrena) { od.przerwy.syrena = 0; syrena(); } if (od.nawierzchnia) kontakty.nawierzchnia = od.nawierzchnia(); if (!this.podloze) { this.podloze = true; const pi = this.scena.getObjectByName("piasekBoiska") as THREE.Mesh | undefined; let sztuczna = false; if (!od.o?.mala) this.scena.traverse((x) => { const u = ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData?.murawa as { uSztuczna?: { value: number } } | undefined; if ((u?.uSztuczna?.value ?? 0) > 0.5) sztuczna = true; }); ustawPodlozeStop({ teren: pi ? terenZSiatki(pi) : null, sztuczna }); } if (postac && od.brud?.length) { const n = kontakty.nawierzchnia, rodzaj = n === "piasek" ? "piasek" as const : n === "bloto" || n === "trawaMokra" ? "bloto" as const : "trawa" as const; for (const q of od.brud.splice(0)) zabrudz(postac(q.kto)?.rig ?? undefined, q.czesc, q.strona, rodzaj, q.sila); } // wślizg, upadek, parada: plama po tej stronie, na której leżał
     if (od.o?.mala) return this.hala(od, dt, widac, kam, wysObrazu, kolor, postac); if (od.varM?.monitor || this.monitor) (this.monitor ??= new MonitorVar3d(this.scena)).klatka(od.varM?.monitor); const L = od.ludzie; if (!L) return; this.nr++; this.stat.liczone = 0; this.L = L; this.widziane.clear(); if (zywi.scena !== this.scena) { zywi.scena = this.scena; zywi.rysuje = (id) => { const q = this.L?.osoby.get(id); return !!q && (this.widziane.has(id) || q.stan !== "siedzi"); }; } kam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.M.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)); const nisko = kam.position.y < 7, px = (1.8 * wysObrazu) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sl = this.lekka ? 2.2 : 1; let nowa = this.nr % 5 === 0, i = 0;
     for (const q of L.osoby.values()) {

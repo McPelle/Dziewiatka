@@ -161,6 +161,8 @@ export function poziomLod(pxGlowy: number, poprzedni: LodTwarzy): LodTwarzy {
 export function pikseleGlowy(odl: number, fovDeg: number, hPx: number, skala = 1): number {
   return (0.25 * skala) / (2 * Math.max(0.05, odl) * Math.tan((fovDeg * Math.PI) / 360)) * hPx;
 }
+/** Kąt widzenia kamery w pionie [°] z macierzy rzutu (razem z przybliżeniem), nie z pola `fov`: kamera odbicia w parkiecie czy kałuży dostaje od głównej samą macierz, a kąt ma zawsze 50°. */
+export const katObrazu = (kam: { projectionMatrix: { elements: ArrayLike<number> } }): number => { const e = kam.projectionMatrix.elements; return e[15] === 0 && e[5] > 0 ? (Math.atan(1 / e[5]) * 360) / Math.PI : 30; };
 /** Wzmocnienie mimiki wg LOD (czytelność w planie średnim — jak w transmisji: emocja widoczna z 15–20 m). */
 export const wzmocnienieLod = (lod: LodTwarzy) => (lod === 1 ? 1.3 : 1.15);
 

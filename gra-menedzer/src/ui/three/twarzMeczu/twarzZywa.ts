@@ -17,7 +17,7 @@ import type { ParametryTwarzy } from "../twarzParametry";
 import { morfyMimiki } from "../twarzParametry";
 import type { Rig } from "../pilkarzModel";
 import {
-  EMOCJE_MECZU, MORFY_MIMIKI_MODELU, krokMrugania, krokWzroku, nowyMruganie, nowyWzrok, oddechUst, pikseleGlowy, poziomLod, przesuniecieTeczowki, rzutMimiki,
+  EMOCJE_MECZU, MORFY_MIMIKI_MODELU, krokMrugania, krokWzroku, nowyMruganie, nowyWzrok, oddechUst, katObrazu, pikseleGlowy, poziomLod, przesuniecieTeczowki, rzutMimiki,
   skoraWysilku, wzmocnienieLod, ZAKRES_OKA, type EmocjaZywa, type LodTwarzy, type MimikaSkory,
 } from "./emocjeMeczu";
 import { minaPrzebiegu, nowyPrzebieg, PRZEBIEGI, warstwaZywa } from "./przebiegEmocji";
@@ -250,8 +250,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
         else {
           const m = (glowa ?? sm).matrixWorld.elements; _v.set(m[12], m[13], m[14]);
           const odl = _v.distanceTo(cam.position);
-          const fov = (cam as THREE.PerspectiveCamera).isPerspectiveCamera ? (cam as THREE.PerspectiveCamera).fov / Math.max(0.01, (cam as THREE.PerspectiveCamera).zoom) : 30;
-          l = poziomLod(pikseleGlowy(odl, fov, r.domElement.height || 800), lod);
+          l = poziomLod(pikseleGlowy(odl, katObrazu(cam), r.domElement.height || 800), lod);
         }
         if (pierwszy) { pierwszy = false; if (l === lod) o.naLod?.(l, 0); } // osoba od pierwszej klatki na planie średnim: włosy startowały (i zostawały) w gęstości planu dalekiego — szerokie kępki jak liście
         if (l !== lod) {

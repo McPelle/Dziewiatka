@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { GLSL_NORMALNE, GLSL_NORMALNE_DEKL, KOREKTA, OKO, POWIEKI, RZESY_KR, srodekOka, zapasOka, NORMALNE_MATERIALU, uniformyNormalnych, wpiszNormalne } from "./twarzMeczu/ksztaltTwarzy4k"; import { dopasujOkulary } from "./twarzMeczu/okularyTwarzy";
 import { mapaTwarzyOsoby, type MapaTwarzyLod } from "./twarzMeczu/wypiekTwarzy";
-import { pikseleGlowy } from "./twarzMeczu/emocjeMeczu";
+import { katObrazu, pikseleGlowy } from "./twarzMeczu/emocjeMeczu";
 import { profilAktywny, type ProfilGrafiki } from "../jakosc4k/profil";
 import { klonMaterialu } from "./klonMaterialu"; // 2.2.0 WY2: bez zamiany tekstur na tekst
 import { maskaBrody, zbudujOkulary } from "./twarz3d";
@@ -581,7 +581,7 @@ function gestoscZaPlanem(w: THREE.Mesh, glowa: THREE.Mesh, zywa: () => TwarzZywa
   w.onBeforeRender = (r, s, c) => { const z = zywa(); if (!z || !trwa()) return; const geste = ((w.userData.geoPrzedCzapka as THREE.BufferGeometry | undefined) ?? w.geometry) !== rzadka;
     if (poza > 0) { const t = performance.now(), K = (s.userData.gesteGlowy ??= { g: new Map(), t, r: t }) as GesteGlowy; if (t - K.r > 1500) for (const q of K.g.values()) q.t = t; /* gra stała: czas poza kadrem nie biegnie */ K.r = t; if (geste || z.lod > 0) K.g.set(w, { t, oddaj: () => ustaw(0) }); if (t - K.t > 500) { K.t = t; for (const [m, q] of K.g) if (t - q.t > poza) { K.g.delete(m); q.oddaj(); } } }
     if (glowa.visible) { if (!geste && z.lod > 0) ustaw(z.lod); return; } // znów z bliska: rządzi krok twarzy
-    if (z.lod > 0 || nr++ % 8) return; const k = c as THREE.PerspectiveCamera, px = pikseleGlowy(_gW.setFromMatrixPosition(w.matrixWorld).distanceTo(c.position), k.isPerspectiveCamera ? k.fov / Math.max(0.01, k.zoom) : 30, r.domElement.height || 800);
+    if (z.lod > 0 || nr++ % 8) return; const px = pikseleGlowy(_gW.setFromMatrixPosition(w.matrixWorld).distanceTo(c.position), katObrazu(c), r.domElement.height || 800);
     if (px >= (geste ? doPx : odPx) !== geste) ustaw(geste ? 0 : 1); };
 }
 
