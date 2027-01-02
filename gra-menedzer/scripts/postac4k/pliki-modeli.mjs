@@ -1,0 +1,12 @@
+// Modele postaci jako osobne pliki obok gry: z tekstu w src/ui/three/modelPilkarza.ts i zasoby/cywil.ts robi public3d/pilkarz-<skrót>.glb i cywil-<skrót>.glb oraz ich nazwy (zasoby/plikiModeli.ts).
+//   node scripts/postac4k/pliki-modeli.mjs            — zapisz (po każdej zmianie modelu, np. po osadz.mjs)
+//   node scripts/postac4k/pliki-modeli.mjs --sprawdz  — tylko porównaj: czy pliki mają dokładnie te same bajty co tekst w kodzie
+import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto"; import { fileURLToPath } from "node:url";
+const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), P = path.join(R, "public3d"), CEL = path.join(R, "src/ui/three/zasoby/plikiModeli.ts"), SPR = process.argv.includes("--sprawdz"); let zle = 0;
+const M = [["pilkarz", "src/ui/three/modelPilkarza.ts", "PILKARZ_GLB"], ["cywil", "src/ui/three/zasoby/cywil.ts", "CYWIL_GLB"]].map(([n, f, s]) => {
+  const t = fs.readFileSync(path.join(R, f), "utf8"), b = Buffer.from(new RegExp(s + '\\s*=\\s*"([^"]+)"').exec(t)[1], "base64"); if (b.toString("latin1", 0, 4) !== "glTF" || b.readUInt32LE(8) !== b.length) throw new Error(`${f}: to nie jest cały plik glTF`);
+  const plik = `${n}-${createHash("sha1").update(b).digest("hex").slice(0, 10)}.glb`, jest = fs.existsSync(path.join(P, plik)) && fs.readFileSync(path.join(P, plik)).equals(b), stare = fs.readdirSync(P).filter((x) => x.startsWith(n + "-") && x.endsWith(".glb") && x !== plik);
+  if (SPR) { if (!jest || stare.length) { zle++; console.log(`✗ ${plik}: ${jest ? "zostały stare pliki " + stare.join(", ") : "brak pliku albo inne bajty"}`); } } else { if (!jest) fs.writeFileSync(path.join(P, plik), b); for (const x of stare) fs.unlinkSync(path.join(P, x)); } return [n, plik, b.length]; });
+const T = `// Pliki modeli postaci (scripts/postac4k/pliki-modeli.mjs) — nie edytować ręcznie. Te same bajty co modelPilkarza.ts i cywil.ts.\nexport const PLIKI_MODELI = {\n${M.map(([n, p, b]) => `  ${n}: { plik: "3d/${p}", bajty: ${b} },`).join("\n")}\n} as const;\n`;
+if (SPR) { if (!fs.existsSync(CEL) || fs.readFileSync(CEL, "utf8") !== T) { zle++; console.log("✗ zasoby/plikiModeli.ts nie zgadza się z modelami"); } } else fs.writeFileSync(CEL, T);
+console.log(M.map(([, p, b]) => `${p} ${(b / 1048576).toFixed(2)} MB`).join(", "), SPR ? (zle ? "— ŹLE" : "— DOBRZE") : "— zapisane"); process.exit(zle ? 1 : 0);

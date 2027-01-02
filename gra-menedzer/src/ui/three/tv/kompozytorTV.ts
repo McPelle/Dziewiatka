@@ -132,10 +132,14 @@ float kr(float x) { const float A = 0.24, B = 0.30, C = 0.10, D = 0.22, E = 0.01
 vec3 film(vec3 c) { const float BIEL = 7.5; float l = max(1e-4, dot(c, vec3(0.2126, 0.7152, 0.0722))), m = max(c.r, max(c.g, c.b)), b = kr(BIEL);
   float lp = mix(l, m, 0.35), t = kr(lp * 2.0) / b; vec3 wsp = c * (t / lp); vec3 kan = vec3(kr(c.r * 2.0), kr(c.g * 2.0), kr(c.b * 2.0)) / b;
   vec3 w = mix(wsp, kan, 0.45); float n = max(w.r, max(w.g, w.b)); if (n > 1.0) { vec3 bi = vec3(1.0); float k = 1.0 - 1.0 / n; w = mix(w / n, bi, clamp(k * 1.4, 0.0, 1.0)); } return w; }
+uniform float uWyg; /* wygładzanie krawędzi w tym przebiegu: 0–1 */ vec3 sciskaj(vec2 uv) { vec3 c = max(vec3(0.0), texture2D(tScena, uv).rgb * vEksp); if (any(isnan(c)) || any(isinf(c))) c = vec3(0.0); return c / (1.0 + dot(c, vec3(0.2126, 0.7152, 0.0722))); } // barwa ściśnięta jak jasność niżej: jasne tło nie przebija ciemnych włosów w średniej
 float jas(vec2 o) { vec3 c = texture2D(tScena, vUv + o * uPx).rgb * vEksp; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); return l / (1.0 + l); }
 vec3 sRGB(vec3 c) { return mix(pow(c, vec3(0.41666)) * 1.055 - vec3(0.055), c * 12.92, vec3(lessThanEqual(c, vec3(0.0031308)))); }
 void main() {
   vec3 c = texture2D(tScena, vUv).rgb; float ostrosc = 1.0; if (any(isnan(c)) || any(isinf(c))) c = vec3(0.0); // zepsuty piksel materiału nie rozlewa się po kadrze
+#ifdef GLEBIA_OSTROSCI
+  vec3 cS = c;
+#endif
 #ifdef OKLUZJA
   { // okluzja w ½ rozdzielczości: waga głębi z 4 sąsiadów (bez jasnych obwódek wokół zawodników)
     float z = glebia(vUv), s = 0.0, w = 0.0; vec2 b = (floor(vUv / uPxAo - 0.5) + 0.5) * uPxAo;
@@ -148,10 +152,21 @@ void main() {
   if (uDof > 0.001) { // granica ostrości w pełnej rozdzielczości, rozłożona na sąsiednie piksele (bez ząbków na obrysie bohatera)
     vec2 px = vec2(uPx.x, 0.0), py = vec2(0.0, uPx.y); vec4 d = texture2D(tDof, vUv);
     #define TLO(o) smoothstep(0.35, 1.7, krazek(glebia(vUv + (o))))
-    float k = (TLO(vec2(0.0)) * 3.0 + TLO(px) + TLO(-px) + TLO(py) + TLO(-py)) / 7.0; k = max(k, d.a) * uDof; c = mix(c, d.rgb, k); ostrosc = 1.0 - k; }
+    float t0 = TLO(vec2(0.0)), t1 = TLO(px), t2 = TLO(-px), t3 = TLO(py), t4 = TLO(-py), k = (t0 * 3.0 + t1 + t2 + t3 + t4) / 7.0;
+    if (max(t0, max(max(t1, t2), max(t3, t4))) - min(t0, min(min(t1, t2), min(t3, t4))) > 0.25) { // kontur osoby na rozmytym tle (JL1): krycie i barwa osoby z 9 pikseli. Sama głębia ma tylko „jest – nie ma”, więc włosy i policzek kończyły się ząbkami i kropkami, a wyostrzanie rysowało wokół ciemną kreskę
+      float w0 = (1.0 - t0) * 4.0, s = w0; vec3 o = cS * w0, q; float w;
+      #define KONTUR(p, t, g) { w = (1.0 - (t)) * g; if (w > 0.01) { q = texture2D(tScena, vUv + (p)).rgb; if (!(any(isnan(q)) || any(isinf(q)))) { o += q * w; s += w; } } }
+      KONTUR(px, t1, 2.0) KONTUR(-px, t2, 2.0) KONTUR(py, t3, 2.0) KONTUR(-py, t4, 2.0) KONTUR(px + py, TLO(px + py), 1.0) KONTUR(px - py, TLO(px - py), 1.0) KONTUR(py - px, TLO(py - px), 1.0) KONTUR(-px - py, TLO(-px - py), 1.0)
+      k = 1.0 - clamp((s / 16.0 - 0.5) * 1.2 + 0.5, 0.0, 1.0); c = mix(o / max(s, 1e-3), d.rgb, k * uDof); /* bez okluzji: na samym brzegu liczyła się z głębi tła i rysowała ciemną kreskę */ k = max(k, d.a) * uDof; c = mix(c, d.rgb, d.a * uDof); ostrosc = 0.0; }
+    else { k = max(k, d.a) * uDof; c = mix(c, d.rgb, k); ostrosc = 1.0 - k; } }
 #endif
 #ifndef WYGLADZANIE
-  { float s = jas(vec2(0.0)), r = (jas(vec2(1.0, 0.0)) + jas(vec2(-1.0, 0.0)) + jas(vec2(0.0, 1.0)) + jas(vec2(0.0, -1.0))) * 0.25; c *= clamp(1.0 + uOstr * ostrosc * (s - r) / max(s, 0.05), 0.72, 1.35); }
+  { float s = jas(vec2(0.0)), jp = jas(vec2(1.0, 0.0)), jl = jas(vec2(-1.0, 0.0)), jg = jas(vec2(0.0, 1.0)), jd = jas(vec2(0.0, -1.0)), r = (jp + jl + jg + jd) * 0.25, hi = max(s, max(max(jp, jl), max(jg, jd))), kt = hi - min(s, min(min(jp, jl), min(jg, jd)));
+    if (uWyg > 0.01 && kt > max(0.035, hi * 0.16)) { // zbliżenie na telefonie (JL1): tam nie ma próbek wygładzania ani osobnego przebiegu (pamięć), więc włosy i policzek kończyły się ząbkami, a wyostrzanie obrysowywało je ciemną kreską. Krawędź dostaje średnią barw wzdłuż swojego kierunku (jak w FXAA)
+      float ne = jas(vec2(1.0, 1.0)), nw = jas(vec2(-1.0, 1.0)), se = jas(vec2(1.0, -1.0)), sw = jas(vec2(-1.0, -1.0)); vec2 k = vec2((sw + se + 2.0 * jd) - (nw + ne + 2.0 * jg), (nw + sw + 2.0 * jl) - (ne + se + 2.0 * jp));
+      k = clamp(k / (min(abs(k.x), abs(k.y)) + 0.02 + 0.03 * hi), -5.0, 5.0) * uPx; vec3 a = (sciskaj(vUv - k * 0.167) + sciskaj(vUv + k * 0.167)) * 0.5, b = a * 0.5 + (sciskaj(vUv - k * 0.5) + sciskaj(vUv + k * 0.5)) * 0.25; float lb = dot(b, vec3(0.2126, 0.7152, 0.0722)); if (lb > hi || lb < hi - kt) b = a;
+      b /= max(1e-3, 1.0 - dot(b, vec3(0.2126, 0.7152, 0.0722))); c = mix(c, b / max(1e-4, vEksp), uWyg); }
+    else c *= clamp(1.0 + uOstr * ostrosc * (s - r) / max(s, 0.05), 0.72, 1.35); }
 #endif
   c += texture2D(tBlask, vUv).rgb * uBlask;
   c = film(max(vec3(0.0), c * vEksp * ton));
@@ -228,7 +243,7 @@ export class KompozytorTV {
     if (o.wygladz) { this.obraz = cel(1, 1, { type: THREE.UnsignedByteType }); this.m.wygladz = mat(FRAG_WYGLADZ, { tMapa: { value: this.obraz.texture }, uPx: v2(), uOstr: f(0.5), uZiarno: f(), uCzas: f() }); }
     const gr = gradingTV(o.pora, o.pogoda);
     const uk: U = { tScena: { value: this.renderTarget1.texture }, tAo: { value: this.ao[0]?.texture ?? null }, tBlask: { value: this.gor[0]?.texture ?? null }, tDof: { value: this.dof[0]?.texture ?? null }, tGlebia: { value: dt }, uPx: v2(), uPxAo: v2(), uBliskoDaleko: v2(), uOstrosc: { value: new THREE.Vector4() },
-      uAo: f(1), uBlask: f(), uDof: f(), ...eksp, uOstr: f(0.55), uZiarno: f(gr.ziarno), uCzas: f(), uLift: { value: new THREE.Vector3(...gr.lift) }, uGamma: { value: new THREE.Vector3(...gr.gamma) }, uGain: { value: new THREE.Vector3(...gr.gain) }, uKontr: f(Math.max(0, gr.kontrast - 1) * 3), nas: f(gr.nasycenie), win: f(0.12), gora: f(), ton: { value: new THREE.Vector3(1, 1, 1) } };
+      uAo: f(1), uBlask: f(), uDof: f(), uWyg: f(), ...eksp, uOstr: f(0.55), uZiarno: f(gr.ziarno), uCzas: f(), uLift: { value: new THREE.Vector3(...gr.lift) }, uGamma: { value: new THREE.Vector3(...gr.gamma) }, uGain: { value: new THREE.Vector3(...gr.gain) }, uKontr: f(Math.max(0, gr.kontrast - 1) * 3), nas: f(gr.nasycenie), win: f(0.12), gora: f(), ton: { value: new THREE.Vector3(1, 1, 1) } };
     this.m.koniec = mat(FRAG_KONIEC, uk, { ...(o.ao ? { OKLUZJA: 1 } : {}), ...(o.dof ? { GLEBIA_OSTROSCI: 1 } : {}), ...(o.wygladz ? { WYGLADZANIE: 1 } : {}) }, WIERZ_EKSP); this.korekta = { uniforms: uk };
   }
   /** korekta barw pory i pogody (domyślnie z konstruktora) */
@@ -257,7 +272,7 @@ export class KompozytorTV {
     if (this.o.dof && D.sila > 0.01) { const a = this.m.dofWe.uniforms, w2 = this.dof[0].width, h2 = this.dof[0].height, maks = Math.max(2, (D.krazek * D.sila * h2) / 500); a.tMapa.value = this.renderTarget1.texture; a.uPx.value.set(1 / W, 1 / H); a.uBliskoDaleko.value.set(...bd); a.uOstrosc.value.set(D.odleglosc, maks * 1.6, maks, D.strefa); this.przebieg(this.m.dofWe, this.dof[0]);
       const b = this.m.dof.uniforms; b.tMapa.value = this.dof[0].texture; b.uPx.value.set(1 / w2, 1 / h2); b.uMaks.value = maks; this.przebieg(this.m.dof, this.dof[1]);
       const n = this.m.dofNam.uniforms; n.tMapa.value = this.dof[1].texture; n.uPx.value.set(1 / w2, 1 / h2); this.przebieg(this.m.dofNam, this.dof[0]); u.uOstrosc.value.copy(a.uOstrosc.value); u.uDof.value = 1; }
-    u.uPx.value.set(1 / W, 1 / H); u.uBliskoDaleko.value.set(...bd); u.uAo.value = this.okluzja.sila; u.uBlask.value = this.blask.strength; u.uCzas.value = (performance.now() / 1000) % 64;
+    u.uPx.value.set(1 / W, 1 / H); u.uBliskoDaleko.value.set(...bd); u.uAo.value = this.okluzja.sila; u.uBlask.value = this.blask.strength; u.uCzas.value = (performance.now() / 1000) % 64; u.uWyg.value = this.obraz ? 0 : Math.min(1, D.sila * 2);
     this.przebieg(this.m.koniec, this.obraz);
     if (this.obraz) { const g = this.m.wygladz.uniforms; g.uPx.value.set(1 / W, 1 / H); g.uOstr.value = u.uOstr.value; g.uZiarno.value = u.uZiarno.value; g.uCzas.value = u.uCzas.value; this.przebieg(this.m.wygladz, null); }
     r.setRenderTarget(pop); r.autoClear = auto; r.shadowMap.autoUpdate = cienie;

@@ -659,17 +659,17 @@ export function zbudujOkulary(styl: number): THREE.Group {
   /** obrys szkła: zaokrąglony trapez węższy u dołu, od strony nosa bardziej ścięty (`sx` — strona) */
   const ksz = (ww: number, hh: number, sx: number, dy = 0) => new THREE.Shape(Array.from({ length: 44 }, (_, q) => { const t = (q / 44) * Math.PI * 2, c = Math.cos(t), u = Math.sin(t), y = Math.sign(u) * Math.pow(Math.abs(u), 2 / wyk) * hh / 2, x = Math.sign(c) * Math.pow(Math.abs(c), 2 / wyk) * ww / 2, k = 0.5 - y / hh; return new THREE.Vector2(x * (1 - (x * sx < 0 ? 0.17 : 0.07) * k), y + dy); }));
   const mat = new THREE.MeshStandardMaterial({ color: 0x111111, metalness: styl === 1 ? 0.9 : 0.1, roughness: styl === 1 ? 0.3 : 0.45 });
-  const szk = new THREE.MeshStandardMaterial({ color: 0xbfd0e0, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false });
+  const szk = new THREE.MeshStandardMaterial({ color: 0x000000, metalness: 0, roughness: 0.05, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, envMapIntensity: 0.35 }); // szkło tylko odbija: biaława szyba w słońcu zakrywała oczy jak mleko (JL1)
   for (const sx of [-1, 1]) {
     const zew = ksz(w + gr * 2, h + gr * 2.3, sx, gr * 0.15); zew.holes.push(ksz(w, h, sx) as unknown as THREE.Path);
-    const ram = new THREE.Mesh(new THREE.ExtrudeGeometry(zew, { depth: styl === 1 ? 0.0009 : 0.0024, bevelEnabled: true, bevelThickness: gr * 0.22, bevelSize: gr * 0.2, bevelOffset: -gr * 0.2, bevelSegments: 2, curveSegments: 1 }), mat); ram.position.x = sx * 0.031; g.add(ram);
-    const sz = new THREE.Mesh(new THREE.ShapeGeometry(ksz(w, h, sx), 1), szk); sz.position.set(sx * 0.031, 0, 0.001); g.add(sz);
+    const ram = new THREE.Mesh(new THREE.ExtrudeGeometry(zew, { depth: styl === 1 ? 0.0009 : 0.0024, bevelEnabled: true, bevelThickness: gr * 0.22, bevelSize: gr * 0.2, bevelOffset: -gr * 0.2, bevelSegments: 2, curveSegments: 1 }), mat); ram.position.x = sx * 0.031; ram.userData.przod = true; g.add(ram);
+    const sz = new THREE.Mesh(new THREE.ShapeGeometry(ksz(w, h, sx), 1), szk); sz.position.set(sx * 0.031, 0, 0.001); sz.userData.przod = sz.userData.szklo = true; g.add(sz);
     // grafika 4K: zawias poza oprawką i zausznik rozchylony do ucha, z zagięciem za małżowiną (prosty zausznik chował się w skroni)
     const odc = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, gx: number, gy: number) => { const d = new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0), b = new THREE.Mesh(new THREE.BoxGeometry(gx, gy, d.length()), mat); b.position.set(sx * (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(sx * d.x, d.y, d.z).normalize()); g.add(b); };
     const xk = 0.031 + w / 2, yk = h * 0.25; odc(xk - gr * 0.2, yk, 0.001, 0.0605, yk, -0.0015, gr * 1.1, gr * 1.6); odc(0.0605, yk, -0.0015, 0.0695, yk - 0.002, -0.094, gr * 0.9, gr * 1.5); odc(0.0695, yk - 0.002, -0.094, 0.069, yk - 0.028, -0.11, gr * 0.9, gr * 1.4);
   }
-  const xm = 0.031 - w / 2 + 0.0012, ym = h * 0.2, most = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-xm, ym, 0.001), new THREE.Vector3(0, ym + 0.0055, 0.0035), new THREE.Vector3(xm, ym, 0.001)), 10, gr * 0.62, 7), mat); g.add(most); // mostek łukiem nad nosem
-  g.userData.mat = mat;
+  const xm = 0.031 - w / 2 + 0.0012, ym = h * 0.2, most = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-xm, ym, 0.001), new THREE.Vector3(0, ym + 0.0055, 0.0035), new THREE.Vector3(xm, ym, 0.001)), 10, gr * 0.62, 7), mat); most.userData.przod = true; g.add(most); // mostek łukiem nad nosem
+  g.userData.mat = mat; g.userData.zawiasY = h * 0.25;
   return g;
 }
 

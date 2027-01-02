@@ -1,0 +1,9 @@
+// Światło nieba w 9 liczbach na kanał (harmoniki sferyczne) z tych samych map HDRI co odbicia w 4K: npx tsx scripts/grafika4k/nieboSh.ts — wynik wkleja się do src/ui/three/tv/swiatloLudzi.ts (NIEBA_SH).
+import * as THREE from "three"; import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js"; import { NIEBA_HDRI } from "../../src/ui/three/zasoby/niebaHdriDane";
+for (const [n, z] of Object.entries(NIEBA_HDRI)) {
+  const b = Uint8Array.from(Buffer.from(z as string, "base64")), l = new RGBELoader(); l.setDataType(THREE.FloatType); const d = l.parse(b.buffer as ArrayBuffer) as unknown as { width: number; height: number; data: Float32Array }, W = d.width, H = d.height, S = Array.from({ length: 9 }, () => [0, 0, 0]), B = new Array<number>(9).fill(0), N = new THREE.Vector3();
+  // kierunek z punktu mapy jak w three (equirectUv): u = atan(z, x) / 2π + 0,5; wiersz 0 danych = góra nieba
+  for (let y = 0; y < H; y++) { const th = (Math.PI * (y + 0.5)) / H, st = Math.sin(th), dw = st * (Math.PI / H) * ((2 * Math.PI) / W); for (let x = 0; x < W; x++) { const ph = 2 * Math.PI * ((x + 0.5) / W - 0.5); N.set(st * Math.cos(ph), Math.cos(th), st * Math.sin(ph)); THREE.SphericalHarmonics3.getBasisAt(N, B); const i = (y * W + x) * 4; for (let k = 0; k < 9; k++) for (let c = 0; c < 3; c++) S[k][c] += d.data[i + c] * B[k] * dw; } }
+  const sh = new THREE.SphericalHarmonics3().set(S.map((v) => new THREE.Vector3(...v))), E = (x: number, y: number, z2: number) => { const w = sh.getIrradianceAt(new THREE.Vector3(x, y, z2), new THREE.Vector3()); return [w.x, w.y, w.z].map((v) => (v / Math.PI).toFixed(2)).join("/"); };
+  console.log(`  ${n}: [${S.flat().map((v) => +v.toFixed(3)).join(", ")}],`); console.error(`${n}: w górę ${E(0, 1, 0)}, w dół ${E(0, -1, 0)}, w bok ${E(1, 0, 0)} ${E(0, 0, 1)} ${E(-1, 0, 0)} ${E(0, 0, -1)}`);
+}

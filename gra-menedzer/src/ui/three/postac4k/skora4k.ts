@@ -5,6 +5,8 @@
 // Wzór: dermatologia (pory 0,05–0,5 mm, gęstość na twarzy ~ kilkaset/cm²; mikrorelief naskórka w siatce bruzd ~0,1–1 mm) —
 // odwzorowanie proporcji, bez cudzych zdjęć i skanów.
 import * as THREE from "three";
+import { profilAktywny } from "../../jakosc4k/profil";
+import { zglosObraz } from "../../jakosc4k/obrazyNaKarcie";
 
 /** Powtórzenie kafla mikrostruktury na atlasie UV skóry. */
 export const REPEAT_SKORY = 16;
@@ -25,8 +27,8 @@ function doKonca<T>(g: Generator<void, T, undefined>): T { for (;;) { const r = 
 function* poleWysokosciKroki(n: number, ziarno: number): Generator<void, Float32Array, undefined> {
   const H = new Float32Array(n * n), r = los(ziarno), wrap = (i: number) => ((i % n) + n) % n;
   // bruzdy: komórki Woronoja (odległość do 2. najbliższego punktu − 1.) → linie siatki naskórka
-  const K = 520, pts: [number, number][] = Array.from({ length: K }, () => [r() * n, r() * n]);
-  const siatka = 16, kom = n / siatka, kosze: number[][] = Array.from({ length: siatka * siatka }, () => []);
+  const K = Math.round(520 * (n / N) ** 2), pts: [number, number][] = Array.from({ length: K }, () => [r() * n, r() * n]);
+  const siatka = Math.max(4, Math.round((16 * n) / N)), kom = n / siatka, kosze: number[][] = Array.from({ length: siatka * siatka }, () => []);
   pts.forEach(([x, y], i) => kosze[Math.floor(y / kom) * siatka + Math.floor(x / kom)].push(i));
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     if (x === 0 && (y & 3) === 3) yield;
@@ -85,7 +87,7 @@ export function krokMapySkory(budzetMs = 180): boolean {
   return !!pamiec;
 }
 function* mapySkoryKroki(): Generator<void, { normalne: THREE.DataTexture; szorstkosc: THREE.DataTexture }, undefined> {
-  const H = yield* poleWysokosciKroki(N, 20120), n = N, nor = new Uint8Array(new ArrayBuffer(n * n * 4)), sz = new Uint8Array(new ArrayBuffer(n * n * 4)), wrap = (i: number) => ((i % n) + n) % n;
+  /* „Słaby” (2.4.0): kafel o połowę mniejszy i powtórzony dwa razy gęściej — te same pory na skórze, a cztery razy mniej pamięci i liczenia przy starcie */ const n = profilAktywny().profil === "slaby" ? N / 2 : N, powt = (REPEAT_SKORY * N) / n, H = yield* poleWysokosciKroki(n, 20120), nor = new Uint8Array(new ArrayBuffer(n * n * 4)), sz = new Uint8Array(new ArrayBuffer(n * n * 4)), wrap = (i: number) => ((i % n) + n) % n;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     if (x === 0 && (y & 15) === 15) yield;
     const dx = H[y * n + wrap(x + 1)] - H[y * n + wrap(x - 1)], dy = H[wrap(y + 1) * n + x] - H[wrap(y - 1) * n + x];
@@ -94,7 +96,7 @@ function* mapySkoryKroki(): Generator<void, { normalne: THREE.DataTexture; szors
     // szorstkość: w porach i bruzdach matowo (×1,15), na grzbietach naskórka gładziej (×0,9) — mnożnik szorstkości materiału
     const h = H[y * n + x], g = Math.max(0, Math.min(1, 0.78 - h * 0.25)); sz[i] = sz[i + 1] = sz[i + 2] = Math.round(g * 255); sz[i + 3] = 255;
   }
-  const tex = (d: Uint8Array<ArrayBuffer>, kolor: boolean) => { const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(REPEAT_SKORY, REPEAT_SKORY);
+  const tex = (d: Uint8Array<ArrayBuffer>, kolor: boolean) => { const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(powt, powt); t.name = "porySkory"; zglosObraz(t); /* bajty zostają tylko na karcie */
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = kolor ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t; };
   if (pamiec) return pamiec; // policzone w międzyczasie synchronicznie (pierwsza postać) — ten sam wynik, bez drugiej kopii
   pamiec = { normalne: tex(nor, false), szorstkosc: tex(sz, false) };

@@ -14,10 +14,9 @@ import { zageszczSkoreKolana } from "./skoraKolana";
 import { getrZeSkory, skarpetaPodGetrem } from "./getrZeSkory";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
-import { PILKARZ_GLB } from "./modelPilkarza";
+import { bajtyModelu } from "./plikModelu";
 import { zeraWPostaci } from "../jakosc4k/morfyBezBuforow";
 import { dopasujKrojStroju, KROJ_SPODENEK } from "./krojStroju";
-import { CYWIL_GLB } from "./zasoby/cywil";
 import { nalozTkanineCywilna, tkaninaDlaRoli } from "./zasoby/tkaninyCywilne";
 import { nalozTkanine } from "./zasoby/tkaniny";
 import { dodajKolnierzSzyi } from "./kolnierzSzyja3d"; // 2.1.18
@@ -119,15 +118,13 @@ function zastapRuchCywila(c: GLTF, p: GLTF) {
   }
 }
 
-/** Wczytuje model raz na całą grę (base64 w paczce — działa offline i w aplikacji PWA). */
+/** Wczytuje model raz na całą grę (plik obok gry — plikModelu.ts; działa offline i w aplikacji PWA). */
 export function ladujModelPilkarza(): Promise<boolean> {
   if (gltf) return Promise.resolve(true);
   if (ladowanie) return ladowanie;
   ladowanie = new Promise<boolean>((ok) => {
-    try {
-      const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-      new GLTFLoader().parse(buf.buffer, "", (g) => {
+    void bajtyModelu("pilkarz").then((bajty) => {
+      new GLTFLoader().parse(bajty, "", (g) => {
         void (async () => { try { // 2.2.0 (WY2): każdy krok w osobnym zadaniu (kolejność i wynik bez zmian) — dotąd jedno zadanie ~3 s na telefonie w tle Klubu
         const krok = async (f: (s: THREE.Object3D) => void) => { try { f(g.scene); } catch { /* ten element modelu zostaje jak w pliku */ } await nowyTakt(); };
         przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); await nowyTakt();
@@ -137,10 +134,10 @@ export function ladujModelPilkarza(): Promise<boolean> {
         przygotujKoszulke(g.scene); await nowyTakt();
         await krok(gladkiBark); await krok(rownyDolKoszulki); await krok(rabekModelu); await krok(zeraWPostaci); (g as { parser?: unknown }).parser = undefined; // 2.3.0: puste kształty na wspólnych zerach (46 MB) i plik modelu (7 MB) nie leżą w pamięci
         gltf = g; ok(true);
-        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); zeraWPostaci(c.scene); (c as { parser?: unknown }).parser = undefined; gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
+        void bajtyModelu("cywil").then((b2) => { new GLTFLoader().parse(b2, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); zeraWPostaci(c.scene); (c as { parser?: unknown }).parser = undefined; gltfCywil = c; }, () => undefined); }).catch(() => undefined); /* bez cywila — postacie w strojach */
         } catch { ok(false); } })();
       }, () => ok(false));
-    } catch { ok(false); }
+    }).catch(() => ok(false));
   });
   void ladowanie.then((ok) => { if (!ok) ladowanie = null; }); // 2.3.0: nieudane wczytanie nie zostaje na całą sesję — następna próba zaczyna od nowa
   return ladowanie;
@@ -540,7 +537,8 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
     // maniera w staniu (trenerzy, stewardzi): ręce za plecami / na biodrach / „w kieszeniach”
     if ((r.maniera || r.rece) && wSt > 0.85 && !r.cele?.r && !r.cele?.l) {
       const c0 = (r.cele ??= {});
-      if (r.rece === "zaPlecami") { c0.r = new THREE.Vector3(-0.16, -1, -0.32); c0.rp = new THREE.Vector3(0.7, -0.45, -0.38); c0.l = new THREE.Vector3(0.16, -1, -0.32); c0.lp = new THREE.Vector3(-0.7, -0.45, -0.38); c0.wr = c0.wl = 0.9; } // dłonie splecione na krzyżu
+      const gr = Math.min(1, Math.max(0, ((r.syl?.szer ?? 1) - 1) / 0.35)); // JL1: u tęgiej osoby dłonie wchodziły w plecy i palce wystawały przez kamizelkę
+      if (r.rece === "zaPlecami") { c0.r = new THREE.Vector3(-0.16, -1, -0.34 - 0.18 * gr); c0.rp = new THREE.Vector3(0.7, -0.45, -0.42 - 0.12 * gr); c0.l = new THREE.Vector3(0.16, -1, -0.34 - 0.18 * gr); c0.lp = new THREE.Vector3(-0.7, -0.45, -0.42 - 0.12 * gr); c0.wr = c0.wl = 0.9; } // dłonie splecione na krzyżu
       else if (r.rece === "luzno") { // poza do zdjęcia stroju (okno 360°, obrazy postaci): ramiona odwiedzione, łokcie lekko ugięte, dłonie obok ud
         const sz = Math.min(1, Math.max(0, ((r.syl?.szer ?? 1) - 1) / 0.35)), a = 0.18 + 0.08 * sz, b = a + 0.08; // ok. 10–15° od tułowia (masywni szerzej)
         c0.r = new THREE.Vector3(-Math.sin(a), -Math.cos(a), 0.04); c0.rp = new THREE.Vector3(-Math.sin(b), -Math.cos(b), 0.26);
@@ -548,7 +546,7 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
       }
       else if (r.rece === "biodra") { biodra = true; c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = 1; }
       else if (maKieszenie(r) && (r.rece === "kieszenie" || st.maniera === 3)) { kieszenie = true; c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = 1; } // 2.3.0 (KS3): dłonie w kieszeniach kurtki
-      else if (st.maniera === 1) { c0.r = new THREE.Vector3(-0.2, -1, -0.4); c0.rp = new THREE.Vector3(0.42, -0.8, -0.42); c0.l = new THREE.Vector3(0.2, -1, -0.4); c0.lp = new THREE.Vector3(-0.42, -0.8, -0.42); c0.wr = c0.wl = 0.9; } // dłonie splecione za plecami
+      else if (st.maniera === 1) { c0.r = new THREE.Vector3(-0.2, -1, -0.42 - 0.16 * gr); c0.rp = new THREE.Vector3(0.42, -0.8, -0.46 - 0.12 * gr); c0.l = new THREE.Vector3(0.2, -1, -0.42 - 0.16 * gr); c0.lp = new THREE.Vector3(-0.42, -0.8, -0.46 - 0.12 * gr); c0.wr = c0.wl = 0.9; } // dłonie splecione za plecami
       else if (st.maniera === 2) { biodra = true; c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = 1; }
       else if (st.maniera === 3) { c0.r = new THREE.Vector3(-0.17, -1, -0.05); c0.rp = new THREE.Vector3(-0.08, -1, 0.16); c0.l = new THREE.Vector3(0.17, -1, -0.05); c0.lp = new THREE.Vector3(0.08, -1, 0.16); c0.wr = c0.wl = 0.85; } // przy udach
     }
@@ -793,11 +791,11 @@ export interface OdziezSztabu3d { marka?: string; herb?: string; nazwa?: string 
 export const NAPIS_ROLI = { plecy: { w: 0.36, h: 0.09, y: 1.38 }, przod: { w: 0.2, h: 0.05, y: 1.43, yPodZnakami: 1.37 } } as const;
 const texNapisRoli = new Map<string, THREE.CanvasTexture>();
 /** Tekstura napisu roli (jedna na napis i kolor; dłuższe napisy — mniejsza czcionka, bez wychodzenia poza kamizelkę). */
-function teksturaNapisuRoli(napis: string, kolor: string): THREE.CanvasTexture {
-  const k = `${napis}|${kolor}`; let t = texNapisRoli.get(k); if (t) return t;
+function teksturaNapisuRoli(napis: string, kolor: string, /** łatka pod napisem (na taśmie odblaskowej jasne litery znikały) */ tlo?: string): THREE.CanvasTexture {
+  const k = `${napis}|${kolor}|${tlo ?? ""}`; let t = texNapisRoli.get(k); if (t) return t;
   const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d")!; x.fillStyle = kolor; let f = 40; x.font = `bold ${f}px Arial`;
   while (f > 18 && typeof x.measureText === "function" && (x.measureText(napis)?.width ?? 0) > 240) { f -= 2; x.font = `bold ${f}px Arial`; }
-  x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(napis, 128, 34);
+  x.textAlign = "center"; x.textBaseline = "middle"; if (tlo) { const w = Math.min(252, (x.measureText(napis)?.width ?? 240) + 16), h = f * 1.12; x.fillStyle = tlo; x.beginPath(); if (typeof x.roundRect === "function") x.roundRect(128 - w / 2, 33 - h / 2, w, h, 7); else x.rect(128 - w / 2, 33 - h / 2, w, h); x.fill(); x.fillStyle = kolor; } x.fillText(napis, 128, 34);
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; texNapisRoli.set(k, t); return t;
 }
 /** sesja 7 (26.12): wysokość płótna napisu z numerem (×2,4 zwykłego): napis roli u góry, pod nim duży numer — jak na prawdziwych
@@ -1071,6 +1069,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const h0 = o.dna != null ? o.dna >>> 0 : haszDna(o.osoba ?? `seed:${o.seed}`), styl = stylZDna(h0, o.rola, o.wiek ?? (o as { twarzOs?: { wiek?: number } }).twarzOs?.wiek ?? wiekZRejestru(h0) ?? (o.rola ? wiekDomyslny(h0, o.rola) : undefined));
   const lekka = !!o.lekka; g.userData.lod = o.lod ?? 0; // 2.1.20: poziom szczegółu (twarzModelu: karty włosów tylko na poziomach 0–1)
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
+  /* JL1 (jedna twarz na każdym poziomie grafiki): także w lekkim stroju skóra jest ta sama co w 4K — zarost, brwi, linia włosów, usta i oczy z map; z niej powstaje też mapa twarzy na dalsze plany. Dotąd „Słaby” miał dawną, malowaną skórę: bez zarostu, z plamami, z daleka bez oczu. Mapy są wspólne dla wszystkich osób i leżały na karcie i tak (ludzie przy boisku) */ const skora4K = !!gltf && zrodlo === gltf;
   const dod = o.dodatek ?? o.spodenki;
   // 2.3.0: numer i nazwisko w tkaninie koszulki (nadrukKoszulki.ts) na każdym poziomie szczegółu; numer na prawej nogawce, gdy ma go komplet
   const nap = o.projekt?.napisy, dsNr = !lekka && !o.cywil ? (o.projekt?.tex.image as { dataset?: { numer?: string } } | undefined) : undefined;
@@ -1091,7 +1090,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     if (matSkory) return matSkory;
     const zr = zrodlo as GLTF & { _mapaSkory?: THREE.Texture | null };
     if (zr._mapaSkory === undefined) { zr._mapaSkory = null; zr.scene.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "Skora" && mm.map) { zr._mapaSkory = mm.map; mm.map.anisotropy = 8; } }); } // anizotropia: skóra ostra pod kątem kamery TV (audyt silnika)
-    matSkory = new M({ color: odcienSkory(o.skora), map: zr._mapaSkory }); if ("roughness" in matSkory) (matSkory as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
+    matSkory = new (lekka && !skora4K ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({ color: odcienSkory(o.skora), map: zr._mapaSkory }); if ("roughness" in matSkory) (matSkory as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
     if (!lekka) nalozMikrostruktureSkory(matSkory); // 2.1.20 (sesja 5, E2): skóra 4K — pory i mikrorelief (postac4k/skora4k)
     matSkory.userData.skoraPostaci = true; return matSkory; // skoraJednolita: źródło koloru skóry całego ciała
   }
@@ -1269,7 +1268,8 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       const t = nrK ? teksturaNapisuRoliNr(o.napis, nrK, o.napisKolor ?? "#ffffff") : teksturaNapisuRoli(o.napis, o.napisKolor ?? "#ffffff");
       const yPl = NAPIS_ROLI.plecy.y - NAPIS_ROLI.plecy.h * (kH - 1) / 2, hPl = NAPIS_ROLI.plecy.h * kH, pk = plecyKoszulki(yPl, hPl);
       const wPl = pk ? Math.min(NAPIS_ROLI.plecy.w, pk.w * 0.78) : NAPIS_ROLI.plecy.w; // proporcje tekstury zachowane (wysokość skalowana z szerokością)
-      if (!(odz?.gora && napisUbrania(korzen, t, { x: 0, y: yPl, w: Math.min(0.30, wPl), h: hPl * (Math.min(0.30, wPl) / NAPIS_ROLI.plecy.w), tyl: true }, "napisRoliPlecy", lekka))) {
+      const lat = !nrK && odz?.gora === "kamizelka" && odz.tasma !== false && new THREE.Color(o.napisKolor ?? "#ffffff").getHSL({ h: 0, s: 0, l: 0 }).l > 0.5 ? teksturaNapisuRoli(o.napis, o.napisKolor ?? "#ffffff", odz.c1) : t;
+      if (!(odz?.gora && napisUbrania(korzen, lat, { x: 0, y: yPl, w: Math.min(0.30, wPl), h: hPl * (Math.min(0.30, wPl) / NAPIS_ROLI.plecy.w), tyl: true }, "napisRoliPlecy", lekka))) {
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(wPl, hPl * (wPl / NAPIS_ROLI.plecy.w)), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
       pl.name = "napisRoliPlecy"; pl.userData.wszystkieLod = true; // sesja 7 (26.12): napis służb także na planie średnim/dalekim (otoczenie meczu buduje osoby w LOD 2 — STEWARD/FOTO znikały)
        pl.position.set(pk?.x ?? 0, yPl, pk?.z ?? -0.16); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl); }

@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { zrodlo4k } from "../jakosc4k/tekstury3d"; import { profilAktywny } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — atlas stroju wg profilu (4K 2048–4096)
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { PILKARZ_GLB } from "./modelPilkarza";
+import { bajtyModelu } from "./plikModelu";
 import { przebudujButy } from "./korki3d";
 import { dopasujKrojStroju, wydluzNogawki } from "./krojStroju";
 import { przygotujKoszulke } from "./koszulkaHD";
@@ -55,9 +55,8 @@ interface Model { czesci: Czesc[]; korzen: THREE.Object3D; kosci: Record<string,
 let czesci: Promise<Model | null> | null = null;
 function ladujCzesci(): Promise<Model | null> {
   czesci ??= new Promise((done) => {
-    try {
-      const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-      new GLTFLoader().parse(buf.buffer, "", (g) => { void (async () => { try { // 2.1.23: kroki w osobnych zadaniach — ekran (Album kart) nie stoi na czas przygotowania modelu
+    void bajtyModelu("pilkarz").then((bajty) => {
+      new GLTFLoader().parse(bajty, "", (g) => { void (async () => { try { // 2.1.23: kroki w osobnych zadaniach — ekran (Album kart) nie stoi na czas przygotowania modelu
         try { przebudujButy(g.scene); } catch { /* dawne buty */ } // korki3d: cholewka bez palców, podeszwa z kołkami (jak w meczu)
         await nowyTakt(); dopasujKrojStroju(g.scene); wydluzNogawki(g.scene); await nowyTakt(); przygotujKoszulke(g.scene); await nowyTakt(); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju); 2.1.18: barki koszulki wygładzone
         const lista: Czesc[] = []; const kosci: Record<string, THREE.Bone> = {}; g.scene.updateMatrixWorld(true);
@@ -72,7 +71,7 @@ function ladujCzesci(): Promise<Model | null> {
         g.scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.geometry.morphAttributes = {}; m.morphTargetInfluences = undefined; m.morphTargetDictionary = undefined; } }); (g as { parser?: unknown }).parser = undefined;
         done({ czesci: lista, korzen: g.scene, kosci });
       } catch { done(null); } })(); }, () => done(null));
-    } catch { done(null); }
+    }).catch(() => done(null));
   });
   return czesci;
 }

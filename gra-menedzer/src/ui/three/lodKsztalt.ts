@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { ustawLod } from "./pilkarzModel";
 import { normalneOsoby } from "./twarzMeczu/ksztaltTwarzy4k";
+import { mimikaNaKarcie } from "./twarzMeczu/mimikaGlowy";
 
 /** 2.1.26 — kształt osoby (budowa ciała, twarz, wiek) wpisany raz w pozycje siatek planu średniego i dalekiego (SkoraLod, StrojLod).
  *  Każda postać ma własną geometrię tych siatek (kolory wierzchołków), a three trzyma osobną teksturę 81 morfów na KAŻDĄ geometrię:
@@ -13,9 +14,11 @@ export function wypalKsztaltLod(g: THREE.Object3D): number { return wypalKsztalt
 /** 2.1.27 (koordynator: GPU szczyt 647 MB, tekstury morfów ~98 MB) — kształt osoby wpisany także w siatki planu BLISKIEGO, których
  *  kształt nie zmienia się w meczu (strój, buty, dłonie, stopy): tekstura 81 morfów jest jedna na geometrię (te same dla 26 osób),
  *  ale wierzchołki × 81 × 16 B (buty 10 184 w. → 8192 × 2 × 81 RGBA32F = 21 MB) — wypalone pozycje to wierzchołki × 12 B na osobę.
- *  Głowa zostaje z morfami (mimika twarzy, linia włosów, oczy: twarzModelu / twarzZywa). Wzór S7: wyglad3d2110.wypalMorfyOpaski. */
+ *  Głowa zostaje z mimiką (linia włosów, oczy: twarzModelu / twarzZywa), ale bez 19 MB stałych kształtów — `lekkaGlowa`. Wzór S7: wyglad3d2110.wypalMorfyOpaski. */
 export const WYPALANE_BLISKO = new Set(["Koszulka", "Spodenki", "Spodnie", "Buty", "Korki", "KolnierzButa", "Sznurowki", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "NadgarstekRekawic", "Stopy", "KolnierzOdziezy", "Napis"]);
-export function wypalKsztaltBlisko(g: THREE.Object3D): number { if (g.userData.lodDziecka) return 0; return wypalKsztalt(g, (cz) => WYPALANE_BLISKO.has(cz)); }
+export function wypalKsztaltBlisko(g: THREE.Object3D): number { const glowa = lekkaGlowa(g); if (g.userData.lodDziecka) return glowa; return glowa + wypalKsztalt(g, (cz) => WYPALANE_BLISKO.has(cz)); }
+/** 2.4.0: głowa z kształtem osoby wpisanym osobno i samą mimiką na karcie (twarzMeczu/mimikaGlowy): 19 MB tekstury kształtów mniej. Sceny spoza meczu, które nie wołają `wypalKsztaltBlisko`, mają po staremu. */
+export function lekkaGlowa(g: THREE.Object3D): number { let ile = 0; if (!(globalThis as { __pelnaGlowa?: boolean }).__pelnaGlowa) g.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.userData.czesc === "Skora" && m.userData.lod === undefined && mimikaNaKarcie(m, wypalona)) ile++; }); return ile; }
 
 /** Kopia geometrii z kształtem osoby wpisanym w pozycje (bez morfów); reszta atrybutów wspólna. */
 function wypalona(geo: THREE.BufferGeometry, mp: (THREE.BufferAttribute | THREE.InterleavedBufferAttribute)[], wagi: readonly number[]): THREE.BufferGeometry {

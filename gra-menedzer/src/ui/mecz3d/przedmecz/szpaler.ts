@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { animuj, type Postac } from "../../three/zawodnik3d";
 import { stworzEskorte } from "../../three/realizm3d/eskorta3d";
 import { postacZUbioru } from "../../three/osoby3d";
+import { lekkaGlowa } from "../../three/lodKsztalt";
 import { ubiorOsoby, type WarunkiOsoby } from "../../ubiorOsob";
 import { rytualPrzyLinii } from "../../three/realizm3d/wyjscieDruzyn";
 import type { Zawodnik } from "../../../engine/types";
@@ -44,7 +45,7 @@ export function eskortaPlanu(p: PlanPrzedmeczu, barwy: [string, string], scena: 
       const id = `eskorta-${i}`, u = ubiorOsoby("eskorta", id, { ...o.warunki, barwy });
       u.akcesoria = u.akcesoria.filter((a) => a !== "pilka"); // za rękę z zawodnikiem — bez piłki
       const pc = postacZUbioru(u, { osoba: id, seed: 2500 + i, lekka: o.lekka }, false);
-      pc.g.traverse((x) => { x.castShadow = false; }); pc.g.position.set(0, -50, 0); g.add(pc.g); dzieci.push(pc);
+      pc.g.traverse((x) => { x.castShadow = false; }); lekkaGlowa(pc.g); /* jak u dorosłych: bez tekstury 101 kształtów */ pc.g.position.set(0, -50, 0); g.add(pc.g); dzieci.push(pc);
     }
     scena.add(g);
     return { obiekt: g, ile: n, model: true, postacie: dzieci, widoczne: () => undefined,

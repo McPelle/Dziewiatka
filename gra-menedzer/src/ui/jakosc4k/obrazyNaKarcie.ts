@@ -2,7 +2,7 @@
 // (ok. 12 MB). Po wysłaniu kopia ze strony znika; kto jej potrzebuje, dostaje te same bajty z karty. Zasady jak w naKarcie.ts: przed końcem sceny, zejściem gry w tło i skasowaniem obrazu dane wracają.
 import * as THREE from "three";
 
-export const NAZWY_OBRAZOW: ReadonlySet<string> = new Set(["normalneOsoby", "nadruk"]);
+export const NAZWY_OBRAZOW: ReadonlySet<string> = new Set(["normalneOsoby", "nadruk", "porySkory"]);
 type Obraz = { data: Uint8Array; width: number; height: number }; type Wpis = { o: Obraz; w: WebGLTexture; kan: number; s?: number };
 /** Obrazy zgłoszone przez tych, którzy je liczą (sceny nie mają ich w materiałach, tylko w uniformach). */ const zgloszone = new Set<WeakRef<THREE.Texture>>();
 export function zglosObraz(t: THREE.Texture): void { if (zgloszone.size > 600) for (const w of zgloszone) if (!w.deref()) zgloszone.delete(w); zgloszone.add(new WeakRef(t)); }

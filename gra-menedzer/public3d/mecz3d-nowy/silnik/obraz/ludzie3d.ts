@@ -24,7 +24,7 @@ import { Figura, otoczenie, zywi, type OsobyPieczone } from "./pieczone";
 import { obsadaHali } from "./obsadaHali";
 import { syrena, TrenerzyHali, type OdTrenerow } from "./trenerzyHali";
 import { stworzPostacKroki } from "./osobyKroki";
-import { oddechKroku, poKolei, pora, zKrokami } from "./szybkieWczytanie";
+import { oddechKroku, poKolei, pora, wKrokach as naKroki, zKrokami } from "./szybkieWczytanie";
 import { odziezKlubu, ubierzOsobe, ubierzOsobeKroki } from "./ubiorKlubu";
 import { WymianaKoszulek } from "./koszulki3d";
 import { zabrudz, type CzescBrudu } from "../../../../src/ui/zabrudzenia3d";
@@ -94,12 +94,14 @@ export class Ludzie3D {
   /** Trener albo rezerwowy w krokach z oddechem dla ekranu. */
   private async wKrokach(q: Czlowiek): Promise<void> {
     if (this.p.has(q.id) || this.powstaje.has(q.id)) return; this.powstaje.add(q.id);
-    try { const { o, ub, kl } = this.opis(q), p = await stworzPostacKroki(o); if (ub) try { await ubierzOsobeKroki(p, ub, this.s, kl); for (const f of [dodajAkcesoriaSztabu, dodajCzapkeISzalik]) { if (pora()) await oddechKroku("akcesoria"); f(p, ub); } } catch { /* bez dodatków */ } this.p.set(q.id, this.gotowa(q, p)); this.stat.jest++; }
+    try { const wz = this.zLawki(q), zw = wz && (await naKroki(wz)); if (zw) { this.p.set(q.id, this.gotowa(q, zw)); this.stat.jest++; return; } const { o, ub, kl } = this.opis(q), p = await stworzPostacKroki(o); if (ub) try { await ubierzOsobeKroki(p, ub, this.s, kl); for (const f of [dodajAkcesoriaSztabu, dodajCzapkeISzalik]) { if (pora()) await oddechKroku("akcesoria"); f(p, ub); } } catch { /* bez dodatków */ } this.p.set(q.id, this.gotowa(q, p)); this.stat.jest++; }
     catch (e) { console.warn("[mecz3d] postać przy boisku", q.id, e); this.p.set(q.id, null); } finally { this.powstaje.delete(q.id); }
   }
   private stworz(q: Czlowiek): Postac | null {
-    try { const { o, ub, kl } = this.opis(q), p = stworzPostac(o); if (ub) try { ubierzOsobe(p, ub, this.s, kl); dodajAkcesoriaSztabu(p, ub); dodajCzapkeISzalik(p, ub); } catch { /* bez dodatków */ } return this.gotowa(q, p); } catch (e) { console.warn("[mecz3d] postać przy boisku", q.id, e); return null; }
+    try { const zw = this.zLawki(q)?.(); if (zw) return this.gotowa(q, zw); const { o, ub, kl } = this.opis(q), p = stworzPostac(o); if (ub) try { ubierzOsobe(p, ub, this.s, kl); dodajAkcesoriaSztabu(p, ub); dodajCzapkeISzalik(p, ub); } catch { /* bez dodatków */ } return this.gotowa(q, p); } catch (e) { console.warn("[mecz3d] postać przy boisku", q.id, e); return null; }
   }
+  /** Rezerwowy z bliska w tym samym, co z kamery TV (JL1): dotąd na ławce siedział w stroju i bluzie, a po zbliżeniu ten sam człowiek był w dresie klubu, obok kolegów w bluzach. */
+  private zLawki(q: Czlowiek): (() => Postac | undefined) | undefined { return q.rola === "trener" ? undefined : otoczenie()?.przepis(q.id); }
   private opis(q: Czlowiek) {
     const s = this.s, kId = this.m[q.sd ? "gosc" : "dom"].klubId, kl = s.kluby[kId]; type O = Parameters<typeof stworzPostac>[0];
     if (q.rola !== "trener") { const z = s.zawodnicy[q.id]; return { kl, ub: null, o: { ...wyglad3D(z, { poziom: this.m.poziom }), ...(kl ? dresZawodnikaKlubu(s, kl, q.id) : { koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536" }), nr: 0, osoba: q.id, seed: [...q.id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: this.lekka } as O }; }

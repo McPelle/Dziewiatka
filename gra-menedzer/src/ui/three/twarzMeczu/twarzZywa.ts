@@ -212,7 +212,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
   /** uśmiech tej osoby w spoczynku (DNA i rozluźnienie z minaSpoczynkowa): dla niego liczy się domknięcie warg */ const minaSp = (() => { const m = morfyMimiki(p.mimika, {}); return { e_usmL: kacikSpoczynku(m.e_usmL ?? 0, asymS), e_usmP: kacikSpoczynku(m.e_usmP ?? 0, -asymS) }; })(), usmSp = Math.max(minaSp.e_usmL, minaSp.e_usmP);
   const minaSpoczynkowa = (w: Record<string, number>, e: EmocjaZywa, dt: number) => {
     tS += dt;
-    const sila = (e.radosc ?? 0) + (e.zlosc ?? 0) + (e.smutek ?? 0) + (e.krzyk ?? 0) + (e.bol ?? 0) + (e.zdziwienie ?? 0) + (e.skupienie ?? 0) * 0.6 + (e.zmeczenie ?? 0) * 0.5;
+    const sila = (e.radosc ?? 0) * 1.5 + (e.zlosc ?? 0) + (e.smutek ?? 0) + (e.krzyk ?? 0) + (e.bol ?? 0) + (e.zdziwienie ?? 0) + (e.skupienie ?? 0) * 0.6 + (e.zmeczenie ?? 0) * 0.5;
     spokS += (Math.max(0, 1 - sila * 1.6) - spokS) * (1 - Math.exp(-dt * 3));
     const k = spokS; if (k < 0.01) return;
     const odd = 0.5 + 0.5 * Math.sin(tS * Math.PI * 2 * tempoS), dryf = Math.sin(tS * 0.53 + fazaS * 6.3) * 0.5 + Math.sin(tS * 0.21 + 1.7) * 0.5;
@@ -315,7 +315,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       // G50: powieka górna idzie za gałką (wzrok w dół — powieka opada, w górę — unosi się), jak u żywego oka
       // grafika 4K: zmrużone oko (uśmiech, krzyk) nie domyka się od patrzenia w dół — źrenica zostaje widoczna
       const luzP = Math.max(0, 0.46 - Math.max(w.e_mruzL ?? 0, w.e_mruzP ?? 0) * 0.8 - (w.e_policzkiUn ?? 0) * 0.12), pd = g4k ? Math.min(luzP, Math.max(0, -wz.pitch) * 0.9) : 0, pg = g4k ? Math.max(0, wz.pitch) * 0.8 : 0;
-      w.e_mrugL = Math.max(w.e_mrugL ?? 0, zamk * 0.55, bol * 0.5) + pd * (1 - zamk); w.e_mrugP = Math.max(w.e_mrugP ?? 0, zamk * 0.55, bol * 0.5) + pd * (1 - zamk);
+      w.e_mrugL = Math.max(w.e_mrugL ?? 0, zamk * 0.9, bol * 0.5) + pd * (1 - zamk); w.e_mrugP = Math.max(w.e_mrugP ?? 0, zamk * 0.9, bol * 0.5) + pd * (1 - zamk);
       if (pg > 0) w.e_szerOczy = Math.min(1, (w.e_szerOczy ?? 0) + pg);
       // skóra: mimika, rumieniec, pot, bladość; detal tylko w zbliżeniu
       const sk = skoraWysilku(e, wys, zmR, ciemna); sk.bladosc *= 1 - ciemna * 0.75; // ciemna karnacja nie „szarzeje”
@@ -326,7 +326,9 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       // E5: postać 4K ma zęby i język — krzyk radości po golu z szeroko otwartymi ustami
       if (lod === 2) w.e_szczeka = Math.min(w.e_szczeka ?? 0, g4k ? 0.8 : 0.45);
       // grafika 4K: uśmiech bez krzyku — górna warga odsłania górne zęby, dolna zasłania dolne, szczęka zamknięta (liczone na siatce ust: 5–6 mm górnych, 0 dolnych)
-      if (g4k) { const us = Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0), ci = Math.max(0, Math.min(1, (us - Math.max(0.2, usmSp + 0.05)) / 0.3)) /* zęby dopiero przy uśmiechu większym niż spokojna mina tej osoby */ * Math.max(0, Math.min(1, (0.45 - (w.e_szczeka ?? 0)) / 0.2)); if (ci > 0) { w.e_szczeka = (w.e_szczeka ?? 0) * (1 - 0.92 * ci); w.e_warDolDol = (w.e_warDolDol ?? 0) * (1 - ci); w.e_wargaGora = Math.max(w.e_wargaGora ?? 0, 0.57 * us * ci); } }
+      if (g4k) { const us = Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0), ci = Math.max(0, Math.min(1, (us - Math.max(0.2, usmSp + 0.05)) / 0.3)) /* zęby dopiero przy uśmiechu większym niż spokojna mina tej osoby */ * Math.max(0, Math.min(1, (0.45 - (w.e_szczeka ?? 0)) / 0.2)); if (ci > 0) { w.e_szczeka = (w.e_szczeka ?? 0) * (1 - 0.92 * ci); w.e_warDolDol = (w.e_warDolDol ?? 0) * (1 - ci); w.e_wargaGora = Math.max(w.e_wargaGora ?? 0, 0.57 * us * ci); }
+        // mały uśmiech (żart na ławce, cień radości przy prowadzeniu) jest zamkniętymi ustami: kąciki i policzki w górę, a zęby dopiero przy szerszym (JL1: uniesiona warga bez uśmiechu wyglądała jak skrzywienie z bólu)
+        const cicho = Math.min(1, wS.radosc / 0.05) * (1 - ci) * Math.max(0, 1 - Math.max(e.zlosc ?? 0, wS.krzyk, wS.bol) / 0.15); if (cicho > 0) { w.e_wargaGora = (w.e_wargaGora ?? 0) * (1 - cicho); w.e_warDolDol = (w.e_warDolDol ?? 0) * (1 - cicho); w.e_szczeka = Math.max(Math.min(odd, w.e_szczeka ?? 0), (w.e_szczeka ?? 0) * (1 - cicho)); } }
       // usta w spoczynku domknięte: na siatce zostawała między wargami szczelina 1–3 mm (pełna dolna warga, rysy) i słońce świeciło na wnętrze wargi jasnym paskiem — wargi schodzą się w trzech strefach (liczone na siatce)
       if (g4k && rig?.gwizdanie) { const gw = rig.gwizdanie; w.e_szczeka = Math.max(w.e_szczeka ?? 0, 0.2 * gw); w.e_ustaDziob = Math.max(w.e_ustaDziob ?? 0, 0.4 * gw); } // gwizdek: wargi rozchylone na grubość ustnika i lekko wysunięte
       if (g4k) { domkUst ??= domkniecieUst(sm, undefined, minaSp); const zam = Math.max(0, 1 - Math.max(0, (w.e_szczeka ?? 0) - 0.012) / 0.05) * Math.max(0, 1 - Math.max(0, Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0) - Math.max(0.25, usmSp + 0.06)) / 0.3) /* lekki uśmiech spoczynkowy nie rozchyla warg */ * Math.max(0, 1 - (w.e_wargaGora ?? 0) / 0.12); DOMKNIECIE.forEach((n, k) => { w[n] = domkUst![k] * zam; }); }

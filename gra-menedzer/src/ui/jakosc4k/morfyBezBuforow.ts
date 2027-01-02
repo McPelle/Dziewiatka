@@ -4,6 +4,7 @@
 // Teraz wszystkie zera to widoki jednej wspólnej tablicy. (2) Kopia tekstury kształtów (Float32, do 39 MB na siatkę) zostawała w JS tak długo jak geometria — po wysłaniu na kartę jest oddawana.
 // 2.3.0 (3) Na karcie to samo: tekstura miała warstwę na każdy kształt, także pusty (koszulka 81 warstw, 19 używanych — 10 MB zamiast 2,5). Idą tylko warstwy z treścią, a spis „kształt → warstwa”
 // leży w nieużywanym kanale A pierwszej warstwy; cieniowanie czyta spis tylko dla kształtów, które w danej chwili coś ruszają. Numery i nazwy kształtów w grze się nie zmieniają.
+import { wspolneWartosci } from "./wspolneWartosci";
 import * as THREE from "three";
 
 const morfy = new WeakSet<object>(); let nasluch = false;
@@ -90,7 +91,7 @@ function tylkoUzywane(gl: WebGL2RenderingContext): void {
 }
 /** Wołać raz na renderer, przed pierwszym rysowaniem (obok morfyPolowki). */
 export function morfyBezBuforow(r: THREE.WebGLRenderer): void {
-  const gl = r.getContext?.() as (WebGL2RenderingContext & { __bezMorfow?: true }) | undefined; if (!gl || gl.__bezMorfow || typeof gl.texStorage3D !== "function") return; gl.__bezMorfow = true; sluchaj(); if (UMIE_SPIS && typeof gl.texSubImage3D === "function" && typeof gl.bindTexture === "function") tylkoUzywane(gl);
+  wspolneWartosci(); const gl = r.getContext?.() as (WebGL2RenderingContext & { __bezMorfow?: true }) | undefined; if (!gl || gl.__bezMorfow || typeof gl.texStorage3D !== "function") return; gl.__bezMorfow = true; sluchaj(); if (UMIE_SPIS && typeof gl.texSubImage3D === "function" && typeof gl.bindTexture === "function") tylkoUzywane(gl);
   const dane = gl.bufferData.bind(gl) as (...a: unknown[]) => void, czesc = gl.bufferSubData.bind(gl) as (...a: unknown[]) => void, o = gl as unknown as { bufferData: (...a: unknown[]) => void; bufferSubData: (...a: unknown[]) => void };
   o.bufferData = (...a) => (a[1] && typeof a[1] === "object" && morfy.has(a[1]) ? dane(a[0], 4, a[2]) : dane(...a)); o.bufferSubData = (...a) => { if (!(a[2] && typeof a[2] === "object" && morfy.has(a[2]))) czesc(...a); };
 }

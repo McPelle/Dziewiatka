@@ -153,12 +153,15 @@ const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes, /** zw
   usta_kaciki: (x, _y, _z, o) => { o[1] *= 1 - 0.4 * dz(Math.abs(x) - 0.0165, 0.005); }, // opada (albo unosi się) sam kącik: ruch zaczynał się już w połowie wargi i niżej położone kąciki robiły smutną minę
   usta_wysun: (x, y, z, o) => { o[2] += 0.0028 * dz(y - 1.692, 0.0115) * ss(0.036, 0.012, Math.abs(x)) * ss(0.13, 0.15, z); },
   // nierówność twarzy: broda w bok, jeden kącik ust i jedna brew wyżej
-  asym_twarz: (x, y, z, o) => { const b = Math.tanh(x / 0.018); o[0] += 0.0014 * ss(1.706, 1.652, y) * ss(0.05, 0.11, z) * ss(1.6, 1.64, y); o[1] += b * (0.0010 * dz(y - 1.6925, 0.009) * ss(0.045, 0.03, Math.abs(x)) * ss(0.13, 0.15, z) - 0.0007 * dz(y - 1.791, 0.0085) * ss(0.13, 0.15, z)); }, // usta pochylone do 1,5–2,5°, brwi i broda 1–2 mm jak u ludzi (przechył ust na portretach ±1,3°, było ±0,7)
+  asym_twarz: (x, y, z, o) => { const b = Math.tanh(x / 0.018); o[0] += 0.0014 * ss(1.706, 1.652, y) * ss(0.05, 0.11, z) * ss(1.6, 1.64, y); o[1] += b * (0.0005 * dz(y - 1.6925, 0.009) * ss(0.045, 0.03, Math.abs(x)) * ss(0.13, 0.15, z) - 0.0007 * dz(y - 1.791, 0.0085) * ss(0.13, 0.15, z)); }, // brwi i broda 1–2 mm jak u ludzi; usta pochylone najwyżej ok. 1,2° (JL1: przy 2,5°, choć tak bywa na portretach, w spokojnej twarzy wyglądały na wykrzywione)
   // uszy: płatek długi i luźny (dodatni) albo krótki, przyrośnięty; góra małżowiny szersza i odstająca albo wąska; pochylenie; szerokość
   ucho_platek: (x, y, z, o) => { const w = ucho(x, y, z); if (!w) return; const d = ss(1.744, 1.7225, y) * w; o[1] -= 0.0052 * d; o[2] += 0.0012 * d * (z - 0.05 > 0 ? 1 : -1); o[0] += Math.sign(x) * 0.0012 * d; },
   ucho_gora: (x, y, z, o) => { const w = ucho(x, y, z); if (!w) return; const d = ss(1.758, 1.788, y) * w; o[0] += Math.sign(x) * 0.0045 * d * ss(0.062, 0.03, z); o[1] += 0.0026 * d; o[2] -= 0.0026 * d; },
   ucho_kat: (x, y, z, o) => { const w = ucho(x, y, z) * 0.17; if (!w) return; o[1] += (z - 0.058) * w; o[2] -= (y - 1.757) * w; },
   ucho_szer: (x, y, z, o) => { const w = ucho(x, y, z); if (w) o[2] += (z - 0.064) * 0.17 * w; },
+  // broda dłuższa albo krótsza: pełna siła na brodzie, od dolnej wargi, ku kątowi żuchwy i w dół szyi łagodnie do zera. W modelu skóra przy kącie żuchwy skakała o 8 mm na kilku milimetrach, a wyżej był równy stopień —
+  // krótka broda miała w świetle z boku fałdy i dołki jak blizny, także u dwudziestolatka (JL1)
+  broda_dl: (x, y, z, o) => { const b = 0.016 * ss(0.03, 0.052, Math.abs(x)), t = Math.max(0, Math.min(1, (1.69 + b - y) / (0.042 + b))); o[0] = o[2] = 0; o[1] = -0.0164 * t * t * t * (t * (6 * t - 15) + 10) * ss(1.562, 1.64, y) * ss(0.005, 0.15, z); },
   // szeroka żuchwa: kąt niżej i na zewnątrz; ujemna: zwężenie ku brodzie, kąt wyżej
   szczeka: (x, y, z, o) => { const w = zuchwa(x, y, z) * ss(1.722, 1.686, y), k = dz(Math.abs(x) - 0.058, 0.024) * dz(y - 1.686, 0.028) * dz(z - 0.075, 0.045); o[0] += x * (0.06 * w + 0.015 * k); o[1] -= 0.002 * k; },
   // czerwień górna: brzeg wyżej (łuk Kupidyna przy 6 mm od środka), zwęża się ku kącikom
@@ -183,7 +186,7 @@ const RZES = new Set([POWIEKI, "powieka_fald", "oczy_kat"]);
 const PORTRET = { S: 0.9, T: [0, 1.7736, 0.1379] } as const; // jak wlosyModelu.DOPAS_S / DOPAS_T (tam z three.js i całą głową)
 let portretD: { base: Float32Array; d: [string, Float32Array][] } | null = null;
 /** Morfy, których przesunięcia DODATKI zastępują w całości (nie dodają się do kształtu z modelu). */
-export const ZASTAPIONE: ReadonlySet<string> = new Set(["usta_gorna", "usta_dolna"]);
+export const ZASTAPIONE: ReadonlySet<string> = new Set(["usta_gorna", "usta_dolna", "broda_dl"]);
 /** Portret z menu (AW1): te same poprawki bryły na głowie portretu. `base` — położenia spoczynkowe, `pos` — wynik po morfach. Układ: x_modelu = x_portretu / S + T (wlosyModelu.DOPAS_S, DOPAS_T). */
 export function ksztaltPortretu(base: Float32Array, morfy: Record<string, number>, pos: Float32Array, /** normalne spoczynkowe (wnętrze ust ma zostać na miejscu) */ nor?: Float32Array): void {
   const S = PORTRET.S, T = PORTRET.T; if (portretD?.base !== base) portretD = { base, d: Object.entries(DODATKI).filter(([n]) => n !== "szczeka" && n !== "oczy_kat" /* morf szczęki portretu sam ma pełną siłę */).map(([n, f]) => { const D = new Float32Array(base.length), o: [number, number, number] = [0, 0, 0]; for (let i = 0; i < base.length; i += 3) { const y = base[i + 1] / S + T[1]; if (y < 1.585) continue; o[0] = o[1] = o[2] = 0; f(base[i] / S + T[0], y, base[i + 2] / S + T[2], o, nor ? nor[i + 2] : 1); D[i] = o[0] * S; D[i + 1] = o[1] * S; D[i + 2] = o[2] * S; } return [n, D]; }) };
@@ -197,6 +200,10 @@ const OKA = new WeakMap<THREE.BufferGeometry, DaneOka>();
 function zmierzGalke(m: THREE.Mesh): Omit<DaneOka, "pier" | "sila"> {
   const P = m.geometry.getAttribute("position") as Atr, M = (m.geometry.morphAttributes.position ?? []) as Atr[], L: number[] = [], a = [9, 9, 9], b = [-9, -9, -9]; for (let i = 0; i < P.count; i++) if (P.getX(i) > 0) { L.push(i); for (let k = 0; k < 3; k++) { const v = P.getComponent(i, k); a[k] = Math.min(a[k], v); b[k] = Math.max(b[k], v); } }
   const d = Object.entries(m.morphTargetDictionary ?? {}).filter(([n]) => !n.startsWith("e_")).map(([n, j]) => [n, [0, 1, 2].map((k) => L.reduce((s, i) => s + M[j].getComponent(i, k), 0) / L.length)] as [string, number[]]).filter(([, v]) => Math.hypot(...v) > 1e-5); const r = (b[0] - a[0]) / 2; return { c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[2] - r], r, d }; // siatka to tylko przednia część kuli — środek z promienia, nie z połowy głębokości
+}
+/** Środek lewej gałki oka tej osoby w układzie modelu (ustawione wagi kształtu). */
+export function srodekOka(m: THREE.Mesh): number[] | null {
+  const o = OKA.get(m.geometry), d = m.morphTargetDictionary, w = m.morphTargetInfluences; if (!o || !d || !w) return null; const c = [...o.c]; for (const [n, v] of o.d) { const q = d[n] != null ? w[d[n]] : 0; if (q) for (let k = 0; k < 3; k++) c[k] += v[k] * q; } return c;
 }
 /** O ile milimetrów odsunąć skórę wokół oka u tej osoby (waga morfu OKO). */
 export function zapasOka(m: THREE.Mesh, waga: (n: string) => number): number {
@@ -291,10 +298,14 @@ export const NORMALNE_MATERIALU = new WeakMap<THREE.Material, UniformyNormalnych
 /** To samo wg siatki twarzy — materiał bywa później sklonowany (tatuaże, jedna skóra ciała). */
 export const NORMALNE_SIATKI = new WeakMap<THREE.Object3D, UniformyNormalnych>();
 export const GLSL_NORMALNE_DEKL = "uniform sampler2D uNorO; uniform float uNorJ;\n", GLSL_NORMALNE = "#include <beginnormal_vertex>\n  if (uNorJ > 0.5 && position.y > 1.5) /* głowa i szyja; ten sam materiał mają też osobne siatki ud i rąk z inną numeracją wierzchołków */ objectNormal = normalize(texelFetch(uNorO, ivec2(gl_VertexID % 256, gl_VertexID / 256), 0).xyz * 2.0 - 1.0); // światło z kształtu osoby (ksztaltTwarzy4k)";
+/** Normalne skóry tej osoby (bez mimiki) — dla żywej twarzy trafiają do tekstury (niżej), a u ludzi z upieczoną pozą wprost do punktów siatki. */
+export function normalneSkory(m: THREE.Mesh): Float32Array | null {
+  const d = m.morphTargetDictionary, w = m.morphTargetInfluences; if (!d || !w) return null; return normalneOsoby(m.geometry, w, new Set(Object.entries(d).filter(([n]) => n.startsWith("e_") || n === "lysy" || n === "grzywka").map(([, i]) => i)));
+}
 /** Liczy normalne osoby i wpisuje je do uniformów materiału. Wołać po ustawieniu wag kształtu (twarz i sylwetka). */
 export function wpiszNormalne(m: THREE.Mesh, U: UniformyNormalnych): void {
   NORMALNE_SIATKI.set(m, U);
-  const d = m.morphTargetDictionary, w = m.morphTargetInfluences; if (!d || !w) return; const mim = new Set(Object.entries(d).filter(([n]) => n.startsWith("e_") || n === "lysy" || n === "grzywka").map(([, i]) => i)), N = normalneOsoby(m.geometry, w, mim); if (!N) return;
+  const N = normalneSkory(m); if (!N) return;
   const ile = N.length / 3, wys = Math.ceil(ile / SZER), T = new Uint8Array(SZER * wys * 4); for (let i = 0; i < ile; i++) for (let c = 0; c < 3; c++) T[i * 4 + c] = Math.round((N[i * 3 + c] * 0.5 + 0.5) * 255); U.uNorO.value?.dispose();
   const t = new THREE.DataTexture(T, SZER, wys, THREE.RGBAFormat, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace; t.name = "normalneOsoby"; t.needsUpdate = true; zglosObraz(t); U.uNorO.value = t; U.uNorJ.value = 1;
 }
@@ -319,7 +330,7 @@ function dodajDomkniecie(m: THREE.Mesh, g: THREE.BufferGeometry, d: Record<strin
 /** Wagi domknięcia ust tej osoby w spoczynku: szpara policzona z siatki z jej kształtem i miną, w przekrojach co 1 mm osobno po lewej i prawej (wspólny pomiar obu stron przy pochylonych ustach wychodził za mały i zostawała
  *  kreska 0,2–1,3 mm, przez którą było widać zęby). Zakładka 0,6 mm: oddech w spoczynku opuszcza dolną wargę o 0,27 mm. */
 export function domkniecieUst(m: THREE.Mesh, wagi: readonly number[] = m.morphTargetInfluences ?? [], /** mina spoczynkowa osoby (lekki uśmiech rozchylał wargi i było widać zęby) */ mina: Record<string, number> = {}): [number, number, number] {
-  const g = m.geometry, d = m.morphTargetDictionary, M = g.morphAttributes.position as Atr[] | undefined, W = WARGI.get(g), P = g.getAttribute("position") as Atr, o: [number, number, number] = [0, 0, 0]; if (!d || !M || !W) return o;
+  const g = (m.userData.geoBaza as THREE.BufferGeometry | undefined) ?? m.geometry /* w meczu głowa rysuje się z lżejszej siatki (mimikaGlowy), kształty ma ta */, d = m.morphTargetDictionary, M = g.morphAttributes.position as Atr[] | undefined, W = WARGI.get(g), P = g.getAttribute("position") as Atr, o: [number, number, number] = [0, 0, 0]; if (!d || !M || !W) return o;
   const akt = Object.entries(d).filter(([n]) => (!n.startsWith("e_") || mina[n]) && !n.startsWith("domk_")).map(([n, j]) => [M[j], mina[n] ?? wagi[j] ?? 0] as const).filter(([, w]) => Math.abs(w) > 1e-4), poz = new Map<number, [number, number]>();
   const XY = (i: number) => { let q = poz.get(i); if (!q) { let x = P.getX(i), y = P.getY(i); for (const [a, w] of akt) { x += w * a.getX(i); y += w * a.getY(i); } poz.set(i, (q = [x * 1e3, y * 1e3])); } return q; };
   const D3 = DOMKNIECIE.map((n) => M[d[n]]), Y = (i: number) => XY(i)[1] + (D3[0].getY(i) * o[0] + D3[1].getY(i) * o[1] + D3[2].getY(i) * o[2]) * 1e3;

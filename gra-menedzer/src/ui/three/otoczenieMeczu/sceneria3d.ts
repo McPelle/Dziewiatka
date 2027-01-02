@@ -3,7 +3,7 @@
 //  • stojaki z zapasowymi piłkami (system wielu piłek w Ekstraklasie i I lidze: za bramkami i przy liniach),
 //  • pachołki strefy rozgrzewki rezerwowych (za linią końcową / przy linii),
 //  • płonąca raca na murawie (rzucona z sektora) — blask i dym, gaszona przez stewarda; czas życia sterowany z Mecz3D.
-import { zacisnijNa } from "../chwyty";
+import { zacisnijNa } from "../chwyty"; import { profilAktywny } from "../../jakosc4k/profil";
 import * as THREE from "three";
 import type { PlanOtoczenia } from "./plan";
 import { gestZgiety, type Postac } from "../zawodnik3d";
@@ -95,19 +95,30 @@ export function racaNaMurawie(): { obj: THREE.Group; start: (x: number, z: numbe
  *  czarna osłona przeciwsłoneczna z przodu, czarny korpus z gripem i wizjerem. Oś obiektywu wzdłuż +z (od fotografa). */
 export function aparatFoto(amator: boolean): THREE.Object3D {
   if (amator) { const tel = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.15, 0.012), new THREE.MeshLambertMaterial({ color: 0x15171b })); tel.rotation.x = -0.4; return tel; }
-  const czarny = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.55 }), szary = new THREE.MeshStandardMaterial({ color: 0xd4d6d6, roughness: 0.45 });
-  const aparat = new THREE.Group(); aparat.name = "aparatFoto";
-  const korp = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.11, 0.08), czarny); aparat.add(korp);
-  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.11, 0.07), czarny); grip.position.set(-0.07, -0.005, 0.01); aparat.add(grip);
-  const pryzmat = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.035, 0.06), czarny); pryzmat.position.set(0, 0.07, -0.005); aparat.add(pryzmat);
-  const tuba = (r0: number, r1: number, l: number, z: number, m: THREE.Material) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, l, 16), m); t.rotation.x = Math.PI / 2; t.position.z = z; aparat.add(t); return t; };
-  tuba(0.032, 0.034, 0.04, 0.06, czarny); // bagnet i pierścień mocowania
-  tuba(0.034, 0.042, 0.16, 0.16, szary); // tył tubusu
-  tuba(0.043, 0.043, 0.03, 0.255, czarny); // pierścień ostrości
-  tuba(0.045, 0.06, 0.16, 0.35, szary); // przód tubusu (szerszy — duża soczewka)
-  tuba(0.061, 0.061, 0.012, 0.432, czarny); // pierścień przedni
-  const oslona = tuba(0.062, 0.066, 0.12, 0.5, czarny); (oslona.geometry as THREE.CylinderGeometry).dispose(); oslona.geometry = new THREE.CylinderGeometry(0.066, 0.062, 0.12, 16, 1, true); czarny.side = THREE.DoubleSide; // osłona przeciwsłoneczna
-  const stopka = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.08), czarny); stopka.position.set(0, -0.06, 0.2); aparat.add(stopka); // stopka statywowa obiektywu
+  const czarny = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.55 }), szary = new THREE.MeshStandardMaterial({ color: 0xd4d6d6, roughness: 0.45 }), szklo = new THREE.MeshStandardMaterial({ color: 0x1b2433, roughness: 0.12 }), metal = new THREE.MeshStandardMaterial({ color: 0x6b6f75, roughness: 0.4, metalness: 0.4 });
+  const aparat = new THREE.Group(), N = profilAktywny().profil === "slaby" ? 24 : 32; aparat.name = "aparatFoto";
+  const d = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => { const t = new THREE.Mesh(g, m); t.position.set(x, y, z); aparat.add(t); return t; };
+  /** Bryła toczona wokół osi obiektywu: kolejne pary promień, miejsce na osi; gładka w obrębie jednej części, ostra między częściami. */
+  const tocz = (p: [number, number][], m: THREE.Material) => d(new THREE.LatheGeometry(p.map(([r, z]) => new THREE.Vector2(r, z)), N).rotateX(Math.PI / 2), m);
+  // korpus (JL1: z bliska był stosem pudełek): przód z opadającymi ramionami i garbem wizjera, ścięte krawędzie, wypukły uchwyt pod prawą dłoń, pokrętła, spust, stopka lampy, muszla oczna i ekran z tyłu
+  const k = new THREE.Shape(([[-0.07, -0.05], [0.07, -0.05], [0.07, 0.034], [0.062, 0.045], [0.034, 0.05], [0.022, 0.078], [-0.022, 0.078], [-0.034, 0.05], [-0.064, 0.044], [-0.07, 0.036]] as [number, number][]).map(([x, y]) => new THREE.Vector2(x, y)));
+  d(new THREE.ExtrudeGeometry(k, { depth: 0.046, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 2, curveSegments: 1 }), czarny, 0, 0, -0.027);
+  const uch = new THREE.LatheGeometry(([[0, -0.052], [0.011, -0.049], [0.017, -0.042], [0.019, -0.033], [0.019, 0.033], [0.017, 0.042], [0.011, 0.049], [0, 0.052]] as [number, number][]).map(([r, y]) => new THREE.Vector2(r, y)), 12); uch.normalizeNormals(); /* ostatni pierścień bryły toczonej ma w three.js normalne bliskie zeru */ d(uch, czarny, -0.06, -0.006, 0.03).scale.set(1, 1, 1.25);
+  d(new THREE.CylinderGeometry(0.0075, 0.0085, 0.007, 14), metal, -0.061, 0.046, 0.036).rotation.x = 0.35; // spust
+  d(new THREE.CylinderGeometry(0.0125, 0.0135, 0.011, 20), czarny, 0.05, 0.057, -0.006); d(new THREE.CylinderGeometry(0.009, 0.0105, 0.009, 16), czarny, -0.046, 0.056, -0.01); // pokrętła
+  d(new THREE.BoxGeometry(0.02, 0.004, 0.02), metal, 0, 0.085, -0.008); // stopka lampy
+  d(new THREE.TorusGeometry(0.0135, 0.0048, 6, 14), czarny, 0, 0.06, -0.037).scale.set(1.25, 0.85, 1); // muszla oczna
+  d(new THREE.BoxGeometry(0.078, 0.052, 0.003), szklo, 0.004, -0.006, -0.0345); // ekran
+  // obiektyw
+  tocz([[0.033, 0.024], [0.033, 0.074], [0.035, 0.078], [0.035, 0.082]], czarny); // bagnet i pierścień mocowania
+  tocz([[0.0345, 0.08], [0.037, 0.083], [0.042, 0.16], [0.042, 0.24]], szary); // tył tubusu
+  const os = tocz([[0.041, 0.236], [0.0455, 0.239], [0.0455, 0.269], [0.043, 0.272]], czarny), oP = os.geometry.getAttribute("position"); for (let i = 0; i < oP.count; i++) if (Math.floor(i / 4) % 2) { oP.setX(i, oP.getX(i) * 0.97); oP.setY(i, oP.getY(i) * 0.97); } os.geometry.computeVertexNormals(); // pierścień ostrości z gumowym żebrowaniem
+  tocz([[0.043, 0.27], [0.046, 0.274], [0.048, 0.31], [0.059, 0.372], [0.06, 0.38], [0.06, 0.428]], szary); // przód tubusu (szerszy — duża soczewka)
+  tocz([[0.0595, 0.426], [0.0625, 0.43], [0.0625, 0.446], [0.0575, 0.447]], czarny); // pierścień przedni
+  tocz([[0.0615, 0.444], [0.0665, 0.56], [0.0645, 0.5625], [0.0605, 0.56], [0.0565, 0.452]], czarny); // osłona przeciwsłoneczna z grubością, czarna także w środku
+  tocz([[0.0575, 0.45], [0.05, 0.4555], [0.034, 0.4605], [0.016, 0.4632], [0, 0.464]], szklo); // przednia soczewka
+  tocz([[0.0425, 0.186], [0.047, 0.188], [0.047, 0.212], [0.0425, 0.214]], szary); // pierścień statywu
+  d(new THREE.BoxGeometry(0.018, 0.034, 0.03), czarny, 0, -0.058, 0.2); d(new THREE.BoxGeometry(0.03, 0.009, 0.085), czarny, 0, -0.078, 0.2); // stopka statywowa obiektywu
   return aparat;
 }
 
@@ -140,7 +151,7 @@ export function stanowiskoFotoreportera(postac: Postac, rodzaj: StanowiskoFoto =
       n.position.set(Math.sin(a) * 0.08, H / 2, -0.08 + Math.cos(a) * 0.08); n.rotation.set(Math.cos(a) * 0.18, 0, -Math.sin(a) * 0.18); g.add(n); } }
   // aparat na jednonogu: obiektyw ku boisku, korpus przed twarzą (odpoczywa: niżej, przed piersią)
   const ap = aparatFoto(false); ap.position.set(0.02, wysOka, 0.34); g.add(ap);
-  const mono = wysOka - 0.06 - 0.03, rura = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, mono, 8), czarny); rura.position.set(0.02, mono / 2, 0.54); g.add(rura);
+  const mono = wysOka - 0.06 - 0.03, rura = new THREE.Mesh(new THREE.LatheGeometry(([[0.014, 0], [0.014, 0.022], [0.009, 0.026], [0.009, mono * 0.3], [0.015, mono * 0.3 + 0.004], [0.015, mono * 0.3 + 0.03], [0.0115, mono * 0.3 + 0.034], [0.0115, mono * 0.62], [0.0175, mono * 0.62 + 0.004], [0.0175, mono * 0.62 + 0.032], [0.014, mono * 0.62 + 0.036], [0.014, mono - 0.03], [0.021, mono - 0.024], [0.021, mono]] as [number, number][]).map(([r, y]) => new THREE.Vector2(r, y)), 12), czarny); rura.geometry.normalizeNormals(); rura.position.set(0.02, 0, 0.54); g.add(rura); // jednonóg: gumowa stopka, trzy odcinki z zaciskami i głowica
   if (rodzaj !== "walizka") { const torba = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.24, 0.22), new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.95 })); torba.position.set(0.62, 0.12, -0.05); torba.rotation.y = 0.35; g.add(torba); } // torba ze sprzętem obok
   if (kleczy) g.position.y = OBNIZENIE_KLECZACEGO / (postac.g.scale.y || 1); // człowiek stoi niżej (y0), sprzęt zostaje na murawie
   g.traverse((o) => { o.castShadow = false; o.userData.wszystkieLod = true; }); // 2.2.0: plany średni i daleki chowały sprzęt, a człowiek siedział w powietrzu

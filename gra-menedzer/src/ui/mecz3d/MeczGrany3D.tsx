@@ -99,7 +99,7 @@ import { materialPilki } from "../three/pilkaTekstura";
 import { pilkaDlaMeczu } from "../../engine/pilki";
 import { KompozytorTV } from "../three/tv/kompozytorTV"; // grafika 4K, etap 1: jeden łańcuch obrazu (okluzja, blask, głębia ostrości, krzywa filmowa, korekta barw)
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { nieboDlaMeczu, otoczenieHdri, SILA_HDRI } from "../three/zasoby/niebaHdri";
+import { nieboDlaMeczu, otoczenieHdri, SILA_HDRI } from "../three/zasoby/niebaHdri"; import { swiatloNiebaLudzi } from "../three/tv/swiatloLudzi";
 import { kluczMinuty, nastepnaMinuta, odgrywaczMeczu, przedMinuta, wejscieMinuty, znani } from "./most";
 import { Rezyser, napisZdarzenia, type RodzajUjecia } from "./rdzen/rezyser";
 import { R as R_PILKI, krokPilki } from "./rdzen/pilka";
@@ -418,6 +418,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = natHdri; pm.dispose(); } catch { /* bez mapy otoczenia */ }
         // niebo HDRI zamiast pokoju studyjnego (sesja 7, cb93b19e9: Poly Haven CC0, ładowane leniwie) — przy błędzie zostaje RoomEnvironment
         otoczenieHdri(u.renderer, nieboDlaMeczu(noc, wieczor, pogodaW)).then((tx) => { if (anul) return; scena.environment = tx; scena.environmentIntensity = natHdri * SILA_HDRI; }).catch(() => {}); }
+      else if (u.tryb === "webgl") swiatloNiebaLudzi(scena, nieboDlaMeczu(noc, wieczor, pogodaW), natHdri); // bez mapy otoczenia: światło nieba tylko na ludziach (brudne policzki i twarde cienie na „Słabym”)
       // cień słońca: ciasne pudło wokół akcji (przesuwane za kamerą) → ostre cienie zawodników przy tej samej mapie
       const slonce = sw.slonce; if (slonce) { Object.assign(slonce.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 400 }); slonce.shadow.camera.updateProjectionMatrix(); slonce.shadow.bias = -0.00025; slonce.shadow.normalBias = 0.03; }
       // murawa (wspólny moduł zasoby/murawa — bez kopii): wzór koszenia klubu (engine/murawa: wybór gracza) albo wariant stadionu;

@@ -58,6 +58,18 @@ export function wlaczMiekkieCienie(): boolean {
   wlaczone = true; return true;
 }
 
+/** JL1: „Słaby” i „Średni” mają jedną mapę cienia na całe boisko (1024 na ok. 60 m, 6 cm na teksel). Na murawie wystarcza, ale na twarzy to trzy–cztery teksele: brudne plamy na policzku i brodzie, twardy brzeg pod nosem i na szyi (uwaga gracza).
+ *  Osoba nie rzuca więc przez tak rzadką mapę cienia na samą siebie — liczą się rzeczy dalej niż 1 m w stronę słońca (trybuna, dach, drugi zawodnik). Cień nosa, brody i oczodołów daje skóra (twarzSkora4k.twZaslona, mapa zacienienia), a cień
+ *  na murawie zostaje bez zmian. Mapy gęste (portret, hala, 4K z mapą bliską) — bez zmian. Dodatki bez szkieletu (włosy) dostają to przez `OSOBA`. */
+{
+  const C = THREE.ShaderChunk as unknown as Record<string, string>, k = "vDirectionalShadowCoord[ i ] = directionalShadowMatrix[ i ] * shadowWorldPosition;";
+  if (C.shadowmap_vertex.includes(k)) C.shadowmap_vertex = C.shadowmap_vertex.replace(k, k + /* glsl */ `
+			#if ( NUM_DIR_LIGHT_SHADOWS == 1 ) && ( defined( USE_SKINNING ) || defined( OSOBA ) )
+			{ mat4 mC = directionalShadowMatrix[ i ]; float teC = 1.0 / max( 1e-6, length( vec3( mC[ 0 ].x, mC[ 1 ].x, mC[ 2 ].x ) ) * directionalLightShadows[ i ].shadowMapSize.x );
+			  vDirectionalShadowCoord[ i ].z -= smoothstep( 0.012, 0.035, teC ) * length( vec3( mC[ 0 ].z, mC[ 1 ].z, mC[ 2 ].z ) ); }
+			#endif`);
+}
+
 const _p = new THREE.Vector3(), _u = new THREE.Vector3(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3();
 /** Tangens połowy kąta tarczy słońca × 2 (lekko większy półcień — obraz jak przez obiektyw). MODEL. */
 const TARCZA = 0.009;

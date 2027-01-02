@@ -30,8 +30,10 @@ function zrodlo(r: THREE.WebGLRenderer, t: THREE.Texture): number {
   if (ArrayBuffer.isView(im.data)) return im.data.byteLength * k; if (im.data !== undefined || w < 8 || h < 8) return 0; if (im.complete === false || im.naturalWidth === 0) return 0; return w * h * 4 * k;
 }
 
+/** Silnik rysowania bieżącej sceny meczu: mapy twarzy osób przy boisku powstają, zanim ktoś je zobaczy (pieczone.ts). Słaby uchwyt — po meczu nic go nie trzyma. */
+let biezacy: WeakRef<THREE.WebGLRenderer> | null = null; export const silnikRysowania = (): THREE.WebGLRenderer | null => biezacy?.deref() ?? null;
 export function porzadkiKarty(r0: THREE.WebGLRenderer): void {
-  const r = r0 as Silnik & { __porzadki?: boolean }; if (r.__porzadki || typeof r.renderBufferDirect !== "function") return; r.__porzadki = true; /* „Słaby”: telefon z najmniejszą pamięcią — to, co było tylko do jednej sceny, schodzi z karty szybciej i nigdy nie zostaje na długo; rzeczy są tu małe, więc ponowne wysłanie nic nie kosztuje */ { const sl = profilAktywny().profil === "slaby"; CZEKA = sl ? 9 : 14; NAJDLUZEJ = sl ? 14 : 240; } const GT = globalThis as { __ludziePozaKadrem?: number; __mecz3dTrwa?: boolean }, POZA = GT.__ludziePozaKadrem ?? LUDZIE_POZA_KADREM[profilAktywny().profil]; let LUDZIE = 0;
+  const r = r0 as Silnik & { __porzadki?: boolean }; if (r.__porzadki || typeof r.renderBufferDirect !== "function") return; r.__porzadki = true; if (typeof WeakRef !== "undefined") biezacy = new WeakRef(r0); /* „Słaby”: telefon z najmniejszą pamięcią — to, co było tylko do jednej sceny, schodzi z karty szybciej i nigdy nie zostaje na długo; rzeczy są tu małe, więc ponowne wysłanie nic nie kosztuje */ { const sl = profilAktywny().profil === "slaby"; CZEKA = sl ? 9 : 14; NAJDLUZEJ = sl ? 14 : 240; } const GT = globalThis as { __ludziePozaKadrem?: number; __mecz3dTrwa?: boolean }, POZA = GT.__ludziePozaKadrem ?? LUDZIE_POZA_KADREM[profilAktywny().profil]; let LUDZIE = 0;
   let zegar = 0, nr = 0, ost = 0, glebokosc = 0, scena: THREE.Object3D | null = null, praca: Generator<void> | null = null, nast = 20, zKarty = 0; const czekaO = new WeakMap<THREE.Texture, { cz: number; od: number }>(), st = stanPorzadkow;
   const rysuj = r.renderBufferDirect; r.renderBufferDirect = function (k, s, g, m, o, gr) {
     const z = g as unknown as Znaki; if (z.__od !== undefined) { st.wrocilo++; if (zegar - z.__od < 90) z.__cz = Math.min(NAJDLUZEJ, (z.__cz ?? CZEKA) * 2); z.__od = undefined; } z.__kl = zegar; z.__nr = nr; (m as unknown as Znaki).__kl = zegar; (m as unknown as Znaki).__nr = nr; rysuj.call(r, k, s, g, m, o, gr); };
@@ -62,6 +64,6 @@ export function porzadkiKarty(r0: THREE.WebGLRenderer): void {
     if (!glebokosc) { const t = performance.now(); if (t - ost > 6) { zegar += Math.min(1, (t - ost) / 1000); /* gra zatrzymana albo w tle: czas stoi */ ost = t; nr++; } } glebokosc++; try { render.call(r, s as THREE.Scene, k); } finally { glebokosc--; }
     if (glebokosc || !(s as THREE.Scene).isScene || !(k as THREE.PerspectiveCamera).isPerspectiveCamera || s.children.length < 8) return; if (scena !== s) { scena = s; praca = null; nast = zegar + 20; } if (!praca && zegar >= nast) praca = przeglad(s); if (praca) sprzataj();
   } as typeof r.render;
-  const koniec = r.dispose; r.dispose = function () { scena = null; praca = null; nast = Infinity; koniec.call(r); };
+  const koniec = r.dispose; r.dispose = function () { if (biezacy?.deref() === r0) biezacy = null; scena = null; praca = null; nast = Infinity; koniec.call(r); };
 }
 /* wspólne moduły gry nie znają silnika meczu */ (globalThis as { __porzadkiKarty?: typeof porzadkiKarty }).__porzadkiKarty = porzadkiKarty; /* próby: jakość, którą widzi gra */ (globalThis as { __profilGry?: () => string }).__profilGry = () => profilAktywny().profil;

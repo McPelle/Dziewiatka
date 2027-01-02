@@ -25,9 +25,15 @@ function wczytaj(): void {
   if (start) return; start = true;
   void import("./zasoby/twarzSkora4kDane").then(async (m) => {
     const d = m.TWARZ_4K as Record<string, string>;
-    await Promise.all((Object.keys(PLIKI) as Nazwa[]).map(async (k) => { const t = await new THREE.TextureLoader().loadAsync(d[PLIKI[k]]); ustaw(k, t, true); }));
+    const slaby = profilAktywny().profil === "slaby"; await Promise.all((Object.keys(PLIKI) as Nazwa[]).map(async (k) => { const t = await new THREE.TextureLoader().loadAsync(d[PLIKI[k]]); ustaw(k, slaby ? mniejsza(t, k === "tTwW" ? 4 : 2) : t, true); }));
     uTwG.value = 1; if (karta) { const r = karta; karta = null; ulepsz(r); }
   }).catch((e) => { console.warn("[twarz4k] mapy skóry nie wczytały się — dawna skóra", e); start = false; });
+}
+/** „Słaby” (JL1: ta sama skóra co w 4K, a pamięci tyle co dotąd): przy obrazie do 1,3 mln pikseli twarz na cały ekran ma ok. 0,35 mm na piksel, więc barwniki i pory w połowie boku (0,5 mm) i kafel włosków w jednej czwartej (0,2 mm)
+ *  wyglądają tak samo, a komplet zajmuje 3,8 MB zamiast 21. Mniejsze mapy schodzą też z karty, gdy nikogo nie widać z bliska (porzadki.ts). */
+function mniejsza(t: THREE.Texture, ile: number): THREE.Texture {
+  const i = t.image as HTMLImageElement, c = document.createElement("canvas"); c.width = Math.max(1, Math.round(i.width / ile)); c.height = Math.max(1, Math.round(i.height / ile)); const g = c.getContext("2d"); if (!g) return t;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height); return new THREE.CanvasTexture(c);
 }
 function ustaw(k: Nazwa, t: THREE.Texture, zPaczki: boolean): void {
   t.colorSpace = THREE.NoColorSpace; if (zPaczki) t.flipY = false; t.wrapS = k === "tTwW" ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = Math.min(8, anizotropia4k()); t.userData.wspolna = true; t.needsUpdate = true;
