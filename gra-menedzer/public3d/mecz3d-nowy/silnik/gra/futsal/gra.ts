@@ -15,7 +15,7 @@ import { kopia, nowaPilka, predkosc, R, type V3 } from "../../../../../src/ui/me
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, rampa, um, znak, type P2, type Strona } from "../model";
 import { cialoNa, krokTulowia, najblizej, noga, omin, leciPoPodcieciu, odLezacegoRywala, przesun, vSlizgu, zderzenia } from "../pomoc";
 import { dlKroku, doNogi, FAZA, zerujRuch } from "../ruch";
-import { dotykaPonownie, golNiewazny, krokPrzepisow, odstepSedziowski, odwet, pilkaWSedziego, zalegleKartki } from "../przepisyGry";
+import { dotykaPonownie, golNiewazny, kartkaZaFaulMala, krokPrzepisow, odstepSedziowski, odwet, pilkaWSedziego, zalegleKartki } from "../przepisyGry";
 import { NT, StanMeczu, type LosKarnego, type Plan, type RodzajWzn, type Rozbieg, type Wzn, type Zaw } from "../stan";
 import type { Polecenie, Wejscie } from "../wejscie";
 import { krokGracza, planGracza } from "./gracz";
@@ -117,10 +117,10 @@ export class GraHali extends StanMeczu {
   zwod(z: Zaw, s: 1 | -1, cofa = false, trudny = false) { zwod(this, z, s, cofa, trudny); }
   /** Faul: licznik akumulowanych, od szóstego rzut z 10 m bez muru; kartki tylko poza relacją ligi (tam decyduje liga). */
   faul(z: Zaw, o: Zaw, zTylu = false) {
-    const D = this.dr[z.sd], x = o.c.p[0], y = o.c.p[1], karny = this.wPolu(x, y, z.sd), los = this.los, dg = H(-HX * D.kier - x, y), sam = dg < 9 && this.na(z.sd).filter((q) => !q.br && q !== z && q.c.p[0] * D.kier < x * D.kier + 0.4 && this.odl(q, x, y) < 5).length === 0; D.st.faule++; z.st.fau++; this.licz("~faul"); let kartka: 0 | 1 | 2 = 0; if (!this.scen) { if (sam && !karny) kartka = 2; else if (sam || los.szansa(MH.kartka + 0.1 * um(z.u.agr) + (zTylu ? 0.08 : 0))) kartka = 1; if (kartka === 1 && ++z.zolte > 1) kartka = 2; }
+    const D = this.dr[z.sd], x = o.c.p[0], y = o.c.p[1], karny = this.wPolu(x, y, z.sd), los = this.los, dg = H(-HX * D.kier - x, y); D.st.faule++; z.st.fau++; this.licz("~faul"); let kartka: 0 | 1 | 2 = 0, powod = ""; if (!this.scen) { ({ kartka, powod } = kartkaZaFaulMala(this, z, o, { karny, zTylu, baza: MH.kartka })); if (kartka === 1 && ++z.zolte > 1) kartka = 2; }
     if (los.szansa(0.45)) this.upadek(o); else { o.stun = 0.35; if (this.wl === o) this.wl = null; } const n = ++this.akum[z.sd], b = this.b.p;
     if (!karny && !kartka && n <= 4 && !this.korzysc && los.szansa(0.6)) { const m = this.dr[o.sd].z.filter((q) => q !== o && !q.poza && !q.br && q.stun <= 0).map((q) => ({ q, d: this.odl(q, b[0], b[2]) })).sort((p, q) => p.d - q.d)[0], r = this.dr[z.sd].z.filter((q) => q !== z && !q.poza && q.stun <= 0).map((q) => this.odl(q, b[0], b[2])).sort((p, q) => p - q)[0] ?? 9; z.stun = Math.max(z.stun, 0.5); if (m && m.d < 4 && m.d < r - 0.6) { this.korzysc = { sd: o.sd, do: this.t + 2, typ: "wolny", x: kl(x, -HX + 0.5, HX - 0.5), z: kl(y, -HZ + 0.4, HZ - 0.4) }; this.adresat = m.q; this.wl = null; this.zd.push({ r: "korzysc", kto: z, ofiara: o, x, z: y }); return; } }
-    this.zd.push({ r: "faul", kto: z, ofiara: o, kartka, karny, x, z: y }, { r: "gwizdek" }); if (kartka === 2) { z.poza = true; if (this.ster === z) this.ster = null; this.kary.push({ z, do: this.zegar + PRZEPISY_HALI.oslabienie }); }
+    this.zd.push({ r: "faul", kto: z, ofiara: o, kartka, karny, x, z: y, ...(powod ? { powod } : {}) }, { r: "gwizdek" }); if (kartka === 2) { z.poza = true; if (this.ster === z) this.ster = null; this.kary.push({ z, do: this.zegar + PRZEPISY_HALI.oslabienie }); }
     if (!karny && n > PRZEPISY_HALI.faule) { this.licz("~rzut z 10 m"); const blizej = dg < PRZEPISY_HALI.przedluzony; this.przerwa("karny", o.sd, blizej ? kl(x, -HX + 1, HX - 1) : -D.kier * (HX - PRZEPISY_HALI.przedluzony), blizej ? y : 0, 1.6); } else this.przerwa(karny ? "karny" : "wolny", o.sd, karny ? -D.kier * (HX - KARNY) : kl(x, -HX + 0.5, HX - 0.5), karny ? 0 : kl(y, -HZ + 0.4, HZ - 0.4), kartka ? 2.2 : 1.1); if (!karny) odwet(this, z, o, zTylu && kartka > 0);
   }
   /** Przepis 3: po 2 minutach czystej gry (albo po golu rywala w przewadze) drużyna znowu gra piątką. */

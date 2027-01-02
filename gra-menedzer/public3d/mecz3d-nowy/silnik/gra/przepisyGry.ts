@@ -34,6 +34,12 @@ export function kartkaZaFaul(g: StanMeczu, z: Zaw, o: Zaw, q: { wslizg: boolean;
   const obiecuje = q.wGlab < -14; if (los.szansa((0.15 + 0.14 * agr + (obiecuje ? 0.08 : 0)) * ma)) return obiecuje && !q.wslizg ? w(1, POWOD.obiecujaca, true) : w(1, z.st.fau >= 4 ? POWOD.uporczywe : q.zTylu ? POWOD.zTylu : POWOD.nierozwazny);
   return z.st.fau >= 4 && !z.zolte && los.szansa(0.35) ? w(1, POWOD.uporczywe) : w(0);
 }
+/** Przepis 12 w hali i na plaży (poza meczem z zapisu ligi). Realna szansa: blisko, w biegu na bramkę i z piłką przy nodze, a do tego w hali bramka niestrzeżona albo więcej atakujących niż broniących z bramkarzem; na plaży nikogo z pola między faulowanym a bramkarzem. Próba gry piłką w polu karnym to tylko żółta. */
+export function kartkaZaFaulMala(g: StanMeczu, z: Zaw, o: Zaw, q: { karny: boolean; zTylu: boolean; baza: number }): { kartka: 0 | 1 | 2; powod: string } {
+  const los = g.los, D = g.dr[z.sd], k = -D.kier, [x, y] = o.c.p, b = g.b.p, dg = H(HX * k - x, y), idzie = (o.c.v[0] * (HX * k - x) - o.c.v[1] * y) / (dg || 1) > 1.2, przed = (p: Zaw) => p !== z && p.c.p[0] * k > x * k - 0.4, br = g.bramkarz(z.sd); let sam = dg < (g.mala === "plaza" ? 11 : 12) && idzie && H(b[0] - x, b[2] - y) < 1.6;
+  if (sam && g.mala === "plaza") sam = !g.na(z.sd).some((p) => !p.br && przed(p) && g.odl(p, x, y) < 7); else if (sam) { const strzeze = !!br && g.wPolu(br.c.p[0], br.c.p[1], z.sd) && Math.abs(br.c.p[1] - (b[2] * (HX - Math.abs(br.c.p[0]))) / Math.max(0.5, HX - b[0] * k)) < 1.6, broni = g.na(z.sd).filter((p) => przed(p) && (!p.br || strzeze)).length, atak = g.na(o.sd).filter((p) => !p.br && p.c.p[0] * k > x * k - 2).length; sam = !strzeze || atak > broni; }
+  if (sam && !q.karny) return { kartka: 2, powod: POWOD.dogso }; if (sam) return { kartka: 1, powod: POWOD.dogsoKarny }; return los.szansa((q.baza + 0.1 * um(z.u.agr) + (q.zTylu ? 0.08 : 0)) * (z.zolte ? 0.35 : 1)) ? { kartka: 1, powod: z.st.fau >= 4 ? POWOD.uporczywe : q.zTylu ? POWOD.zTylu : POWOD.nierozwazny } : { kartka: 0, powod: "" };
+}
 /** Przepisy 5.3 i 12: po korzyści i po radości kartka idzie przy najbliższej przerwie w grze. Woła `przerwa` każdego silnika. */
 export function zalegleKartki(g: StanMeczu, cicho = false): void {
   for (const k of g.doKartki.splice(0)) { g.zd.push({ r: "kartka", kto: k.z, kartka: k.kartka, powod: k.powod, ...(cicho ? { cicho } : {}), ...(k.zapisana ? { zapisana: true } : {}) }); if (k.kartka === 2) { k.z.poza = true; if (g.ster === k.z) g.ster = null; } if (g.nast) g.nast.czas = Math.max(g.nast.czas, 2.4); }
