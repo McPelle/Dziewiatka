@@ -48,7 +48,7 @@ export const UKLADY_RAK: UkladRak[] = [
 /** dwa pierwsze rzędy przy kamerze to ponad dwadzieścia osób: te same układy drugą ręką i dwa nowe */
 const druga = (n: string, nazwa: string, nogi: number): UkladRak => { const u = UKLADY_RAK.find((x) => x.nazwa === n)!; return { ...u, nazwa, p: u.l && lustro(u.l), l: u.p && lustro(u.p), nogi }; };
 UKLADY_RAK.push(druga("dłoń na piersi", "lewa dłoń na piersi", 0.09), druga("jedna w kieszeni", "lewa w kieszeni", 0.05), druga("dłoń przy brodzie", "lewa dłoń przy brodzie", 0.08), druga("trzyma się za przedramię", "trzyma się za lewe przedramię", 0.07), druga("kieszeń i biodro", "biodro i kieszeń", 0.1), druga("szalik w jednej dłoni", "szalik w prawej dłoni", 0.05),
-  { nazwa: "dłonie na brzuchu", p: { ...SPLOT_P, c: [-0.12, 0.2, 0.04], pal: [1, 0.1, -0.1], wsk: [0, 1, 0.1], zg: 0.2 }, l: lustro(SPLOT_P, { c: [0.16, 0.13, 0.03], pal: [-1, 0.15, -0.1], wsk: [0, 1, 0.1], zg: 0.25 }), nogi: 0.07 },
+  { nazwa: "luźno wzdłuż ciała", p: { ...LUZNO, c: [-1.3, -0.23, 0.05] }, l: lustro(LUZNO, { c: [1.24, -0.27, 0.0], zg: 0.5 }), nogi: 0.07 },
   { nazwa: "kciuk za paskiem", p: { ...KIESZEN, c: [-0.62, 0.02, 0.03], pal: [0.35, -0.9, 0.1], wsk: [0.5, 0.3, 0.8], zg: 0.7 }, l: lustro(LUZNO, { c: [1.34, -0.22, 0.06], zg: 0.7 }), nogi: 0.1 });
 /** telefon przed twarzą (nagrywa oprawę), ekranem do siebie */
 export const NAGRYWA: UkladRak = { nazwa: "nagrywa", p: { ...TEL, c: [-0.16, 1.2, 0.43], od: "os", lok: [-0.8, -1, 0.1] }, l: lustro(TEL, { c: [0.16, 1.16, 0.445], od: "os", lok: [0.8, -1, 0.1] }), rekwizyt: "telefon" };
