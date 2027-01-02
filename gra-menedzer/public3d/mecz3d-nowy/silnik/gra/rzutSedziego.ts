@@ -26,7 +26,7 @@ export class RzutSedziego {
   /** Co krok silnika, po jego ruchu: prowadzi sędziego i piłkę, dopóki nie dotknie podłoża. */
   krok(od: Od, dt: number): void {
     const g = od.g, S = od.sedziowie.get("S"), t = od.t, n = g.faza === "wznowienie" ? null : g.nast, w = g.faza === "wznowienie" && g.wzn?.typ === "sedziowski" ? g.wzn : null; if (!S) return;
-    if (n?.typ === "sedziowski") { /* przerwa: dochodzi na miejsce; piłka wraca tam dopiero, gdy on już jest */ const c = this.miejsce(g, n, n.kto, S), d = H(S.p[0] - c.m[0], S.p[1] - c.m[1]), ile = g.tFazy + Math.max(0, d - 0.3) / 4.6 + 0.3; if (ile > n.czas && n.czas < 7) n.czas = Math.min(7, ile); this.idzie(od, c, d, [n.x, n.z]); }
+    if (n?.typ === "sedziowski") { /* przerwa: dochodzi na miejsce; piłka wraca tam dopiero, gdy on już jest */ const c = this.miejsce(g, n, n.kto, S), d = H(S.p[0] - c.m[0], S.p[1] - c.m[1]), ile = g.tFazy + (d - 0.3) / 4.6 + 0.3; if (d > 0.5 && ile > n.czas && n.czas < 7) n.czas = Math.min(7, ile); /* gra czeka tylko na jego dojście */ this.idzie(od, c, d, [n.x, n.z]); }
     if (w !== this.w) { this.w = w; if (w) this.zacznij(od, w, S); else this.cel = null; }
     const p = this.p; if (!p) return; if (t > p.koniec) { this.p = null; return; } { /* stoi na miejscu, aż skończy; gdy gra już ruszyła, odchodzi dopiero po wyprostowaniu */ const d = H(S.p[0] - p.m[0], S.p[1] - p.m[1]); if (t < p.ziemia + 0.7) od.przerwy.prowadzSedziego("S", { do: t + 0.3, i: { id: "S", zadanie: "rzut sędziowski", ruch: { cel: p.m, v: d > 1.2 ? 3 : d > 0.15 ? 1.2 : 0, patrz: [p.x + p.h[0] * 4, p.z + p.h[1] * 4], chod: d > 0.15 ? "marsz" : "stoi" } } as unknown as IntencjaSedziego }); }
     if (!w) return; if (g.n % 10 === 0 && t < p.ziemia) odstepSedziowski(g);
@@ -49,6 +49,7 @@ export class RzutSedziego {
   }
   private idzie(od: Od, c: { m: P2; h: P2 }, d: number, patrz: P2): void { od.przerwy.prowadzSedziego("S", { do: od.t + 0.3, i: { id: "S", zadanie: "idzie na miejsce rzutu sędziowskiego", ruch: { cel: c.m, v: d > 4 ? 4.8 : d > 1.2 ? 2.6 : d > 0.15 ? 1.2 : 0, patrz, chod: d > 4 ? "bieg" : d > 0.15 ? "marsz" : "stoi" } } as unknown as IntencjaSedziego }); }
   private zacznij(od: Od, w: Wzn, S: Cialo): void {
+    for (const [id, a] of od.g.aktorzy) if (id !== w.kto.id && H(a.x - w.x, a.y - w.z) < 6) od.g.aktorzy.delete(id); /* koledzy stojący przy poszkodowanym też się odsuwają */
     const g = od.g, t = od.t, c = this.cel ?? this.miejsce(g, w, w.kto, S), d = H(S.p[0] - c.m[0], S.p[1] - c.m[1]), los = new Los(`${g.nrDotk}|sedziowski|${Math.round(w.x * 10)}|${Math.round(w.z * 10)}|${this.nr}`), P = CZAS_REKAMI.podnosi, od0 = t + 0.08, ma = od0 + P[0], stoi = od0 + P[1], rusza = stoi + los.od(0.3, 1.1), pusc = rusza + CZAS_REKAMI.upuszcza[0], ziemia = pusc + Math.sqrt((2 * (DLONIE - R)) / G);
     this.p = { nr: ++this.nr, od: od0, ma, stoi, rusza, pusc, ziemia, koniec: rusza + CZAS_REKAMI.upuszcza[1], granica: rusza + 2.5, m: c.m, h: c.h, lewa: los.szansa(0.3), x: w.x, z: w.z, w }; w.czekaDo = ziemia; w.skad = [w.x, w.z];
   }
