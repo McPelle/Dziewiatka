@@ -1,6 +1,7 @@
 // Nowy silnik meczu: stan i przebieg gry. Wynik powstaje na boisku — z fizyki piłki i ciał (rdzeń projektu), umiejętności, decyzji SI
 // i poleceń gracza. Bez grafiki i bez domknięć w stanie (zapis w trakcie meczu = zwykły JSON). Przepisy: IFAB 2026/27.
 // Decyzje: siBezPilki.ts (ustawienie, krycie, pressing), siPilka.ts (zawodnik z piłką), siBramkarz.ts, gracz.ts (sterowanie).
+import { ustawia, zacznijUstawiac } from "./ustawia";
 import { przeniesRog, ruszRog, ustawRog } from "./rogi";
 import { akcjaGlowki, chwilaKopu, krokDojazdu, naTorze, obrotKopu, planDojazdu } from "../ruch/dojazd";
 import { chcePrzewrotke, czasDoNogi, czasGlowki, miejscePilki, nadajRodzaj, przySzczupaku } from "../ruch/wybor";
@@ -364,6 +365,7 @@ export class Gra extends StanMeczu {
     const n = this.nast!, kto = wykonawcaSfg(this, n), k = this.dr[n.sd].kier, dg = H(HX * k - n.x, n.z), ciecie = bezBiegu || n.typ === "srodek" || n.typ === "karny" || n.typ === "rozny" || (n.typ === "wolny" && dg < 36);
     this.b = nowaPilka(n.x, n.z); this.faza = "wznowienie"; this.tFazy = 0; this.torT = -1; this.wzn = { typ: n.typ, sd: n.sd, x: n.x, z: n.z, kto, od: this.t, gotowy: false, dg, cel: null, posredni: n.posredni, zwleka: this.zwleka(n.typ, n.sd) }; przeniesRog(n, this.wzn);
     for (const z of this.zaw) { if (z.poza) continue; const c = this.cele.get(z.id); if (ciecie && c) { z.c.p = [c[0], c[1]]; z.c.v = [0, 0]; z.c.cel = [c[0], c[1]]; z.c.celV = 0; z.a = null; zerujRuch(z); z.nrC = (z.nrC ?? 0) + 1; z.gl2 = undefined; z.stun = 0; z.c.y = z.c.vy = 0; const x = n.x - c[0], w = n.z - c[1], q = H(x, w); if (q > 0.2) z.c.h = [x / q, w / q]; } else if (z.a?.r === "upadek" && z.a.t > 0.6) { /* wstaje sam */ } }
+    if (ciecie && !bezBiegu && /^(rozny|wolny|karny)$/.test(n.typ)) zacznijUstawiac(this, this.wzn, false);
     this.aktorzy.delete(kto.id); /* wznawiający nie zostaje w scence (np. przy kontuzjowanym) */
     if (n.typ === "aut" && this.odl(kto, n.x, n.z) < 1.2) this.trzyma = kto; this.ost = kto; if (this.czl !== null && !this.tylko) this.ster = n.sd === this.czl ? (kto.br ? this.ster : kto) : this.najblizszy(n.x, n.z, this.czl, null, false).z; this.zd.push({ r: "ustawienie", typ: n.typ, sd: n.sd, kto, x: n.x, z: n.z });
   }
@@ -375,7 +377,7 @@ export class Gra extends StanMeczu {
     const px = w.x - ax * 0.5 - az * s * 0.13, pz = w.z - az * 0.5 + ax * s * 0.13; return { plan, px, pz, sx: px - ax * d, sz: pz - az * d, ax, az, v: w.typ === "karny" ? 4.4 : mocne ? 4.6 : 2.8, noga, mocne, od: this.t, biegnie: false };
   }
   private czekajNaWznowienie(dt: number) {
-    const w = this.wzn!, z = w.kto, c = z.c, cel = this.cele.get(z.id) ?? [w.x, w.z]; void dt; if (!w.gotowy) { const d = H(c.p[0] - cel[0], c.p[1] - cel[1]); if (d > 0.45 && this.tFazy < 7) this.idz(z, cel[0], cel[1], d > 6 ? 7 : 3.4); else { if (d > 1.6) { c.p = [cel[0], cel[1]]; z.nrC = (z.nrC ?? 0) + 1; } c.celV = 0; if (w.czekaDo !== undefined && this.t < w.czekaDo && this.tFazy < 7) { /* na miejscu, a piłka od podającego jeszcze leci */ w.stoi = true; const x = w.skad![0] - c.p[0], y = w.skad![1] - c.p[1], n = H(x, y); if (n > 0.3) obrocKu(c, x / n, y / n, 0.16); return; } w.gotowy = true; w.od = this.t; if (w.typ === "aut") this.trzyma = z; } return; }
+    const w = this.wzn!, z = w.kto, c = z.c, cel = this.cele.get(z.id) ?? [w.x, w.z]; void dt; if (ustawia(this, w, z, !!w.rozb && this.czl === w.sd)) return; if (!w.gotowy) { const d = H(c.p[0] - cel[0], c.p[1] - cel[1]); if (d > 0.45 && this.tFazy < 7) this.idz(z, cel[0], cel[1], w.odKlad !== undefined ? 1.45 /* odchodzi tyłem od piłki */ : d > 6 ? 7 : 3.4); else { if (d > 1.6) { c.p = [cel[0], cel[1]]; z.nrC = (z.nrC ?? 0) + 1; } c.celV = 0; if (w.czekaDo !== undefined && this.t < w.czekaDo && this.tFazy < 7) { /* na miejscu, a piłka od podającego jeszcze leci */ w.stoi = true; const x = w.skad![0] - c.p[0], y = w.skad![1] - c.p[1], n = H(x, y); if (n > 0.3) obrocKu(c, x / n, y / n, 0.16); return; } w.gotowy = true; w.od = w.odKlad ?? this.t; if (w.typ === "aut") this.trzyma = z; } return; }
     if (this.aktorzy.size) this.aktorzy.delete(z.id);
     const mój = this.czl === w.sd && z === this.ster, czas = this.t - w.od, ile = w.typ === "karny" ? 1.7 : w.typ === "rozny" ? 1.5 : w.typ === "wolny" && w.dg < 36 ? 1.8 : w.typ === "srodek" ? 1 : w.typ === "aut" ? 0.55 : 0.9, q = w.rozb;
     if (q) { // ma już plan: cofa się na miejsce, patrząc na piłkę, potem dobiega i kopie w biegu
