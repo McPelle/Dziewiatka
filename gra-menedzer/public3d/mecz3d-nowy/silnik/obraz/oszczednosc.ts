@@ -55,6 +55,7 @@ export function oszczedneCienie(scena: THREE.Scene, slonce: THREE.DirectionalLig
 /** Lustro parkietu rysowało całą halę drugi raz co klatkę (ok. 280 wywołań i 0,7 mln trójkątów). Odbicie jest słabe i rozmyte: wystarczy co druga klatka, bez widzów (zostają krzesełka, bandy,
  *  lampy, bramki i ludzie na boisku) i w połowie rozdzielczości na telefonie. Przy cięciu kamery odświeża się od razu. */
 export function oszczedneOdbicie(lustro: THREE.Mesh): void {
+  const V = (lustro as unknown as { camera?: THREE.Camera }).camera; if (V) V.userData.odbicie = true; /* kamera lustra ma stały kąt 50° (three: Reflector kopiuje z głównej tylko macierz rzutu) i stoi pod podłogą, więc krok twarzy brał głowę za daleką i co kilka klatek cofał plan twarzy i włosów. Ze znakiem w jej przebiegu nie liczy się nic, co zależy od wielkości osoby na ekranie. */
   const L = lustro as THREE.Mesh & { getRenderTarget?: () => THREE.WebGLRenderTarget }, stare = L.onBeforeRender, K = new THREE.Vector3(1e6, 0, 0), k = new THREE.Vector3(), chowane: THREE.Object3D[] = []; let nr = 0, zebrane = 0;
   try { const c = L.getRenderTarget?.(); if (c && typeof navigator !== "undefined" && /iPhone|iPad|Android/.test(navigator.userAgent) && c.width > 1024) c.setSize(Math.round(c.width / 2), Math.round(c.height / 2)); } catch { /* pełny rozmiar */ }
   L.onBeforeRender = function (this: THREE.Object3D, ...a: Parameters<typeof stare>) {
