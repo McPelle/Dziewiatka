@@ -448,6 +448,14 @@ function getryWMaterial(mat: THREE.Material): UniformyGetrow {
   mat.customProgramCacheKey = () => `${prevKey.call(mat)}|getryKM10${lekka ? "L" : ""}`;
   mat.needsUpdate = true; ud.getryU = U; return U;
 }
+/** Uproszczona postać: skóra łydki schowana w getrze kończy się tuż pod JEGO brzegiem (mecz2 …/lodPoprawki.skoraBezUkrytej zostawia na liście trójkątów sposób na inną wysokość). Spodnie na nogach — bez zmian. */
+function skoraPodGetr(m: THREE.Mesh, gora: number): void {
+  // skóra nie jest rysowana od samego brzegu getra w dół: obie rzadkie siatki przecinały się tam i brzeg getra wychodził w ząbki
+  { const mat = m.material as THREE.Material, ud = mat.userData as { podGetrem?: { value: number } }; if (!ud.podGetrem) { const u = { value: -1 }, prev = mat.onBeforeCompile, klucz = mat.customProgramCacheKey; ud.podGetrem = u;
+    mat.onBeforeCompile = (sh, r) => { prev.call(mat, sh, r); sh.uniforms.uPodGetr = u; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYPG;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvYPG = position.y;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYPG; uniform float uPodGetr;").replace("#include <color_fragment>", "#include <color_fragment>\nif (vYPG < uPodGetr) discard;"); };
+    mat.customProgramCacheKey = () => `${klucz.call(mat)}|podGetr`; mat.needsUpdate = true; } ud.podGetrem.value = Math.min(0.525, gora) - 0.002; }
+  const i = m.geometry.index as (THREE.BufferAttribute & { doGetra?: (g: number) => THREE.BufferAttribute }) | null; if (i?.doGetra && !m.userData.indeksPelny) { const n = i.doGetra(gora); if (n !== i) m.geometry.setIndex(n); } }
 function getryKompletu(rig: Rig, ub: Ubior) {
   const n = ub.nogi!; const kolor = new THREE.Color(ub.getry.kolor);
   // 2.1.26 [postac] (G47): siatki getra nad kolanem z wariantu UBIORU (nawyk z sprzet3d tylko, gdy ubioru nie ma) — dodawane i usuwane razem z wariantem
@@ -459,6 +467,7 @@ function getryKompletu(rig: Rig, ub: Ubior) {
     if (cz === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); const pas = pasGetraNaSkorze(rig, n.getry.wariant, n.getry.gora); U.uGetUkryj.value = pas?.ukryj ? 1 : 0; if (pas) { U.uGetK.value.copy(kolor); U.uGetOd.value = pas.od; U.uGetDo.value = pas.do; } /* 2.1.11: do kolana (tuż pod rzepką) i nad kolano — nad siatką getra */ else { U.uGetOd.value = 9; U.uGetDo.value = 9; } }
     // 2.2.0: plan średni i daleki (kamera TV) pokazuje TEN SAM ubiór nóg co zbliżenie: brzeg getra na wysokości wariantu, dzianina nad
     // kolanem, długie lajkry (dawniej z daleka każdy miał getr do 0,506 m i gołe kolana — ubiór „przeskakiwał” przy zmianie planu)
+    if (cz === "SkoraLod") skoraPodGetr(sm, n.getry.wariant === "nadKolano" ? 9 : goraGetra4k(n.getry.wariant, n.getry.gora));
     if (cz === "StrojLod" && getrZeSkory4k(rig)) goraGetraLod(sm.material as THREE.Material).value = Math.min(9, n.getry.wariant === "nadKolano" ? 9 : goraGetra4k(n.getry.wariant, n.getry.gora));
     if (cz === "SkoraLod") { const L = lajkryWSkorze(sm.material as THREE.Material), nad = n.getry.wariant === "nadKolano"; L.uGetUkryj.value = nad ? 0 : 1; /* skóra pod getrem nie przebija kropkami */ L.uGetK.value.copy(kolor).multiplyScalar(1 / 0.86); L.uGetOd.value = nad ? 0.21 : 0.2; L.uGetDo.value = nad ? n.getry.gora : goraGetra4k(n.getry.wariant, n.getry.gora) - 0.012; }
     if (cz !== "Getry") return;
@@ -503,6 +512,7 @@ export async function getryKompletuKroki(rig: Rig, ub: Ubior) {
     if (pora()) await oddechKroku(); if (cz === "Skora") { if (pora()) await oddechKroku(); const U = lajkryWSkorze(sm.material as THREE.Material); if (pora()) await oddechKroku(); const pas = pasGetraNaSkorze(rig, n.getry.wariant, n.getry.gora); if (pora()) await oddechKroku(); U.uGetUkryj.value = pas?.ukryj ? 1 : 0; if (pora()) await oddechKroku(); if (pas) { if (pora()) await oddechKroku(); U.uGetK.value.copy(kolor); if (pora()) await oddechKroku(); U.uGetOd.value = pas.od; if (pora()) await oddechKroku(); U.uGetDo.value = pas.do; } /* 2.1.11: do kolana (tuż pod rzepką) i nad kolano — nad siatką getra */ else { if (pora()) await oddechKroku(); U.uGetOd.value = 9; if (pora()) await oddechKroku(); U.uGetDo.value = 9; } }
     // 2.2.0: plan średni i daleki (kamera TV) pokazuje TEN SAM ubiór nóg co zbliżenie: brzeg getra na wysokości wariantu, dzianina nad
     // kolanem, długie lajkry (dawniej z daleka każdy miał getr do 0,506 m i gołe kolana — ubiór „przeskakiwał” przy zmianie planu)
+    if (pora()) await oddechKroku(); if (cz === "SkoraLod") skoraPodGetr(sm, n.getry.wariant === "nadKolano" ? 9 : goraGetra4k(n.getry.wariant, n.getry.gora));
     if (pora()) await oddechKroku(); if (cz === "StrojLod" && getrZeSkory4k(rig)) goraGetraLod(sm.material as THREE.Material).value = Math.min(9, n.getry.wariant === "nadKolano" ? 9 : goraGetra4k(n.getry.wariant, n.getry.gora));
     if (pora()) await oddechKroku(); if (cz === "SkoraLod") { if (pora()) await oddechKroku(); const L = lajkryWSkorze(sm.material as THREE.Material), nad = n.getry.wariant === "nadKolano"; if (pora()) await oddechKroku(); L.uGetUkryj.value = nad ? 0 : 1; /* skóra pod getrem nie przebija kropkami */ if (pora()) await oddechKroku(); L.uGetK.value.copy(kolor).multiplyScalar(1 / 0.86); if (pora()) await oddechKroku(); L.uGetOd.value = nad ? 0.21 : 0.2; if (pora()) await oddechKroku(); L.uGetDo.value = nad ? n.getry.gora : goraGetra4k(n.getry.wariant, n.getry.gora) - 0.012; }
     if (pora()) await oddechKroku(); if (cz !== "Getry") return;

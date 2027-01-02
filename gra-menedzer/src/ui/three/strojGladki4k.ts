@@ -7,7 +7,7 @@ import { pora, oddechKroku, poraP, miejsce, mapaPo } from "../mecz2/silnik/obraz
 const kL0_ = miejsce(), kL1_ = miejsce(), kL2_ = miejsce(), kL3_ = miejsce(), kL4_ = miejsce(), kL5_ = miejsce(), kL6_ = miejsce(), kL7_ = miejsce(), kL8_ = miejsce(), kL9_ = miejsce(), kL10_ = miejsce(), kL11_ = miejsce(), kL12_ = miejsce(), kL13_ = miejsce(), kL14_ = miejsce(), kL15_ = miejsce(), kL16_ = miejsce(), kL17_ = miejsce(), kL18_ = miejsce(), kL19_ = miejsce(), kL20_ = miejsce(), kL21_ = miejsce(), kL22_ = miejsce(), kL23_ = miejsce(), kL24_ = miejsce(), kL25_ = miejsce(), kL26_ = miejsce(), kL27_ = miejsce(), kL28_ = miejsce(), kL29_ = miejsce(), kL30_ = miejsce(), kL31_ = miejsce(), kL32_ = miejsce(), kL33_ = miejsce();
 import * as THREE from "three";
 import { krokSpodenek } from "./krokSpodenek4k";
-import { luzneSpodenki, przodUd } from "./luznySpodenki";
+import { bezLuzu, luzneSpodenki, przodUd } from "./luznySpodenki";
 import { RABEK_KOSZULKI } from "./rabekKoszulki";
 import { BIODRO, DLUGOSC_UDA, KOLANO, KROJ_SPODENEK, wydluzNogawki } from "./krojStroju";
 import { koszulkaHD, koszulkaHDKroki } from "./koszulkaHD";
@@ -76,10 +76,11 @@ export function gladkiStroj(scena: THREE.Object3D): void {
   for (const m of cz.StrojLod ?? []) { const g = m.geometry, C = g.getAttribute("_czesc") as Atr | undefined; if (!C || g.userData.gladka4k) continue; g.userData.gladka4k = true; const P = g.getAttribute("position") as Atr;
     krokSpodenek(g, m.skeleton, (i) => Math.round(C.getX(i)) === 5); for (const [nr, sg] of [[4, sKosz], [5, sNog]] as const) { const s = siec(g, (i) => Math.round(C.getX(i)) === nr, sg); if (s) gladkieMorfy(g, s, nr === 4 ? dekolt : () => 1, bud(m)); }
     for (let i = 0; i < P.count; i++) if (Math.round(C.getX(i)) === 4 && P.getY(i) < BRZEG_KOSZULKI) P.setY(i, BRZEG_KOSZULKI); P.needsUpdate = true; } // ząbki uproszczonej siatki poniżej brzegu
+  if (sp) { const przodU = przodUd(sp); luzneSpodenki(sp, -1, przodU); for (const m of cz.StrojLod ?? []) luzneSpodenki(m.geometry, 5, przodU); } // luźny krój: niższy krok, gładki przód
   const spodnie = cz.Spodnie?.[0], skora = cz.Skora?.[0]; if (!spodnie || !skora || !sp) return; const R = promien(spodnie.geometry, () => true), Rs = promien(sp, (i, q) => { const n = sp.getAttribute("normal"); return n.getX(i) * q[0] + n.getZ(i) * q[1] > 0; });
   for (const m of cz.Lajkry ?? []) udoPodNogawka(m, skora, spodnie, R, [0.62, 0.637, 0.657, 0.68, 0.705, 0.73, 0.757, 0.785, 0.82, 0.855], -1);
   for (const m of cz.SkoraLod ?? []) udoPodNogawka(m, m, spodnie, R, m.geometry.userData.lod === 2 ? [0.62, 0.72, 0.84] : [0.62, 0.68, 0.74, 0.8, 0.85], 3);
-  const przodU = przodUd(sp); luzneSpodenki(sp, -1, przodU); for (const m of cz.StrojLod ?? []) luzneSpodenki(m.geometry, 5, przodU); // luźny krój: niższy krok, gładki przód
+  for (const m of cz.StrojLod ?? []) getrZaLydka(m, true); for (const m of cz.SkoraLod ?? []) getrZaLydka(m, false);
   rantNogawki(sp); nogawka(sp, -1, R, Rs); gesteSpodenki(sp); for (const m of cz.StrojLod ?? []) { rownyBrzegNogawki(m.geometry, 5); nogawka(m.geometry, 5, R, Rs); }
   if (mK) dolNaUdzie(mK, -1, Rs); for (const m of cz.StrojLod ?? []) dolNaUdzie(m, 4, Rs);
 }
@@ -101,10 +102,11 @@ export async function gladkiStrojKroki(scena: THREE.Object3D): Promise<void> {
   if (pora()) await oddechKroku(); for (const m of cz.StrojLod ?? []) { if (poraP(kL11_)) await oddechKroku();  const g = m.geometry, C = g.getAttribute("_czesc") as Atr | undefined; if (!C || g.userData.gladka4k) continue; g.userData.gladka4k = true; if (poraP(kL6_)) await oddechKroku(); const P = g.getAttribute("position") as Atr;
     if (poraP(kL7_)) await oddechKroku(); krokSpodenek(g, m.skeleton, (i) => Math.round(C.getX(i)) === 5); if (poraP(kL9_)) await oddechKroku(); for (const [nr, sg] of [[4, sKosz], [5, sNog]] as const) { const s = siec(g, (i) => Math.round(C.getX(i)) === nr, sg); if (poraP(kL8_)) await oddechKroku(); if (s) gladkieMorfy(g, s, nr === 4 ? dekolt : () => 1, bud(m)); }
     if (poraP(kL10_)) await oddechKroku(); for (let i = 0; i < P.count; i++) if (Math.round(C.getX(i)) === 4 && P.getY(i) < BRZEG_KOSZULKI) P.setY(i, BRZEG_KOSZULKI); P.needsUpdate = true; } // ząbki uproszczonej siatki poniżej brzegu
+  if (pora()) await oddechKroku(); if (sp) { const przodU = przodUd(sp); if (pora()) await oddechKroku(); luzneSpodenki(sp, -1, przodU); for (const m of cz.StrojLod ?? []) { if (pora()) await oddechKroku(); luzneSpodenki(m.geometry, 5, przodU); } } // luźny krój: niższy krok, gładki przód
   if (pora()) await oddechKroku(); const spodnie = cz.Spodnie?.[0], skora = cz.Skora?.[0]; if (pora()) await oddechKroku(); if (!spodnie || !skora || !sp) return; if (pora()) await oddechKroku(); const R = promien(spodnie.geometry, () => true), Rs = promien(sp, (i, q) => { const n = sp.getAttribute("normal"); return n.getX(i) * q[0] + n.getZ(i) * q[1] > 0; });
   if (pora()) await oddechKroku(); for (const m of cz.Lajkry ?? []) { if (poraP(kL12_)) await oddechKroku(); udoPodNogawka(m, skora, spodnie, R, [0.62, 0.637, 0.657, 0.68, 0.705, 0.73, 0.757, 0.785, 0.82, 0.855], -1); }
   if (pora()) await oddechKroku(); for (const m of cz.SkoraLod ?? []) { if (poraP(kL13_)) await oddechKroku(); udoPodNogawka(m, m, spodnie, R, m.geometry.userData.lod === 2 ? [0.62, 0.72, 0.84] : [0.62, 0.68, 0.74, 0.8, 0.85], 3); }
-  if (pora()) await oddechKroku(); const przodU = przodUd(sp); if (pora()) await oddechKroku(); luzneSpodenki(sp, -1, przodU); for (const m of cz.StrojLod ?? []) { if (pora()) await oddechKroku(); luzneSpodenki(m.geometry, 5, przodU); } // luźny krój: niższy krok, gładki przód
+  if (pora()) await oddechKroku(); for (const m of cz.StrojLod ?? []) getrZaLydka(m, true); for (const m of cz.SkoraLod ?? []) getrZaLydka(m, false);
   if (pora()) await oddechKroku(); (await rantNogawkiKroki(sp)); if (pora()) await oddechKroku(); (await nogawkaKroki(sp, -1, R, Rs)); if (pora()) await oddechKroku(); (await gesteSpodenkiKroki(sp)); if (pora()) await oddechKroku(); for (const m of cz.StrojLod ?? []) { if (poraP(kL15_)) await oddechKroku();  rownyBrzegNogawki(m.geometry, 5); if (poraP(kL14_)) await oddechKroku(); (await nogawkaKroki(m.geometry, 5, R, Rs)); }
   if (pora()) await oddechKroku(); if (mK) dolNaUdzie(mK, -1, Rs); if (pora()) await oddechKroku(); for (const m of cz.StrojLod ?? []) { if (poraP(kL16_)) await oddechKroku(); dolNaUdzie(m, 4, Rs); }
 }
@@ -273,8 +275,19 @@ export function zszyjSrodek(g: THREE.BufferGeometry): number {
  *  schodzi na KROJ_SPODENEK.brzeg; następny rząd siatki jest dopiero 14 mm wyżej. `czesc` ≥ 0 — scalona siatka planu dalszego. */
 function rownyBrzegNogawki(g: THREE.BufferGeometry, czesc: number): void {
   if (g.userData.rownyNog4k) return; g.userData.rownyNog4k = true; const P = g.getAttribute("position") as Atr, C = g.getAttribute("_czesc") as Atr | undefined; if (czesc >= 0 && !C) return;
-  for (let i = 0; i < P.count; i++) if ((czesc < 0 || Math.round(C!.getX(i)) === czesc) && P.getY(i) < KROJ_SPODENEK.brzeg + 0.0095) P.setY(i, KROJ_SPODENEK.brzeg); P.needsUpdate = true;
+  for (let i = 0; i < P.count; i++) if ((czesc < 0 || Math.round(C!.getX(i)) === czesc) && P.getY(i) < KROJ_SPODENEK.brzeg + 0.0095) P.setY(i, KROJ_SPODENEK.brzeg);
+  // getr uproszczonej postaci: górny brzeg falował o 2 cm (ząbki nad łydką rezerwowych), teraz na jednej wysokości
+  if (czesc === 5) for (let i = 0; i < P.count; i++) if (Math.round(C!.getX(i)) === 6 && P.getY(i) > GETR_LOD - 0.01) P.setY(i, GETR_LOD); P.needsUpdate = true;
 }
+/** Getr uproszczonej postaci (i skóra tuż nad jego brzegiem) idzie za łydką, nie za udem: pod kolanem rzadkie punkty dzieliły się między oba, więc w siadzie prosty brzeg getra łamał się w ząbki. */
+function getrZaLydka(m: THREE.SkinnedMesh, strojLod: boolean): void {
+  const g = m.geometry, P = g.getAttribute("position") as Atr, C = g.getAttribute("_czesc") as Atr | undefined, J = g.getAttribute("skinIndex") as Atr | undefined, W = g.getAttribute("skinWeight") as Atr | undefined; if (!C || !J || !W || g.userData.getrZaLydka) return; g.userData.getrZaLydka = true;
+  const nr = (n: string) => m.skeleton.bones.findIndex((b) => b.name === n), L = [nr("calf_l"), nr("calf_r")], uda = new Set(m.skeleton.bones.map((b, i) => (/^thigh/.test(b.name) ? i : -1)).filter((i) => i >= 0)); if (L.some((i) => i < 0)) return;
+  for (let i = 0; i < P.count; i++) { const y = P.getY(i), ile = strojLod ? (Math.round(C.getX(i)) === 6 ? 1 : 0) : Math.abs(P.getX(i)) < 0.36 ? 1 - ss(0.495, 0.545, y) : 0; if (ile <= 0 || y > 0.56) continue; const w = new Map<number, number>(); let oddane = 0; for (let c = 0; c < 4; c++) { const j = J.getComponent(i, c), v = W.getComponent(i, c); if (v <= 0) continue; const d = uda.has(j) ? v * ile : 0; oddane += d; w.set(j, (w.get(j) ?? 0) + v - d); } if (!oddane) continue;
+    const l = L[P.getX(i) >= 0 ? 0 : 1]; w.set(l, (w.get(l) ?? 0) + oddane); const q = [...w].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 4), s = q.reduce((a, b) => a + b[1], 0) || 1; for (let c = 0; c < 4; c++) { J.setComponent(i, c, q[c]?.[0] ?? 0); W.setComponent(i, c, (q[c]?.[1] ?? 0) / s); } } J.needsUpdate = W.needsUpdate = true;
+}
+/** Górny brzeg getra na uproszczonych siatkach (m); niższe getry przycina shader (ubior3d.goraGetraLod). */
+export const GETR_LOD = 0.525;
 /** Podwinięcie nogawki: w modelu oba rzędy brzegu leżą w jednym miejscu, a połowa ścianek między nimi zniknęła — od spodu, przy zgiętej nodze i we wślizgu wychodziły zęby. Dolny rząd idzie
  *  2,4 mm do środka i 1,5 mm w górę (grubość podwiniętej tkaniny), z pełnym pierścieniem ścianek; wagi i morfy bierze z punktu nad sobą, więc podwinięcie nie rozchodzi się w ruchu. */
 function rantNogawki(g: THREE.BufferGeometry): void {
@@ -395,7 +408,7 @@ const naSiedzaco = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
  *  w strojach). MODEL: luzy. */
 function spodenkiNaUdzie(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const q = g.userData.promUda as { R: Promien; Rs: Promien; czesc: number } | undefined; if (!q || g.userData.siedzace) return g; let h = naSiedzaco.get(g); if (h) return h; const P = g.getAttribute("position") as Atr, C = g.getAttribute("_czesc") as Atr | undefined, d = new Float32Array(P.count * 3);
-  for (let i = 0; i < P.count; i++) { const x0 = P.getX(i), y = P.getY(i), z = P.getZ(i), zn = x0 < 0 ? -1 : 1; d[i * 3] = x0; d[i * 3 + 1] = y; d[i * 3 + 2] = z; if (y > 0.96 || (q.czesc >= 0 && (!C || Math.round(C.getX(i)) !== q.czesc))) continue; const t = BIODRO.y - y, qx = x0 * zn - BIODRO.x - OX * t, qz = z - BIODRO.z - OZ * t, r = Math.hypot(qx, qz) || 1, a = Math.atan2(qz, qx), w = ss(0.96, 0.84, y) * Math.max(ss(0, 0.02, x0 * zn), ss(0.92, 0.89, y)); // poniżej kroku nogawki są osobne: także ich wewnętrzna strona przylega do uda, więc na złączonych udach brzegi nie krzyżują się w trójkąty
+  for (let i = 0; i < P.count; i++) { const sp = q.czesc < 0 || (!!C && Math.round(C.getX(i)) === q.czesc), b = { x: P.getX(i), y: P.getY(i), z: P.getZ(i) }; if (sp) bezLuzu(b); const x0 = b.x, y = b.y, z = b.z, zn = x0 < 0 ? -1 : 1; d[i * 3] = x0; d[i * 3 + 1] = y; d[i * 3 + 2] = z; if (y > 0.96 || (q.czesc >= 0 && (!C || Math.round(C.getX(i)) !== q.czesc))) continue; const t = BIODRO.y - y, qx = x0 * zn - BIODRO.x - OX * t, qz = z - BIODRO.z - OZ * t, r = Math.hypot(qx, qz) || 1, a = Math.atan2(qz, qx), w = ss(0.96, 0.84, y) * Math.max(ss(0, 0.02, x0 * zn), ss(0.92, 0.89, y)); // poniżej kroku nogawki są osobne: także ich wewnętrzna strona przylega do uda, więc na złączonych udach brzegi nie krzyżują się w trójkąty
     const gora = Math.max(0, qz / r), dol = Math.max(0, -qz / r), luz = 0.006 + (qx > 0 ? 0.011 : 0.001) * (1 - gora ** 0.7) * (1 - dol ** 1.5) + 0.0022 * Math.sin(a * 5 + zn + y * 40) * (1 - gora), k = Math.max(Math.min(1, (q.R(a, y) - POD_SPODNIAMI + 0.001) / r) /* nigdy pod skórą uda (przy kroku krój jest już spłaszczony) */, 1 - (w * Math.max(0, q.Rs(a, y) - (q.R(a, y) - POD_SPODNIAMI + luz))) / r); d[i * 3] = zn * (BIODRO.x + OX * t + qx * k); d[i * 3 + 2] = BIODRO.z + OZ * t + qz * k; }
   h = new THREE.BufferGeometry(); for (const n of Object.keys(g.attributes)) h.setAttribute(n, g.attributes[n]); for (const n of Object.keys(g.morphAttributes)) h.morphAttributes[n] = g.morphAttributes[n]; h.morphTargetsRelative = g.morphTargetsRelative; h.setAttribute("position", new THREE.BufferAttribute(d, 3)); h.setIndex(g.getIndex()); for (const x of g.groups) h.addGroup(x.start, x.count, x.materialIndex);
   h.name = g.name; h.userData = { ...g.userData, siedzace: true, stojace: g }; h.boundingBox = g.boundingBox; h.boundingSphere = g.boundingSphere; naSiedzaco.set(g, h); return h;

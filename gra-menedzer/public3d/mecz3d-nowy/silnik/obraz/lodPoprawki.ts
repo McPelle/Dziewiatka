@@ -3,20 +3,24 @@
 // i tak nie widać, i zwężamy koniec krótkiego rękawa u osób z długim. Wpięcie: łatki do three/pilkarzModel.ts w podlaczenie/laty.mjs.
 import * as THREE from "three";
 
-const IX = new WeakMap<THREE.BufferGeometry, THREE.BufferAttribute>(), NORM = new WeakMap<THREE.BufferGeometry, THREE.BufferAttribute>(), REKAW = new WeakMap<THREE.BufferGeometry, THREE.BufferAttribute>();
+const NORM = new WeakMap<THREE.BufferGeometry, THREE.BufferAttribute>(), REKAW = new WeakMap<THREE.BufferGeometry, THREE.BufferAttribute>();
 const s = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-/** Indeks trójkątów skóry bez części schowanych pod strojem i włosami (pozycja spoczynkowa modelu 4K: getr do 0,54 m, spodenki 0,67–1,05, koszulka 0,97–1,63). */
-export function skoraBezUkrytej(src: THREE.BufferGeometry, ix: THREE.BufferAttribute | null, cywil: boolean, boso: boolean, wszystkie: readonly THREE.Mesh[]): THREE.BufferAttribute | null {
-  if (!ix || src.userData.scalone !== "SkoraLod") return ix; const gotowe = !cywil && !boso ? IX.get(src) : undefined; if (gotowe) return gotowe;
+/** Indeks skóry, który umie dać swoją wersję dla innej wysokości getra (ubior3d woła to po dobraniu getrów osoby). */
+export type IndeksSkory = THREE.BufferAttribute & { doGetra?: (gora: number) => THREE.BufferAttribute };
+const GETR = 0.48, POD_GETREM = 0.025, WERSJE = new WeakMap<THREE.BufferGeometry, Map<number, THREE.BufferAttribute>>();
+/** Indeks trójkątów skóry bez części schowanych pod strojem i włosami (pozycja spoczynkowa modelu 4K: getr do `gora`, spodenki 0,67–1,05, koszulka 0,97–1,63). Skóra znika dopiero 2,5 cm pod górnym brzegiem
+ *  getra TEJ osoby: stała wysokość 0,515 m wypadała nad getrem i na ławce było widać jej poszarpany koniec. Jedna lista na wysokość getra, wspólna dla wszystkich. */
+export function skoraBezUkrytej(src: THREE.BufferGeometry, ix: THREE.BufferAttribute | null, cywil: boolean, boso: boolean, wszystkie: readonly THREE.Mesh[], gora = GETR): THREE.BufferAttribute | null {
+  if (!ix || src.userData.scalone !== "SkoraLod") return ix; const wersja = Math.round(Math.min(0.56, gora) * 100), gotowe = !cywil && !boso ? WERSJE.get(src)?.get(wersja) : undefined; if (gotowe) return gotowe;
   const P = src.getAttribute("position"), nr = src.getAttribute("_czesc"), stroj = wszystkie.find((m) => m.geometry.userData.scalone === "StrojLod" && m.geometry.userData.lod === src.userData.lod)?.geometry, cz: number[] = []; if (!nr) return ix;
   if (stroj) { const Q = stroj.getAttribute("position"), k = stroj.getAttribute("_czesc"); for (let i = 0; i < Q.count; i++) if (Math.round(k.getX(i)) === 9) cz.push(Q.getX(i), Q.getY(i), Q.getZ(i)); }
   const pod = new Uint8Array(P.count); for (let v = 0; v < P.count; v++) {
     const n = Math.round(nr.getX(v)), x = P.getX(v), y = P.getY(v), z = P.getZ(v); if (n === 3) { pod[v] = !boso && y > 0.69 ? 1 : 0; continue; } if (n !== 0) continue;
     if (y > 1.73 && z < 0.135) { let d = 1; for (let i = 0; i < cz.length; i += 3) d = Math.min(d, (cz[i] - x) ** 2 + (cz[i + 1] - y) ** 2 + (cz[i + 2] - z) ** 2); if (d < 0.024 ** 2) pod[v] = 1; } // pod czapką włosów
-    else if ((y > 0.7 && y < 1.52) || (y < 0.515 && !boso)) pod[v] = 1;
+    else if ((y > 0.7 && y < 1.52) || (y < wersja / 100 - POD_GETREM && !boso)) pod[v] = 1;
   }
   const prog = src.userData.lod === 2 ? 2 : 3, wy: number[] = []; for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2); if (pod[a] + pod[b] + pod[c] < prog) wy.push(a, b, c); } // plan daleki ma długie trójkąty — wystarczą dwa schowane rogi
-  const at = new THREE.BufferAttribute(P.count > 65535 ? Uint32Array.from(wy) : Uint16Array.from(wy), 1); if (!cywil && !boso) IX.set(src, at); return at;
+  const at = new THREE.BufferAttribute(P.count > 65535 ? Uint32Array.from(wy) : Uint16Array.from(wy), 1); if (!cywil && !boso) { let w = WERSJE.get(src); if (!w) WERSJE.set(src, (w = new Map())); w.set(wersja, at); (at as IndeksSkory).doGetra = (g) => skoraBezUkrytej(src, ix, cywil, boso, wszystkie, g) ?? at; } return at;
 }
 // oś ramienia w pozycji spoczynkowej (kości upperarm / lowerarm modelu 4K)
 const BARK = [0.229, 1.463, 0.023], LOKIEC = [0.399, 1.265, 0.02], DL = Math.hypot(LOKIEC[0] - BARK[0], LOKIEC[1] - BARK[1], LOKIEC[2] - BARK[2]), OS = LOKIEC.map((q, i) => (q - BARK[i]) / DL);
