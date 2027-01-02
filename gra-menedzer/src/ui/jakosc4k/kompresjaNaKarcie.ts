@@ -79,7 +79,7 @@ async function bloki(r: THREE.WebGLRenderer, zr: THREE.Texture, W: number, H: nu
   } finally { cel.dispose(); u.tZr.value = null; }
 }
 /** Tekstura dostaje skompresowaną treść; obiekt zostaje ten sam, więc materiały nic nie zauważają. */
-function wstaw(t: THREE.Texture, mips: Poziom[], W: number, H: number, dane?: object): void { const C = t as unknown as THREE.CompressedTexture & { isCompressedTexture: boolean }; C.isCompressedTexture = true; C.mipmaps = mips; C.format = THREE.RGBA_ASTC_4x4_Format; C.flipY = false; C.generateMipmaps = false; (C as { image: unknown }).image = { width: W, height: H, dataset: dane }; C.needsUpdate = true; }
+function wstaw(t: THREE.Texture, mips: Poziom[], W: number, H: number, dane?: object): void { const C = t as unknown as THREE.CompressedTexture & { isCompressedTexture: boolean; isDataTexture?: boolean }; if (C.isDataTexture) C.isDataTexture = false; C.isCompressedTexture = true; C.mipmaps = mips; C.format = THREE.RGBA_ASTC_4x4_Format; C.flipY = false; C.generateMipmaps = false; (C as { image: unknown }).image = { width: W, height: H, dataset: dane }; C.needsUpdate = true; }
 
 const POROWNAJ = `precision highp float; precision highp int; precision highp sampler2D; uniform sampler2D tA, tB; uniform int uPoziom; uniform bool uSRGB; layout(location = 0) out vec4 wy;
 vec3 doSRGB(vec3 c) { c = max(c, vec3(0.0)); return mix(1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, c * 12.92, vec3(lessThanEqual(c, vec3(0.0031308)))); }
@@ -112,7 +112,7 @@ async function jeden(t: THREE.Texture): Promise<boolean> {
   const r = zywa(), im = t.image as (CanvasImageSource & { width: number; height: number; dataset?: DOMStringMap }) | undefined, W = im?.width ?? 0, H = im?.height ?? 0, srgb = t.colorSpace === THREE.SRGBColorSpace;
   if (!r) { if (!wylaczona && urzadzenieMobilne()) odlozone.push(new WeakRef(t)); return false; }
   if (!im || !W || !H || !umie(r) || (t as { isCompressedTexture?: boolean }).isCompressedTexture || (t.format !== THREE.RGBAFormat && t.format !== undefined) || t.type !== THREE.UnsignedByteType || !(await proba(r))) { if (!wylaczona && umie(r) && zajeta(statKompresji.proba?.blad)) ponow(t); if (statKompresji.pominiete.length < 12) statKompresji.pominiete.push(`${W}×${H} umie ${umie(r)} format ${t.format} typ ${t.type}`); return false; }
-  const t0 = performance.now(), wersja = t.version, zr = new THREE.Texture(im as unknown as HTMLCanvasElement); zr.colorSpace = t.colorSpace; zr.flipY = t.flipY; zr.premultiplyAlpha = t.premultiplyAlpha; zr.generateMipmaps = true; zr.minFilter = THREE.LinearMipmapLinearFilter; zr.needsUpdate = true;
+  const t0 = performance.now(), wersja = t.version, dane = (t as THREE.DataTexture).isDataTexture ? (im as unknown as { data: Uint8Array<ArrayBuffer> | null }).data : null, zr = dane ? new THREE.DataTexture(dane, W, H) /* obraz policzony w tablicy */ : new THREE.Texture(im as unknown as HTMLCanvasElement); zr.colorSpace = t.colorSpace; zr.flipY = t.flipY; zr.premultiplyAlpha = t.premultiplyAlpha; zr.generateMipmaps = true; zr.minFilter = THREE.LinearMipmapLinearFilter; zr.needsUpdate = true;
   try {
     const mips = await bloki(r, zr, W, H, srgb); if (t.image !== im || t.version !== wersja) return false; /* ktoś przemalował obraz w trakcie */ if (t.version > 0) t.dispose(); // pełny obraz schodzi z karty
     const p = im instanceof HTMLCanvasElement ? im : null; wstaw(t, mips, W, H, p ? { ...p.dataset } : undefined); if (p) { p.width = 1; p.height = 1; }

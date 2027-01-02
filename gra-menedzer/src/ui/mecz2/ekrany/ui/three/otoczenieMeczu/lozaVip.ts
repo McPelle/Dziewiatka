@@ -10,6 +10,7 @@ import { postacOsoby } from "../../../../../three/osoby3d";
 import { posadzOsobe, SIAD_KRZESLO } from "../../../../../three/posadzOsobe";
 import { animuj, gestZgiety, type Postac } from "../../../../../three/zawodnik3d";
 import { rzadVip, type Miejsce } from "../../../../../three/otoczenieMeczu/rzadVip";
+import { ksztaltOdRazu } from "../../../../../three/lodKsztalt";
 import { lodPostaci } from "../otoczenieNowejSceny/ludzie";
 
 export interface LozaVip { g: THREE.Group; kroki: (() => void)[]; klatka: (dt: number, kam: THREE.Vector3, kamera: THREE.Camera) => void }
@@ -23,7 +24,7 @@ export function lozaVip(o: { s: StanGry; klubId: string; stadion: THREE.Object3D
   /** prezes pośrodku, obok działacze, na skrajach goście */
   const posadz = (i: number) => { const n = miejsca.length, m = miejsca[i]; if (!m) return; const kol = [...Array(n).keys()].sort((a, b) => Math.abs(a - (n - 1) / 2) - Math.abs(b - (n - 1) / 2)), kto = kol.indexOf(i), tlo = { rola: "kibic" as const, kontekst: o.klubId, nr: 700 + i, osoba: `vip-${o.klubId}-${i}` };
     const sw = kto === 0 ? postacSwiata(o.s, o.klubId, "prezes", 0, tlo) : kto < 3 ? postacSwiata(o.s, o.klubId, "dzialacz", kto - 1, tlo) : null, os = sw?.trwala ? sw : postacMeczu(o.s, o.klubId, "gosc", i);
-    const p = postacOsoby(kto === 0 ? "prezes" : "vip", os.osoba, o.wOs, { dna: os.dna, budowa: os.budowa, seed: 820 + i, lekka: o.lekki }, false), k = new THREE.Group(); p.poza = "siedzi"; p.pozaT = 999; p.g.traverse((q) => { q.castShadow = false; });
+    const p = postacOsoby(kto === 0 ? "prezes" : "vip", os.osoba, o.wOs, { dna: os.dna, budowa: os.budowa, seed: 820 + i, lekka: o.lekki }, false), k = new THREE.Group(); p.poza = "siedzi"; p.pozaT = 999; p.g.traverse((q) => { q.castShadow = false; }); ksztaltOdRazu(p.g);
     k.position.set(m.x, m.y - 0.5, m.z); k.rotation.y = Math.atan2(-m.x * 0.35, -m.z); k.add(p.g); g.add(k); osoby.push({ p, k, y: m.y + 0.02, t: 0 }); };
   return { g, kroki: [znajdz, ...Array.from({ length: 6 }, (_, i) => () => posadz(i))],
     klatka(dt, kam, kamera) { nr++; const lim = tlum?.userData.limKib as ((c: THREE.Camera) => number) | undefined; g.visible = !lim || lim(kamera) > nrMaks; if (!g.visible) return; /* trybuna schowana, bo kamera stoi w niej — goście też */ osoby.forEach((q, i) => { q.t += dt; const d = q.k.position.distanceTo(kam), co = d < 25 ? 1 : d < 60 ? 3 : 12; if ((nr + i) % co) return; q.p.poza = "siedzi"; q.p.pozaT = 1; animuj(q.p, 0, q.t); q.t = 0; for (const r of [0, 1] as const) { const s = r ? 1 : -1; gestZgiety(q.p, r, [s * 0.1, -1, 0.28], [-s * 0.12, -0.42, 1]); } /* dłonie na udach */ posadzOsobe(q.p.rig?.korzen, q.k, SIAD_KRZESLO(q.y)); lodPostaci(q.p, kam, kamera); }); } };

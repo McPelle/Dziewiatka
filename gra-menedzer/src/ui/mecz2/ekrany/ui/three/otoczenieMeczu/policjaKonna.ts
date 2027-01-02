@@ -9,6 +9,7 @@ import type { StanGry } from "../../../../../../engine/types";
 import type { WarunkiOsoby } from "../../../../../ubiorOsob";
 import { postacOsoby } from "../../../../../three/osoby3d";
 import { animuj, gestZgiety, type Postac } from "../../../../../three/zawodnik3d";
+import { ksztaltOdRazu } from "../../../../../three/lodKsztalt";
 import { lodPostaci } from "../otoczenieNowejSceny/ludzie";
 import { ustawRendererKoni, zbudujKonia, type Kon3D } from "../../../../../three/kon3d";
 
@@ -34,7 +35,7 @@ export function policjaKonna(o: { s: StanGry; klubId: string; ile: number; miejs
   let renderer = false; znak.onBeforeRender = (r) => { if (!renderer) { renderer = true; ustawRendererKoni(r as THREE.WebGLRenderer); znak.visible = false; const w = wolneMiejsce(o.miejsce, pnie(g)); g.position.set(w.x, 0, w.z); } }; g.add(znak);
   const zbuduj = (i: number) => {
     const os = postacMeczu(o.s, o.klubId, "konny", i), id = os.osoba;
-    const j = postacOsoby("policjant", id, { ...o.wOs, konny: true }, { dna: os.dna, budowa: os.budowa, seed: 560 + i }, false); j.poza = "siedzi"; j.pozaT = 999;
+    const j = postacOsoby("policjant", id, { ...o.wOs, konny: true }, { dna: os.dna, budowa: os.budowa, seed: 560 + i }, false); j.poza = "siedzi"; j.pozaT = 999; ksztaltOdRazu(j.g);
     const kon = zbudujKonia(os.dna, { rozdzielczosc: 512 } /* rząd z odległości ulicy: 5 MB zamiast 21 */); kon.siodlo.add(j.g); // maść i wzrost konia z DNA jeźdźca: ta sama para na każdym meczu
     kon.g.position.set(i * 0.9, 0, (i - (o.ile - 1) / 2) * 2.4); kon.g.rotation.y = -Math.PI / 2 + (i % 2 ? 0.22 : -0.16); g.add(kon.g); para.push({ kon, j });
   };

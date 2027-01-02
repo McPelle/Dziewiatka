@@ -53,5 +53,8 @@ function wypalKsztalt(g: THREE.Object3D, czesc: (cz: string) => boolean): number
   });
   return ile;
 }
+/** 2.3.0, tylko „Średni” w nowym meczu: osoba, której nikt nie wpisał kształtu w siatki (goście honorowi, policjant na koniu, obsługa hali, kibice na dachu), dostaje to zaraz po złożeniu, a najpóźniej przed pierwszym
+ *  rysowaniem z bliska. Bez tego jedna taka osoba w tle zbliżenia (zmiana, kartka, faul przy ławkach) kładła na kartę wszystkie kształty głowy, 18,9 MB, i drugie tyle za strój. Na innych profilach nic nie robi. */
+export function ksztaltOdRazu(g: THREE.Object3D): void { if (g.userData.ksztaltWpisany || !(globalThis as { __mecz3dTrwa?: boolean }).__mecz3dTrwa || !naSrednim()) return; wypalKsztaltLod(g); wypalKsztaltBlisko(g); g.userData.ksztaltWpisany = true; }
 /** Plan w locie w scenach meczu: najpierw kształt osoby wpisany w dalsze plany, potem przełączenie. */
-export function ustawLodSceny(g: THREE.Object3D, n: 0 | 1 | 2): void { if (n > 0) wypalKsztaltLod(g); ustawLod(g, n); }
+export function ustawLodSceny(g: THREE.Object3D, n: 0 | 1 | 2): void { if (n > 0) wypalKsztaltLod(g); else ksztaltOdRazu(g); ustawLod(g, n); }

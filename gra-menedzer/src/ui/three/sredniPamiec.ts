@@ -19,3 +19,9 @@ export function obrazNazwy(klucz: string, c: HTMLCanvasElement): THREE.CanvasTex
   if (!naSrednim() || typeof WeakRef === "undefined") return new THREE.CanvasTexture(c); const z = napisy.get(klucz)?.deref(); if (z) return z;
   const t = new THREE.CanvasTexture(c); napisy.set(klucz, new WeakRef(t)); return t;
 }
+
+/** Koń policji za linią boiska: kolor i wypukłość sierści 2048 × 2048 wczytane już skompresowane. Bez największego poziomu 2,7 zamiast 10,7 MB, i to w tej samej chwili, gdy na kartę idą ludzie z cieszynki. */
+export function bezNajwiekszegoPoziomu(model: THREE.Object3D): void {
+  if (!naSrednim()) return; const T = new Set<THREE.CompressedTexture>(); model.traverse((x) => { const m = (x as THREE.Mesh).material; for (const q of !m ? [] : Array.isArray(m) ? m : [m]) for (const v of Object.values(q)) if ((v as THREE.CompressedTexture | null)?.isCompressedTexture) T.add(v as THREE.CompressedTexture); });
+  for (const t of T) { const m = t.mipmaps; if (!m || m.length < 2 || m[0].width < 2048) continue; t.mipmaps = m.slice(1); t.image = { width: m[1].width, height: m[1].height } as never; t.needsUpdate = true; }
+}
