@@ -291,4 +291,19 @@ Po łatce w hali po każdym z czterech meczów jest w pamięci 0 zamkniętych si
 
 **Wspólne siatki ludzi zostawały tylko na karcie: łatka `docs/latki/230-wspolne-tablice.patch` (2.01.2027, na 1f8706225).** `test-tablic` na plaży wychodził czerwony raz na kilka meczów: „Spodenki.position ×1”. Spodenki rysowała jedna osoba z obsługi, a u drugiej ta sama siatka była źródłem jej kroju (`userData.zrodloP21`), z którego liczy się odzież. `osobyNaKarcie` nie liczyło źródeł jako użycia, więc dane nie wracały do pamięci. Teraz liczy. Test bez przeglądarki, w którym ten układ jest zawsze: `npx tsx scripts/jakosc4k/wspolneTablice.test.ts` (1 s; bez łatki 3 z 9 czerwone).
 
+**JL1, jeden poziom ludzi (2.01.2027, do 2.4.0, w toku).** Gracz zauważył, że kibice, służby i sztab mają gorsze twarze niż piłkarze i nie wyglądają tak żywo. Stała próba: `node scripts/grafika4k/poziomLudzi.mjs` stawia po kolei zawodnika, trenera, rezerwowego, lekarza, sędziego, fotoreportera, operatora, podającego i służby z tego samego meczu w tym samym miejscu, przed tą samą kamerą i w tym samym świetle (twarz, popiersie, sylwetka; 11, hala, plaża; „Słaby” i 4K). Arkusz: `arkusz-ludzi.py`. Widać różnicę = poprawka.
+
+Co się różniło i co jest zrobione:
+
+- Kto stał przy linii, miał z bliska siatkę zrobioną na głowę wysokości 20 pikseli: kanciasta czaszka, płaskie dłonie. Teraz ma plan bliski z tych samych punktów, kształtów i materiałów co zawodnik, z krótszą listą trójkątów (ok. 20 tys. zamiast 190 tys.).
+- Oczy i usta brały kolor z rzadkich wierzchołków. Teraz każda osoba ma mapę swojej twarzy, policzoną, zanim ktoś ją zobaczy.
+- Ludzie stali jak posągi. Teraz mrugają, wodzą głową za piłką (ochrona po trybunach, fotoreporter zostaje przy aparacie), przenoszą ciężar i oddychają. Liczy to karta: jedna liczba na wierzchołek, bez szkieletu.
+- „Słaby”: brudne plamy na policzku i brodzie, twardy cień pod nosem. Mapa cienia ma tam 6 cm na teksel, więc osoba nie rzuca już przez nią cienia na samą siebie, a światło nieba na ludziach to 9 liczb zamiast tekstury. Krzywa obrazu na ludziach jak w 4K.
+- Usta w spoczynku bez grymasu i domknięte, mrugnięcie zamyka oko do końca (także u piłkarzy), broda bez dołków, okulary dopasowane do twarzy.
+- Skrzyżowane ręce i dłonie na udach nie wchodzą w ubranie: poza liczy się jak u osoby z bliska.
+- Na telefonie z DPR 3 sztab, loża i służby wybierały plan w pikselach CSS, czyli trzy razy rzadszy niż zawodnik obok. Teraz liczą się prawdziwe piksele.
+- Gęste włosy na zbliżenie, które się nie policzyły, próbują jeszcze raz po 3 s. Dotąd taka osoba zostawała z rzadkimi do końca meczu.
+
+Zostało: falki na koszulce operatora i dżinsach fotoreportera na „Słabym”, włosy kobiet z bliska, włosy ratownika w 4K, serie zdjęć w hali i na plaży, pomiar pamięci 4K (próg 620 MB) i „Słabego” (nie więcej niż w 2.3.0).
+
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
