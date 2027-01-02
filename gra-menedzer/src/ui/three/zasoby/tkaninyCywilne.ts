@@ -94,8 +94,9 @@ export function tkaninaDlaRoli(rola: RolaOsoby | undefined, odziezKlubowa: boole
   return "welna";
 }
 
-/** Nakłada fakturę ubrania cywilnego (bez zmian shadera — WebGPU bez przejścia na WebGL). */
-export function nalozTkanineCywilna(m: THREE.Material | undefined | null, r: TkaninaCywilna): void { nalozFakture(m, r); }
+/** Nakłada fakturę ubrania cywilnego (bez zmian shadera — WebGPU bez przejścia na WebGL). Poziom lekki zostaje gładki jak koszulki zawodników: z kilku metrów oczko splotu jest drobniejsze niż piksel i na koszulkach
+ *  operatorów i fotoreporterów robiły się z niego falki jak poziomice na mapie (JL1). */
+export function nalozTkanineCywilna(m: THREE.Material | undefined | null, r: TkaninaCywilna): void { if (!(m instanceof THREE.MeshLambertMaterial)) nalozFakture(m, r); }
 
 /** Faktura powierzchni (tkanina, drewno, tynk) — `powt` powtórzeń kafla na ściance bryły (UV 0..1). Tylko MeshStandardMaterial. */
 export function nalozFakture(m: THREE.Material | undefined | null, r: Faktura, powt?: number): void {

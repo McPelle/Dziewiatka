@@ -96,11 +96,12 @@ function listaCzesci(m: THREE.Mesh, cz: string, gole: boolean, rekaw: boolean, l
     const b = [9803, 2630].find((x) => x < n && n - x < 600 && krotkaLista(`${cz}|${x}`)); if (b) { const kl = `${k}|${I.count}`; let o = LISTY.get(kl); if (!o) { const w = Array.from(krotkaLista(`${cz}|${b}`)!); for (let t = 0; t < I.count; t += 3) { const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (v.some((x) => x >= b)) w.push(...v); } LISTY.set(kl, (o = Uint16Array.from(w))); } return [kl, o]; } }
   if (l && cz === "Skora" && rekaw) { const kl = k + "|rekaw"; let o = LISTY.get(kl); if (!o) { const w: number[] = []; for (let t = 0; t < l.length; t += 3) { const v = [l[t], l[t + 1], l[t + 2]]; if (!v.every((x) => P.getY(x) > 1 && (P.getY(x) < 1.4 || Math.abs(P.getX(x)) > 0.15))) w.push(...v); } LISTY.set(kl, (o = Uint16Array.from(w))); } l = o; k = kl; } // pod długim rękawem i kurtką nie ma skóry ramion: uproszczony rękaw przepuszczał ją łatami
   if (l) return [`${k}|${l.length}`, l];
-  if (cz === "WlosyKarty") { const [w, karty] = rzadszeKarty(I.array, n, MAKS_WLOSY_BLISKO[lekko ? 1 : 0]); return karty ? [`${k}|${I.count}|${g.id}`, w, karty] : null; }
+  if (cz === "WlosyKarty") { const q = lekko ? 1 : 0, [w, karty] = rzadszeKarty(I.array, n, Math.max(MAKS_WLOSY_BLISKO[q], Math.min(SZCZYT_WLOSOW[q], (I.count / 3) * CZESC_WLOSOW[q]))); return karty ? [`${k}|${I.count}|${g.id}`, w, karty] : null; }
   if (cz === "Rzesy" && n % 8 === 0) { const kl = `${k}|co druga`; let o = LISTY.get(kl); if (!o) { const w: number[] = []; for (let t = 0; t < I.count; t += 3) if (!((I.getX(t) >> 3) & 1)) w.push(I.getX(t), I.getX(t + 1), I.getX(t + 2)); LISTY.set(kl, (o = Uint16Array.from(w))); } return [kl, o]; } // 300 rzęs po 8 punktów: połowa wygląda tak samo
   if (I.count > (lekko ? 15000 : 36000)) { const kl = `${k}|${I.count}|oczka`; let o = LISTY.get(kl); if (!o) LISTY.set(kl, (o = listaZOczek(g, lekko ? 0.013 : 0.01))); return o.length && o.length < I.count * 0.8 ? [kl, o] : null; } return null;
 }
-/** najwięcej trójkątów włosów: pełna grafika, „Słaby” */ const MAKS_WLOSY_BLISKO = [9000, 3800];
+/** Najwięcej trójkątów włosów: pełna grafika, „Słaby”. Długie i upięte włosy mają kart kilka razy więcej niż krótkie i przy tym samym limicie zostawały prześwity na czubku, więc zostaje im stała część kart, aż do szczytu. */
+const MAKS_WLOSY_BLISKO = [9000, 3800], CZESC_WLOSOW = [0.6, 0.42], SZCZYT_WLOSOW = [14000, 7000];
 /** Siatka z samymi punktami z listy. Tablice wspólne wielu osobom wybierane są raz. */
 const poszerzone = new WeakSet<object>();
 /** Karta to pasek: punkty parami w poprzek włosa. Zostaje na miejscu, tylko każda para rozsuwa się od swojego środka. */

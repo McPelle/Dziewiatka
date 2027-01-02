@@ -304,6 +304,9 @@ Co się różniło i co jest zrobione:
 - Na telefonie z DPR 3 sztab, loża i służby wybierały plan w pikselach CSS, czyli trzy razy rzadszy niż zawodnik obok. Teraz liczą się prawdziwe piksele.
 - Gęste włosy na zbliżenie, które się nie policzyły, próbują jeszcze raz po 3 s. Dotąd taka osoba zostawała z rzadkimi do końca meczu.
 
-Zostało: falki na koszulce operatora i dżinsach fotoreportera na „Słabym”, włosy kobiet z bliska, włosy ratownika w 4K, serie zdjęć w hali i na plaży, pomiar pamięci 4K (próg 620 MB) i „Słabego” (nie więcej niż w 2.3.0).
+- „Słaby”: falki jak poziomice na koszulkach operatorów i fotoreporterów oraz kratka na dżinsach. Przyczyna: mapa splotu drobniejszego niż piksel (`nalozTkanineCywilna`, kafel w `odziez4k`). Lekka koszulka jest teraz gładka jak u zawodników, a splot ubrań gaśnie, gdy kafel 16 mm ma mniej niż ok. 7 pikseli.
+- Długie i upięte włosy z bliska bez prześwitów na czubku: zostaje im stała część kart (do 7 tys. trójkątów na „Słabym”, 14 tys. w 4K). Zdjęcie: `docs/zrzuty/grafika-240/34-sluzby-slaby-falki-wlosy-przed-po.jpg`.
+
+Zostało: skrawki kamizelki w kołnierzu ratownika, włosy ratownika w 4K, serie zdjęć w hali i na plaży, pomiar pamięci 4K (próg 620 MB) i „Słabego” (nie więcej niż w 2.3.0).
 
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
