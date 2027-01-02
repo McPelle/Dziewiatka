@@ -61,5 +61,5 @@ export function ulozRekami(z: ZlecRekami, los: Los, c: Cechy): { ruch: Ruch; ukl
   }
   /* ręka przechodzi z miejsca na miejsce: poprzedni uchwyt puszcza dopiero wtedy, gdy następny już ją ma — inaczej w połowie drogi opadałaby wzdłuż ciała */ for (const q of [L, R]) for (let i = q.length - 2; i >= 0; i--) { const n = q[i + 1]; if (n.od <= q[i].do + 0.06) q[i].do = Math.max(q[i].do, n.od + n.doj + q[i].odj); }
   for (const s of ["L", "R"] as const) { const o = z.start; if ((o[`${s}_w`] ?? 0) > 0.5) u.daj(Math.min(0.14, tK * 0.3), { [`${s}_w`]: 0, [`${s}_lift`]: 0 }); } u.stopaStoi("L", T); u.stopaStoi("R", T);
-  return { ruch: { ...u.ruch(T, { rece: z.lewa ? { l: R, r: L } : { l: L, r: R }, wzrok: [{ od: 0, cel: "cel", sila: 0.9 }], drobne: { oddech: [1 + 1.2 * (z.zmecz ?? 0), 0.4], faza: los.od(0, 6) } }), rozmach: true }, uklad };
+  return { ruch: { ...u.ruch(T, { zwis: /^(podnosi|lapie|kladzie|kopczyk)$/.test(z.co) ? 1 : 0, rece: z.lewa ? { l: R, r: L } : { l: L, r: R }, wzrok: [{ od: 0, cel: "cel", sila: 0.9 }], drobne: { oddech: [1 + 1.2 * (z.zmecz ?? 0), 0.4], faza: los.od(0, 6) } }), rozmach: true }, uklad };
 }

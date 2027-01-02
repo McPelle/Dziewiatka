@@ -21,5 +21,5 @@ export function ulozOpatruje(z: ZlecOpatrunku, los: Los, c: Cechy): { ruch: Ruch
   }
   trzyma(R, od, t2 + 0.1, "rana"); wzrok.push({ od: t2, cel: "twarz", sila: 0.8 }); u.trzymaj(t2 - 0.02, t2, ["pz", "ppitch", "s_pitch"]);
   /* wstaje: z pięt najpierw na jedno kolano */ const W = T - t2; if (piety) K(t2 + W * 0.4, { ...KLEK, ppitch: 20, s_pitch: 26, pyaw: 0, s_yaw: 0 }); K(t2 + W * 0.72, { pz: -0.24, ppitch: 20, s_pitch: 18, py: -0.1, pyaw: 0, s_yaw: 0, L_w: 0, L_gx: 0.13, L_gy: 0.08, L_lift: 0.02, L_pitch: 42, R_w: 0, R_kpe: 4 }); K(T, { px: 0, py: 0, pz: -0.03, pyaw: 0, ppitch: 4, proll: 0, s_pitch: 5 + c.garb, s_yaw: 0, s_roll: 0, h_pitch: 0, h_yaw: 0, stab: 1, L_w: 0, R_w: 0, L_gx: 0.13, R_gx: -0.13, L_gy: -0.02, R_gy: -0.22, L_lift: 0, R_lift: 0, L_pitch: 0, R_pitch: 0, L_kp: 4, R_kp: -4, L_kpe: 0, R_kpe: 0 }); u.stopaStoi("L", T); u.stopaStoi("R", T);
-  return { ruch: u.ruch(T, { rece: { l: L, r: R }, wzrok, drobne: { oddech: [0.9, c.oddech], faza: los.od(0, 6) } }), uklad: `opatruje|${z.glowa ? "glowa" : "noga"}|${piety ? "piety" : "kolano"}|${czyn.join("")}` };
+  return { ruch: u.ruch(T, { zwis: 1, rece: { l: L, r: R }, wzrok, drobne: { oddech: [0.9, c.oddech], faza: los.od(0, 6) } }), uklad: `opatruje|${z.glowa ? "glowa" : "noga"}|${piety ? "piety" : "kolano"}|${czyn.join("")}` };
 }
