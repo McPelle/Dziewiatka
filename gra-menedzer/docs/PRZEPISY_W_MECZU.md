@@ -20,7 +20,7 @@ Kod: `silnik/gra/przepisyGry.ts` (wspólny dla trzech silników), `silnik/gra/gr
 | 5.3 | Korzyść; kartka po niej przy najbliższej przerwie. Za przerwaną obiecującą akcję po korzyści kartki nie ma. | `zalegleKartki`, `kartkaZaFaul` | działa |
 | 5.3 (od 2026/27) | Opatrzony po faulu bez kartki albo po starciu schodzi na minutę. Bramkarz i faulowany z kartką dla rywala zostają. | `odgrywaczGra.ts` `poOpiece`, `krokDrobnego` | działa |
 | 7.4, 14.1 | Karny podyktowany przed końcem jest zawsze dokończony. | `karnyTrwa`, bezpiecznik 40 s | działa, także w 2.3.0 |
-| 8.2, 9 | Piłka odbita od sędziego: rzut sędziowski, gdy zmienia się posiadanie, zaczyna się groźna akcja albo piłka wpada do bramki. W polu karnym dostaje ją bramkarz. Gola prosto z rzutu sędziowskiego nie ma. | `pilkaWSedziego`, `rzutSedziowski`, `golNiewazny` | działa |
+| 8.2, 9 | Piłka odbita od sędziego: rzut sędziowski, gdy zmienia się posiadanie, zaczyna się groźna akcja albo piłka wpada do bramki. W polu karnym dostaje ją bramkarz. Sędzia podnosi piłkę, czeka, aż pozostali odejdą na 4 m, i upuszcza ją; gra rusza, gdy piłka dotknie podłoża. Gola prosto z rzutu sędziowskiego nie ma. | `pilkaWSedziego`, `rzutSedziowski`, `gra/rzutSedziego.ts`, `golNiewazny` | działa, próba 12/12 |
 | 10.3, 14.2 | Karny i seria: powtórka albo strata po przewinieniu bramkarza, strzelca i kolegów. | `skutekKarnego`, `wynikSerii` | działa |
 | 11 | Spalony liczy się od najdalszej części ciała, którą wolno zagrać. Spalony jest też wtedy, gdy ktoś zasłania bramkarza. Spóźniona chorągiewka po groźnej akcji. | `wystaje`, `zaslaniaBramkarza`, `pozny` | działa |
 | 12.1 | Ręka: przy ciele gra dalej, powiększająca obrys ciała to wolny albo karny. Gol zaraz po dotknięciu ręką strzelca jest nieważny. | `rekaPrzyBloku`, `rekaAtakujacego` | działa |
@@ -38,10 +38,12 @@ Częstości z 60 meczów (MODEL): faule 8, żółte 2,1, czerwone 0,15, karne 0,
 | Przepis | Co widać w meczu | Gdzie w kodzie | Stan |
 |---|---|---|---|
 | 3.7 | Zmiennik wbiega, zanim kolega zejdzie: żółta i wolny pośredni z miejsca piłki. | `zaWczesnie`, `emocje/lotne.ts` | działa |
+| 3.8 | Gol kończy dwuminutowe osłabienie tylko wtedy, gdy strzela drużyna w przewadze. | `gol`, `osłabienia` | działa |
+| 8 | Rzut sędziowski upuszcza sędzia; pozostali 2 m od piłki. | `gra/rzutSedziego.ts` | działa, próba 12/12 |
 | 7 | Karny i rzut z 10 m po syrenie są dokończone. | `karnyTrwa`, `poSyrenie` | działa |
 | 9, 15 | Piłka w sufit: wrzut nogą dla rywali. | `SUFIT`, `obraz/hale.ts` | działa |
 | 12.1 | Ręka jak na dużym boisku. | `rekaPrzyBloku` | działa |
-| 13 | Od szóstego faulu w połowie rzut bez muru z 10 m albo z miejsca faulu. | `akum` | działa |
+| 12, 13 | Od szóstego faulu w połowie rzut bez muru z 10 m albo z miejsca faulu. Faul, za który jest karny, nie liczy się do sumy. | `akum` | działa |
 | 8–16 | Drugi kontakt wznawiającego: wolny pośredni. | `dotykaPonownie` | działa |
 
 Bramki i kartki oglądanego meczu ligi pochodzą z zapisu rozgrywek, więc kartki z tych przepisów pokazują się tylko wtedy, gdy zapis ma jeszcze kartkę tej drużyny.
@@ -50,6 +52,8 @@ Bramki i kartki oglądanego meczu ligi pochodzą z zapisu rozgrywek, więc kartk
 
 | Przepis | Co widać w meczu | Gdzie w kodzie | Stan |
 |---|---|---|---|
+| 3.8 | Gol kończy osłabienie tylko przy przewadze liczebnej strzelających; przy 4 na 4 i 3 na 3 obie drużyny grają dalej w osłabieniu. | `gol`, `osłabienia` | działa |
+| 8 | Rzut sędziowski upuszcza sędzia; pozostali 2 m od piłki. | `gra/rzutSedziego.ts` | działa, próba 12/12 |
 | 7 | Karny i każdy rzut wolny po czasie są dokończone; gol po odbiciu od bramkarza albo słupka liczy się. | `karnyTrwa` | działa |
 | 8 | Drugie losowanie przed trzecią tercją. | `przerwy.ts` `monetaTrzecia` | działa |
 | 12 | Symulowanie i niebezpieczna gra na własnej połowie: wolny ze środka boiska. | `symuluje`, `zeSrodka` | działa |
@@ -58,6 +62,5 @@ Bramki i kartki oglądanego meczu ligi pochodzą z zapisu rozgrywek, więc kartk
 
 ## Nie ma jeszcze na boisku
 
-- Sędzia upuszczający piłkę przy rzucie sędziowskim jako osobny ruch (jest przebieg, brak gestu).
-- Zdjęcie koszulki w hali i na plaży: kartki są tam z zapisu ligi, więc wymaga zmiany zapisu.
-- Obejrzenie tych scen na prawdziwej stronie meczu (VAR przy monitorze, koszulka, kartka po korzyści, odwet, zmiana po czasie).
+- Obejrzenie tych scen na prawdziwej stronie meczu (VAR przy monitorze, koszulka, kartka po korzyści, odwet, zmiana po czasie, rzut sędziowski).
+- Piłka, która przy przerwaniu gry odleciała dalej niż 26 m: wraca na miejsce rzutu sędziowskiego skokiem, a nie od kogoś.

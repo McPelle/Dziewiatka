@@ -63,8 +63,9 @@ export function rzutSedziowski(g: StanMeczu, powod: string, sd: Strona, x: numbe
   const b = g.b.p, pole = ([0, 1] as const).find((s) => g.wPolu(b[0], b[2], s) || g.wPolu(x, z, s)), br = pole !== undefined ? g.bramkarz(pole) : undefined, X = kl(x, -HX + 1.5, HX - 1.5), Z = kl(z, -HZ + 1, HZ - 1);
   g.licz("~rzut sędziowski"); g.zd.push({ r: "sedziowski", sd: br ? br.sd : sd, x: X, z: Z, pole: !!br, powod }, { r: "gwizdek" }); g.przerwa("sedziowski", br ? br.sd : sd, X, Z, 1.7, false, br);
 }
-/** Kto na rzut sędziowski stoi za blisko, odsuwa się na przepisową odległość. */
-export function odstepSedziowski(g: StanMeczu): void { const n = g.nast; if (n?.typ !== "sedziowski") return; const od = NA[dys(g)].odstep; for (const q of g.zaw) { if (q.poza || q === n.kto) continue; const c = g.cele.get(q.id) ?? [q.c.p[0], q.c.p[1]], x = c[0] - n.x, y = c[1] - n.z, d = H(x, y); if (d < od) g.cele.set(q.id, [n.x + ((d > 0.1 ? x / d : -g.dr[q.sd].kier) * od), kl(n.z + (d > 0.1 ? y / d : 0) * od, -HZ + 0.5, HZ - 0.5)]); } }
+/** Kto na rzut sędziowski stoi za blisko albo idzie za blisko (bez wyznaczonego miejsca szedł na swoją pozycję przez środek koła), odsuwa się na przepisową odległość. Także wtedy, gdy sędzia trzyma już piłkę. */
+export function odstepSedziowski(g: StanMeczu): void { const n = g.nast ?? (g.faza === "wznowienie" ? g.wzn : null); if (n?.typ !== "sedziowski") return; const od = NA[dys(g)].odstep;
+  for (const q of g.zaw) { if (q.poza || q === n.kto) continue; const p = q.c.p, cel = g.cele.get(q.id) ?? (g.faza === "wznowienie" ? q.c.cel : p); if (H(cel[0] - n.x, cel[1] - n.z) >= od) continue; /* najbliższy punkt koła od strony, po której teraz jest: nie przechodzi obok piłki */ const x = p[0] - n.x, y = p[1] - n.z, d = H(x, y); g.cele.set(q.id, [n.x + (d > 0.1 ? x / d : -g.dr[q.sd].kier) * od, kl(n.z + (d > 0.1 ? y / d : 0) * od, -HZ + 0.5, HZ - 0.5)]); } }
 /** Obiecująca akcja: piłka na połowie rywala, a między nią a bramką najwyżej dwóch obrońców. */
 const obiecuje = (g: StanMeczu, sd: Strona): boolean => { const k = g.dr[sd].kier, x = g.b.p[0] * k; return x > HX * 0.3 && g.na((1 - sd) as Strona).filter((q) => !q.br && q.c.p[0] * k > x).length <= (g.mala ? 1 : 2); };
 /** Przepis 9: po odbiciu od sędziego gra się zatrzymuje, gdy piłkę przejęła druga drużyna, zaczęła się obiecująca akcja albo piłka wpadła do bramki. */
