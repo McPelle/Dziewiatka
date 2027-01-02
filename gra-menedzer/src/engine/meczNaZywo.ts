@@ -520,7 +520,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   if (m.polowa === 2 && m.min === 91 && !ust[1]) m.dolicz[1] = ustal(1, m.dolicz[1]);
   if (m.polowa === 3 && m.min === 106 && !ust[2]) { m.dolDog ??= [0, 0]; m.dolDog[0] = ustal(2, m.dolDog[0]); }
   if (m.polowa === 4 && m.min === 121 && !ust[3]) { m.dolDog ??= [0, 0]; m.dolDog[1] = ustal(3, m.dolDog[1]); }
-  const kon1 = 45 + (ust[0] ? m.dolicz[0] : Math.max(1, m.dolicz[0])), kon2 = 90 + (ust[1] ? m.dolicz[1] : Math.max(1, m.dolicz[1])), kon3 = 105 + (m.dolDog?.[0] ?? 0), kon4 = 120 + (m.dolDog?.[1] ?? 0);
+  const kon1 = 45 + (ust[0] ? m.dolicz[0] : Math.max(1, m.dolicz[0])), kon2 = 90 + (ust[1] ? m.dolicz[1] : Math.max(1, m.dolicz[1])), dd = (i: 0 | 1) => (ust[2 + i] ? (m.dolDog?.[i] ?? 0) : Math.max(1, m.dolDog?.[i] ?? 0)) /* jak w połowach: dopóki doliczony czas nie jest znany, część dogrywki trwa do pełnej minuty (bez tego 105. i 120. minuta przepadały, a druga część i karne ruszały bez gwizdka) */, kon3 = 105 + dd(0), kon4 = 120 + dd(1);
   const minZap = m.polowa === 1 ? Math.min(45, m.min) : m.polowa === 2 ? m.min : m.polowa === 3 ? Math.min(105, m.min) : Math.min(120, m.min);
   const minTxt = tekstMinuty(m);
   const G = losAkcji(s, m); // generator akcji (opisy, warianty, charakter trenerów) — własny strumień losowania
