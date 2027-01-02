@@ -9,7 +9,7 @@ import { REPREZENTACJE } from "../../src/data/reprezentacje-zagraniczne/kraje";
 import { STROJE_KLUBOW } from "../../src/data/stroje";
 import { STROJE_BRAMKARZY } from "../../src/data/strojeBramkarzy";
 import { STROJE_HALI, STROJE_PLAZY } from "../../src/data/strojeHali";
-import { WERYFIKACJA_STROJOW_2627 } from "../../src/data/strojeWeryfikacja";
+import { WERYFIKACJA_STROJOW_2627, ZDJECIA_NIZSZYCH } from "../../src/data/strojeWeryfikacja";
 import { KLUBY_FE_2026, KLUBY_FI_2026, KLUBY_FII_2026, KLUBY_PE_2026 } from "../../src/engine/futsalPlaza/kluby2026";
 
 export interface Liczby { grupa: string; druzyn: number; pole: [number, number]; br: [number, number]; pelne: number; /** bez mianownika: nie wszystkie drużyny grupy mają wpis w danych */ otwarta?: true }
@@ -23,8 +23,9 @@ export function licz(): Liczby[] {
     return { grupa, druzyn: L.length, pole: [ile("pole", ["2026/27"]), ile("pole", ["2025/26", "real"])], br: [ile("br", ["2026/27"]), ile("br", ["2025/26", "real"])], pelne: L.filter((x) => [...x.pole, ...x.br].every((y) => y === "2026/27")).length }; };
   const hala = (L: { nazwa: string }[], S: typeof STROJE_HALI, grupa: string): Liczby => ({ grupa, druzyn: L.length, pole: [suma(L, (k) => min3(S[k.nazwa]?.pole.length ?? 0)), 0], br: [suma(L, (k) => min3(S[k.nazwa]?.bramkarz.length ?? 0)), 0], pelne: L.filter((k) => (S[k.nazwa]?.pole.length ?? 0) >= 3 && (S[k.nazwa]?.bramkarz.length ?? 0) >= 3).length });
   const nizej = Object.keys(STROJE_KLUBOW).filter((n) => !WERYFIKACJA_STROJOW_2627[n]), brN = Object.keys(STROJE_BRAMKARZY).filter((n) => !WERYFIKACJA_STROJOW_2627[n]);
+  const zN = (r: "pole" | "br") => suma(Object.values(ZDJECIA_NIZSZYCH), (x) => x[r].length);
   return [ligaW(1, "Ekstraklasa"), ligaW(2, "I liga"), ligaW(3, "II liga"),
-    { grupa: "III liga i niżej (kluby z wpisem w danych)", druzyn: nizej.length, pole: [0, suma(nizej, (n) => min3(STROJE_KLUBOW[n].length))], br: [0, suma(brN, (n) => min3(STROJE_BRAMKARZY[n].length))], pelne: 0, otwarta: true },
+    { grupa: "III liga i niżej (kluby z wpisem w danych)", druzyn: nizej.length, pole: [zN("pole"), suma(nizej, (n) => min3(STROJE_KLUBOW[n].length)) - zN("pole")], br: [zN("br"), suma(brN, (n) => min3(STROJE_BRAMKARZY[n].length)) - zN("br")], pelne: 0, otwarta: true },
     { grupa: "Kluby Europy", druzyn: E.length, pole: [suma(E, (x) => zdj(x.p)), suma(E, (x) => x.p.length - zdj(x.p))], br: [suma(E, (x) => zdj(x.b)), suma(E, (x) => x.b.length - zdj(x.b))], pelne: E.filter((x) => zdj(x.p) === 3 && zdj(x.b) === 3).length },
     { grupa: "Kadry A (rywale)", druzyn: K.length, pole: [suma(K, (x) => zdj(x.p)), suma(K, (x) => x.p.length - zdj(x.p))], br: [suma(K, (x) => x.b.filter((y) => y[4] !== "F").length), suma(K, (x) => x.b.filter((y) => y[4] === "F").length)], pelne: K.filter((x) => zdj(x.p) === 3 && x.b.filter((y) => y[4] !== "F").length === 3).length },
     hala(KLUBY_FE_2026, STROJE_HALI, "Futsal Ekstraklasa"), hala([...Object.values(KLUBY_FI_2026), ...Object.values(KLUBY_FII_2026)].flat(), STROJE_HALI, "I i II liga futsalu"), hala(KLUBY_PE_2026, STROJE_PLAZY, "Ekstraklasa plażowa")];

@@ -11,13 +11,14 @@
 //  K04 szczeble 1–3: klub ma wpis w rejestrze weryfikacji (każdy z 6 kompletów ma stan);
 //  K05 komplet oznaczony w rejestrze jako prawdziwy jest prawdziwy w grze (kity().prawdziwy);
 //  K06 komplet prawdziwy w grze a „brak/nieznany” w rejestrze — rejestr nieaktualny;
-//  K07 sezony: po N sezonach symulacji (awanse/spadki) kluby z Ekstraklasy, III ligi i klasy B nadal mają 3+3.
+//  K07 sezony: po N sezonach symulacji (awanse/spadki) kluby z Ekstraklasy, III ligi i klasy B nadal mają 3+3;
+//  K08 III liga i niżej: każdy komplet oznaczony jako „ze zdjęcia” jest w danych, a klub nie jest liczony drugi raz w rejestrze szczebli 1–3.
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { STROJE_BRAMKARZY } from "../../src/data/strojeBramkarzy";
 import { STROJE_KLUBOW } from "../../src/data/stroje";
-import { WERYFIKACJA_STROJOW_2627, prawdziwyWRejestrze } from "../../src/data/strojeWeryfikacja";
+import { WERYFIKACJA_STROJOW_2627, ZDJECIA_NIZSZYCH, prawdziwyWRejestrze } from "../../src/data/strojeWeryfikacja";
 import { kity, podobienstwo, roznicaKolorow, zlewaSieBr, type Kit } from "../../src/ui/strojeDane";
 
 const argv = process.argv.slice(2);
@@ -116,6 +117,12 @@ if (PRZED && existsSync(join(PRZED, "strojeBramkarzy.ts"))) {
 if (LISTA) { console.log("\n  klub (szczebel): z pola real / bramk. real"); for (const w of wiersze) console.log(`    ${w.nazwa} (${w.poziom}): ${w.polePr}/3 · ${w.brPr}/3`); }
 
 void (async () => { // P9: bez top-level await (tsx/cjs)
+// ——— K08: III liga i niżej — komplety ze zdjęć ———
+for (const [n, z] of Object.entries(ZDJECIA_NIZSZYCH)) {
+  ok(!WERYFIKACJA_STROJOW_2627[n], "K08", `${n}: jest już w rejestrze szczebli 1–3`); ok(z.zrodla.length > 0, "K08", `${n}: brak źródła`);
+  for (const b of z.pole) ok((STROJE_KLUBOW[n] ?? []).some((x) => x.baza === b && /2026\/27/.test(x.nazwa)), "K08", `${n}: komplet z pola ${b} nie ma wpisu w danych`);
+  for (const b of z.br) ok((STROJE_BRAMKARZY[n] ?? []).some((x) => x.baza === b), "K08", `${n}: komplet bramkarski ${b} nie ma wpisu w danych`);
+}
 // ——— K07: kilka sezonów (Ekstraklasa, III liga, klasa B) — awanse i spadki nie zmieniają kompletów ———
 if (SEZONY > 0) {
   // nowySezon na stanie bez rozegranych meczów: tabela z zerami też przesuwa kluby (awanse/spadki, uzupełnienia lig) —

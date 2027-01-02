@@ -101,3 +101,17 @@ export const WERYFIKACJA_STROJOW_2627: Record<string, WeryfikacjaKlubu> = {
 
 /** Czy komplet (rola z pola 0–2 / bramkarski 0–2) jest prawdziwy według rejestru. */
 export const prawdziwyWRejestrze = (s: StanKompletu) => s === "2026/27" || s === "2025/26" || s === "real";
+
+/** III liga i niżej: komplety porównane ze zdjęciem z meczu 2026/27 — bazy koszulek z data/stroje.ts i data/strojeBramkarzy.ts oraz źródło. Pozostałe wpisy tych klubów to dane bez zdjęcia. */
+export const ZDJECIA_NIZSZYCH: Record<string, { pole: string[]; br: string[]; zrodla: string[] }> = {
+  "Wikęd Luzino": { pole: ["#c01c2c"], br: ["#2a8a4c"], zrodla: ["https://wisla-plock.pl/galeria/26-27-wiked-luzino-wisla-plock/"] },
+  "KS CK Troszyn": { pole: ["#f4f4f6"], br: [], zrodla: ["https://wisla-plock.pl/galeria/26-27-wisla-ii-plock-ks-ck-troszyn/"] },
+  "Ząbkovia Ząbki": { pole: ["#f4f4f6"], br: [], zrodla: ["https://wisla-plock.pl/galeria/26-27-wisla-ii-plock-zabkovia-zabki/"] },
+  "LKS Goczałkowice-Zdrój": { pole: ["#f4f6f8"], br: ["#17181c"], zrodla: ["https://zaglebie.com/Galeria/2026.11.06-kghm-zaglebie-ii-lubin---lks-goczalkowice-zdroj_g20472"] },
+  "Świt Nowy Dwór Mazowiecki": { pole: ["#22803f"], br: [], zrodla: ["https://wisla-plock.pl/galeria/wisla-ii-plock-swit-nowy-dwor-maz/"] },
+  "Olimpia Elbląg": { pole: ["#1d4aa0"], br: ["#8c1c30"], zrodla: ["https://wisla-plock.pl/galeria/wisla-ii-plock-olimpia-elblag/"] },
+  "Karkonosze Jelenia Góra": { pole: ["#f4f4f6"], br: ["#12936a"], zrodla: ["https://zaglebie.com/Galeria/2026.09.05-kghm-zaglebie-ii-lubin---karkonosze-jelenia-gora_g20251"] },
+  "Carina Gubin": { pole: ["#1c3568"], br: [], zrodla: ["https://zaglebie.com/Galeria/2026.09.18-kghm-zaglebie-ii-lubin---carina-gubin_g20310"] },
+  "Zagłębie Sosnowiec": { pole: ["#15171b"], br: [], zrodla: ["https://zaglebie.com/Galeria/2026.10.17-kghm-zaglebie-ii-lubin---zaglebie-sosnowiec_g20405"] },
+  "Stilon Gorzów Wielkopolski": { pole: ["#1c4fc8"], br: ["#17181c"], zrodla: ["https://zaglebie.com/Galeria/2026.10.25-kghm-zaglebie-ii-lubin---stilon-gorzow_g20420"] },
+};
