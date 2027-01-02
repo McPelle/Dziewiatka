@@ -58,7 +58,7 @@ export function krokRogu(g: StanMeczu & { idz(z: Zaw, x: number, y: number, v?: 
 }
 /** Dokąd SI posyła piłkę w tym schemacie. `celnosc` 0..1 — im gorsza, tym większy rozrzut. */
 export function planRogu(g: StanMeczu, w: object, celnosc: number): Plan | null {
-  const r = rogi.get(w), z = r?.kto[r.s.kto]; if (!r || !z || z.poza) return null; const m = miejsce(r, r.s.cel), ro = (r.dys === "11" ? 2.4 : 1) * (1.15 - celnosc), los = new Los(`rogcel|${z.id}|${g.nrDotk}|${Math.round(g.t * 10)}`); (g as StanMeczu & { licz?(k: string): void }).licz?.(`~róg ${r.s.id}`);
+  const r = rogi.get(w), z = r?.kto[r.s.kto]; if (!r || !z || z.poza) return null; const m = miejsce(r, r.s.cel), ro = (r.dys === "11" ? 2.4 : r.dys === "plaza" ? 2.9 /* kopnięcie z kopczyka piasku, 14 m górą i wiatr: rzadko spada dokładnie tam, gdzie miało */ : 1) * (1.15 - celnosc), los = new Los(`rogcel|${z.id}|${g.nrDotk}|${Math.round(g.t * 10)}`); (g as StanMeczu & { licz?(k: string): void }).licz?.(`~róg ${r.s.id}`);
   return { typ: r.s.typ, cel: [m[0] + los.kolo(0, ro), r.s.y, kl(m[1] + los.kolo(0, ro), -HZ + 1, HZ - 1)], odbiorca: z.id, sila: r.s.sila, ...(r.s.moc ? { moc: r.s.moc } : {}) };
 }
 /** Który schemat jest teraz grany (próby i komentarz). */ export const schematRogu = (w: object | null): string | null => (w ? rogi.get(w)?.s.id ?? null : null); void H;

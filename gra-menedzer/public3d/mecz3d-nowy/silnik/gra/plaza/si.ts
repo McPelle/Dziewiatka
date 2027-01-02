@@ -12,7 +12,7 @@ import { czasLotu, poPiasku } from "./fizyka";
 import { czasDo, klad, naWysokosci, podnies, wslizg, zwod } from "./mechanika";
 
 export const SP = {
-  strzal: 0.24, utrzymanie: 0.034, luz: 0.92, strata: 1, /** warta chwila spokoju z piłką */ spokoj: 0.006,
+  strzal: 0.23, utrzymanie: 0.034, luz: 0.92, strata: 1, /** warta chwila spokoju z piłką */ spokoj: 0.006,
   /** jak często ktoś zrywa się do biegu [na sekundę]; dochodzenie na miejsce, przesuwanie się [m/s] */ zryw: [0.08, 0.22] as P2, dojscie: 3, przesuw: 1.8,
   /** skłonność do przewrotki, woleja, główki przy piłce na wysokości */ przewrotka: 1, /** nożyce w locie */ nozyce: 0.16, wolej: 0.16, glowa: 0.42,
   /** bramkarz, który ma piłkę z gry, strzela zamiast wyrzucać; strzał prosto z rozpoczęcia */ brStrzela: 0.46, zRozpoczecia: 0.7, /** z tych: podbicie do kolegi i strzał z powietrza zamiast piłki po piasku (FIFA, podręcznik plażowy 2024, 8.5.3) */ podbicieZRozpoczecia: 0.42, /** strzał w piasek tuż przed bramkarzem: z gry i z wolnego */ koziol: 0.1, koziolWolny: 0.28,

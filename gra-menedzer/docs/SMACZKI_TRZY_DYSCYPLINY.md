@@ -10,7 +10,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | 2.5.0: nowe + urealnione | 5 + 2 | 5 + 1 | 4 + 0 |
 | 2.6.0: nowe + urealnione | 1 + 0 | 0 + 0 | 0 + 0 |
 | 2.7.0: nowe + urealnione | 1 + 0 | 1 + 0 | 0 + 0 |
-| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 8 + 4 | 10 + 5 |
+| z tego zrobione w kodzie (2.4.0) | 8 + 6 | 8 + 4 | 10 + 9 |
 
 ## 11 na 11
 
@@ -139,7 +139,7 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Lżejsze przewinienie na swojej połowie: wolny ze środka boiska | [PLA 12](#pla) | 1–2 | każdy | UREALNIĆ | 2.4.0 |
 | Drużyna ma piłkę we własnym polu karnym najwyżej 4 sekundy | [PLA 12](#pla) | rzadko | każdy | JEST | jest |
 | Drugi raz z rąk po podaniu kolegi: wolny ze środka | [PLA 12](#pla) | rzadko | każdy | JEST | jest |
-| Bramkarz nie może kopnąć piłki z rąk, zanim dotknie piasku | [PLA 12](#pla) | cały mecz | każdy | UREALNIĆ | 2.4.0 |
+| Bramkarz nie może kopnąć piłki z rąk, zanim dotknie piasku: kładzie ją, podbija i dopiero uderza | [PLA 12](#pla) | cały mecz | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Aut nogą albo ręką, jak wygodniej | [PLA 15](#pla) | kilkadziesiąt | każdy | JEST | jest |
 | Aut ręką wprost na przewrotkę | [SF1](#sf1), [BK1](#bk1) | 1–3 | od Ekstraklasy | UREALNIĆ | 2.4.0 |
 | Bramkarz zaczyna ręką, dołem do nogi albo górą do napastnika | [PLA 16](#pla), [PBS 42](#pbs) | kilkadziesiąt | każdy | JEST | jest |
@@ -159,13 +159,13 @@ Plik składany z `docs/ruchy/realia-*.txt` (`node narzedzia/tabela-ruchow.mjs`).
 | Wolny po czasie: gol liczy się też po odbiciu od słupka lub bramkarza | [PLA 13](#pla) | raz na kilka meczów | każdy | BRAK | 2.5.0 |
 | Symulacja na własnej połowie: wolny ze środka | [PLA 12](#pla) | rzadko | każdy | BRAK | 2.5.0 |
 | Karny bez punktu: 9 m, wyobrażony, piłka na kopczyku | [PLA 14](#pla) | 0,9 | każdy | UREALNIONE, zrobione | 2.4.0 |
-| Rożny: kopczyk, piłka na dalszy słupek, ostatni nabiega | [PLA 17](#pla), [SF1](#sf1) | 23,5 | każdy | UREALNIĆ | 2.4.0 |
+| Rożny: kopczyk, piłka na dalszy słupek, ostatni nabiega | [PLA 17](#pla), [SF1](#sf1), [RO2](#ro2) | 23,5 | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Żółte słupki i poprzeczka | [PLA 1](#pla) | cały mecz | każdy | JEST | jest |
 | Miękka piłka 0,4–0,6 atm: wolniejsza i mniej bolesna | [PLA 2](#pla) | cały mecz | każdy | JEST | jest |
 | Przed strzałem piłka idzie w górę z piasku | [PBS 73](#pbs) | kilkadziesiąt | każdy | UREALNIĆ | 2.4.0 |
-| Kilkanaście przewrotek w meczu, po niej leżenie na plecach i szybkie wstanie | [BK1](#bk1) | 15,3 | każdy | UREALNIĆ | 2.4.0 |
+| Kilkanaście przewrotek w meczu, po niej leżenie na plecach i szybkie wstanie | [BK1](#bk1) | 15,3 | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Rozpoczęcie: podbicie piłki z piasku do kolegi i strzał z powietrza za pierwszym razem | [PBS 98](#pbs) | 1–3 | od Ekstraklasy | NOWE, zrobione | 2.4.0 |
-| Bramkarz wychodzi, podbija piłkę i strzela z własnej połowy | [BR](#br) | 12,8 | od Ekstraklasy | UREALNIĆ | 2.4.0 |
+| Bramkarz wychodzi, podbija piłkę i strzela z własnej połowy | [BR](#br) | 12,8 | od Ekstraklasy | UREALNIONE, zrobione | 2.4.0 |
 | Ochraniacze na głowę, okulary i rękawiczki dozwolone, gdy bezpieczne | [PLA 4](#pla) | 1–2 osoby | każdy | BRAK | 2.5.0 |
 | Strzał z kozłem w dołek przed bramkarzem | [PBS 73](#pbs), [PBS 97](#pbs) | 1–3 | każdy | UREALNIONE, zrobione | 2.4.0 |
 | Gra bez kontaktu z piaskiem: trzy i więcej podań z powietrza | [PBS 29](#pbs) | kilka | każdy | JEST | jest |

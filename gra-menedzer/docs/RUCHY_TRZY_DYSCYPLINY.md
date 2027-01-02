@@ -179,7 +179,7 @@ Ten sam rodzaj ruchu może być w każdej dyscyplinie. Różnią się częstośc
 | Celowo z kozłem przed bramkarzem | **CZASEM** MODEL · mokra trawa, 10,3 strzałów z dystansu [PAP](#pap) | **RZADKO** MODEL · piłka się nie odbija [YIA](#yia) | **CZĘSTO** (wg opisu) · [PBS 73](#pbs) | nierówny piasek zmienia kierunek | BRAK / BRAK / UREALNIĆ | plaza/fizyka.ts (ziarno piasku), celu brak | 2.4.0 |
 | Do pustej bramki z daleka | **RZADKO** MODEL · bramkarz wychodzi dopiero w ostatniej minucie [PAP](#pap) | **CZASEM** · 0,7 gola [F5](#f5) | **CZASEM** MODEL · bramkarze grają wysoko [BR](#br) | hala: rywal gra lotnym bramkarzem | BRAK / JEST / BRAK | futsal/si.ts pusta | 2.5.0 |
 | Dobitka po obronie lub słupku | **CZASEM** MODEL · 5,6 obron odruchowych i 5,3 bloków [PAP](#pap) | **CZĘSTO** MODEL · 21,7 obron na małym polu [F5](#f5) | **CZĘSTO** MODEL · 23 obrony na mecz [P2S](#p2s) |  | JEST / JEST / JEST | siBezPilki.ts atak · si.ts atak | jest |
-| Strzał bramkarza z gry | **RZADKO** MODEL · bramkarz nie wychodzi z bramki [PAP](#pap) | **CZĘSTO** (wg opisu) · [F5](#f5) | **CZĘSTO** · 12,8 [BR](#br) | pole gry 35–40 m | BRAK / JEST / UREALNIĆ | futsal/si.ts lotny · plaza/si.ts planStrzalu (dziś 2,8) | 2.4.0 |
+| Strzał bramkarza z gry | **RZADKO** MODEL · bramkarz nie wychodzi z bramki [PAP](#pap) | **CZĘSTO** (wg opisu) · [F5](#f5) | **CZĘSTO** · 12,8 [BR](#br) | pole gry 35–40 m | BRAK / JEST / UREALNIĆ | futsal/si.ts lotny · plaza/si.ts planStrzalu (12) | 2.4.0 |
 | Akcja strzelecka prosto z rozpoczęcia | **RZADKO** MODEL · 50 m do bramki [IFAB 8](#ifab) | **RZADKO** MODEL · rywal stoi na drodze [FUT 8](#fut) | **CZASEM** · 0,6 gola [SF1](#sf1) | plaża: od środka do bramki 18 m, bez spalonego; gol tylko po dotknięciu drugiej osoby PLA8 | UREALNIĆ / UREALNIĆ / JEST | plaza/gra.ts rozpocznij | 2.5.0 |
 
 ## Obrona
@@ -239,11 +239,11 @@ Ten sam rodzaj ruchu może być w każdej dyscyplinie. Różnią się częstośc
 
 | Ruch | 11 na 11 | Futsal | Plaża | Dlaczego | W grze: 11 / futsal / plaża | Gdzie w kodzie | Łatka |
 |---|---|---|---|---|---|---|---|
-| Wprowadzenie z linii bocznej | **CZĘSTO** · 43,8 ręką [PAP](#pap) | **CZĘSTO** · 99 nogą [YIA](#yia) | **CZĘSTO** (wg opisu) · nogą albo ręką [PLA 15](#pla) | hala: linia blisko, piłka ciągle wychodzi | JEST / UREALNIĆ / JEST | wykonawca, zagranie (dziś hala 25, plaża 60) | 2.4.0 |
+| Wprowadzenie z linii bocznej | **CZĘSTO** · 43,8 ręką [PAP](#pap) | **CZĘSTO** · 99 nogą [YIA](#yia) | **CZĘSTO** (wg opisu) · nogą albo ręką [PLA 15](#pla) | hala: linia blisko, piłka ciągle wychodzi | JEST / UREALNIĆ / JEST | wykonawca, zagranie (hala 80, plaża 54) | 2.4.0 |
 | Daleki wyrzut z autu w pole karne | **CZASEM** · 3,4 [PL25](#pl25) | **NIE WYSTĘPUJE** · (aut wykonuje się nogą) [FUT 15](#fut) | **CZĘSTO** (wg opisu) · (17 goli na turnieju) [SF1](#sf1) | przepis | BRAK / nie dotyczy / UREALNIĆ | plaza/si.ts zagranie | 2.4.0 |
 | Aut nogą z udawanym podaniem | **NIE WYSTĘPUJE** · (aut ręką) [IFAB 15](#ifab) | **CZĘSTO** (wg opisu) · [PFU 12](#pfu) | **CZASEM** MODEL · udawanie jest dozwolone [PLA 13](#pla) | 4 sekundy na decyzję | nie dotyczy / BRAK / BRAK |  | 2.4.0 |
 | Aut ręką: udany zamach i podanie komuś innemu albo za siebie do kolegi | **CZASEM** MODEL · część z 43,8 autów [PAP](#pap) | nie dotyczy | **CZASEM** MODEL · część autów ręką [PLA 15](#pla) | przepis każe puścić piłkę zza głowy | BRAK / nie dotyczy / BRAK |  | 2.5.0 |
-| Rzut rożny | **CZĘSTO** · 9,95 [PAP](#pap) | **CZĘSTO** · 27 [YIA](#yia) | **CZĘSTO** · 23,5 [RO2](#ro2) |  | JEST / UREALNIĆ / UREALNIĆ | naWznowienie (dziś hala 15,7, plaża 4,8) | 2.4.0 |
+| Rzut rożny | **CZĘSTO** · 9,95 [PAP](#pap) | **CZĘSTO** · 27 [YIA](#yia) | **CZĘSTO** · 23,5 [RO2](#ro2) |  | JEST / UREALNIĆ / UREALNIĆ | naWznowienie (hala 26, plaża 24) | 2.4.0 |
 | Rożny krótki | **CZASEM** MODEL · część z 10 rożnych [PAP](#pap) | **CZĘSTO** MODEL · część z 27 rożnych [YIA](#yia) | **CZASEM** MODEL · część z 23,5 rożnych [RO2](#ro2) |  | UREALNIĆ / UREALNIĆ / UREALNIĆ | zagranieWznowienia | 2.5.0 |
 | Rożny górą na dalszy słupek pod woleja | **CZĘSTO** MODEL · część z 10 rożnych [PAP](#pap) | **CZĘSTO** (wg opisu) · [PFU 13](#pfu) | **CZĘSTO** (wg opisu) · (10 z 16 goli) [SF1](#sf1) |  | UREALNIĆ / BRAK / BRAK |  | 2.4.0 |
 | Rożny na bliższy słupek | **CZĘSTO** MODEL · część z 10 rożnych [PAP](#pap) | **CZASEM** MODEL · część z 27 rożnych [YIA](#yia) | **CZĘSTO** (wg opisu) · [RO1](#ro1) |  | UREALNIĆ / BRAK / BRAK |  | 2.4.0 |

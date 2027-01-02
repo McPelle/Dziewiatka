@@ -15,7 +15,7 @@ rozglada | Zawodnik czekający na podanie odrywa wzrok od piłki i zerka przez r
 ze-srodka | Lżejsze przewinienie na swojej połowie: wolny ze środka boiska | PLA12 | 1–2 | każdy | U | 2.4.0
 pole-cztery | Drużyna ma piłkę we własnym polu karnym najwyżej 4 sekundy | PLA12 | rzadko | każdy | J | 2.3.0
 bramkarz-drugi | Drugi raz z rąk po podaniu kolegi: wolny ze środka | PLA12 | rzadko | każdy | J | 2.3.0
-bramkarz-koziol | Bramkarz nie może kopnąć piłki z rąk, zanim dotknie piasku | PLA12 | cały mecz | każdy | U | 2.4.0
+bramkarz-koziol | Bramkarz nie może kopnąć piłki z rąk, zanim dotknie piasku: kładzie ją, podbija i dopiero uderza | PLA12 | cały mecz | każdy | U✓ | 2.4.0
 aut-wybor | Aut nogą albo ręką, jak wygodniej | PLA15 | kilkadziesiąt | każdy | J | 2.3.0
 aut-reka-strzal | Aut ręką wprost na przewrotkę | SF1, BK1 | 1–3 | od Ekstraklasy | U | 2.4.0
 rzut-bramkarza | Bramkarz zaczyna ręką, dołem do nogi albo górą do napastnika | PLA16, PBS42 | kilkadziesiąt | każdy | J | 2.3.0
@@ -35,13 +35,13 @@ narzutka | Zmiennik oddaje schodzącemu narzutkę i dopiero wchodzi | PLA3 | ka�
 po-czasie | Wolny po czasie: gol liczy się też po odbiciu od słupka lub bramkarza | PLA13 | raz na kilka meczów | każdy | B | 2.5.0
 symulacja | Symulacja na własnej połowie: wolny ze środka | PLA12 | rzadko | każdy | B | 2.5.0
 karny | Karny bez punktu: 9 m, wyobrażony, piłka na kopczyku | PLA14 | 0,9 | każdy | U✓ | 2.4.0
-rozny | Rożny: kopczyk, piłka na dalszy słupek, ostatni nabiega | PLA17, SF1 | 23,5 | każdy | U | 2.4.0
+rozny | Rożny: kopczyk, piłka na dalszy słupek, ostatni nabiega | PLA17, SF1, RO2 | 23,5 | każdy | U✓ | 2.4.0
 zolte-slupki | Żółte słupki i poprzeczka | PLA1 | cały mecz | każdy | J | 2.3.0
 pilka-miekka | Miękka piłka 0,4–0,6 atm: wolniejsza i mniej bolesna | PLA2 | cały mecz | każdy | J | 2.3.0
 podbicie | Przed strzałem piłka idzie w górę z piasku | PBS73 | kilkadziesiąt | każdy | U | 2.4.0
-przewrotki | Kilkanaście przewrotek w meczu, po niej leżenie na plecach i szybkie wstanie | BK1 | 15,3 | każdy | U | 2.4.0
+przewrotki | Kilkanaście przewrotek w meczu, po niej leżenie na plecach i szybkie wstanie | BK1 | 15,3 | każdy | U✓ | 2.4.0
 start-podbicie | Rozpoczęcie: podbicie piłki z piasku do kolegi i strzał z powietrza za pierwszym razem | PBS98 | 1–3 | od Ekstraklasy | B✓ | 2.4.0
-bramkarz-strzelec | Bramkarz wychodzi, podbija piłkę i strzela z własnej połowy | BR | 12,8 | od Ekstraklasy | U | 2.4.0
+bramkarz-strzelec | Bramkarz wychodzi, podbija piłkę i strzela z własnej połowy | BR | 12,8 | od Ekstraklasy | U✓ | 2.4.0
 okulary | Ochraniacze na głowę, okulary i rękawiczki dozwolone, gdy bezpieczne | PLA4 | 1–2 osoby | każdy | B | 2.5.0
 koziol | Strzał z kozłem w dołek przed bramkarzem | PBS73, PBS97 | 1–3 | każdy | U✓ | 2.4.0
 powietrze | Gra bez kontaktu z piaskiem: trzy i więcej podań z powietrza | PBS29 | kilka | każdy | J | 2.3.0
