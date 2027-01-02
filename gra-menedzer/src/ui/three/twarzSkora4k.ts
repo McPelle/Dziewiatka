@@ -180,6 +180,7 @@ export const GLSL_ZASLONA_WIERZCH = "#include <defaultnormal_vertex>\n#ifdef USE
 
 /** Haczyk materiału głowy (kompilacja shadera): renderer znany jest dopiero tutaj. Gdy mapy z paczki jeszcze się wczytują, ostre ruszą zaraz po nich (`wczytaj`) — dotąd przy jednej, dwóch osobach w scenie nie wczytywały się wcale. */
 export function klatkaSkory4k(renderer: THREE.WebGLRenderer): void { if (ulepszone) return; if (uTwG.value) ulepsz(renderer); else karta = renderer; }
+/* po ostatniej scenie meczu nikt nie trzyma jego renderera (jak w kon3d.ts) */ ((globalThis as { __poMeczu?: Set<() => void> }).__poMeczu ??= new Set()).add(() => { karta = null; });
 /** Nowy kontekst grafiki: tekstury skompresowane trzeba wczytać ponownie. */
 export function odnowSkore4k(): void { ulepszone = false; }
 export const maSkore4k = (oczy3d: boolean, m: THREE.Material): boolean => oczy3d && !(m as THREE.MeshLambertMaterial).isMeshLambertMaterial;

@@ -128,6 +128,7 @@ let renderer: THREE.WebGLRenderer | null = null; let gotowyRenderer: () => void 
 const modele = new Map<string, Promise<GLTF | null>>();
 /** Renderer sceny (KTX2: wykrycie formatów GPU). Wywołać raz po utworzeniu renderera meczu. */
 export function ustawRendererKoni(r: THREE.WebGLRenderer) { renderer = r; gotowyRenderer(); }
+/* po ostatniej scenie meczu nikt nie trzyma jego renderera: lista rysowania z przerwanej klatki zatrzymałaby w pamięci cały mecz */ ((globalThis as { __poMeczu?: Set<() => void> }).__poMeczu ??= new Set()).add(() => { renderer = null; });
 async function pobierz(plik: string): Promise<ArrayBuffer | null> {
   if (typeof document === "undefined" || typeof fetch === "undefined") return null;
   const url = new URL(plik, document.baseURI).href;
