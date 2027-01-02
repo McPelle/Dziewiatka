@@ -4,7 +4,8 @@
 import { zlecRuchu, type ZlecRuchu } from "./ruch/zlecenie";
 import { sytuacjaMeczu, type Sytuacja } from "./ruch/czekanie";
 import { chwilaMeczu } from "./emocje/twarze";
-import type { DaneEmocji } from "./emocje/wykonanie";
+import type { DaneEmocji, WDrodze } from "./emocje/wykonanie";
+import { Los } from "./ruch/skladacz";
 import type { CzescBrudu } from "../../../src/ui/zabrudzenia3d";
 import type { MeczLive, PunktAkcji, ScenGol } from "../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../src/engine/types";
@@ -33,6 +34,7 @@ import { Ludzie } from "./ludzie";
 import { BZ, HX, HZ, KARNY, kl, lin, type Styl, type Umiejetnosci } from "./gra/model";
 import type { OChodu } from "./ruch/chod";
 import { gotowoscBramkarza, krokiPola } from "./ruch/zlecenie";
+import { PUSZCZA } from "./gra/rekami";
 import { odlicza } from "./gra/odliczanie";
 import { Trening, type RodzajTreningu } from "./trening";
 import { tekst8s, tekstOdliczania } from "../../../src/engine/przepisyIfab/sytuacje";
@@ -123,7 +125,7 @@ export class OdgrywaczGra implements Boisko {
   /** Po czym biegają (kontakt z podłożem: ślady, brud, smugi): parkiet, piasek, śnieg, mokra trawa, błoto niższych lig w deszczu, sucha trawa. */
   nawierzchnia(): "trawa" | "trawaMokra" | "bloto" | "snieg" | "piasek" | "parkiet" { const P = this.o.mala?.dysc, w = this.o.pogoda; return P === "futsal" ? "parkiet" : P === "plaza" ? "piasek" : w?.snieg ? "snieg" : w?.mokro ? ((this.o.m.poziom ?? 1) >= 6 ? "bloto" : "trawaMokra") : "trawa"; }
   /** zawodnik wybrany przez silnik — scena przenosi na niego znacznik */ get sterujacy(): string | null { return this.g.czl !== null ? this.g.ster?.id ?? null : null; }
-  /** kto trzyma piłkę w dłoniach tak, że ma ją rysować scena przy kościach rąk */ get wDloniach(): string | null { const g = this.g, z = g.trzyma; return z && (g.wzn?.typ === "aut" || z.a?.r === "chwyt" || (z.a?.r === "parada" && !z.a.noga && z.a.rodzaj !== "krzyz") || (z.a?.r === "wstaje" && !!z.a.po) || (z.a?.r === "kop" && z.a.plan?.typ === "wyrzut" && !z.a.zrobione)) ? z.id : null; }
+  /** kto trzyma piłkę w dłoniach tak, że ma ją rysować scena przy kościach rąk */ get wDloniach(): string | null { const g = this.g, z = g.trzyma; return z && (g.wzn?.typ === "aut" || z.a?.r === "chwyt" || (z.a?.r === "parada" && !z.a.noga && z.a.rodzaj !== "krzyz") || (z.a?.r === "wstaje" && !!z.a.po) || (z.a?.r === "kop" && !!z.a.rekami && !z.a.zrobione && (z.a.rekami !== "wykop" || z.a.t < z.a.kontakt - PUSZCZA))) ? z.id : null; }
   wyskokGlowki(): number { return 0; }
   odlozPilke(x: number, z: number): void { this.przedStartem = nowaPilka(x, z); }
   /** Minuta zegara dobiegła końca (albo jest coś pilnego do zapisania) i scena może pobrać następną. */
@@ -134,7 +136,7 @@ export class OdgrywaczGra implements Boisko {
   /** scenka po ostatnim gwizdku połowy albo meczu już była (scena czeka na nią, zanim weźmie następną minutę) */ koniecGotowy = false; /** kto wygrał rzuty karne (gdy były) */ wygralSerie: Strona | null = null;
   pilne(): boolean { return this.pilneT >= 0 && !this.o.mala; }
   /** Klip zawodnika prowadzony przez silnik (kopnięcie, główka, parada, wślizg, przyjęcie, upadek) albo null — zwykła lokomocja. */
-  akcjaObrazu(id: string): AkcjaObrazu | null { if (this.przerwy.emo.scena) { const e = this.przerwy.emo.zlecenie(id); if (e) return { poza: "stoi", zostalo: 0.15, ruch: e }; } const w = this.akcja0(id); if (w && this.wDloniach === id) w.wReku = true; if (w) { const z = this.g.po.get(id), q = z && (z.a || z.zongl) && !this.przerwy.poza(id) ? zlecRuchu(this.g, z) : null; if (q && (!w.wReku || q.co === "bramkarz")) w.ruch = q; } return w; }
+  akcjaObrazu(id: string): AkcjaObrazu | null { if (this.przerwy.emo.scena) { const e = this.przerwy.emo.zlecenie(id); if (e) return { poza: "stoi", zostalo: 0.15, ruch: e }; } const w = this.akcja0(id); if (w && this.wDloniach === id) w.wReku = true; if (w) { const z = this.g.po.get(id), q = z && (z.a || z.zongl) && !this.przerwy.poza(id) ? zlecRuchu(this.g, z) : null; if (q && (!w.wReku || q.co === "bramkarz" || q.co === "rekami" || q.trzymaDo !== undefined)) w.ruch = q; } return w; }
   private akcja0(id: string): AkcjaObrazu | null {
     const pz = this.przerwy.poza(id); if (pz) return pz; const z = this.g.po.get(id), a = z?.a, w = this.g.wzn; if (z && !a && w?.typ === "aut" && w.kto === z && w.gotowy) return { poza: "aut", za: 0.42, zostalo: 0.2 }; /* trzyma piłkę nad głową, czeka */ if (z && !a && z.zongl && (z.niesie || z.zongl.przyj !== undefined)) return { poza: "zongl", zostalo: 0.2 }; /* bez klipu: ciało układa ruch/zongl.ts */ if (!z || !a) return null; const zostalo = Math.max(0.05, a.koniec - a.t);
     switch (a.r) {
@@ -159,8 +161,14 @@ export class OdgrywaczGra implements Boisko {
     if (za >= 0 && za < 0.26) { const k = { t: this.t + za, ...this.kostka(b.p[0] - c.p[0] + (b.v[0] - c.v[0]) * za, b.p[2] - c.p[1] + (b.v[2] - c.v[1]) * za, kx, kz, odst), y }; if (s.przed) Object.assign(s.przed, k); else s.przed = { n, ...k }; } else s.przed = null;
     if (s.po && this.t - s.po.t > 0.3) s.po = null;
     const us = this.przerwy.podanie(id);
-    const emo = this.przerwy.emo.scena ? this.przerwy.emo.wDrodze(id) : null; let kto = this.twarze.get(id); if (!kto) this.twarze.set(id, (kto = { id, rola: z.br ? "bramkarz" : "zawodnik", sd: z.sd }));
+    const emo = this.przerwy.emo.scena ? this.przerwy.emo.wDrodze(id) : !a && g.trzyma === z && g.wzn?.typ !== "aut" ? this.zPilka(z) : null; let kto = this.twarze.get(id); if (!kto) this.twarze.set(id, (kto = { id, rola: z.br ? "bramkarz" : "zawodnik", sd: z.sd }));
     return { ...(emo ? { emo } : {}), kto, faza: z.fk, doKontaktu: doK, kontakty: [s.przed, s.po].filter((k): k is Kontakt => !!k), a: z.poza ? [0, 0] : z.ruch?.a ?? [0, 0], h: c.h, v, akcja: !!a && a.r !== "zwod", wRekach: !a && g.trzyma === z && g.wzn?.typ !== "aut", nrC: z.nrC ?? 0, t: this.t, zmecz: kl((c.zmecz - 0.4) / 0.35, 0, 1), gest: this.gesty.size ? this.gest(id) : undefined, rece: us?.lewa ? { ...(this.przerwy.dlonie(id) ?? {}), l: us.lewa } : this.przerwy.dlonie(id), uscisk: us?.d, trzyma: a?.r === "upadek" && a.koniec > 5 ? (a.t > 0.9 && a.t < 2.8 ? "twarz" : a.t > 3.5 && a.koniec - a.t > 1.95 && !this.przerwy.badaGlowe ? "kolano" : undefined) : this.przerwy.krew.trzyma(id), patrzy: us ? us.patrzy : this.przerwy.spuszczone ? [c.p[0] + c.h[0] * 0.8, 0.35, c.p[1] + c.h[1] * 0.8] : g.aktorzy.size && g.aktorzy.get(id)?.patrz ? [g.aktorzy.get(id)!.patrz![0], 1.6, g.aktorzy.get(id)!.patrz![1]] : undefined, /* w scence patrzy na rozmówcę, trybunę, kamerę — nie na piłkę */ ...(g.faza === "gol" && !a ? this.przerwy.straconyGol(z) : null), ...(z.br ? { czujny: g.faza === "gra" && g.posiada !== z.sd && Math.hypot(b.p[0] - c.p[0], b.p[2] - c.p[1]) < 32, ...(!a && g.trzyma !== z && !z.poza && !us ? { chod: this.gotowosc(z) } : {}) } : !a && g.wl !== z && g.trzyma !== z && !us && v < 3.2 && !(za >= 0 && za < 0.5) ? { chod: this.gotowosc(z) } : {}), ...(!a && v < 0.45 && !us && g.wl !== z && g.trzyma !== z && !z.poza ? { stoi: this.stoi(z) } : {}), ...(emo && !a ? { chod: this.gotowosc(z), czujny: z.br ? false : undefined } : {}) };
+  }
+  private zPilka3 = new Map<string, WDrodze>();
+  /** Bramkarz z piłką w rękach chodzi krokami na żywo: trzyma ją przy klatce albo niżej i szuka kolegów wzrokiem; co kilka sekund inaczej. */
+  private zPilka(z: Zaw): WDrodze {
+    const nr = `${z.id}|pilka|${Math.floor(this.g.t / 3.5)}`; let q = this.zPilka3.get(z.id); if (q?.nr !== nr) { const l = new Los(nr), y = l.od(-0.4, -0.2), r = { id: "pilka", kotw: "barki" as const, p: [0.12, y, l.od(0.24, 0.32)] as [number, number, number], lok: [0.75, -0.75, -0.35] as [number, number, number], doj: 0.35 }; q = { nr, T: 4.5, p: q?.p ?? {}, odc: { od: 0, do: 4.5, nogi: { r: "stoi" }, postawa: "idzie", l: r, pr: { ...r, lok: [...r.lok] }, patrz: l.szansa(0.7) ? "kolega" : "srodek", mina: "", pochyl: 0, skret: 0, ruch: "zPilka" } }; this.zPilka3.set(z.id, q); }
+    const k = this.stoi(z).patrz("kolega"); q.p.kolega = k ? [k[0], k[1], k[2]] : [0, 1.5, 0]; q.p.srodek = [0, 1.2, 0]; q.p.pilka = [this.g.b.p[0], this.g.b.p[1], this.g.b.p[2]]; return q;
   }
   private chody = new Map<string, OChodu>(); private twarze = new Map<string, NonNullable<ObrazCiala["kto"]>>();
   /** Kto nic nie robi z piłką, chodzi krokami na żywo; bramkarz (ruch/chod.ts): jak bardzo jest gotowy (0 — idzie zwyczajnie, 1 — ugięty, na palcach, ręce przed sobą) i czy właśnie odbija się na obie nogi, bo rywal zaraz uderzy. */
