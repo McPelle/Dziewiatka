@@ -1,0 +1,27 @@
+// npx tsx scripts/jakosc4k/wspolneTablice.test.ts — tablica siatki, z której korzysta więcej niż jedna osoba, zostaje w pamięci strony (silnik/obraz/naKarcie.ts); bez przeglądarki, parę sekund.
+// Osoba A rysuje siatkę spodenek. Osoba B ma ją tylko jako źródło swojej (userData.zrodloP21: krój przed wpuszczeniem w spodenki), a z tego źródła liczy się jej odzież. To dwa użycia, więc dane muszą być w pamięci.
+// Na plaży spodenki obsługi zostawały tylko na karcie (test-tablic: raz na kilka meczów, zależnie od tego, kto pierwszy się narysował). Tu ten układ jest zawsze.
+import * as THREE from "three"; import { kartaSceny, osobyNaKarcie } from "../../src/ui/mecz2/silnik/obraz/naKarcie"; import { wPamieci } from "../../src/ui/mecz2/silnik/obraz/leniwaTablica";
+let bledy = 0, ile = 0; const ok = (w: boolean, n: string) => { ile++; if (!w) { bledy++; console.log("✗", n); } };
+interface Bufor { d: Uint8Array | null }
+/** tyle karty graficznej, ile potrzebuje naKarcie.ts */
+class Karta { ARRAY_BUFFER = 1; ELEMENT_ARRAY_BUFFER = 2; COPY_READ_BUFFER = 3; COPY_WRITE_BUFFER = 4; ARRAY_BUFFER_BINDING = 11; ELEMENT_ARRAY_BUFFER_BINDING = 12; COPY_READ_BUFFER_BINDING = 13; VERTEX_ARRAY_BINDING = 20; STREAM_COPY = 21; STREAM_READ = 22; SYNC_GPU_COMMANDS_COMPLETE = 23; ALREADY_SIGNALED = 24; CONDITION_SATISFIED = 25; stracona = false; b: Record<number, Bufor | null> = {};
+  isContextLost() { return this.stracona; } getParameter(n: number) { return n === this.VERTEX_ARRAY_BINDING ? null : this.b[n - 10] ?? null; } bindVertexArray() { /* nic */ } createBuffer(): Bufor { return { d: null }; } bindBuffer(t: number, b: Bufor | null) { this.b[t] = b; } deleteBuffer(b: Bufor) { b.d = null; } flush() { /* nic */ } fenceSync() { return {}; } deleteSync() { /* nic */ } clientWaitSync() { return this.CONDITION_SATISFIED; }
+  bufferData(t: number, D: ArrayBufferView | number) { this.b[t]!.d = typeof D === "number" ? new Uint8Array(D) : new Uint8Array(D.buffer, D.byteOffset, D.byteLength).slice(); } copyBufferSubData(z: number, na: number, oz: number, ona: number, n: number) { this.b[na]!.d!.set(this.b[z]!.d!.subarray(oz, oz + n), ona); }
+  getBufferSubData(t: number, o: number, w: ArrayBufferView) { new Uint8Array(w.buffer, w.byteOffset, w.byteLength).set(this.b[t]!.d!.subarray(o, o + w.byteLength)); } }
+type Atr = THREE.BufferAttribute & { onUploadCallback(): void };
+const k = new Karta(), gl = k as unknown as WebGL2RenderingContext, N = 900; kartaSceny(gl);
+const atr = (s: number, f: (i: number) => number) => new THREE.BufferAttribute(new Float32Array(N * s).map((_, i) => f(i)), s) as Atr, wyslane = new Set<Atr>(), wyslij = (g: THREE.BufferGeometry) => { for (const [a, t] of [...Object.values(g.attributes).map((x) => [x, k.ARRAY_BUFFER]), [g.index, k.ELEMENT_ARRAY_BUFFER]] as [Atr, number][]) { if (wyslane.has(a)) continue; wyslane.add(a); k.bindBuffer(t, k.createBuffer()); k.bufferData(t, a.array as unknown as ArrayBufferView); a.onUploadCallback(); } };
+const spodenki = new THREE.BufferGeometry(), wspolne = { normal: atr(3, () => 0.5), skinIndex: atr(4, (i) => i % 4), skinWeight: atr(4, () => 0.25) }; spodenki.setAttribute("position", atr(3, (i) => i + 1)); for (const [n, a] of Object.entries(wspolne)) spodenki.setAttribute(n, a); spodenki.setIndex(new THREE.BufferAttribute(new Uint16Array(N).map((_, i) => i), 1));
+const wpuszczone = new THREE.BufferGeometry(); wpuszczone.setAttribute("position", atr(3, (i) => i + 5000)); for (const [n, a] of Object.entries(wspolne)) wpuszczone.setAttribute(n, a); wpuszczone.setIndex(spodenki.index); wpuszczone.userData.zrodloP21 = spodenki;
+const scena = new THREE.Scene(), osoba = (g: THREE.BufferGeometry) => { const o = new THREE.Group(), m = new THREE.SkinnedMesh(g); o.userData.rig = {}; m.userData.czesc = "Spodenki"; o.add(m); scena.add(o); return m; }; osoba(spodenki); osoba(wpuszczone);
+const P = spodenki.attributes.position as Atr, Q = wpuszczone.attributes.position as Atr, cale = (a: Atr, od: number) => { const D = a.array; return D.length === N * 3 && D[0] === od && D[D.length - 1] === od + N * 3 - 1; }, czekaj = () => new Promise((r) => setTimeout(r, 80));
+void (async () => {
+  wyslij(spodenki); wyslij(wpuszczone); osobyNaKarcie(scena); await czekaj();
+  ok(wPamieci(P), "siatka A, źródło siatki B: położenia punktów zostały tylko na karcie"); ok(wPamieci(spodenki.index!), "lista trójkątów została tylko na karcie"); ok(Object.values(wspolne).every((a) => wPamieci(a)), "atrybuty wspólne obu siatek zostały tylko na karcie"); ok(!wPamieci(Q), "położenia własne osoby B powinny leżeć tylko na karcie (pamięć telefonu)");
+  // najgorszy przypadek: wszystko trafiło na kartę, zanim było wiadomo, co jest wspólne
+  const n = (globalThis as unknown as { __zaWczesnie: (o: THREE.Object3D) => number }).__zaWczesnie(scena); ok(n >= 6, `wymuszenie oddało tylko ${n} tablic`); await czekaj();
+  ok(wPamieci(P), "po oddaniu za wcześnie położenia siatki wspólnej nie wróciły"); ok(wPamieci(spodenki.index!), "po oddaniu za wcześnie lista trójkątów nie wróciła"); ok(!wPamieci(Q), "po oddaniu za wcześnie dane jednej osoby wróciły bez potrzeby");
+  k.stracona = true; ok(cale(P, 1), "po zamknięciu meczu siatka wspólna ma inne dane albo ich nie ma");
+  console.log(bledy ? `✗ WSPÓLNE TABLICE: ${bledy} z ${ile}` : `✓ WSPÓLNE TABLICE: ${ile} sprawdzeń, siatka źródłowa liczy się jak każda inna`); process.exit(bledy ? 1 : 0);
+})();
