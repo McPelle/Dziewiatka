@@ -9,12 +9,13 @@ import { ustawLodSceny } from "../../../../src/ui/three/lodKsztalt";
 import { animuj, type Postac } from "../../../../src/ui/three/zawodnik3d";
 import { czyWyciszony } from "../../../../src/ui/three/dzwiek";
 import { dzwiekMeczu } from "../../../../src/ui/dzwiek/dzwiekMeczu";
+import { piskPodeszew } from "./piskPodeszew";
 import { dlonie, klipNaGore, policzPoze } from "./cialo3d";
 import { PodaniaRak } from "../podanieReki";
 import { uscisk } from "./uscisk3d";
 
 interface Trener { p: Postac; sd: 0 | 1; wzrok?: THREE.Vector3; /** miejsce przy ławce, gdy poszedł podać rękę */ dom?: { p: THREE.Vector3; ry: number }; gest: string | null; poza: string | null; do: number; nast: number }
-export interface OdTrenerow { t: number; g?: { posiada: 0 | 1 | null; faza: string }; zdarzenia?: readonly { t: number; typ: string; sd?: 0 | 1 }[]; przerwy?: { mowia?: { od: number; do: number } | null; trenerzyHali?: { od: number; do: number; x: number; z: number } | null } }
+export interface OdTrenerow { t: number; g?: { posiada: 0 | 1 | null; faza: string; mala?: string | null; zaw?: readonly { id: string; poza: boolean; c: { p: readonly number[]; v: readonly number[]; y: number } }[] }; f?: number; zdarzenia?: readonly { t: number; typ: string; sd?: 0 | 1 }[]; przerwy?: { mowia?: { od: number; do: number } | null; trenerzyHali?: { od: number; do: number; x: number; z: number } | null } }
 
 export class TrenerzyHali {
   private l: Trener[] | null = null; private szukano = 0; private ost = -1; private nr = 0; private V = new THREE.Vector3(); private kula = new THREE.Sphere(this.V, 1.3); private F = new THREE.Frustum(); private M = new THREE.Matrix4(); private ziarno = 77;
@@ -28,7 +29,7 @@ export class TrenerzyHali {
   }
   private Q = new THREE.Quaternion(); private E = new THREE.Euler();
   klatka(scena: THREE.Scene, od: OdTrenerow, dt: number, kam: THREE.PerspectiveCamera, wysObrazu: number) {
-    this.nr++; if (!this.l) { if (this.szukano > 40 || this.nr % 30 !== 1) return; this.szukano++; const l: Trener[] = []; scena.traverse((o) => { const p = o.name === "sztab-fp-trener" ? (o.userData.postac as Postac | undefined) : undefined; if (p?.rig) l.push({ p, sd: o.userData.sd as 0 | 1, gest: null, poza: null, do: 0, nast: od.t + 1 + this.los() * 4 }); }); if (l.length) this.l = l; return; }
+    this.nr++; if (od.g?.mala === "futsal" && od.g.zaw) piskPodeszew(od.g.zaw, od.t, od.f ?? 1, kam); if (!this.l) { if (this.szukano > 40 || this.nr % 30 !== 1) return; this.szukano++; const l: Trener[] = []; scena.traverse((o) => { const p = o.name === "sztab-fp-trener" ? (o.userData.postac as Postac | undefined) : undefined; if (p?.rig) l.push({ p, sd: o.userData.sd as 0 | 1, gest: null, poza: null, do: 0, nast: od.t + 1 + this.los() * 4 }); }); if (l.length) this.l = l; return; }
     const t = od.t, nowe = (od.zdarzenia ?? []).filter((z) => z.t > this.ost && z.t <= t); if (this.ost < 0) nowe.length = 0; this.ost = t; const mow = od.przerwy?.mowia, mowi = !!mow && t >= mow.od && t < mow.do;
     kam.updateMatrixWorld(); this.F.setFromProjectionMatrix(this.M.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)); const px = (1.8 * wysObrazu) / (2 * Math.tan((kam.fov * Math.PI) / 360));
     const us = od.przerwy?.trenerzyHali, ida = !!us && t >= us.od && t < us.do && this.l.length > 1; if (ida && !this.rece.sa && t < us!.od + 1) { const [a, b] = this.l; const o = (q: Trener) => ({ id: `trener-fp|${q.sd}`, sk: q.p.g.scale.y || 1, poz: (): [number, number] => { q.p.g.getWorldPosition(this.W); return [this.W.x, this.W.z]; } }); this.rece.dodaj(o(a), o(b), us!.od + 0.9, 2.5); } if (this.rece.sa) this.rece.krok(t, 0);
