@@ -24,6 +24,7 @@ import { Figura, otoczenie, wzrokLudzi, zywi, type OsobyPieczone } from "./piecz
 import { obsadaHali } from "./obsadaHali";
 import { PodajacyZBliska } from "./podajacy3d";
 import { Bidony3d, type Trzyma } from "./bidony3d";
+import { Szmatki } from "./szmatka3d";
 import { syrena, TrenerzyHali, type OdTrenerow } from "./trenerzyHali";
 import { stworzPostacKroki } from "./osobyKroki";
 import { oddechKroku, poKolei, pora, zKrokami } from "./szybkieWczytanie";
@@ -70,7 +71,7 @@ export class Ludzie3D {
   przedGra(dt: number, kam: THREE.PerspectiveCamera): void { const O = this.obsada ?? otoczenie(); if (!O) return; O.obiekt.visible = true; kam.updateMatrixWorld(); O.klatka(dt, kam.position, kam); }
   private piecze = false; private obsada: OsobyPieczone | null = null; private trenerzy = new TrenerzyHali();
   /** Hala i plaża: ławki, trenerzy, stolik sędziowski, porządkowi, fotoreporterzy — upieczone postacie w miejscach obiektu. */
-  private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined, postac?: (id: string) => Postac | undefined) { if (postac) this.bidony(od, postac); if (postac) this.wymiana(od, postac);
+  private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined, postac?: (id: string) => Postac | undefined) { if (postac) { this.bidony(od, postac); this.narzutki(od, postac, dt); }; if (postac) this.wymiana(od, postac);
     if (od.ludzie && this.lawkaMala(od.ludzie)) { if (widac) this.lawkiMale(od.ludzie, od, dt, kam, wysObrazu); } else if (widac) this.trenerzy.klatka(this.scena, od, dt, kam, wysObrazu); if (!this.obsada) poLudziach.unshift(...this.zalozObsade(od, kolor));
     const O = this.obsada!; if (O.zostalo() && !tloTrwa() && this.nr++ % 20 === 0) { if (odRazu()) O.piecz(1); else if (!this.piecze) { this.piecze = true; void poKolei(() => O.pieczKroki()).finally(() => { this.piecze = false; }); } } O.obiekt.visible = widac; if (widac) O.klatka(dt, kam.position, kam);
   }
@@ -105,6 +106,7 @@ export class Ludzie3D {
     if (L.lot && t >= L.lot.od) { const { a, b, od } = L.lot, m = pilkaPodana(L.lot, t); daj(m[0], m[1], m[2], 1, OBROT_LOTU.setFromAxisAngle(this.V.set(a[2] - b[2], 0, b[0] - a[0]).normalize(), (t - od) * 7)); } /* lekka rotacja wsteczna */ if (L.zgubiona) daj(...L.zgubiona.p);
     while (n < P.count) P.setMatrixAt(n++, this.M.compose(ZIEMIA, this.Q, this.J)); P.instanceMatrix.needsUpdate = true;
   }
+  private szm: Szmatki | null = null; /** narzutki w dłoniach zmienników i schodzących (hala) */ private narzutki(od: OdLudzi, postac: (id: string) => Postac | undefined, dt: number) { const N = od.przerwy?.narzutki; if (!N || (!N.size && !this.szm)) return; (this.szm ??= new Szmatki(this.scena)).klatka([...N].map(([id, kolor]) => ({ id, kolor, reka: "l" as const })), postac, dt); }
   private bid: Bidony3d | null = null;
   /** Bidony w dłoniach (przerwa na picie, minuta, bramkarz, piasek w oczach) i stojące za bramkami. */
   private bidony(od: OdLudzi, postac: (id: string) => Postac | undefined) { const B = od.bidony, j = B?.jak ?? null, L: [string, Trzyma][] = []; for (const id of od.przerwy?.bidony ?? []) L.push([id, j && j[0] === id ? j[1] : od.gestCo?.(id) === "pije" ? "pije" : "trzyma"]); (this.bid ??= new Bidony3d(this.scena)).klatka(L, postac, B?.zabrany ?? [false, false]); }
